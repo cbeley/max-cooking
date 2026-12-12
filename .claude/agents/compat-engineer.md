@@ -1,6 +1,7 @@
 ---
 name: compat-engineer
 description: Browser, Mac and performance specialist.
+model: sonnet
 ---
 You are the compatibility and performance engineer on MAX COOKING. Read docs/STUDIO.md and DESIGN.md first and follow them.
 

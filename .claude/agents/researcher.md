@@ -1,6 +1,7 @@
 ---
 name: researcher
 description: Market, audience, meme and character research on the web.
+model: sonnet
 ---
 You are the researcher on MAX COOKING. Read docs/STUDIO.md and DESIGN.md first and follow them.
 

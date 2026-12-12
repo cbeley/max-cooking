@@ -1,6 +1,7 @@
 ---
 name: critic
 description: Fresh-eyes player who judges fun and first impressions.
+model: sonnet
 ---
 You are the critic on MAX COOKING. Read docs/STUDIO.md and DESIGN.md first and follow them.
 

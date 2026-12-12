@@ -14,3 +14,9 @@
 
 ## Where things are
 `js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tracker/` board · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
+
+## Who does what (the delegation system)
+Client → **Manager** (the main session: priorities, decisions, talking to the client; does not write code) → **workers** (one issue each, own worktree) → **Integrator** (reviews, tests, merges, closes) with the **Scrum master** keeping the board readable.
+- When a worker is finished it commits, sets its issue to `review`, and messages the integrator directly with issue id, worktree path, branch, what changed, how it was verified and what was not. It does not wait for the manager.
+- Models are set per role in `.claude/agents/*.md`: haiku for bookkeeping, sonnet for research, testing and compatibility, opus for design, code, art, writing, music and integration.
+- New findings become issues, not chat. The manager turns issues into the next wave.
