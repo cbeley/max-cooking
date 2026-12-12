@@ -11,7 +11,7 @@ export const expectRatio = (actual, wanted) => { expect(actual).toBeGreaterThan(
 /** openKitchen(shiftOptions): a shift with no customers unless `customers: true`. The game it runs in is fresh unless `MAX` is given. */
 export function openKitchen(o = {}) {
   const { customers, MAX = loadGame(), ...shift } = o, S = MAX.sim, log = [], pad = [{}, {}];
-  const stopListening = MAX.on('*', (data, name) => log.push({ name, ...data }));
+  const stopListening = MAX.on('*', (data, name) => log.push({ ...data, name }));
   MAX.input.override = () => pad.map((q) => ({ ...IDLE, ...q }));
   const g = MAX.startShift({ world: 0, shift: 1, players: 1, seed: 7, ...shift });
   const k = {

@@ -33,7 +33,7 @@ const EFFECT = {
   trickMult: ['up', (open) => trick(open).g.score], throwCombo: ['up', (open) => trick(open).g.streak, 1],
   magnet: ['up', (open) => { const k = open({ players: 2 }); k.standFree(300, 380); k.standFree(900, 380, -1, 0, 1); k.chef.item = { ...EXT }; k.g.chefs[1].x = k.chef.x + 170 + 420 + 115; k.hold('grab').run(1.2); return k.chef.aim.lock ? 1 : 0; }, 50],
   throwCook: ['up', (open) => { const k = open(), s = k.station('grill'); k.S.launch(k.food('beef'), s.x + 200, s.y + 200, s.x, s.y, null, s); k.until(() => s.item, 3); return s.item.p; }, 0.4],
-  catchRadius: ['up', (open) => { const k = open({ players: 2 }); k.standFree(1040, 440, -1, 0, 1); k.standFree(300, 860); k.g.chefs[1].y = 442; k.S.launch(k.food('bun'), 700, 380, 1100, 380, k.chef, null); k.run(0.5); return k.count('catch'); }, 1.6],
+  catchRadius: ['up', (open) => { const k = open({ players: 2 }); k.standFree(1040, 380, -1, 0, 1); k.standFree(300, 860); k.S.launch(k.food('bun'), 700, 320, 1100, 320, k.chef, null); k.run(0.5); return k.count('catch'); }, 1.6],
   patience: ['up', (open) => open().S.patienceFor('smash')],
   combosave: ['up', (open) => { const k = open(); let n = 0; do { k.g.streak = 8; k.S.breakCombo(0, 0); n++; } while (k.g.streak > 0); return n; }, 1],
   comboStep: ['down', (open) => { const k = open(); let n = 0; while (k.g.combo < 5) { k.serve(); n++; } return n; }],
