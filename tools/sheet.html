@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title><body style="margin:0;background:#cdb79a"><canvas id="c"></canvas>
-<script src="../js/art/core.js"></script><script src="../js/data/food.js"></script><script src="../js/art/foodA.js"></script><script src="../js/art/foodB.js"></script><script src="../js/art/dishes.js"></script><script src="../js/art/stations.js"></script><script src="../js/art/people.js"></script><script src="../js/art/scenery.js"></script>
+<script src="../js/art/core.js"></script><script src="../js/data/food.js"></script><script src="../js/art/foodA.js"></script><script src="../js/art/foodB.js"></script><script src="../js/art/dishes.js"></script><script src="../js/art/stations.js"></script><script src="../js/art/people.js"></script><script src="../js/art/portraits.js"></script><script src="../js/art/scenery.js"></script>
 <script>
 const q=new URLSearchParams(location.search),set=q.get('set')||'food-A',only=q.get('only'),cv=document.getElementById('c'),A=MAX.art,I=MAX.INGREDIENTS||{},R=MAX.RECIPES||{},W=['diner','neon','inferno','volcano','orbit'];
 const cells=[];let cw=190,ch=190,cols=8;const add=(l,f)=>cells.push([l,f]);
@@ -9,6 +9,7 @@ else if(set==='icon'){cw=ch=110;cols=12;for(const k in A.icon)add(k,c=>MAX.drawI
 else if(set==='station'){cw=150;ch=190;cols=10;for(const w of W)for(const k in A.station)add(w+' '+k,c=>{c.translate(0,25);MAX.drawStation(c,k,{t:1,world:w,p:.5,active:w!=='diner',dir:'right',ing:Object.keys(I)[0]})})}
 else if(set==='people'){cw=200;ch=220;cols=8;for(const d of['down','left','right','up'])for(let i=0;i<4;i++)add('chef'+i+d,c=>{c.translate(0,70);MAX.drawChef(c,i,{id:i,t:1,dir:d,walk:i*1.5,carry:i==2,act:i==3?.5:0,max:i==1})});for(const k in A.customer)for(const m of[1,.1])add(k+m,c=>{c.translate(0,75);MAX.drawCustomer(c,k,{t:1,mood:m,eat:0,angry:m<.2})})}
 else if(set==='boss'){cw=400;ch=330;cols=4;for(const w of W)for(const a of[0,.6])add(w+a,c=>{c.translate(0,130);MAX.drawBoss(c,w,{t:1,hp:1-a,attack:a,hurt:0,eat:0})})}
+else if(set==='portraits'){const z=+(q.get('z')||.5),T=+(q.get('t')||1),M=(q.get('mood')||'neutral,happy,angry,sad,shocked,smug,tipsy,love').split(','),tk=+(q.get('talk')||0);cw=450*z;ch=580*z;cols=+(q.get('cols')||M.length);for(const k of(only?only.split(','):Object.keys(A.portrait)))for(const m of M)add(k+' '+m,c=>{c.scale(z,z);c.translate(0,268);A.portrait[k](c,{t:T,mood:m,talk:tk})})}
 else if(set==='floor'){cw=800;ch=470;cols=2;for(const w of W)add(w,c=>{c.scale(.49,.49);c.translate(-800,-450);MAX.drawBackdrop(c,w,1);c.translate(160,260);MAX.drawFloor(c,w)})}
 cv.width=cols*cw;cv.height=Math.max(1,Math.ceil(cells.length/cols))*ch;const c=cv.getContext('2d');
 cells.forEach(([l,f],n)=>{c.save();c.translate((n%cols+.5)*cw,((n/cols|0)+.5)*ch);f(c);c.restore();c.fillStyle='#2b1030';c.font='12px sans-serif';c.textAlign='center';c.fillText(l,(n%cols+.5)*cw,((n/cols|0)+1)*ch-4)});
