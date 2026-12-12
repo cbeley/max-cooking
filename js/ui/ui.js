@@ -489,9 +489,9 @@
     if (!g.guide) return 0; // the engine decides by difficulty and shift; COOK fades out during its last guided shift
     return g.difficulty === 'cook' && g.world === 0 && g.shift === 1 ? clamp(1 - ((g.stats && g.stats.served) || 0) / 5, 0, 1) : 1;
   }
+  const PERFECT_AT = 1.35; // DESIGN.md: GOOD 1-1.35, then PERFECT. Beginners are taught to hold out for it, like the tip says.
   const VERB_KEY = { grab: 0, place: 0, serve: 0, trash: 0, chop: 1, extinguish: 1 }, KEYS_BY = [['SPACE', 'E'], ['ENTER', '/']];
   function hints(c, g) {
-  const PERFECT_AT = 1.35; // DESIGN.md: GOOD 1-1.35, then PERFECT. Beginners are taught to hold out for it, like the tip says.
     if (ui.countdown > 0 || g.mode !== 'play' || ui.screen || endT || bot()) return; const a = helpLevel(g); if (a <= 0.02) return;
     const two = g.players > 1, all = g.chefs.map((ch, i) => { const n = MAX.nextStep ? MAX.nextStep(i) : null; if (n && n.label === 'PULL IT!' && n.station && n.station.item && n.station.item.p < PERFECT_AT) { n.verb = 'wait'; n.label = 'WAIT FOR PERFECT'; } return n && n.label && !(n.verb === 'chop' && g.t - n.station.chopBy < 0.6) ? n : null; }); c.globalAlpha = a;
     const L = all.map((n, i) => { if (!n) return null; const o = all[1 - i], d = two && o && Math.abs(o.x - n.x) < 250 && Math.abs(o.y - n.y) < 70 ? (n.x === o.x ? i * 2 - 1 : Math.sign(n.x - o.x)) : 0; return layArrow(c, n, i, d); });
@@ -504,8 +504,8 @@
   function layArrow(c, h, i, split) {
     const bob = reduced() ? 0 : beat() * 8, verb = String(h.verb || '').toLowerCase(), s = String(h.label).toUpperCase(), kI = VERB_KEY[verb], k = kI == null ? null : KEYS_BY[i][kI], kw = k ? (k.length > 1 ? 92 : 48) : 0, w = Math.min(400, measure(c, s, '900 22px ' + LOUD) + 44 + kw), bh = 54;
     // Top row: point up from below, so customers, order bubbles, the boss and the pass stay visible. Elsewhere: from above, clear of gauges and chop bars.
-    const up = h.y < 345, gauge = verb === 'chop' || verb === 'wait' || (verb === 'grab' && h.station && h.station.item && h.station.item.cooker), x = h.x + split * 14, ty = up ? h.y + 62 + bob : h.y - (gauge ? 112 : 66) - bob;
-    return { s, k, kw, w, bh, up, split, x, ty, bx: clamp(split ? h.x + split * (w / 2 + 5) : x, w / 2 + 12, W - w / 2 - 12), by: up ? ty + 16 : ty - 16 - bh };
+    const up = h.y < 345, gauge = verb === 'chop' || verb === 'wait' || (h.station && h.station.item && h.station.item.cooker), x = h.x + split * 14, ty = up ? h.y + 50 + bob : h.y - (verb === 'chop' ? 112 : gauge ? 136 : 66) - bob;
+    return { s, k, kw, w, bh, up, split, x, ty, bx: clamp(split ? h.x + split * (w / 2 + 5) : x, w / 2 + 122, W - w / 2 - 122), by: up ? ty + 13 : ty - 16 - bh };
   }
   function stepArrow(c, q, col, dx) {
     const { s, k, kw, w, bh, by, x, ty } = q, bx = q.bx + dx, d = q.up ? -1 : 1;
