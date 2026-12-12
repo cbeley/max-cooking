@@ -296,7 +296,7 @@
   scene('4-1-pre',
     'max sad: One more sec... no. Never mind.',
     'rosa neutral: You were hard on her.',
-    'max sad: She should have told us. But I never told you lot about the sign, either.',
+    'max sad: She should have told us. But I hid the truth about the sign for years.',
     'bandit neutral: I rob you backwards. Baron is a Dobbs. Rosa is a SPOON. Who here told anybody?',
     'dennis neutral: There are five of you. I count four. I do not like this soup.',
     'max neutral: Gran always set one plate too many. I thought she could not count.',
