@@ -5,6 +5,27 @@ import path from 'node:path';
 
 const OUT = 'max-cooking.html';
 
+/** Link preview tags, added only when SITE_URL says where the page will live (.github/workflows/pages.yml sets it). */
+function socialTags(site) {
+  if (!site) return [];
+  const base = site.replace(/\/*$/, '/');
+  const title = 'MAX COOKING';
+  const text = 'GOOD. PERFECT. MAX!!! ON FIRE. You decide when to pull it. A free arcade cooking game, right in your browser.';
+  const tag = (key, name, content) => ({ tag: 'meta', attrs: { [key]: name, content }, injectTo: 'head' });
+  return [
+    tag('name', 'description', text),
+    tag('property', 'og:type', 'website'),
+    tag('property', 'og:title', title),
+    tag('property', 'og:description', text),
+    tag('property', 'og:url', base),
+    tag('property', 'og:image', `${base}social.jpg`), // docs/media/social.jpg, copied there by the workflow
+    tag('property', 'og:image:width', '1600'),
+    tag('property', 'og:image:height', '800'),
+    tag('property', 'og:image:alt', 'The MAX COOKING logo with its chefs, customers and bosses'),
+    tag('name', 'twitter:card', 'summary_large_image'),
+  ];
+}
+
 /**
  * Puts every `<script src="...">` of index.html inside the page, in the same order, so the result is one file that runs
  * from file://. The code is copied unchanged. A missing script stops the build.
@@ -18,12 +39,13 @@ function singleFile() {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        return html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
+        const page = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
           const code = fs.readFileSync(path.join(root, src), 'utf8');
           // These would end or confuse an inline script element.
           if (/<\/script|<!--/i.test(code)) throw new Error(`${src} contains "</script" or "<!--"; split the string so it can be inlined`);
           return `<script>/* ${src} */\n${code}\n</script>`;
         });
+        return { html: page, tags: socialTags(process.env.SITE_URL) };
       },
     },
     generateBundle: {

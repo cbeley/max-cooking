@@ -1,0 +1,49 @@
+# Builds the one-file game and puts it on GitHub Pages at every push to main.
+# Needs one manual step, once: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# UNTESTED until that is done. Until then the deploy job fails; turn Pages on and run this again.
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: # one deployment at a time, and never stop one half way
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - name: Build the game and collect the site
+        run: |
+          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" # change this if the site gets its own domain
+          npm run build
+          mkdir _site
+          cp dist/max-cooking.html _site/index.html
+          cp docs/media/social.jpg LICENSE _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write # publish the site
+      id-token: write # prove to Pages where the deployment comes from
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
