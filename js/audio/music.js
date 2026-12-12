@@ -227,13 +227,13 @@ S.title = {
     { i: 'scratch', lo: .18, v: .9, c: 67, on: { I: null, C: '2. 1x 1. 2. 2x! 1. 1x 2x 2. 2x', V: '1x 1. 1x! 1x 2. 1x 1x 1. 1x! 2. 1x 1x 2x', B: '4. 2x 4. 2x 4.' } },
     { i: 'ep', lo: .2, v: 1, c: 62, on: { I: null, C: '6x 4x 6x', V: '3x! 5. 2x! 6.', B: '8x 8x' } },
     { i: 'pad', lo: .35, v: 1, c: 64, on: { B: '16x', C: '16x' } },
-    { i: 'vox', lead: 1, lo: .4, v: 1, on: {
+    { i: 'vox', lead: 1, lo: .12, v: 1, on: {
       I: '3g4! 3b4! 2d5! 2e5! 2d5! 4g5!|16.|3g4! 3b4! 2d5! 2e5! 2d5! 4g5!|8. 2d5 2e5 2f#5 2a5',
       C: '3g4! 3b4 2d5 2e5 2d5 4g5!|2. 2g5 1f#5 3d5 2e5 2d5 4b4|3g4! 3b4 2d5 2e5 2d5 4g5!|2. 2a5 1g5 3f#5 2e5 2d5 4a4|3g4! 3b4 2d5 2e5 2d5 4g5!|2. 2g5 1f#5 3e5 2c#5 2e5 4a5|3c5 3e5 2a5 2g5 2e5 4c5|2g5! 2. 2g5! 2. 2b5 1a5 3g5! 2.',
       C2: '3g4! 3b4 2d5 2e5 2d5 4g5!|2. 2g5 1f#5 3d5 2e5 2d5 4b4|3g4! 3b4 2d5 2e5 2d5 4b5!|2. 2a5 1g5 3f#5 2e5 2f#5 4a5|3g4! 3b4 2d5 2e5 2d5 4g5!|2. 2b5 1a5 3g5 2e5 2c#5 4e5|3c5 3e5 2a5 2c6 2a5 4f#5|2g5! 2. 2g5! 2. 2d5 1e5 3g5! 2.',
       V: '2. 1b4 1d5 2e5 2. 1g5 1e5 1d5 1b4 4d5|2. 1a4 1b4 2c#5 2. 1e5 1g5 1e5 1c#5 4e5|2. 1b4 1d5 2e5 2. 2g5 2a5 4b5|2a5 2g5 2e5 2c#5 2e5 6.|2. 1b4 1d5 2e5 2. 1g5 1e5 1d5 1b4 4d5|2. 1a4 1b4 2c#5 2. 1e5 1g5 1e5 1c#5 4e5|3g4! 3b4 2d5 2e5 2d5 4g5|2. 2g5 2a5 2c6 4a5 4f#5',
       B: '16.' } },
-    { i: 'bell', lo: .35, v: 1, on: { I: null, C: null, V: null, B: '6g4 6b4 4d5|4e5 4d5 8f#5|6e4 6g4 4c5|4d5 4c5 8g5|6g5 6e5 4b4|4d5 4f#5 8a5|4g5 4e5 4d#5 4f#5|8g5 4f#5 4a5' } },
+    { i: 'bell', lo: .12, v: 1, on: { I: null, C: null, V: null, B: '6g4 6b4 4d5|4e5 4d5 8f#5|6e4 6g4 4c5|4d5 4c5 8g5|6g5 6e5 4b4|4d5 4f#5 8a5|4g5 4e5 4d#5 4f#5|8g5 4f#5 4a5' } },
     { i: 'brass', lo: .5, v: 1, harm: 1, on: { I: 1, C: 1, V: null, B: null } },
     { i: 'brass', lo: .55, v: .85, c: 67, on: { I: null, C: null, V: '16.|10. 1x! 1. 2x! 2.|16.|2x! 2. 1x 1x! 10.', B: '16.|16.|16.|8. 2x 2x 4x!' } },
     { i: 'organ', lo: .68, v: .8, c: 72, on: { I: null, C: '2. 2x 2. 2x 2. 2x 2. 2x', V: null, B: '16x' } },
@@ -241,19 +241,21 @@ S.title = {
   ],
 };
 S.map = {
-  bpm: 92, key: 'C', scale: 'maj', spb: 16, swing: .3, gain: 1, form: ['A', 'A2', 'B', 'A', 'C'], loop: 0, max: 'A', rest: .62,
+  bpm: 92, key: 'C', scale: 'maj', spb: 16, swing: .3, gain: 1, form: ['A', 'A2', 'B', 'A2', 'C'], tone: [0, 4], loop: 0, max: 'A', rest: .74,
   secs: { A: { ch: 'Fmaj7|Em7 A7|Dm9|G9|Fmaj7|Em7 A7|Dm9 G9|C6' }, B: { ch: 'Am7|D9|Fmaj7|Fm6|Em7|A7|Dm9|G7s4' }, C: { ch: 'Fmaj7|Fmaj7|Em7|Am7|Dm9|G9|C6|C6 C7' } },
   parts: [
     { d: 'kickA', v: .9, on: { '*': 'X......x..X.....|X..x...x..X.....' } }, { d: 'rim', v: 1, on: { A: '....X.......X...', B: '....X.......X..o', C: null } },
-    { d: 'snareB', v: .7, on: { A2: '....x..-....x.-.', C: '....x.......x...' } }, { d: 'hat', v: .8, on: { '*': 'x.o-x.o-x.o-x.o-' } }, { d: 'shaker', lo: .4, v: .9, on: { '*': 'o-x-o-x-o-x-o-x-' } },
+    { d: 'snareB', v: .7, on: { A2: '....x..-....x.-.', C: '....x.......x...' } }, { d: 'tamb', lo: .35, v: .8, on: { A2: '....x.......x...', B: '....o..-....x.o-' } }, { d: 'hat', v: 1, on: { '*': 'x.o-x.o-x.o-x.o-' } }, { d: 'shaker', lo: .4, v: .9, on: { '*': 'o-x-o-x-o-x-o-x-' } },
     { d: 'conga', lo: .6, v: .8, on: { '*': '......x.x.....xo' } },
     { i: 'bassR', v: 1, on: { A: '6r! 2. 1r 1. 2f 2o 2n|6r! 2. 2r 2. 2f 2n', B: '6r! 2r 4f 2o 2n', C: '4r! 2. 2f 4o 2f 2r' } },
     { i: 'ep', lo: .1, v: 1.1, c: 62, on: { '*': '6x 2. 2x 6.|5x 3. 8x', B: '8x 2. 6x' } }, { i: 'nylon', lo: .3, v: .9, c: 66, on: { '*': '4. 2x 2. 1x 1. 2x 4.', B: '2. 2x 4. 2. 2x 4.' } }, { i: 'pad', lo: .45, v: .9, c: 64, on: { B: '16x', C: '16x' } },
-    { i: 'ther', lead: 1, lo: .4, v: .72, on: {
-      A: '3c5 3e5 2g5 2a5 2g5 4c6|2. 2b5 2g5 2e5 2. 2c#5 2e5 2g5|6f5 2e5 4d5 2c5 2a4|4b4 2d5 2f5 8a5|3c5 3e5 2g5 2a5 2g5 4c6|2. 2b5 2g5 2e5 4c#5 2e5 2a5|2f5 2e5 2d5 2a5 2g5 2f5 2d5 2b4|6c5 2e5 4g5 4.',
+    { i: 'ther', lead: 1, lo: .12, v: .86, on: { // a whistled stroll: lazy falling call, then a breath for the guitar to answer
+      A: '2. 2a5 3c6 3a5 2g5 4e5~|6g5~ 2. 2c#5 2e5 4g5|2. 2f5 3a5 3f5 2e5 4c5~|6d5 2. 2b4 2d5 4f5|2. 2a5 3c6 3a5 2g5 4e5~|3g5 3b5 2g5 4a5 4c#6~|3d6! 3c6 2a5 3f5 3g5 2b5|6c6 2g5 4e5 4.',
+      A2: '2. 2a5 3c6 3a5 1g5 1a5 4e5~|4g5 2. 2b4 2c#5 2e5 2g5 2a5|2. 2f5 3a5 3f5 1e5 1f5 4c5~|4d5 2. 2g4 2b4 2d5 2f5 2a5|2. 2a5 3c6 3e6! 2c6 4a5~|3b5 3g5 2e5 3a5 3g5 2c#5|3d5 3f5 2a5 3g5 3b5 2d6|2c6! 2. 2c6! 2. 2g5 2a5 4.',
       B: '4e5 4c5 4a4 2c5 2e5|8f#5 2e5 2d5 4a4|4e5 4c5 4a4 2c5 2f5|6f5 2d5 8c5|3b4 3d5 2g5 2a5 2g5 4b5|2. 2a5 2g5 2e5 4c#5 4e5|4f5 4a5 4c6 4a5|12g5 4.', C: '16.' } },
-    { i: 'bell', lo: .4, v: .9, on: { A: null, B: null, C: '6c5 6e5 4g5|4a5 4g5 8c6|4b5 4g5 8e5|4c6 4a5 8e5|6d5 6f5 4a5|4b5 4a5 8f5|3e5 3g5 2c6 8a5|4g5 4e5 4a#5 4g5' } },
-    { i: 'nylon', lo: .6, v: .8, harm: 1, on: { A2: 1, B: 1 } }, { i: 'koto', lo: .72, v: .7, arp: [0, 2, 1, 3], every: 2, c: 76, on: { '*': 1 } },
+    { i: 'nylon', lo: .3, v: 1.15, on: { A: '16.|6. 1b4 1d5 8.|16.|4. 1d5 1f5 2d5 8.|16.|16.|16.|10. 1g4 1a4 1c5 1d5 2e5', A2: '16.|4. 1g4 1b4 10.|16.|4. 1b4 1d5 10.|16.|16.|16.|12. 1g5 1e5 2c5', B: null, C: '8. 2. 2c5 2a4 2c5|8. 2e5 2c5 2a4 2g4|8. 2. 2b4 2g4 2b4|8. 2c5 2e5 2g5 2a5|8. 2. 2a4 2f4 2a4|16.|16.|16.' } },
+    { i: 'bell', lo: .12, v: 1, on: { A: null, B: null, C: '2c6 2a5 2. 2e5 4f5 4a5|3g5 3e5 2c5 8.|2b5 2g5 2. 2d5 4e5 4g5|3e5 3c5 2a4 8.|2a5 2f5 2. 2c5 4d5 4f5|3d5 3f5 2a5 8b5|3e5 3g5 2c6 8a5|4g5 4e5 4a#5 4g5' } },
+    { i: 'nylon', lo: .6, v: .8, harm: 1, on: { A2: 1 } }, { i: 'koto', lo: .72, v: .7, arp: [0, 2, 1, 3], every: 2, c: 76, on: { '*': 1 } },
   ],
 };
 S.diner = {
@@ -266,7 +268,7 @@ S.diner = {
     { i: 'upr', v: 1, walk: 1, on: { A: 1, B: '3r! 2r 1f 3o 2f 1r', S: '3e2! 6. 2. 1e2|12.|3e2! 6. 2. 1e2|3e2 3g#2 3b2 3d3|3a2! 6. 2. 1a2|12.|3b2! 3b2 3d#3 3f#3|3a3 3f#3 3d#3 3b2' } },
     { i: 'chug', lo: .18, v: 1, c: 62, on: { '*': '3. 2x! 1. 3. 2x! 1x', B: '2x 1x 2x! 1x 2x 1x 2x! 1x', S: '2x! 8. 2x!|12.' } },
     { i: 'organ', lo: .45, v: .75, c: 69, on: { A: null, A2: '2. 1x 2. 1x 2. 1x 2. 1x', A3: '2. 1x 2. 1x 2. 1x 2. 1x', B: '12x', S: null } },
-    { i: 'twang', lead: 1, lo: .4, v: 1, on: {
+    { i: 'twang', lead: 1, lo: .12, v: 1, on: {
       A: '3e4! 2g#4 1b4 2c#5 1b4 3e5!|2. 1e5 2d5 1b4 2c#5 1b4 3g#4|3e4! 2g#4 1b4 2c#5 1b4 3e5!|2. 1e5 2g5 1e5 2d5 1b4 3d5|3a4! 2c#5 1e5 2f#5 1e5 3a5!|2. 1a5 2g5 1e5 2f#5 1e5 3c#5|3e5! 2g#5 1b5 2c#6 1b5 3g#5|2. 1g#5 2f5 1c#5 2b4 1c#5 3f5|3f#5 2e5 1c#5 2a#4 1c#5 3e5|3d#5 2f#5 1a5 2b5 1a5 3f#5|2e5! 1. 2e5! 1. 2c#5 1b4 3e5!|2. 1b4 2c#5 1d#5 2f#5 1a5 3b5',
       A2: '3e4! 2g#4 1b4 2c#5 1b4 3e5!|1e5 1g5 1g#5 2b5 1g#5 2e5 1c#5 3b4|3e4! 2g#4 1b4 2c#5 1b4 3g#5!|2b5 1g#5 2e5 1d5 2b4 1g#4 3d5|3a4! 2c#5 1e5 2f#5 1e5 3a5!|1a5 1c6 1c#6 2a5 1f#5 2e5 1c#5 3a4|3e5! 2g#5 1b5 2c#6 1b5 3e6|2b5 1g#5 2f5 1g#5 2c#5 1f5 3b5|2a#5 1f#5 2e5 1f#5 2c#5 1e5 3a#4|2b4 1d#5 2f#5 1a5 2b5 1a5 3f#5|2e5! 1. 2e5! 1. 2g#5 1f#5 3e5!|6. 2e5 1d#5 2d5 1b4',
       B: '12g#5*|6e5* 6c#5*|12a5*|6e5* 6c#5*|3e5! 2g#5 1b5 2c#6 1b5 3e6!|2. 1e6 2b5 1g#5 3e5 3g#5|12a#5*|6b5* 6f#5*',
@@ -275,7 +277,7 @@ S.diner = {
   ],
 };
 S.neon = {
-  bpm: 108, key: 'F#', scale: 'min', spb: 16, swing: .06, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B'], loop: 0, max: 'B', hook: 'A',
+  bpm: 108, key: 'F#', scale: 'min', spb: 16, swing: .06, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B'], loop: 0, max: 'B', hook: 'A', tone: [0, 1.5],
   secs: { A: { ch: 'Dmaj7|E9|C#m7|F#m7|Dmaj7|E9|C#m7 F#7|Bm7 E7s4' }, B: { ch: 'Dmaj9|E|C#m7|F#m7|Bm7|C#7|F#m7|E7s4 E7' }, C: { ch: 'Bm9|Bm9|C#m7|C#m7|Dmaj7|Dmaj7|E7s4|C#7' } },
   parts: [
     { d: 'kickE', v: .95, on: { A: 'X.....x.X.......|X..x....X.x.....', B: 'X...X...X...X...', C: 'X.........x.....' } }, { d: 'snareG', v: 1, on: { '*': '....X.......X...', C: '........X.......' } }, { d: 'clap', lo: .4, v: .7, on: { B: '....X.......X...' } },
@@ -283,26 +285,27 @@ S.neon = {
     { i: 'slap', v: 1, on: { A: '2r! 1. 1r 2o! 1. 1r 2. 1f 1s 2o! 2n|3r! 1. 1r 1o! 2. 1r 1. 1s 1f 2o! 2n', B: '2r 2o! 2r 2o! 2r 2o! 1r 1s 2o!', C: '8r! 4. 2f 2o' } },
     { i: 'ep', lo: .18, v: 1, c: 63, on: { A: '3x! 3. 2x 2. 6x', B: '2. 4x 2. 4x 4x', C: '16x' } }, { i: 'pad', lo: .22, v: 1.1, c: 64, on: { '*': '16x' } },
     { i: 'scratch', lo: .5, v: .8, c: 70, on: { A: '2. 1x 1x 2. 1x 1. 2. 1x 1x 2. 2x!', B: '2. 2x 2. 2x 2. 2x 1x 1x 2x' } },
-    { i: 'bell', lead: 1, lo: .4, v: 1.25, on: {
+    { i: 'bell', lead: 1, lo: .12, v: 1.25, on: {
       A: '3f#4! 3a4 2c#5 2d5 2c#5 4f#5!|2. 2g#5 2f#5 2e5 3b4 3d5 2e5|3e4! 3g#4 2b4 2c#5 2b4 4e5!|2. 2e5 2c#5 2a4 4b4 4c#5|3f#4! 3a4 2c#5 2d5 2c#5 4f#5!|2. 2g#5 2a5 2b5 4g#5 4e5|3e5 3g#5 2b5 2a#5 2f#5 4e5|2d5 2f#5 2a5 2b5 8e5',
       B: '6a5! 2g#5 4f#5 4c#5|6b5! 2a5 4g#5 4e5|6g#5! 2f#5 4e5 4b4|3f#5! 3a5 2c#6 2d6 2c#6 4a5|4d5 4f#5 4a5 4b5|6g#5! 2f5 4c#5 4f5|12f#5! 2c#5 2e5|4a5 4b5 4g#5 4e5', C: '16.' } },
-    { i: 'ssaw', lo: .5, v: .55, dbl: 0, on: { B: 1 } }, { i: 'vox', lo: .45, v: .85, on: { A: null, B: null, C: '12f#4 4a4|4c#5 4d5 8c#5|12e4 4g#4|4b4 4c#5 8e5|6f#4 6a4 4c#5|4d5 4c#5 8f#5|8e5 8a5|8g#5 4f5 4b5' } },
+    { i: 'ssaw', lo: .5, v: .55, dbl: 0, on: { B: 1 } }, { i: 'vox', lo: .12, v: .85, on: { A: null, B: null, C: '12f#4 4a4|4c#5 4d5 8c#5|12e4 4g#4|4b4 4c#5 8e5|6f#4 6a4 4c#5|4d5 4c#5 8f#5|8e5 8a5|8g#5 4f5 4b5' } },
     { i: 'koto', lo: .62, v: .9, on: { A: '8. 2c#6 2a5 2f#5 2e5|16.|8. 2b5 2g#5 2e5 2c#5|8. 2e5 2a5 2c#6 2e6|8. 2c#6 2a5 2f#5 2e5|16.|16.|8. 2d6 2b5 2a5 2e5', B: null } },
     { i: 'puls', lo: .7, v: .9, arp: [0, 1, 2, 3, 1, 2, 3, 2], every: 1, c: 75, on: { '*': 1 } },
   ],
 };
 S.inferno = {
-  bpm: 100, key: 'D', scale: 'min', spb: 16, swing: .1, gain: 1, form: ['A', 'A2', 'B', 'A3', 'C', 'B2'], loop: 0, max: 'A', hook: 'A',
+  bpm: 100, key: 'D', scale: 'min', spb: 16, swing: .1, gain: 1, form: ['A', 'A2', 'B', 'A3', 'C', 'B2'], loop: 0, max: 'A', hook: 'A', tone: [-3, 4],
   secs: { A: { ch: 'Dm|Dm|Gm|A7|Dm|Bb|Gm A7|Dm' }, B: { ch: 'Bb|C|Dm|Dm|Bb|C|A7|A7' }, C: { ch: 'Dm|Dm|C|C|Bb|Bb|A7|A7' } },
   parts: [
-    { d: 'kickE', v: .95, on: { '*': 'X...x...X...x...', B: 'X...X...X...X...', C: 'X.....x.....x...' } }, { d: 'snare', v: .75, on: { '*': '......x.......x.', A3: '...x..x....x..x.', C: '...x..x....x..x.' } }, { d: 'guiro', v: 1, on: { '*': 'X...X...X...X...' } }, { d: 'guiroS', v: 1, on: { '*': '..xx..xx..xx..xx' } },
-    { d: 'bell', lo: .3, v: .8, on: { A: 'x...x...x...x...', B: 'x.o.x.oox.o.x.oo', C: 'x...x...x...x...' } }, { d: 'conga', lo: .2, v: .95, on: { '*': '......xx......xx' } }, { d: 'slapc', lo: .45, v: .9, on: { '*': '....x.......x...' } }, { d: 'timb', lo: .62, v: .8, on: { '*': '................|............x.xx', B: '..x..x..x..x..x.' } }, { d: 'shaker', lo: .74, v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } },
-    { i: 'bassS', v: 1.05, on: { '*': '6r! 2. 4f! 4o|6r! 2. 4f! 2t 2n', B: '4r! 2. 2r 4f! 4o!', C: '3r! 3r 2r 2. 2f 4o' } },
+    { d: 'kick', v: .84, on: { '*': 'X...x...X...x...', B: 'X...X...X...X...', C: 'X.....x.....x...' } }, { d: 'snare', v: .75, on: { '*': '......x.......x.', A3: '...x..x....x..x.', C: '...x..x....x..x.' } }, { d: 'guiro', v: 1.3, on: { '*': 'X...X...X...X...' } }, { d: 'guiroS', v: 1.25, on: { '*': '..xx..xx..xx..xx' } },
+    { d: 'bell', lo: .15, v: .95, on: { A: 'x...x...x...x...', B: 'x.o.x.oox.o.x.oo', C: 'x...x...x...x...' } }, { d: 'conga', lo: .2, v: .95, on: { '*': '......xx......xx' } }, { d: 'slapc', lo: .45, v: .9, on: { '*': '....x.......x...' } }, { d: 'timb', lo: .62, v: .8, on: { '*': '................|............x.xx', B: '..x..x..x..x..x.' } }, { d: 'shaker', lo: .45, v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } },
+    { i: 'bassS', v: .86, on: { '*': '6r! 2. 4f! 4o|6r! 2. 4f! 2t 2n', B: '4r! 2. 2r 4f! 4o!', C: '3r! 3r 2r 2. 2f 4o' } },
     { i: 'reed', lo: .18, v: .9, c: 67, on: { '*': '2. 2x 2. 2x 2. 2x 2. 2x', B: null } }, { i: 'stab', lo: .3, v: .6, c: 64, on: { '*': null, C: '3x! 3x! 2x! 8.', B: '2. 2x! 2. 2x! 2. 2x! 2. 2x!' } },
-    { i: 'brass', lead: 1, lo: .4, v: 1.1, on: {
+    { i: 'nylon', lo: .12, v: 1.1, c: 69, on: { '*': '2. 1x! 1x 2. 2x! 2. 1x! 1x 2. 2x!', B: '2. 2x! 2. 1x 1x 2. 2x! 2. 2x' } },
+    { i: 'brass', lead: 1, lo: .12, v: 1.1, on: {
       A: '3d4! 3f4 2a4 2a#4 2a4 4d5!|2. 2d5 2c5 2a4 2c5 2a4 4f4|3g4! 3a#4 2d5 2d#5 2d5 4g5!|2. 2g5 2e5 2c#5 2e5 2c#5 4a4|3d4! 3f4 2a4 2a#4 2a4 4d5!|2. 2d5 2f5 2d5 2a#4 2c5 4d5|2a#4 2d5 2g5 2a#5 2a5 2g5 2e5 2c#5|4d5! 2. 2a4 2d5! 2d5! 4.',
       C: '3d4! 3f4! 2a4! 8.|10. 2a4 2c5 2d5|3c4! 3e4! 2g4! 8.|10. 2g4 2a#4 2c5|3d4! 3f4! 2a#4! 8.|10. 2d5 2f5 2d5|3c#5! 3e5! 2g5! 8.|2a5 2g5 2e5 2c#5 2a4 2c#5 2e5 2g5', B: '16.' } },
-    { i: 'reed', lo: .38, v: 1.15, on: { A: null, C: null, B: '4d5! 2f5 2. 4a#5 4a5|4g5! 2e5 2. 4c5 4e5|3f5! 3e5 2d5 8a5|2. 2a5 2g5 2f5 2e5 2f5 4d5|4d5! 2f5 2. 4a#5 4d6|4c6! 2a#5 2g5 4e5 4g5|3a5! 3g5 2e5 2c#5 2e5 4g5|2a5! 2. 2a5! 2. 2a5 2b5 2c#6 2e6' } },
+    { i: 'reed', lo: .1, v: 1.2, on: { A: null, C: null, B: '4d5! 2f5 2. 4a#5 4a5|4g5! 2e5 2. 4c5 4e5|3f5! 3e5 2d5 8a5|2. 2a5 2g5 2f5 2e5 2f5 4d5|4d5! 2f5 2. 4a#5 4d6|4c6! 2a#5 2g5 4e5 4g5|3a5! 3g5 2e5 2c#5 2e5 4g5|2a5! 2. 2a5! 2. 2a5 2b5 2c#6 2e6' } },
     { i: 'twang', lo: .6, v: .75, on: { A2: '10. 2a5 2f5 2d5|8d5 4. 4.|10. 2g5 2d5 2a#4|12. 2e5 2g5|10. 2a5 2f5 2d5|12a#4 4.|16.|8. 2a5 2. 2d6 2.', A3: '10. 2a5 2f5 2d5|8d5 4. 4.|10. 2g5 2d5 2a#4|12. 2e5 2g5|10. 2a5 2f5 2d5|12a#4 4.|16.|8. 2a5 2. 2d6 2.', B: null } },
     { i: 'brass', lo: .62, v: .75, c: 66, on: { A: null, B: '6. 2x! 6. 2x!|2x! 2. 2x! 10.', C: null } }, { i: 'mando', lo: .7, v: .6, harm: 1, on: { A: 1, C: 1 } }, { i: 'arp2', lo: .76, v: .9, arp: [0, 1, 2, 1], every: 1, c: 74, on: { '*': 1 } },
   ],
@@ -314,7 +317,7 @@ S.volcano = {
     { d: 'kick', v: .95, on: { '*': 'X.....X.....', E: 'X..X..X..X..' } }, { d: 'snareB', v: .8, on: { '*': '...X.....X..', A2: '...X.o...X.o', E: 'x-ox-ox-ox-o', Z: 'x.ox.oxxxXXX' } }, { d: 'tamb', v: 1, on: { '*': 'XooXooXooXoo' } },
     { d: 'hat', lo: .3, v: .8, on: { '*': 'x-ox-ox-ox-o' } }, { d: 'tom', lo: .25, v: .95, on: { '*': null, E: 'X..x..X..xxx', Z: 'X.xX.xX.xXXX' } }, { d: 'clap', lo: .5, v: .7, on: { '*': '...X.....X..' } }, { d: 'block', lo: .7, v: .8, on: { '*': 'x.xx.xx.xx.x' } },
     { i: 'upr', v: 1, on: { '*': '2r! 1. 2f 1. 2o! 1. 2f 1n', E: '2r! 1r 2r 1r 2o! 1r 2r 1r' } }, { i: 'nylon', lo: .15, v: .95, c: 62, on: { '*': '2. 1x 1x! 1. 1x 2. 1x 1x! 1. 1x' } }, { i: 'reed', lo: .25, v: .7, c: 66, on: { '*': '3. 2x! 1. 3. 2x! 1.', B: '6x 6x', E: '12x' } },
-    { i: 'mando', lead: 1, lo: .4, v: 1.2, on: {
+    { i: 'mando', lead: 1, lo: .12, v: 1.2, on: {
       A: '1a4! 1c5 1e5 1f5! 1e5 1a5 2e5! 1c5 3a4|1g#4! 1b4 1e5 1f5! 1e5 1g#5 2e5! 1d5 3b4|1g#4! 1b4 1d5 1e5! 1d5 1g#5 2b5! 1g#5 3e5|1a5! 1g#5 1a5 1b5! 1a5 1g#5 3a5! 3e5|1d5! 1f5 1a5 1a#5! 1a5 1d6 2a5! 1f5 3d5|1c5! 1e5 1a5 1b5! 1a5 1c6 2a5! 1e5 3c5|1b5! 1a5 1g#5 1f5! 1e5 1d5 1c5! 1b4 1a4 1g#4! 1b4 1e5|3a4! 3a5! 3a4! 3.',
       B: '2e5! 1g5 2c6! 1g5 2e5! 1g5 3c6!|2d5! 1g5 2b5! 1g5 2d5! 1g5 3b5!|2f5! 1g5 2b5! 1d6 2b5! 1g5 2f5 1d5|1e5! 1f5 1g5 1a5! 1g5 1c6 3g5! 3e5|1f5! 1a5 1c6 1d6! 1c6 1f6 2c6! 1a5 3f5|1e5! 1g5 1c6 1d6! 1c6 1e6 2c6! 1g5 3e5|1g#5! 1b5 1d6 1e6! 1d6 1b5 2g#5! 1e5 3b5|3a5! 3e5! 3a5! 3.',
       E: '12a4*|6c5* 6f5*|12b4*|6d5* 6g5*|12b4*|6d5* 6g#5*|3e5* 3g#5* 3b5* 3d6*|3f5* 3a5* 3c6* 3d#6*', Z: '1a#4! 1c#5 1f5 1f#5! 1f5 1a#5 3f5! 3c#5|1a4! 1c5 1f5 1g5! 1f5 1a5 3c6! 3a5|1g#4! 1b4 1e5 1f5! 1e5 1g#5 3b5! 3g#5|3e5* 3g#5* 3b5* 3d6*' } },
@@ -323,16 +326,20 @@ S.volcano = {
   ],
 };
 S.orbit = {
-  bpm: 122, key: 'E', scale: 'min', spb: 16, swing: 0, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B2'], loop: 0, max: 'B', hook: 'B',
+  bpm: 122, key: 'E', scale: 'min', spb: 16, swing: 0, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B2'], loop: 0, max: 'B', hook: 'B', tone: [-1, 4],
   secs: { A: { ch: 'Em9|C Em9|Cmaj7|Cmaj7|Am9|Am9|Bm7|B7' }, B: { ch: 'Cmaj7|D|Bm7|Em7|Cmaj7|D|Em9|Em9' }, C: { ch: 'Am9|Am9|Em9|Em9|Fmaj7|Fmaj7|B7s4|B7' } },
   parts: [
-    { d: 'kick', v: 1, on: { '*': 'X...X...X...X...', C: 'X.......X.......' } }, { d: 'clap', v: .85, on: { '*': '....X.......X...', C: null } }, { d: 'snare', lo: .5, v: .55, on: { B: '....X..-....X.-.' } }, { d: 'ohat', v: .95, on: { '*': '..X...X...X...X.' } }, { d: 'hat', lo: .3, v: .8, on: { '*': 'x-.-x-.-x-.-x-.-' } },
+    { d: 'kick', v: 1, on: { '*': 'X...X...X...X...', C: 'X.......X.......' } }, { d: 'clap', v: .85, on: { '*': '....X.......X...', B2: '....X..x....X.x.', C: null } }, { d: 'snare', lo: .5, v: .55, on: { B: '....X..-....X.-.' } }, { d: 'ohat', v: .95, on: { '*': '..X...X...X...X.' } }, { d: 'hat', lo: .3, v: .8, on: { '*': 'x-.-x-.-x-.-x-.-' } },
     { d: 'zap', lo: .6, v: .8, on: { '*': '................|..............x.|................|..........x..x..' } }, { d: 'tom', lo: .55, v: .7, on: { C: '...x..x...x.....' } }, { d: 'shaker', lo: .72, v: .9, on: { '*': 'o-x-o-x-o-x-o-x-' } },
-    { i: 'bassS', v: 1, on: { '*': '2r 2o! 2r 2o! 2r 2o! 2r 1o! 1n', C: '4r! 2. 2r 4f 4o' } }, { i: 'arp2', lo: .12, v: 1.15, arp: [0, 2, 1, 3, 2, 1, 3, 2], every: 1, c: 69, on: { '*': 1 } }, { i: 'pad', lo: .2, v: 1.1, c: 64, on: { '*': '16x' } }, { i: 'stab', lo: .35, v: .8, c: 66, on: { A: '3x! 3x 10.', B: '3x! 3x 2. 2x! 6.', C: null } },
-    { i: 'ther', lead: 1, lo: .4, v: 1, on: {
-      A: '6e4 6g4~ 4b4~|4c5~ 4b4~ 8e5~|6g4 6b4~ 4d5~|4e5~ 4d5~ 8g5~|6c5 6e5~ 4g5~|4a5~ 4g5~ 8e5~|8f#5 8d5~|4d#5 4f#5~ 8b5~',
-      B: '3e4! 3g4 2b4 2c5 2b4 4e5~|2. 2e5 2f#5 2a5~ 2f#5 2e5 4d5|3d5! 3f#5 2a5 2b5 2a5 4f#5~|2. 2g5 2e5 2d5 4b4 4d5~|3e4! 3g4 2b4 2c5 2b4 4e5~|2. 2e5 2f#5 2a5 2b5 2a5 4d6~|3b5! 3g5 2e5 2g5 2e5 4b4|8e5~ 2. 2b4 2d5 2e5', C: '12e5 4c5~|8b4~ 8e5~|12g5~ 4f#5~|8e5~ 8b4~|12a4 4c5~|8e5~ 8c5~|8e5 8f#5~|8a5~ 8d#5~' } },
-    { i: 'bell', lo: .45, v: .95, dbl: 12, on: { B: 1 } }, { i: 'ssaw', lo: .6, v: .62, harm: 1, on: { B: 1 } }, { i: 'choir', lo: .55, v: .9, c: 66, on: { A: '16x', C: '16x' } }, { i: 'puls', lo: .75, v: .9, arp: [3, 2, 1, 0, 2, 1], every: 1, c: 80, on: { '*': 1 } },
+    { i: 'bassS', v: 1, on: { '*': '2r 2o! 2r 2o! 2r 2o! 2r 1o! 1n', B: '2r! 1o 1r 2. 1o! 1r 2r! 1o 1f 1. 1s 1o! 1n', C: '4r! 2. 2r 4f 4o' } }, { i: 'arp2', lo: .12, v: 1.15, arp: [0, 2, 1, 3, 2, 1, 3, 2], every: 1, c: 69, on: { '*': 1 } }, { i: 'pad', lo: .2, v: 1.1, c: 64, on: { '*': '16x' } }, { i: 'stab', lo: .35, v: .8, c: 66, on: { A: '3x! 3x 10.', B: '3x! 3x 2. 2x! 6.', C: null } },
+    { i: 'ther', lead: 1, lo: .12, v: 1, on: { // A: a radio signal from deep space (short short long) and its answer. B: the octave leap. C: free floating.
+      A: '1b4! 1. 1b4 1. 2b4 2. 2d5 2b4 4e5~|2. 2g5 2e5 2c5 2. 2b4 4d5|1b4! 1. 1b4 1. 2b4 2. 2e5 2c5 4g5~|2. 2e5 2g5 2a5 8b5~|1c5! 1. 1c5 1. 2c5 2. 2e5 2c5 4g5~|2. 2a5 2g5 2e5 2. 2c5 4e5|1d5! 1. 1d5 1. 2d5 2. 2f#5 2d5 4a5~|4b5 2. 2a5 2f#5 2d#5 4f#5',
+      A2: '1b4! 1. 1b4 1. 2b4 2. 2d5 2b4 4e5~|2. 2g5 2c6 2g5 2. 2f#5 4d5|1b4! 1. 1b4 1. 2b4 2. 2e5 2c5 4g5~|2b5! 2. 2g5 2. 2e5 2g5 4b5~|1c5! 1. 1c5 1. 2c5 2. 2e5 2c5 4g5~|2. 2c6 2a5 2g5 2. 2e5 4g5|1d5! 1. 1d5 1. 2d5 2. 2f#5 2d5 4a5~|2b4 2d#5 2f#5 2a5 2b5 2a5 4f#5',
+      B: '4e5! 2. 2b5~ 2. 2a5 2g5 2e5|6f#5~ 2. 2d5 2e5 4f#5|4d5! 2. 2a5~ 2. 2g5 2f#5 2d5|6e5~ 2. 2b4 2d5 4e5|4e5! 2. 2b5~ 2. 2c6 2b5 2g5|3a5! 3f#5 2a5 8d6~|3b5! 3g5 2e5 3d5 3e5 2g5|8e5~ 2. 2b4 2d5 2d#5',
+      B2: '4e5! 2. 2b5~ 1. 1a5 1b5 1a5 2g5 2e5|4f#5~ 2. 2a5 2f#5 2e5 4d5|4d5! 2. 2a5~ 1. 1g5 1a5 1g5 2f#5 2d5|4e5~ 2. 2g5 2e5 2d5 4b4|4e5! 2. 2b5~ 2. 2c6 2d6 2b5|3a5! 3c6 2a5 8d6~|3e6! 3d6 2b5 3g5 3a5 2b5|6e5~ 2. 2g5 2b5 4e5',
+      C: '10e5 2c5 2d5 2e5|6g5~ 2. 8e5~|10b4 2g4 2a4 2b4|6d5~ 2. 8b4~|10c5 2a4 2c5 2e5|6f5~ 2. 8a5~|8b5~ 4a5 4f#5|6d#5~ 2. 8b5~' } },
+    { i: 'scratch', lo: .45, v: .95, c: 70, on: { A: '1. 1x 1x! 5. 1. 1x 1x! 5.', B: '1x 1. 1x! 1x 1. 1x 1x! 1. 1x 1. 1x! 1x 1. 1x 1x! 1x', C: null } },
+    { i: 'bell', lo: .45, v: .95, dbl: 12, on: { A: 1, B: 1 } }, { i: 'ssaw', lo: .6, v: .62, harm: 1, on: { B: 1 } }, { i: 'choir', lo: .55, v: .9, c: 66, on: { A: '16x', C: '16x' } }, { i: 'puls', lo: .75, v: .9, arp: [3, 2, 1, 0, 2, 1], every: 1, c: 80, on: { '*': 1 } },
   ],
 };
 S.results = {
@@ -341,18 +348,37 @@ S.results = {
   parts: [
     { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x...x...x.' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-' } }, { d: 'clap', lo: .3, v: .8, on: { '*': '....X.......X...' } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'tamb', lo: .4, v: .9, on: { '*': 'o.x.o.x.o.x.o.x.' } }, { d: 'conga', lo: .7, v: .8, on: { '*': '...o..x....o..xx' } },
     { i: 'bassR', v: 1.05, on: { '*': '3r! 1. 1r 1. 2o 2. 1f 1s 2o 2n|3r! 3r 2o! 2. 2f 2r 2n' } }, { i: 'organ', lo: .15, v: 1, c: 66, on: { A: '3x! 3x 2x 2. 2x 4x', B: '8x 8x' } }, { i: 'scratch', lo: .4, v: .8, c: 68, on: { '*': '2. 1x 1x 2. 2x! 2. 1x 1x 2. 2x!' } },
-    { i: 'brass', lead: 1, lo: .35, v: 1.15, on: {
+    { i: 'brass', lead: 1, lo: .12, v: 1.15, on: {
       A: '3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2c6 2a5 2g5 3e5 3g5 2a5|3f5! 3a5 2c6 2d6 2c6 4a5|2. 2g5 2a5 2c6 4d6 4.|3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2b5 2g#5 2b5 4d6 4b5|4c6! 4a5 4g#5 4f5|2g5 2c5 2d5 2g5 4c6! 4.',
       B: '4c5! 4e5 6a5 2g5|4f#5! 4d5 8a5|4a5! 2g5 2f5 4c5 4f5|6e5! 2g5 8c6|2d5 2f5 2a5 2c6 4a5 4f5|3g5! 3b5 2d6 2e6 2d6 4b5|12c6! 4.|2. 2d5 2g5 2c6 8d6' } },
     { i: 'brass', lo: .45, v: .7, harm: 1, on: { '*': 1 } }, { i: 'vox', lo: .6, v: .7, dbl: -12, on: { A2: 1, B: 1 } }, { i: 'choir', lo: .5, v: .8, c: 67, on: { '*': '16x' } }, { i: 'bell', lo: .7, v: .6, arp: [0, 1, 2, 3], every: 2, c: 80, on: { '*': 1 } },
   ],
 };
 
-// Boss: rebuilds the world's own hook inside a menacing minor progression, in that world's key, meter and timbre.
+// Bosses: one shape (riff, hook, riff, hook, breakdown, hook a semitone up), but every boss has its own riff, chords and quoted tune, in its world's meter and timbre.
+// riff and chords are written in C minor and moved to the world's key. quote: [instrument, section] of the world's song that turns into the battle hymn.
 const WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
 const BOSSKIT = {
-  diner: { bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr' }, neon: { bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS' },
-  inferno: { bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS' }, volcano: { bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr' }, orbit: { bpm: 146, lead: 'ther', low: 'ssaw', stab: 'stab', perc: ['zap', '..x...x....x..x.'], sn: 'snareG', bass: 'bassS' },
+  diner: { // surf guitar chase with blue notes
+    bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr', quote: ['twang', 'A'], gain: 1,
+    R: 'Cm|Cm|Cm|Cm|Fm|Fm|Ab|G7', H: 'Cm|Cm|Fm|Fm|Cm|Ab|G7|Cm',
+    riff: '3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 3c4! 3.|3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 2f4 1f#4 3g4!|3f4! 2f4 1f4 2g#4 1a#4 1b4! 1a#4 1g#4|2. 1d#4 2f4 1g#4 3f4! 3.|3g#4! 2g#4 1c5 3d#5! 3c5|3b4! 2g4 1b4 2d5 1f5 3g5!' },
+  neon: { // synthwave pursuit: straight eighths with the accents walking over the beat
+    bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS', quote: ['bell', 'B'], gain: 1,
+    R: 'Cm|Cm|Ab|Bb|Cm|Cm|Fm|G7', H: 'Ab|Bb|Gm|Cm|Fm|G7|Cm|G7',
+    riff: '2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2g#3! 2g#3 2d#4! 2g#3 2c5! 2g#3 2a#4 2g#4|2a#3! 2a#3 2f4! 2a#3 2d5! 2a#3 2c5 2a#4|2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2f3! 2f3 2c4! 2f3 2g#4! 2f3 2g4 2f4|2g3! 2b3 2d4 2f4 2g4! 2b4 2d5 2f5' },
+  inferno: { // a devil's tango: habanera rhythm, rocking between the root and the half step above it
+    bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS', quote: ['reed', 'B'], gain: 1,
+    R: 'Cm|C#|Cm|C#|Cm|Ab|Fm|G7', H: 'Ab|Bb|Cm|Cm|Ab|Bb|G7|G7',
+    riff: '3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3d#4! 1c#4 4g#3|3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3g#4! 1f4 4c#4|3c4! 1c4 2. 2d#4 3g4! 1d#4 4c4|3g#3! 1g#3 2. 2c4 3a#3! 1g#3 4d#4|3f3! 1f3 2. 2g#3 3g3! 1f3 4c4|3g3! 3b3! 2d4! 3f4! 3g4! 2b4!' },
+  volcano: { // tarantella in a rage: chromatic triplets that snap into three stamps
+    bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr', quote: ['mando', 'A'], gain: 1,
+    R: 'Cm|Cm|G7|G7|Cm|Cm|Ab|G7', H: 'Cm|C#|G7|Cm|Fm|Cm|G7|Cm',
+    riff: '1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3g4! 3d#4! 3c4! 3.|1b3! 1a#3 1b3 1d4! 1c#4 1d4 1f4! 1e4 1f4 3g4!|3f4! 3d4! 3b3! 3.|1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3d#5! 3c5! 3g4! 3.|1g#3! 1g3 1g#3 1c4! 1b3 1c4 1d#4! 1d4 1d#4 3g#4!|3g4! 3b4! 3d5! 3f5!' },
+  orbit: { // the friendly radio signal from the world's song comes back as a threat
+    bpm: 146, lead: 'ther', low: 'ssaw', stab: 'stab', perc: ['zap', '..x...x....x..x.'], sn: 'snareG', bass: 'bassS', quote: ['ther', 'B'], gain: 1,
+    R: 'Cm|Cm|Cm|Cm|Ab|Ab|C#|G7', H: 'Cm|Ab|Fm|G7|Cm|Ab|G7|Cm',
+    riff: '1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3d#4! 3d4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g#4! 3g4! 4d#4|1g#3! 1. 1g#3 1. 1g#3 1. 3d#4! 3c4! 4g#3|1g#3! 1. 1g#3 1. 1g#3 1. 3f4! 3d#4! 4c4|1c#4! 1. 1c#4 1. 1c#4 1. 3g#4! 3f4! 4c#4|1g3! 1. 1g3 1. 1g3 1. 3b3! 3d4! 4f4!' },
 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const bosses = {};
@@ -360,8 +386,9 @@ function bossSong(world) {
   if (!S[world] || world === 'boss') world = 'inferno';
   if (bosses[world]) return bosses[world];
   const W = S[world], K = BOSSKIT[world], spb = W.spb, r = pcOf(W.key), t16 = spb === 16, N = (d, q) => NAMES[(r + d) % 12] + q;
-  const ch = { R: [N(0, 'm'), N(0, 'm'), N(8, ''), N(7, '7'), N(0, 'm'), N(0, 'm'), N(1, ''), N(7, '7')].join('|'), H: [N(0, 'm'), N(8, ''), N(5, 'm'), N(7, '7'), N(0, 'm'), N(8, ''), N(7, '7'), N(0, 'm')].join('|'), K: [N(8, ''), N(10, ''), N(0, 'm'), N(0, 'm'), N(5, 'm'), N(1, ''), N(7, '7'), N(7, '7')].join('|') };
-  const lead = W.parts.find((p) => p.lead), src = parse(lead.on[W.hook], spb).slice(0, 8), hb = chordsOf(ch.H, spb), sc = SCALE[W.scale];
+  const up = r > 5 ? r - 12 : r, move = (str) => str.split('|').map((c) => c.replace(/^[A-G][#b]?/, (m) => NAMES[(pcOf(m) + r) % 12])).join('|');
+  const ch = { R: move(K.R), H: move(K.H), K: [N(8, ''), N(10, ''), N(0, 'm'), N(0, 'm'), N(5, 'm'), N(1, ''), N(7, '7'), N(7, '7')].join('|') };
+  const tune = W.parts.find((p) => p.i === K.quote[0] && p.on && /\d[a-g]/.test(p.on[K.quote[1]])).on[K.quote[1]], src = parse(tune, spb).slice(0, 8), hb = chordsOf(ch.H, spb), sc = SCALE[W.scale];
   const fit = (bars, harm, up) => bars.map((b, bi) => b.filter((e) => e.n != null).map((e) => { // keep rhythm and contour, re-harmonise pitches
     const c = chordAt(harm[bi], e.k), rel = e.n - r, oc = Math.floor(rel / 12), pc = ((rel % 12) + 12) % 12; let dg = 0, bd = 99;
     sc.forEach((x, i) => { if (Math.abs(x - pc) < bd) { bd = Math.abs(x - pc); dg = i; } });
@@ -369,22 +396,21 @@ function bossSong(world) {
     if (e.d * 4 >= spb || e.k % (spb / 2) === 0 || e.a) { for (const j of [0, -1, 1, -2, 2]) if (c.iv.some((x) => (c.root + x) % 12 === (n + j) % 12)) { n += j; break; } }
     return { k: e.k, d: e.d, w: 'n', n, a: e.a, g: e.g, tr: e.tr };
   }));
-  const hook = fit(src, hb, 0), m0 = src[0].length >= 5 ? src[0] : null, rb = chordsOf(ch.R, spb);
+  const hook = fit(src, hb, 0), riffAt = (o) => parse(K.riff, spb).map((b) => b.map((e) => ({ ...e, w: 'n', n: e.n + up + o }))), riff = riffAt(0);
   const rh = t16 ? [[0, 3], [3, 3], [6, 2], [8, 2], [10, 2], [12, 4]] : [[0, 3], [3, 2], [5, 1], [6, 2], [8, 1], [9, 3]];
   const cell = (o) => rh.map(([k, d], i) => ({ k, d, w: 'n', n: r + o + SCALE.min[MOTIF[i] % 7] + (MOTIF[i] > 6 ? 12 : 0), a: !i || i === 5, g: false, tr: false }));
-  const riff = [cell(48), [], cell(48), [], cell(48), [], cell(48), []].map((b, i) => b.length ? fit([b], [rb[i]], 0)[0] : b);
   const aug = []; for (let i = 0; i < 4; i++) { const c = cell(60), h = spb / 2; aug.push(c.slice(0, 3).map((e) => ({ ...e, k: e.k * 2, d: e.d * 2 }))); aug.push(c.slice(3).map((e) => ({ ...e, k: (e.k - h) * 2, d: e.d * 2 }))); }
   const dk = chordsOf(ch.K, spb), slow = aug.map((b, i) => fit([b.map((e) => ({ ...e, a: true }))], [dk[i]], 0)[0]);
   const P = (a, b) => t16 ? a : b;
   return bosses[world] = {
-    name: 'boss', bpm: K.bpm, key: W.key, scale: 'min', hmin: 1, spb, swing: W.swing, gain: 1, form: ['R', 'H', 'R2', 'H2', 'K', 'H2+1'], loop: 0, max: 'H2', hook: 'H',
+    name: 'boss', bpm: K.bpm, key: W.key, scale: 'min', hmin: 1, spb, swing: W.swing, gain: K.gain, tone: [-3.5, 3], blue5: 1, form: ['R', 'H', 'R2', 'H2', 'K', 'H2+1'], loop: 0, max: 'H2', hook: 'H',
     secs: { R: { ch: ch.R }, H: { ch: ch.H }, K: { ch: ch.K } },
     parts: [
-      { d: 'kickE', v: 1, on: { '*': P('X..x..x.X..x..x.', 'X..X..X..X..'), H: P('X...X...X...X...', 'X..X..X..X..'), K: P('X.........x.....', 'X.......x...') } }, { d: K.sn, v: 1, on: { '*': P('....X.......X..o', '...X.....X.o'), K: P('........X.......', '......X.....') } },
+      { d: 'kickE', v: .82, on: { '*': P('X..x..x.X..x..x.', 'X..X..X..X..'), H: P('X...X...X...X...', 'X..X..X..X..'), K: P('X.........x.....', 'X.......x...') } }, { d: K.sn, v: 1, on: { '*': P('....X.......X..o', '...X.....X.o'), K: P('........X.......', '......X.....') } },
       { d: 'hat', v: .9, on: { '*': P('x-o-x-o-x-o-x-o-', 'x-ox-ox-ox-o') } }, { d: K.perc[0], lo: .25, v: .9, on: { '*': K.perc[1] } }, { d: 'ohat', lo: .45, v: .9, on: { H: P('..X...X...X...X.', '..X..X..X..X') } }, { d: 'crash', lo: .6, v: .5, on: { H: P('X...............|................', 'X...........|............') } }, { d: 'shaker', lo: .7, v: 1, on: { '*': P('x-x-x-x-x-x-x-x-', 'xoxxoxxoxxox') } },
-      { i: K.bass, v: 1, on: { '*': P('1r! 1. 1r 1r 1o! 1. 1r 1r 1r! 1. 1r 1r 1o! 1r 2n', '1r! 1r 1r 1o! 1r 1r 1r! 1r 1r 1o! 1r 1n'), K: P('4r! 2. 2r 4. 2f 2n', '6r! 3. 3n') } },
+      { i: K.bass, v: .85, on: { '*': P('1r! 1. 1r 1r 1o! 1. 1r 1r 1r! 1. 1r 1r 1o! 1r 2n', '1r! 1r 1r 1o! 1r 1r 1r! 1r 1r 1o! 1r 1n'), K: P('4r! 2. 2r 4. 2f 2n', '6r! 3. 3n') } },
       { i: K.stab, lo: .18, v: .85, c: 60, on: { '*': P('2x! 4. 2x! 2. 2x! 4.', '2x! 4. 1x! 2. 2x! 1.'), K: null } }, { i: 'choir', lo: .22, v: 1, c: 62, on: { '*': spb + 'x' } }, { i: K.low, lo: .1, v: .95, on: { R: riff, H: null, K: null } }, { i: 'brass', lo: .55, v: .8, on: { R: riff, H: null, K: slow } },
-      { i: K.lead, lead: 1, lo: .3, v: 1.15, on: { R: [[], ...hook.slice(1, 2).map((b, i) => fit([b], [rb[1]], 0)[0]), [], fit([hook[3]], [rb[3]], 0)[0]], H: hook, K: slow } },
+      { i: K.lead, lead: 1, lo: .12, v: 1.15, on: { R: null, R2: riffAt(up > 2 ? 0 : 12), H: hook, K: slow } },
       { i: 'brass', lo: .5, v: .8, harm: 1, on: { H: 1 } }, { i: 'ssaw', lo: .62, v: .6, dbl: 0, on: { H2: 1 } }, { i: 'arp2', lo: .66, v: 1.1, arp: [0, 1, 2, 1], every: 1, c: 72, on: { '*': 1 } },
     ],
   };
@@ -549,7 +575,8 @@ class Player {
   constructor(eng, song, t0, o) {
     const c = eng.ctx; this.E = eng; this.song = song; this.t = t0; this.tick = 0; this.bar = 0; this.fi = 0; this.beatN = o.beat || 0; this.alive = true; this.max = false; this.tr = 0; this.thin = 0; this.strips = {}; this.I = o.I == null ? .5 : o.I; this.ten = 0;
     this.st = { lay: {}, r: rng(99 + song.bpm) }; this.mul = eng.tempoMul; this.first = true; this.reqs = []; this.taco = null; this.tbar = 0; this.clock = []; this.lastLead = 0; this.log = o.log || null;
-    this.out = eng.G(song.gain, eng.mix); this.rev = eng.G(song.gain, eng.rev); this.pump = eng.G(1, this.out);
+    let to = eng.mix; if (song.tone) for (const [type, f, g] of [['lowshelf', 105, song.tone[0]], ['highshelf', 2600, song.tone[1]]]) if (g) { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = f; q.gain.value = g; q.connect(to); to = q; (this.eq = this.eq || []).push(q); }
+    this.out = eng.G(song.gain, to); this.rev = eng.G(song.gain, eng.rev); this.pump = eng.G(1, this.out);
     this.dly = eng.G(1); this.dl = c.createDelay(1.5); this.dr = c.createDelay(1.5); const fb = eng.G(.36), lp = c.createBiquadFilter(), hp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; hp.type = 'highpass'; hp.frequency.value = 350;
     this.dly.connect(hp); hp.connect(lp); lp.connect(this.dl); this.dl.connect(this.dr); this.dr.connect(fb); fb.connect(lp);
     const pl = (n, p) => { if (c.createStereoPanner) { const s = c.createStereoPanner(); s.pan.value = p; n.connect(s); s.connect(this.out); } else n.connect(this.out); }; pl(this.dl, -.7); pl(this.dr, .7);
@@ -591,7 +618,7 @@ class Player {
     this.t += d; if (++this.tick >= spb) { this.tick = 0; if (this.taco) this.tbar++; else if (++this.bar >= this.cur.nb) { this.bar = 0; this.first = true; if (!this.max && ++this.fi >= S1.form.length) this.fi = S1.loop || 0; } }
   }
   stop(t, fade) { for (const g of [this.out.gain, this.rev.gain]) { g.setValueAtTime(this.song.gain, t); g.setTargetAtTime(0, t, fade); } this.alive = false; this.deadAt = t + fade * 8 + 2; }
-  kill() { for (const n of [this.out, this.rev, this.pump]) n.disconnect(); }
+  kill() { for (const n of [this.out, this.rev, this.pump, ...(this.eq || [])]) n.disconnect(); }
   at(now) { let c = this.clock[0]; for (const x of this.clock) if (x.t <= now) c = x; return c; }
 }
 
@@ -698,7 +725,7 @@ function target() {
   const g = MAX.game, cs = (g.customers || []).filter((c) => c && (!c.state || c.state === 'wait')); let low = 1;
   for (const c of cs) { const p = c.patience != null ? c.patience : 1, m = c.maxPatience || c.patienceMax || c.time || (p > 1 ? p : 1); low = Math.min(low, clamp(p / m, 0, 1)); }
   const fires = (g.stations || []).reduce((n, s) => n + (s && (s.fire > 0 || s.fire === true) ? 1 : 0), 0);
-  let x = .34 + Math.min(.3, (g.streak || 0) * .035) + Math.min(.16, cs.length * .04) + (cs.length ? (1 - low) * .16 : 0) + Math.min(.14, fires * .07);
+  let x = .4 + Math.min(.28, (g.streak || 0) * .035) + Math.min(.16, cs.length * .04) + (cs.length ? (1 - low) * .16 : 0) + Math.min(.14, fires * .07);
   if (!g.endless && g.timeLeft != null && g.timeLeft < 30) x += .12; const b = g.boss; if (b) { const hp = b.hpMax || b.maxHp || b.maxhp ? b.hp / (b.hpMax || b.maxHp || b.maxhp) : b.hp; x += .15 + .3 * (1 - clamp(hp == null ? 1 : hp, 0, 1)); } return clamp(x, 0, 1);
 }
 function director(now) {
@@ -716,7 +743,7 @@ function director(now) {
 function subscribe() {
   if (subbed || typeof MAX.on !== 'function') return; subbed = true;
   const on = (e, f) => MAX.on(e, (d) => { try { if (!demo()) f(d || {}); } catch (x) { console.warn('music', e, x); } }), st = (n, o) => api.stinger(n, o), isMax = (q) => q === 'max' || q === 3 || (typeof q === 'number' && q >= 1 && q !== 1 && q !== 2);
-  on('shiftstart', () => { ended = false; hold = 0; maxOn = tacoOn = false; smooth = .36; wantIntensity = null; if (!cur) curName = null; const g = MAX.game || {}, boss = g.boss || (g.level && g.level.boss && !g.endless); if (cur && curName === worldId()) { cur.stop(nowT() + .02, .05); drop(); curName = null; } if (boss && eng) hold = nowT() + 1.9; api.play(boss ? 'boss' : worldId(), { world: worldId() }); });
+  on('shiftstart', () => { ended = false; hold = 0; maxOn = tacoOn = false; smooth = .42; wantIntensity = null; if (!cur) curName = null; const g = MAX.game || {}, boss = g.boss || (g.level && g.level.boss && !g.endless); if (cur && curName === worldId()) { cur.stop(nowT() + .02, .05); drop(); curName = null; } if (boss && eng) hold = nowT() + 1.9; api.play(boss ? 'boss' : worldId(), { world: worldId() }); });
   on('pull', (d) => { if (d.q === 'perfect') st('perfect'); else if (d.q === 'max') st('max'); });
   on('combo', (d) => { if (d.n > 1) st('combo', { n: d.n - 1 }); }); on('combobreak', () => st('combobreak'));
   on('serve', (d) => { if (d.allMax || isMax(d.q)) st('allmax'); }); on('customer_lost', () => st('lost')); on('burnt', () => st('fire'));

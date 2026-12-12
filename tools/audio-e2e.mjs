@@ -1,30 +1,63 @@
-// Plays the REAL game with real key presses and measures what comes out of the music bus, at several device sample rates.
-// usage: node tools/audio-e2e.mjs [--rates 44100,48000,96000] ; exit 1 if any screen is silent or any console error appears.
-import { createRequire } from 'module';
-import path from 'path';
-import { pathToFileURL, fileURLToPath } from 'url';
-const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
-const { chromium } = req('playwright-core');
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Plays the REAL game with real key presses through a whole evening and listens to every bus on the audio thread, at several device sample rates:
+// title, map, shift, MAX MODE, TACO TIME, last seconds, results, pause, mute, sound taken away by the browser, boss, boss defeat, results. Then the jukebox page.
+// usage: node tools/audio-e2e.mjs [--rates 44100,48000,96000] [--no-jukebox] ; exit 1 on a wrong track, silence, a gap, clipping, NaN or any console error.
+import { open, tap, take, rms, peak, gap, loud } from './music-tap.mjs';
 const i = process.argv.indexOf('--rates'), rates = (i > 0 ? process.argv[i + 1] : '44100,48000,96000').split(',').map(Number);
-let bad = 0;
-for (const rate of rates) {
-  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] });
-  const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
-  pg.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { if (m.type() === 'error') bad++; console.log(`  [${rate}] ${m.type()}: ${m.text()}`); } });
-  pg.on('pageerror', (e) => { bad++; console.log(`  [${rate}] PAGE ERROR ${e.message}`); });
-  await pg.addInitScript((r) => { const N = window.AudioContext; window.AudioContext = class extends N { constructor(o) { super({ ...(o || {}), sampleRate: r }); } }; }, rate);
-  await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(1200);
-  const level = (name, sec = 2.5) => pg.evaluate(async ([sec]) => {
-    const ac = MAX.audio.context; if (!ac) return { rms: 0, why: 'no AudioContext' };
-    const an = ac.createAnalyser(); an.fftSize = 2048; MAX.audio.musicBus.connect(an); const d = new Float32Array(2048); let s = 0, n = 0, pk = 0; const t = performance.now();
-    while (performance.now() - t < sec * 1000) { an.getFloatTimeDomainData(d); for (const v of d) { s += v * v; pk = Math.max(pk, Math.abs(v)); } n += d.length; await new Promise((r) => setTimeout(r, 40)); }
-    MAX.audio.musicBus.disconnect(an); return { rms: Math.sqrt(s / n), pk, state: ac.state, track: MAX.music.track, engine: !!MAX.music._engine, mode: MAX.game && MAX.game.mode };
-  }, [sec]).then((r) => { const ok = r.rms > 0.005; if (!ok) bad++; console.log(`${ok ? 'ok    ' : 'SILENT'} ${rate} ${name.padEnd(9)} rms=${r.rms.toFixed(4)} peak=${(r.pk || 0).toFixed(3)} ${JSON.stringify({ state: r.state, track: r.track, engine: r.engine, mode: r.mode, why: r.why })}`); });
-  await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowUp'); await pg.waitForTimeout(600);
-  await level('title');
-  await pg.evaluate(() => { MAX.startShift({ world: 0, shift: 1, players: 1, upgrades: [] }); MAX.game.mode = 'play'; MAX.game.frozen = false; }); await pg.waitForTimeout(800); await level('shift');
-  await pg.evaluate(() => { MAX.startShift({ world: 1, shift: 2, players: 1, upgrades: [] }); MAX.game.mode = 'play'; MAX.game.frozen = false; }); await pg.waitForTimeout(3200); await level('boss');
-  await b.close();
+async function game(rate) {
+  const out = [], bad = [], say = (s) => out.push(s), fail = (s) => { bad.push(s); say('  FAIL ' + s); };
+  const { b, pg } = await open(rate, 'index.html', (t, m) => (t === 'error' ? fail('console: ' + m) : say('  ' + t + ': ' + m))), ev = (f, a) => pg.evaluate(f, a), zz = (ms) => pg.waitForTimeout(ms);
+  /** Wait until the page says yes; a timeout is a failure with that name. */
+  const until = async (what, f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(f)) return true; await zz(40); } fail('never happened: ' + what); return false; };
+  const all = []; // music bus of the whole run, for the gap check
+  /** Listen for `sec` and check music, output, track and clipping. Anything recorded since the last call counts towards `maxGap`. */
+  const hear = async (name, sec, want = {}) => {
+    const before = await take(pg); await zz(sec * 1000); const now = await take(pg); if (!now.length || !now[0].length) return fail(name + ': nothing recorded, is the audio thread alive?');
+    const [M, S, O] = now, m = rms(M), o = rms(O), p = peak(O), hot = O.reduce((n, v) => n + (Math.abs(v) > .9), 0) / O.length, st = await ev(() => ({ track: MAX.music.track, max: MAX.music.isMax, taco: MAX.music.isTaco, state: MAX.audio.context.state, beat: MAX.music.beat }));
+    const g = gap(before.length ? Float32Array.from([...before[0], ...M]) : M, rate, -56), err = [];
+    if (want.track && st.track !== want.track) err.push(`plays ${st.track}, wanted ${want.track}`); for (const k of ['max', 'taco']) if (want[k] !== undefined && st[k] !== want[k]) err.push(`${k} is ${st[k]}`);
+    if (!(m > .01)) err.push('music is silent'); if (want.mute ? o > .0005 : !(o > .02)) err.push(want.mute ? 'mute leaks' : 'output is silent'); if (!(p < .97)) err.push('output peak ' + p); if (hot > .002) err.push(`output clips (${(hot * 100).toFixed(2)}% of samples)`); if (g > (want.gap || .5)) err.push(`gap of ${g.toFixed(2)} s`);
+    say(`${err.length ? 'FAIL' : 'ok  '} ${rate} ${name.padEnd(22)} ${String(st.track).padEnd(8)} music ${loud(M, rate).toFixed(1).padStart(6)}  sfx ${loud(S, rate).toFixed(1).padStart(6)}  out ${(o > .0005 ? loud(O, rate) : -99).toFixed(1).padStart(6)} LUFS  peak ${p.toFixed(2)}  longest gap ${g.toFixed(2)} s`); err.forEach((e) => fail(name + ': ' + e)); return { m: loud(M, rate), o: loud(O, rate) };
+  };
+  await zz(1200); await pg.keyboard.press('ArrowDown'); await zz(700);
+  if (await ev(() => MAX.audio.context && MAX.audio.context.sampleRate) !== rate) fail('context does not run at the asked rate');
+  await ev(() => { window.seen = {}; window.beats = []; const E = MAX.emit; MAX.emit = function (e, d) { seen[e] = (seen[e] || 0) + 1; return E.apply(this, arguments); }; let last = MAX.music.beat; setInterval(() => { const b = MAX.music.beat; if (b < last - .3 || b > last + 1.6) beats.push([last, b, MAX.music.track]); last = b; }, 30); });
+  await tap(pg); await hear('title', 2.5, { track: 'title' });
+  await ev(() => MAX.ui.go('map')); await until('map music', () => MAX.music.track === 'map'); await zz(600); await hear('map', 3, { track: 'map' });
+  // Into a shift by pressing Enter like a player.
+  for (let k = 0; k < 8 && !(await ev(() => MAX.game.mode === 'play' && !MAX.ui.screen)); k++) { await pg.keyboard.press('Enter'); await zz(900); }
+  if (!(await until('shift started from the map', () => MAX.game.mode === 'play' && !MAX.ui.screen, 3000))) await ev(() => { MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1 }); });
+  await ev(() => MAX.bot.start()); await until('countdown over', () => !MAX.game.frozen); await hear('shift', 5, { track: 'diner', max: false, taco: false });
+  // MAX MODE: fill the meter, the bot presses the button.
+  await ev(() => { MAX.game.meter = 1; }); await until('maxstart', () => window.seen.maxstart, 20000); await until('music in MAX MODE', () => MAX.music.isMax, 2500); await zz(250); await hear('MAX MODE', 3, { track: 'diner', max: true });
+  await ev(() => { MAX.game.maxT = Math.min(MAX.game.maxT, .2); }); await until('music calms after MAX MODE', () => !MAX.music.isMax, 3000); await hear('after MAX MODE', 2, { max: false });
+  // TACO TIME: let one in and put it on the chef's head.
+  await ev(() => { MAX.game.tacoAt = 0; }); await until('taco_in', () => { const g = MAX.game; g.tacoAt = Math.min(g.tacoAt, g.t); return window.seen.taco_in; }); await until('taco_catch', () => { const g = MAX.game; if (g.taco) { g.taco.x = g.chefs[0].x; g.taco.y = g.taco.mid = g.chefs[0].y; } return window.seen.taco_catch; });
+  await until('taco band', () => MAX.music.isTaco, 2500); await hear('TACO TIME', 3, { track: 'diner', taco: true }); await ev(() => { MAX.game.tacoTime = Math.min(MAX.game.tacoTime, .3); }); await until('taco band leaves', () => !MAX.music.isTaco, 5000); await hear('after TACO TIME', 2, { taco: false });
+  // Pause (muffled, not silent), resume, mute, unmute, all with real keys.
+  const a = await hear('before pause', 2); await pg.keyboard.press('Escape'); await until('paused', () => MAX.game.mode === 'pause'); await zz(500); const q = await hear('paused', 2, { track: 'diner' }); if (a && q && !(q.m < a.m - 2)) fail('pause does not muffle the music');
+  await pg.keyboard.press('Escape'); await until('resumed', () => MAX.game.mode === 'play'); await zz(600); await hear('resumed', 2, { track: 'diner' });
+  await pg.keyboard.press('KeyM'); await zz(700); await hear('muted', 1, { mute: true }); await pg.keyboard.press('KeyM'); await zz(400); await hear('unmuted', 2);
+  // The browser takes the sound away. Chromium says 'suspended'; Safari has a state called 'interrupted', imitated here. No key is pressed: it must come back alone.
+  for (const s of ['suspended', 'interrupted']) { await ev(async (s) => { const ac = MAX.audio.context; if (s === 'interrupted') { const d = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'state').get; Object.defineProperty(ac, 'state', { configurable: true, get() { const v = d.call(this); return v === 'suspended' ? 'interrupted' : v; } }); } await ac.suspend(); }, s); await zz(100); await until('sound back after ' + s, () => MAX.audio.context.state === 'running', 4000); await take(pg); await zz(300); await hear('after ' + s, 2, { track: 'diner' }); }
+  // Last seconds, end of shift, results.
+  await ev(() => { MAX.game.timeLeft = 7; }); await hear('last seconds', 5, { track: 'diner' }); await until('shiftend', () => window.seen.shiftend, 6000); await until('results music', () => MAX.music.track === 'results', 6000); await until('results music starts', () => MAX.music.section, 4000); await zz(1300); await hear('results', 4, { track: 'results', gap: 1.2 });
+  if (await ev(() => window.seen.star)) say('     star events: ' + await ev(() => window.seen.star)); else say('     note: no star event from the UI yet');
+  // Boss shift of another world, beaten through the boss engine.
+  await ev(() => { window.seen = {}; MAX.ui.show(null); MAX.startShift({ world: 1, shift: 2, players: 1, upgrades: [] }); }); await until('boss_in', () => window.seen.boss_in, 12000); await until('boss music', () => MAX.music.track === 'boss' && MAX.music.section, 6000); await zz(300); await hear('boss', 5, { track: 'boss', gap: 2.2 });
+  await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hp = Math.min(g.boss.hp, .001); g.boss.state = g.boss.state; } return window.seen.boss_defeat; }, 60000);
+  await hear('boss defeated', 2.2, { gap: 1 }); await until('results after boss', () => MAX.music.track === 'results' && MAX.music.section, 12000); await zz(1000); await hear('results after boss', 3, { track: 'results', gap: 1.5 });
+  await ev(() => MAX.ui.go('map')); await until('back on the map', () => MAX.music.track === 'map'); await zz(600); await hear('map again', 2, { track: 'map' });
+  const j = await ev(() => window.beats); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };
 }
-console.log(bad ? `FAIL (${bad})` : 'PASS'); process.exit(bad ? 1 : 0);
+async function jukebox(rate) {
+  const out = [], bad = [], { b, pg } = await open(rate, 'tools/music-player.html', (t, m) => { if (t === 'error') bad.push(m); out.push(`  jukebox ${t}: ${m}`); }); await pg.waitForTimeout(1500);
+  const names = await pg.$$eval('#tracks button', (l) => l.map((x) => x.textContent)), row = []; let first = true;
+  const hear = async (n) => { await pg.waitForTimeout(900); await take(pg); await pg.waitForTimeout(1500); const [x] = await take(pg), r = x ? rms(x) : 0; if (!(r > .02 && peak(x) < 1)) bad.push(`jukebox ${n} rms ${r}`); row.push(`${n} ${x ? loud(x, rate).toFixed(1) : '-'}`); };
+  for (const n of names) { await pg.click(`#tracks button:text-is("${n}")`); if (first) { await tap(pg, '[an]'); first = false; } await hear(n); const t = await pg.evaluate(() => MAX.music.track); if (!n.startsWith(t)) bad.push(`jukebox button ${n} plays ${t}`); }
+  for (const k of ['max', 'taco']) { await pg.click('#' + k); await pg.waitForTimeout(700); await hear(k); if (!(await pg.evaluate((k) => (k === 'max' ? MAX.music.isMax : MAX.music.isTaco), k))) bad.push('jukebox ' + k + ' did not start'); }
+  for (const s of await pg.$$('#st button')) { await s.click(); await pg.waitForTimeout(60); } await hear('stingers'); await pg.click('#stop'); await pg.waitForTimeout(2500); await take(pg); await pg.waitForTimeout(700); const [x] = await take(pg); if (x && rms(x) > .003) bad.push('jukebox does not stop');
+  out.push(`${bad.length ? 'FAIL' : 'ok  '} ${rate} jukebox (LUFS): ${row.join(', ')}`); bad.forEach((e) => out.push('  FAIL ' + e)); await b.close(); return { out, bad };
+}
+const jobs = rates.map(game); if (!process.argv.includes('--no-jukebox')) jobs.push(jukebox(48000)); let n = 0;
+for (const r of await Promise.all(jobs.map((j) => j.catch((e) => ({ out: ['FAIL ' + (e.stack || e)], bad: [e] }))))) { console.log(r.out.join('\n')); n += r.bad.length; }
+console.log(n ? `FAIL (${n})` : 'PASS'); process.exit(n ? 1 : 0);

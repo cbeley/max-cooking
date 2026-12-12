@@ -45,3 +45,7 @@ export function loud(x, sr) { const f = frames(kw(x, sr), sr, .4).filter((v) => 
 /** Longest run in seconds in which the level stays under `floor` dB. */
 export function gap(x, sr, floor = -50) { let r = 0, m = 0; for (const v of frames(x, sr, .02)) { r = v < floor ? r + .02 : 0; m = Math.max(m, r); } return m; }
 export const pct = (l, p) => { const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+/** Loudness as a laptop speaker would give it: nothing much under 200 Hz. */
+export const small = (x, sr) => loud(biquad(biquad(x, 'hp', 200, .54, 0, sr), 'hp', 200, 1.3, 0, sr), sr);
+/** The same maths for use inside a page. */
+export const maths = 'const db=' + db + ',biquad=' + biquad + ',kw=' + kw + ',frames=' + frames + ';window.loud=' + loud + ';window.small=' + small + ';';
