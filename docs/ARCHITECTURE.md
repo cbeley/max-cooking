@@ -13,7 +13,8 @@ Why:
 Browsers refuse to load module files from `file://` (checked in our Chromium: blocked by CORS). So once the source is modules:
 - `app.html` is the development page, used by `npm run dev`.
 - **`index.html` in the root becomes the built game**: one file, one classic script, still opened by double click with no install.
-- Only the integrator commits `index.html`, rebuilt at each merge. Workers never commit it, so it never conflicts. The check on main fails if it does not match a fresh build.
+- Only the integrator commits `index.html`. It is rebuilt **inside the merge commit** (`git merge --no-ff --no-commit`, build, add, commit), so main is never out of step with itself, and only **once per batch** of merges, because each rebuild adds about 700 KB of changed text to history. Workers never commit it, so it never conflicts.
+- **On a branch, `index.html` is out of date.** Workers build and test `dist/max-cooking.html`, never the root `index.html`; every check and tool that opens the game takes the built file in `dist/`. Only the check on main compares `index.html` with a fresh build.
 - The build is not minified during the migration, so error reports and diffs stay readable.
 
 A small trial proved the mechanism: modules plus automatically found packs, bundled by Vite into one inline classic script, running from `file://`; the same modules also loaded in Node without a browser.
@@ -142,17 +143,24 @@ Most new tests should be in the first two rows. A bug fix comes with a test at t
 | **8. Behaviour fixes** | Customer choice from content, separate cosmetic randomness, save version 2. These *do* change results, so each is its own commit with a new baseline | 1 or 2 |
 
 - Besides these, the integrator merges throughout. **Peak: 5 workers and the integrator.**
-- Steps 0 to 3 run in order and block all game code work, so do them in one sitting. Story, research and design documents can continue.
-- From step 4, normal feature work can resume in folders nobody is converting. New content should wait for step 5 so that it is written once, as a pack.
-- Within step 4 each agent merges after every converted file, not at the end.
+- **The freeze is long: most feature and content work stops from step 0 until step 5 is done.** Steps 0 to 3 run in order and block all game code work, so do them in one sitting. Step 4 then occupies nearly every code folder, and new content waits for step 5 so that it is written once, as a pack. Plan anything the client should see before step 0 or after step 5. Story, research and design documents can continue throughout.
+- **Cut-off (set by the manager): branches already open are finished and merged; no new `js/` work starts before MAX-034.**
+- Within step 4 each agent hands over **batches of related files**, not single files and not everything at the end. Every commit in a batch passes the quick comparison; the integrator repeats it at the merge.
+- **Way back:** the integrator tags main before step 1 (`migration-0`) and after every step (`migration-1`, `migration-2`, ...), once the full comparison passes. If a step goes wrong, we return to the last tag's state with revert commits, never by rewriting main.
 - Branches open during step 1 survive only if git follows the rename, and step 2 breaks them in any case. That is why step 0 merges everything first.
 
 ### Proving that behaviour is unchanged
-Every commit in steps 1 to 7 must give **identical** results to the baseline, using `tools/golden.mjs`:
+Every commit in steps 1 to 7 must give **identical** results to the baseline, using `tools/golden.mjs` (quick per commit, full per step, see below):
 1. **Same runs.** The bot plays all 15 shifts on fixed seeds; compare the complete results. Already possible: two runs of `node tools/playtest.mjs --runs 2 --json` (30 shifts) gave identical output. `golden.mjs` adds a hash of the event stream, so it also shows *where* a run first differs, and covers 2 players, all three difficulties and endless.
 2. **Same pictures.** The 18 moments in `tools/playshot.mjs`, compared byte by byte. As the tool stands, all 18 differ between two runs, because of random particles, the clock and the live frame loop. With `Math.random` seeded, `performance.now` fixed and `requestAnimationFrame` switched off before the page loads, all 18 were **identical** across two runs. A fixed clock hides animation, so add a few pictures at other clock times.
 3. **Same sound, roughly.** `MAX.music.renderOffline` for each track, comparing loudness, plus `tools/audio-e2e.mjs` at 44.1, 48 and 96 kHz. Not bit for bit.
 4. `npm run check`, which opens the built file from `file://`.
+
+**Two versions.** The full comparison is too slow for every commit, so `golden.mjs` has:
+- `--quick`: a few shifts, one 2-player run and a handful of pictures. Target: under 2 minutes. The worker runs it on every commit, the integrator at every merge.
+- `--full`: all 15 shifts, 2 players, three difficulties, endless, all pictures and the sound comparison. Run at the end of every step, together with `node tools/e2e.mjs`.
+
+The 2 minutes is a target, not a measurement: step 0 times both versions and adjusts what `--quick` covers.
 
 Make the baseline from the commit before step 1, on the same machine and browser as the comparison. Pictures from different machines will not match, so do not commit them.
 
@@ -165,5 +173,5 @@ If a result differs, the commit is wrong: fix it or drop it. Never update the ba
 | Load order matters today (`boss.js` needs `sim.js`; art files need `core.js`) | Step 1 keeps the exact order; step 4 makes it explicit through imports |
 | List order changes the random picks | `order` is required, and the golden runs catch a mistake |
 | Someone edits the built `index.html` | A comment on its first line, and the check on main |
-| Safari behaves differently from our Chromium | Before step 1 reaches the client, open the built file in Safari on a Mac. The container cannot do this |
+| Safari behaves differently from our Chromium | Low priority for the client, who has opened the game in Safari and says it seems to work. That was a quick look, not a test; repeat it after step 1. The container cannot run Safari |
 | `import.meta.glob` ties us to Vite | It is used in two files only, the registries. Replaceable by a generated list |
