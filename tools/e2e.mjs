@@ -1,0 +1,288 @@
+// Real-input end-to-end test: plays MAX COOKING with ONLY real keyboard, mouse and (stubbed) gamepad events.
+// Reading MAX.game / MAX.ui state is allowed for assertions and to "see the screen" like a human; nothing mutates state directly.
+// The hand-play driver follows the same on-screen arrow a player sees (MAX.nextStep) and presses real keys.
+// usage: node tools/e2e.mjs [--shot dir] [--only name,name] ; prints PASS/FAIL per step, exit 1 on any failure or console error.
+import { createRequire } from 'module';
+import path from 'path';
+import fs from 'fs';
+import { pathToFileURL, fileURLToPath } from 'url';
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
+const { chromium } = req('playwright-core');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
+const only = arg('only', null)?.split(',');
+const URL_ = pathToFileURL(path.join(root, 'index.html')).href;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = []; let consoleErrors = 0;
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
+
+async function newSession({ pad = false, ctx = null, w = 1600, h = 900 } = {}) {
+  const context = ctx || (await browser.newContext({ viewport: { width: w, height: h } }));
+  const pg = await context.newPage();
+  pg.on('console', (m) => { if (m.type() === 'error') { consoleErrors++; console.log('  CONSOLE ERROR:', m.text()); } });
+  pg.on('pageerror', (e) => { consoleErrors++; console.log('  PAGE ERROR:', e.message); });
+  if (pad) await pg.addInitScript(() => {
+    window.__pad = null; // set by the test: {axes:[..], pressed:Set}
+    navigator.getGamepads = () => {
+      if (!window.__pad) return [null, null, null, null];
+      const btn = (i) => ({ pressed: window.__pad.pressed.has(i), touched: false, value: window.__pad.pressed.has(i) ? 1 : 0 });
+      return [{ id: 'Fake Pad', index: 0, connected: true, mapping: 'standard', axes: window.__pad.axes, buttons: Array.from({ length: 17 }, (_, i) => btn(i)) }, null, null, null];
+    };
+  });
+  await pg.goto(URL_); await pg.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title', null, { timeout: 8000 });
+  await pg.waitForTimeout(900);
+  return pg;
+}
+const snap = async (pg, name) => { if (shotDir) await pg.screenshot({ path: path.join(shotDir, name + '.png') }); };
+const state = (pg) => pg.evaluate(() => ({ screen: MAX.ui.screen, mode: MAX.game && MAX.game.mode, countdown: MAX.ui.countdown, frozen: MAX.game && MAX.game.frozen, over: MAX.game && MAX.game.over }));
+async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
+  try { await pg.waitForFunction(fn, arg_, { timeout: ms, polling: 50 }); } catch (e) { throw new Error('timeout waiting for ' + what + ' | state=' + JSON.stringify(await state(pg))); }
+}
+async function click(pg, lx, ly) { // logical 1600x900 coords -> real mouse events
+  const r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
+  const x = r.l + (lx / 1600) * r.w, y = r.t + (ly / 900) * r.h;
+  await pg.mouse.move(x, y, { steps: 3 }); await pg.waitForTimeout(80); await pg.mouse.down(); await pg.waitForTimeout(60); await pg.mouse.up(); await pg.waitForTimeout(120);
+}
+const press = async (pg, key, ms = 60) => { await pg.keyboard.down(key); await pg.waitForTimeout(ms); await pg.keyboard.up(key); await pg.waitForTimeout(60); };
+const screen = (pg) => pg.evaluate(() => MAX.ui.screen);
+
+// ---- title -> players -> map -> shift, by mouse only ----
+async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0 } = {}) {
+  await click(pg, 1330, 200); await waitFor(pg, () => MAX.ui.screen === 'players', null, 4000, 'players screen');
+  await pg.waitForTimeout(700); // entrance animation
+  await click(pg, 400 + ['chill', 'cook', 'max'].indexOf(diff) * 400, 695);
+  await click(pg, players === 1 ? 470 : 1130, 370); await waitFor(pg, () => MAX.ui.screen === 'map', null, 4000, 'map screen');
+  await pg.waitForTimeout(900);
+  await click(pg, 168 + world * 316 - 88 + shift * 88, (world % 2 ? 420 : 350) + 70);
+  await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start');
+}
+async function waitGo(pg) { await waitFor(pg, () => MAX.ui.countdown <= 0 && !MAX.game.frozen && MAX.game.mode === 'play', null, 12000, 'countdown to finish'); }
+
+// ---- the human: follow the arrow, press real keys ----
+const DRIVER = () => {
+  const g = MAX.game, S = MAX.sim, ch = g.chefs[0]; if (!ch || g.mode !== 'play' || g.frozen) return { idle: true };
+  const st = MAX.nextStep(0); if (!st) return { dx: 0, dy: 0 };
+  const T = S.T, tile = (v, o) => Math.floor((v - o) / T), c0 = tile(ch.x, S.OX), r0 = tile(ch.y, S.OY);
+  if (st.verb === 'wait') return { dx: 0, dy: 0 };
+  const tx = st.x, ty = st.y, gc = tile(tx, S.OX), gr = tile(ty, S.OY), onto = !!st.loose;
+  const adj = onto ? c0 === gc && r0 === gr : Math.abs(c0 - gc) + Math.abs(r0 - gr) === 1;
+  const key = st.station ? st.station : null;
+  if (adj) {
+    const dx = tx - ch.x, dy = ty - ch.y, face = Math.abs(dx) > Math.abs(dy) ? { dx: Math.sign(dx), dy: 0 } : { dx: 0, dy: Math.sign(dy) };
+    const cx = S.OX + (c0 + 0.5) * T, cy = S.OY + (r0 + 0.5) * T; // keep roughly centred in lane while facing
+    const ready = onto ? ch.loose : ch.target === key && ch.targetOk;
+    const out = { ...face, dbg: st.label };
+    if (ready || st.verb === 'chop' && ch.actTarget === key) { if (st.verb === 'chop' || st.verb === 'extinguish') out.action = true; else out.grab = true; }
+    else if (onto) { out.dx = Math.sign(tx - ch.x) * (Math.abs(tx - ch.x) > 8 ? 1 : 0); out.dy = Math.sign(ty - ch.y) * (Math.abs(ty - ch.y) > 8 ? 1 : 0); }
+    return out;
+  }
+  // BFS to a tile beside the goal
+  const C = S.COLS, R = S.ROWS, from = new Int16Array(C * R).fill(-1), q = [r0 * C + c0]; from[q[0]] = q[0]; let end = -1;
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i] % C, r = (q[i] / C) | 0;
+    if (onto ? c === gc && r === gr : Math.abs(c - gc) + Math.abs(r - gr) === 1) { end = q[i]; break; }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + a, nr = r + b, k = nr * C + nc; if (nc < 0 || nr < 0 || nc >= C || nr >= R || from[k] >= 0 || S.isSolid(nc, nr)) continue; from[k] = q[i]; q.push(k); }
+  }
+  if (end < 0) return { dx: 0, dy: 0, stuck: true };
+  let n = end; while (from[n] !== q[0] && n !== q[0]) n = from[n];
+  const nc = n % C, nr = (n / C) | 0, cx = S.OX + (nc + 0.5) * T, cy = S.OY + (nr + 0.5) * T, dx = cx - ch.x, dy = cy - ch.y;
+  const horiz = nc !== c0, off = horiz ? dy : dx, along = horiz ? dx : dy;
+  const o = { dx: 0, dy: 0 };
+  if (Math.abs(off) > 16 && !(Math.abs(along) > 60 && Math.abs(off) < 30)) { if (horiz) o.dy = Math.sign(dy); else o.dx = Math.sign(dx); } else { if (horiz) o.dx = Math.sign(dx); else o.dy = Math.sign(dy); }
+  return o;
+};
+const held = new Set();
+async function applyKeys(pg, want, map) { // want: set of key names
+  for (const k of [...held]) if (!want.has(k)) { await pg.keyboard.up(k); held.delete(k); }
+  for (const k of want) if (!held.has(k)) { await pg.keyboard.down(k); held.add(k); }
+}
+async function releaseAll(pg) { for (const k of [...held]) { await pg.keyboard.up(k); held.delete(k); } }
+/** Drive chef 0 with real keys until stop(page-state) is true or the shift ends. */
+async function play(pg, { until = null, maxMs = 200000, onTick = null } = {}) {
+  const t0 = Date.now(); let tapUp = 0;
+  while (Date.now() - t0 < maxMs) {
+    const s = await pg.evaluate(() => ({ mode: MAX.game.mode, over: MAX.game.over, screen: MAX.ui.screen })); // observe only
+    if (s.mode !== 'play' || s.over || s.screen) break;
+    if (until && (await pg.evaluate(until))) break;
+    const d = await pg.evaluate(DRIVER); const want = new Set();
+    if (!d.idle) {
+      if (d.dx > 0) want.add('KeyD'); if (d.dx < 0) want.add('KeyA'); if (d.dy > 0) want.add('KeyS'); if (d.dy < 0) want.add('KeyW');
+      if (d.action) want.add('KeyE');
+      if (d.grab) { if (tapUp <= 0) { want.add('Space'); tapUp = 2; } } else tapUp = 0;
+    }
+    if (held.has('Space') && !want.has('Space') ) { /* released by applyKeys */ }
+    if (tapUp > 0 && !want.has('Space')) tapUp--;
+    await applyKeys(pg, want); if (onTick) await onTick(); await pg.waitForTimeout(45);
+    if (held.has('Space')) { await pg.waitForTimeout(50); await pg.keyboard.up('Space'); held.delete('Space'); await pg.waitForTimeout(80); }
+  }
+  await releaseAll(pg);
+}
+
+// ---------------- step runner ----------------
+async function step(name, fn) {
+  if (only && !only.some((o) => name.includes(o))) return;
+  const t = Date.now();
+  try { const note = await fn(); results.push({ name, ok: true }); console.log(`PASS  ${name}${note ? '  (' + note + ')' : ''}  [${((Date.now() - t) / 1000).toFixed(1)}s]`); }
+  catch (e) { results.push({ name, ok: false, why: e.message }); console.log(`FAIL  ${name}\n      ${e.message}`); }
+}
+const must = (c, msg) => { if (!c) throw new Error(msg); };
+
+// =============== MAIN FLOW: one persistent context so localStorage survives reloads ===============
+const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+let pg = await newSession({ ctx });
+await snap(pg, '01-title');
+let served = 0;
+await step('title shows, no console errors, canvas fits window', async () => {
+  const r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { w: b.width, h: b.height, sc: MAX.ui.screen }; });
+  must(r.sc === 'title', 'screen=' + r.sc); must(Math.abs(r.w / r.h - 16 / 9) < 0.02, 'aspect ' + r.w / r.h);
+});
+await step('mouse: title -> players -> difficulty -> map -> shift 1-1 (countdown starts)', async () => {
+  await mouseToShift(pg, { players: 1, diff: 'chill' });
+  const s = await pg.evaluate(() => ({ d: MAX.game.difficulty, w: MAX.game.world, s: MAX.game.shift, p: MAX.game.players, cd: MAX.ui.countdown }));
+  must(s.d === 'chill' && s.w === 0 && s.s === 0 && s.p === 1, JSON.stringify(s)); await snap(pg, '02-countdown');
+});
+await step('countdown finishes and kitchen is playable', async () => { await waitGo(pg); await snap(pg, '03-play'); });
+await step('hand-play 1-1 with real keys until >= 2 dishes served', async () => {
+  await pg.evaluate(() => { window.__served = 0; MAX.on('serve', () => window.__served++); }); // observer only
+  await play(pg, { until: () => window.__served >= 2, maxMs: 90000 });
+  served = await pg.evaluate(() => window.__served); await snap(pg, '04-served');
+  must(served >= 2, 'only served ' + served + ' dishes in 90s; score=' + await pg.evaluate(() => MAX.game.score));
+  return 'served ' + served;
+});
+await step('pause (Escape) and resume (mouse RESUME button)', async () => {
+  await press(pg, 'Escape'); await waitFor(pg, () => MAX.game.mode === 'pause' && MAX.ui.screen === 'pause', null, 2000, 'pause');
+  const t0 = await pg.evaluate(() => MAX.game.t); await pg.waitForTimeout(600); const t1 = await pg.evaluate(() => MAX.game.t); must(t1 === t0, 'clock advanced while paused'); await snap(pg, '05-pause');
+  await pg.waitForTimeout(400); await click(pg, 520, 258); await waitFor(pg, () => MAX.game.mode === 'play' && !MAX.ui.screen, null, 2000, 'resume');
+});
+await step('pause and resume with P / Escape keys', async () => {
+  await press(pg, 'KeyP'); await waitFor(pg, () => MAX.game.mode === 'pause', null, 2000, 'pause via P'); await press(pg, 'Escape'); await waitFor(pg, () => MAX.game.mode === 'play', null, 2000, 'resume via Escape');
+});
+await step('window blur mid-shift pauses; shift resumes cleanly', async () => {
+  await pg.evaluate(() => window.dispatchEvent(new Event('blur'))); // CDP cannot truly defocus a headless page; the game listens for this event
+  await waitFor(pg, () => MAX.game.mode === 'pause', null, 2000, 'auto-pause on blur'); await pg.waitForTimeout(300); await click(pg, 520, 258);
+  await waitFor(pg, () => MAX.game.mode === 'play', null, 2000, 'resume after blur');
+});
+await step('window resize mid-shift keeps canvas fitted and clicks aligned', async () => {
+  await pg.setViewportSize({ width: 900, height: 700 }); await pg.waitForTimeout(400);
+  let r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, iw: innerWidth, ih: innerHeight }; });
+  must(r.w <= r.iw + 1 && r.h <= r.ih + 1 && Math.abs(r.w / r.h - 16 / 9) < 0.02, JSON.stringify(r)); await snap(pg, '06-resized');
+  await press(pg, 'Escape'); await waitFor(pg, () => MAX.game.mode === 'pause', null, 2000, 'pause at 900x700'); await pg.waitForTimeout(400); await click(pg, 520, 258);
+  await waitFor(pg, () => MAX.game.mode === 'play', null, 2000, 'RESUME click lands after resize');
+  await pg.setViewportSize({ width: 1600, height: 900 }); await pg.waitForTimeout(300);
+});
+await step('mute: M key toggles and persists in settings', async () => {
+  const m0 = await pg.evaluate(() => !!MAX.save.get('settings').mute); await press(pg, 'KeyM'); await pg.waitForTimeout(150);
+  const m1 = await pg.evaluate(() => !!MAX.save.get('settings').mute); must(m0 !== m1, 'mute did not toggle (' + m0 + '->' + m1 + ')');
+  const out = await pg.evaluate(() => MAX.audio.master ? (MAX.audio.master.gain.value) : 'n/a'); await press(pg, 'KeyM'); await pg.waitForTimeout(150);
+  must((await pg.evaluate(() => !!MAX.save.get('settings').mute)) === m0, 'second M did not restore'); return 'master gain while muted=' + out;
+});
+await step('play the shift out by hand to SHIFT END -> results screen', async () => {
+  await play(pg, { maxMs: 180000 });
+  await waitFor(pg, () => MAX.ui.screen === 'results', null, 30000, 'results screen'); await pg.waitForTimeout(500); await snap(pg, '07-results-early');
+  const r = await pg.evaluate(() => ({ stars: MAX.ui.data.starsN, score: MAX.ui.data.score, draft: MAX.ui.data.draft }));
+  return `score ${r.score}, stars ${r.stars}`;
+});
+let starsAfter = 0;
+await step('results: tally can be skipped with the mouse, then PICK UPGRADE (mouse)', async () => {
+  await click(pg, 800, 450); await pg.waitForTimeout(1200); await snap(pg, '08-results');
+  const d = await pg.evaluate(() => ({ stars: MAX.ui.data.starsN, draft: MAX.ui.data.draft, win: MAX.ui.data.starsN > 0 }));
+  starsAfter = await pg.evaluate(() => MAX.progress.total());
+  must(d.draft, 'no upgrade draft offered after clearing 1-1 (stars=' + d.stars + ')');
+  await click(pg, 1384, 806); await waitFor(pg, () => MAX.ui.screen === 'draft', null, 4000, 'draft screen');
+});
+await step('upgrade draft: pick a card with the mouse', async () => {
+  await pg.waitForTimeout(2200); await snap(pg, '09-draft'); const n0 = await pg.evaluate(() => MAX.save.get('run').upgrades.length);
+  await click(pg, 800, 430); await pg.waitForTimeout(1500); const n1 = await pg.evaluate(() => MAX.save.get('run').upgrades.length);
+  must(n1 === n0 + 1, 'upgrade not recorded (' + n0 + '->' + n1 + ') screen=' + await screen(pg));
+});
+await step('after draft: map or next shift reachable, start shift 1-2 with mouse', async () => {
+  let sc = await screen(pg); await snap(pg, '10-after-draft');
+  if (sc === 'results') { await waitFor(pg, () => MAX.ui.screen === 'results', null, 2000); await pg.waitForTimeout(1200); await click(pg, 1384, 806); await pg.waitForTimeout(1500); sc = await screen(pg); }
+  if (sc === 'map') { await pg.waitForTimeout(800); await click(pg, 168, 420); }
+  await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 1, null, 8000, 'shift 1-2 to start (screen=' + sc + ')'); await waitGo(pg);
+  must(await pg.evaluate(() => MAX.game.upgrades.length >= 1), 'drafted upgrade not active in next shift');
+});
+await step('restart from pause menu (mouse) resets shift clock', async () => {
+  await play(pg, { maxMs: 6000 }); const t0 = await pg.evaluate(() => MAX.game.t); must(t0 > 3, 't0=' + t0);
+  await press(pg, 'Escape'); await pg.waitForTimeout(500); await click(pg, 520, 378);
+  await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.t < 3 && MAX.game.score === 0, null, 6000, 'restarted shift');
+  must(await pg.evaluate(() => MAX.game.shift === 1), 'restarted into wrong shift');
+});
+await step('quit to map from pause (mouse), then BACK to title (mouse)', async () => {
+  await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await click(pg, 520, 696);
+  await waitFor(pg, () => MAX.ui.screen === 'map', null, 5000, 'map after quit'); await pg.waitForTimeout(900); await snap(pg, '11-map');
+  await click(pg, 1220, 826); await waitFor(pg, () => MAX.ui.screen === 'title', null, 5000, 'title after BACK');
+  // BACK from map goes to players on some builds; accept either route to title
+});
+await step('settings by mouse: change music slider, SFX slider, reduced motion', async () => {
+  await pg.waitForTimeout(900); await click(pg, 1330, 676); await waitFor(pg, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await pg.waitForTimeout(600);
+  await click(pg, 700 + 420 * 0.25, 212); await click(pg, 700 + 420 * 0.5, 302); await click(pg, 1065, 572); await snap(pg, '12-settings');
+  const s = await pg.evaluate(() => MAX.save.get('settings')); must(Math.abs(s.music - 0.25) < 0.06 && Math.abs(s.sfx - 0.5) < 0.06 && s.reduced === true, JSON.stringify(s));
+  await click(pg, 800, 822); await waitFor(pg, () => MAX.ui.screen === 'title', null, 3000, 'back from settings');
+});
+const before = await pg.evaluate(() => ({ settings: MAX.save.get('settings'), total: MAX.progress.total(), run: MAX.save.get('run').upgrades.length, diff: MAX.save.get('difficulty'), best: MAX.progress.best(0, 0) }));
+await pg.close();
+pg = await newSession({ ctx });
+await step('reload: settings survive', async () => { const s = await pg.evaluate(() => MAX.save.get('settings')); must(JSON.stringify(s) === JSON.stringify(before.settings), 'before ' + JSON.stringify(before.settings) + ' after ' + JSON.stringify(s)); });
+await step('reload: stars, best score, upgrades, difficulty survive (title shows progress)', async () => {
+  const a = await pg.evaluate(() => ({ total: MAX.progress.total(), run: MAX.save.get('run').upgrades.length, diff: MAX.save.get('difficulty'), best: MAX.progress.best(0, 0) }));
+  must(a.total === before.total && a.total >= 1, 'stars ' + before.total + ' -> ' + a.total); must(a.run === before.run && a.diff === before.diff && a.best === before.best, JSON.stringify({ before, a })); await snap(pg, '13-title-after-reload');
+  return a.total + ' stars';
+});
+await step('keyboard-only menu: Enter through title/players/map reaches a shift', async () => {
+  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'players', null, 3000, 'players'); await pg.waitForTimeout(700);
+  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map', null, 3000, 'map'); await pg.waitForTimeout(900);
+  await press(pg, 'Enter'); await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift from keyboard menus');
+  await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'Enter');
+  await waitFor(pg, () => MAX.ui.screen === 'map' || MAX.ui.screen === 'title', null, 5000, 'quit via keyboard menu');
+});
+await step('quit to title ends the run and title is interactive again', async () => {
+  for (let i = 0; i < 3 && (await screen(pg)) !== 'title'; i++) { await pg.waitForTimeout(800); await press(pg, 'Escape'); await pg.waitForTimeout(800); }
+  must((await screen(pg)) === 'title', 'screen=' + await screen(pg)); must((await pg.evaluate(() => MAX.game.mode)) !== 'play', 'game still in play mode behind title');
+});
+await ctx.close();
+
+// =============== 2 PLAYERS ON ONE KEYBOARD ===============
+await step('2 players: WASD moves chef 1 only, arrows move chef 2 only, both at once', async () => {
+  const p = await newSession({ w: 1600, h: 900 });
+  await mouseToShift(p, { players: 2, diff: 'chill' }); await waitGo(p);
+  const pos = () => p.evaluate(() => MAX.game.chefs.map((c) => [Math.round(c.x), Math.round(c.y)]));
+  must((await p.evaluate(() => MAX.game.players)) === 2 && (await pos()).length === 2, 'not 2 chefs');
+  const a = await pos(); await p.keyboard.down('KeyW'); await p.waitForTimeout(500); await p.keyboard.up('KeyW'); await p.waitForTimeout(500); const b = await pos();
+  must(b[0][1] < a[0][1] - 20, 'chef1 did not move up with W ' + JSON.stringify([a, b])); must(Math.abs(b[1][0] - a[1][0]) + Math.abs(b[1][1] - a[1][1]) < 4, 'chef2 moved with WASD');
+  await p.keyboard.down('ArrowUp'); await p.waitForTimeout(500); await p.keyboard.up('ArrowUp'); await p.waitForTimeout(500); const c = await pos();
+  must(c[1][1] < b[1][1] - 20, 'chef2 did not move with arrows ' + JSON.stringify([b, c])); must(Math.abs(c[0][1] - b[0][1]) < 4, 'chef1 moved with arrows');
+  await p.keyboard.down('KeyA'); await p.keyboard.down('ArrowRight'); await p.waitForTimeout(400); await p.keyboard.up('KeyA'); await p.keyboard.up('ArrowRight'); await p.waitForTimeout(500); const d = await pos();
+  must(d[0][0] < c[0][0] - 10 && d[1][0] > c[1][0] + 10, 'simultaneous opposite movement failed ' + JSON.stringify([c, d])); await snap(p, '14-two-players');
+  await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.keyboard.down('Slash'); await p.waitForTimeout(80); await p.keyboard.up('Slash'); // P2 grab/action must not throw
+  await p.close();
+});
+
+// =============== GAMEPAD (stubbed navigator.getGamepads) ===============
+let padPg = null, padTap = null;
+await step('gamepad: A navigates menus to a shift, stick and D-pad move the chef', async () => {
+  const p = (padPg = await newSession({ pad: true })); const tap = (padTap = async (b, ms = 120) => { await p.evaluate((b) => window.__pad.pressed.add(b), b); await p.waitForTimeout(ms); await p.evaluate((b) => window.__pad.pressed.delete(b), b); await p.waitForTimeout(180); });
+  await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(300);
+  await tap(0); await waitFor(p, () => MAX.ui.screen === 'players', null, 3000, 'players via pad A'); await p.waitForTimeout(700);
+  await tap(0); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'map via pad A'); await p.waitForTimeout(900);
+  await tap(0); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift via pad A'); await waitGo(p);
+  const y0 = await p.evaluate(() => MAX.game.chefs[0].y); await p.evaluate(() => (window.__pad.axes = [0, -1, 0, 0])); await p.waitForTimeout(500); await p.evaluate(() => (window.__pad.axes = [0, 0, 0, 0]));
+  const y1 = await p.evaluate(() => MAX.game.chefs[0].y); must(y1 < y0 - 20, 'stick up did not move chef ' + y0 + '->' + y1);
+  const x0 = await p.evaluate(() => MAX.game.chefs[0].x); await p.evaluate(() => window.__pad.pressed.add(15)); await p.waitForTimeout(400); await p.evaluate(() => window.__pad.pressed.delete(15));
+  must((await p.evaluate(() => MAX.game.chefs[0].x)) > x0 + 15, 'dpad right did not move chef'); await snap(p, '15-gamepad');
+});
+await step('gamepad: Start pauses the shift', async () => { await padTap(9); await waitFor(padPg, () => MAX.game.mode === 'pause', null, 2000, 'Start pauses'); await padPg.waitForTimeout(500); });
+await step('gamepad: Start again resumes the shift (B also resumes)', async () => {
+  await padTap(9); try { await waitFor(padPg, () => MAX.game.mode === 'play', null, 1500, 'Start resumes'); }
+  catch (e) { await padTap(1); await waitFor(padPg, () => MAX.game.mode === 'play', null, 1500, 'B resumes'); throw new Error('Start does NOT resume (B does): ' + e.message); }
+});
+if (padPg) await padPg.close();
+
+await browser.close();
+console.log('\n=== SUMMARY ===');
+for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : '\n        ' + r.why}`);
+const failed = results.filter((r) => !r.ok).length;
+console.log(`${results.length - failed}/${results.length} steps passed, ${consoleErrors} console errors`);
+process.exit(failed || consoleErrors ? 1 : 0);
