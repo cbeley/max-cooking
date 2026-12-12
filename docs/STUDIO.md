@@ -10,10 +10,25 @@
 6. **Verify on the real thing.** Run the real game, not only your module. Look at your screenshots. Our worst bug (silent music on Macs) passed every isolated check because nobody ran it in the game at 48 kHz.
 7. Say plainly what is untested. Never tune a test or a bot to make a number look good.
 8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down, no sexual content; alcohol jokes stay cartoonish.
-9. Test suite: `tools/check-all.sh`.
+9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
+
+## Commands
+The game itself needs none of this: double-click `index.html`. These are for development, after `./tools/setup.sh`.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on port 5173 that reloads when a file changes. Second server: `npm run dev -- --port 5174`. To reach it from the Mac, the port must be published from the sandbox |
+| `npm run build` | Writes `dist/max-cooking.html`, the whole game in one file. This is the file to send to someone; it runs by double click, offline |
+| `npm test` | Unit tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM) |
+| `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
+| `npm run check` | Everything that must pass before a merge |
+
+- Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
+- `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
+- Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
+- `.github/workflows/check.yml` runs the checks on GitHub. It is **untested** until the repository has a remote.
 
 ## Where things are
-`js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tracker/` board · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
+`js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tests/` unit and browser tests · `tracker/` board · `docs/ARCHITECTURE.md` where the code is going · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
 
 ## Who does what (the delegation system)
 Client → **Manager** (the main session: priorities, decisions, talking to the client; does not write code) → **workers** (one issue each, own worktree) → **Integrator** (reviews, tests, merges, closes) with the **Scrum master** keeping the board readable.
