@@ -6,6 +6,7 @@
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
 ## Status log (newest first)
+- 2026-12-12: Merged the build system (MAX-032) and architecture plan (MAX-033, `docs/ARCHITECTURE.md`). `npm run check` runs everything; `npm run build` writes `dist/max-cooking.html`, the whole game in one file (not tracked by git, so rebuild it after merges). Not yet opened in Safari or on a real Mac.
 - 2026-12-12: Merged the story (MAX-027): `docs/story/bible.md`, script in `js/data/story.js`, checked by `tools/validate-story.mjs`. Nothing shows it in the game until MAX-028.
 - 2026-12-12: Merged meme research (MAX-025, `docs/research/memes.md`) and the first part of the build and test setup (MAX-032: `package.json`, Vitest, Playwright).
 - 2026-12-12: Merged the board page (MAX-030, `tracker/board.html`), market research (MAX-024) and character research (MAX-026). Hand-over changed: workers mark issues `review` and the manager pings the integrator (see `docs/STUDIO.md`). Known failing check: MAX-013.
