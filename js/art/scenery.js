@@ -178,9 +178,9 @@
   // Layer cache: keeps the two most recent worlds so switching screens is instant without hoarding memory.
   const layers = new Map();
   function layer(world, which) {
-    const s = Math.min(1.5, Math.max(1, MAX.pixelRatio || 1)), k = world + '/' + which + '@' + s; let cv = layers.get(k); if (cv) return cv;
+    const s = Math.min(2.25, Math.max(1, MAX.pixelRatio || 1)), k = world + '/' + which + '@' + s; let cv = layers.get(k); if (cv) return cv;
     for (const old of [...layers.keys()]) if (layers.size >= 4 && !old.startsWith(world + '/')) layers.delete(old); else if (old.startsWith(world + '/') && !old.endsWith('@' + s)) layers.delete(old);
-    cv = document.createElement('canvas'); cv.width = 1600 * s; cv.height = 900 * s; const c = cv.getContext('2d'); c.scale(s, s); W[world][which](c); layers.set(k, cv); return cv;
+    cv = document.createElement('canvas'); cv.width = Math.round(1600 * s); cv.height = Math.round(900 * s); const c = cv.getContext('2d'); c.scale(s, s); W[world][which](c); layers.set(k, cv); return cv;
   }
   const EDGE = { diner: '#8f3a55', neon: '#1a1238', inferno: '#a8603a', volcano: '#a98a68', orbit: '#1c1244', title: '#6a1a6e' };
   A.backdrop = function (c, world, t) { const id = W[world] ? world : 'diner', w = W[id]; t = t || 0; c.fillStyle = EDGE[id]; c.fillRect(-70, -70, 1740, 1040); /* bleed for screen shake */ c.drawImage(layer(id, 'back'), 0, 0, 1600, 900); c.save(); w.mid(c, t); c.restore(); c.drawImage(layer(id, 'front'), 0, 0, 1600, 900); c.save(); w.over(c, t); c.restore(); };
