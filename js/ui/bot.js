@@ -14,9 +14,9 @@
     PROFILES: {
       novice: { greed: 1.04, rhythm: 0.1, react: 0.5, dash: false, dodge: 0.35, overlap: false, pause: [0.25, 0.9], slip: 0.08, throws: false, maxWait: 4 },
       average: { greed: 1.42, rhythm: 0.6, react: 0.12, dash: true, dodge: 0.8, overlap: true, pause: null, slip: 0, throws: false, maxWait: 0 },
-      expert: { greed: 1.62, rhythm: 0.92, react: 0.05, dash: true, dodge: 1, overlap: true, pause: null, slip: 0, throws: true, maxWait: 0 },
+      expert: { greed: 1.62, rhythm: 0.92, react: 0.05, dash: true, dodge: 1, overlap: true, pause: null, slip: 0, throws: true, maxWait: 0, bossGreed: 1.5, maxNeed: 2 },
     },
-    start(o) { if (typeof o === 'string') o = { name: o }; const n = (o && o.name) || 'average'; bot.skill = Object.assign({ name: n }, bot.PROFILES[n] || bot.PROFILES.average, o || {}); bot.active = true; brains = []; MAX.input.override = drive; },
+    start(o) { if (typeof o === 'string') o = { name: o }; const n = (o && o.name) || 'average'; bot.skill = Object.assign({ name: n }, bot.PROFILES[n] || bot.PROFILES.average, o || {}); if (o && o.greed) bot.skill.bossGreed = 0; /* an explicit greed means exactly that greed */ bot.active = true; brains = []; MAX.input.override = drive; },
     stop() { bot.active = false; if (MAX.input.override === drive) MAX.input.override = null; },
     stuck: 0, get debug() { return brains; },
   });
@@ -97,19 +97,19 @@
     }
     b.toss += dt; o.x = dx / d; o.y = dy / d; b.still = 0;
     if (b.toss > 1.1 || !kind) { b.toss = 0; b.cool = 0.8; return false; } // releasing with no lock just drops it at our feet
-    o.grab = !(ch.aim && ch.aim.lock === t); if (!o.grab) { b.toss = 0; b.cool = 0.25; b.think = 0.05; b.plan = null; } return true;
+    o.grab = !(ch.aim && ch.aim.lock === t && ch.chargeT >= 0.2); /* under 0.19 s of holding, the sim treats a release as a drop at the feet, not a throw */ if (!o.grab) { b.toss = 0; b.cool = 0.25; b.think = 0.05; b.plan = null; } return true;
   }
   function think(b, ch, g, dt) {
     const o = b.out, S = MAX.sim, k = bot.skill; o.x = o.y = 0; o.action = o.dash = o.max = false; const wasGrab = o.grab; o.grab = false;
     if (ch.stun > 0) return o;
-    if (g.meter >= 1 && g.maxT <= 0 && g.customers.length) { if ((b.full += dt) > k.maxWait) o.max = true; } else b.full = 0;
+    if (g.meter >= 1 && g.maxT <= 0 && g.customers.length >= (k.maxNeed || 1)) { if ((b.full += dt) > k.maxWait) o.max = true; } else b.full = 0;
     if (b.idle > 0) { b.idle -= dt; b.still = 0; const d = dodge(g, ch); if (d) { o.x = d.x; o.y = d.y; } else if (b.slip) { o.x = b.wx * 0.8; o.y = b.wy * 0.8; } return o; }
     b.slip = false;
     b.cool -= dt; b.dash -= dt;
     // Unstick: same spot with somewhere to go for a while means jammed on something; shuffle away.
     const moved = Math.hypot(ch.x - b.lx, ch.y - b.ly); if (moved > 6) { b.lx = ch.x; b.ly = ch.y; b.still = 0; } else b.still += dt;
     if (b.wander > 0) { b.wander -= dt; o.x = b.wx; o.y = b.wy; return o; }
-    if ((b.think -= dt) <= 0) { b.think = k.react; b.plan = decide(ch, g, k.greed); }
+    if ((b.think -= dt) <= 0) { b.think = k.react; b.plan = decide(ch, g, g.boss && k.bossGreed ? k.bossGreed : k.greed); /* experts take the safe pull while a boss is throwing things */ }
     const pl = b.plan; if (!pl) { b.still = 0; const d0 = dodge(g, ch); if (d0) { o.x = d0.x; o.y = d0.y; } return o; }
     const busy = pl.act === 'action' || pl.act === 'wait'; if (busy && b.still > 1 && pl.act === 'wait') b.still = 0;
     if (b.still > (busy ? 12 : 2.2)) { bot.stuck++; b.still = 0; b.wander = 0.45; const a = g.rng() * 6.28; b.wx = Math.cos(a); b.wy = Math.sin(a); return o; }
