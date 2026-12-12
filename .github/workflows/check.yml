@@ -1,0 +1,32 @@
+# UNTESTED: written before the repository had a remote. Check the first run before trusting it.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      CHROME: /usr/bin/google-chrome # preinstalled on GitHub's Ubuntu image
+      PW_DIR: ${{ github.workspace }} # tools/*.mjs load playwright-core from here
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: max-cooking
+          path: |
+            dist/max-cooking.html
+            test-results/
+          if-no-files-found: ignore
