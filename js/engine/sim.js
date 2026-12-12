@@ -11,7 +11,7 @@
   const BEAT = 0.42, CHEF_R = 25, FLAMMABLE = { counter: 1, board: 1, pan: 1, pot: 1, grill: 1, fryer: 1, oven: 1 };
   // patience / win (doneness windows) / fire (spread) / boss (appetite) / score are multipliers; help: which shifts show next-step arrows
   const DIFFICULTY = {
-    chill: { patience: 1.7, win: 1.5, fire: 0, boss: 0.65, score: 1, spawn: 1.1, help: () => true },
+    chill: { patience: 1.7, win: 1.5, fire: 0, boss: 0.46, score: 1, spawn: 1.1, help: () => true },
     cook: { patience: 1, win: 1, fire: 1, boss: 1, score: 1, spawn: 1, help: (g) => !g.endless && g.world === 0 && g.shift < 2 },
     max: { patience: 0.8, win: 0.85, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95, help: () => false },
   };
@@ -483,12 +483,12 @@
     st.stage = s;
     if (s === 'burnt') { f.burnt = true; f.q = 'good'; g.stats.burnt++; MAX.emit('burnt', { x: st.x, y: st.y, ing: f.ing }); ignite(st); } else { f.q = s; MAX.emit('cookstage', { stage: s, x: st.x, y: st.y, ing: f.ing }); }
   }
-  function ignite(st) { if (st.fire > 0) return; st.fire = 0.5; st.fireAge = 0; st.spread = 0; g.stats.fires++; MAX.emit('fire', { x: st.x, y: st.y }); }
+  function ignite(st) { if (st.fire > 0) return; st.fire = 0.3; st.fireAge = 0; st.spread = 0; g.stats.fires++; MAX.emit('fire', { x: st.x, y: st.y }); }
   function stepStations(dt) {
     const m = g.mods; let burning = 0; for (const s of g.stations) if (s.fire > 0) burning++;
     for (const st of g.stations) {
       if (st.fire > 0) {
-        const tended = g.t - (st.tended || -9) < 0.3; st.fireAge += dt; if (!tended) { st.fire = Math.min(1, st.fire + dt * 0.18); st.spread += dt * m.fireSpread * g.diff.fire; } // fighting a fire holds it back
+        const tended = g.t - (st.tended || -9) < 0.3; st.fireAge += dt; if (!tended) { st.fire = Math.min(1, st.fire + dt * 0.1); st.spread += dt * m.fireSpread * g.diff.fire; } // fighting a fire holds it back
         const it = st.item; if (it && it.kind === 'food' && !it.burnt && st.fireAge > 4) { it.burnt = true; it.q = it.q || 'good'; }
         if (st.spread > 8.5) {
           st.spread = 0; const near = [];
