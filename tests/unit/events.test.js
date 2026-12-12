@@ -11,13 +11,14 @@ describe('events', () => {
   for (const name of listened) (KNOWN[name] ? (n, f) => knownBug(KNOWN[name], n, f) : test)(`somebody listens for "${name}", so somebody must send it`, () => { expect([...emitted]).toContain(name); });
 
   test('in real play every position is a real place on the screen', () => {
-    const seen = new Set();
+    const seen = new Set(), wrong = new Set();
     for (let world = 0; world < 5; world++) for (const shift of [1, 2]) {
-      const k = openKitchen({ world, shift, players: 2, customers: true }); k.MAX.input.override = makePlayer(k.MAX); k.run(200);
-      for (const e of k.log) { seen.add(e.name); for (const f of ['x', 'y']) if (f in e) { if (!(Math.abs(e[f] - 800) < 1000)) expect.fail(`${e.name}.${f} = ${e[f]}`); } }
+      const MAX = loadGame(); MAX.on('*', (d, name) => { seen.add(name); for (const f of ['x', 'y']) if (f in d && !(Math.abs(d[f] - 800) < 1000)) wrong.add(`${name}.${f} = ${d[f]}`); });
+      const g = MAX.startShift({ world, shift, players: 2, seed: 7 }); MAX.input.override = makePlayer(MAX); for (let i = 0; i < 12000 && g.mode === 'play'; i++) MAX.step(1 / 60);
     }
+    expect([...wrong]).toEqual([]);
     for (const name of ['grab', 'drop', 'chop', 'chopdone', 'cookstart', 'cookstage', 'pull', 'plate', 'serve', 'customer_in', 'combo', 'tick', 'shiftstart', 'shiftend', 'step', 'boss_in', 'boss_hit', 'boss_attack', 'gimmick']) expect(seen, name).toContain(name);
-  });
+  }, 30000);
   test('a listener that breaks does not stop the others', () => { const { MAX } = openKitchen(); const heard = []; MAX.__window.console.error = () => {}; MAX.on('probe', () => { throw new Error('boom'); }); MAX.on('probe', () => heard.push(1)); MAX.emit('probe'); expect(heard).toEqual([1]); });
   test('unsubscribing works', () => { const { MAX } = openKitchen(); let n = 0; const off = MAX.on('probe', () => n++); MAX.emit('probe'); off(); MAX.emit('probe'); expect(n).toBe(1); });
 });

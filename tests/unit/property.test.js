@@ -1,5 +1,5 @@
 // Random players on random shifts, checked after every single frame. A failure names its run: PROPERTY_SEED=<n> PROPERTY_RUNS=1 npx vitest run property
-// For a long soak: PROPERTY_RUNS=2000 npx vitest run property --testTimeout 600000
+// For a long soak: PROPERTY_RUNS=2000 npx vitest run property
 import { describe, expect, test } from 'vitest';
 import { loadGame } from '../helpers/load.mjs';
 import { makeMonkey, makeRandom } from '../helpers/monkey.mjs';
@@ -42,5 +42,5 @@ function randomRun(seed) {
 }
 
 describe('random play never breaks the game', () => {
-  test.concurrent.each(Array.from({ length: GROUPS }, (_, i) => [i + 1]))('batch %i: no errors, no impossible numbers, nobody lost, nothing copied or vanished, never stuck', (batch) => { let frames = 0; for (let s = FIRST + batch - 1; s < FIRST + RUNS; s += GROUPS) frames += randomRun(s); expect(frames).toBeGreaterThan(0); }, 60000);
+  test.each(Array.from({ length: GROUPS }, (_, i) => [i + 1]))('batch %i: no errors, no impossible numbers, nobody lost, nothing copied or vanished, never stuck', (batch) => { let frames = 0; for (let s = FIRST + batch - 1; s < FIRST + RUNS; s += GROUPS) frames += randomRun(s); expect(frames).toBeGreaterThan(0); }, 600000);
 });

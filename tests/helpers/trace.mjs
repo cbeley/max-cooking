@@ -30,11 +30,17 @@ export function record(shift, seconds, seed = 1) {
   return frames.map(pack);
 }
 
-/** Play back inputs. Returns a checkpoint every 10 seconds (hash of every frame and event so far) and the final numbers. `everyFrame(MAX, frame)` may draw or do other things that must not matter. */
-export function replay(shift, inputs, { MAX = loadGame(), everyFrame } = {}) {
-  const frames = inputs.map(unpack), g = MAX.startShift(shift), all = createHash('sha256'), checkpoints = []; let n = 0; MAX.input.override = () => frames.map((f) => decode(f[n] || 'kk0')); g.frozen = false;
+/**
+ * Play a shift and describe what happened: a checkpoint every 10 seconds (hash of every frame and event so far) and the final numbers.
+ * `inputs`: text from record(), or 'player' to let the plain player decide live, which also covers the planner.
+ * `everyFrame(MAX, frame)` may draw or do other things that must not matter.
+ */
+export function replay(shift, inputs, { MAX = loadGame(), everyFrame, seconds = 400 } = {}) {
+  const live = inputs === 'player', frames = live ? null : inputs.map(unpack), length = live ? seconds * 60 : frames[0].length, g = MAX.startShift(shift), all = createHash('sha256'), checkpoints = []; let n = 0;
+  MAX.input.override = live ? makePlayer(MAX, { greed: 1.4 }) : () => frames.map((f) => decode(f[n] || 'kk0')); g.frozen = false;
+  const note = () => checkpoints.push(`${Math.round(((n + 1) / 60) * 10) / 10}s score ${g.score} ${all.copy().digest('hex').slice(0, 12)}`);
   const off = MAX.on('*', (d, e) => all.update(JSON.stringify([e, r3(d.x), r3(d.y), d.q, d.n, d.kind, d.stage, d.recipe, d.score, d.stars, d.left])));
-  for (; n < frames[0].length && g.mode === 'play'; n++) { MAX.step(1 / 60); all.update(JSON.stringify(snapshot(g))); if (everyFrame) everyFrame(MAX, n); if ((n + 1) % 600 === 0) checkpoints.push(`${(n + 1) / 60}s score ${g.score} ${all.copy().digest('hex').slice(0, 12)}`); }
+  for (; n < length && g.mode === 'play'; n++) { MAX.step(1 / 60); all.update(JSON.stringify(snapshot(g))); if (everyFrame) everyFrame(MAX, n); if ((n + 1) % 600 === 0 || g.mode !== 'play') note(); }
   off(); return { mode: g.mode, score: g.score, wave: g.wave, boss: g.boss ? r3(g.boss.hp) : null, stats: JSON.parse(JSON.stringify(g.stats)), checkpoints, end: digest(all.digest('hex')) };
 }
 

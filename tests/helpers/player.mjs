@@ -26,12 +26,13 @@ export function makePlayer(MAX, { greed = 1.12, react = 0.25, useMax = true } = 
       const way = route(S, ch, (c, r) => c === Math.floor((t.x - 160) / 80) && r === Math.floor((t.y - 260) / 80));
       return way && way.length > 1 ? head(tileX(way[1][0]) - ch.x, tileY(way[1][1]) - ch.y) : head(t.x - ch.x, t.y - ch.y);
     }
-    const way = route(S, ch, (c, r) => Math.abs(c - t.col) + Math.abs(r - t.row) === 1); if (!way) return o;
+    const way = route(S, ch, (c, r) => Math.abs(c - t.col) + Math.abs(r - t.row) === 1) || route(S, ch, (c, r) => Math.abs(c - t.col) === 1 && Math.abs(r - t.row) === 1); if (!way) return o; // a few counters touch the floor only at a corner
     if (way.length > 1) {
       let dx = tileX(way[1][0]) - ch.x, dy = tileY(way[1][1]) - ch.y; const offX = tileX(way[0][0]) - ch.x, offY = tileY(way[0][1]) - ch.y;
       if (way[1][0] !== way[0][0]) dy = Math.abs(offY) > 10 ? offY * 3 : 0; else dx = Math.abs(offX) > 10 ? offX * 3 : 0;
       return head(dx, dy);
     }
+    if (way[0][0] !== t.col && way[0][1] !== t.row) return ch.target === t && job.act !== 'action' ? press() : head(t.x - ch.x, t.y - ch.y);
     const [c, r] = way[0], fx = t.col - c, fy = t.row - r, off = fx ? t.y - ch.y : t.x - ch.x, facing = ch.fx * fx + ch.fy * fy >= 0.9;
     if (Math.abs(off) > 16) return fx ? head(0, off) : head(off, 0);
     if (!facing || ch.target !== t) { o.x = fx; o.y = fy; if (job.act !== 'action' || !(t.fire > 0) || !facing) return o; }

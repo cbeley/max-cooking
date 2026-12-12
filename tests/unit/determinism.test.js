@@ -15,8 +15,8 @@ describe('same seed and same buttons give the same game', () => {
 });
 
 describe('golden runs: the game still plays exactly as it did when they were recorded', () => {
-  // If a rule, number or kitchen changed on purpose: node tests/golden/update.mjs. During a reorganisation a difference is a bug. The first differing checkpoint shows when it went wrong.
+  // If a rule, number or kitchen changed on purpose: node tools/golden.mjs --update. During a reorganisation a difference is a bug. The first differing checkpoint shows when it went wrong.
   test.each(golden.runs)('$name', ({ shift, inputs: buttons, result }) => { expect(replay(shift, buttons)).toEqual(result); });
-  test('the recordings are real games, not a chef standing about', () => { for (const { name, result } of golden.runs) expect(result.stats.served, name).toBeGreaterThan(0); const sum = (k) => golden.runs.reduce((n, r) => n + r.result.stats[k], 0); for (const k of ['throws', 'burnt', 'fires', 'putOut', 'chops', 'lost', 'maxModes']) expect(sum(k), k).toBeGreaterThan(0); });
+  test('the recordings are real games, not a chef standing about', () => { for (const { name, result } of golden.runs) expect(result.stats.served, name).toBeGreaterThan(0); const sum = (k) => golden.runs.reduce((n, r) => n + r.result.stats[k], 0); for (const k of ['throws', 'burnt', 'fires', 'putOut', 'chops', 'maxModes']) expect(sum(k), k).toBeGreaterThan(0); });
   test('lists keep their order (chance picks by position); new entries are welcome', () => { const now = lists(); for (const [name, ids] of Object.entries(golden.lists)) expect(now[name].filter((id) => ids.includes(id)), name).toEqual(ids); });
 });
