@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MAX COOKING jukebox</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#2b1230;--paper:#ffe9c7;--hot:#ff4a2b;--sun:#ffc021;--teal:#18b8a6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--ink);color:var(--paper);font:600 16px/1.4 "Avenir Next",Avenir,"Trebuchet MS",sans-serif;padding:24px}
+main{max-width:980px;margin:auto}h1{font-size:clamp(34px,7vw,68px);line-height:.95;margin:0;letter-spacing:-.02em;font-weight:900;color:var(--sun);transform-origin:left bottom}
+h2{font-size:15px;margin:26px 0 8px;font-weight:800}p{margin:6px 0 16px;max-width:60ch;font-weight:500}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--paper);border:0;border-radius:10px;padding:11px 15px;cursor:pointer;box-shadow:0 4px 0 #0007}button:active{transform:translateY(3px);box-shadow:0 1px 0 #0007}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}button.on{background:var(--sun)}#max.on{background:var(--hot);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}canvas{width:100%;height:150px;display:block;background:#1c0a20;border-radius:12px;margin-top:18px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--hot)}label{display:flex;gap:12px;align-items:center;flex:1;min-width:280px}#info{font-variant-numeric:tabular-nums;min-height:1.4em}.s button{background:#57305f;color:var(--paper);padding:8px 12px}
+</style></head><body><main>
+<h1 id="h">MAX COOKING jukebox</h1><p>Press a track. Move intensity to bring layers in and out (they change on the bar). MAX MODE drops on the next beat.</p>
+<div class="row" id="tracks"></div><canvas id="c" width="980" height="150"></canvas><p id="info">Nothing playing</p>
+<div class="row"><label>Intensity <input id="int" type="range" min="0" max="1" step=".01" value=".6"><span id="iv">0.60</span></label><label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".9"></label></div>
+<div class="row" style="margin-top:14px"><button id="max">MAX MODE</button><button id="max8">MAX for 8 seconds</button><button id="taco">TACO TIME (10 s)</button><button id="ten">Last 20 seconds</button><button id="pause">Pause filter</button><button id="stop">Stop</button></div>
+<h2>Stingers (play one over a track: it follows the key)</h2><div class="row s" id="st"></div>
+</main><script src="../js/audio/music.js"></script><script>
+const M=MAX.music,$=(i)=>document.getElementById(i);let ac,an,vol,comb=0,maxOn=false,ten=false,ps=false,star=0;
+function unlock(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;vol=ac.createGain();vol.gain.value=+$('vol').value;vol.connect(an);an.connect(ac.destination);M.init(ac,vol);M.setIntensity(+$('int').value);}if(ac.state!=='running')ac.resume();}
+function B(p,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{unlock();f(b);};p.append(b);return b;}
+const tb=[];M.tracks.forEach((t)=>{if(t==='boss')M.worlds.forEach((w)=>tb.push([B($('tracks'),'boss: '+w,()=>M.play('boss',{world:w})),'boss',w]));else tb.push([B($('tracks'),t,()=>M.play(t)),t]);});
+let bossW='';const pl=M.play;M.play=(t,o)=>{bossW=o&&o.world;pl(t,o);};
+M.stingers.forEach((s)=>B($('st'),s,()=>M.stinger(s,{n:s==='combo'?(comb=comb%15+1):s==='star'?(star=star%3+1):3})));
+$('int').oninput=(e)=>{M.setIntensity(+e.target.value);$('iv').textContent=(+e.target.value).toFixed(2);};$('vol').oninput=(e)=>{if(vol)vol.gain.value=+e.target.value;};
+const setM=(v)=>{maxOn=v;M.setMax(v);$('max').classList.toggle('on',v);};$('max').onclick=()=>{unlock();setM(!maxOn);};$('max8').onclick=()=>{unlock();setM(true);setTimeout(()=>setM(false),8000);};
+let tt;$('taco').onclick=()=>{unlock();const idle=!M.track;if(idle)M.play('inferno');setTimeout(()=>{M.setTaco(false);M.setTaco(true);clearTimeout(tt);tt=setTimeout(()=>M.setTaco(false),10000);},idle?1200:0);};
+$('ten').onclick=()=>{ten=!ten;M.setTension(ten?.8:null);$('ten').classList.toggle('on',ten);};$('pause').onclick=()=>{ps=!ps;M.setPaused(ps);$('pause').classList.toggle('on',ps);};$('stop').onclick=()=>M.play(null);
+const g=$('c').getContext('2d'),fd=new Uint8Array(1024);(function f(){requestAnimationFrame(f);const b=M.beat,ph=b%1,q=M.track?Math.pow(1-ph,3):0;$('h').style.transform=`scale(${1+q*.035}) rotate(${(Math.floor(b)%2?1:-1)*q*.6}deg)`;g.clearRect(0,0,980,150);
+if(an){an.getByteFrequencyData(fd);for(let i=0;i<70;i++){const k=Math.floor(Math.pow(i/70,2.1)*720)+1,v=fd[k]/255;g.fillStyle=i/70<.2?'#ff4a2b':i/70<.6?'#ffc021':'#18b8a6';g.fillRect(i*14,150-v*140,11,v*140);}}
+$('taco').classList.toggle('on',M.isTaco);for(const[el,t,w]of tb)el.classList.toggle('on',M.track===t&&(!w||w===bossW));
+$('info').textContent=M.track?`${M.track}, section ${M.section||'...'}, ${M.bpm.toFixed(0)} bpm, beat ${Math.max(0,Math.floor(b))}, intensity ${M.intensity.toFixed(2)}${M.isMax?', MAX MODE':''}`:'Nothing playing';})();
+</script></body></html>

@@ -1,0 +1,41 @@
+// Bot plays every shift headlessly at high speed; proof that the game is winnable.
+// usage: node tools/playtest.mjs [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
+//   --skill novice|average|expert   --difficulty chill|cook|max
+//   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
+import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
+const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js'), { chromium } = req('playwright-core');
+const a = process.argv.slice(2), has = (k) => a.includes('--' + k), opt = (k, d) => (has(k) ? a[a.indexOf('--' + k) + 1] : d), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = new Map();
+const note = (s) => errs.set(s, (errs.get(s) || 0) + 1); pg.on('console', (m) => m.type() === 'error' && note(m.text().slice(0, 400))); pg.on('pageerror', (e) => note((e.stack || '' + e).slice(0, 400)));
+await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(400);
+const play = (o) => pg.evaluate((o) => {
+  MAX.manual = true; MAX.headless = true; MAX.noSave = true; MAX.ui.show(null); MAX.bot.start(o.skill); MAX.bot.stuck = 0;
+  const burns = {}, off = [MAX.on('burnt', (d) => (burns[d.ing] = (burns[d.ing] || 0) + 1))]; MAX.startShift(o); const g = MAX.game; let sim = 0, last = 0, sig = '', locks = [], lost = [];
+  off.push(MAX.on('customer_lost', (d) => lost.push(d.recipe + '@' + Math.round(g.t))));
+  while (g.mode === 'play' && sim < (o.cap || 400)) {
+    MAX.update(1 / 60); sim += 1 / 60;
+    // Soft-lock: orders are waiting but nothing in any hand, station or plate has changed for 25 s.
+    if (Math.round(sim * 60) % 30 === 0) {
+      const it = (i) => (i ? i.uid + ':' + (i.parts ? i.parts.length : i.state + (i.chop || 0).toFixed(1) + (i.p >= 1 ? Math.min(2, i.p).toFixed(1) : (i.p || 0).toFixed(1))) : '-'), s = g.chefs.map((c) => it(c.item)).join() + g.stations.map((q) => it(q.item) + (q.fire > 0 ? 'f' : '')).join('') + g.stats.served;
+      if (s !== sig || !g.customers.some((c) => c.state === 'wait' || c.boss)) { sig = s; last = sim; } else if (sim - last > 25) { const c = g.chefs[0], p = MAX.sim.plan(c, 1.4); locks.push({ t: Math.round(g.t), at: [Math.round(c.x), Math.round(c.y)], plan: p && p.text, item: c.item && (c.item.ing || c.item.kind) }); last = sim; }
+    }
+  }
+  off.forEach((f) => f()); let stars = 0; for (const s of g.stars) if (g.score >= s) stars++; const beaten = g.boss ? g.boss.hp <= 0 : null; if (g.boss) stars = beaten ? Math.max(1, stars) : 0;
+  return { score: g.score, goals: g.stars, stars, hp: g.boss ? Math.max(0, g.boss.hp) : null, st: Object.assign({}, g.stats), t: Math.round(g.t), wave: g.wave, locks, lost, burns, stuck: MAX.bot.stuck, ended: g.mode !== 'play', seed: g.seed, name: g.level.name };
+}, o);
+const runs = +opt('runs', 3), players = +opt('players', 1), only = opt('only', null), skill = Object.assign({ name: opt('skill', 'average') }, has('greed') ? { greed: +opt('greed') } : {}), difficulty = opt('difficulty', 'cook'), rows = [], pad = (v, n) => String(v).padStart(n), avg = (l, f) => l.reduce((n, r) => n + f(r), 0) / l.length; let allLocks = 0; const tot = { n: 0, ok: 0, three: 0, b: 0, bw: 0 };
+if (has('endless')) { for (let w = 0; w < 5; w++) for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: 1, players, endless: true, difficulty, seed: 1000 + i * 77, skill, cap: 900 }); console.log(`endless w${w + 1} seed ${1000 + i * 77}: wave ${r.wave}, score ${r.score}, ${r.t}s, served ${r.st.served}, locks ${r.locks.length}`); } }
+else {
+  console.log(`players ${players}, runs ${runs}, skill ${skill.name}${has('greed') ? ' greed ' + skill.greed : ''}, difficulty ${difficulty}, upgrades ${has('draft') ? 'drafted' : 'none'}\nshift   score(avg)  goals               stars      served lost wrong burnt fires stuck LOCKS boss-hp`);
+  const owned = Array.from({ length: runs }, () => []);
+  for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
+    if (only && only !== w + '-' + s) continue; const l = [];
+    for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: s, players, difficulty, seed: 1000 + i * 77 + w * 10 + s, skill, upgrades: has('draft') ? owned[i] : [] }); l.push(r); if (has('draft') && r.stars > 0) owned[i].push(await pg.evaluate(([o, sd]) => { const c = MAX.draftUpgrades(o, 3, MAX.art.rng(sd)); return c[0].id; }, [owned[i], w * 100 + s * 10 + i + 1])); }
+    for (const q of l) if (q.hp == null) { tot.n++; tot.ok += q.stars > 0; tot.three += q.stars === 3; } else { tot.b++; tot.bw += q.stars > 0; }
+    const locks = l.reduce((n, r) => n + r.locks.length, 0); allLocks += locks;
+    console.log(`${w + 1}-${s + 1}  ${pad(Math.round(avg(l, (r) => r.score)), 9)}   ${pad(l[0].goals.join('/'), 18)}  ${pad(l.map((r) => r.stars).join(','), 9)}  ${pad(avg(l, (r) => r.st.served).toFixed(1), 6)} ${pad(avg(l, (r) => r.st.lost).toFixed(1), 4)} ${pad(avg(l, (r) => r.st.wrong).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.burnt).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.fires).toFixed(1), 5)} ${pad(avg(l, (r) => r.stuck).toFixed(1), 5)} ${pad(locks, 5)} ${l[0].hp == null ? '' : l.map((r) => r.hp.toFixed(2)).join(',')}`);
+    for (const r of l) for (const k of r.locks) console.log('      LOCK seed', r.seed, JSON.stringify(k)); if (l.some((r) => !r.ended)) console.log('      SHIFT NEVER ENDED'); if (has('json')) console.log(JSON.stringify(l));
+  }
+  console.log('soft-locks: ' + allLocks + `\nnormal shifts with 1+ star: ${tot.ok}/${tot.n}, with 3 stars: ${tot.three}/${tot.n}; boss wins: ${tot.bw}/${tot.b}`);
+}
+for (const [e, n] of errs) console.log('ERROR x' + n, e); await b.close(); process.exit(errs.size || allLocks ? 1 : 0);

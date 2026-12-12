@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title><body style="margin:0;background:#cdb79a"><canvas id="c"></canvas>
+<script src="../js/art/core.js"></script><script src="../js/data/food.js"></script><script src="../js/art/foodA.js"></script><script src="../js/art/foodB.js"></script><script src="../js/art/dishes.js"></script><script src="../js/art/stations.js"></script><script src="../js/art/people.js"></script><script src="../js/art/scenery.js"></script>
+<script>
+const q=new URLSearchParams(location.search),set=q.get('set')||'food-A',only=q.get('only'),cv=document.getElementById('c'),A=MAX.art,I=MAX.INGREDIENTS||{},R=MAX.RECIPES||{},W=['diner','neon','inferno','volcano','orbit'];
+const cells=[];let cw=190,ch=190,cols=8;const add=(l,f)=>cells.push([l,f]);
+if(set.startsWith('food')){for(const i of Object.values(I))if(i.artist===set.slice(-1)&&(!only||only===i.id)){for(const s of i.states)add(i.id+' '+s,c=>{c.translate(-20,0);MAX.drawFood(c,i.id,s,130);c.translate(88,40);MAX.drawFood(c,i.id,s,48)})}}
+else if(set==='dish'){cw=230;ch=230;cols=6;for(const r of Object.values(R))if(!only||r.world===only)add(r.id,c=>{c.translate(-18,-5);MAX.drawDish(c,r.id,170);c.translate(100,65);MAX.drawDish(c,r.id,56)})}
+else if(set==='icon'){cw=ch=110;cols=12;for(const k in A.icon)add(k,c=>MAX.drawIcon(c,k,64))}
+else if(set==='station'){cw=150;ch=190;cols=10;for(const w of W)for(const k in A.station)add(w+' '+k,c=>{c.translate(0,25);MAX.drawStation(c,k,{t:1,world:w,p:.5,active:w!=='diner',dir:'right',ing:Object.keys(I)[0]})})}
+else if(set==='people'){cw=200;ch=220;cols=8;for(const d of['down','left','right','up'])for(let i=0;i<4;i++)add('chef'+i+d,c=>{c.translate(0,70);MAX.drawChef(c,i,{id:i,t:1,dir:d,walk:i*1.5,carry:i==2,act:i==3?.5:0,max:i==1})});for(const k in A.customer)for(const m of[1,.1])add(k+m,c=>{c.translate(0,75);MAX.drawCustomer(c,k,{t:1,mood:m,eat:0,angry:m<.2})})}
+else if(set==='boss'){cw=400;ch=330;cols=4;for(const w of W)for(const a of[0,.6])add(w+a,c=>{c.translate(0,130);MAX.drawBoss(c,w,{t:1,hp:1-a,attack:a,hurt:0,eat:0})})}
+else if(set==='floor'){cw=800;ch=470;cols=2;for(const w of W)add(w,c=>{c.scale(.49,.49);c.translate(-800,-450);MAX.drawBackdrop(c,w,1);c.translate(160,260);MAX.drawFloor(c,w)})}
+cv.width=cols*cw;cv.height=Math.max(1,Math.ceil(cells.length/cols))*ch;const c=cv.getContext('2d');
+cells.forEach(([l,f],n)=>{c.save();c.translate((n%cols+.5)*cw,((n/cols|0)+.5)*ch);f(c);c.restore();c.fillStyle='#2b1030';c.font='12px sans-serif';c.textAlign='center';c.fillText(l,(n%cols+.5)*cw,((n/cols|0)+1)*ch-4)});
+</script>

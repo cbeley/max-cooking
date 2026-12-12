@@ -1,0 +1,52 @@
+// Canvas, RAF loop, DOM events and boot. Owner: Agent 1.
+(function () {
+  'use strict';
+  const MAX = window.MAX, W = 1600, H = 900, cv = document.getElementById('game'); if (!cv) return;
+  const ctx = cv.getContext('2d', { alpha: false });
+  const call = (obj, fn, ...a) => { const o = MAX[obj]; if (o && typeof o[fn] === 'function') { try { return o[fn](...a); } catch (e) { report(obj + '.' + fn, e); } } return undefined; };
+  const seen = new Set(), report = (k, e) => { if (!seen.has(k + e.message)) { seen.add(k + e.message); console.error('[' + k + ']', e); } };
+  let scale = 1;
+  function resize() {
+    const s = Math.min(innerWidth / W, innerHeight / H) || 1, dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(W * s), h = Math.round(H * s);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = cv.width / W;
+    if (MAX.pixelRatio !== scale) { MAX.pixelRatio = scale; if (MAX.clearSprites) MAX.clearSprites(); }
+  }
+  addEventListener('resize', resize); resize();
+
+  MAX.pause = () => { if (MAX.game.mode === 'play') { MAX.game.mode = 'pause'; MAX.input.clear(); MAX.emit('pause', {}); call('ui', 'show', 'pause'); } };
+  MAX.resume = () => { if (MAX.game.mode === 'pause') { MAX.game.mode = 'play'; MAX.input.clear(); MAX.emit('resume', {}); } };
+  MAX.quitToTitle = () => { MAX.game.mode = 'title'; MAX.game.over = true; MAX.input.clear(); call('ui', 'show', 'title'); };
+
+  // ---- Events ------------------------------------------------------------------------------------
+  let unlocked = false; const unlock = () => { if (!unlocked) { unlocked = true; } call('audio', 'unlock'); };
+  const SWALLOW = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'Enter', 'Tab', 'Quote']);
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey) return; if (SWALLOW.has(e.code)) e.preventDefault(); if (e.repeat) return; unlock();
+    const used = call('ui', 'onKey', e.code); if (used) return;
+    if ((e.code === 'Escape' || e.code === 'KeyP') && !hasUiKeys()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); }
+    if (e.code === 'KeyM' && !hasUiKeys()) { MAX._mute = !MAX._mute; call('audio', 'mute', MAX._mute); }
+    if (MAX.game.mode === 'play') MAX.input.key(e.code, true);
+  });
+  const hasUiKeys = () => !!(MAX.ui && MAX.ui.onKey);
+  addEventListener('keyup', (e) => MAX.input.key(e.code, false));
+  addEventListener('blur', () => { MAX.input.clear(); if (!MAX.input.override) MAX.pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
+  const pt = (type) => (e) => { const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
+  addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
+  addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- Loop -----------------------------------------------------------------------------------------
+  let last = performance.now();
+  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); };
+  function frame(now) {
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
+    call('fx', 'update', dt); call('ui', 'update', dt);
+    if (MAX.input.startPressed() && MAX.game.mode === 'play') MAX.pause();
+    const ts = MAX.fx && typeof MAX.fx.timeScale === 'number' ? MAX.fx.timeScale : 1;
+    try { MAX.update(dt * ts); } catch (e) { report('sim', e); }
+    MAX.draw();
+  }
+  call('audio', 'init');
+  if (MAX.ui && MAX.ui.show) call('ui', 'show', 'title'); else MAX.startShift({ world: 0, shift: 0, players: 1 });
+  requestAnimationFrame(frame);
+})();

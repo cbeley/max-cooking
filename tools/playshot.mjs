@@ -1,0 +1,23 @@
+// Bot plays to chosen moments and screenshots them. usage: node tools/playshot.mjs <outDir> [--w 1600 --h 900]
+import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; import { pathToFileURL, fileURLToPath } from 'url';
+const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js'), { chromium } = req('playwright-core');
+const [out, ...r] = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: +opt('w', 1600), height: +opt('h', 900) } });
+const bad = new Set(); pg.on('console', (m) => m.type() === 'error' && bad.add('CONSOLE ' + m.text().slice(0, 300))); pg.on('pageerror', (e) => bad.add('PAGE ' + (e.stack || '').slice(0, 400)));
+await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(500);
+// shot: [name, startShift opts, predicate on g, frames to run on after it is true, setup code]
+const S = [
+  ['intro', { world: 0, shift: 0 }, 'true', 70], ['ready', { world: 0, shift: 0 }, 'true', 110], ['tutorial', { world: 0, shift: 0 }, 'g.t>3', 5], ['serve', { world: 0, shift: 1 }, 'g.stats.served>=3', 9], ['combo', { world: 1, shift: 1 }, 'g.streak>=5', 14],
+  ['maxmode', { world: 3, shift: 1, players: 2 }, 'g.maxT>0', 50], ['fire', { world: 4, shift: 1 }, 'g.stations.filter(s=>s.fire>0).length>0', 20], ['bossintro', { world: 1, shift: 2 }, 'true', 70], ['boss', { world: 0, shift: 2 }, 'g.boss&&g.boss.hp<0.7', 12], ['boss5', { world: 4, shift: 2, players: 2 }, 'g.hazards.length>0&&g.t>20', 40],
+  ['boss2', { world: 1, shift: 2 }, 'g.boss&&g.hazards.length>0&&g.t>10', 30], ['boss3', { world: 2, shift: 2 }, 'g.boss&&g.t>24', 30,'MAX.emit("boss_attack",{x:800,y:600})'], ['boss4', { world: 3, shift: 2, players: 2 }, 'g.boss&&g.t>14', 30,'MAX.emit("boss_attack",{x:800,y:600})'], ['taco', { world: 1, shift: 0 }, 'g.t>30', 34, 'MAX.game.tacoTime=8;MAX.emit("taco_catch",{x:700,y:500})'], ['arrows', { world: 1, shift: 1, players: 2, difficulty: 'chill' }, 'g.t>9', 6, 'MAX.bot.active=false;MAX.input.override=(p)=>p'],
+  ['endless', { world: 2, shift: 1, endless: true }, 'g.wave>=3', 30], ['dare', { world: 2, shift: 1 }, 'g.t>30', 5, 'for(const c of MAX.game.customers.slice(0,1))c.dare=true'], ['pause', { world: 0, shift: 1, upgrades: ['pyro', 'zen', 'zen', 'cannon', 'bigknife'] }, 'g.t>20', 5, 'MAX.pause()'],
+];
+for (const [name, o, pred, after, setup] of S) {
+  if (opt('only') && !opt('only').split(',').includes(name)) continue;
+  const t = await pg.evaluate(([o, pred, after, setup]) => {
+    MAX.noSave = true; MAX.manual = true; MAX.fx.reset(); MAX.ui.show(null); MAX.save.get('learned'); MAX.startShift(Object.assign({ players: 1, seed: 4242 }, o)); MAX.bot.start(); MAX.bot.active = false; const g = MAX.game, ok = new Function('g', 'return ' + pred), tick = () => { const d = 1 / 60; MAX.fx.update(d); MAX.ui.update(d); MAX.update(d * MAX.fx.timeScale); };
+    let n = 0; while (!ok(g) && n++ < 15000 && g.mode === 'play') tick(); if (setup) new Function(setup)(); for (let i = 0; i < after; i++) tick(); MAX.draw(); return g.t.toFixed(1) + (n >= 15000 || (g.mode !== 'play' && g.mode !== 'pause') ? ' NOT REACHED' : '');
+  }, [o, pred, after, setup]);
+  await pg.screenshot({ path: path.join(out, name + '.png') }); console.log(name, t);
+}
+for (const e of bad) console.log(e); await b.close(); process.exit(bad.size ? 1 : 0);
