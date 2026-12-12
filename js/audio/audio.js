@@ -116,7 +116,7 @@
     comp.threshold.value = -15; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.16;
     const n = 2049, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x), y = a < 0.6 ? a : 0.6 + 0.34 * Math.tanh((a - 0.6) / 0.34); cv[i] = Math.sign(x) * y; } clip.curve = cv;
     sfx.connect(master); music.connect(master); master.connect(comp); comp.connect(clip); clip.connect(ac.destination);
-    return { sfx, music, master };
+    return { sfx, music, master, out: clip };
   }
   function makeLoop(ac, name, out) { const L = LOOPS[name], s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = loopBuf(ac, 2.6, L.gen); s.loop = true; f.type = 'lowpass'; f.frequency.value = L.f; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); return { g, f, L, n: 0, on: 0 }; }
 
@@ -136,7 +136,7 @@
         if (MAX.music && MAX.music.init) { try { MAX.music.init(ac, bus.music); } catch (e) { console.error('[music.init]', e); } }
         if (!timer) timer = setInterval(stir, 70);
       }
-      if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+      wake();
     },
     /** Play a one-shot. o: {x (logical px, pans), n, q, vol...}. Unknown names are ignored. */
     sfx(name, o) {
@@ -148,16 +148,20 @@
     setMax(b) { if (MAX.music && MAX.music.setMax) MAX.music.setMax(b); },
     mute(b) { muted = !!b; apply(0.03); },
     volume(kind, v) { if (!(kind in vol)) return 0; if (typeof v === 'number' && isFinite(v)) { vol[kind] = clamp(v, 0, 1); apply(0.03); } return vol[kind]; },
-    get muted() { return muted; }, get context() { return ac; }, get musicBus() { return bus && bus.music; },
+    get muted() { return muted; }, get context() { return ac; }, get musicBus() { return bus && bus.music; }, get sfxBus() { return bus && bus.sfx; }, get output() { return bus && bus.out; },
     /** QA: render one SFX ('pull_max') or loop ('loop:pan') offline; resolves {peak, rms}. Names list: audio.names(). */
     names() { const K = new OfflineAudioContext(1, 1, 44100); return Object.keys(makeKit(K, K.destination).R).concat(Object.keys(LOOPS).map((k) => 'loop:' + k)); },
     async renderOffline(names, sec, o) { const K = new OfflineAudioContext(2, Math.ceil(44100 * (sec || 3)), 44100), b = makeBus(K), k = makeKit(K, b.sfx); b.sfx.gain.value = (o && o.gain) || 1; for (const n of [].concat(names)) { if (n.startsWith('loop:')) makeLoop(K, n.slice(5), b.sfx).g.gain.value = LOOPS[n.slice(5)].v; else k.R[n](0.02, o || {}, 0); } const r = await K.startRendering(); let peak = 0, s = 0, end = 0; for (let c = 0; c < 2; c++) { const d = r.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (!(a <= 9)) return { peak: NaN, rms: NaN }; if (a > peak) peak = a; s += a * a; } end = Math.max(end, Math.abs(d[d.length - 1])); } return { peak: +peak.toFixed(3), rms: +Math.sqrt(s / r.length / 2).toFixed(4), tail: +end.toFixed(4) }; },
   });
+  /** The browser can stop the sound by itself: 'suspended' (autoplay rules, sleep) or Safari's 'interrupted' (phone call, other app). Ask for it back. */
+  let triedAt = 0;
+  function wake() { if (!ac || ac.state === 'running' || ac.state === 'closed') return; triedAt = performance.now(); try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* next key press tries again */ } }
+  for (const e of ['focus', 'pageshow']) addEventListener(e, () => wake()); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   function apply(tc) { if (!bus) return; const t = ac.currentTime, set = (p, v) => { if (tc) p.setTargetAtTime(v, t, tc); else p.value = v; }; set(bus.sfx.gain, vol.sfx * vol.sfx); set(bus.music.gain, vol.music * vol.music); set(bus.master.gain, muted ? 0 : 1); }
 
   /** Cooker + fire beds follow the kitchen: louder with more cookers, brighter as food nears MAX. */
   function stir() {
-    if (!ready()) return; const g = MAX.game, on = g && g.mode === 'play' && !g.frozen && Array.isArray(g.stations); for (const k in loops) { loops[k].n = 0; loops[k].hot = 0; }
+    if (!ready()) { const u = navigator.userActivation; if (!document.hidden && performance.now() - triedAt > 1000 && (!u || u.hasBeenActive)) wake(); return; } const g = MAX.game, on = g && g.mode === 'play' && !g.frozen && Array.isArray(g.stations); for (const k in loops) { loops[k].n = 0; loops[k].hot = 0; }
     if (on) for (const s of g.stations) { const L = loops[s.type]; if (s.fire > 0) loops.fire.n += s.fire; else if (L && s.item && !s.item.burnt) { L.n++; L.hot = Math.max(L.hot, s.p || 0); } }
     const t = ac.currentTime; for (const k in loops) { const L = loops[k], v = L.n ? L.L.v * Math.min(1.6, Math.sqrt(L.n)) * (k === 'fire' ? 1 : 0.75 + 0.35 * clamp(L.hot - 0.6, 0, 1)) : 0; if (Math.abs(v - L.on) > 0.004) { L.on = v; L.g.gain.setTargetAtTime(v, t, v ? 0.09 : 0.06); } if (L.n && k !== 'fire') L.f.frequency.setTargetAtTime(L.L.f * (0.7 + 0.6 * clamp(L.hot / 1.6, 0, 1)), t, 0.2); }
   }

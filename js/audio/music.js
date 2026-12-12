@@ -317,7 +317,7 @@ S.volcano = {
     { i: 'mando', lead: 1, lo: .4, v: 1.2, on: {
       A: '1a4! 1c5 1e5 1f5! 1e5 1a5 2e5! 1c5 3a4|1g#4! 1b4 1e5 1f5! 1e5 1g#5 2e5! 1d5 3b4|1g#4! 1b4 1d5 1e5! 1d5 1g#5 2b5! 1g#5 3e5|1a5! 1g#5 1a5 1b5! 1a5 1g#5 3a5! 3e5|1d5! 1f5 1a5 1a#5! 1a5 1d6 2a5! 1f5 3d5|1c5! 1e5 1a5 1b5! 1a5 1c6 2a5! 1e5 3c5|1b5! 1a5 1g#5 1f5! 1e5 1d5 1c5! 1b4 1a4 1g#4! 1b4 1e5|3a4! 3a5! 3a4! 3.',
       B: '2e5! 1g5 2c6! 1g5 2e5! 1g5 3c6!|2d5! 1g5 2b5! 1g5 2d5! 1g5 3b5!|2f5! 1g5 2b5! 1d6 2b5! 1g5 2f5 1d5|1e5! 1f5 1g5 1a5! 1g5 1c6 3g5! 3e5|1f5! 1a5 1c6 1d6! 1c6 1f6 2c6! 1a5 3f5|1e5! 1g5 1c6 1d6! 1c6 1e6 2c6! 1g5 3e5|1g#5! 1b5 1d6 1e6! 1d6 1b5 2g#5! 1e5 3b5|3a5! 3e5! 3a5! 3.',
-      E: '12a4*|6c5* 6f5*|12b4*|6d5* 6g5*|12b4*|6d5* 6g#5*|3e5* 3g#5* 3b5* 3d6*|3f5* 3a5* 3c6* 3d#6*', Z: '1a#4! 1c#5 1f5 1f#5! 1f5 1a#5 3f5! 3c#5|1a4! 1c5 1f5 1f#5! 1f5 1a5 3c6! 3a5|1g#4! 1b4 1e5 1f5! 1e5 1g#5 3b5! 3g#5|3e5* 3g#5* 3b5* 3d6*' } },
+      E: '12a4*|6c5* 6f5*|12b4*|6d5* 6g5*|12b4*|6d5* 6g#5*|3e5* 3g#5* 3b5* 3d6*|3f5* 3a5* 3c6* 3d#6*', Z: '1a#4! 1c#5 1f5 1f#5! 1f5 1a#5 3f5! 3c#5|1a4! 1c5 1f5 1g5! 1f5 1a5 3c6! 3a5|1g#4! 1b4 1e5 1f5! 1e5 1g#5 3b5! 3g#5|3e5* 3g#5* 3b5* 3d6*' } },
     { i: 'reed', lo: .55, v: .95, harm: 1, on: { '*': 1 } }, { i: 'brass', lo: .62, v: .85, on: { A: null, A2: '6a4! 6e4|6g#4! 6b4|12e4!|6a4! 3c5 3e5|6d5! 6a4|6c5! 6a4|12b4!|3a4! 3a4! 3a4! 3.', B: null, E: null } }, { i: 'brass', lo: .6, v: .8, c: 65, on: { '*': null, B: '3x! 9.|3x! 6. 3x!', E: '3x! 3x! 3x! 3x!', Z: '3x! 3x! 3x! 3x!' } },
     { i: 'organ', lo: .75, v: .75, c: 72, on: { '*': '2. 1x 2. 1x 2. 1x 2. 1x' } },
   ],
@@ -622,9 +622,11 @@ function sting(E, P, name, t, o) {
 }
 
 /* ───────────────────────── 6. Live API, scheduler, director ───────────────────────── */
-let eng = null, cur = null, curName = null, curOpt = {}, wantIntensity = null, wantTension = null, smooth = .35, maxOn = false, tacoOn = false, tacoIdle = 0, hold = 0, timer = null, worker = null, paused = false, pend = null, acc = 0, lastDir = 0, stingLast = {};
-const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+let eng = null, cur = null, idleBeat = { b: 0, t: 0, bpm: 120 }, curName = null, curOpt = {}, wantIntensity = null, wantTension = null, smooth = .35, maxOn = false, tacoOn = false, tacoIdle = 0, hold = 0, timer = null, worker = null, paused = false, pend = null, acc = 0, lastDir = 0, stingLast = {};
 const nowT = () => eng.ctx.currentTime;
+const wall = () => (typeof performance !== 'undefined' ? performance.now() : 0), idle = (ahead) => idleBeat.b + (wall() - idleBeat.t) / 60000 * idleBeat.bpm + (ahead || 0) * idleBeat.bpm / 60;
+/** Forget the current player, but let the beat counter run on from where it was, at the same speed. */
+function drop() { if (!cur) return; const b = api.beat, bpm = api.bpm; cur = null; idleBeat = { b, t: wall(), bpm }; }
 function pump() {
   if (!eng) return; const now = nowT(), hidden = typeof document !== 'undefined' && document.hidden, ahead = hidden ? 1.6 : .18;
   try { director(now); } catch (e) { if (!pump.warned) { pump.warned = 1; console.warn('music director', e); } }
@@ -640,11 +642,11 @@ function startTimer() {
 }
 function begin(name, o, t) {
   const song = songFor(name, o); if (!song) return;
-  cur = new Player(eng, song, t, { I: level(), beat: api.beatBase }); cur.name = name; eng.players.push(cur); if (maxOn) { cur.max = true; cur.tr = 2; }
+  cur = new Player(eng, song, t, { I: level(), beat: Math.max(0, Math.ceil(idle(t - nowT()) - .2)) }); cur.name = name; eng.players.push(cur); if (maxOn) { cur.max = true; cur.tr = 2; }
 }
 const level = () => clamp(wantIntensity != null ? wantIntensity : smooth, 0, 1);
 const api = MAX.music = {
-  beatBase: 0, tracks: ['title', 'map', 'diner', 'neon', 'inferno', 'volcano', 'orbit', 'boss', 'results'], worlds: WORLDS,
+  tracks: ['title', 'map', 'diner', 'neon', 'inferno', 'volcano', 'orbit', 'boss', 'results'], worlds: WORLDS,
   stingers: ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'],
   init(ctx, dest) { if (eng || !ctx) return; eng = new Engine(ctx, dest || ctx.destination); api._engine = eng; startTimer(); subscribe(); if (curName) { const n = curName, o = curOpt; curName = null; api.play(n, o); } },
   play(track, o) { // quantised to the next beat of whatever is playing
@@ -652,7 +654,7 @@ const api = MAX.music = {
     const key = track + (track === 'boss' ? worldId(o.world) : ''); if (track && !songFor(track, o)) return; if (key === curName + (curName === 'boss' ? worldId(curOpt.world) : '') && (cur || pend || !eng)) return;
     curName = track; curOpt = o; tacoOn = false; if (!WORLDS.includes(track) && track !== 'boss') maxOn = false; if (!eng) return;
     const now = nowT(); let at = Math.max(now + .06, hold); pend = null; if (S[track] && S[track].rest) smooth = S[track].rest;
-    if (cur) { at = Math.max(at, cur.timeTo(now + .12)); const late = cur.timeTo(now + .12); cur.stop(late - .012, hold > now ? .05 : .03); api.beatBase = Math.round(api.beat) + Math.max(1, Math.round((at - now) / cur.beatDur())); cur = null; }
+    if (cur) { at = Math.max(at, cur.timeTo(now + .12)); const late = cur.timeTo(now + .12); cur.stop(late - .012, hold > now ? .05 : .03); drop(); }
     if (track) { if (at - now < .15) begin(track, o, at); else pend = { name: track, o, at }; }
   },
   setIntensity(v) { wantIntensity = v == null ? null : clamp(+v || 0, 0, 1); },
@@ -672,7 +674,7 @@ const api = MAX.music = {
   },
   setPaused(on) { if (!eng || on === paused) return; paused = on; const t = nowT(); eng.lp.frequency.cancelScheduledValues(t); eng.lp.frequency.setTargetAtTime(on ? 420 : 20000, t, on ? .07 : .12); eng.lp.Q.setTargetAtTime(on ? 3 : .5, t, .05); eng.out.gain.setTargetAtTime(on ? .6 : 1, t, .08); },
   get beat() {
-    if (!eng || !cur || !cur.clock.length) return eng && cur ? api.beatBase : api.beatBase + (performance.now() - t0) / 500; // silent clock so visuals can bob before unlock
+    if (!eng || !cur || !cur.clock.length) return idle(); // silent clock so visuals can bob before unlock and between tracks
     const c0 = eng.ctx, now = c0.currentTime - (c0.outputLatency || c0.baseLatency || 0), c = cur.at(now); return Math.max(0, c.b + (now - c.t) / c.d);
   },
   get bpm() { return cur ? cur.song.bpm * cur.mul : 120; }, get track() { return curName; }, get intensity() { return level(); }, get section() { return cur && cur.cur ? cur.cur.sec : ''; }, get isMax() { return !!(cur && cur.max); }, get isTaco() { return !!(cur && cur.taco); },
@@ -714,7 +716,7 @@ function director(now) {
 function subscribe() {
   if (subbed || typeof MAX.on !== 'function') return; subbed = true;
   const on = (e, f) => MAX.on(e, (d) => { try { if (!demo()) f(d || {}); } catch (x) { console.warn('music', e, x); } }), st = (n, o) => api.stinger(n, o), isMax = (q) => q === 'max' || q === 3 || (typeof q === 'number' && q >= 1 && q !== 1 && q !== 2);
-  on('shiftstart', () => { ended = false; hold = 0; maxOn = tacoOn = false; smooth = .36; wantIntensity = null; if (!cur) curName = null; const g = MAX.game || {}, boss = g.boss || (g.level && g.level.boss && !g.endless); if (cur && curName === worldId()) { cur.stop(nowT() + .02, .05); cur = null; curName = null; } if (boss && eng) hold = nowT() + 1.9; api.play(boss ? 'boss' : worldId(), { world: worldId() }); });
+  on('shiftstart', () => { ended = false; hold = 0; maxOn = tacoOn = false; smooth = .36; wantIntensity = null; if (!cur) curName = null; const g = MAX.game || {}, boss = g.boss || (g.level && g.level.boss && !g.endless); if (cur && curName === worldId()) { cur.stop(nowT() + .02, .05); drop(); curName = null; } if (boss && eng) hold = nowT() + 1.9; api.play(boss ? 'boss' : worldId(), { world: worldId() }); });
   on('pull', (d) => { if (d.q === 'perfect') st('perfect'); else if (d.q === 'max') st('max'); });
   on('combo', (d) => { if (d.n > 1) st('combo', { n: d.n - 1 }); }); on('combobreak', () => st('combobreak'));
   on('serve', (d) => { if (d.allMax || isMax(d.q)) st('allmax'); }); on('customer_lost', () => st('lost')); on('burnt', () => st('fire'));
@@ -722,9 +724,10 @@ function subscribe() {
   on('boss_in', () => { st('bossin'); if (eng) hold = nowT() + 1.9; api.play('boss', { world: worldId() }); }); on('boss_hit', () => st('bosshit')); on('boss_attack', () => st('bossattack'));
   on('boss_defeat', () => { st('bossdown'); if (eng) hold = nowT() + 2.8; });
   on('tick', (d) => { if (d.left <= 5 && d.left > 0) st('tick', { n: d.left }); });
-  on('shiftend', (d) => { if (ended) return; ended = true; maxOn = tacoOn = false; const win = (d.stars || 0) > 0, n = eng ? nowT() : 0; const p = cur; if (n >= hold || !win) { st(win ? 'win' : 'fail'); if (eng) hold = n + (win ? 1.9 : 2.2); } if (p) { p.stop(n + .02, .08); cur = null; } pend = null; curName = null; });
+  on('shiftend', (d) => { if (ended) return; ended = true; maxOn = tacoOn = false; const win = (d.stars || 0) > 0, n = eng ? nowT() : 0; const p = cur; if (n >= hold || !win) { st(win ? 'win' : 'fail'); if (eng) hold = n + (win ? 1.9 : 2.2); } if (p) { p.stop(n + .02, .08); drop(); } pend = null; curName = null; });
   on('star', (d) => st('star', { n: d.n || d.i || 1 }));
 }
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', subscribe);
 if (typeof AudioBuffer !== 'undefined' && typeof document !== 'undefined') { // compute the sample banks in small slices while the title screen idles
   const jobs = Object.keys(DRUM).map((n) => () => drum(n)); jobs.push(ir);
   for (const n of ['slap', 'bassR', 'bassS', 'upr', 'ep', 'bell', 'vox', 'brass', 'scratch', 'ssaw', 'organ', 'puls', 'nylon', 'ther', 'twang', 'reed', 'mando', 'koto', 'choir']) for (let m = BANK[n][0]; m <= BANK[n][1]; m += BANK[n][2]) jobs.push(() => sample(n, m));

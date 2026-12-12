@@ -1,0 +1,19 @@
+// Reads the tunes from the note data. node tools/music-roll.mjs            → writing statistics per section for every track
+//                                     node tools/music-roll.mjs orbit:B   → text piano roll of that section's lead (and what plays under it)
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+globalThis.window = {}; const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); (0, eval)(fs.readFileSync(path.join(root, 'js/audio/music.js'), 'utf8'));
+const M = window.MAX.music, { songFor, buildBar, rng } = M._, NM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], nm = (n) => NM[n % 12] + (Math.floor(n / 12) - 1), base = (s) => s.replace(/\d+$/, '');
+const bars = (s, f, I) => { const k = f.split('+')[0], nb = (s.secs[k] || s.secs[base(k)]).ch.split('|').length, st = { I, tr: 0, lay: {}, r: rng(5) }; return Array.from({ length: nb }, (_, b) => buildBar(s, f, b, st)); };
+const tune = (s, B) => { const l = B.ev.filter((e) => e.s === 'lead'); if (l.length) return l; const m = {}; for (const e of B.ev) if (e.n && e.s === 'part' && e.n.length === 1 && !/bass|slap|upr/.test(e.i)) (m[e.i] = m[e.i] || []).push(e); return Object.values(m).sort((a, b) => b.length - a.length)[0] || []; };
+const arg = process.argv[2];
+if (arg) {
+  const [t, sec = '', w = sec] = arg.split(':'), s = songFor(t, { world: w }), want = t === 'boss' ? process.argv[3] : sec;
+  for (const f of want ? [want] : [...new Set(s.form)]) { const bs = bars(s, f, 1); console.log(`\n${t} ${f}  ${s.bpm} bpm ${s.key} ${s.scale}`); for (let i = 0; i < bs.length; i += 4) { const g = bs.slice(i, i + 4), all = g.flatMap((B) => tune(s, B).map((e) => Math.max(...e.n))); if (!all.length) { console.log('  (no tune)'); continue; } console.log('     ' + g.map((B) => B.hb.map((h) => h.c.name).join(' ').padEnd(s.spb)).join('|')); for (let n = Math.max(...all); n >= Math.min(...all); n--) console.log(nm(n).padEnd(4) + ' ' + g.map((B) => { const r = Array(s.spb).fill('.'); for (const e of tune(s, B)) if (e.n.includes(n)) for (let k = 0; k < e.d; k++) r[Math.min(s.spb - 1, e.k + k)] = k ? '=' : '#'; return r.join(''); }).join('|')); } }
+} else {
+  console.log('track section   bars  notes/bar  rests%  offbeat%  distinct rhythms  repeated bars%  centre  range  longest(beats)  sounds: low/mid/full');
+  for (const [t, w] of [...M.tracks.filter((t) => t !== 'boss').map((t) => [t]), ...M.worlds.map((w) => ['boss', w])]) { const s = songFor(t, { world: w }), seen = new Set(); let tot = 0, rep = 0;
+    for (const f of [...new Set(s.form)]) { const bs = bars(s, f, 1), T = bs.map((B) => tune(s, B)), all = T.flat(), rh = new Set(T.map((l) => l.map((e) => e.k + '.' + e.d).join())), tpb = s.spb / 4, pit = all.map((e) => e.n[0]); let r = 0; T.forEach((l) => { const k = l.map((e) => e.k + '.' + e.n).join(); tot++; if (l.length && seen.has(k)) { r++; rep++; } seen.add(k); });
+      const on = T.reduce((n, l) => n + l.reduce((a, e) => a + e.d, 0), 0), off = all.filter((e) => e.k % tpb).length, cnt = [.25, .5, 1].map((I) => new Set(bars(s, f, I).flatMap((B) => B.ev.map((e) => e.dr || e.i))).size);
+      console.log(`${(t + (w ? ':' + w : '')).padEnd(13)} ${f.padEnd(5)} ${String(bs.length).padStart(3)} ${(all.length / bs.length).toFixed(1).padStart(8)} ${(100 - 100 * on / (bs.length * s.spb)).toFixed(0).padStart(8)} ${(100 * off / (all.length || 1)).toFixed(0).padStart(8)} ${String(rh.size).padStart(12)} ${(100 * r / bs.length).toFixed(0).padStart(16)} ${all.length ? nm(Math.round(pit.reduce((a, b) => a + b, 0) / pit.length)).padStart(12) : '-'} ${all.length ? Math.max(...pit) - Math.min(...pit) : '-'} ${(all.reduce((m, e) => Math.max(m, e.d), 0) / tpb).toFixed(1).padStart(8)}      ${cnt.join('/')}`); }
+    const form = s.form, n = form.reduce((a, f) => a + bars(s, f, 1).length, 0); console.log(`   ${t}: form ${form.join(' ')} = ${n} bars, ${(n * 240 / s.bpm).toFixed(0)} s\n`); }
+}
