@@ -388,6 +388,7 @@
       if (!ch.item) ch.charging = false;
       else if (relGrab || !inp.grab) {
         if (ch.chargeT < 0.19) { if (!tryPlace(ch)) { if (ch.target && ch.deny) deny(ch); else dropItem(ch); } ch.undo = null; } else throwItem(ch);
+        ch.used = true; ch.buf = 0; // this press is spent: without this the still-open buffer grabbed the item straight back
         ch.charging = false;
       } else { ch.chargeT += dt; ch.charge = clamp((ch.chargeT - 0.16) / (0.6 / m.throwCharge), 0, 1); if (ch.chargeT > 0.16) aimAt(ch); }
     }
