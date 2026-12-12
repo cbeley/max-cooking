@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
+const timeline = +arg('timeline', 0); // seconds between screenshots during the first hand-play (also plays the full first 60 s); needs --shot
 const URL_ = pathToFileURL(path.join(root, 'index.html')).href;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
@@ -146,7 +147,8 @@ await step('mouse: title -> players -> difficulty -> map -> shift 1-1 (countdown
 await step('countdown finishes and kitchen is playable', async () => { await waitGo(pg); await snap(pg, '03-play'); });
 await step('hand-play 1-1 with real keys until >= 2 dishes served', async () => {
   await pg.evaluate(() => { window.__served = 0; MAX.on('serve', () => window.__served++); }); // observer only
-  await play(pg, { until: () => window.__served >= 2, maxMs: 90000 });
+  const tl0 = Date.now(); let tlN = 0;
+  await play(pg, { until: timeline && shotDir ? () => window.__served >= 2 && false : () => window.__served >= 2, maxMs: timeline && shotDir ? 60000 : 90000, onTick: timeline && shotDir ? async () => { if ((Date.now() - tl0) / 1000 >= tlN * timeline) { await snap(pg, 'tl-' + String(tlN++).padStart(2, '0')); } } : null });
   served = await pg.evaluate(() => window.__served); await snap(pg, '04-served');
   must(served >= 2, 'only served ' + served + ' dishes in 90s; score=' + await pg.evaluate(() => MAX.game.score));
   return 'served ' + served;
