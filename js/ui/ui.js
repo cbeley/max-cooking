@@ -30,17 +30,20 @@
   function txt(c, s, x, y, size, o) {
     o = o || {}; s = String(s); const fam = o.body ? BODY : LOUD, wt = o.body ? 'bold ' : '900 ';
     let f = wt + size + 'px ' + fam, w = measure(c, s, f);
-    if (o.max && w > o.max) { size = Math.max(9, (size * o.max) / w); f = wt + size.toFixed(1) + 'px ' + fam; w = measure(c, s, f); }
+    const rim = o.lw === 0 || o.body ? 0 : Math.max(4, size * 0.24) * 0.8; // the outline takes room too
+    if (o.max && w + rim > o.max) { size = Math.max(9, (size * o.max) / (w + rim)); f = wt + size.toFixed(1) + 'px ' + fam; w = measure(c, s, f); }
     c.font = f; c.textAlign = o.align || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (o.lw !== 0 && !o.body) { c.lineWidth = o.lw || Math.max(4, size * 0.24); c.strokeStyle = o.stroke || OUT; c.strokeText(s, x, y + size * 0.05); }
     c.fillStyle = o.fill || (o.body ? OUT : '#fff'); c.fillText(s, x, y); return w;
   }
   const wraps = new Map();
-  function wrap(c, s, size, max, body) {
+  function wrap(c, s, size, max, body, tight) {
     const k = size + '|' + max + '|' + body + '|' + s; let r = wraps.get(k); if (r) return r;
     const f = (body ? 'bold ' : '900 ') + size + 'px ' + (body ? BODY : LOUD); r = []; let line = '';
     for (const word of String(s).split(/\s+/)) { const t = line ? line + ' ' + word : word; if (line && measure(c, t, f) > max) { r.push(line); line = word; } else line = t; }
-    if (line) r.push(line); if (wraps.size > 400) wraps.clear(); wraps.set(k, r); return r;
+    if (line) r.push(line);
+    if (r.length > 1 && !tight) for (let m = max * 0.94; m > max * 0.5; m *= 0.94) { const q = wrap(c, s, size, m, body, true); if (q.length > r.length || q.some((l) => measure(c, l, f) > m)) break; r = q; } // even out the lines: no orphan words
+    if (wraps.size > 1500) wraps.clear(); wraps.set(k, r); return r;
   }
   /** Wrapped block; shrinks until it fits maxLines. y is the first line's middle. Returns the y after it. */
   function para(c, s, x, y, size, max, o) {
@@ -96,7 +99,7 @@
     at(c, x, y, (o.rot || 0) + s.f * -0.02, enter * (1 + s.f * 0.07 - s.p * 0.06), () => {
       panel(c, -w / 2, -h / 2, w, h, o.disabled ? C.grey : on ? C.yellow : col, { r: Math.min(26, h / 2.4) });
       const ix = o.icon ? h * 0.62 : 0; if (o.icon) icon(c, o.icon, -w / 2 + h * 0.55, 0, h * 0.62);
-      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, 0, h * 0.24, h * 0.2, { body: true, fill: '#fff', max: w - 50 });
+      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, 0, h * 0.24, h * 0.23, { body: true, fill: '#fff', max: w - 50 });
     });
   }
   function moveFocus(dx, dy) {
@@ -284,12 +287,12 @@
   }
   function drawToasts(c) {
     const q = toasts[0]; if (!q) return; const k = backOut(q.t / 0.3) * (q.t > 2.5 ? 1 - (q.t - 2.5) / 0.3 : 1);
-    at(c, 1420, 850 + (1 - k) * 160, -0.02, 1, () => { panel(c, -160, -46, 320, 92, C.purple); if (q.dish) dish(c, q.dish, -112, 0, 78); txt(c, q.a, q.dish ? 40 : 0, -17, 24, { fill: C.yellow, max: q.dish ? 190 : 280 }); txt(c, q.b, q.dish ? 40 : 0, 17, 20, { body: true, fill: '#fff', max: q.dish ? 190 : 280 }); });
+    at(c, 1420, (!ui.screen && tip ? 774 : 850) + (1 - k) * 160, -0.02, 1, () => { panel(c, -160, -46, 320, 92, C.purple); if (q.dish) dish(c, q.dish, -112, 0, 78); txt(c, q.a, q.dish ? 40 : 0, -17, 24, { fill: C.yellow, max: q.dish ? 190 : 280 }); txt(c, q.b, q.dish ? 40 : 0, 17, 20, { body: true, fill: '#fff', max: q.dish ? 190 : 280 }); });
   }
 
   // ----------------- HUD -----------------
   function updateTickets(g, dt) {
-    const list = (g.customers || []).filter((u) => u.recipe && (u.state === 'wait' || u.state === 'enter')).sort((a, b) => a.x - b.x), seen = new Set();
+    const list = (g.customers || []).filter((u) => u.recipe && isFinite(u.x) && (u.state === 'wait' || u.state === 'enter')).sort((a, b) => a.x - b.x), seen = new Set();
     for (const u of list) { seen.add(u.uid); if (!tickets.has(u.uid)) tickets.set(u.uid, { x: null, y: -170, w: 0, u }); tickets.get(u.uid).u = u; }
     const lay = layoutTickets(list);
     for (const [id, t] of tickets) {
@@ -362,20 +365,25 @@
   function comboBadge(c, g) {
     const n = g.combo || 1, x = 1520, hot = clamp((n - 1) / 4, 0, 1); if (!(g.streak > 1) && n <= 1) return;
     at(c, x, 360, 0.07, 1 + shown.comboPop * 0.35 + hot * 0.08, () => { if (hot > 0.4) { c.save(); c.rotate(reduced() ? 0 : ui.t * 0.8); MAX.fx.starPath(c, 66, 12, 0.8); c.fillStyle = hot > 0.9 ? C.orange : C.pink; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); c.restore(); } txt(c, 'x' + (Number.isInteger(n) ? n : n.toFixed(1)), 0, 0, 58, { fill: hot > 0.4 ? C.yellow : '#fff', max: 100 }); });
-    txt(c, (g.streak || 0) + ' IN A ROW', x, 452, 19, { max: 142 });
+    txt(c, (g.streak || 0) + ' IN A ROW', x, 440, 19, { max: 136 });
   }
   function ownedIcons(c, g) { const ids = [...new Set(g.upgrades || [])]; ids.slice(0, 12).forEach((id, i) => { const u = MAX.UPGRADES[id]; if (!u) return; const x = 1480 + (i % 2) * 56, y = 520 + ((i / 2) | 0) * 52, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, x, y, 42); if (n > 1) txt(c, 'x' + n, x + 17, y + 15, 17); }); }
+  // The boss art is up to 336 tall but the dining side has 250 above the pass: fit it, or every hat is cut off by the screen edge.
+  const BOSS_FIT = { diner: 0.74, neon: 0.755, inferno: 0.775, volcano: 0.715, orbit: 0.76 }, rawBoss = MAX.drawBoss;
+  MAX.drawBoss = (c, id, o) => { const s = BOSS_FIT[id] || 0.715; c.save(); c.translate(0, id === 'volcano' ? -24 : -7); c.scale(s, s); rawBoss(c, id, o); c.restore(); };
   function bossBar(c, g) {
+    if (ui.countdown > 2.15 && !ui.screen) return; // the intro card has the stage
     const b = bossInfo(g) || {}, hp = clamp(g.boss.hp, 0, 1); shown.hp = shown.hp == null ? hp : shown.hp + (hp - shown.hp) * 0.08;
     // Appetite: across the boss's lap, clear of the face above, the order bubbles at the sides and the pass below.
     const jolt = g.boss.hurt > 0 && !reduced() ? Math.sin(ui.t * 60) * 4 * g.boss.hurt : 0, bx = 545 + jolt;
     rr(c, bx, 205, 510, 33, 15, OUT, 9, '#fff'); rr(c, bx, 205, 510, 33, 15, OUT, 4); if (shown.hp > 0.01) rr(c, bx + 5, 210, 500 * shown.hp, 23, 10, '#fff'); if (hp > 0.01) rr(c, bx + 5, 210, 500 * hp, 23, 10, hp > 0.3 ? C.orange : C.red);
-    txt(c, (b.name || 'THE BOSS').toUpperCase(), bx + 18, 222, 20, { align: 'left', max: 370, lw: 5 }); txt(c, Math.ceil(hp * 100) + '%', bx + 494, 222, 24, { align: 'right', fill: C.yellow, lw: 6 });
+    txt(c, (b.name || 'THE BOSS').toUpperCase(), bx + 18, 222, 20, { align: 'left', max: 370, lw: 5 }); txt(c, Math.ceil(hp * 100) + '%', bx + 494, 222, 24, { align: 'right', lw: 6 });
     if (bossLine && ui.countdown <= 0) { // speak from whichever side of the head has more free space between boss and tickets
-      let lx = 172, rx = 1428; for (const t of tickets.values()) { if (t.x == null) continue; const e = t.x + t.w * t.sc; if (t.x < 800) lx = Math.max(lx, e); else rx = Math.min(rx, t.x); }
-      const right = rx - 985 >= 615 - lx, x0 = right ? 985 : lx + 14, x1 = right ? rx - 14 : 615, w = Math.min(300, x1 - x0); if (w < 96) return;
+      let lx = 172, rx = 1428; const busy = {}; for (const t of tickets.values()) { if (t.x == null) continue; const e = t.x + t.w * t.sc; if (t.u.x < 800) lx = Math.max(lx, e); else rx = Math.min(rx, t.x); if (t.u.slot != null) busy[t.u.slot] = 1; }
+      let right = rx - 985 >= 615 - lx, x0 = right ? 985 : lx + 14, x1 = right ? rx - 14 : 615, w = Math.min(300, x1 - x0), cy = 72;
+      if (w < 150) { right = !busy[5] || !!busy[0]; w = busy[right ? 5 : 0] ? 196 : 300; x0 = 1588 - w; x1 = 12 + w; cy = 186; } // four orders fill the strip: speak from the side of the dining room
       const bxx = right ? x0 : x1 - w, k = backOut(bossLine.t / 0.25) * clamp((3.6 - bossLine.t) / 0.2, 0, 1); let z = 22, ln = wrap(c, bossLine.s, z, w - 24, true); while ((ln.length * z * 1.18 > 104 || ln.some((q) => measure(c, q, 'bold ' + z + 'px ' + BODY) > w - 20)) && z > 13) { z--; ln = wrap(c, bossLine.s, z, w - 24, true); }
-      const h = ln.length * z * 1.18 + 22, cy = 72, tip = right ? -1 : 1, ex = right ? bxx : bxx + w;
+      const h = ln.length * z * 1.18 + 22, tip = right ? -1 : 1, ex = right ? bxx : bxx + w;
       at(c, ex, cy, 0, Math.max(0.01, k), () => { c.translate(-ex, -cy); c.beginPath(); c.moveTo(ex - tip * 4, cy - 13); c.lineTo(ex + tip * 26, cy + 10); c.lineTo(ex - tip * 4, cy + 15); c.closePath(); c.lineWidth = 9; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke(); rr(c, bxx, cy - h / 2, w, h, 16, '#fff', 5); c.beginPath(); c.moveTo(ex - tip * 5, cy - 12); c.lineTo(ex + tip * 24, cy + 10); c.lineTo(ex - tip * 5, cy + 14); c.closePath(); c.fillStyle = '#fff'; c.fill(); ln.forEach((q, i) => txt(c, q, bxx + w / 2, cy + (i - (ln.length - 1) / 2) * z * 1.18, z, { body: true })); });
     }
   }
@@ -383,13 +391,14 @@
     const t = ui.countdown, b = bossInfo(g), info = t > 2.15;
     if (info) {
       const full = g.boss ? 5.2 : 3.6, k = Math.min(backOut((full - t) / 0.35), clamp((t - 2.15) / 0.15, 0, 1)); c.fillStyle = 'rgba(30,8,36,.45)'; c.fillRect(0, 130, W, H - 130);
-      at(c, 800, 480, -0.025, Math.max(0.001, k), () => {
+      if (g.boss) at(c, 800, 316 + (1 - k) * 160, 0, 1, () => { c.globalAlpha = clamp(k, 0, 1); rawBoss(c, g.worldId, { t: ui.t, hp: 1, attack: 0.5 + 0.5 * Math.sin(ui.t * 2), hurt: 0, eat: 0 }); c.globalAlpha = 1; }); // looms over the card
+      at(c, 800, g.boss ? 500 : 480, -0.025, Math.max(0.001, k), () => {
         panel(c, -430, -180, 860, 360, WORLDS[g.world].a); txt(c, g.endless ? 'ENDLESS SHIFT' : g.boss ? 'BOSS SHIFT' : 'WORLD ' + (g.world + 1) + '  -  SHIFT ' + (g.shift + 1), 0, -126, 32, { fill: C.yellow, max: 780 });
         if (g.boss && b) { txt(c, b.name || 'THE BOSS', 0, -58, 72, { max: 780 }); txt(c, b.title || '', 0, 0, 26, { max: 780, fill: C.cream }); para(c, '"' + (b.intro || 'Feed me.') + '"', 0, 68, 28, 740, { fill: '#fff', lines: 3, middle: true }); }
         else {
           txt(c, (g.level && g.level.name) || wname(g.world), 0, -56, 68, { max: 780 });
           const s = g.stars || []; if (!g.endless && s[0]) for (let i = 0; i < 3; i++) { const x = (i - 1) * 230; star(c, x - 52, 28, 26, C.yellow); txt(c, s[i].toLocaleString(), x - 14, 28, 32, { align: 'left', max: 130 }); }
-          const m = (g.menu || []).slice(0, 7); m.forEach((id, i) => dish(c, id, (i - (m.length - 1) / 2) * 104, 112, 88));
+          const m = (g.menu && g.menu.length ? g.menu : (g.level && g.level.recipes) || []).slice(0, 7); m.forEach((id, i) => dish(c, id, (i - (m.length - 1) / 2) * 104, 112, 88));
         }
       });
     } else { const i = t > 1.4 ? 0 : t > 0.6 ? 1 : 2, st = [2.15, 1.4, 0.6][i], s = ['READY', 'SET', 'COOK!'][i], k = backOut((st - t) / 0.2); c.globalAlpha = i === 2 ? clamp(t / 0.2, 0, 1) : 1; at(c, 800, 470, [-0.05, 0.04, -0.06][i], k * (i === 2 ? 1.25 : 1), () => txt(c, s, 0, 0, 190, { fill: [C.cyan, C.yellow, C.pink][i], lw: 46, max: 1300 })); c.globalAlpha = 1; }
@@ -402,19 +411,30 @@
   const VERB_KEY = { grab: 0, place: 0, serve: 0, trash: 0, chop: 1, extinguish: 1 }, KEYS_BY = [['SPACE', 'E'], ['ENTER', '/']];
   function hints(c, g) {
     if (ui.countdown > 0 || g.mode !== 'play' || ui.screen || endT || bot()) return; const a = helpLevel(g); if (a <= 0.02) return;
-    g.chefs.forEach((ch, i) => { const n = MAX.nextStep ? MAX.nextStep(i) : null; if (n && n.label) { c.globalAlpha = a; stepArrow(c, n, i, g.players > 1 ? [C.yellow, C.cyan][i] : C.yellow); c.globalAlpha = 1; } });
+    const two = g.players > 1, all = g.chefs.map((ch, i) => { const n = MAX.nextStep ? MAX.nextStep(i) : null; return n && n.label && !(n.verb === 'chop' && g.t - n.station.chopBy < 0.6) ? n : null; }); c.globalAlpha = a;
+    const L = all.map((n, i) => { if (!n) return null; const o = all[1 - i], d = two && o && Math.abs(o.x - n.x) < 250 && Math.abs(o.y - n.y) < 70 ? (n.x === o.x ? i * 2 - 1 : Math.sign(n.x - o.x)) : 0; return layArrow(c, n, i, d); });
+    const px = g.stations.filter((q) => q.type === 'pass').map((q) => q.x), p0 = Math.min(...px) - 46, p1 = Math.max(...px) + 46;
+    const push = L.map((q) => (!q || q.up || q.by > 344 || q.bx + q.w / 2 < p0 || q.bx - q.w / 2 > p1 ? 0 : q.x < (p0 + p1) / 2 ? p0 - q.bx - q.w / 2 : p1 - q.bx + q.w / 2));
+    const both = L[0] && L[1] && L[0].split ? (Math.abs(push[0]) > Math.abs(push[1]) ? push[0] : push[1]) : null;
+    L.forEach((q, i) => { if (q) stepArrow(c, q, two ? [C.yellow, C.cyan][i] : C.yellow, both == null ? push[i] : both); }); c.globalAlpha = 1;
   }
-  function stepArrow(c, h, i, col) {
-    const bob = reduced() ? 0 : beat() * 8, x = h.x, y = h.y - 58, s = String(h.label).toUpperCase(), kI = VERB_KEY[String(h.verb || '').toLowerCase()], k = kI == null ? null : KEYS_BY[i][kI], kw = k ? (k.length > 1 ? 92 : 48) : 0, w = Math.min(460, measure(c, s, '900 22px ' + LOUD) + 44 + kw), bh = 56;
-    const bx = clamp(x, w / 2 + 12, W - w / 2 - 12), above = y - bh - 34 > 136, ty = above ? y - 22 - bob : y + 130 + bob, by = above ? ty - 16 - bh : ty + 16, d = above ? 1 : -1;
-    panel(c, bx - w / 2, by, w, bh, col, { r: 18, drop: 5 }); if (k) keycap(c, k, bx - w / 2 + 14 + kw / 2, by + bh / 2, 36); txt(c, s, bx + kw / 2, by + bh / 2, 22, { fill: OUT, lw: 0, max: w - kw - 34 });
-    c.beginPath(); c.moveTo(x - 18, ty - 16 * d); c.lineTo(x + 18, ty - 16 * d); c.lineTo(x, ty + 12 * d); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke();
+  /** Where the pointer (x, ty) and the label pill (centre bx, top by) go. split -1/1 moves the pill aside when both chefs are sent to neighbouring spots. */
+  function layArrow(c, h, i, split) {
+    const bob = reduced() ? 0 : beat() * 8, verb = String(h.verb || '').toLowerCase(), s = String(h.label).toUpperCase(), kI = VERB_KEY[verb], k = kI == null ? null : KEYS_BY[i][kI], kw = k ? (k.length > 1 ? 92 : 48) : 0, w = Math.min(400, measure(c, s, '900 22px ' + LOUD) + 44 + kw), bh = 54;
+    // Top row: point up from below, so customers, order bubbles, the boss and the pass stay visible. Elsewhere: from above, clear of gauges and chop bars.
+    const up = h.y < 345, gauge = verb === 'chop' || verb === 'wait' || (verb === 'grab' && h.station && h.station.item && h.station.item.cooker), x = h.x + split * 14, ty = up ? h.y + 62 + bob : h.y - (gauge ? 112 : 66) - bob;
+    return { s, k, kw, w, bh, up, split, x, ty, bx: clamp(split ? h.x + split * (w / 2 + 5) : x, w / 2 + 12, W - w / 2 - 12), by: up ? ty + 16 : ty - 16 - bh };
+  }
+  function stepArrow(c, q, col, dx) {
+    const { s, k, kw, w, bh, by, x, ty } = q, bx = q.bx + dx, d = q.up ? -1 : 1;
+    panel(c, bx - w / 2, by, w, bh, col, { r: 18, drop: 5 }); if (k) keycap(c, k, bx - w / 2 + 16 + kw / 2, by + bh / 2, 36); txt(c, s, bx + kw / 2, by + bh / 2, 22, { fill: OUT, lw: 0, max: w - kw - 34 });
+    c.beginPath(); c.moveTo(x - 18, ty - 16 * d); c.lineTo(x + 18, ty - 16 * d); c.lineTo(x, ty + 12 * d); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = col; c.fill();
   }
   /** TACO TIME: countdown bar along the bottom and a x2 badge on the score. */
   function tacoBar(c, g) {
-    const s = g.tacoTime || 0; if (!(s > 0)) return; const p = beat(), y = 858;
-    at(c, 1436, 108, -0.12, 1 + p * 0.15, () => { MAX.fx.starPath(c, 40, 12, 0.78); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, 'x2', 0, 0, 32, { fill: C.red }); });
-    at(c, 800, y, 0, 1 + p * 0.02, () => { panel(c, -330, -32, 660, 64, C.red, { r: 22, drop: 6 }); rr(c, -120, -13, 430, 26, 12, OUT); rr(c, -116, -9, 422 * clamp(s / 10, 0, 1), 18, 8, C.yellow); txt(c, 'TACO TIME x2', -222, 1, 26, { max: 190, fill: C.yellow }); txt(c, s.toFixed(1), 280, 1, 24); });
+    const s = g.tacoTime || 0; if (!(s > 0)) return; const p = beat(), y = 878;
+    at(c, 1424, 122, -0.12, 1 + p * 0.15, () => { MAX.fx.starPath(c, 40, 12, 0.78); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, 'x2', 0, 0, 32, { fill: C.red }); });
+    at(c, 800, y, 0, 1 + p * 0.02, () => { panel(c, -330, -18, 660, 34, s < 3 && !reduced() && Math.sin(ui.t * 18) > 0 ? C.orange : C.red, { r: 15, drop: 0 }); rr(c, -108, -9, 356, 16, 8, OUT); const f = 350 * clamp(s / 10, 0, 1); if (f > 8) rr(c, -105, -6, f, 10, 5, C.yellow); txt(c, 'TACO TIME x2', -216, 0, 22, { max: 196, fill: C.yellow }); txt(c, s.toFixed(1), 284, 0, 22, { max: 60 }); c.save(); c.translate(-342, -6); c.scale(0.62, 0.62); if (art.goldenTaco) art.goldenTaco(c, { t: ui.t }); c.restore(); });
   }
   // One-time tips: each shows the first time its situation comes up, then never again.
   const cooking = (g, lo) => g.stations.some((s) => s.item && s.item.cooker && s.item.p >= lo && !s.item.burnt);
@@ -436,8 +456,8 @@
     for (const [id, when, s, key] of TIPS) if (!L[id] && when(g)) { L[id] = 1; MAX.save.commit(); tip = { s, key, t: 0 }; sfx('ui_ok'); return; }
   }
   function drawTip(c) {
-    if (!tip || ui.countdown > 0 || endT) return; const kw = !tip.key ? 0 : tip.key.length > 1 ? 120 : 70, w = Math.min(980, measure(c, tip.s, 'bold 23px ' + BODY) + 60 + kw), y = 858, k = backOut(tip.t / 0.3) * clamp((6 - tip.t) / 0.2, 0, 1);
-    at(c, 800, y, 0, Math.max(0.01, k), () => { panel(c, -w / 2, -30, w, 60, C.cyan, { r: 20, drop: 6 }); if (tip.key) keycap(c, tip.key, -w / 2 + 22 + kw / 2, 0, 40); txt(c, tip.s, kw / 2, 1, 23, { body: true, max: w - 44 - kw }); });
+    if (!tip || ui.countdown > 0 || endT) return; const kw = !tip.key ? 0 : tip.key.length > 1 ? 120 : 70, w = Math.min(980, measure(c, tip.s, 'bold 23px ' + BODY) + 60 + kw), y = MAX.game.tacoTime > 0 ? 824 : 868, k = backOut(tip.t / 0.3) * clamp((6 - tip.t) / 0.2, 0, 1);
+    at(c, 800, y, 0, Math.max(0.01, k), () => { panel(c, -w / 2, -26, w, 52, C.cyan, { r: 18, drop: 4 }); if (tip.key) keycap(c, tip.key, -w / 2 + 22 + kw / 2, 0, 36); txt(c, tip.s, kw / 2, 1, 23, { body: true, max: w - 44 - kw }); });
   }
 
   // ================= SCREENS =================
@@ -452,7 +472,7 @@
   }
   SCREENS.title = (c) => {
     rays(c, '#ff4f6d', '#ff6f5a', 580, 400); const t = ui.t;
-    FLOATERS.forEach((f, i) => { const a = (i / FLOATERS.length) * TAU + t * 0.1, x = 580 + Math.cos(a) * 505, y = 408 + Math.sin(a) * 372; at(c, x, y, Math.sin(t + i) * 0.3, 1, () => food(c, f, 0, 0, 112)); });
+    FLOATERS.forEach((f, i) => { const a = (i / FLOATERS.length) * TAU + t * 0.1, x = 580 + Math.cos(a) * 505, y = 418 + Math.sin(a) * 352; at(c, x, y, Math.sin(t + i) * 0.3, 1, () => food(c, f, 0, 0, 112)); });
     logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5)));
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
@@ -467,17 +487,21 @@
   SCREENS.players = (c) => {
     rays(c, '#ff8a1f', '#ffa13a', 800, 460); heading(c, "WHO'S COOKING?");
     [1, 2].forEach((n) => {
-      const x = n === 1 ? 470 : 1130, id = 'p' + n, s = hit(id, x - 270, 145, 540, 450, { first: ui.players === n, fn: () => { ui.players = n; MAX.save.set('players', n); go(ui.data.next || 'map'); } });
-      at(c, x, 370, (n === 1 ? -1 : 1) * 0.015, backOut((ui.age - n * 0.08) / 0.35) * (1 + s.f * 0.04), () => {
-        panel(c, -270, -225, 540, 450, focus === id ? C.yellow : C.cream, { r: 36, drop: 14 }); txt(c, n === 1 ? 'SOLO' : '2 PLAYERS', 0, -172, 56, { fill: n === 1 ? C.cyan : C.pink, max: 480 });
-        for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : (i ? 120 : -120), 78, 0, 1.6, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: focus === id ? ui.t * 8 : 0, act: 0 }));
-        if (n === 1) { keyRow(c, ['W', 'A', 'S', 'D'], 'or', ['↑', '←', '↓', '→'], 0, 128); txt(c, 'One chef. Every key works. No excuses.', 0, 182, 22, { body: true, max: 470 }); }
-        else { keyRow(c, ['W', 'A', 'S', 'D'], null, null, -120, 128); keyRow(c, ['↑', '←', '↓', '→'], null, null, 120, 128); txt(c, 'Same kitchen. Blame available.', 0, 182, 22, { body: true, max: 470 }); }
+      const x = n === 1 ? 470 : 1130, id = 'p' + n, s = hit(id, x - 270, 136, 540, 396, { first: ui.players === n, fn: () => { ui.players = n; MAX.save.set('players', n); go(ui.data.next || 'map'); } });
+      at(c, x, 334, (n === 1 ? -1 : 1) * 0.012, backOut((ui.age - n * 0.08) / 0.35) * (1 + s.f * 0.04), () => {
+        panel(c, -270, -198, 540, 396, focus === id ? C.yellow : C.cream, { r: 36, drop: 14 }); txt(c, n === 1 ? 'SOLO' : '2 PLAYERS', 0, -150, 52, { fill: n === 1 ? C.cyan : C.pink, max: 480 });
+        for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : (i ? 120 : -120), 68, 0, 1.45, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: focus === id ? ui.t * 8 : 0, act: 0 }));
+        if (n === 1) { keyRow(c, ['W', 'A', 'S', 'D'], 'or', ['↑', '←', '↓', '→'], 0, 110); txt(c, 'One chef. Every key works. No excuses.', 0, 160, 24, { body: true, max: 470 }); }
+        else { keyRow(c, ['W', 'A', 'S', 'D'], null, null, -120, 110); keyRow(c, ['↑', '←', '↓', '→'], null, null, 120, 110); txt(c, 'Same kitchen. Blame available.', 0, 160, 24, { body: true, max: 470 }); }
       });
     });
     const cur = diff(); DIFFS.forEach((d, i) => {
-      const x = 400 + i * 400, id = 'd_' + d.id, on = cur === d, s = hit(id, x - 185, 630, 370, 130, { fn: () => setDiff(d.id) });
-      at(c, x, 695, 0, backOut((ui.age - 0.25 - i * 0.06) / 0.3) * (1 + s.f * 0.04) * (on ? 1 : 0.94), () => { if (focus === id) rr(c, -196, -76, 392, 152, 30, C.yellow); panel(c, -185, -65, 370, 130, on ? d.col : '#8d7b99', { r: 24 }); txt(c, d.name, 0, -28, 38, { max: 320 }); txt(c, d.tag, 0, 4, 22, { body: true, fill: '#fff', max: 330 }); para(c, d.desc, 0, 35, 17, 338, { fill: '#fff', lines: 1 }); if (on) { c.beginPath(); c.arc(160, -52, 21, 0, TAU); c.fillStyle = C.lime; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(150, -52); c.lineTo(158, -44); c.lineTo(171, -61); c.stroke(); } });
+      const x = 340 + i * 460, id = 'd_' + d.id, on = cur === d, s = hit(id, x - 215, 566, 430, 196, { fn: () => setDiff(d.id) });
+      at(c, x, 664, 0, backOut((ui.age - 0.25 - i * 0.06) / 0.3) * (1 + s.f * 0.03) * (on ? 1 : 0.96), () => {
+        if (focus === id) rr(c, -226, -109, 452, 218, 34, C.yellow); panel(c, -215, -98, 430, 196, on ? d.col : '#77648a', { r: 28 });
+        txt(c, d.name, 0, -56, 44, { max: 300 }); txt(c, d.tag, 0, -12, 28, { body: true, fill: on ? '#fff' : '#ffe9a8', max: 380 }); para(c, d.desc, 0, 43, 25, 384, { fill: '#fff', lines: 2, middle: true });
+        if (on) { c.beginPath(); c.arc(184, -76, 24, 0, TAU); c.fillStyle = C.lime; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(173, -76); c.lineTo(182, -67); c.lineTo(196, -86); c.stroke(); }
+      });
     });
     button(c, 'back', 'BACK', 800, 836, 220, 68, C.purple, { fn: BACK.players });
   };
@@ -486,7 +510,7 @@
   const thumb = (c, i, w, h) => cached(c, 'th' + i + w, w, h, (g) => { g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 14); g.clip(); g.scale(w / 1600, w / 1600); MAX.drawBackdrop(g, WORLDS[i].id, 2); g.translate(160, 260); MAX.drawFloor(g, WORLDS[i].id); g.restore(); });
   SCREENS.map = (c) => {
     const P = MAX.progress, nx = P.next(), d = ui.data; if (!d.sel) d.sel = { w: nx.world, s: nx.shift }; rays(c, WORLDS[d.sel.w].a, WORLDS[d.sel.w].b, 800, 420); heading(c, 'PICK A KITCHEN');
-    { const df = diff(); button(c, 'diff', df.name, 190, 74, 280, 92, df.col, { sub: df.tag + ' (press to change)', adj: cycleDiff, fn: () => cycleDiff(1) }); }
+    { const df = diff(); button(c, 'diff', df.name, 190, 74, 280, 92, df.col, { sub: df.tag + ' - change', adj: cycleDiff, fn: () => cycleDiff(1) }); }
     const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
     c.beginPath(); for (let i = 0; i < 5; i++) { const x = 168 + i * 316, y = i % 2 ? 420 : 350; i ? c.bezierCurveTo(x - 158, i % 2 ? 350 : 420, x - 158, y, x, y) : c.moveTo(x, y); } c.setLineDash([26, 20]); c.lineWidth = 18; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); c.setLineDash([]);
     WORLDS.forEach((w, i) => {
@@ -509,7 +533,7 @@
     const q = d.sel, rs = recipesOf(WORLDS[q.w].id), best = P.best(q.w, q.s);
     panel(c, 60, 664, 1040, 196, C.cream, { r: 28 }); txt(c, q.s === 2 ? 'BOSS: ' + ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[q.w].id] || {}).name || '???') : wname(q.w) + ' - Shift ' + (q.s + 1), 92, 706, 36, { align: 'left', max: 640, fill: C.yellow });
     txt(c, best ? 'Best ' + best.toLocaleString() : 'Not cleared yet', 1070, 706, 26, { align: 'right', max: 300 }); rs.slice(0, 6).forEach((r, i) => { const x = 150 + i * 165; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 790, 110); else shadowDish(c, r.id, x, 790, 110); });
-    const run = MAX.save.get('run').upgrades; panel(c, 1130, 664, 410, 110, C.purple, { r: 24 }); if (run.length) [...new Set(run)].slice(0, 7).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1172 + i * 54, 734, 44)); else txt(c, 'Clear shifts to earn upgrades', 1335, 734, 20, { body: true, fill: '#fff', max: 370 });
+    const run = MAX.save.get('run').upgrades; panel(c, 1130, 664, 410, 110, C.purple, { r: 24 }); if (run.length) [...new Set(run)].slice(0, 7).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1172 + i * 54, 734, 44)); else txt(c, 'Clear shifts to earn upgrades', 1335, 734, 23, { body: true, fill: '#fff', max: 370 });
     txt(c, 'YOUR UPGRADES', 1335, 692, 22, { max: 360, fill: C.yellow });
     button(c, 'back', 'BACK', 1220, 826, 180, 66, C.pink, { fn: BACK.map }); button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1440, 826, 220, 66, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focus !== 'newrun') d.sure = 0;
   };
@@ -517,9 +541,9 @@
     rays(c, '#3a1a5e', '#4b2478', 800, 460); heading(c, 'ENDLESS SHIFT'); const L = MAX.save.get('endless'), d = ui.data; if (d.w == null) d.w = 0;
     panel(c, 70, 160, 700, 620, C.cream, { r: 30 }); txt(c, 'HALL OF FLAME', 420, 212, 44, { fill: C.orange, max: 620 });
     for (let i = 0; i < 10; i++) { const y = 272 + i * 49, e = L[i]; if (i % 2 === 0) rr(c, 94, y - 23, 652, 46, 10, 'rgba(255,138,31,.17)'); txt(c, i + 1, 130, y, 28, { fill: i < 3 ? C.yellow : '#fff' }); if (!e) { txt(c, '---', 190, y, 26, { align: 'left', fill: '#d9c7b0', lw: 0 }); continue; } txt(c, e.name, 180, y, 30, { align: 'left', fill: C.pink }); txt(c, 'wave ' + (e.wave || 1), 420, y, 22, { body: true }); txt(c, (e.players || 1) + 'P', 520, y, 22, { body: true }); txt(c, e.score.toLocaleString(), 728, y, 30, { align: 'right', max: 170 }); }
-    panel(c, 830, 160, 700, 400, WORLDS[d.w].a, { r: 30 }); c.save(); c.translate(860, 190); thumb(c, d.w, 640, 280); c.restore(); txt(c, wname(d.w), 1180, 514, 42, { max: 480 });
+    panel(c, 830, 160, 700, 400, WORLDS[d.w].a, { r: 30 }); c.save(); c.translate(860, 190); thumb(c, d.w, 640, 280); c.restore(); txt(c, wname(d.w), 1180, 514, 42, { max: 450 });
     const open = [0, 1, 2, 3, 4].filter((i) => MAX.progress.unlocked(i, 0)), mv = (k) => { d.w = open[(open.indexOf(d.w) + k + open.length) % open.length]; };
-    button(c, 'wl', '<', 880, 514, 70, 64, C.yellow, { fn: () => mv(-1) }); button(c, 'wr', '>', 1480, 514, 70, 64, C.yellow, { fn: () => mv(1) });
+    button(c, 'wl', '<', 896, 514, 70, 64, C.yellow, { fn: () => mv(-1) }); button(c, 'wr', '>', 1464, 514, 70, 64, C.yellow, { fn: () => mv(1) });
     para(c, 'Three hearts. It only gets busier. Last until the kitchen wins.', 1180, 616, 26, 640, { fill: '#fff', lines: 2 });
     button(c, 'start', 'START', 1260, 742, 420, 110, C.pink, { first: true, size: 54, fn: () => play({ world: d.w, shift: 1, endless: true }) }); button(c, 'back', 'BACK', 930, 742, 180, 76, C.purple, { fn: BACK.endless });
   };
@@ -534,7 +558,7 @@
     const mk = 90 + ((ui.t * 0.16) % 1) * 1414; c.beginPath(); c.moveTo(mk - 14, 388); c.lineTo(mk + 14, 388); c.lineTo(mk, 410); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
     panel(c, 46, 512, 1010, 356, C.cream); ['PLAYER 1', 'PLAYER 2', 'GAMEPAD'].forEach((h, i) => txt(c, h, [480, 740, 950][i], 548, 24, { fill: [C.cyan, C.pink, C.lime][i], max: 190 }));
     CONTROLS.forEach(([n, a, b, p], i) => { const y = 602 + i * 55; txt(c, n, 80, y, 23, { body: true, align: 'left', max: 270 }); keyList(c, a, 480, y); keyList(c, b, 740, y); if (p === 'L') txt(c, 'Stick / D-pad', 950, y, 20, { body: true, max: 180 }); else padCap(c, p, 950, y, 21); });
-    panel(c, 1084, 512, 470, 252, C.pink); ['Solo? Both sets drive your chef.', 'Throw food to a station or a friend.', 'Throw a finished plate at the pass: TRICK SHOT!', 'Serve without mistakes to grow the combo.', 'Esc or P pauses. M mutes.'].forEach((s, i) => txt(c, s, 1110, 546 + i * 46, 22, { body: true, align: 'left', fill: '#fff', max: 420 }));
+    panel(c, 1084, 512, 470, 252, C.pink); ['Solo? Both key sets drive your chef.', 'Throw food to a station or a friend.', 'Plate thrown at the pass: TRICK SHOT!', 'No mistakes? The combo keeps growing.', 'Esc or P pauses. M mutes.'].forEach((s, i) => txt(c, s, 1110, 546 + i * 46, 21, { body: true, align: 'left', fill: '#fff', max: 424 }));
     button(c, 'back', 'GOT IT', 1319, 826, 300, 78, C.orange, { first: true, fn: pop });
   };
   function keyList(c, ks, x, y) { const w = ks.length > 1 ? 47 : 0; ks.forEach((k, i) => keycap(c, k, x + (i - (ks.length - 1) / 2) * w, y, 40)); }
@@ -579,10 +603,10 @@
       c.fillStyle = 'rgba(43,16,48,.28)'; for (let i = 0; i < 4; i++) { c.fillRect(-310, 216 + i * 18, 296, 8); c.fillRect(14, 216 + i * 18, i === 3 ? 180 : 296, 8); }
       if (d.rankName) at(c, 0, 318, 0.02, 1, () => { rr(c, -250, -30, 500, 60, 12, win ? C.yellow : C.grey, 5); txt(c, 'RANK: ' + d.rankName, 0, 0, 28, { max: 470 }); });
     });
-    panel(c, 850, 60, 700, 660, C.cream, { r: 34, drop: 14 }); txt(c, !win ? (d.boss ? 'STILL HUNGRY!' : 'SHIFT FAILED') : d.boss ? 'BOSS FED!' : ['', 'SHIFT CLEARED', 'GREAT SHIFT!', 'MAX SHIFT!!!'][d.starsN], 1200, 118, 52, { fill: win ? C.lime : C.red, max: 640 });
+    panel(c, 850, 60, 700, 660, C.cream, { r: 34, drop: 14 }); txt(c, !win ? (d.boss ? 'STILL HUNGRY!' : 'SHIFT FAILED') : d.boss ? 'BOSS FED!' : ['', 'SHIFT CLEARED', 'GREAT SHIFT!', 'MAX SHIFT!!!'][d.starsN], 1200, 118, 52, { fill: win ? C.lime : C.red, max: d.crown ? 480 : 640 });
     for (let i = 0; i < 3; i++) { const st = 2.1 + i * 0.4, x = 1200 + (i - 1) * 180, y = 244 - (i === 1 ? 14 : 0), got = i < d.starsN, q = (t - st) / 0.22; star(c, x, y, 66, '#d9c7b0', 12); if (got && q > 0) { at(c, x, y, 0, Math.max(1, 3 - 2 * q), () => star(c, 0, 0, 70, C.yellow, 14)); if (q >= 1 && !(d.hit >= i + 1)) { d.hit = i + 1; MAX.fx.burst('stars', x, y, { n: 22, power: 1.4 }); MAX.fx.wave(x, y, { r: 170 }); sfx('star', { n: i }); MAX.emit('star', { n: i + 1, x, y }); } } if (d.goals[i]) txt(c, d.goals[i].toLocaleString(), x, y + 92, 22, { body: true }); }
     txt(c, goal.toLocaleString(), 1200, 414, 92, { fill: C.yellow, max: 600 }); if (d.newBest && t > 2) at(c, 1455, 436, 0.14, backOut((t - 2) / 0.25), () => { rr(c, -78, -24, 156, 48, 12, C.pink, 5); txt(c, 'NEW BEST', 0, 0, 24, { max: 140 }); });
-    if (d.crown && t > 3.3) at(c, 1200, 148 - 40, 0, backOut((t - 3.3) / 0.3), () => { icon(c, 'crown', -300, 4, 84); icon(c, 'crown', 300, 4, 84); });
+    if (d.crown && t > 3.3) at(c, 1200, 148 - 40, 0, backOut((t - 3.3) / 0.3), () => { icon(c, 'crown', -282, 8, 70); icon(c, 'crown', 282, 8, 70); });
     statRows(c, d.stats, 900, 496, t - 2.2);
     if (d.mercy && t > 2.6) { const n = ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[w.id]) || {}).name || 'The boss'; at(c, 1200, 714, -0.015, backOut((t - 2.6) / 0.3), () => { rr(c, -330, -25, 660, 50, 14, C.lime, 5); txt(c, n + ' is filling up! Appetite -' + d.mercy + '% next time', 0, 1, 23, { body: true, max: 630 }); }); }
     const ready = t > tallyEnd() - 0.3, next = d.shift < 2 ? { world: d.world, shift: d.shift + 1 } : d.world < 4 ? { world: d.world + 1, shift: 0 } : null;
@@ -591,8 +615,8 @@
   const STAT = [['served', 'Served'], ['bestCombo', 'Best streak'], ['dish_max', 'MAX dishes'], ['dish_perfect', 'Perfect dishes'], ['lost', 'Walked out'], ['burnt', 'Burnt'], ['tricks', 'Trick shots'], ['crits', 'Chop crits']];
   function statRows(c, st, x, y, t) { const used = new Set(), rows = []; for (const [k, l] of STAT) if (typeof st[k] === 'number' && !used.has(l)) { used.add(l); rows.push([l, st[k]]); } rows.slice(0, 8).forEach(([l, v], i) => { const a = clamp((t - i * 0.08) / 0.2, 0, 1); if (!a) return; c.globalAlpha = a; const px = x + (i % 2) * 320, py = y + ((i / 2) | 0) * 52; rr(c, px, py - 22, 290, 44, 12, 'rgba(255,138,31,.2)'); txt(c, l, px + 16, py, 23, { body: true, align: 'left', max: 170 }); txt(c, Math.round(v).toLocaleString(), px + 276, py, 28, { align: 'right', max: 100 }); c.globalAlpha = 1; }); }
   function endlessResults(c, d, t) {
-    heading(c, d.rank === 0 ? 'NEW HIGH SCORE!' : 'KITCHEN CLOSED'); panel(c, 350, 170, 900, 500, C.cream, { r: 34, drop: 14 }); txt(c, Math.round(d.score * easeOut(t / 1.2)).toLocaleString(), 800, 270, 120, { fill: C.yellow, max: 800 }); txt(c, 'Wave ' + (d.wave || 1) + (d.rank >= 0 ? ', rank #' + (d.rank + 1) : ''), 800, 356, 30, { body: true });
-    if (d.name && !d.saved) { txt(c, 'SIGN THE WALL', 800, 418, 32, { fill: C.pink }); for (let i = 0; i < 3; i++) { const x = 800 + (i - 1) * 130, s = hit('ini' + i, x - 55, 450, 110, 130, { first: i === 0, adjY: (k) => { d.name[i] = String.fromCharCode(65 + ((d.name[i].charCodeAt(0) - 65 + k + 26) % 26)); }, fn: () => { d.slot = Math.min(3, i + 1); focus = i < 2 ? 'ini' + (i + 1) : 'save'; } }); if (focus === 'ini' + i) d.slot = i; at(c, x, 515, 0, 1 + s.f * 0.1, () => { rr(c, -52, -62, 104, 124, 18, focus === 'ini' + i ? C.yellow : '#fff', 6); txt(c, d.name[i], 0, 4, 84, { max: 90 }); }); } txt(c, 'Type it, or up and down to change a letter', 800, 624, 22, { body: true }); button(c, 'save', 'SIGN IT', 800, 770, 320, 96, C.pink, { fn: () => { MAX.progress.addEndless({ name: d.name.join(''), score: d.score, wave: d.wave || 1, players: ui.players }); d.saved = true; go('endless', { w: d.world }); } }); }
+    heading(c, d.rank === 0 ? 'NEW HIGH SCORE!' : 'KITCHEN CLOSED'); panel(c, 350, 170, 900, 500, C.cream, { r: 34, drop: 14 }); txt(c, Math.round(d.score * easeOut(t / 1.2)).toLocaleString(), 800, 270, 120, { fill: C.yellow, max: 800 }); txt(c, 'Wave ' + (d.wave || 1) + (d.rank >= 0 ? ', rank #' + (d.rank + 1) : ''), 800, 366, 30, { body: true });
+    if (d.name && !d.saved) { txt(c, 'SIGN THE WALL', 800, 420, 32, { fill: C.pink }); for (let i = 0; i < 3; i++) { const x = 800 + (i - 1) * 130, s = hit('ini' + i, x - 55, 450, 110, 130, { first: i === 0, adjY: (k) => { d.name[i] = String.fromCharCode(65 + ((d.name[i].charCodeAt(0) - 65 + k + 26) % 26)); }, fn: () => { d.slot = Math.min(3, i + 1); focus = i < 2 ? 'ini' + (i + 1) : 'save'; } }); if (focus === 'ini' + i) d.slot = i; at(c, x, 515, 0, 1 + s.f * 0.1, () => { rr(c, -52, -62, 104, 124, 18, focus === 'ini' + i ? C.yellow : '#fff', 6); txt(c, d.name[i], 0, 4, 84, { max: 90 }); }); } txt(c, 'Type it, or up and down to change a letter', 800, 624, 22, { body: true }); button(c, 'save', 'SIGN IT', 800, 770, 320, 96, C.pink, { fn: () => { MAX.progress.addEndless({ name: d.name.join(''), score: d.score, wave: d.wave || 1, players: ui.players }); d.saved = true; go('endless', { w: d.world }); } }); }
     else { statRows(c, d.stats, 495, 440, t - 0.8); button(c, 'again', 'AGAIN', 960, 780, 320, 96, C.pink, { first: true, fn: () => play({ world: d.world, shift: 1, endless: true }) }); button(c, 'done', 'SCORES', 620, 780, 260, 84, C.purple, { fn: () => go('endless', { w: d.world }) }); }
   }
   SCREENS.pause = (c) => {
@@ -600,7 +624,7 @@
     button(c, 'res', 'RESUME', x, 258, 420, 100, C.pink, { first: true, rot: -0.015, fn: resume }); button(c, 're', 'RESTART', x, 378, 380, 84, C.orange, { rot: 0.015, fn: () => play(ui.last || { world: g.world, shift: g.shift, endless: g.endless }) });
     button(c, 'how', 'HOW TO PLAY', x, 484, 380, 84, '#4fb52f', { rot: -0.01, fn: () => push('howto') }); button(c, 'set', 'SETTINGS', x, 590, 380, 84, C.purple, { rot: 0.01, fn: () => push('settings') }); button(c, 'quit', g.endless ? 'GIVE UP' : 'QUIT TO MAP', x, 696, 380, 84, C.red, { rot: -0.01, fn: () => leave(g.endless ? 'endless' : 'map') });
     panel(c, 850, 190, 620, 560, C.cream, { r: 30 }); txt(c, 'YOUR BUILD', 1160, 238, 40, { fill: C.yellow }); const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]); if (!ids.length) para(c, 'Nothing yet. Clear a shift to pick your first upgrade.', 1160, 460, 28, 480, { middle: true });
-    const two = ids.length > 7, rh = two ? 62 : 66; ids.slice(0, 14).forEach((id, i) => { const u = MAX.UPGRADES[id], col = two ? (i / 7) | 0 : 0, y = 298 + (i % 7) * rh, px = 876 + col * 295, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, px + 28, y, 46); txt(c, u.name + (n > 1 ? ' x' + n : ''), px + 60, two ? y : y - 13, 22, { body: true, align: 'left', max: two ? 220 : 480 }); if (!two) txt(c, u.desc, px + 60, y + 14, 17, { body: true, align: 'left', max: 490, fill: '#7a6284' }); });
+    const two = ids.length > 7, rh = two ? 62 : 66; ids.slice(0, 14).forEach((id, i) => { const u = MAX.UPGRADES[id], col = two ? (i / 7) | 0 : 0, y = 298 + (i % 7) * rh, px = 876 + col * 295, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, px + 28, y, 46); txt(c, u.name + (n > 1 ? ' x' + n : ''), px + 60, two ? y : y - 13, 24, { body: true, align: 'left', max: two ? 220 : 480 }); if (!two) txt(c, u.desc, px + 60, y + 15, 20, { body: true, align: 'left', max: 490, fill: '#7a6284' }); });
   };
   SCREENS.settings = (c) => {
     if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 590, C.cream, { r: 34, drop: 14 });
