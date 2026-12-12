@@ -2,6 +2,7 @@
 // MAX.art.portrait[who](ctx, { t, mood, talk }): bottom-centre at 0,0, about 420 wide x 520 tall, facing right.
 // Moods: neutral happy angry sad shocked smug tipsy love (anything else = neutral). talk 0..1 opens the mouth.
 // Extra for encora only: look:'apron' = apron on, gloves off, no gravy boat (after she comes back in world 5).
+// Also MAX.art.prop.{gravyBoat plate biscuit knob goose}(ctx,{t}) ~100px and greatStove ~220px, all centred. Options are by each one.
 // Stateless: the same inputs always give the same picture. Shapes are cached Path2Ds, so nothing heavy happens per frame.
 (function () {
   'use strict';
@@ -78,7 +79,7 @@
       blob(c, gx, gy, iw, ih, s.iris, 0); c.lineWidth = 4.5; c.strokeStyle = shade(s.iris, -0.62); c.stroke();
       c.save(); c.clip(); blob(c, gx, gy + ih * 0.62, iw * 0.84, ih * 0.6, s.glow, 0);
       c.fillStyle = shade(s.iris, -0.5); c.beginPath(); c.ellipse(gx, gy - ih * 0.8, iw * 1.15, ih * 0.62, 0, 0, TAU); c.fill(); c.restore();
-      if (e.heart) heart(c, gx, gy + 1.5, iw * 0.078 * (1 + sin(t * 5) * 0.06), '#ff3f86', 0); else blob(c, gx, gy, iw * (s.slit ? (e.ir < 0.8 ? 0.16 : 0.27) : 0.42), ih * (s.slit ? 0.66 : 0.46), '#1d0822', 0);
+      if (e.heart) heart(c, gx, gy + 1.5, iw * 0.078 * (1 + sin(t * 5) * 0.06), s.heart || '#ff3f86', 0); else blob(c, gx, gy, iw * (s.slit ? (e.ir < 0.8 ? 0.16 : 0.27) : 0.42), ih * (s.slit ? 0.66 : 0.46), '#1d0822', 0);
       blob(c, 0, -h * 1.12, w * 1.1, h * 0.36 + (1 - Math.min(1, (e.ti + e.to) / 2)) * h * 0.5, 'rgba(60,20,80,.2)', 0);
       // layered catch-lights
       const j = e.id === 'love' || e.id === 'sad' ? sin(t * 6) * 0.6 : 0, hr = e.ir < 0.8 ? 0.22 : s.big ? 0.37 : 0.31;
@@ -102,7 +103,7 @@
   }
   /** s: { lip: colour|null, teeth: 'fang'|'gap'|'none', w: scale, tongue } */
   function mouth(c, x, y, e, talk, s, t) {
-    s = s || {}; const k = s.w || 1; let w = e.mw * k * (1 - talk * 0.12), mc = e.mc, op = Math.max(e.mo * (talk > 0.02 && e.mo > 16 ? 0.62 : 1), 0) + talk * 25;
+    s = s || {}; const k = s.w || 1; let w = e.mw * k * (1 - talk * 0.12), mc = e.mc, op = Math.max(e.mo * (talk > 0.02 && e.mo > 16 ? 0.62 : 1), 0) + talk * 25; if (s.lip && op > 2.5 && mc > 0) op = Math.max(op, 17);
     const wob = e.woozy ? sin(t * 2.3) * 2.5 : e.id === 'sad' ? sin(t * 9) * 0.9 : 0, yl = y - mc * 0.55 + e.sk * 5, yr = y - mc * 0.55 - e.sk * 8 + wob, m = y + mc * 0.75;
     c.save(); c.lineCap = c.lineJoin = 'round';
     if (op < 2.5) {
@@ -119,7 +120,7 @@
         else if (e.id !== 'shocked') { c.beginPath(); c.moveTo(x - w, ty); c.lineTo(x + w, ty); c.lineTo(x + w, deep - 3); c.quadraticCurveTo(x, deep + 4, x - w, deep - 3); c.fill(); if (s.teeth === 'gap') { c.fillStyle = '#7d1836'; c.fillRect(x, deep - 9, 4, 14); } }
       }
       if (!(e.id === 'angry' && talk < 0.35)) blob(c, x + 1, y + op * (e.id === 'shocked' ? 0.6 : 0.88), w * 0.66, op * 0.36, '#ff6f8e', 0);
-      c.restore(); pathM(); c.lineWidth = s.lip ? 3.6 : 5.6; c.strokeStyle = s.line || OUT; c.stroke();
+      c.restore(); pathM(); c.lineWidth = s.lip ? 2.6 : 5.6; c.strokeStyle = s.line || OUT; c.stroke();
       if (s.teeth === 'fang' && e.id !== 'shocked') poly(c, [[x + w * 0.42, m - 3], [x + w * 0.8, m - 5], [x + w * 0.64, m + 8]], '#fff', 3);
     }
     c.restore();
@@ -286,7 +287,7 @@
   const MIN_F = (K) => Object.assign({}, MIN_FACE, { brow: K.hsh, cheek: K.cheek, nose: [14, 35, K.sh], eye: { iris: K.iris, glow: K.glow, lash: 6.5, wing: 6, big: 0.84 }, mouth: { lip: K.lip, w: 0.64 } });
   const MIN_A = MIN_F(MIN), MIN_B = MIN_F(MIN_WARM);
   /** The beige biscuit: free, polite, and the reason nobody feels full. */
-  function biscuit(c) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.lineTo(cos(a) * 25, sin(a) * 25); const q = a + TAU / 24; c.quadraticCurveTo(cos(q) * 31, sin(q) * 31, cos(a + TAU / 12) * 25, sin(a + TAU / 12) * 25); } c.closePath(); ink(c, '#e3c795', 6); blob(c, 0, 0, 18, 18, '#efdcb4', 0); for (const [x, y] of [[-7, -7], [7, -7], [-7, 7], [7, 7], [0, 0]]) dot(c, x, y, 2.3, '#a98654'); }
+  function biscuit(c) { c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.lineTo(cos(a) * 25, sin(a) * 25); const q = a + TAU / 24; c.quadraticCurveTo(cos(q) * 31, sin(q) * 31, cos(a + TAU / 12) * 25, sin(a + TAU / 12) * 25); } c.closePath(); ink(c, '#e3c795', 4.5); blob(c, 0, 0, 18, 18, '#efdcb4', 0); for (const [x, y] of [[-7, -7], [7, -7], [-7, 7], [7, 7], [0, 0]]) dot(c, x, y, 2.3, '#a98654'); }
   cast('minnie', (c, e, t, talk, b) => {
     const K = e.id === 'love' ? MIN_WARM : MIN, F = e.id === 'love' ? MIN_B : MIN_A, hy = -214 + e.lift * 0.5 + b; c.translate(0, -27);
     // bun and back of the hair
@@ -445,6 +446,7 @@
     // tail
     at(c, 118, 6, 0.1 + w * 0.006, () => { const T = 'M-34,10 C10,-10 14,-70 10,-120 C8,-170 60,-196 82,-160 C104,-116 78,-20 30,30Z'; shape(c, T, BN.fur, LW, () => { strokeP(c, 'M-6,-14 L70,16 M4,-72 L96,-44 M4,-128 L100,-104', BN.dark, 24); fillP(c, 'M0,-150 L110,-140 L90,-210 L0,-210Z', BN.dark); }); });
     c.save(); c.translate(0, hy); c.rotate(e.tilt); const er = e.id === 'sad' ? 0.5 : e.id === 'angry' ? 0.3 : e.id === 'shocked' ? -0.15 : 0; for (const d of [-1, 1]) at(c, d * 88, -64, d * (0.62 + er + (sin(t * 0.9 + d) > 0.96 ? 0.12 : 0)), () => { shape(c, 'M-34,30 C-40,-24 -18,-50 0,-52 C20,-50 40,-24 34,30Z', BN.sh, LW); fillP(c, 'M-18,26 C-22,-12 -10,-30 0,-32 C12,-30 22,-12 18,26Z', '#ffb3c8'); }); c.restore();
+    neckOf(c, BN.fur, BN.sh, 42, hy + 50);
     jacket(c, b, 112, '#eef0ff', '#c9cbec', BN.main, { badge: () => { at(c, 46, -30, 0.14, () => { rr(c, -17, -14, 34, 28, 4, '#ffd23e', 5); strokeP(c, 'M-11,-8 L-5,-8 M3,-8 L10,-8 M-11,8 L-5,8 M3,8 L10,8', OUT, 2.6); }); } });
     const arm = (d, q) => { const y = q[1] + b * 2, hx = q[0] - sin(q[2]) * 32, yy = y + 34, ex = d * 184, ey = Math.max(-34, yy * 0.2 - 20); tube(c, d * 108, -86, d * 162, -80, ex, ey, 38, d > 0 ? '#c9cbec' : '#eef0ff'); tube(c, ex, ey, (ex + hx) / 2 + d * 10, (ey + yy) / 2 + 10, hx, yy, 30, BN.fur); hand(c, q[0], y, q[2], 1.06, BN.dark, q[3], -d); };
     const coin = e.id === 'neutral' || e.id === 'smug' || e.id === 'tipsy';
@@ -468,7 +470,7 @@
     c.restore(); if (e.id === 'love') { arm(-1, p[0]); arm(1, p[1]); }
     if (e.id !== 'love' && e.id !== 'sad') scarf2(c, t); fx(c, e, t, 2, hy - 2, 128);
   }, tweak({ neutral: { gx: 0.42, ti: 0.84, to: 0.84, sk: 0.6, mw: 22 }, smug: { mw: 26 }, happy: { mw: 30 }, love: { mw: 24 } }));
-  function scarf2(c, t) { at(c, 6, -118, sin(t * 1.8) * 0.02, () => { shape(c, 'M-60,-16 C-30,8 40,8 70,-16 C74,4 40,36 8,50 C-26,36 -64,6 -60,-16Z', BN.main, LW, () => { fillP(c, 'M24,-30 L90,-30 L90,60 L10,60Z', 'rgba(30,10,60,.25)'); for (const [x, y] of [[-34, 4], [-8, 14], [4, 34], [28, 14], [48, 0]]) dot(c, x, y, 4, '#dfe0ff'); }); }); }
+  function scarf2(c, t) { at(c, 6, -126, sin(t * 1.8) * 0.02, () => { shape(c, 'M-60,-16 C-30,8 40,8 70,-16 C74,4 40,36 8,50 C-26,36 -64,6 -60,-16Z', BN.main, LW, () => { fillP(c, 'M24,-30 L90,-30 L90,60 L10,60Z', 'rgba(30,10,60,.25)'); for (const [x, y] of [[-34, 4], [-8, 14], [4, 34], [28, 14], [48, 0]]) dot(c, x, y, 4, '#dfe0ff'); }); }); }
 
   // ================================================================ THE REGULARS
   /** Whole arm to a hand. q: [x, y, rot, pose]; cuff: colour or null. Elbow hangs outside the body. */
@@ -549,7 +551,7 @@
     const M = '#8fdcf0', MS = '#5fabcd', Y = '#ffd23e', hy = -262 + e.lift * 0.8 + b * 1.2, up = e.id === 'happy' || e.id === 'shocked' || e.id === 'love';
     tube(c, 4, -150, 4, -150, 4, -120, 40, '#6b7694'); for (const y of [-152, -136]) curve(c, -14, y, 4, y + 6, 22, y, OUT, 4);
     const claw = (x, y, r, d) => at(c, x, y, r, () => { rr(c, -17, 8, 34, 20, 7, '#6b7694', 6); for (const k of [-1, 1]) { const o = 1 + sin(t * 3 + d) * 0.06; strokeP(c, k < 0 ? 'M-6,6 C-34,0 -32,-30 -12,-36' : 'M6,6 C34,0 32,-30 12,-36', OUT, 26); } for (const k of [-1, 1]) strokeP(c, k < 0 ? 'M-6,6 C-34,0 -32,-30 -12,-36' : 'M6,6 C34,0 32,-30 12,-36', Y, 12); });
-    if (!up) { hose(c, [-118, -86, -178, -84, -172, -26, -140, 4, -66, -44], 24, '#8b96b4'); hose(c, [124, -86, 184, -84, 178, -26, 146, 4, 74, -44], 24, '#6b7694'); }
+    if (!up) { hose(c, [-118, -86, -178, -84, -176, -20, -150, 2, -104, -50], 24, '#8b96b4'); hose(c, [124, -86, 184, -84, 182, -20, 156, 2, 112, -50], 24, '#6b7694'); }
     shape(c, 'M-98,40 L-108,-92 Q-108,-128 -74,-128 L82,-128 Q116,-128 116,-92 L106,40Z', M, LW, () => { fillP(c, 'M66,-140 L130,-140 L130,40 L50,40Z', MS); shine(c, -76, -112, 20, 6, -0.05, 0.9); });
     for (const d of [-1, 1]) { blob(c, d * 112 + 4, -88, 21, 22, '#6b7694', LW); dot(c, d * 112, -93, 5, '#b9c4dc'); }
     rr(c, -62, -104, 100, 50, 10, '#241d44', 6); const col = { angry: '#ff5a66', shocked: '#ffd84a', sad: '#74c4ff', love: '#ff7fc2' }[e.id] || '#5dffc0'; for (let i = 0; i < 6; i++) { const h = 6 + abs(sin(t * 4 + i * 1.4)) * (e.id === 'sad' ? 10 : 28); rr(c, -51 + i * 14, -62 - h, 8, h, 2, col, 0); } blob(c, 66, -92, 9, 9, '#ff5f7a', 5); blob(c, 66, -66, 9, 9, Y, 5);
@@ -562,14 +564,14 @@
     rr(c, -102, -74, 210, 138, 30, '#241d44', LW); c.save(); c.beginPath(); c.roundRect(-98, -70, 202, 130, 27); c.clip(); ledFace(c, e, t, talk); fillP(c, 'M-110,-80 L-40,-80 L-100,20 L-110,20Z', 'rgba(255,255,255,.1)'); c.restore();
     c.restore();
     if (!up) { // the soup he cannot eat. Somebody asked what he would like
-      const sy = -40 + b * 1.5; blob(c, 4, sy + 34, 60, 11, '#fff', 6); shape(c, `M-64,${sy - 8} C-62,${sy + 30} -30,${sy + 38} 4,${sy + 38} C40,${sy + 38} 70,${sy + 30} 72,${sy - 8}Z`, '#fff', LW); blob(c, 4, sy - 8, 68, 17, '#fff', LW); blob(c, 4, sy - 7, 56, 11, '#ff8a3a', 0); shine(c, -18, sy - 10, 14, 3, 0, 0.6); for (const d of [-1, 1]) at(c, 4 + d * 76, sy + 10, d * -1.1, () => claw(0, 0, 0, d)); strokeP(c, 'M-40,-22 L48,-22', '#fff', 0.01);
+      const sy = -62 + b * 1.5; blob(c, 4, sy + 34, 60, 11, '#fff', 6); shape(c, `M-64,${sy - 8} C-62,${sy + 30} -30,${sy + 38} 4,${sy + 38} C40,${sy + 38} 70,${sy + 30} 72,${sy - 8}Z`, '#fff', LW); blob(c, 4, sy - 8, 68, 17, '#fff', LW); blob(c, 4, sy - 7, 56, 11, '#ff8a3a', 0); shine(c, -18, sy - 10, 14, 3, 0, 0.6); for (const d of [-1, 1]) at(c, 4 + d * 92, sy + 8, d * -1.45, () => claw(0, 0, 0, d)); at(c, 28, sy - 6, 0.5, () => { rr(c, -4, -54, 8, 50, 4, '#dfe6f2', 4.5); });
     }
     fx(c, e, t, 2, hy, 142);
   });
 
   // ---------------------------------------------------------------- COLETTE PAN, critic. It is in the name
   const CO = { skin: '#ffe2d2', sh: '#f0b3a8', hair: '#33204f', hhi: '#7455b8', red: '#e0304a', suit: '#4b3168', ssh: '#35214f' };
-  const COLETTE_FACE = { cx: 12, ey: 8, dx: 37, w: 25, h: 28, far: 0.91, seed: 9, by: -31, browLate: true, brow: '#33204f', browW: 6, browL: 20, browO: { out: 0, arch: 12 }, nose: [18, 36, '#f0948a'], noseFn: noseS, my: 57, mx: 16, cheek: '#ff6a80', eye: { big: 0.82, iris: '#c22d58', glow: '#ff9ab4', lash: 9, wing: 14, lashes: true, shadow: '#a678d8' }, mouth: { lip: '#d81f42', w: 0.72 } };
+  const COLETTE_FACE = { cx: 12, ey: 14, dx: 37, w: 25, h: 28, far: 0.91, seed: 9, by: -27, browLate: true, brow: '#33204f', browW: 6, browL: 20, browO: { out: 0, arch: 12 }, nose: [18, 41, '#f0948a'], noseFn: noseS, my: 61, mx: 16, bx: 0.3, br: 14, cheek: '#ff6a80', eye: { big: 0.82, iris: '#a81f58', glow: '#ff86ac', heart: '#ffd23e', lash: 8, wing: 14, lashes: true, shadow: '#a678d8' }, mouth: { lip: '#d81f42', w: 0.72 } };
   cast('colette', (c, e, t, talk, b) => {
     const hy = -236 + e.lift * 0.6 + b * 1.5, sw = sin(t * 1.6) * 3;
     c.save(); c.translate(2, hy); c.rotate(e.tilt); shape(c, 'M-80,-60 C-112,-20 -112,40 -104,84 C-84,92 -58,86 -40,72 L50,72 C66,92 92,100 112,96 C104,60 112,-20 84,-60Z', CO.hair, LW, () => strokeP(c, 'M-98,0 C-100,30 -98,56 -92,74 M96,0 C98,40 98,66 102,86', CO.hhi, 6)); c.restore();
@@ -584,25 +586,25 @@
     if (pen[3] === 'fist') at(c, pen[0] - 10, pen[1] + 2, pen[2] - 0.5 + sin(t * 3) * 0.04, () => { rr(c, -6, -52, 12, 84, 4, '#ffc52e', 5); poly(c, [[-6, -50], [6, -50], [0, -68]], '#ffe6c0', 5); });
     armTo(c, 1, 90, -84, pen, 31, CO.ssh, CO.skin, '#fff', 0.94, CO.red);
     const ny = -84 + b * 2, nx = -112; hose(c, [-88, -84, -152, -78, -164, -24, -150, 14, nx - 14, ny + 44], 31, CO.suit);
-    at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.fillText(score, 0, 2); });
-    hand(c, nx - 22, ny + 36, 0.5, 0.9, CO.skin, 'rest', -1, CO.red);
+    at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.fillText(score, 0, -6); });
+    hand(c, nx - 26, ny + 46, 0.6, 0.86, CO.skin, 'rest', -1, CO.red);
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.2) * 0.01);
     shape(c, 'M-78,-26 C-84,20 -70,50 -38,72 C-16,88 6,95 18,94 C32,92 48,78 58,62 C76,40 82,12 78,-22 C78,-78 42,-98 0,-98 C-44,-98 -78,-76 -78,-26Z', CO.skin, LW, () => { fillP(c, 'M80,-60 C82,18 58,56 14,82 L10,110 L110,90 L110,-60Z', CO.sh); fillP(c, 'M-90,-110 L90,-110 L84,-22 L-86,-22Z', CO.sh); });
     face(c, COLETTE_FACE, e, t, talk); dot(c, -22, 56, 3.2, OUT);
     // razor bob with a blunt fringe
-    shape(c, 'M-72,34 C-84,60 -92,76 -112,90 C-118,40 -118,-30 -92,-72 C-60,-112 60,-112 92,-72 C116,-30 118,50 122,104 C104,92 90,66 86,30 C86,8 84,-8 80,-22 C62,-16 46,-14 34,-16 L28,-28 L20,-15 C-10,-10 -40,-12 -62,-20 C-68,-4 -70,14 -72,34Z', CO.hair, LW, () => { strokeP(c, 'M-98,-30 C-94,-50 -82,-62 -70,-68 M-84,-32 C-50,-44 -10,-46 20,-42 M40,-42 C60,-44 76,-40 90,-32', CO.hhi, 8); strokeP(c, 'M-64,-34 C-40,-42 -20,-43 0,-42', '#b79cf0', 4.5); strokeP(c, 'M-100,10 C-102,36 -102,50 -102,66 M102,10 C104,40 106,60 108,76', CO.hhi, 6); });
+    shape(c, 'M-72,34 C-84,60 -92,76 -112,90 C-118,40 -118,-30 -92,-72 C-60,-112 60,-112 92,-72 C116,-30 118,50 122,104 C104,92 90,66 86,30 C86,4 84,-16 80,-32 C62,-27 46,-26 34,-28 L28,-40 L20,-27 C-10,-23 -40,-24 -62,-31 C-68,-10 -70,14 -72,34Z', CO.hair, LW, () => { strokeP(c, 'M-98,-30 C-94,-50 -82,-62 -70,-68 M-84,-44 C-50,-55 -10,-57 20,-54 M40,-54 C60,-56 76,-52 90,-44', CO.hhi, 8); strokeP(c, 'M-64,-46 C-40,-53 -20,-54 0,-53', '#b79cf0', 4.5); strokeP(c, 'M-100,10 C-102,36 -102,50 -102,66 M102,10 C104,40 106,60 108,76', CO.hhi, 6); });
     brows(c, COLETTE_FACE, e);
     at(c, -6, -74, -0.12 + sw * 0.004, () => { strokeP(c, 'M4,-74 C2,-88 10,-98 18,-102', OUT, 13); shape(c, 'M-94,6 C-140,-8 -128,-64 -62,-78 C-10,-92 84,-88 112,-48 C130,-16 100,10 74,12 C30,-4 -40,-4 -94,6Z', CO.red, LW, () => { fillP(c, 'M-110,0 C-40,-34 60,-30 130,-10 L130,40 L-110,40Z', 'rgba(90,0,50,.3)'); shine(c, -70, -56, 24, 8, -0.4, 0.75); }); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', OUT, 13); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', '#a8182f', 5); });
     c.restore(); fx(c, e, t, 2, hy - 4, 124);
   }, tweak({ neutral: { ti: 0.68, to: 0.78, bx: 6, mc: 3, mw: 18, bl: 0.5 }, smug: { mw: 22 }, angry: { ti: 0.5 } }));
 
   // ---------------------------------------------------------------- SIR LOIN, knight of the Gravy Quest
-  const LOIN_FACE = { cx: 10, ey: 2, dx: 35, w: 21, h: 23, far: 0.91, seed: 10, by: -31, brow: '#e0a52a', browW: 11, browL: 20, browO: { out: 8, arch: 7 }, nose: [18, 30, '#ee9a78'], my: 52, mx: 14, cheek: '#ff6f6a', eye: { big: 0.8, iris: '#2f86e0', glow: '#a5ecff', lash: 7.5, wing: 4 }, mouth: { w: 1.02 } };
+  const LOIN_FACE = { cx: 10, ey: 2, dx: 35, w: 21, h: 23, far: 0.91, seed: 10, by: -31, brow: '#e0a52a', browW: 11, browL: 20, browO: { out: 8, arch: 7 }, nose: [18, 30, '#ee9a78'], my: 52, mx: 14, bx: 0.35, br: 15, cheek: '#ff6f6a', eye: { big: 0.8, iris: '#2f86e0', glow: '#a5ecff', lash: 7.5, wing: 4 }, mouth: { w: 1.02 } };
   cast('loin', (c, e, t, talk, b) => {
     const ST = '#a9b5d2', SS = '#7b86ac', SK = '#ffd6b0', SH = '#f0a884', GD = '#ffc52e', hy = -238 + e.lift * 0.7 + b * 1.7, sw = sin(t * 1.9) * 5;
     torso(c, b, 116, -128, ST, SS);
     shape(c, 'M-66,-132 Q4,-100 74,-132 L92,40 L-84,40Z', '#f0374a', LW, () => { fillP(c, 'M4,-140 L110,-140 L110,50 L4,50Z', '#ffc52e'); fillP(c, 'M56,-140 L110,-140 L110,50 L46,50Z', 'rgba(140,50,0,.22)'); }); star(c, 4, -52, 4, 34, 13, -Math.PI / 2, '#fff', 6);
-    shape(c, 'M-64,-140 C-66,-116 -30,-98 6,-98 C42,-98 78,-116 72,-140Z', SS, LW, () => strokeP(c, 'M-56,-124 C-30,-108 0,-106 20,-107', '#d6def0', 5));
+    neckOf(c, '#7b86ac', '#5b6690', 52, hy + 50); shape(c, 'M-72,-150 C-74,-118 -34,-98 6,-98 C46,-98 86,-118 80,-150 C50,-126 -40,-126 -72,-150Z', ST, LW, () => strokeP(c, 'M-56,-124 C-30,-108 0,-106 20,-107', '#d6def0', 5));
     const gaunt = (d, q) => { const hx = q[0] - sin(q[2]) * 34, yy = q[1] + 36; hose(c, [d * 120, -88, d * 174, -80, d * 178, -28, (d * 178 + hx) / 2 + d * 10, (yy - 20) / 2 + 10, hx, yy], 37, d > 0 ? SS : ST); at(c, hx, yy - 2, q[2], () => shape(c, 'M-20,16 L-29,-14 Q0,-22 29,-14 L20,16Z', d > 0 ? SS : ST, 6)); hand(c, q[0], q[1], q[2], 1.1, d > 0 ? '#8f9bc0' : '#bcc7e0', q[3], -d); };
     const L = { happy: [[-156, -212, -0.2, 'fist'], [156, -172, 0.25, 'open']], smug: [[-46, -84, 0.7, 'fist'], [152, -190, 0.2, 'point']], shocked: [[-158, -196, -0.2, 'open'], [162, -196, 0.2, 'open']], sad: [[-44, -70, 0.8, 'rest'], [52, -70, -0.8, 'rest']], love: [[-40, -98, 0.5, 'rest'], [50, -98, -0.5, 'rest']] }[e.id] || [[-44, -82, 0.75, 'fist'], [156, -112, 0.2, 'fist']];
     if (e.id === 'neutral' || e.id === 'angry') at(c, L[1][0], L[1][1], 0.1, () => { poly(c, [[-11, -18], [11, -18], [11, -150], [0, -170], [-11, -150]], '#e6edf8', LW); fillP(c, 'M1,-18 L9,-18 L9,-150 L1,-160Z', '#b9c6de'); rr(c, -32, -26, 64, 15, 7, GD, 6); rr(c, -7, 14, 14, 28, 5, '#8a3a2a', 5); }); // a very large fork knife, probably
@@ -632,6 +634,7 @@
     shape(c, 'M-44,-130 L-14,-34 L-44,40 L-70,40 L-64,-66 L-90,-82Z', '#34487f', 6); shape(c, 'M54,-130 L24,-34 L54,40 L80,40 L74,-66 L100,-82Z', '#24335f', 6);
     // chain of office
     c.setLineDash([1, 17]); strokeP(c, 'M-84,-106 C-70,-40 -30,-8 4,0 C40,-8 80,-40 94,-106', OUT, 19); strokeP(c, 'M-84,-106 C-70,-40 -30,-8 4,0 C40,-8 80,-40 94,-106', '#ffc52e', 11); c.setLineDash([]);
+    neckOf(c, F, FS, 44, hy + 50); shape(c, 'M-50,-126 L-28,-146 L4,-108 L-20,-84Z', '#fff', 6); shape(c, 'M60,-126 L38,-146 L4,-108 L30,-84Z', WSH, 6);
     const ps = { neutral: [[-52, -66, 0.7], [150, -134, 0.15]], smug: [[-52, -66, 0.7], [150, -156, 0.1]], happy: [[-152, -196, -0.1], [154, -170, 0.1]], shocked: [[-150, -190, -0.1], [156, -190, 0.1]], sad: [[-40, -72, 0.7], [50, -72, -0.7]], love: [[-92, -172, 0.4], [104, -172, -0.4]] }[e.id] || [[-146, -160, 0], [150, -160, 0]];
     const paw = (q, d) => { const hx = q[0] - sin(q[2]) * 36, yy = q[1] + 36 + b * 2, ex = d * 176; hose(c, [d * 104, -84, d * 160, -78, ex, -24, (ex + hx) / 2 + d * 10, (yy - 24) / 2 + 12, hx, yy], 36, d > 0 ? '#24335f' : '#34487f'); at(c, q[0], q[1] + b * 2, q[2], () => { rr(c, -23, 24, 46, 16, 6, '#fff', 6); blob(c, 0, 0, 29, 28, W, LW); for (const x of [-9, 9]) curve(c, x, -25, x * 0.9, -18, x * 0.9, -12, OUT, 4.5); if (e.id === 'happy' || e.id === 'shocked' || e.id === 'angry') { blob(c, 0, 8, 11, 8.5, '#ff9aa8', 0); for (const x of [-13, 0, 13]) dot(c, x, -7 - (x ? 0 : 4), 4.6, '#ff9aa8'); } }); };
     if (e.id === 'neutral' || e.id === 'smug') at(c, ps[1][0] - 6, ps[1][1] + b * 2, 0.3 + sin(t * 3) * 0.04, () => { shape(c, 'M0,30 C-26,-20 -14,-90 34,-112 C40,-70 34,-10 6,30Z', '#8fe0ff', 6, () => { fillP(c, 'M4,30 C10,-40 20,-80 34,-112 L60,-100 L30,30Z', '#4fb4e0'); }); strokeP(c, 'M2,34 C6,-30 18,-70 30,-100', OUT, 4); });
@@ -643,4 +646,164 @@
     brows(c, MAYOR_FACE, e); c.restore(); if (e.id === 'love') { paw(ps[0], -1); paw(ps[1], 1); } fx(c, e, t, 2, hy - 6, 126);
   }, tweak({ neutral: { mw: 23, mc: 8, sk: 0.4, ti: 0.85, to: 0.9 }, smug: { mw: 27 } }));
   MAYOR_FACE.browLate = true;
+
+  // ================================================================ THE BOSSES, now everybody's friends
+  // ---------------------------------------------------------------- BIG RIG BRENDA
+  const BR_FACE = { cx: 10, ey: -6, dx: 53, w: 30, h: 33, far: 0.93, seed: 12, by: -52, brow: '#7a3a14', browW: 12, browL: 24, browO: { out: 0, arch: 10 }, nose: [16, 28, '#ef6b4a'], noseFn: (c, x, y, col) => { blob(c, x, y, 14, 11, col, 6); shine(c, x - 4, y - 4, 4.5, 2.8, -0.3, 0.8); }, my: 76, mx: 14, cheek: '#ff5a4a', br: 20, eye: { big: 0.82, iris: '#7a3fc0', glow: '#ffb0ea', lash: 10, wing: 13, lashes: true, shadow: '#58c8e8' }, mouth: { w: 1.0 } };
+  cast('brenda', (c, e, t, talk, b) => {
+    const BUN = '#f2a447', BS = '#cf7526', SK = '#f5b27a', sq = b * 1.4, hy = -290 + e.lift * 0.5 + sq;
+    const P0 = { neutral: [[-158, -118, 0.1, 'fist'], [166, -118, -0.1, 'fist']], happy: [[-164, -190, -0.2, 'open'], [168, -190, 0.2, 'open']], sad: [[-60, -96, 0.6, 'rest'], [70, -96, -0.6, 'rest']], love: [[-74, -120, 0.5, 'rest'], [84, -120, -0.5, 'rest']], smug: [[-166, -110, 0, 'fist'], [168, -170, 0.15, 'point']], shocked: [[-166, -186, -0.1, 'open'], [170, -186, 0.1, 'open']] }[e.id] || [[-164, -150, 0, 'fist'], [168, -150, 0, 'fist']];
+    const arms = () => { for (const d of [-1, 1]) { const q = P0[d < 0 ? 0 : 1], hx = q[0] - sin(q[2]) * 36, yy = q[1] + 40; hose(c, [d * 126, -70, d * 172, -56, d * 176, -20, (d * 182 + hx) / 2, (yy - 20) / 2 + 8, hx, yy], 36, d > 0 ? '#dd9256' : SK); hand(c, q[0], q[1] + b * 2, q[2], 1.24, d > 0 ? '#eda368' : SK, q[3], -d, '#e5303f'); if (d < 0 && q[3] !== 'rest') heart(c, hx - 2, yy + 8, 1, '#e5303f', 3.6); } };
+    shape(c, 'M-140,-84 C-150,20 -120,40 -90,50 L100,50 C130,40 160,20 148,-84Z', BUN, LW, () => fillP(c, 'M60,-100 L170,-100 L170,60 L30,60Z', BS));
+    shape(c, 'M-152,-124 C-168,-120 -168,-66 -150,-62 L156,-62 C176,-66 176,-120 160,-124Z', '#8a4526', LW, () => { fillP(c, 'M70,-130 L190,-130 L190,-50 L56,-50Z', '#63301f'); for (let i = 0; i < 9; i++) blob(c, -128 + i * 34, -92 + (i % 2) * 14, 8, 5, '#63301f', 0); });
+    shape(c, 'M-166,-146 C-176,-112 -146,-104 -132,-122 C-122,-96 -92,-98 -84,-120 C-72,-92 -40,-96 -32,-120 C-20,-94 14,-94 22,-120 C34,-94 66,-96 74,-120 C86,-96 116,-98 124,-122 C142,-104 178,-112 172,-146Z', '#7fd44a', LW, () => fillP(c, 'M70,-150 L190,-150 L190,-90 L70,-90Z', '#4fa636'));
+    shape(c, 'M-158,-170 L166,-170 L158,-146 L120,-146 L100,-118 L78,-146 L-40,-146 L-62,-122 L-84,-146 L-150,-146Z', '#ffc52e', LW);
+    c.save(); c.translate(0, hy); c.rotate(e.tilt * 0.5);
+    const bun = 'M-164,96 C-178,10 -160,-124 4,-128 C166,-124 186,10 172,96 C172,120 150,126 130,126 L-122,126 C-144,126 -164,118 -164,96Z';
+    shape(c, bun, BUN, LW, () => { fillP(c, 'M110,-140 C160,-30 150,60 80,130 L200,140 L200,-140Z', BS); fillP(c, 'M-170,104 L180,104 L180,140 L-170,140Z', '#ffe0a6'); shine(c, -136, 0, 11, 30, 0.12, 0.8); shine(c, -132, 44, 6, 9, 0.1, 0.8); for (const [x, y, q] of [[-146, -50, 0.5], [148, -44, -0.4], [152, 20, -0.2], [-112, 84, 0.4], [120, 78, -0.5]]) blob(c, x, y, 8, 5, '#fff3cf', 4, q); });
+    face(c, BR_FACE, e, t, talk);
+    const m = { sad: 13, angry: 8, happy: -9, smug: -10, love: -8, shocked: -12 }[e.id] || -3;
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(16, 36); c.bezierCurveTo(16 + d * 26, 28, 16 + d * 58, 46, 16 + d * 88, 34 + m); c.quadraticCurveTo(16 + d * 98, 28 + m, 16 + d * 102, 22 + m * 1.5); c.bezierCurveTo(16 + d * 112, 66 + m, 16 + d * 50, 74, 16, 54); c.closePath(); ink(c, d > 0 ? '#63301a' : '#8a4522', LW); curve(c, 16 + d * 14, 47, 16 + d * 46, 60, 16 + d * 80, 50 + m * 0.7, d > 0 ? '#8a4522' : '#b8683a', 4.5); }
+    BR_FACE.noseFn(c, 16, 28, '#ef6b4a');
+    if (e.id === 'sad') for (const d of [-1, 1]) { const q = (t * 0.9 + (d > 0 ? 0.5 : 0)) % 1; c.globalAlpha = 1 - q; blob(c, 16 + d * 84, 56 + q * 40, 6, 9, '#7fd8ff', 4); c.globalAlpha = 1; } // the moustache leaks when she cries
+    brows(c, BR_FACE, e);
+    at(c, -2, -98, -0.05, () => { shape(c, 'M-122,16 C-128,-70 -70,-112 2,-112 C76,-112 130,-70 122,16Z', '#fff4ea', LW, () => { fillP(c, 'M-62,30 C-70,-50 -40,-112 2,-116 C46,-112 74,-50 64,30Z', '#f0374a'); for (let i = -3; i <= 3; i++) { strokeP(c, `M${-140 + i * 22},-110 L${-80 + i * 22},20 M${140 + i * 22},-110 L${80 + i * 22},20`, 'rgba(120,80,130,.25)', 2.5); } fillP(c, 'M70,-120 L140,-120 L140,30 L50,30Z', 'rgba(90,10,60,.2)'); });
+      c.font = '900 41px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 12; c.strokeStyle = OUT; c.strokeText('HUNGRY', 2, -24); c.fillStyle = '#fff'; c.fillText('HUNGRY', 2, -24);
+      shape(c, 'M-134,20 C-90,-6 90,-6 142,16 C150,30 130,40 114,34 C60,18 -50,18 -108,38 C-126,42 -146,34 -134,20Z', '#c9203f', LW, () => strokeP(c, 'M-116,18 C-70,4 -20,2 20,3', '#ff8296', 5)); });
+    c.restore(); arms(); fx(c, e, t, 4, hy + 20, 150);
+  }, tweak({ neutral: { mw: 24, mc: 8, mo: 9, br: 4 }, happy: { mw: 32, mo: 26 }, shocked: { mo: 24 }, angry: { mo: 9 } }));
+  BR_FACE.browLate = true;
+
+  // ---------------------------------------------------------------- DJ SLURPQUAKE: enormous on stage, tiny and shy off it
+  const DJ_FACE = { cx: 10, ey: -4, dx: 56, w: 30, h: 35, far: 0.93, seed: 13, by: -50, brow: '#175a6e', browW: 10, browL: 22, browO: { out: 0, arch: 8 }, my: 56, mx: 14, cheek: '#ff5fc0', br: 21, joy: ['love'], eye: { big: 0.84, iris: '#d4308e', glow: '#ff9fe8', lash: 8.5, wing: 8 }, mouth: { teeth: 'fang', w: 1.15 } };
+  cast('dj', (c, e, t, talk, b) => {
+    const T = '#2fa7b4', TS = '#1b7890', CY = '#4ff0ff', PK = '#ff3fa0', hy = -244 + e.lift * 0.7 + b * 1.8, p = 0.5 + 0.5 * sin(t * 4), glow = e.id === 'angry' ? PK : CY;
+    for (const [x, y, q, k] of [[-118, -150, -1, 1], [-146, -84, -1.35, 0.9], [126, -150, 1, 1], [154, -84, 1.35, 0.9]]) at(c, x, y, q, () => shape(c, 'M-34,24 C-20,-20 -10,-50 0,-76 C10,-50 20,-20 34,24Z', glow, LW, () => fillP(c, 'M2,-80 L50,-80 L50,40 L2,40Z', 'rgba(20,60,140,.3)')), k);
+    neckOf(c, T, TS, 54, hy + 60); torso(c, b, 118, -134, T, TS); shape(c, 'M-62,-132 C-92,-60 -84,10 -70,50 L84,50 C98,10 100,-60 72,-132Z', '#c4f5d0', LW, () => { fillP(c, 'M44,-140 L120,-140 L120,60 L30,60Z', '#8fd6b8'); strokeP(c, 'M-74,-84 Q4,-66 86,-84 M-80,-18 Q4,-2 90,-18', '#8fd6b8', 6); });
+    blob(c, 4, -50, 31, 31, '#3a3566', LW); blob(c, 4, -50, 19 + p * 4, 19 + p * 4, glow, 5); shine(c, -3, -58, 6, 4, -0.5, 0.95);
+    const Q = { happy: [[-162, -196, -0.2, 'open'], [164, -186, 0.2, 'open']], sad: [[-40, -76, 0.8, 'rest'], [52, -76, -0.8, 'rest']], love: [[-88, -152, 0.4, 'rest'], [104, -152, -0.4, 'rest']], shocked: [[-162, -190, -0.1, 'open'], [168, -190, 0.1, 'open']], angry: [[-160, -160, 0, 'fist'], [164, -160, 0, 'fist']], smug: [[-158, -186, -0.1, 'peace'], [150, -110, 0.1, 'fist']] }[e.id] || [[-158, -128, -0.2, 'open'], [150, -110, 0.1, 'fist']];
+    const arm = (d) => { const q = Q[d < 0 ? 0 : 1], hx = q[0] - sin(q[2]) * 34, yy = q[1] + 36; hose(c, [d * 118, -86, d * 172, -78, d * 180, -26, (d * 180 + hx) / 2, (yy - 24) / 2 + 12, hx, yy], 37, d > 0 ? TS : T); if (d > 0 && q[3] === 'fist' && e.id !== 'angry') { at(c, q[0] + 2, q[1] - 26 + b * 2, 0.08, () => { strokeP(c, 'M10,-20 L34,-112 M22,-18 L54,-104', OUT, 17); strokeP(c, 'M10,-20 L34,-112 M22,-18 L54,-104', '#ffc06a', 7); for (let i = 0; i < 3; i++) { const x = -16 + i * 9; strokeP(c, `M${x},-18 C${x - 6},-42 ${x + 22},-40 ${x + 16},-18`, OUT, 11); strokeP(c, `M${x},-18 C${x - 6},-42 ${x + 22},-40 ${x + 16},-18`, '#ffe39a', 4.5); } shape(c, 'M-36,-20 L38,-20 L26,44 L-24,44Z', '#7a4fe0', LW, () => { fillP(c, 'M10,-30 L50,-30 L50,50 L4,50Z', '#5734b0'); strokeP(c, 'M-40,0 L44,0', '#ffd23e', 7); }); }); } hand(c, q[0], q[1] + b * 2, q[2], 1.12, d > 0 ? '#25909f' : T, q[3], -d, '#fff'); };
+    if (e.id !== 'love') { arm(-1); arm(1); }
+    c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 2) * 0.016);
+    for (const [x, y, q, k] of [[-74, -104, -0.5, 0.85], [2, -128, 0, 1.2], [80, -104, 0.5, 0.85]]) at(c, x, y, q, () => shape(c, 'M-36,24 C-20,-20 -10,-50 0,-76 C10,-50 20,-20 36,24Z', glow, LW, () => { fillP(c, 'M2,-80 L50,-80 L50,40 L2,40Z', 'rgba(20,60,140,.3)'); shine(c, -9, -20, 4, 16, 0.25, 0.85); }), k);
+    shape(c, 'M-126,-10 C-132,-88 -74,-128 4,-128 C84,-128 138,-88 134,-10 C146,44 96,86 8,88 C-84,86 -138,44 -126,-10Z', T, LW, () => { fillP(c, 'M120,-60 C130,40 80,70 4,84 L10,120 L170,110 L170,-80Z', TS); fillP(c, 'M-140,48 C-80,26 -40,36 10,36 C70,36 110,26 150,46 L150,120 L-140,120Z', '#9fdcf0'); shine(c, -78, -98, 22, 8, -0.6, 0.6); });
+    face(c, DJ_FACE, e, t, talk); for (const d of [-1, 1]) blob(c, 14 + d * 9, 32, 3.6, 5, OUT, 0, d * 0.2);
+    if (e.id !== 'shocked') for (const d of [-1, 1]) poly(c, [[14 + d * 42, 58], [14 + d * 52, 40], [14 + d * 60, 60]], '#fff', 5);
+    brows(c, DJ_FACE, e);
+    // stage visor pushed up, so you can see who he really is
+    const vy = e.id === 'angry' ? 12 : e.id === 'shocked' ? -9 : 0; at(c, 2, -86 + vy, -0.03, () => { shape(c, 'M-112,8 C-104,-26 -60,-38 4,-38 C70,-38 112,-26 120,8 C96,30 46,22 24,16 L4,2 L-14,16 C-40,24 -92,30 -112,8Z', '#33285c', LW); shape(c, 'M-94,4 C-84,-18 -50,-24 -14,-25 L-18,6 C-40,14 -78,16 -94,4Z', PK, 0); shape(c, 'M102,4 C92,-18 58,-24 22,-25 L28,6 C50,14 86,16 102,4Z', '#d42a86', 0); shine(c, -62, -10, 14, 5, -0.2, 0.95); shine(c, 56, -12, 10, 4, 0.1, 0.8); });
+    strokeP(c, 'M-128,-20 C-132,-160 138,-162 138,-20', OUT, 0.01);
+    for (const d of [-1, 1]) { const k = 1 + p * 0.05; at(c, d * 132 + 4, -16, 0, () => { rr(c, -24, -42, 48, 82, 19, PK, LW); rr(c, d > 0 ? 2 : -14, -30, 12, 58, 6, '#b01f70', 0); dot(c, d > 0 ? -8 : 10, -18, 5, '#ffb8e0'); }, k); }
+    at(c, 138, -56, 0.2 + sin(t * 3) * 0.06, () => { curve(c, 0, 0, 4, -24, 6, -50, OUT, 12); dot(c, 6, -56, 13, OUT); dot(c, 6, -56, 7, p > 0.6 ? '#ff4a5c' : '#ffd23e'); });
+    c.restore(); if (e.id === 'love') { arm(-1); arm(1); } fx(c, e, t, 2, hy, 144);
+  }, tweak({ neutral: { ba: -5, mw: 16, mc: 6, gx: -0.12, gy: 0.06, bl: 0.95 }, happy: { mw: 34, mo: 36, mc: 8 }, angry: { mw: 28, mo: 20 }, love: { mw: 18, mo: 9, bl: 1.3 } }));
+  DJ_FACE.browLate = true;
+
+  // ---------------------------------------------------------------- SCORCHARD. I am a dragon. You are a pepper
+  const SC_FACE = { cx: 10, ey: -4, dx: 43, w: 25, h: 27, far: 0.92, seed: 14, by: -48, brow: '#2b1030', browW: 11, browL: 22, browO: { out: 0, arch: 8 }, my: 68, mx: 14, cheek: '#ff9a3c', br: 0.01, eye: { big: 0.8, iris: '#e07a10', glow: '#ffe95a', lash: 9, wing: 9 }, mouth: { teeth: 'fang', w: 0.95 } };
+  cast('scorchard', (c, e, t, talk, b) => {
+    const RD = '#f5402a', RS = '#c4202e', TE = '#1fb8a8', YE = '#ffd23e', PU = '#7436c8', hy = -258 + e.lift * 0.7 + b * 1.8, w = sin(t * 1.7) * 4;
+    shape(c, 'M-100,-138 C-176,-104 -200,-20 -206,50 L214,50 C208,-20 186,-104 110,-138Z', PU, LW, () => { fillP(c, 'M-110,-120 C-160,-60 -166,0 -166,60 L174,60 C174,0 168,-60 120,-120Z', '#ffb52e'); fillP(c, 'M80,-140 L230,-140 L230,60 L130,60Z', 'rgba(60,10,90,.3)'); });
+    neckOf(c, RD, RS, 44, hy + 54); torso(c, b, 124, -130, RD, RS, () => { strokeP(c, 'M4,-84 L4,60 M-72,-44 C-40,-20 -14,-24 4,-40 C24,-24 52,-20 84,-44', RS, 7); shine(c, -78, -92, 18, 8, -0.5, 0.55); });
+    strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', OUT, 62); strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', '#3a2464', 48); at(c, -8, -62, 0.62, () => { blob(c, 0, 0, 56, 35, YE, LW); blob(c, 0, 0, 43, 24, '#fff0a0', 4); c.fillStyle = '#e0301e'; c.font = '900 28px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.fillText('HOT!', 0, 10); });
+    const Q = { sad: [[-56, -78, 0.6, 'rest'], [66, -70, -0.7, 'rest']], love: [[-60, -104, 0.5, 'rest'], [70, -104, -0.5, 'rest']], shocked: [[-160, -196, -0.1, 'open'], [166, -196, 0.1, 'open']], smug: [[-152, -190, 0.1, 'fist'], [164, -182, 0.1, 'point']] }[e.id] || [[-154, -192, 0.1, 'fist'], [160, -192, -0.1, 'fist']];
+    for (const d of [-1, 1]) { const q = Q[d < 0 ? 0 : 1], hx = q[0] - sin(q[2]) * 38, yy = q[1] + 40, sk = d > 0 ? RS : RD; hose(c, [d * 124, -88, d * 168, -84, d * 174, -34, (d * 182 + hx) / 2, (yy - 30) / 2 + 8, hx, yy], 44, sk); at(c, hx, yy - 2, q[2], () => { rr(c, -28, -8, 56, 30, 9, YE, 6); strokeP(c, 'M-20,7 L20,7', '#e09a14', 4); }); hand(c, q[0], q[1] + b * 2, q[2], 1.22, sk, q[3], -d); }
+    c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.5) * 0.014);
+    if (e.id === 'angry') for (const [k, col] of [[1, OUT], [0.86, '#ff8a1e'], [0.5, '#ffd23e']]) for (let i = 0; i < 6; i++) { const x = -110 + i * 44 + (i > 2 ? 8 : 0); A.flame(c, x, 40, 34 * k, (100 + (i % 2) * 34) * k + sin(t * 9 + i * 2) * 9, sin(t * 7 + i) * 8, col); }
+    for (const d of [-1, 1]) shape(c, d < 0 ? 'M-66,-84 C-104,-100 -128,-140 -124,-176 C-96,-168 -50,-150 -34,-104Z' : 'M72,-84 C110,-100 134,-140 130,-176 C102,-168 56,-150 40,-104Z', '#fff0cc', LW, () => fillP(c, d < 0 ? 'M-60,-90 C-90,-104 -110,-130 -124,-176 L-130,-80Z' : 'M50,-100 C84,-120 110,-146 130,-176 L150,-80Z', '#e8c48a'));
+    at(c, 4, -112, w * 0.01, () => { shape(c, 'M-12,16 C-14,-30 -22,-60 -50,-76 C-46,-96 -22,-98 -8,-84 C12,-66 18,-30 18,16Z', '#4fb83a', LW, () => fillP(c, 'M4,20 C4,-30 0,-70 -30,-90 L40,-90 L40,20Z', '#348a2c')); });
+    const head = 'M-88,-56 C-104,10 -74,44 -56,66 C-38,88 -14,118 12,122 C38,118 60,90 74,64 C92,36 108,0 96,-56 C82,-104 48,-114 4,-112 C-42,-114 -76,-104 -88,-56Z';
+    shape(c, head, RD, LW, () => { fillP(c, 'M-110,-70 C-50,-96 60,-96 120,-70 L120,-94 C60,-120 -50,-120 -110,-94Z', TE); fillP(c, 'M-110,26 C-70,12 -40,30 -18,44 L-30,66 C-50,50 -80,38 -110,46Z M130,26 C90,12 64,30 46,44 L56,66 C76,50 100,38 130,46Z', TE); fillP(c, 'M-10,-120 L34,-120 L24,-40 L14,18 L2,-40Z', YE); fillP(c, 'M98,-80 C104,20 60,60 10,118 L130,130 L130,-80Z', 'rgba(110,0,60,.28)'); shine(c, -64, -78, 14, 7, -0.6, 0.75); });
+    for (const d of [-1, 1]) { blob(c, 10 + d * 41, -4, d > 0 ? 36 : 39, 39, YE, LW); blob(c, 10 + d * 41, -4, d > 0 ? 27 : 30, 30, '#fff', 0); }
+    shape(c, 'M-60,-114 C-70,-128 -40,-146 -18,-132 C-6,-148 22,-146 28,-130 C50,-144 78,-126 66,-110 C40,-96 24,-110 6,-96 C-12,-110 -34,-98 -60,-114Z', '#5fcf48', LW);
+    face(c, SC_FACE, e, t, talk);
+    for (const d of [-1, 1]) blob(c, 14 + d * 7, 32, 3.6, 4.6, OUT, 0);
+    const m = { sad: 12, angry: 6, happy: -12, smug: -13, love: -10, shocked: -12 }[e.id] || -8; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(14, 40); c.bezierCurveTo(14 + d * 20, 34, 14 + d * 40, 52, 14 + d * 62, 40 + m); c.quadraticCurveTo(14 + d * 70, 32 + m, 14 + d * 72, 26 + m * 1.4); c.bezierCurveTo(14 + d * 82, 62 + m, 14 + d * 34, 70, 14, 54); c.closePath(); ink(c, '#4a2050', 5); curve(c, 14 + d * 12, 48, 14 + d * 34, 57, 14 + d * 56, 49 + m * 0.7, '#8a50a0', 4); }
+    brows(c, SC_FACE, e);
+    c.restore(); fx(c, e, t, 2, hy - 4, 126);
+  }, tweak({ neutral: { mw: 24, mo: 10, mc: 8, ba: 4 }, happy: { mo: 26 }, shocked: { mo: 26 } }));
+  SC_FACE.browLate = true;
+
+  // ---------------------------------------------------------------- NONNA MAGMA. You look thin
+  const NO_FACE = { cx: 10, ey: 2, dx: 39, w: 23, h: 24, far: 0.92, seed: 15, by: -40, brow: '#efe9fa', browW: 10, browL: 20, browO: { out: 7, arch: 9 }, nose: [16, 32, '#e8604e'], noseFn: (c, x, y, col) => { blob(c, x, y, 12, 10, col, 5.5); shine(c, x - 3.5, y - 3.5, 3.6, 2.4, -0.3, 0.8); }, my: 61, mx: 14, cheek: '#ff4a4a', br: 18, joy: ['happy'], eye: { big: 0.82, iris: '#d0561a', glow: '#ffd04a', lash: 7, wing: 5 }, mouth: { w: 1 } };
+  cast('nonna', (c, e, t, talk, b) => {
+    const R0 = '#9c5468', RS = '#743a55', SK = '#e8a684', SH = '#c07866', hy = -226 + e.lift * 0.5 + b * 1.6, hot = e.id === 'angry' || e.id === 'shocked' ? 1 : e.id === 'love' || e.id === 'happy' ? 0.6 : 0.3;
+    for (let i = 0; i < 4; i++) { const q = (t * 0.3 + i / 4) % 1; c.globalAlpha = clamp((1 - q) * 2, 0, 0.9); blob(c, 4 + sin(i * 2.4 + t) * 20 + q * 22, -440 - q * 66, 14 + q * 17, 13 + q * 14, hot === 1 ? '#8a6f90' : '#efe6f6', 5); c.globalAlpha = 1; }
+    shape(c, 'M-78,-424 C-96,-300 -160,-120 -206,50 L214,50 C168,-120 104,-300 86,-424Z', R0, LW, () => { fillP(c, 'M40,-430 C80,-260 110,-100 120,60 L230,60 L230,-430Z', RS); fillP(c, 'M-60,-420 C-90,-280 -130,-130 -166,0 L-146,0 C-110,-130 -70,-280 -46,-420Z', 'rgba(255,255,255,.14)'); });
+    shape(c, 'M-76,-424 C-70,-384 -86,-344 -72,-330 C-54,-320 -56,-362 -42,-372 C-28,-376 -30,-340 -14,-340 C2,-342 0,-380 16,-380 C34,-378 28,-316 48,-312 C68,-312 54,-356 70,-366 C84,-372 88,-400 84,-424Z', '#ff8a1e', LW, () => { strokeP(c, 'M-58,-400 L-62,-350 M22,-400 C34,-380 34,-350 44,-332', '#ffe04a', 8); });
+    blob(c, 4, -424, 84, 20, '#6a3350', LW); blob(c, 4, -423, 66, 12 + sin(t * 3), '#ffc52e', 0); blob(c, -8, -425, 34, 5, '#fff3a0', 0);
+    if (hot === 1) for (let i = 0; i < 3; i++) A.flame(c, -36 + i * 40, -424, 23, 58 + sin(t * 9 + i * 2) * 12, sin(t * 7 + i) * 8, ['#ff8a1e', '#ffd23e', '#ff5a1e'][i]);
+    // hair and headscarf
+    c.save(); c.translate(2, hy); c.rotate(e.tilt * 0.8 + sin(t * 1.2) * 0.01);
+    const H = '#ddd5ee', HS = '#b3a6cf'; puffs(c, [[-80, -42, 26], [-92, -8, 26], [-86, 28, 22], [88, -40, 24], [98, -6, 25], [92, 28, 21]], H); strokeP(c, 'M-104,-10 C-102,-24 -88,-22 -86,-12 M94,0 C96,-14 108,-12 108,0', HS, 5);
+    shape(c, 'M-84,-20 C-92,30 -76,56 -46,74 C-22,90 2,95 16,95 C36,94 56,82 68,64 C88,42 92,12 86,-18 C84,-74 46,-94 2,-94 C-46,-94 -82,-74 -84,-20Z', SK, LW, () => { fillP(c, 'M86,-60 C88,20 62,58 12,84 L10,110 L120,90 L120,-60Z', SH); fillP(c, 'M-90,-110 L90,-110 L88,-24 L-88,-20Z', SH); });
+    face(c, NO_FACE, e, t, talk); dot(c, 58, 58, 4.5, OUT);
+    for (const d of [-1, 1]) { const x = 10 + d * 38, rx = d > 0 ? 32 : 35; blob(c, x, 2, rx, 34, 'rgba(255,240,170,.14)', 0); c.beginPath(); c.ellipse(x, 2, rx, 34, 0, 0, TAU); c.lineWidth = 14; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#ffd23e'; c.stroke(); } NO_FACE.noseFn(c, 16, 32, '#e8604e');
+    shape(c, 'M-92,-8 C-104,-70 -60,-110 4,-110 C70,-110 108,-70 96,-8 C80,-36 50,-58 10,-62 C-40,-60 -74,-38 -92,-8Z', '#f3eefb', LW, () => { fillP(c, 'M10,-62 C60,-54 84,-30 100,0 L120,0 L120,-120 L70,-110 C80,-84 50,-68 10,-62Z', H); strokeP(c, 'M-76,-36 C-60,-66 -30,-82 -4,-90 M28,-86 C56,-80 78,-60 86,-38', HS, 6); }); strokeP(c, 'M10,-62 C8,-80 4,-96 -2,-108', OUT, 5);
+    brows(c, NO_FACE, e); for (const d of [-1, 1]) blob(c, d * 88 + 2, 46, 9, 9, '#ffd23e', 5);
+    c.restore();
+    // apron with a heart
+    shape(c, 'M-74,-118 Q4,-88 84,-118 C112,-70 116,0 110,50 L-100,50 C-106,0 -102,-70 -74,-118Z', '#fff8ec', LW, () => { fillP(c, 'M46,-130 L140,-130 L140,60 L30,60Z', '#e4d2d8'); strokeP(c, 'M-72,-98 Q4,-68 84,-98', '#f0374a', 6); }); heart(c, 4, -40, 2.7, '#f0374a', 2.7);
+    const Q = { happy: [[-156, -152, -0.1, 'open'], [152, -144, 0.2, 'fist']], sad: [[-44, -96, 0.6, 'rest'], [142, -74, 0.3, 'fist']], love: [[-70, -154, 0.5, 'rest'], [84, -154, -0.5, 'rest']], angry: [[-152, -146, -0.1, 'fist'], [152, -170, 0.2, 'fist']], shocked: [[-156, -170, -0.1, 'open'], [156, -160, 0.3, 'fist']] }[e.id] || [[-150, -116, 0, 'point'], [150, -116, 0.2, 'fist']];
+    if (Q[1][3] === 'fist') at(c, Q[1][0], Q[1][1] + b * 2, Q[1][2], () => { tube(c, 0, 40, 0, 0, 0, -56, 10, '#d99a54', 6); blob(c, 0, -84, 25, 33, '#e8b26c', LW); blob(c, 0, -80, 14, 20, '#e0301e', 0); shine(c, -5, -88, 4, 7, 0.2, 0.7); });
+    for (const d of [-1, 1]) { const q = Q[d < 0 ? 0 : 1]; armTo(c, d, 108, -70, q, 34, d > 0 ? RS : R0, d > 0 ? '#d8917a' : SK, d > 0 ? '#e4d2d8' : '#fff8ec', 1.04); }
+    fx(c, e, t, 2, hy - 4, 122);
+  }, tweak({ neutral: { mw: 18, mc: 5, ti: 0.85, to: 0.85, ba: 3 }, angry: { mw: 25 }, love: { mw: 24 } }));
+  NO_FACE.browLate = true;
+
+  // ---------------------------------------------------------------- GLORBULON, devourer of moons, lover of brunch
+  const GL_FACE = { cx: 8, ey: -8, dx: 55, w: 30, h: 34, far: 0.94, seed: 16, by: -56, brow: '#b48aff', browW: 11, browL: 24, browO: { out: 0, arch: 10 }, my: 72, mx: 12, cheek: '#ff4fb0', br: 21, eye: { big: 0.83, iris: '#e08a10', glow: '#fff06a', lash: 7, wing: 7, lashCol: '#8a55f0' }, mouth: { w: 1.05, line: '#8a55f0' } };
+  const STARS = []; { const g = A.rng(77); for (let i = 0; i < 26; i++) STARS.push([g() * 300 - 150, g() * 300 - 150, 1.6 + g() * 2.6, g() * 6]); }
+  cast('glorbulon', (c, e, t, talk, b) => {
+    const cy = -236 + e.lift * 0.6 + sin(t * 1.4) * 4, V = '#8a55f0', ry = 128;
+    // wobbling event horizon
+    c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i * TAU / 28, q = 166 + sin(a * 5 + t * 2) * 5 + sin(a * 3 - t * 1.6) * 5; c.lineTo(2 + cos(a) * q, cy + sin(a) * q); } c.closePath(); ink(c, V, LW); blob(c, 2, cy, 157, 157, '#b98aff', 0);
+    const ring = (a0, a1) => { for (const [w, col, o] of [[54, OUT, 0], [41, '#6a35d8', 0], [29, '#ff5fb0', 0], [16, '#ffb52e', 0], [5, '#fff3a0', 0]]) { c.beginPath(); c.ellipse(2, ry, 176, 44, -0.1, a0, a1); c.lineWidth = w * 0.8; c.strokeStyle = col; c.lineCap = 'butt'; c.stroke(); } };
+    c.save(); c.translate(0, cy); ring(Math.PI, TAU); c.restore();
+    c.save(); c.translate(2, cy); c.rotate(e.tilt * 0.7);
+    blob(c, 0, 0, 150, 150, '#1e1038', LW); c.save(); c.beginPath(); c.arc(0, 0, 146, 0, TAU); c.clip(); blob(c, 60, 50, 130, 130, '#130a28', 0); c.globalAlpha = 0.5; blob(c, -70, -60, 70, 34, '#4a2a8a', 0, -0.6); blob(c, 80, 70, 60, 22, '#5a2a7a', 0, -0.5); c.globalAlpha = 1; for (const q of STARS) { const a = 0.45 + 0.55 * sin(t * 2 + q[3]); if (a > 0) { c.globalAlpha = a; dot(c, q[0], q[1], q[2], '#e6d4ff'); } } c.globalAlpha = 1; strokeP(c, 'M-126,-20 C-120,-70 -90,-106 -52,-122', '#9a6cff', 9); c.restore();
+    face(c, GL_FACE, e, t, talk);
+    const m = { sad: 15, angry: 8, happy: -12, smug: -13, love: -10, shocked: -14 }[e.id] || -6; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(12, 32); c.bezierCurveTo(12 + d * 28, 22, 12 + d * 60, 46, 12 + d * 88, 32 + m); c.quadraticCurveTo(12 + d * 98, 26 + m, 12 + d * 102, 18 + m * 1.5); c.bezierCurveTo(12 + d * 112, 62 + m, 12 + d * 52, 72, 12, 50); c.closePath(); ink(c, d > 0 ? '#d3c4ee' : '#fff', LW); curve(c, 12 + d * 14, 43, 12 + d * 46, 56, 12 + d * 80, 46 + m * 0.7, '#b59fdc', 4.5); }
+    { const x = 8 + 55 * 0.94; c.beginPath(); c.ellipse(x, -8, 42, 45, 0, 0, TAU); c.lineWidth = 17; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 8; c.strokeStyle = '#ffd23e'; c.stroke(); strokeP(c, `M${x - 24},-34 C${x - 18},-42 ${x - 10},-46 ${x - 2},-47`, '#fff', 5); c.beginPath(); c.moveTo(x + 38, 12); c.bezierCurveTo(x + 62 + sin(t * 2) * 4, 50, x + 40, 90, x + 14, 112); c.lineWidth = 11; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#ffd23e'; c.stroke(); }
+    brows(c, GL_FACE, e);
+    at(c, -28, -134 - (e.id === 'shocked' ? 12 : 0), -0.13 + sin(t * 1.7) * 0.02, () => { shape(c, 'M-62,0 L-72,-122 C-40,-138 40,-138 72,-122 L62,0Z', '#5a2f9e', LW, () => { fillP(c, 'M22,-150 L100,-150 L100,10 L16,10Z', '#3d1f74'); fillP(c, 'M-80,-34 C-30,-22 30,-22 80,-34 L80,0 L-80,0Z', '#ff5fa2'); shine(c, -46, -82, 6, 28, -0.06, 0.6); }); shape(c, 'M-108,-4 C-100,-22 -60,-16 0,-12 C60,-16 100,-22 108,-4 C104,20 50,26 0,26 C-50,26 -104,20 -108,-4Z', '#6a3ab8', LW, () => strokeP(c, 'M-90,-4 C-60,6 -30,8 0,9', '#a77bff', 6)); });
+    c.restore();
+    c.save(); c.translate(0, cy); ring(0, Math.PI); for (let i = 0; i < 6; i++) { const a = 0.4 + ((i * 0.5 + t * 0.12) % 2.4), x = 2 + cos(a) * 176, y = ry + sin(a) * 44 - cos(a) * 17.6; spark(c, x, y, 9, '#fff', 0); } c.restore();
+    at(c, 4, cy + 182, sin(t * 1.8) * 0.04, () => { shape(c, 'M0,0 C-26,-32 -62,-32 -64,-22 C-56,0 -56,10 -64,24 C-58,34 -26,28 0,0Z', '#f0374a', LW, () => strokeP(c, 'M-54,-14 L-26,-4', '#ff9aa2', 5)); shape(c, 'M0,0 C26,-32 62,-32 64,-22 C56,0 56,10 64,24 C58,34 26,28 0,0Z', '#c2203f', LW); blob(c, 0, 0, 15, 16, '#ffd23e', 6); });
+    const Q = { happy: [[-168, -196, -0.3, 'open'], [172, -190, 0.3, 'open']], sad: [[-64, -70, 0.6, 'rest'], [72, -70, -0.6, 'rest']], love: [[-96, -110, 0.5, 'rest'], [104, -110, -0.5, 'rest']], shocked: [[-168, -220, -0.2, 'open'], [174, -216, 0.2, 'open']], angry: [[-164, -190, 0, 'fist'], [168, -190, 0, 'fist']], smug: [[-162, -130, -0.2, 'open'], [166, -176, 0.1, 'point']] }[e.id] || [[-164, -140, -0.2, 'open'], [164, -136, 0.2, 'posh']];
+    for (const d of [-1, 1]) { const q = Q[d < 0 ? 0 : 1], y = q[1] + sin(t * 1.8 + d) * 5; at(c, q[0] - sin(q[2]) * 30, y + cos(q[2]) * 30, q[2], () => rr(c, -22, -8, 44, 28, 8, '#f0374a', 6)); hand(c, q[0], y, q[2], 1.12, d > 0 ? '#ece4f8' : '#fff', q[3], -d); }
+    fx(c, e, t, 2, cy + 6, 158);
+  }, tweak({ neutral: { mw: 18, mc: 7, mo: 7, br: 4 }, happy: { mw: 30, mo: 26 }, shocked: { mo: 25 }, sad: { mo: 0 } }));
+  GL_FACE.browLate = true;
+
+  // ================================================================ STORY PROPS, centred on 0,0
+  const PR = (A.prop = {});
+  const prop = (id, fn) => { PR[id] = (c, o) => { c.save(); c.lineJoin = c.lineCap = 'round'; fn(c, o || {}, (o && o.t) || 0); c.restore(); }; };
+  /** o.spill: gravy pours from the chipped spout. */
+  prop('gravyBoat', (c, o, t) => { c.scale(0.82, 0.82); gravyBoat(c, 4, 0, 0, t, o.spill); });
+  prop('biscuit', (c) => { c.scale(1.5, 1.5); biscuit(c); });
+  /** The plate by the door: Maxine's one plate too many. */
+  prop('plate', (c) => { const d = 'M-20,-39 A44,44 0 1 1 -36,-25 L-27,-25 L-28,-33Z'; shape(c, d, '#fff', 0, () => { c.beginPath(); c.arc(0, 0, 36, 0, TAU); c.lineWidth = 9; c.strokeStyle = '#3f7be0'; c.stroke(); blob(c, 8, 10, 40, 40, 'rgba(90,60,150,.1)', 0); }); blob(c, 0, 0, 23, 23, '#f3effa', 0); c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.lineWidth = 3; c.strokeStyle = '#cfc6e2'; c.stroke(); strokeP(c, d, OUT, 5); strokeP(c, 'M-27,-25 L-18,-16 L-19,-8', OUT, 2.5); shine(c, 14, -22, 12, 4, 0.5, 0.9); });
+  /** o.world 0-4 picks the colour, o.turn 0..1 goes from LOW to MAX. */
+  prop('knob', (c, o) => { const col = ['#f03a36', '#19b8c9', '#ff8a1e', '#b0486a', '#8a55f0'][(o.world | 0) % 5]; blob(c, 0, 0, 45, 45, '#ffc52e', 5); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; dot(c, cos(a) * 38, sin(a) * 38, 2.6, '#b06a10'); } blob(c, 0, 2, 32, 32, shade(col, -0.3), 4.5); blob(c, 0, -1, 27, 27, col, 0); c.rotate(-2.2 + 4.4 * (o.turn == null ? 1 : o.turn) * 0.62); rr(c, -7, -34, 14, 44, 6, '#fff6e0', 4.5); rr(c, -2, -29, 4, 14, 2, '#f03a36', 0); shine(c, -14, -12, 4, 8, 0.5, 0.6); });
+  /** One goose. There are always two: draw it twice. o.honk 0..1 opens the beak. */
+  prop('goose', (c, o, t) => {
+    const hk = o.honk == null ? Math.max(0, sin(t * 3)) : o.honk, w = sin(t * 5) * 0.05; c.rotate(w);
+    for (const x of [-8, 10]) { tube(c, x, 30, x, 36, x, 42, 4, '#ff9a2e', 3.5); blob(c, x + 4, 45, 9, 4, '#ff9a2e', 3.5); }
+    shape(c, 'M16,-34 C16,-52 42,-54 42,-34 C42,-16 34,-10 34,4 C38,30 12,36 -8,34 C-32,32 -46,16 -50,-6 C-40,-2 -30,-4 -20,-8 C-4,-14 18,-10 18,-22Z', '#fff', 5, () => fillP(c, 'M-50,10 C-20,26 20,24 40,-4 L50,40 L-50,50Z', WSH));
+    shape(c, 'M-30,4 C-12,-6 10,0 12,12 C0,26 -22,24 -30,4Z', '#fff', 4); shape(c, `M39,-38 L60,${-38 - hk * 5} L41,-32Z`, '#ff9a2e', 4); shape(c, `M39,-33 L57,${-31 + hk * 8} L36,-26Z`, '#e87a12', 4);
+    blob(c, 32, -39, 3.6, 4.6, OUT, 0); dot(c, 30.8, -41, 1.5, '#fff'); strokeP(c, 'M26,-49 L36,-45', OUT, 4); blob(c, 28, -30, 4, 2.4, '#ffb0c0', 0);
+  });
+  /** The Great Stove. o.dial 0 = LOW, 1 = MAX: flames, glow and mood follow. o.knobs 0-5 fitted. */
+  prop('greatStove', (c, o, t) => {
+    const k = clamp(o.dial == null ? 0.6 : o.dial, 0, 1), n = o.knobs == null ? 5 : o.knobs;
+    c.globalAlpha = 0.16 + k * 0.2; blob(c, 0, 0, 108 + sin(t * 3) * 3, 104, '#ffb52e', 0); c.globalAlpha = 1;
+    for (const [q, col] of [[1, OUT], [0.84, '#ff6a1e'], [0.5, '#ffd23e']]) for (let i = 0; i < 4; i++) A.flame(c, -51 + i * 34, -38, 19 * q, (22 + k * 50 + (i % 2) * 8) * q + sin(t * 9 + i * 2) * 4 * k, sin(t * 6 + i) * 6 * k, col);
+    for (const x of [-62, 62]) shape(c, `M${x - 13},84 L${x - 8},106 L${x + 8},106 L${x + 13},84Z`, '#ffc52e', 5);
+    rr(c, -84, -30, 168, 122, 14, '#5b3a78', 6); c.save(); c.beginPath(); c.roundRect(-81, -27, 162, 116, 11); c.clip(); fillP(c, 'M40,-40 L100,-40 L100,100 L24,100Z', 'rgba(25,5,50,.3)'); shine(c, -70, -2, 4, 14, 0, 0.5); c.restore();
+    rr(c, -94, -42, 188, 20, 9, '#ffc52e', 6); shine(c, -62, -36, 22, 3, 0, 0.8);
+    rr(c, -58, 34, 116, 48, 22, '#2a1440', 6); c.save(); c.beginPath(); c.roundRect(-55, 37, 110, 42, 19); c.clip(); for (let i = 0; i < 4; i++) A.flame(c, -42 + i * 28, 84, 17, 14 + k * 30 + sin(t * 8 + i) * 4, sin(t * 5 + i) * 4, i % 2 ? '#ffd23e' : '#ff7a1e'); c.restore();
+    for (let i = 0; i < 5; i++) { const x = [-66, -42, 42, 66, 0][i], y = i === 4 ? -10 : 4; if (i === 4) continue; if (i < n) at(c, x, y, 0, () => PR.knob(c, { world: i, turn: k }), 0.23); else blob(c, x, y, 5, 5, OUT, 0); }
+    blob(c, 0, 2, 25, 25, '#fff6e0', 5.5); c.lineWidth = 5; c.beginPath(); c.arc(0, 2, 17, Math.PI * 0.85, Math.PI * 1.5); c.strokeStyle = '#b9a98c'; c.stroke(); c.beginPath(); c.arc(0, 2, 17, Math.PI * 1.5, Math.PI * 2.15); c.strokeStyle = '#f03a36'; c.stroke(); if (n > 4) at(c, 0, 2, -2.1 + k * 4.2, () => { poly(c, [[-4, 3], [4, 3], [0, -17]], '#8a55f0', 3.5); }); dot(c, 0, 2, 4, OUT);
+  });
 })();
