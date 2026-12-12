@@ -489,8 +489,9 @@
   }
   const VERB_KEY = { grab: 0, place: 0, serve: 0, trash: 0, chop: 1, extinguish: 1 }, KEYS_BY = [['SPACE', 'E'], ['ENTER', '/']];
   function hints(c, g) {
+  const PERFECT_AT = 1.35; // DESIGN.md: GOOD 1-1.35, then PERFECT. Beginners are taught to hold out for it, like the tip says.
     if (ui.countdown > 0 || g.mode !== 'play' || ui.screen || endT || bot()) return; const a = helpLevel(g); if (a <= 0.02) return;
-    const two = g.players > 1, all = g.chefs.map((ch, i) => { const n = MAX.nextStep ? MAX.nextStep(i) : null; return n && n.label && !(n.verb === 'chop' && g.t - n.station.chopBy < 0.6) ? n : null; }); c.globalAlpha = a;
+    const two = g.players > 1, all = g.chefs.map((ch, i) => { const n = MAX.nextStep ? MAX.nextStep(i) : null; if (n && n.label === 'PULL IT!' && n.station && n.station.item && n.station.item.p < PERFECT_AT) { n.verb = 'wait'; n.label = 'WAIT FOR PERFECT'; } return n && n.label && !(n.verb === 'chop' && g.t - n.station.chopBy < 0.6) ? n : null; }); c.globalAlpha = a;
     const L = all.map((n, i) => { if (!n) return null; const o = all[1 - i], d = two && o && Math.abs(o.x - n.x) < 250 && Math.abs(o.y - n.y) < 70 ? (n.x === o.x ? i * 2 - 1 : Math.sign(n.x - o.x)) : 0; return layArrow(c, n, i, d); });
     const px = g.stations.filter((q) => q.type === 'pass').map((q) => q.x), p0 = Math.min(...px) - 46, p1 = Math.max(...px) + 46;
     const push = L.map((q) => (!q || q.up || q.by > 344 || q.bx + q.w / 2 < p0 || q.bx - q.w / 2 > p1 ? 0 : q.x < (p0 + p1) / 2 ? p0 - q.bx - q.w / 2 : p1 - q.bx + q.w / 2));
