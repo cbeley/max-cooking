@@ -1,5 +1,5 @@
 // Meme cast, wave 1 (MAX-041): twelve original regulars. Live vector drawing on the people.js rig. Owner: artist.
-// Register: MAX.art.customer.<id>(ctx, {t, mood, eat, angry}), feet at 0,0, ~120 tall. Main props sit on the left or low: the order bubble covers the upper right.
+// Register: MAX.art.customer.<id>(ctx, {t, mood, eat, angry}), feet at 0,0, ~120 tall. In game only y -14 to -127 shows (pass below, tickets above) and the order bubble covers the upper right, so props sit left.
 // countercat is different: anchored at the middle of an 80x80 tile, and takes o.pose 'loaf' | 'stretch' | 'push' (o.push 0..1 drives the shove, else it loops on o.t).
 (function () {
   'use strict';
@@ -143,10 +143,11 @@
     // fur stole
     for (let i = 0; i < 6; i++) { const x = -20 + i * 8; blob(c, x, -51 + (2.5 - abs(i - 2.5)) * 2.4, 7.5, 7, '#ffc2dd', 3.2); } for (let i = 0; i < 6; i++) blob(c, -20 + i * 8, -52 + (2.5 - abs(i - 2.5)) * 2.4, 5.5, 5, '#ffe0ee', 0);
     // the handbag. Nothing to see here.
-    const sw = s === 2 ? sin(t * 22) * 0.16 : sin(t * 2.4) * 0.07; limb(c, -16, -48, -36, -46, -33, -37, 6.5, sk); c.save(); c.translate(-33, -36); c.rotate(sw); c.scale(1, 1 + moo * 0.06); c.beginPath(); c.arc(0, 8, 10, Math.PI, 0); c.lineWidth = 8; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = WARN; c.stroke();
+    const sw = s === 2 ? sin(t * 22) * 0.16 : sin(t * 2.4) * 0.07; limb(c, -16, -48, -28, -42, -34, -52, 6.5, sk); c.save(); c.translate(-34, -51); // held high: the pass hides everything below y = -14
+    c.rotate(sw); c.scale(1, 1 + moo * 0.06); c.beginPath(); c.arc(0, 8, 10, Math.PI, 0); c.lineWidth = 8; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = WARN; c.stroke();
     for (const d of [-1, 1]) { poly(c, [[d * 9, 9], [d * 13, 1], [d * 16, 10]], '#fff0c8', 2.6); blob(c, d * 21, 14, 6.5, 4, '#fff', 3, d * 0.35); } rr(c, -18, 7, 36, 29, 9, '#fff', 4); c.save(); c.beginPath(); c.roundRect(-16.5, 8.5, 33, 26, 8); c.clip(); blob(c, 12, 12, 10, 8, '#3a2440', 0); blob(c, -17, 22, 6, 7, '#3a2440', 0); c.restore();
-    for (const d of [-1, 1]) { const look = s === 1 ? sin(t * 1.6) * 1.6 : 0; blob(c, d * 7.5, 16, 4.2, 4.6, '#fff', 2.2); dot(c, d * 7.5 + look, 16.4, 2.2, OUT); } rr(c, -13, 22, 26, 13 + moo * 5, 6.5, '#ffa8bf', 3); dot(c, -6, 26, 1.7, OUT); dot(c, 6, 26, 1.7, OUT); if (moo > 0.15) blob(c, 0, 33 + moo, 5, 3.4 * moo + 1, '#8e2338', 2.2); else line(c, [-4, 31, 4, 31], OUT, 2); c.restore(); blob(c, -33, -38, 5.4, 5.4, sk, 3);
-    if (moo > 0.35 && s !== 1) { c.save(); c.translate(-47, -50); c.rotate(-0.2); c.font = '900 15px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = OUT; c.strokeText('MOO', 0, 0); c.fillStyle = '#fff'; c.fillText('MOO', 0, 0); c.restore(); }
+    for (const d of [-1, 1]) { const look = s === 1 ? sin(t * 1.6) * 1.6 : 0; blob(c, d * 7.5, 16, 4.2, 4.6, '#fff', 2.2); dot(c, d * 7.5 + look, 16.4, 2.2, OUT); } rr(c, -13, 22, 26, 13 + moo * 5, 6.5, '#ffa8bf', 3); dot(c, -6, 26, 1.7, OUT); dot(c, 6, 26, 1.7, OUT); if (moo > 0.15) blob(c, 0, 33 + moo, 5, 3.4 * moo + 1, '#8e2338', 2.2); else line(c, [-4, 31, 4, 31], OUT, 2); c.restore(); blob(c, -34, -53, 5.4, 5.4, sk, 3);
+    if (moo > 0.35 && s !== 1) { c.save(); c.translate(-50, -68); c.rotate(-0.2); c.font = '900 15px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = OUT; c.strokeText('MOO', 0, 0); c.fillStyle = '#fff'; c.fillText('MOO', 0, 0); c.restore(); }
     fume(c, f, -80, 30, 24);
   });
 
@@ -198,7 +199,7 @@
 
   // ---------------------------------------------------------------- 10. Inspector Pennywhistle: 50% coat, 30% neck, 100% judgement
   cust('inspector', 22, (c, f) => {
-    const sk = skin('#9a6544', f, 0.5), t = f.t, s = f.stage, co = '#5d6f86', hair = '#d8d3e6';
+    const sk = skin('#9a6544', f, 0.5), t = f.t, s = f.stage, co = '#5d6f86', hair = '#d8d3e6'; c.scale(0.9, 0.9); // drawn 140 tall, shown ~126: any taller and the order tickets hide the hat
     feet(c, f, 7, '#2b2036', 9); c.beginPath(); c.moveTo(-20, -9); c.lineTo(-13, -44); c.lineTo(-15, -76); c.quadraticCurveTo(0, -84, 15, -76); c.lineTo(13, -44); c.lineTo(20, -9); c.quadraticCurveTo(0, -4, -20, -9); c.closePath(); ink(c, co, 4); line(c, [0, -70, 0, -8], OUT, 2.8); line(c, [-13, -43, 13, -43], OUT, 8); line(c, [-12, -43, 12, -43], '#8a4a3a', 4); for (const y of [-33, -22]) dot(c, 6, y, 2.2, WARN); for (const d of [-1, 1]) poly(c, [[0, -62], [d * 4, -82], [d * 16, -74]], shade(co, 0.25), 3); if (s !== 2) { line(c, [-7, -76, 0, -58, 7, -76], WARN, 2.2); rr(c, -5, -62, 17, 7, 2.5, '#ffd23e', 2.8); blob(c, -4, -56, 6.4, 6.4, '#ffd23e', 2.8); dot(c, -4, -56, 2, OUT); }
     if (s === 2) { const y = -76 + sin(t * 26) * 4; arm(c, 14, -70, 36, -54, 38, y, 7, co, sk); limb(c, 38, y - 4, 38, y - 8, 38, y - 14, 3.6, sk, 5); blob(c, 38, y, 4.4, 4.4, sk, 0); } else arm(c, 14, -70, 33, -52, 13, -44, 7, co, sk);
     limb(c, 0, -80, 0, -86, 0, -88, 8, sk); c.save(); c.translate(0, -106); for (const d of [-1, 1]) blob(c, d * 18, 3, 8, 9, hair, 3.6); blob(c, 0, -2, 21, 17, hair, 4); c.beginPath(); c.moveTo(-16, -12); c.bezierCurveTo(-19, 8, -11, 24, 0, 24); c.bezierCurveTo(11, 24, 19, 8, 16, -12); c.closePath(); ink(c, sk, 4);
