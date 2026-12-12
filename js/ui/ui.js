@@ -185,9 +185,10 @@
     if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
-    go('results', { score: d.score || 0, starsN: d.stars || 0, crown: d.stars === 3 && g.difficulty === 'max', stats: d.stats || {}, goals: (g.stars || []).slice(), world: g.world, shift: g.shift, newBest: rec.newBest, draft: rec.draft, head: headline(F.newspaper, d, g), rankName: rankName(F.ranks, d, g), boss: !!g.boss, mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0 });
+    go('results', { score: d.score || 0, starsN: d.stars || 0, crown: d.stars === 3 && g.difficulty === 'max', stats: d.stats || {}, goals: (g.stars || []).slice(), world: g.world, shift: g.shift, players: g.players, newBest: rec.newBest, draft: rec.draft, head: headline(F.newspaper, d, g), rankName: rankName(F.ranks, d, g), boss: !!g.boss, mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0 });
   }
   function headline(list, d, g) {
+    if (list && g.players === 1) list = list.filter((q) => !/\b(two|both) chefs\b/i.test(typeof q === 'string' ? q : q.text || q.headline || q.head || '')); // a solo chef shares the front page with nobody
     let h = list && list.length ? list : d.stars ? ['LOCAL KITCHEN SOMEHOW STILL STANDING'] : ['CHEF DISCOVERS NEW SHADE OF BLACK'];
     if (typeof h[0] === 'object') { const n = d.stars || 0, m = h.filter((q) => (q.stars == null || q.stars === n || (Array.isArray(q.stars) && q.stars.includes(n))) && (q.min == null || n >= q.min) && (q.max == null || n <= q.max)); h = m.length ? m : h; }
     let q = pick(h); if (typeof q === 'object') q = q.text || q.headline || q.head || '';
@@ -679,7 +680,7 @@
     const k = easeOut(t / 0.55); at(c, 440, 470, -0.04 + (reduced() ? 0 : (1 - k) * -7), Math.max(0.01, k), () => {
       rr(c, -344 + 10, -370 + 14, 688, 740, 4, 'rgba(30,8,36,.45)'); rr(c, -344, -370, 688, 740, 4, '#f6eeda', 5); txt(c, 'THE DAILY GRILL', 0, -318, 54, { fill: OUT, lw: 0, max: 630 }); c.fillStyle = OUT; c.fillRect(-316, -282, 632, 4); c.fillRect(-316, -248, 632, 4); txt(c, 'HOT OFF THE GRILL', -310, -265, 17, { body: true, align: 'left' }); txt(c, 'PRICE: ONE FRY', 310, -265, 17, { body: true, align: 'right' });
       para(c, d.head, 0, -170, 38, 610, { body: false, fill: OUT, lw: 0, lines: 3, middle: true, lh: 1.1 });
-      c.save(); c.translate(-310, -96); thumb(c, d.world, 620, 290); c.restore(); rr(c, -310, -96, 620, 290, 14, null, 4); for (let i = 0; i < 2; i++) at(c, i ? 110 : -110, 180, 0, 1.75, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: 0, act: 0, sad: !win, max: d.starsN === 3 }));
+      c.save(); c.translate(-310, -96); thumb(c, d.world, 620, 290); c.restore(); rr(c, -310, -96, 620, 290, 14, null, 4); for (let i = 0, n = d.players || 2; i < n; i++) at(c, n === 1 ? 0 : i ? 110 : -110, 180, 0, 1.75, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: 0, act: 0, sad: !win, max: d.starsN === 3 }));
       c.fillStyle = 'rgba(43,16,48,.28)'; for (let i = 0; i < 4; i++) { c.fillRect(-310, 216 + i * 18, 296, 8); c.fillRect(14, 216 + i * 18, i === 3 ? 180 : 296, 8); }
       if (d.rankName) at(c, 0, 318, 0.02, 1, () => { rr(c, -250, -30, 500, 60, 12, win ? C.yellow : C.grey, 5); txt(c, 'RANK: ' + d.rankName, 0, 0, 28, { max: 470 }); });
     });
