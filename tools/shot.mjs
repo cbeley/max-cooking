@@ -2,7 +2,7 @@
 import { createRequire } from 'module';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
-const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js');
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const [page0, out, ...r] = process.argv.slice(2);
 const opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; };

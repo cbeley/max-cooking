@@ -3,7 +3,7 @@
 import { createRequire } from 'module';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
-const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js');
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const i = process.argv.indexOf('--rates'), rates = (i > 0 ? process.argv[i + 1] : '44100,48000,96000').split(',').map(Number);

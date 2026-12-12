@@ -1,6 +1,6 @@
 // Renders music offline in Chromium and measures it. node tools/music-measure.mjs [--only title,diner] [--sec 24] [--out dir] [--quick]
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
-const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js'); const { chromium } = req('playwright-core');
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'); const { chromium } = req('playwright-core');
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
 const pg = await b.newPage({ viewport: { width: 1100, height: 800 } }); let bad = 0; pg.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', e.stack); }); pg.on('console', (m) => { if (m.type() !== 'debug') console.log(m.text()); });

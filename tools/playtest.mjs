@@ -3,7 +3,7 @@
 //   --skill novice|average|expert   --difficulty chill|cook|max
 //   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
-const req = createRequire((process.env.PW_DIR || '/tmp/claude-1000/s/794222425642/scratchpad/pw') + '/x.js'), { chromium } = req('playwright-core');
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'), { chromium } = req('playwright-core');
 const a = process.argv.slice(2), has = (k) => a.includes('--' + k), opt = (k, d) => (has(k) ? a[a.indexOf('--' + k) + 1] : d), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = new Map();
 const note = (s) => errs.set(s, (errs.get(s) || 0) + 1); pg.on('console', (m) => m.type() === 'error' && note(m.text().slice(0, 400))); pg.on('pageerror', (e) => note((e.stack || '' + e).slice(0, 400)));

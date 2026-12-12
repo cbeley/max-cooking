@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Everything that must pass before a merge.
+cd "$(dirname "$0")/.."; f=0; run(){ echo "== $*"; "$@" > /tmp/mc-check.$$ 2>&1 && tail -1 /tmp/mc-check.$$ || { f=1; tail -15 /tmp/mc-check.$$; echo "^^ FAILED"; }; }
+for x in $(git ls-files 'js/*.js'); do node --check "$x" || f=1; done
+run node tools/validate-data.mjs; run node tools/check-levels.mjs; run node tools/sim-test.mjs; run node tools/check-upgrades.mjs; run node tools/audio-e2e.mjs --rates 48000
+run node tools/shot.mjs "index.html?bot=1" /tmp/mc-check.$$.png --wait 3000; rm -f /tmp/mc-check.$$*; [ $f = 0 ] && echo "ALL PASS" || echo "FAILURES"; exit $f
