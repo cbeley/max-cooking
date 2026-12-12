@@ -478,6 +478,13 @@ function ir() {
   if (irBuf) return irBuf; const r = rng(1234);
   return irBuf = finish(buf(1.7, 2, (d, n) => { const lp = svf(5200, .6), hp = svf(260, .6); for (let i = 0; i < n; i++) { const t = i / SR; let x = (r() * 2 - 1) * E(-t / .33) * Math.min(1, t / .008); if (i % 1453 < 2 && t < .08) x += (r() - .5) * 3 * E(-t / .03); d[i] = hp(lp(x, 0), 2); } }), .34, .1);
 }
+/** ConvolverNode throws unless its buffer matches the device rate (Macs usually run at 48 kHz), so resample the 44.1 kHz impulse. */
+function irFor(rate) {
+  const a = ir(); if (rate === SR) return a;
+  const n = Math.ceil(a.length * rate / SR), b = new AudioBuffer({ length: n, numberOfChannels: a.numberOfChannels, sampleRate: rate }), k = SR / rate; // k also keeps the reverb level equal across rates
+  for (let c = 0; c < a.numberOfChannels; c++) { const x = a.getChannelData(c), y = b.getChannelData(c); for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p), f = p - j; y[i] = ((x[j] || 0) * (1 - f) + (x[j + 1] || 0) * f) * k; } }
+  return b;
+}
 function clipCurve() { const n = 4097, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 2, a = Math.abs(x); c[i] = Math.sign(x) * (a < .62 ? a : .62 + .25 * Math.tanh((a - .62) / .25)); } return c; }
 const VOICE_CAP = 64;
 
@@ -491,7 +498,8 @@ class Engine {
     this.half = G(.5, this.clip); // shaper input range is doubled so it bends instead of hard clipping
     this.comp = ctx.createDynamicsCompressor(); const c = this.comp; c.threshold.value = -15; c.knee.value = 10; c.ratio.value = 2.6; c.attack.value = .012; c.release.value = .16; this.glue = G(.72, this.half); c.connect(this.glue);
     this.duckG = G(1, c); this.mix = G(.74, this.duckG);
-    this.rev = ctx.createConvolver(); this.rev.normalize = false; this.rev.buffer = ir(); this.revOut = G(.5, this.mix); this.rev.connect(this.revOut);
+    this.rev = ctx.createConvolver(); this.rev.normalize = false; try { this.rev.buffer = irFor(ctx.sampleRate); } catch (e) { console.warn('music: no reverb', e); } // dry music beats no music
+    this.revOut = G(.5, this.mix); this.rev.connect(this.revOut);
     this.stingOut = G(.62, c); this.stingRev = G(1, this.rev);
     this.lfo = ctx.createOscillator(); this.lfo.frequency.value = 5.6; this.lfo.start();
     this.stingP = { out: this.stingOut, rev: this.stingRev, dly: null, pump: this.stingOut, strips: {} };
