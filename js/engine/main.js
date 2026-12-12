@@ -42,7 +42,7 @@
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
     call('fx', 'update', dt); call('ui', 'update', dt);
-    if (MAX.input.startPressed() && MAX.game.mode === 'play') MAX.pause();
+    if (!hasUiKeys() && MAX.input.startPressed()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); } // with the UI loaded, ui.js owns Start
     const ts = MAX.fx && typeof MAX.fx.timeScale === 'number' ? MAX.fx.timeScale : 1;
     try { MAX.update(dt * ts); } catch (e) { report('sim', e); }
     MAX.draw();
