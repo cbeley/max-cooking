@@ -21,6 +21,7 @@
   let unlocked = false; const unlock = () => { if (!unlocked) { unlocked = true; } call('audio', 'unlock'); };
   const SWALLOW = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'Enter', 'Tab', 'Quote']);
   addEventListener('keydown', (e) => {
+    if (e.metaKey) MAX.input.clear(); // macOS sends no keyup for keys released while Cmd is held: drop anything that could stick
     if (e.metaKey || e.ctrlKey) return; if (SWALLOW.has(e.code)) e.preventDefault(); if (e.repeat) return; unlock();
     const used = call('ui', 'onKey', e.code); if (used) return;
     if ((e.code === 'Escape' || e.code === 'KeyP') && !hasUiKeys()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); }
@@ -33,6 +34,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
   const pt = (type) => (e) => { const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
   addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
+  addEventListener('click', unlock); addEventListener('touchend', unlock); // Safari counts click/touchend/keydown as audio gestures; do not rely on pointerdown alone
   addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- Loop -----------------------------------------------------------------------------------------

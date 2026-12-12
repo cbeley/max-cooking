@@ -136,7 +136,7 @@
         if (MAX.music && MAX.music.init) { try { MAX.music.init(ac, bus.music); } catch (e) { console.error('[music.init]', e); } }
         if (!timer) timer = setInterval(stir, 70);
       }
-      if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+      if (ac.state !== 'running' && ac.state !== 'closed') { /* 'suspended', or Safari's 'interrupted' */ const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
     },
     /** Play a one-shot. o: {x (logical px, pans), n, q, vol...}. Unknown names are ignored. */
     sfx(name, o) {
