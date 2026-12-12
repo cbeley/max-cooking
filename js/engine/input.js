@@ -7,15 +7,26 @@
     { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], grab: ['Space'], action: ['KeyE'], dash: ['ShiftLeft'], max: ['KeyQ'] },
     { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], grab: ['Enter', 'NumpadEnter'], action: ['Slash'], dash: ['ShiftRight'], max: ['Period'] },
   ];
-  const BTN = ['grab', 'action', 'dash', 'max'], down = new Set(), latch = new Set(); // latch keeps taps shorter than a frame
-  const on = (codes) => codes.some((c) => down.has(c) || latch.has(c));
+  const MOVE = new Set(); for (const k of KEYS) for (const d of ['left', 'right', 'up', 'down']) for (const c of k[d]) MOVE.add(c);
+  const BTN = ['grab', 'action', 'dash', 'max'], down = new Set(), latch = new Set(), held = new Set(), seen = new Set(), gap = new Set();
+  // latch keeps taps shorter than a frame; gap marks keys let go and pressed again between two samples (or in a hitstop), so the new press is still a press
+  // held is what the fingers are doing, in menus too; seen is what the last sample reported as down
+  const on = (codes) => codes.some((c) => !gap.has(c) && (down.has(c) || latch.has(c)));
+  const sampled = () => { seen.clear(); for (const c of down) if (!gap.has(c)) seen.add(c); for (const c of latch) if (!gap.has(c)) { seen.add(c); latch.delete(c); } gap.clear(); };
   const padPrev = [];
   const input = (MAX.input = {
     p: [blank(), blank()], KEYS, down,
     /** Bot hook, called every sim step as override(p, game, dt). Mutate p[i] or return a replacement array. */
     override: null,
-    key(code, isDown) { if (isDown) { if (!down.has(code)) latch.add(code); down.add(code); } else down.delete(code); },
-    clear() { down.clear(); latch.clear(); },
+    key(code, isDown) { if (isDown) { if (!down.has(code)) { latch.add(code); if (seen.has(code)) gap.add(code); } down.add(code); } else down.delete(code); },
+    clear() { down.clear(); latch.clear(); gap.clear(); seen.clear(); },
+    /** Track a physical key in every mode. */
+    finger(code, isDown) { if (isDown) held.add(code); else held.delete(code); },
+    lift() { held.clear(); input.clear(); },
+    /** Back from a pause: directions still held down keep walking; buttons need a fresh press. */
+    regrip() { for (const c of held) if (MOVE.has(c)) down.add(c); },
+    /** The sim is frozen (countdown): forget taps so they do not all fire at GO. */
+    settle() { latch.clear(); gap.clear(); },
     /** Read the devices into p[]; the sim calls this once per fixed step. */
     sample(g, dt) {
       const p = input.p; for (const q of p) { q.x = q.y = 0; q.grab = q.action = q.dash = q.max = false; }
@@ -26,7 +37,7 @@
         if (x || y) { const l = Math.hypot(x, y); q.x = x / l; q.y = y / l; }
         for (const b of BTN) if (on(k[b])) q[b] = true;
       });
-      latch.clear();
+      sampled();
       const pads = input.pads(); // solo: any pad. 2P with one pad: the pad is player 2, keyboard player 1.
       pads.forEach((gp, i) => {
         const q = p[solo ? 0 : pads.length === 1 ? 1 : Math.min(i, 1)], B = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed); let x = gp.axes[0] || 0, y = gp.axes[1] || 0; const l = Math.hypot(x, y);
