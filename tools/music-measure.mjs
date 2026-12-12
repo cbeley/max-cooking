@@ -21,12 +21,13 @@ await pg.evaluate(() => {
 });
 const only = opt('only', '').split(',').filter(Boolean), sec = +opt('sec', 24), worlds = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
 const list = [...['title', 'map', ...worlds, 'results'].map((t) => [t, {}]), ...worlds.map((w) => ['boss', { world: w }])].filter(([t, o]) => !only.length || only.includes(t) || only.includes(t + ':' + o.world));
-if (a.includes('--seams')) { // loop points: how sharp is the waveform where the form wraps round, against every other bar line of the same stretch?
+if (a.includes('--seams')) { // loop points: how sharp is the waveform where the form wraps round, against the ordinary section changes (same fill, crash and kick)?
   for (const [t, o] of list) { const r = await pg.evaluate(async ([t, o]) => {
-    const M = MAX.music, s = M._.songFor(t, o), from = s.form.length - 1, log = [], bars = (f) => { const k = f.split('+')[0]; return (s.secs[k] || s.secs[k.replace(/\d+$/, '')]).ch.split('|').length; }, bar = 240 / s.bpm, n = bars(s.form[from]), b = await M.renderOffline(t, bar * (n + bars(s.form[s.loop || 0])) + .1, { ...o, intensity: .9, from, log }), x = b.getChannelData(0), y = b.getChannelData(1), sr = 44100;
-    const at = (T) => { let m = 0; for (let i = Math.max(2, Math.floor((T - .012) * sr)); i < (T + .002) * sr && i < x.length; i++) m = Math.max(m, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]), Math.abs(y[i] - 2 * y[i - 1] + y[i - 2])); return m; }, L = []; let q = 0; // 12 ms before the beat up to the first 2 ms of the new hits
-    for (let k = 1; k < n + bars(s.form[s.loop || 0]); k++) { const v = at(.02 + k * bar); if (k === n) q = v; else L.push(v); } L.sort((p, r) => p - r); return { q, med: L[L.length >> 1], max: L[L.length - 1], n };
-  }, [t, o]); const ok = r.q <= r.max * 1.25 + .02; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'LOOK'} ${(t + (o.world ? ':' + o.world : '')).padEnd(14)} loop point ${r.q.toFixed(3)}   other bar lines: median ${r.med.toFixed(3)}, sharpest ${r.max.toFixed(3)}`); }
+    const M = MAX.music, s = M._.songFor(t, o), bars = (f) => { const k = f.split('+')[0]; return (s.secs[k] || s.secs[k.replace(/\d+$/, '')]).ch.split('|').length; }, bar = 240 / s.bpm, starts = []; let n = 0; for (const f of s.form) { starts.push(n); n += bars(f); }
+    const b = await M.renderOffline(t, bar * (n + 1), { ...o, intensity: .9 }), x = b.getChannelData(0), y = b.getChannelData(1), sr = 44100;
+    const at = (T) => { let m = 0; for (let i = Math.max(2, Math.floor((T - .012) * sr)); i < (T + .002) * sr && i < x.length; i++) m = Math.max(m, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]), Math.abs(y[i] - 2 * y[i - 1] + y[i - 2])); return m; }, L = starts.slice(1).map((k) => at(.02 + k * bar)).sort((p, r) => p - r); // 12 ms before the beat up to the first 2 ms of the new hits
+    return { q: at(.02 + n * bar), med: L[L.length >> 1], max: L[L.length - 1] };
+  }, [t, o]); const ok = r.q <= r.max * 1.25 + .02; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'LOOK'} ${(t + (o.world ? ':' + o.world : '')).padEnd(14)} loop point ${r.q.toFixed(3)}   other section changes: median ${r.med.toFixed(3)}, sharpest ${r.max.toFixed(3)}`); }
   await b.close(); process.exit(bad ? 1 : 0);
 }
 const modes = a.includes('--quick') ? [['high', { intensity: .9 }]] : [['low', { intensity: .1 }], ['mid', { intensity: .5 }], ['high', { intensity: .9 }], ['MAX', { max: true }], ...(a.includes('--taco') ? [['taco', { taco: true }], ['tacoM', { taco: true, max: true }]] : [])];
