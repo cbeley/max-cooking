@@ -292,8 +292,8 @@
   }
   // ================= STORY SCENES =================
   // MAX.ui.scene(lines, done): lines [{who, mood, text, side?}], done({skipped}) is called once. Works over any screen and pauses a running shift.
-  // Looks: MAX.STORY.cast[who] = {name, color, side?, noFlip?} and MAX.art.portrait[who](ctx, {t, mood, talk}).
-  // A portrait is drawn with its bottom centre at 0,0, about 480 wide and 560 tall, facing right; it is mirrored on the right side unless cast.noFlip. talk is 0..1, the open mouth.
+  // Looks: MAX.STORY.cast[who] = {name, color, art?, side?, noFlip?} and MAX.art.portrait[who](ctx, {t, mood, talk}).
+  // A portrait is drawn with its bottom centre at 0,0, about 420 wide and 520 tall, facing right; it is mirrored on the right side unless cast.noFlip. talk is 0..1, the open mouth.
   const CPS = 46, SKIP_HOLD = 0.6, SKIP = { x: 1280, y: 26, w: 290, h: 62 }; let scene = null; const sceneQueue = [];
   ui.scene = (lines, done) => {
     lines = (lines || []).filter((l) => l && l.text); if (!lines.length) { if (done) done({ skipped: false }); return; }
@@ -302,7 +302,7 @@
     scene = { lines, done, i: -1, t: 0, age: 0, n: 0, out: 0, hold: null, was, skipped: false, side: {}, last: [null, null] }; MAX.emit('scene_start', { n: lines.length }); sceneLine(0);
   };
   Object.defineProperty(ui, 'inScene', { get: () => !!scene });
-  const castOf = (who) => { const k = (MAX.STORY && MAX.STORY.cast && MAX.STORY.cast[who]) || {}, b = MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[who], w = WORLDS.find((q) => q.id === who); return { name: k.name || (b && b.name) || String(who || '').replace(/[_-]+/g, ' '), color: k.color || k.colour || (w && w.a) || C.purple, side: k.side, noFlip: k.noFlip }; };
+  const castOf = (who) => { const k = (MAX.STORY && MAX.STORY.cast && MAX.STORY.cast[who]) || {}, b = MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[who], w = WORLDS.find((q) => q.id === who); return { name: k.name || (b && b.name) || String(who || '').replace(/[_-]+/g, ' '), color: k.color || k.colour || (w && w.a) || C.purple, side: k.side, noFlip: k.noFlip, art: k.art }; };
   function sceneLine(i) {
     const q = scene, l = q.lines[i]; q.i = i; q.t = 0; q.n = 0; q.talk = 0;
     if (l.who) { // the first speaker stands left, the next one right; a newcomer replaces whoever is not talking
@@ -327,11 +327,12 @@
   function drawPortrait(c, p, x, y, right, active, talk) {
     const q = castOf(p.who), k = reduced() ? 1 : easeOut(p.in / 0.28), f = art.portrait && art.portrait[p.who], o = { t: ui.t, mood: p.mood, talk: active ? talk : 0 };
     c.save(); c.globalAlpha *= clamp(p.in / 0.15, 0, 1); c.translate(x + (right ? 1 : -1) * (1 - k) * 240, y + (active ? 0 : 26)); const s = active ? 1 : 0.9; c.scale(s, s);
-    if (f) { if (right && !q.noFlip) c.scale(-1, 1); f(c, o); } else standIn(c, p.who, o); c.restore();
+    if (f) { if (right && !q.noFlip) c.scale(-1, 1); f(c, o); } else standIn(c, p.who, o, q.art); c.restore();
   }
-  /** No portrait yet: use the in-game art, big. Chefs ('max' or 'chef0'..'chef3'), bosses (world id) and customers (their id). */
-  function standIn(c, who, o) {
-    const m = String(o.mood || ''), sad = /sad|worr|cry|tired|hurt/.test(m), mad = /angry|mad|rage|evil/.test(m), hype = /hype|max|wow|joy/.test(m), sq = o.talk * 0.02, ch = who === 'max' ? 0 : /^chef[0-3]$/.test(who) ? +who[4] : -1; c.scale(1 - sq, 1 + sq);
+  /** No portrait yet: use the in-game art, big. spec is cast.art ('chef:0', 'boss:diner', 'customer:ghost'); without one, who may be 'max', 'chef0'..'chef3', a world id or a customer id. */
+  function standIn(c, who, o, spec) {
+    const sp = /^(chef|boss|customer):(\w+)$/.exec(spec || ''); if (sp) who = sp[1] === 'chef' ? 'chef' + sp[2] : sp[2];
+    const m = String(o.mood || ''), sad = /sad|worr|cry|tired|hurt/.test(m), mad = /angry|mad|rage|evil/.test(m), hype = /hype|max|wow|joy|love/.test(m), sq = o.talk * 0.02, ch = who === 'max' ? 0 : /^chef[0-3]$/.test(who) ? +who[4] : -1; c.scale(1 - sq, 1 + sq);
     if (ch >= 0) { c.translate(0, 70); c.scale(4.5, 4.5); MAX.drawChef(c, ch, { t: o.t, id: ch, dir: 'down', walk: 0, act: 0, sad, max: hype }); }
     else if (art.boss[who]) { c.translate(0, -14); c.scale(1.55, 1.55); rawBoss(c, who, { t: o.t, hp: sad ? 0.2 : 1, attack: mad ? 0.8 : o.talk * 0.5, hurt: sad ? 0.5 : 0, eat: hype ? 1 : 0 }); }
     else if (art.customer[who]) { c.translate(0, 70); c.scale(4.3, 4.3); MAX.drawCustomer(c, who, { t: o.t, mood: mad ? 0 : sad ? 0.3 : 1, eat: 0, angry: mad }); }
