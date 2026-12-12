@@ -1,0 +1,80 @@
+// Real frame times of the REAL game loop (requestAnimationFrame) at a chosen device pixel ratio, per world, in the busiest case:
+// boss shift, 2 players, stations on fire, MAX MODE and TACO TIME held on together, bot playing.
+// usage: node tools/perf.mjs [--engine chromium|firefox|webkit] [--dpr 2] [--w 1440 --h 900] [--secs 8] [--worlds 0,1,2,3,4] [--runs 1] [--calm]
+//        node tools/perf.mjs --mem [--minutes 20]       memory over a long endless run (Chromium only; drives the sim faster than real time)
+//        node tools/perf.mjs --cold                     first-seen-sprite hitches: frames right after the sprite cache is emptied
+// CAUTION: this container renders in software. Compare numbers between runs here, do not read them as Mac numbers.
+import { createRequire } from 'module';
+import path from 'path';
+import { pathToFileURL, fileURLToPath } from 'url';
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
+process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
+const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
+const pw = req('playwright-core');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const has = (k) => process.argv.includes('--' + k), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const engine = arg('engine', 'chromium'), dpr = +arg('dpr', 2), W = +arg('w', 1440), H = +arg('h', 900), secs = +arg('secs', 8), runs = +arg('runs', 1);
+const worlds = arg('worlds', '0,1,2,3,4').split(',').map(Number), NAMES = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
+async function launch() {
+  const o = engine === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--js-flags=--expose-gc', '--enable-precise-memory-info'] } : {};
+  const b = await pw[engine].launch(o), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr }), pg = await ctx.newPage(), errs = [];
+  pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(600);
+  return { b, pg, errs };
+}
+const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
+const f1 = (v) => v.toFixed(1);
+// Installed in the page: wraps the real loop's hooks to time update / render / ui, and records every rAF interval.
+const INSTRUMENT = () => {
+  const T = (window.__perf = { raf: [], upd: [], ren: [], ui: [], fxu: [], last: 0, on: false });
+  const wrap = (o, k, arr) => { const f = o[k]; o[k] = function () { if (!T.on) return f.apply(this, arguments); const t = performance.now(); try { return f.apply(this, arguments); } finally { arr.push(performance.now() - t); } }; };
+  wrap(MAX, 'update', T.upd); wrap(MAX, 'render', T.ren); wrap(MAX.ui, 'draw', T.ui); wrap(MAX.fx, 'update', T.fxu);
+  const loop = (now) => { if (T.on && T.last) T.raf.push(now - T.last); T.last = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+};
+// Keeps the busiest case alive: MAX MODE, Taco Time and several fires, re-armed every 100 ms.
+const BUSY = (w, calm) => {
+  MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world: w, shift: calm ? 1 : 2, players: 2, upgrades: [], seed: 777 }); MAX.game.mode = 'play'; MAX.game.frozen = false; MAX.bot.start('average');
+  if (!calm) window.__busy = setInterval(() => { const g = MAX.game; if (g.mode !== 'play') return; g.maxT = Math.max(g.maxT, 5); g.maxDur = Math.max(g.maxDur || 0, 8); g.tacoTime = Math.max(g.tacoTime, 5); let n = 0; for (const s of g.stations) if (s.type !== 'crate' && s.type !== 'counter' && n++ < 4) { s.fire = Math.max(s.fire || 0, 0.7); s.fireAge = 0; } if (g.boss) g.boss.hp = Math.max(g.boss.hp, 0.5 * (g.boss.max || g.boss.hp)); g.timeLeft = Math.max(g.timeLeft, 30); }, 100);
+};
+async function frames(pg, w, calm, warm) {
+  await pg.evaluate(([w, calm, f]) => { eval('(' + f + ')')(w, calm); }, [w, calm, BUSY.toString()]);
+  await pg.waitForTimeout(warm); // sprite caches fill, shift intro passes
+  await pg.evaluate(() => { for (const k of ['raf', 'upd', 'ren', 'ui', 'fxu']) __perf[k].length = 0; __perf.on = true; });
+  await pg.waitForTimeout(secs * 1000);
+  const r = await pg.evaluate(() => { __perf.on = false; clearInterval(window.__busy); const g = MAX.game; return { ...__perf, state: { mode: g.mode, maxT: g.maxT, taco: g.tacoTime, boss: !!g.boss, fires: g.stations.filter((s) => s.fire > 0).length, chefs: g.chefs.length, customers: g.customers.length, items: g.items.length } }; });
+  return r;
+}
+function row(label, r) {
+  const rf = r.raf, js = r.upd.map((v, i) => v + (r.ren[i] || 0) + (r.ui[i] || 0));
+  return `${label.padEnd(9)} frames=${String(rf.length).padStart(4)}  rAF ms  median ${f1(q(rf, 0.5)).padStart(5)}  p95 ${f1(q(rf, 0.95)).padStart(5)}  worst ${f1(Math.max(0, ...rf)).padStart(5)} | js ms (update+render+ui) median ${f1(q(js, 0.5)).padStart(5)} p95 ${f1(q(js, 0.95)).padStart(5)} worst ${f1(Math.max(0, ...js)).padStart(5)} | render median ${f1(q(r.ren, 0.5))} ui ${f1(q(r.ui, 0.5))} update ${f1(q(r.upd, 0.5))} fx ${f1(q(r.fxu, 0.5))}`;
+}
+if (has('mem')) {
+  if (engine !== 'chromium') { console.log('--mem needs Chromium (performance.memory, gc)'); process.exit(2); }
+  const { b, pg, errs } = await launch(), minutes = +arg('minutes', 20);
+  const out = await pg.evaluate(async ([minutes]) => {
+    MAX.noSave = true; MAX.manual = true; MAX.ui.show(null); MAX.startShift({ world: 2, shift: 1, players: 2, endless: true, upgrades: [], seed: 5 }); MAX.bot.start('average'); const g = MAX.game, rows = [], gc = () => window.gc && window.gc();
+    const count = () => ({ items: g.items.length, customers: g.customers.length, chefs: g.chefs.length, hazards: (g.hazards || []).length });
+    for (let m = 0; m <= minutes; m++) {
+      if (m) for (let i = 0; i < 3600; i++) { if (g.mode !== 'play') { g.mode = 'play'; } g.timeLeft = Math.max(g.timeLeft || 0, 60); if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
+      gc(); await new Promise((r) => setTimeout(r, 50)); gc(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), wave: g.wave, score: g.score, mode: g.mode, ...count() });
+    } return rows;
+  }, [minutes]);
+  for (const r of out) console.log(JSON.stringify(r)); const d = out[out.length - 1].heapMB - out[Math.min(3, out.length - 1)].heapMB;
+  console.log(`JS heap change from minute 3 to ${minutes}: ${d >= 0 ? '+' : ''}${d.toFixed(1)} MB (note: canvas/sprite bitmaps are not in the JS heap)`); if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(errs.length ? 1 : 0);
+}
+if (has('cold')) {
+  const { b, pg, errs } = await launch(); await pg.evaluate(INSTRUMENT);
+  for (const w of worlds) {
+    // Start the shift, empty the sprite cache, and look at the first seconds: that is what a player sees when art is first needed.
+    await pg.evaluate(([w, f]) => { eval('(' + f + ')')(w, false); }, [w, BUSY.toString()]); await pg.waitForTimeout(500);
+    await pg.evaluate(() => { MAX.clearSprites(); for (const k of ['raf', 'upd', 'ren', 'ui', 'fxu']) __perf[k].length = 0; __perf.on = true; }); await pg.waitForTimeout(3000);
+    const r = await pg.evaluate(() => { __perf.on = false; clearInterval(window.__busy); return __perf; }), big = r.raf.filter((v) => v > 33).length;
+    console.log(`${NAMES[w].padEnd(8)} first 3 s after empty cache: ${r.raf.length} frames, ${big} longer than 33 ms, worst rAF ${f1(Math.max(...r.raf))} ms, worst render() ${f1(Math.max(...r.ren))} ms, median ${f1(q(r.raf, 0.5))}`);
+  }
+  if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(0);
+}
+console.log(`engine=${engine} dpr=${dpr} viewport=${W}x${H} (canvas ${Math.round(Math.min(W / 1600, H / 900) * 1600 * Math.min(2, dpr))}px wide) ${secs}s per world, ${has('calm') ? 'calm shift' : 'boss + 2P + fires + MAX MODE + TACO TIME'}, ${runs} run(s)`);
+const { b, pg, errs } = await launch(); await pg.evaluate(INSTRUMENT);
+for (const w of worlds) for (let i = 0; i < runs; i++) { const r = await frames(pg, w, has('calm'), 2500); console.log(row(NAMES[w] + (runs > 1 ? '#' + (i + 1) : ''), r), has('v') ? JSON.stringify(r.state) : ''); }
+if (errs.length) { console.log('ERRORS', errs.slice(0, 5)); }
+await b.close(); process.exit(errs.length ? 1 : 0);
