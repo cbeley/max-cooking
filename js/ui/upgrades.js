@@ -34,6 +34,7 @@
         else if (obj(d[k])) { if (obj(s[k])) Object.assign(d[k], s[k]); }
         else if (typeof s[k] === typeof d[k]) d[k] = s[k];
       }
+      for (const k of ['stars', 'best', 'cook', 'bossLosses', 'totals']) for (const q in d[k]) if (typeof d[k][q] !== 'number' || !(d[k][q] >= 0) || !isFinite(d[k][q])) d[k][q] = 0; // counts must be counts: text here once made a boss unbeatable
       if (!Array.isArray(d.run.upgrades)) d.run.upgrades = [];
       if (!obj(d.run.cleared)) d.run.cleared = {};
       if (!/^(chill|cook|max)$/.test(d.difficulty)) d.difficulty = 'cook'; if (d.players !== 2) d.players = 1; d.v = VERSION;
