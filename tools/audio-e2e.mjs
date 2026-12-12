@@ -44,7 +44,7 @@ async function game(rate) {
   if (await ev(() => window.seen.star)) say('     star events: ' + await ev(() => window.seen.star)); else say('     note: no star event from the UI yet');
   // Boss shift of another world, beaten through the boss engine.
   await ev(() => { window.seen = {}; MAX.ui.show(null); MAX.startShift({ world: 1, shift: 2, players: 1, upgrades: [] }); }); await until('boss_in', () => window.seen.boss_in, 12000); await until('boss music', () => MAX.music.track === 'boss' && MAX.music.section, 6000); await zz(300); await hear('boss', 5, { track: 'boss', gap: 2.2 });
-  await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hp = Math.min(g.boss.hp, .001); g.boss.state = g.boss.state; } return window.seen.boss_defeat; }, 60000);
+  await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hpLeft = Math.min(g.boss.hpLeft, .5); } return window.seen.boss_defeat; }, 60000);
   await hear('boss defeated', 2.2, { gap: 1 }); await until('results after boss', () => MAX.music.track === 'results' && MAX.music.section, 12000); await zz(1000); await hear('results after boss', 3, { track: 'results', gap: 1.5 });
   await ev(() => MAX.ui.go('map')); await until('back on the map', () => MAX.music.track === 'map'); await zz(600); await hear('map again', 2, { track: 'map' });
   const j = await ev(() => window.beats); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };

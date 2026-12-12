@@ -121,7 +121,8 @@
   function makeLoop(ac, name, out) { const L = LOOPS[name], s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = loopBuf(ac, 2.6, L.gen); s.loop = true; f.type = 'lowpass'; f.frequency.value = L.f; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); return { g, f, L, n: 0, on: 0 }; }
 
   // ---------------------------------------------------------------- public object
-  const vol = { music: 0.7, sfx: 0.85 }; let ac = null, bus = null, kit = null, loops = null, muted = false, inited = false, timer = 0;
+  const TRIM = { music: 1.15, sfx: 1.15 }; // balance behind the sliders, set with tools/music-mix.mjs: music clearly present, hits about level with it or just above
+  const vol = { music: 0.7, sfx: 0.9 }; let ac = null, bus = null, kit = null, loops = null, muted = false, inited = false, timer = 0;
   const last = {}, GAP = { step: 0.07, count: 0.03, ui_move: 0.03, spray: 0.09, drop: 0.03, customer_in: 0.1, stage_good: 0.08, deny: 0.12, bump: 0.12, boss_hit: 0.05 };
   const ready = () => ac && ac.state === 'running';
   const audio = (MAX.audio = {
@@ -157,7 +158,7 @@
   let triedAt = 0;
   function wake() { if (!ac || ac.state === 'running' || ac.state === 'closed') return; triedAt = performance.now(); try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* next key press tries again */ } }
   for (const e of ['focus', 'pageshow']) addEventListener(e, () => wake()); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  function apply(tc) { if (!bus) return; const t = ac.currentTime, set = (p, v) => { if (tc) p.setTargetAtTime(v, t, tc); else p.value = v; }; set(bus.sfx.gain, vol.sfx * vol.sfx); set(bus.music.gain, vol.music * vol.music); set(bus.master.gain, muted ? 0 : 1); }
+  function apply(tc) { if (!bus) return; const t = ac.currentTime, set = (p, v) => { if (tc) p.setTargetAtTime(v, t, tc); else p.value = v; }; set(bus.sfx.gain, vol.sfx * vol.sfx * TRIM.sfx); set(bus.music.gain, vol.music * vol.music * TRIM.music); set(bus.master.gain, muted ? 0 : 1); }
 
   /** Cooker + fire beds follow the kitchen: louder with more cookers, brighter as food nears MAX. */
   function stir() {

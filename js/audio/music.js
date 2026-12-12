@@ -210,7 +210,7 @@ const VEL = { X: 1, x: .78, o: .52, '-': .3 };
 // part: {i:instrument | d:drum, lo:intensity it enters at, v:level, on:{section:string}, c:voicing centre, lead, harm, walk, arp}
 const S = {};
 S.title = {
-  bpm: 114, key: 'G', scale: 'maj', spb: 16, swing: .12, gain: 1, form: ['I', 'C', 'V', 'C2', 'B', 'V2', 'C3'], loop: 1, max: 'C', rest: .85,
+  bpm: 114, key: 'G', scale: 'maj', spb: 16, swing: .12, gain: 1.12, form: ['I', 'C', 'V', 'C2', 'B', 'V2', 'C3'], loop: 1, max: 'C', rest: .85,
   secs: {
     I: { ch: 'G|G|C|D7', stop: 1 }, C: { ch: 'G|Em7|Cmaj7|D|Em7|A7|Am7 D7|G D7s4' },
     V: { ch: 'Em7|A7|Em7|A7|Em7|A7|Cmaj7|D7s4 D7' }, B: { ch: 'Cmaj7|Bm7|Am7|D7s4|Cmaj7|Bm7|Am7 B7|Em7 D7' },
@@ -241,7 +241,7 @@ S.title = {
   ],
 };
 S.map = {
-  bpm: 92, key: 'C', scale: 'maj', spb: 16, swing: .3, gain: 1, form: ['A', 'A2', 'B', 'A2', 'C'], tone: [0, 4], loop: 0, max: 'A', rest: .74,
+  bpm: 92, key: 'C', scale: 'maj', spb: 16, swing: .3, gain: 1.3, form: ['A', 'A2', 'B', 'A2', 'C'], tone: [0, 4], loop: 0, max: 'A', rest: .74,
   secs: { A: { ch: 'Fmaj7|Em7 A7|Dm9|G9|Fmaj7|Em7 A7|Dm9 G9|C6' }, B: { ch: 'Am7|D9|Fmaj7|Fm6|Em7|A7|Dm9|G7s4' }, C: { ch: 'Fmaj7|Fmaj7|Em7|Am7|Dm9|G9|C6|C6 C7' } },
   parts: [
     { d: 'kickA', v: .9, on: { '*': 'X......x..X.....|X..x...x..X.....' } }, { d: 'rim', v: 1, on: { A: '....X.......X...', B: '....X.......X..o', C: null } },
@@ -277,7 +277,7 @@ S.diner = {
   ],
 };
 S.neon = {
-  bpm: 108, key: 'F#', scale: 'min', spb: 16, swing: .06, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B'], loop: 0, max: 'B', hook: 'A', tone: [0, 1.5],
+  bpm: 108, key: 'F#', scale: 'min', spb: 16, swing: .06, gain: 0.8, form: ['A', 'B', 'A2', 'B2', 'C', 'B'], loop: 0, max: 'B', hook: 'A', tone: [0, 1.5],
   secs: { A: { ch: 'Dmaj7|E9|C#m7|F#m7|Dmaj7|E9|C#m7 F#7|Bm7 E7s4' }, B: { ch: 'Dmaj9|E|C#m7|F#m7|Bm7|C#7|F#m7|E7s4 E7' }, C: { ch: 'Bm9|Bm9|C#m7|C#m7|Dmaj7|Dmaj7|E7s4|C#7' } },
   parts: [
     { d: 'kickE', v: .95, on: { A: 'X.....x.X.......|X..x....X.x.....', B: 'X...X...X...X...', C: 'X.........x.....' } }, { d: 'snareG', v: 1, on: { '*': '....X.......X...', C: '........X.......' } }, { d: 'clap', lo: .4, v: .7, on: { B: '....X.......X...' } },
@@ -294,7 +294,7 @@ S.neon = {
   ],
 };
 S.inferno = {
-  bpm: 100, key: 'D', scale: 'min', spb: 16, swing: .1, gain: 1, form: ['A', 'A2', 'B', 'A3', 'C', 'B2'], loop: 0, max: 'A', hook: 'A', tone: [-3, 4],
+  bpm: 100, key: 'D', scale: 'min', spb: 16, swing: .1, gain: 1.3, form: ['A', 'A2', 'B', 'A3', 'C', 'B2'], loop: 0, max: 'A', hook: 'A', tone: [-3, 4],
   secs: { A: { ch: 'Dm|Dm|Gm|A7|Dm|Bb|Gm A7|Dm' }, B: { ch: 'Bb|C|Dm|Dm|Bb|C|A7|A7' }, C: { ch: 'Dm|Dm|C|C|Bb|Bb|A7|A7' } },
   parts: [
     { d: 'kick', v: .84, on: { '*': 'X...x...X...x...', B: 'X...X...X...X...', C: 'X.....x.....x...' } }, { d: 'snare', v: .75, on: { '*': '......x.......x.', A3: '...x..x....x..x.', C: '...x..x....x..x.' } }, { d: 'guiro', v: 1.3, on: { '*': 'X...X...X...X...' } }, { d: 'guiroS', v: 1.25, on: { '*': '..xx..xx..xx..xx' } },
@@ -311,7 +311,7 @@ S.inferno = {
   ],
 };
 S.volcano = {
-  bpm: 158, key: 'A', scale: 'min', spb: 12, swing: 0, gain: 1, form: ['A', 'A2', 'B', 'E', 'A2+1', 'B+1', 'Z'], loop: 0, max: 'A2', hook: 'A',
+  bpm: 158, key: 'A', scale: 'min', spb: 12, swing: 0, gain: 1.2, form: ['A', 'A2', 'B', 'E', 'A2+1', 'B+1', 'Z'], loop: 0, max: 'A2', hook: 'A',
   secs: { A: { ch: 'Am|E7|E7|Am|Dm|Am|E7|Am' }, B: { ch: 'C|G7|G7|C|F|C|E7|Am' }, E: { ch: 'F|F|G|G|G#dim|G#dim|E7|F7' }, Z: { ch: 'A#m|F|E7|E7' } },
   parts: [
     { d: 'kick', v: .95, on: { '*': 'X.....X.....', E: 'X..X..X..X..' } }, { d: 'snareB', v: .8, on: { '*': '...X.....X..', A2: '...X.o...X.o', E: 'x-ox-ox-ox-o', Z: 'x.ox.oxxxXXX' } }, { d: 'tamb', v: 1, on: { '*': 'XooXooXooXoo' } },
@@ -326,7 +326,7 @@ S.volcano = {
   ],
 };
 S.orbit = {
-  bpm: 122, key: 'E', scale: 'min', spb: 16, swing: 0, gain: 1, form: ['A', 'B', 'A2', 'B2', 'C', 'B2'], loop: 0, max: 'B', hook: 'B', tone: [-1, 4],
+  bpm: 122, key: 'E', scale: 'min', spb: 16, swing: 0, gain: 0.96, form: ['A', 'B', 'A2', 'B2', 'C', 'B2'], loop: 0, max: 'B', hook: 'B', tone: [-1, 4],
   secs: { A: { ch: 'Em9|C Em9|Cmaj7|Cmaj7|Am9|Am9|Bm7|B7' }, B: { ch: 'Cmaj7|D|Bm7|Em7|Cmaj7|D|Em9|Em9' }, C: { ch: 'Am9|Am9|Em9|Em9|Fmaj7|Fmaj7|B7s4|B7' } },
   parts: [
     { d: 'kick', v: 1, on: { '*': 'X...X...X...X...', C: 'X.......X.......' } }, { d: 'clap', v: .85, on: { '*': '....X.......X...', B2: '....X..x....X.x.', C: null } }, { d: 'snare', lo: .5, v: .55, on: { B: '....X..-....X.-.' } }, { d: 'ohat', v: .95, on: { '*': '..X...X...X...X.' } }, { d: 'hat', lo: .3, v: .8, on: { '*': 'x-.-x-.-x-.-x-.-' } },
@@ -343,7 +343,7 @@ S.orbit = {
   ],
 };
 S.results = {
-  bpm: 118, key: 'C', scale: 'maj', spb: 16, swing: .14, gain: 1, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A', rest: .8,
+  bpm: 118, key: 'C', scale: 'maj', spb: 16, swing: .14, gain: 1.04, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A', rest: .8,
   secs: { A: { ch: 'C|Am7|F|G7s4|C|E7|F Fm6|G7s4 C' }, B: { ch: 'Am7|D7|F|C/E|Dm7|G7|C|G7s4' } },
   parts: [
     { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x...x...x.' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-' } }, { d: 'clap', lo: .3, v: .8, on: { '*': '....X.......X...' } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'tamb', lo: .4, v: .9, on: { '*': 'o.x.o.x.o.x.o.x.' } }, { d: 'conga', lo: .7, v: .8, on: { '*': '...o..x....o..xx' } },
@@ -360,19 +360,19 @@ S.results = {
 const WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
 const BOSSKIT = {
   diner: { // surf guitar chase with blue notes
-    bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr', quote: ['twang', 'A'], gain: 1,
+    bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr', quote: ['twang', 'A'], gain: 1.02,
     R: 'Cm|Cm|Cm|Cm|Fm|Fm|Ab|G7', H: 'Cm|Cm|Fm|Fm|Cm|Ab|G7|Cm',
     riff: '3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 3c4! 3.|3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 2f4 1f#4 3g4!|3f4! 2f4 1f4 2g#4 1a#4 1b4! 1a#4 1g#4|2. 1d#4 2f4 1g#4 3f4! 3.|3g#4! 2g#4 1c5 3d#5! 3c5|3b4! 2g4 1b4 2d5 1f5 3g5!' },
   neon: { // synthwave pursuit: straight eighths with the accents walking over the beat
-    bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS', quote: ['bell', 'B'], gain: 1,
+    bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS', quote: ['bell', 'B'], gain: 0.95,
     R: 'Cm|Cm|Ab|Bb|Cm|Cm|Fm|G7', H: 'Ab|Bb|Gm|Cm|Fm|G7|Cm|G7',
     riff: '2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2g#3! 2g#3 2d#4! 2g#3 2c5! 2g#3 2a#4 2g#4|2a#3! 2a#3 2f4! 2a#3 2d5! 2a#3 2c5 2a#4|2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2f3! 2f3 2c4! 2f3 2g#4! 2f3 2g4 2f4|2g3! 2b3 2d4 2f4 2g4! 2b4 2d5 2f5' },
   inferno: { // a devil's tango: habanera rhythm, rocking between the root and the half step above it
-    bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS', quote: ['reed', 'B'], gain: 1,
+    bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS', quote: ['reed', 'B'], gain: 1.22,
     R: 'Cm|C#|Cm|C#|Cm|Ab|Fm|G7', H: 'Ab|Bb|Cm|Cm|Ab|Bb|G7|G7',
     riff: '3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3d#4! 1c#4 4g#3|3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3g#4! 1f4 4c#4|3c4! 1c4 2. 2d#4 3g4! 1d#4 4c4|3g#3! 1g#3 2. 2c4 3a#3! 1g#3 4d#4|3f3! 1f3 2. 2g#3 3g3! 1f3 4c4|3g3! 3b3! 2d4! 3f4! 3g4! 2b4!' },
   volcano: { // tarantella in a rage: chromatic triplets that snap into three stamps
-    bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr', quote: ['mando', 'A'], gain: 1,
+    bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr', quote: ['mando', 'A'], gain: 1.22,
     R: 'Cm|Cm|G7|G7|Cm|Cm|Ab|G7', H: 'Cm|C#|G7|Cm|Fm|Cm|G7|Cm',
     riff: '1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3g4! 3d#4! 3c4! 3.|1b3! 1a#3 1b3 1d4! 1c#4 1d4 1f4! 1e4 1f4 3g4!|3f4! 3d4! 3b3! 3.|1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3d#5! 3c5! 3g4! 3.|1g#3! 1g3 1g#3 1c4! 1b3 1c4 1d#4! 1d4 1d#4 3g#4!|3g4! 3b4! 3d5! 3f5!' },
   orbit: { // the friendly radio signal from the world's song comes back as a threat
