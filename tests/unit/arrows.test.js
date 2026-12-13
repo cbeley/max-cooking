@@ -85,6 +85,23 @@ describe('what the arrow says', () => {
     k.customer('cheesefries', { patienceLeft: 20 });
     expect(k.MAX.nextStep(0).label).toBe('GRAB BEEF');
   });
+  test('walking never changes the plan: two half-filled plates do not send a chef pacing between two crates', () => {
+    const k = openKitchen({ world: 2, shift: 0, difficulty: 'chill' });
+    k.customer('guac');
+    const parts = k.MAX.RECIPES.guac.parts;
+    [k.station('counter', (s) => s.col < 5 && s.row === 0), k.station('counter', (s) => s.col > 10 && s.row === 0)].forEach((s, i) => {
+      s.item = k.S.newPlate();
+      const [ing, ...steps] = parts[i].split('.');
+      k.S.addToPlate(s.item, k.food(ing, steps.join('.')), 0, 0);
+    });
+    const said = new Set();
+    for (const x of [400, 600, 800, 1000, 1200]) {
+      k.standFree(x, 380);
+      said.add(k.MAX.nextStep(0).label);
+      said.add(k.S.plan(k.chef, 1.02).text);
+    }
+    expect([...said].filter((s) => s.startsWith('GRAB'))).toHaveLength(1);
+  });
   test('food about to burn comes first', () => {
     const k = openKitchen({ shift: 0, difficulty: 'chill' });
     k.customer('cheesefries');

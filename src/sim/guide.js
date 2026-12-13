@@ -68,7 +68,8 @@
 
     const R = MAX.RECIPES[order.recipe].parts, sub = (p) => fits(p, order), team = mates.filter((m) => m.uid === order.uid), theirs = team.find((m) => m.item && m.item.kind === 'plate' && m.item.parts.length && sub(m.item));
     let wp = it && it.kind === 'plate' ? (sub(it) ? it : null) : null, wpSt = null, wpL = null;
-    if (!wp) { wp = theirs ? theirs.item : null; if (!wp) for (const s of all) if (s.item && s.item.kind === 'plate' && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length || (s.item.parts.length === wp.parts.length && far(s) < far(wpSt)))) { wp = s.item; wpSt = s; }
+    // Equally full plates: always the same one, never the nearest, or walking would change the plan and the chef would pace for ever
+    if (!wp) { wp = theirs ? theirs.item : null; if (!wp) for (const s of all) if (s.item && s.item.kind === 'plate' && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length)) { wp = s.item; wpSt = s; }
       const l = help && !theirs && lying((q) => q.kind === 'plate' && q.parts.length && sub(q) && (!wp || q.parts.length > wp.parts.length)); if (l) { wp = l.item; wpSt = null; wpL = l; } }
     const missing = R.filter((k) => !wp || !wp.parts.some((f) => key(f) === k)), taken = (k) => team.some((m) => m.want === k || (m.item && m.item.kind === 'food' && !m.item.burnt && m.item.ing === split(k).ing));
     const doneKey = (s) => (s.item && s.item.kind === 'food' && !s.item.burnt && s.fire <= 0 && !(s.item.cooker && s.item.p < 1) ? key(s.item) : null);
