@@ -34,7 +34,8 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 24 steps must pass |
 
 - A filed but unfixed bug gets a `knownBug('MAX-000', ...)` test. It turns red the moment the bug is fixed: change it to `test(...)` and it guards the fix.
-- Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
+- Add a script to the game by importing it in `src/app/main.js`. `index.html` is built: never edit it, and never commit it from a branch. On a branch, open `dist/max-cooking.html` (`npm run build`). The integrator rebuilds `index.html` on main with `node tools/build.mjs --release`.
+- New code goes into new, small modules.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
 - `.github/workflows/check.yml` runs the checks on GitHub. `pages.yml` publishes the built game and the tracker board to GitHub Pages on every push to main; it needs only the build and the browser tests to pass, so a red `check` does not stop a release.
@@ -42,7 +43,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 - `node tools/media.mjs` takes every README picture again from the real game. Run it after art, story or menu changes, look at the results, then commit `docs/media`.
 
 ## Where things are
-`js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tests/` unit and browser tests · `tracker/` board · `docs/ARCHITECTURE.md` where the code is going · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
+`src/sim` simulation, levels, bosses · `src/render` drawing and FX · `src/ui` menus and HUD · `src/art` procedural art · `src/audio` SFX and music · `src/content` food, text, upgrades and saves · `src/app` load order, start-up, input, bot · `tests/` unit and browser tests · `tracker/` board · `docs/ARCHITECTURE.md` where the code is going · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
 
 ## Who does what (the delegation system)
 Client → **Manager** (the main session: priorities, decisions, talking to the client; does not write code) → **workers** (one issue each, own worktree) → **Integrator** (reviews, tests, merges, closes) with the **Scrum master** keeping the board readable.

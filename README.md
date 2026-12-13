@@ -6,7 +6,7 @@
 
 <img src="docs/media/gameplay.gif" alt="Gameplay: a chef waits beside a burger until the dial says MAX, serves it, sets off MAX MODE, catches a flying golden taco and feeds a black hole in a top hat" width="640">
 
-## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/)
+## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/) · [LIVE BOARD](https://cbeley.github.io/max-cooking/tracker/)
 
 No install. No account. No ads. Free, for ever, for everyone.
 
@@ -145,7 +145,7 @@ Nosy? Good: [game design](DESIGN.md) · [architecture](docs/ARCHITECTURE.md) · 
 
 ## Come cook with us
 
-To play, you need nothing. To change the game, edit a file in `js/` and reload the page. For the dev tools you need [Node](https://nodejs.org) 20.19 or newer:
+To play, you need nothing. To change the game, edit a file in `src/` and run the dev server. For that you need [Node](https://nodejs.org) 20.19 or newer:
 
 ```bash
 git clone https://github.com/cbeley/max-cooking.git
