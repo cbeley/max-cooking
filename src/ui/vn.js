@@ -22,7 +22,7 @@
   // ---- Who they are -------------------------------------------------------------------------------------
   // v: pitch of the typing blips. eye: height of the eyes above the bottom of the portrait, to frame the face. s: size next to the others. side: where they like to stand.
   const ACT = {
-    max: { v: 430, eye: 255, side: 0 }, rosa: { v: 310, eye: 326, side: 0 }, baron: { v: 170, eye: 240, side: 0 }, bandit: { v: 270, eye: 260, side: 0, s: 0.95 }, encora: { v: 370, eye: 328, side: 1, s: 1.05 }, minnie: { v: 560, eye: 249, side: 1, s: 0.9 }, brenda: { v: 190, eye: 340, side: 1, s: 1.06 }, dj: { v: 500, eye: 270, side: 1, s: 1.04 },
+    max: { v: 430, eye: 255, side: 0 }, rosa: { v: 310, eye: 326, side: 0 }, baron: { v: 170, eye: 240, side: 0 }, bandit: { v: 270, eye: 260, side: 0, s: 0.95 }, encora: { v: 370, eye: 328, side: 1, s: 1.05 }, minnie: { v: 560, eye: 249, side: 1, s: 1.14 }, brenda: { v: 190, eye: 340, side: 1, s: 1.06 }, dj: { v: 500, eye: 270, side: 1, s: 1.04 },
     scorchard: { v: 150, eye: 284, side: 1, s: 1.04 }, nonna: { v: 230, eye: 257, side: 1, s: 1.04 }, glorbulon: { v: 95, eye: 267, side: 1, s: 1.08 }, ethel: { v: 470, eye: 257, side: 1, s: 0.94 }, gerald: { v: 250, eye: 265, side: 1 }, colette: { v: 340, eye: 322, side: 1 }, dennis: { v: 620, eye: 286, side: 1 }, loin: { v: 180, eye: 260, side: 1 }, mayor: { v: 290, eye: 260, side: 1 },
   };
   const castOf = (who) => {
@@ -57,9 +57,9 @@
     stove: (c) => prop(c, 'greatStove', 0, 14, 1.28, { dial: 0.5 + 0.5 * Math.sin(ui.t * 1.6) }),
     knobs: (c) => knobRow(c, 5, 88, 0.95),
     knob: (c) => prop(c, 'knob', 0, 0, 2.2, { world: q && q.o.world || 0, turn: 0.5 + 0.5 * Math.sin(ui.t * 3) }, Math.sin(ui.t * 2) * 0.1),
-    biscuit: (c) => prop(c, 'biscuit', 0, 0, 1.7, {}, Math.sin(ui.t * 2) * 0.06),
+    biscuit: (c) => prop(c, 'biscuit', 0, 0, 3, {}, Math.sin(ui.t * 2) * 0.06),
     boat: (c) => prop(c, 'gravyBoat', 0, 0, 2.3, { spill: 1 }, Math.sin(ui.t * 1.5) * 0.08),
-    plate: (c) => prop(c, 'plate', 0, 0, 2.4, {}),
+    plate: (c) => prop(c, 'plate', 0, 0, 3.4, {}),
     toast: (c) => { K.food(c, 'bread.raw', 0, 12, 190); K.food(c, 'cheese.grill', 0, -20, 150); },
   };
   if (!(MAX.RECIPES || {}).smash) PROPS.burger = () => {};
@@ -201,7 +201,7 @@
     const t = reduced() ? 0 : ui.t, tone = TONE[q.o.tone] || TONE.day, p = q.front[q.on];
     c.imageSmoothingQuality = 'high'; c.drawImage(setOf(q.o.bg), -24 + Math.sin(t * 0.13) * 22, -14 + Math.cos(t * 0.1) * 12, W + 48, H + 28); c.fillStyle = tone[0]; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 16; i++) { const a = i * 2.4, x = (i * 271 + t * (9 + (i % 4) * 5)) % 1760 - 80, y = 90 + ((i * 163) % 620) + Math.sin(t * 0.6 + a) * 26, r = 10 + (i % 5) * 9; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = tone[1] + (0.07 + 0.05 * Math.sin(t + a)).toFixed(3) + ')'; c.fill(); } // lights out of focus
-    if (p && (q.o.tone === 'boss' || q.close || q.flash > 0)) { // speed lines from behind the speaker
+    if (p && (q.o.tone === 'boss' || ((q.close || q.flash > 0) && q.o.tone !== 'night'))) { // speed lines from behind the speaker
       const k = q.o.tone === 'boss' ? 0.16 : 0.2 * clamp(q.t * 3, 0, 1), col = castOf(p.who).color; c.save(); c.globalAlpha *= k; c.fillStyle = q.o.tone === 'boss' ? '#ffb02e' : col; c.beginPath();
       for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU + t * 0.12, w = 0.05 + (i % 3) * 0.02; c.moveTo(SEAT[q.on] + Math.cos(a) * 190, 420 + Math.sin(a) * 190); c.lineTo(SEAT[q.on] + Math.cos(a - w) * 1700, 420 + Math.sin(a - w) * 1700); c.lineTo(SEAT[q.on] + Math.cos(a + w) * 1700, 420 + Math.sin(a + w) * 1700); } c.fill(); c.restore();
     }
