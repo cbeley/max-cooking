@@ -20,7 +20,7 @@ Thirty years ago young Minnie opened a tiny restaurant, Mum's Kitchen. On her fi
 - **Voice:** faded lounge diva. A grand entrance that trips on its own hem. "Darling." Short and plain when she tells the truth.
 - **Really helpful:** her blessings work, she explains the enemy, she finds the courage to come back, and she gives Minnie exactly one second when it counts.
 - **Arc:** hides in the flour (1), dodges Minnie on the radio (2), learns Maxine was Max's gran (3), is told to own up (4), confesses, leaves, comes back because a plate was set for her, works without the boat, apologises with no excuses, gets the first plate (5).
-- **Rules:** adult, played for comedy, glamorous and flirty in a pin-up way at about a teen rating; no nudity, nothing explicit. Sauce is mostly gravy, some cooking sherry. Nobody tells her to drink, nobody mocks her for it, she offers it to nobody but Sir Loin, and that is gravy. She puts the boat down by choice, with no lecture.
+- **Rules:** adult, glamorous, flirts pin-up style with the grown-ups and means it kindly. Teen rating: charm and innuendo, no nudity, nothing explicit, never aimed at Max. Sauce is mostly gravy, some cooking sherry. Nobody tells her to drink, nobody mocks her for it, she offers it to nobody but Sir Loin, and that is gravy. She puts the boat down by choice, with no lecture.
 
 ## The crew
 | | Want | Flaw | Secret | Running gag | Voice |
@@ -28,7 +28,7 @@ Thirty years ago young Minnie opened a tiny restaurant, Mum's Kitchen. On her fi
 | **Max**, 19 | Prove he belongs under the sign | Never stops, never says the hard thing | The Max on the sign is Gran, Maxine | "One more second" | All gas. Quiet when it matters |
 | **Rosa**, his aunt | A family that sits down together | Bosses instead of explaining | Was La Cuchara, masked wrestler; walked out mid-match the night her mother died, to raise Max | Wrestling slips into cooking | Dry, warm, orders |
 | **Baron** | To be forgiven | Hides behind manners and naps | Not a baron. Baron Dobbs, waiter at Mum's Kitchen | Naps, understatement | Velvet butler |
-| **Bandit**, raccoon | To be let in by the door | Assumes he will be thrown out | Breaks in nightly to put money INTO the till | "Allegedly." Owns geese | Heist whisper |
+| **Bandit**, fox | To be let in by the door | Assumes he will be thrown out | Breaks in nightly to put money INTO the till | "Allegedly." Owns geese | Heist whisper |
 
 **Between them:** Rosa raised Max and fusses over everyone. Bandit acts as though he does not adore Rosa. Bandit is the only one who noticed Baron naps with one eye open. Max and Encora both hide things behind noise, so they hurt each other, then understand each other.
 **Maxine** (never seen): fed the town, asked "Who wants seconds?", and set out one plate too many each night. She could count perfectly well. The plate was for Encora.
