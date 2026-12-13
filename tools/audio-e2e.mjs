@@ -20,7 +20,8 @@ async function game(rate) {
   };
   await zz(1200); await pg.keyboard.press('ArrowDown'); await zz(700);
   if (await ev(() => MAX.audio.context && MAX.audio.context.sampleRate) !== rate) fail('context does not run at the asked rate');
-  await ev(() => { window.seen = {}; window.beats = []; const E = MAX.emit; MAX.emit = function (e, d) { seen[e] = (seen[e] || 0) + 1; return E.apply(this, arguments); }; let last = MAX.music.beat; setInterval(() => { const b = MAX.music.beat; if (b < last - .3 || b > last + 1.6) beats.push([last, b, MAX.music.track]); last = b; }, 30); });
+  // Beat watch: a busy page may skip ticks, so the beat may move on by the time that really passed.
+  await ev(() => { window.seen = {}; window.beats = []; const E = MAX.emit; MAX.emit = function (e, d) { seen[e] = (seen[e] || 0) + 1; return E.apply(this, arguments); }; let last = MAX.music.beat, at = performance.now(); setInterval(() => { const b = MAX.music.beat, t = performance.now(), due = (t - at) / 60000 * MAX.music.bpm; if (b < last - .3 || b > last + due + 1.3) beats.push({ from: last, to: b, track: MAX.music.track, ms: Math.round(t - at) }); if (t - at > 400) window.stall = Math.max(window.stall || 0, t - at); last = b; at = t; }, 30); });
   await tap(pg); await hear('title', 2.5, { track: 'title' });
   await ev(() => MAX.ui.go('map')); await until('map music', () => MAX.music.track === 'map'); await zz(600); await hear('map', 3, { track: 'map' });
   // Into a shift by pressing Enter like a player.
@@ -47,7 +48,7 @@ async function game(rate) {
   await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hpLeft = Math.min(g.boss.hpLeft, .5); } return window.seen.boss_defeat; }, 60000);
   await hear('boss defeated', 2.2, { gap: 1 }); await until('results after boss', () => MAX.music.track === 'results' && MAX.music.section, 12000); await zz(1000); await hear('results after boss', 3, { track: 'results', gap: 1.5 });
   await ev(() => MAX.ui.go('map')); await until('back on the map', () => MAX.music.track === 'map'); await zz(600); await hear('map again', 2, { track: 'map' });
-  const j = await ev(() => window.beats); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };
+  const j = await ev(() => window.beats), stall = await ev(() => window.stall); if (stall) say(`     note: the page itself froze for up to ${Math.round(stall)} ms; the music bus kept playing`); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };
 }
 async function jukebox(rate) {
   const out = [], bad = [], { b, pg } = await open(rate, 'tools/music-player.html', (t, m) => { if (t === 'error') bad.push(m); out.push(`  jukebox ${t}: ${m}`); }); await pg.waitForTimeout(1500);
