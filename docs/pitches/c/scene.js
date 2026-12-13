@@ -7,19 +7,19 @@
   const COUNTER = (E.COUNTER = 772);
 
   /** Poster background in two colours. kind changes the ornament with the mood. */
-  E.backdrop = function (c, r, kind, t, W) {
-    const a = css(r.bg), b = css(r.bg2), tick = Math.floor(t) + E.backOut((t % 1) * 4), hw = W / 2; c.fillStyle = a; c.fillRect(-hw - 2, -2, W + 4, 904); c.fillStyle = b; c.strokeStyle = b;
+  E.backdrop = function (c, r, kind, t, W) { const top = -460 - (E.headroom || 0);
+    const a = css(r.bg), b = css(r.bg2), tick = Math.floor(t) + E.backOut((t % 1) * 4), hw = W / 2; c.fillStyle = a; c.fillRect(-hw - 2, -1200, W + 4, 2104); c.fillStyle = b; c.strokeStyle = b;
     c.save(); c.translate(0, 345);
     if (kind === 'max' || kind === 'perfect' || kind === 'divine') {
       const n = kind === 'max' ? 18 : 12; c.rotate((kind === 'max' ? t * 0.35 : tick * TAU / 48)); c.beginPath(); const R = 1400;
       for (let i = 0; i < n; i++) { const p = i / n * TAU, q = (i + 0.5) / n * TAU; c.moveTo(0, 0); if (kind === 'divine') { c.quadraticCurveTo(cos(p + 0.5) * R * 0.5, sin(p + 0.5) * R * 0.5, cos(p) * R, sin(p) * R); c.lineTo(cos(q) * R, sin(q) * R); c.quadraticCurveTo(cos(q + 0.5) * R * 0.5, sin(q + 0.5) * R * 0.5, 0, 0); } else { c.lineTo(cos(p) * R, sin(p) * R); c.lineTo(cos(q) * R, sin(q) * R); } c.closePath(); } c.fill();
     } else if (kind === 'fire') {
-      c.beginPath(); for (let i = -9; i <= 9; i++) { const x = i * 118, h = 420 + 190 * sin(i * 2.3) + 40 * sin(t * 6 + i * 1.7), s = sin(t * 4 + i) * 30; c.moveTo(x - 88, 560); c.bezierCurveTo(x - 100, 240, x + 50 + s, 240, x + s * 1.4, 560 - h * 1.5); c.bezierCurveTo(x + 110 + s, 330, x + 100, 330, x + 88, 560); } c.fill();
+      c.beginPath(); for (let i = -9; i <= 9; i++) { const x = i * 120, h = 620 + 230 * sin(i * 2.3) + 40 * sin(t * 5 + i * 1.7), s = sin(t * 3 + i) * 26, y = 560; c.moveTo(x - 95, y); c.bezierCurveTo(x - 130, y - h * 0.4, x + 20 + s, y - h * 0.5, x - 26 + s, y - h); c.bezierCurveTo(x + 84 + s, y - h * 0.68, x + 24, y - h * 0.5, x + 64, y - h * 0.56); c.bezierCurveTo(x + 130, y - h * 0.3, x + 112, y - h * 0.1, x + 95, y); } c.fill();
     } else if (kind === 'blue') {
       c.beginPath(); for (let i = 0; i < 70; i++) { const x = (hash(i) - 0.5) * 2000, y = ((hash(i + 9) * 1100 + t * 190) % 1100) - 420, s = 10 + hash(i + 3) * 18; c.moveTo(x, y - s * 2.4); c.bezierCurveTo(x + s * 0.5, y - s, x + s, y - s * 0.3, x + s, y + s * 0.1); c.arc(x, y + s * 0.1, s, 0, Math.PI); c.bezierCurveTo(x - s, y - s * 0.3, x - s * 0.5, y - s, x, y - s * 2.4); } c.fill();
     } else {
       // scallops of dinner plates, each one a clock
-      c.lineWidth = 7; const S = 116; for (let j = -5; j < 8; j++) for (let i = -9; i < 10; i++) { const x = (i + (j & 1 ? 0.5 : 0)) * S, y = j * S * 0.5 + 40; if (Math.abs(x) > hw + S) continue; c.beginPath(); c.arc(x, y, S * 0.5, Math.PI, TAU); c.fillStyle = a; c.fill(); c.stroke(); c.beginPath(); c.arc(x, y, S * 0.34, Math.PI, TAU); c.stroke(); const h = (tick + i * 5 + j * 3) / 12 * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + sin(h) * 27, y - Math.abs(cos(h)) * 27); c.stroke(); }
+      c.lineWidth = 7; const S = 116; for (let j = -11; j < 8; j++) for (let i = -9; i < 10; i++) { const x = (i + (j & 1 ? 0.5 : 0)) * S, y = j * S * 0.5 + 40; if (Math.abs(x) > hw + S || y < top) continue; c.beginPath(); c.arc(x, y, S * 0.5, Math.PI, TAU); c.fillStyle = a; c.fill(); c.stroke(); c.beginPath(); c.arc(x, y, S * 0.34, Math.PI, TAU); c.stroke(); const h = (tick + i * 5 + j * 3) / 12 * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + sin(h) * 27, y - Math.abs(cos(h)) * 27); c.stroke(); }
     }
     c.restore();
   };
@@ -49,11 +49,13 @@
     oval(c, 0, 802, 194, 47, 0, p.line); oval(c, 0, 800, 188, 43, 0, p.gold); oval(c, 0, 802, 178, 39, 0, p.hair);
     oval(c, 0, 806, 168, 33, 0, g.burnt ? p.line : mixGlow(p, g));
     const heat = g.burnt ? 1 : clamp(g.clk), wh = g.burnt ? '#2a1418' : p.white, edge = g.burnt ? '#000' : g.clk > 0.6 ? p.hairH : g.clk > 0.3 ? p.gold : p.skinS;
-    for (const s of [-1, 1]) {
+    // the winner's eggs leave: up to her mouth, or down to your plate
+    const go = g.eat > 0 ? E.ease(g.eat) : 0; if (go < 1) for (const s of [-1, 1]) {
+      c.save(); if (go) { c.translate(g.tx * go, g.ty * go - sin(go * Math.PI) * 190); c.translate(0, 800); c.scale(1 - 0.62 * go, 1 - 0.62 * go); c.rotate(sin(go * 7) * 0.4); c.translate(0, -800); }
       const bub = (i) => 1 + 0.05 * sin(t * (5 + g.heat * 6) + i * 2.1 + s);
-      for (let k = 0; k < 2; k++) { c.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU, r = (k ? 0.88 : 1) * bub(i % 12) * (1 + 0.1 * sin(i * 2.7 + s)), x = s * 70 + cos(a) * 80 * r, y = 803 + sin(a) * 25 * r; c[i ? 'lineTo' : 'moveTo'](x, y); } c.closePath(); c.lineJoin = 'round'; if (!k) inked(c, edge, p.line, 4); else { c.fillStyle = wh; c.fill(); } }
+      for (let k = 0; k < 2; k++) { const pts = []; c.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU, r = (k ? 0.88 : 1) * bub(i % 12) * (1 + 0.1 * sin(i * 2.7 + s)), x = s * 70 + cos(a) * 80 * r, y = 803 + sin(a) * 25 * r; pts.push([x, y]); } for (let i = 0; i < 12; i++) { const A = pts[i], B = pts[i + 1], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; if (!i) c.moveTo((pts[11][0] + A[0]) / 2, (pts[11][1] + A[1]) / 2); c.quadraticCurveTo(A[0], A[1], m[0], m[1]); } c.closePath(); c.lineJoin = 'round'; if (!k) inked(c, edge, p.line, 4); else { c.fillStyle = wh; c.fill(); } }
       // yolk = clock
-      oval(c, s * 62, 794, 33, 22, 0); inked(c, g.burnt ? '#4a1c12' : heat > 0.8 ? p.hairH : p.gold, p.line, 4); oval(c, s * 62 - 10, 785, 9, 5, -0.3, '#fff'); const a = g.clk * TAU; c.beginPath(); c.moveTo(s * 62, 795); c.lineTo(s * 62 + sin(a) * 21, 795 - cos(a) * 13); c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = p.line; c.stroke();
+      oval(c, s * 62, 794, 33, 22, 0); inked(c, g.burnt ? '#4a1c12' : heat > 0.8 ? p.hairH : p.gold, p.line, 4); oval(c, s * 62 - 10, 785, 9, 5, -0.3, '#fff'); const a = g.clk * TAU; c.beginPath(); c.moveTo(s * 62, 795); c.lineTo(s * 62 + sin(a) * 21, 795 - cos(a) * 13); c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = p.line; c.stroke(); c.restore();
     }
     c.restore();
   };
@@ -72,7 +74,8 @@
 
   // ---------------------------------------------------------------- lettering
   const setFont = (c, px, w = 'italic 700') => { c.font = `${w} ${px}px ${E.SERIF}`; };
-  function wrap(c, s, w) { const out = []; let l = ''; for (const q of s.split(' ')) { const n = l ? l + ' ' + q : q; if (c.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; } out.push(l); return out; }
+  function wrap(c, s, w) { const n = wrap1(c, s, w).length; if (n > 1) while (w > 120 && wrap1(c, s, w - 12).length === n) w -= 12; return wrap1(c, s, w); } // even lines, no orphans
+  function wrap1(c, s, w) { const out = []; let l = ''; for (const q of s.split(' ')) { const n = l ? l + ' ' + q : q; if (c.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; } out.push(l); return out; }
   /** Her line, big; the afterimage's line, small, in the other colour. n = letters shown. */
   E.speech = function (c, p, g, W, S) {
     if (!S.a) return; const side = W > 1180, px = side ? 42 : 34, w = side ? min(430, W / 2 - 330) : min(W - 60, 720), x = side ? W / 2 - 58 : 0, k = E.backOut(S.k); if (k < 0.02) return;
@@ -80,14 +83,15 @@
     c.translate(x, y0); c.scale(k, 0.6 + 0.4 * k); c.textAlign = side ? 'right' : 'center'; const X0 = side ? -wd - 26 : -wd / 2 - 26, ww = wd + 52;
     trace(c, ['M', X0, -px - 8, 'Q', X0 + ww / 2, -px - 22, X0 + ww, -px - 8, 'L', X0 + ww, (L.length - 1) * lh + 20, 'Q', X0 + ww / 2, (L.length - 1) * lh + 34, X0, (L.length - 1) * lh + 20, 'Z']); c.fillStyle = p.line; c.fill(); if (side) { trace(c, ['M', X0 + 8, 10, 'Q', X0 - 34, 26, X0 - 52, 60, 'Q', X0 - 14, 50, X0 + 30, (L.length - 1) * lh + 14, 'Z']); c.fill(); }
     let n = S.n; L.forEach((l, i) => { const q = l.slice(0, max(0, n)); n -= l.length; const tx = side ? -c.measureText(l).width : -c.measureText(l).width / 2; c.textAlign = 'left'; c.fillStyle = p.spot; c.fillText(q, tx + 3, i * lh + 2.5); c.fillStyle = p.white; c.fillText(q, tx, i * lh); }); c.restore();
-    const kb = E.ease(S.kb); if (kb > 0.01 && S.b) { c.save(); setFont(c, side ? 27 : 23, '400'); const M = wrap(c, S.b, side ? 250 : w), gx = side ? max(-W / 2 + 52, -700) : 0, gy = side ? 500 : 600 + L.length * lh + 34; let mw = 0; for (const l of M) mw = max(mw, c.measureText(l).width); c.globalAlpha = kb; c.translate(gx - (1 - kb) * 30, gy); c.textAlign = side ? 'left' : 'center'; c.fillStyle = g.line; const bx = side ? -16 : -mw / 2 - 16; c.fillRect(bx, -31, mw + 32, M.length * 30 + 18); c.fillStyle = g.skin; M.forEach((l, i) => c.fillText(l, 0, i * 30)); c.restore(); }
+    const kb = E.ease(S.kb); if (kb > 0.01 && S.b) { c.save(); setFont(c, side ? 27 : 23, '400'); const M = wrap(c, S.b, side ? 250 : w), gx = side ? max(-W / 2 + 52, -700) : 0, gy = side ? 622 : 600 + L.length * lh + 34; let mw = 0; for (const l of M) mw = max(mw, c.measureText(l).width); c.globalAlpha = kb; c.translate(gx - (1 - kb) * 30, gy); c.textAlign = side ? 'left' : 'center'; const bx = side ? -16 : -mw / 2 - 16; c.fillStyle = p.line; c.fillRect(bx - 4, -35, mw + 46, M.length * 30 + 32); c.fillStyle = p.white; c.fillRect(bx, -31, mw + 32, M.length * 30 + 18); c.fillStyle = p.line; M.forEach((l, i) => c.fillText(l, 0, i * 30)); c.restore(); }
   };
   /** Stage words are always printed twice. */
   E.shout = function (c, p, s, k, t, o) {
-    if (k <= 0 || !s) return; const a = E.backOut(min(1, k * 4)), out = clamp((k - 0.72) / 0.28), px = (o && o.px) || 190; c.save(); c.translate(0, (o && o.y) || 660); c.rotate(-0.05); c.scale(a, a * (1 - out)); setFont(c, px, 'italic 900'); c.textAlign = 'center'; c.lineJoin = 'round'; const d = 13 + 6 * sin(t * 12);
+    if (k <= 0 || !s) return; const a = E.backOut(min(1, k * 4)), out = clamp((k - 0.72) / 0.28), px = (o && o.px) || 190; c.save(); c.translate(0, (o && o.y) || 715); c.rotate(-0.05); c.scale(a, a * (1 - out)); setFont(c, px, 'italic 900'); c.textAlign = 'center'; c.lineJoin = 'round'; const d = 13 + 6 * sin(t * 12);
     c.lineWidth = 22; c.strokeStyle = p.line; c.strokeText(s, d, d * 0.7); c.fillStyle = p.spot; c.fillText(s, d, d * 0.7); c.lineWidth = 16; c.strokeText(s, 0, 0); c.fillStyle = (o && o.fill) || p.gold; c.fillText(s, 0, 0); c.restore();
   };
   E.small = (c, s, x, y, px, col, al = 'center', w = '700') => { setFont(c, px, w); c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); };
+  E.tip = (c, p, s, hot) => { setFont(c, 25, 'italic 700'); const w = c.measureText(s).width / 2 + 28; trace(c, ['M', -w, 862, 'Q', 0, 852, w, 862, 'L', w + 12, 904, 'L', -w - 12, 904, 'Z']); inked(c, hot ? p.spot : p.white, p.line, 5); E.small(c, s, 0, 890, 25, hot ? p.white : p.line, 'center', 'italic 700'); };
   E.meters = function (c, p, W, o, t) {
     const y = 876, hw = W / 2, s = min(1, W / 1300); c.save();
     c.textBaseline = 'alphabetic'; E.small(c, 'NERVE', -hw + 34, y + 8, 25 * s, p.gold, 'left'); E.small(c, 'SAUCE', hw - 34, y + 8, 25 * s, p.gold, 'right');

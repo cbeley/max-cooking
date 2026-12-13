@@ -7,8 +7,8 @@
 
   // where hands go. Figure space (0,0 is the collar, head centre about 0,-222), or w:1 for screen space.
   const R = { pan: null,
-    counter: { w: 1, x: 250, y: 792, a: 2.75, pose: 'drape' }, chin: { x: 66, y: -14, a: -1.95, pose: 'rest', over: 1 }, one: { x: 214, y: -70, a: -1.45, pose: 'point' }, two: { x: 214, y: -70, a: -1.45, pose: 'two' },
-    cheek: { x: 104, y: -62, a: -1.86, pose: 'rest', over: 1 }, gasp: { x: 88, y: -18, a: -2.35, pose: 'drape', over: 1 }, nails: { x: 188, y: 24, a: -1.5, pose: 'claw' }, up: { x: 262, y: -150, a: -1.2, pose: 'open' }, blow: { x: 120, y: -54, a: -0.35, pose: 'open', over: 1 },
+    counter: { w: 1, x: 250, y: 792, a: 2.75, pose: 'drape' }, chin: { x: 112, y: -16, a: -2.96, pose: 'chin', over: 1 }, one: { x: 214, y: -70, a: -1.45, pose: 'point' }, two: { x: 214, y: -70, a: -1.45, pose: 'two' },
+    cheek: { x: 136, y: -46, a: -1.82, pose: 'rest', over: 1 }, gasp: { x: 128, y: -20, a: -2.0, pose: 'open', over: 1 }, nails: { x: 188, y: 24, a: -1.5, pose: 'claw' }, up: { x: 262, y: -150, a: -1.2, pose: 'open' }, blow: { x: 120, y: -54, a: -0.35, pose: 'open', over: 1 },
     claws: { x: 196, y: -30, a: -1.7, pose: 'claw' }, hip: { x: 132, y: 236, a: 2.2, pose: 'rest' }, heart: { x: 42, y: 108, a: 3.5, pose: 'rest', over: 1 }, boat: { x: 92, y: -352, a: -2.5, pose: 'drape', over: 1 }, knock: { x: 168, y: -70, a: -1.75, pose: 'point', over: 1 }, hide: { x: 70, y: -195, a: -2.5, pose: 'open', over: 1 },
     flip: { x: 176, y: -200, a: -1.9, pose: 'mudra', over: 1 },
   };
@@ -22,7 +22,7 @@
   function World(o = {}) {
     let seed = o.seed || 7; const rnd = () => E.hash((seed += 1.37)), pick = (a) => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + rnd() * (b - a);
     const L = E.LINES, used = {};
-    const w = { t: 0, sauce: o.sauce || 0, nerve: 5, phase: o.still ? 'still' : 'title', pt: 0, cook: 0, burnAt: 14, maxAt: 10, stage: 0, clk: 0, mx: 120, my: 420, idle: 0, hers: 1, yours: 1, round: 0, moodN: 'lounge', say: { a: '', b: '', k: 0, kb: 0, n: 0, t: 9 }, shout: ['', 9], flash: 0, shake: 0, fire: 0, gfire: 0, pokes: 0, pokeT: 0, hitS: 0, hitN: 0, events: [] };
+    const w = { t: 0, sauce: o.sauce || 0, shown: o.sauce || 0, crowned: o.sauce === 5 ? 1 : 0, nerve: 5, phase: o.still ? 'still' : 'title', pt: 0, cook: 0, burnAt: 14, maxAt: 10, stage: 0, clk: 0, mx: 120, my: 420, idle: 0, hers: 1, yours: 1, round: 0, moodN: 'lounge', say: { a: '', b: '', k: 0, kb: 0, n: 0, t: 9 }, shout: ['', 9], flash: 0, shake: 0, fire: 0, gfire: 0, pokes: 0, pokeT: 0, hitS: 0, hitN: 0, events: [] };
     const pose = E.Springs({ ...E.REST }), G = E.Springs({ ...E.REST }), vs = E.Springs({ ...E.REST }), v2 = E.Springs({ ...E.REST }), lv = E.Springs({ lv: w.sauce, fl: 0, two: w.sauce >= 5 ? 1 : 0, out: 0, gx: 0, pull: 0 });
     let raw = E.rawPal(E.MOODS.lounge), wipe = { from: 'lounge', to: 'lounge', k: 1 }, act = null, blink = 3, sac = { x: 0, y: 0, t: 0 }, fid = 3, hist = [], backPose = 'mudra', timers = [], truth = 'dead';
     const arms = {}; for (const k of ['fL', 'fR', 'bL', 'bR', 'cL', 'cR']) arms[k] = { sp: E.Springs({ x: k[1] === 'L' ? -70 : 70, y: 100, a: k[1] === 'L' ? 0 : 3.1, k: 0 }), pose: 'rest', over: 0 };
@@ -44,7 +44,7 @@
     }
     const pullable = () => w.phase === 'cook' || w.phase === 'theirs' || w.phase === 'yours';
     function pull() { // you let go
-      if (w.phase === 'title') return ready(); if (w.phase === 'over') { w.sauce = w.sauce >= 5 ? 0 : w.sauce; w.nerve = 5; return ready(); } if (w.phase === 'result' && w.pt > 1.1) return next();
+      if (w.phase === 'title') return ready(); if (w.phase === 'over') { if (w.sauce >= 5) w.sauce = w.crowned = 0; w.nerve = 5; return ready(); } if (w.phase === 'result' && w.pt > w.resLen - 1.4) return next();
       if (w.phase === 'cook') { w.yours = 0; w.phase = 'theirs'; w.pt = 0; w.sheStops = max(w.cook + rr(0.8, 2.4), w.maxAt + rr(0, 1.2)); say('youleft'); play('greed', 9, { b: 'claws', r: 'claws', truth: 'awe' }); emit('pull'); }
       else if (w.phase === 'yours') { w.yours = 0; win('youwin'); emit('pull'); }
     }
@@ -91,19 +91,21 @@
     w.step = function (dt) {
       w.t += dt; const t = w.t; for (const q of timers.filter((a) => a[0] <= t)) { timers = timers.filter((a) => a !== q); q[1](); }
       if (!o.still) stepDuel(dt); else if (o.clk != null) w.clk = o.clk;
+      if (o.still || w.phase !== 'result' || w.pt > 2.95 || w.over !== 'you') w.shown = w.sauce; // the new level shows at the reveal, not before
       for (const k of ['flash', 'shake', 'hitS', 'hitN', 'warp']) w[k] = max(0, (w[k] || 0) - dt * (k === 'flash' ? 3 : 1.6)); w.gfire = max(0, w.gfire - dt * 0.6); if (w.phase === 'result' || w.phase === 'still') { } else w.fire = max(0, w.fire - dt * 2); w.shout[1] += dt / 1.5; wipe.k = min(1, wipe.k + dt * 2.6);
       const S = w.say; S.t += dt; S.k = S.t < 3.9 ? min(1, S.t * 5) : max(0, 1 - (S.t - 3.9) * 4); S.n = S.t * 38; const len = S.a.length / 38; S.kb = S.t < 3.9 ? clamp((S.t - len - 0.45) * 5) : S.k; const talking = S.t < len && S.a && S.a[Math.floor(S.n)] !== ' ' ? 1 : 0;
       w.idle += dt; const bored = (w.phase === 'title' || w.phase === 'ready' || w.phase === 'cook' || w.phase === 'over' || (w.phase === 'still' && !o.face)) && !o.calm ? w.idle : 0;
       if (bored > 6 && !w.b1) { w.b1 = 1; say('bored'); play('bored', 3.2, { r: 'nails', b: 'shrug', truth: 'bored' }); } if (bored > 11 && !w.b2) { w.b2 = 1; say('knock'); play('side', 1, { r: 'knock', zoom: 1.3, zy: 30 }); after(0.9, () => play('dare', 3, { r: 'knock', b: 'one', zoom: 1.75, zy: 10, truth: 'awe', stare: 1 })); } if (bored > 18) { w.idle = 3; w.b1 = w.b2 = 0; play('pout', 2.5, { r: 'cheek' }); }
       if (act && t > act.until) act = null;
       // what the base face is when nothing special is going on
-      let face = o.face || (w.phase === 'cook' ? (w.lean ? 'dare' : w.stage === 2 ? 'flirt' : w.stage === 1 ? 'smug' : 'flirt') : w.phase === 'theirs' ? 'greed' : w.phase === 'title' ? 'flirt' : w.sauce >= 5 ? 'love' : 'rest'), r = w.lean ? 'chin' : 'counter', b = w.sauce >= 1 ? backPose : 'gone', zoom = w.lean && pullable() ? 1.42 : 1, zy = w.lean && pullable() ? -14 : 0, stare = w.lean;
-      if (o.r) r = o.r; if (o.b && w.sauce >= 1) b = o.b;
+      let face = o.face || (w.phase === 'cook' ? (w.lean ? 'dare' : w.stage === 2 ? 'flirt' : w.stage === 1 ? 'smug' : 'flirt') : w.phase === 'theirs' ? 'greed' : w.phase === 'title' ? 'flirt' : w.shown >= 5 ? 'love' : 'rest'), r = w.lean ? 'chin' : 'counter', b = w.shown >= 1 ? backPose : 'gone', zoom = w.lean && pullable() ? 1.42 : 1, zy = w.lean && pullable() ? -14 : 0, stare = w.lean;
+      if (o.r) r = o.r; if (o.b && w.shown >= 1) b = o.b;
       if (act) { face = act.face; if (act.r) r = act.r; if (act.b) b = act.b; if (act.zoom) zoom = act.zoom; if (act.zy) zy = act.zy; if (act.stare) stare = 1; } else if (!o.face && (fid -= dt) < 0) { fid = rr(2.6, 5); backPose = pick(['mudra', 'open', 'watch', 'low', 'high', 'shrug']); if (!w.lean) play(pick(['flirt', 'smug', 'side', 'wink', 'bored', 'rest']), rr(1.4, 2.4), { r: pick(['nails', 'chin', 'flip', 'boat', 'counter', 'heart']), truth: pick(['dead', 'side', 'bored', 'smug', 'awe']) }); }
-      if (w.sauce < 1 && b !== 'gone' && b !== 'mudra' && act && w.phase !== 'title' && b === 'one') { /* even sober, the second finger slips out */ } else if (w.sauce < 1) b = 'gone';
+      if (w.shown < 1 && b !== 'gone' && b !== 'mudra' && act && w.phase !== 'title' && b === 'one') { /* even sober, the second finger slips out */ } else if (w.shown < 1) b = 'gone';
       const T = E.faceOf(face), lev = lv.v.lv, fx = clamp((w.mx - pose.v.x) / 800, -1, 1), fy = clamp((w.my - 345) / 450, -1, 1), lazy = face === 'bored' || face === 'sulk' || face === 'side' ? 0.25 : 1;
       if ((sac.t -= dt) < 0) { sac = { x: rr(-0.12, 0.12), y: rr(-0.12, 0.12), t: rr(0.5, 1.8) }; } if ((blink -= dt) < -0.13) blink = rnd() < 0.25 ? 0.12 : rr(1.6, 4.4); const shut = blink < 0 && !stare && !o.noblink;
       T.yaw += fx * 0.42 * lazy; T.pitch -= fy * 0.3 * lazy; T.gx += fx * 0.85 * lazy + sac.x; T.gy += fy * 0.8 * lazy + sac.y; T.tilt += fx * 0.07 + sin(t * 0.8) * 0.02; T.x += fx * 46 * lazy + sin(t * 0.62) * 9 + sin(t * 0.43) * 6 * lev; T.hx += fx * 20 * lazy; T.y += sin(t * 1.9) * 3 + (stare ? 0 : 0); T.hy += sin(t * 1.9 - 0.6) * 3 + (talking ? sin(t * 21) * 2.5 : 0); T.roll += sin(t * 0.62) * 0.012 - fx * 0.02; T.zoom = zoom + (stare ? 0.03 * sin(t * 1.4) : 0); T.zy = zy;
+      if (stare) { T.gx = fx * 0.25 + sac.x * 0.5; T.gy = 0.05 + sac.y * 0.3; T.yaw *= 0.4; }
       if (shut) T.oL = T.oR = 0; if (talking) { T.mo = min(1, T.mo * 0.5 + 0.16 + 0.34 * abs(sin(t * 17 + sin(t * 9)))); T.grit = 0; T.pk *= 0.4; T.tout = 0; }
       if (face === 'laugh') { T.hy += sin(t * 22) * 9; T.y += abs(sin(t * 11)) * -9; } if (face === 'fury' || face === 'wince') { T.hx += sin(t * 61) * 3; } if (face === 'cry') T.hy += sin(t * 13) * 5;
       T.clk = w.clk + (w.warp || 0) * 2; T.boat = 0; T.cross += 0;
@@ -111,10 +113,10 @@
       const fast = (q) => { const k = 1 - Math.exp(-dt * 34); pose.v[q] = lerp(pose.v[q], T[q], k); pose.vel[q] *= 0.6; }; ['oL', 'oR', 'sL', 'sR', 'gx', 'gy', 'mo', 'tout', 'spin'].forEach(fast); pose.v.mo = max(0, pose.v.mo); pose.v.clk = T.clk; pose.v.ir = clamp(pose.v.ir, 0.4, 1.5); pose.v.tr = max(0, pose.v.tr);
       hist.unshift([t, pose.v.x + pose.v.hx, pose.v.y + pose.v.hy, { ...pose.v }]); if (hist.length > 90) hist.pop();
       // level
-      lv.step({ lv: w.sauce, fl: clamp((w.sauce - 2) / 2.4) + (w.lean ? 0.12 : 0), two: w.sauce >= 5 ? 1 : 0, out: (S.kb > 0.1 || (act && w.sauce >= 2) ? 1 : w.sauce >= 2 ? 0.8 : o.ghost || 0) }, dt, 1.3, 0.7); lv.v.lv = clamp(lv.v.lv, 0, 5.4);
+      lv.step({ lv: w.shown, fl: clamp((w.shown - 2) / 2.4) + (w.lean ? 0.12 : 0), two: w.shown >= 5 ? 1 : 0, out: (S.kb > 0.1 || (act && w.shown >= 2) ? 1 : w.shown >= 2 ? 0.8 : o.ghost || 0) * (w.shown >= 5 ? 0 : 1) }, dt, 1.3, 0.7); lv.v.lv = clamp(lv.v.lv, 0, 5.4);
       // the afterimage does its own thing
-      const D = hist[min(hist.length - 1, 30)][3], F2 = E.faceOf(act && act.truth ? act.truth : truth), keep = ['x', 'y', 'roll', 'hx', 'hy', 'tilt', 'yaw', 'pitch']; for (const k of keep) F2[k] = D[k] * 0.6 + F2[k] * 0.4; const ou = clamp(lv.v.out, 0, 1.2); F2.x = D.x - 268 * ou; F2.y = D.y + 22 * ou; F2.roll = D.roll - 0.1 * ou; F2.tilt -= 0.08 * ou; F2.gx += (S.kb > 0.1 ? 0.6 : fx); F2.clk = w.clk - 0.03; if (S.kb > 0.1 && S.kb < 1) F2.mo = 0.3; G.step(F2, dt, 3, 0.75);
-      v2.step({ ...E.faceOf(w.lean ? 'shock' : truth), gx: T.gx }, dt, 4, 0.7); const V = E.faceOf(['wink', 'flirt', 'kiss', 'side', 'awe'][Math.floor(t / 1.7) % 5]); V.gx += fx; V.gy += fy; vs.step(V, dt, 5, 0.7);
+      const D = hist[min(hist.length - 1, 30)][3], F2 = E.faceOf(act && act.truth ? act.truth : truth), keep = ['x', 'y', 'roll', 'hx', 'hy', 'tilt', 'yaw', 'pitch']; for (const k of keep) F2[k] = D[k] * 0.6 + F2[k] * 0.4; const ou = clamp(lv.v.out, 0, 1.2); F2.x = D.x - (330 + (D.zoom - 1) * 330) * ou; F2.y = D.y + 22 * ou; F2.roll = D.roll - 0.1 * ou; F2.tilt -= 0.08 * ou; F2.gx += (S.kb > 0.1 ? 0.6 : fx); F2.clk = w.clk - 0.03; if (S.kb > 0.1 && S.kb < 1) F2.mo = 0.3; G.step(F2, dt, 3, 0.75);
+      v2.step({ ...E.faceOf(w.lean ? 'shock' : truth), gx: T.gx }, dt, 4, 0.7); const V = E.faceOf(['wink', 'flirt', 'kiss', 'side', 'awe'][Math.floor(t / 1.7) % 5]); V.gx += fx; V.gy += fy; if (talking) V.mo = pose.v.mo; vs.step(V, dt, 5, 0.7);
       // arms
       const toFig = (x, y) => { const z = pose.v.zoom, X = x / z, Y = (y - 345 - pose.v.zy) / z + 345, dx = X - pose.v.x, dy = Y - pose.v.y, c = cos(-pose.v.roll), s = sin(-pose.v.roll); return [dx * c - dy * s, dx * s + dy * c]; };
       const put = (k, q, on, f = 4.2) => { const A = arms[k]; let x = q.x, y = q.y; if (q.w) { const r = toFig(x, y); x = r[0]; y = r[1]; } let a = q.a; const cur = A.sp.v.a; a = cur + Math.atan2(sin(a - cur), cos(a - cur)); A.sp.step({ x, y, a, k: on }, dt, f, 0.68); A.pose = q.pose; A.over = !!q.over; };
@@ -122,7 +124,7 @@
       let rh = { ...R[r] }; if (r === 'counter') rh.y += max(0, sin(t * 9)) * -7 * (bored > 4 ? 1.6 : 0.5); if (r === 'nails' || r === 'one') rh.a += sin(t * 5) * 0.08; if (r === 'up') rh.x += sin(t * 14) * 14; if (r === 'knock') rh.y += max(0, sin(t * 15)) * 22; if (r === 'claws') rh.x += sin(t * 30) * 4;
       put('fL', lh, 1, 6); put('fR', rh, 1);
       const bq = B[b] || B.mudra, tk = Math.floor(t * 2) % 2 ? 1 : -1, bob = { ...bq, y: bq.y + sin(t * 1.3) * 10, a: bq.a + tk * 0.05 }; put('bL', bob, b === 'gone' ? 0 : 1, 3); put('bR', mir({ ...bob, y: bob.y + sin(t * 1.3 + 2) * 14 }), b === 'gone' ? 0 : 1, 2.6);
-      const cq = { ...B[w.sauce >= 4 ? (b === 'high' ? 'mudra' : 'lowopen') : 'gone'] }; cq.y += sin(t * 1.1 + 1) * 14; put('cL', cq, w.sauce >= 4 ? 1 : 0, 2.2); put('cR', mir({ ...cq, pose: 'mudra' }), w.sauce >= 4 ? 1 : 0, 2);
+      const cq = { ...B[w.shown >= 4 ? (b === 'high' ? 'mudra' : 'lowopen') : 'gone'] }; cq.y += sin(t * 1.1 + 1) * 14; put('cL', cq, w.shown >= 4 ? 1 : 0, 2.2); put('cR', mir({ ...cq, pose: 'mudra' }), w.shown >= 4 ? 1 : 0, 2);
       const tgt = E.rawPal(E.MOODS[w.moodN]); raw = E.blendPal(raw, tgt, 1 - Math.exp(-dt * 16));
     };
 
@@ -134,7 +136,7 @@
       E.backdrop(c, E.rawPal(E.MOODS[wipe.from]), wipe.from, t, W); if (wipe.k > 0) { c.save(); if (wipe.k < 1) { c.beginPath(); c.arc(0, 600, E.ease(wipe.k) * (W * 0.62 + 400), 0, TAU); c.clip(); } E.backdrop(c, E.rawPal(E.MOODS[wipe.to]), wipe.to, t, W); c.restore(); }
       E.frame(c, p, W);
       const zones = [[0.35, 0.6, p.lid], [0.6, 0.8, p.hairH], [0.8, 1, p.spot]], hz = 1 + (v.zoom - 1) * 0.45;
-      c.save(); c.translate(v.x * 0.25, 330 + v.zy); c.scale(hz, hz); E.halo(c, p, { t, lv: L5, clk: w.clk + (w.warp || 0) * 2 + (w.stage === 3 && !w.burnt ? sin(t * 31) * 0.004 : 0), clk2: (hist[min(hist.length - 1, 55)] || [0, 0, 0, v])[3].clk - 0.012, zones }); c.restore();
+      c.save(); c.translate(v.x * 0.25, 330 + v.zy); c.scale(hz * (1 + 0.16 * clamp(L5 - 4)), hz * (1 + 0.16 * clamp(L5 - 4))); E.halo(c, p, { t, lv: L5, clk: w.clk + (w.warp || 0) * 2 + (w.stage === 3 && !w.burnt ? sin(t * 31) * 0.004 : 0), clk2: (hist[min(hist.length - 1, 55)] || [0, 0, 0, v])[3].clk - 0.012, zones }); c.restore();
       const zoomed = (k) => { c.translate(0, 345 + v.zy); c.scale(k, k); c.translate(0, -345); };
       const base = c.getTransform();
       if (lv.v.out > 0.04) { c.save(); zoomed(1 + (v.zoom - 1) * 0.5); E.figure(c, { v: G.v, p: g, lv: 0, fl: lv.v.fl, two: 0, arms: [], t: t - 0.5, lag: lagOf(1), base, ghost: 1 }); c.restore(); }
@@ -145,16 +147,17 @@
       E.steam(c, p, t, w.phase === 'still' || w.phase === 'title' ? 0.35 : clamp(w.clk) * (w.burnt ? 0 : 1), css(E.mix(raw.bg, [255, 255, 255], 0.35)));
       c.save(); zoomed(v.zoom); E.figure(c, st, 'back'); c.restore();
       E.counter(c, p, W, t); E.fire(c, p, t, w.gfire > 0.02 ? min(1, w.gfire * 2) * 0.9 : 0, g); E.fire(c, p, t, w.fire);
-      E.pan(c, p, { clk: w.clk, burnt: w.burnt, heat: pullable() ? 0.4 + w.stage * 0.5 : 0.1, shake: w.shake }, t);
+      if (!w.eat) E.pan(c, p, { clk: w.clk, burnt: w.burnt, heat: pullable() ? 0.4 + w.stage * 0.5 : 0.1, shake: w.shake }, t);
+      const eggs = () => E.pan(c, p, { clk: w.clk, burnt: w.burnt, heat: 0.1, shake: w.shake, eat: w.eat, tx: w.over === 'her' ? v.x + v.hx : 340, ty: w.over === 'her' ? -345 : 260 }, t);
       if (w.decoy > t) { const u = 1 - (w.decoy - t) / 1.9, e = E.backOut(u * 3); c.save(); E.handAt(c, lerp(-300, -450, e), lerp(806, 640, e), lerp(0.12, -1.6, e), 'open', 1, 1.15, g, st); c.restore(); }
-      c.save(); zoomed(v.zoom); E.figure(c, st, 'front'); c.restore();
+      c.save(); zoomed(v.zoom); E.figure(c, st, 'front'); c.restore(); if (w.eat) eggs();
       if (!o.still) E.mitt(c, p, lv.v.pull, t, w.nerve / 5); if (w.flash > 0.01) { c.fillStyle = css(E.mix(raw.gold, [255, 255, 255], 0.6), min(0.8, w.flash * 0.8)); c.fillRect(-W / 2 - 20, -20, W + 40, 940); }
       if (!bare) { if (!o.still) E.meters(c, p, W, w, t); E.speech(c, p, g, W, w.say); E.shout(c, p, w.shout[0], w.phase === 'over' ? min(0.5, w.shout[1]) : w.shout[1], t, w.shout[0].length > 11 ? { px: min(120, W / 10) } : { px: min(190, W / 6) });
-        if (w.phase === 'title') { E.shout(c, p, 'ONE MORE SECOND', 0.5, t, { px: min(124, W / 10), y: 700 }); }
-        const tip = w.phase === 'title' ? 'CLICK or SPACE. You and the goddess share one pan. Let go AFTER she does, BEFORE it burns. Poke her if you dare.' : w.phase === 'ready' && w.round < 3 ? 'Keep holding...' : w.phase === 'cook' ? 'CLICK THE PAN or SPACE to let go' : w.phase === 'yours' ? 'SHE LET GO! Take it NOW!' : w.phase === 'theirs' ? 'You are out. Pray for fire.' : w.phase === 'over' ? 'Click for another helping' : ''; if (tip && W > 900) { const px = w.phase === 'title' ? 19 : 25; E.small(c, tip, 0, 893, px, p.white, 'center', 'italic 700'); } }
+        if (w.phase === 'title') { E.shout(c, p, 'ONE MORE SECOND', 0.5, t, { px: min(124, W / 10), y: 724 }); }
+        const tip = w.phase === 'title' ? 'Let go AFTER she does, BEFORE it burns. CLICK to start.' : w.phase === 'ready' && w.round < 3 ? 'Keep holding...' : w.phase === 'cook' ? 'CLICK THE PAN or SPACE to let go' : w.phase === 'yours' ? 'SHE LET GO! Take it NOW!' : w.phase === 'theirs' ? 'You are out. Pray for fire.' : w.phase === 'over' ? 'Click for another helping' : ''; if (tip && W > 900) { E.tip(c, p, tip, w.phase === 'yours'); } }
       c.restore();
     };
-    const s0 = w.step; w.step = (dt) => { s0(dt); lv.step({ pull: w.yours && w.phase !== 'title' && w.phase !== 'over' ? 1 : 0 }, dt, 4, 0.75); if (w.phase === 'result' && !w.burnt) { } };
+    const s0 = w.step; w.step = (dt) => { s0(dt); lv.step({ pull: w.yours && w.phase !== 'title' && w.phase !== 'over' ? 1 : 0 }, dt, 4, 0.75); w.eat = w.phase === 'result' && !w.burnt && w.over ? min(1, (w.eat || 0) + dt * 1.3) : 0; };
     if (o.mood) { w.moodN = o.mood; wipe = { from: o.mood, to: o.mood, k: 1 }; raw = E.rawPal(E.MOODS[o.mood]); }
     if (o.still && o.say) say(...[].concat(o.say));
     w.run = (s) => { for (let i = 0; i < s * 60; i++) w.step(1 / 60); w.events.length = 0; return w; };

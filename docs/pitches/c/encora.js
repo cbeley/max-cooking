@@ -12,8 +12,8 @@
   const SHARDS = [
     { poly: [14, -230, 40, -132, 20, -92, 52, -74, 96, -84, 190, -96, 190, -230], out: [128, -196, 0.34], lv: 1.6 },
     { poly: [20, -92, 52, -74, 96, -84, 190, -96, 190, 62, 96, 50, 60, 64, 30, 46, 8, 44, 14, 6, 6, -40], out: [238, -70, 0.22], lv: 2.6 },
-    { poly: [8, 44, 30, 46, 60, 64, 96, 50, 190, 62, 190, 260, 40, 260, 62, 168, 66, 128, 44, 88, 22, 84], out: [226, 128, -0.2], lv: 3.6 },
-    { poly: [14, -230, 40, -132, 20, -92, -40, -76, -104, -92, -190, -70, -190, -230], out: [-150, -210, -0.3], lv: 3.9 },
+    { poly: [8, 44, 30, 46, 60, 64, 96, 50, 190, 62, 190, 260, 40, 260, 62, 168, 66, 128, 44, 88, 22, 84], out: [226, 128, -0.2], lv: 3.2 },
+    { poly: [14, -230, 40, -132, 20, -92, -40, -76, -104, -92, -190, -70, -190, -230], out: [-150, -210, -0.3], lv: 3.4 },
     { poly: [20, -92, -40, -76, -104, -92, -190, -70, -190, 74, -104, 62, -58, 70, -20, 52, 8, 44, 14, 6, 6, -40], out: [-262, -60, -0.16], lv: 4.5 },
     { poly: [8, 44, -20, 52, -58, 70, -104, 62, -190, 74, -190, 260, 40, 260, 62, 168, 66, 128, 44, 88, 22, 84], out: [-208, 190, 0.26], lv: 4.7 },
   ];
@@ -36,9 +36,9 @@
 
   /** One eye. s: -1 viewer's left, 1 right. cx lets the two-faced form put eyes anywhere. */
   function eye(c, p, v, P, s, cx, t, lw) {
-    const L = s < 0, op = L ? v.oL : v.oR, sq = L ? v.sL : v.sR, hw = 51, cy = 2;
+    const L = s < 0, op = L ? v.oL : v.oR, sq = L ? v.sL : v.sR, hw = 51 * (p.big || 1), cy = 2;
     const yi = 9 + cy, yo = -7 - v.slant * 10 + cy, xi = cx - s * hw, xo = cx + s * hw;
-    const low = lerp(21, -21, sq) + cy, up = lerp(low, -42 * (0.85 + 0.15 * max(1, op)) + cy, clamp(op, 0, 1.35));
+    const low = lerp(21, -21, sq) + cy, up = lerp(low, -42 * (p.big || 1) * (0.85 + 0.15 * max(1, op)) + cy, clamp(op, 0, 1.35));
     const upA = ['C', cx - s * hw * 0.62, up * 1.34 - 3 + v.slant * 7 * (up < 0 ? 1 : 0), cx + s * hw * 0.5, up * 1.42 - v.slant * 3, xo, yo];
     const shape = ['M', xi, yi, ...upA, 'C', cx + s * hw * 0.62, low * 1.36, cx - s * hw * 0.5, low * 1.36, xi, yi, 'Z'];
     const PP = (x, y) => P(x, y);
@@ -46,7 +46,7 @@
     trace(c, ['M', xi - s * 3, yi - 2, 'C', cx - s * hw * 0.8, -50, cx + s * 4, -72, xo + s * 34, -38 - v.slant * 8, 'Q', xo + s * 12, -14, xo, yo, 'C', cx + s * hw * 0.5, min(up, 4) * 1.42, cx - s * hw * 0.62, min(up, 4) * 1.34, xi, yi, 'Z'], PP); c.fillStyle = p.lid; c.fill();
     if (op > 0.06) {
       trace(c, shape, PP); c.fillStyle = p.white; c.fill(); c.save(); c.clip();
-      const g = P(cx + v.gx * 24 + v.cross * -s * 17, v.gy * 15 - 7), r = 35 * v.ir, q = cos(v.yaw * 0.9);
+      const g = P(cx + v.gx * 24 + v.cross * -s * 17, v.gy * 15 - 7), r = 35 * v.ir * (p.big || 1), q = cos(v.yaw * 0.9);
       c.translate(g[0], g[1]); c.scale(q, 1);
       dot(c, 0, 0, r, p.ink); dot(c, 0, 0, r * 0.86, p.iris); dot(c, 0, 0, r * 0.56, p.iris2);
       // the iris is a clock: twelve marks, two hands. v.clk is where the food is (1 = twelve o'clock = MAX)
@@ -56,7 +56,7 @@
       if (v.spin > 0.5) { c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.42 + t * 7 * s, q1 = i / 40 * r * 0.9; c[i ? 'lineTo' : 'moveTo'](cos(a) * q1, sin(a) * q1); } c.lineWidth = r * 0.12; c.strokeStyle = p.pupil; c.stroke(); } else {
         const a = v.clk * TAU; c.strokeStyle = p.pupil; c.lineWidth = r * 0.15; c.beginPath(); c.moveTo(0, 0); c.lineTo(sin(a) * r * 0.76, -cos(a) * r * 0.76); c.stroke(); c.lineWidth = r * 0.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(sin(a / 12 + v.clk * 5) * r * 0.5, -cos(a / 12 + v.clk * 5) * r * 0.5); c.stroke();
       }
-      if (v.heart > 0.3) { c.save(); c.scale(r / 19 * v.heart, r / 19 * v.heart); trace(c, ['M', 0, 10, 'C', -15, -1, -10, -13, -3, -10, 'Q', 0, -9, 0, -5, 'Q', 0, -9, 3, -10, 'C', 10, -13, 15, -1, 0, 10, 'Z']); c.fillStyle = p.spot; c.fill(); c.restore(); }
+      if (v.heart > 0.3 && !p.stars) { c.save(); c.scale(r / 19 * v.heart, r / 19 * v.heart); trace(c, ['M', 0, 10, 'C', -15, -1, -10, -13, -3, -10, 'Q', 0, -9, 0, -5, 'Q', 0, -9, 3, -10, 'C', 10, -13, 15, -1, 0, 10, 'Z']); c.fillStyle = p.spot; c.fill(); c.restore(); }
       oval(c, -r * 0.36, -r * 0.42, r * 0.25, r * 0.2, -0.5, '#fff'); dot(c, r * 0.4, r * 0.4, r * 0.11, '#fff');
       c.restore();
       // lid shadow on the eyeball
@@ -108,16 +108,19 @@
 
   /** One complete face layer (china or cosmic), already in head space. two: 0..1 slides into two faces that share the middle eye. */
   function face(c, p, v, st, t, two) {
-    const P = projector(v, 0), PF = (x, y) => P(x * (1 + 0.36 * two), y, 1), off = 66 * two;
+    const P = projector(v, 0), PF = (x, y) => P(x * (1 + 0.46 * two), y, 1), off = 66 * two;
+    if (two > 0.02) { p = { ...p, big: 1 + 0.17 * two }; v = { ...v, sL: v.sL * (1 - 0.7 * two), sR: v.sR * (1 - 0.7 * two), oL: v.oL > 0.5 ? Math.max(v.oL, 0.85) : v.oL, oR: v.oR > 0.5 ? Math.max(v.oR, 0.85) : v.oR }; }
     trace(c, CONTOUR, PF); if (p.stars) { c.lineWidth = 9; c.strokeStyle = p.gold; c.stroke(); } inked(c, p.skin, p.line, p.stars ? 3 : 5);
     c.save(); trace(c, CONTOUR, PF); c.clip();
     if (p.stars) stars(c, p, t);
     // one hard poster shadow down the far side, and one under the hair
     const d = v.yaw > -0.04 ? 1 : -1;
-    trace(c, ['M', d * 150, -200, 'L', d * 150, 210, 'L', d * 6, 210, 'C', d * 52, 160, d * 80, 120, d * 92, 76, 'C', d * 72, 50, d * 112, 30, d * 112, -10, 'C', d * 106, -70, d * 60, -110, d * 50, -200, 'Z'], (x, y) => P(x * (1 + 0.36 * two), y, 1)); c.fillStyle = p.skinS; c.fill();
+    trace(c, ['M', d * 150, -200, 'L', d * 150, 210, 'L', d * 6, 210, 'C', d * 52, 160, d * 80, 120, d * 92, 76, 'C', d * 72, 50, d * 112, 30, d * 112, -10, 'C', d * 106, -70, d * 60, -110, d * 50, -200, 'Z'], (x, y) => P(x * (1 + 0.46 * two), y, 1)); c.fillStyle = p.skinS; c.fill();
     trace(c, ['M', -150, -210, 'L', 150, -210, 'L', 150, -70, 'C', 120, -104, 60, -120, 0, -126, 'C', -60, -124, -112, -90, -126, -40, 'L', -150, -40, 'Z'], PF); c.fill();
+    if (p.stars) { trace(c, ['M', -170, -120, 'L', -116, -80, 'C', -126, 0, -112, 80, -30, 158, 'L', -10, 200, 'L', -170, 200, 'Z'], PF); c.fillStyle = p.hairM; c.fill(); }
     for (const s of [-1, 1]) { const a = P(s * (78 + off), 62); oval(c, a[0], a[1], 34, 20, s * -0.15, css(p._blush, clamp(v.bl, 0, 1.3) * 0.62)); if (v.bl > 0.75) { c.beginPath(); for (let i = -1; i < 2; i++) { c.moveTo(a[0] + i * 12 + 5, a[1] - 8); c.lineTo(a[0] + i * 12 - 5, a[1] + 8); } c.lineWidth = 3; c.strokeStyle = p.spot; c.lineCap = 'round'; c.stroke(); } }
     c.restore();
+    if (p.stars) { c.beginPath(); for (const s of [-1, 1]) { const a = P(s * 7, -128), b = P(s * 7, -98), d = P(-16, s < 0 ? -129 : -97), e = P(16, s < 0 ? -129 : -97); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(d[0], d[1]); c.lineTo(e[0], e[1]); } c.lineWidth = 5; c.lineCap = 'butt'; c.strokeStyle = p.gold; c.stroke(); }
     const ctr = two > 0.02 ? [-off, off] : [0];
     ctr.forEach((cx, i) => {
       const m = i ? st.v2 || v : v;
@@ -183,9 +186,9 @@
       { w: [40, 48, 38, 24, 15, 11, 9, 8, 7, 6, 5, 4, 3, 1], pts: [[-80, -120], [-166, 0], [-142, 96], [-204, 140], ...coil(-246, 104, 36, 1.4, 1, 1.3)], up: [[-80, -120], [-200, 50], [-320, 120], [-410, 190], ...coil(-500, 160, 60, 1.2, 1, 1.3)], hl: 2 },
     ],
     front: [
-      { w: [4, 24, 26, 18, 13, 10, 8, 7, 6, 5, 4, 3, 2, 1], pts: [[-40, -184], [-106, -142], [-148, -66], [-146, 8], ...coil(-164, 52, 27, -0.5, 1, 1.4)], up: [[-40, -184], [-108, -148], [-156, -80], [-196, -30], ...coil(-246, -62, 46, 1, 1, 1.4)], hl: 2 },
+      { w: [4, 24, 26, 18, 13, 10, 8, 7, 6, 5, 4, 3, 2, 1], pts: [[-40, -184], [-106, -142], [-148, -66], [-146, 8], ...coil(-164, 52, 27, -0.5, 1, 1.4)], up: [[-40, -184], [-112, -146], [-170, -76], [-178, -8], ...coil(-204, 36, 32, -0.5, 1, 1.4)], hl: 2 },
       // the pour: straight out of the spout, over one side of the face and down to the gown
-      { w: [8, 15, 24, 38, 33, 30, 38, 26, 18, 15, 12, 10, 8, 6, 5, 3, 1], pts: [[112, -240], [160, -246], [194, -186], [178, -90], [152, 10], [134, 96], [168, 190], ...coil(146, 272, 50, -0.4, 1, 1.4)], up: [[114, -236], [160, -242], [196, -176], [214, -96], [252, -30], [330, 10], [400, -60], ...coil(370, -140, 54, 0.9, -1, 1.4)], hl: 4 },
+      { w: [7, 12, 20, 36, 33, 30, 38, 26, 18, 15, 12, 10, 8, 6, 5, 3, 1], pts: [[108, -238], [166, -262], [214, -196], [180, -92], [152, 10], [134, 96], [168, 190], ...coil(146, 272, 50, -0.4, 1, 1.4)], up: [[114, -236], [160, -242], [206, -190], [214, -110], [256, -62], [340, -74], [404, -30], ...coil(366, 26, 54, -0.4, 1, 1.4)], hl: 4 },
       { w: [3, 34, 42, 30, 20, 3], pts: [[-56, -172], [0, -160], [70, -134], [124, -86], [148, -10], [140, 70]], up: [[-56, -172], [0, -162], [70, -132], [130, -90], [190, -60], [250, -90]], hl: 3 },
     ],
   };
@@ -194,7 +197,7 @@
     const { t, p, fl } = st, n = s.pts.length - 1;
     const pts = s.pts.map((a, i) => {
       const u = min(1, i / (n - (n > 8 ? 8 : 0))), b = s.up[i], k = E.ease(clamp(fl * 1.5 - u * 0.3)), lag = st.lag ? st.lag(u * u * 0.42) : [0, 0], wob = u * u * (6 + 16 * fl);
-      const room = (st.two || 0) * 34 * Math.sign(a[0] + 30) * (1 - u * 0.5) * (Math.abs(a[0]) > 60 ? 1 : 0);
+      const room = (st.two || 0) * 48 * Math.sign(a[0] + 30) * (1 - u * 0.5) * (Math.abs(a[0]) > 60 ? 1 : 0);
       return [room + lerp(a[0], b[0], k) + lag[0] + sin(t * (1.1 + fl * 0.5) - u * 4.2 + idx * 1.7) * wob, lerp(a[1], b[1], k) + lag[1] * 0.7 + cos(t * 0.9 - u * 3 + idx) * wob * 0.7];
     });
     const w = (u) => wAt(s.w, u), sp = ribbon(c, pts, w, 46); inked(c, p.hair, p.line, lw);
@@ -242,6 +245,7 @@
     grip: [[0.16, 1.15, 0.72], [0.2, 1.2, 0.72], [0.24, 1.2, 0.7], [0.3, 1.2, 0.62], [-0.5, 1.0, 0.8]],
     claw: [[-0.42, 0.42, 1], [-0.14, 0.44, 1.05], [0.14, 0.44, 1], [0.46, 0.46, 0.85], [-1.0, 0.6, 0.9]],
     two: [[-0.24, 0.0, 1.08], [0.12, 0.0, 1.1], [0.5, 1.2, 0.6], [0.6, 1.2, 0.55], [0.05, 0.75, 0.75]],
+    chin: [[-0.02, 0.03, 1.05], [0.06, 0.05, 1.06], [0.16, 0.08, 1], [0.3, 0.1, 0.84], [-0.5, 0.2, 0.7]],
     drape: [[0.1, 0.34, 1], [0.2, 0.36, 1.04], [0.3, 0.36, 1], [0.42, 0.34, 0.86], [-0.5, 0.3, 0.8]],
   };
   function hand(c, x, y, a, pose, flip, s, p, eyeK, st) {
@@ -262,13 +266,15 @@
     c.restore();
   }
   /** arm: {s:[x,y] shoulder, x,y hand, a hand angle, pose, flip, bend, sz, kind} */
-  function arm(c, A, p, st) {
-    const z = A.sz || 1, [sx, sy] = A.s, dx = A.x - sx, dy = A.y - sy, d = max(1, Math.hypot(dx, dy)); let l1 = 196 * z, l2 = 176 * z; if (d > (l1 + l2) * 0.97) { const k = d / (l1 + l2) / 0.97; l1 *= k; l2 *= k; }
-    const q = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), an = Math.atan2(dy, dx) + Math.acos(q) * A.bend, ex = sx + cos(an) * l1, ey = sy + sin(an) * l1;
+  function arm(c, A, p, st, fore) {
+    const z = A.sz || 1, [sx, sy] = A.s, dx = A.x - sx, dy = A.y - sy, d = max(1, Math.hypot(dx, dy)); const fs = lerp(0.6, 1, clamp(d / 250)); let l1 = 196 * z * fs, l2 = 176 * z * fs; if (d > (l1 + l2) * 0.97) { const k = d / (l1 + l2) / 0.97; l1 *= k; l2 *= k; }
+    const q = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), a0 = Math.atan2(dy, dx), aq = Math.acos(q), out = Math.sign(sx), an = cos(a0 + aq) * out > cos(a0 - aq) * out ? a0 + aq : a0 - aq, ex = sx + cos(an) * l1, ey = sy + sin(an) * l1;
     const fa = Math.atan2(A.y - ey, A.x - ex), wx = A.x - cos(fa) * 2, wy = A.y - sin(fa) * 2, W = [29, 27, 21, 23, 18, 12].map((w) => w * z);
     const pts = [[sx, sy], [lerp(sx, ex, 0.45), lerp(sy, ey, 0.45)], [lerp(sx, ex, 0.84), lerp(sy, ey, 0.84)], [lerp(ex, wx, 0.2), lerp(ey, wy, 0.2)], [lerp(ex, wx, 0.5), lerp(ey, wy, 0.5)], [wx, wy]];
-    ribbon(c, pts, (u) => wAt(W, u), 22); inked(c, p.skin, p.line, 6);
-    if (!A.back && !A.over) { c.save(); c.translate(sx, sy); c.rotate(Math.atan2(ey - sy, ex - sx)); c.beginPath(); c.ellipse(-6, 0, 38 * z, 31 * z, 0, 0, TAU); c.fillStyle = p.skin; c.fill(); c.restore(); }
+    if (fore) { // only the forearm, for hands that come up in front of the face
+      ribbon(c, pts.slice(2), (u) => wAt(W.slice(2), u), 18); inked(c, p.skin, p.line, 6); c.save(); c.translate(pts[2][0], pts[2][1]); c.rotate(Math.atan2(ey - sy, ex - sx)); c.beginPath(); c.ellipse(-9 * z, 0, 20 * z, 20.5 * z, 0, 0, TAU); c.fillStyle = p.skin; c.fill(); c.restore();
+    } else { ribbon(c, pts, (u) => wAt(W, u), 22); inked(c, p.skin, p.line, 6); }
+    if (!A.back && !fore) { c.save(); c.translate(sx, sy); c.rotate(Math.atan2(ey - sy, ex - sx)); c.beginPath(); c.ellipse(-6, 0, 38 * z, 31 * z, 0, 0, TAU); c.fillStyle = p.skin; c.fill(); c.restore(); }
     if (p.stars) { c.save(); ribbon(c, pts, (u) => wAt(W, u), 22); c.clip(); for (let i = 0; i < 16; i++) { const u = hash(i + sx), m = min(4, Math.floor(u * 5)), g = u * 5 - m; dot(c, lerp(pts[m][0], pts[m + 1][0], g) + (hash(i + 3) - 0.5) * 40, lerp(pts[m][1], pts[m + 1][1], g) + (hash(i + 8) - 0.5) * 30, 1.6, p.star); } c.restore(); }
     if (A.glove) { const g = pts.slice(2); ribbon(c, g, (u) => wAt([23, 22, 19, 14].map((w) => w * z + 1), u), 16); inked(c, p.glove, p.line, 5); ribbon(c, [pts[2], pts[3]], () => 25 * z, 4); c.fillStyle = p.gold; c.fill(); }
     hand(c, A.x, A.y, A.a, A.pose, A.flip, 1.06 * z, A.glove ? { ...p, skin: p.glove, nail: p.gold } : p, A.eye || 0, st);
@@ -323,12 +329,12 @@
       const bp = st.lv > 4.4 ? st.cosmic : p;
       for (const A of st.arms) if (A.back) arm(c, A, A.night ? st.cosmic : p, st);
       body(c, { ...st, p: bp === p ? p : { ...bp, cloth1: p.cloth1, cloth2: p.cloth2, gold: p.gold, goldS: p.goldS, goldH: p.goldH } });
-      for (const A of st.arms) if (!A.back && !A.over) arm(c, A, A.night || st.lv > 4.4 ? st.cosmic : p, st);
+      for (const A of st.arms) if (!A.back) arm(c, A, A.night || st.lv > 4.4 ? st.cosmic : p, st);
       c.save(); intoHead(); if (st.two < 0.5 || !st.two) earring(c, st, -1); head(c, st); hairFront(c, st); boat(c, st); if (!st.ghost) shards(c, st); c.restore();
     }
     if (part !== 'back') for (const A of st.arms) if (!A.back) {
       c.save(); if (!A.over) { const m = c.getTransform(); if (st.base) c.setTransform(st.base); c.beginPath(); c.rect(-3000, st.counterY || 0, 6000, 900); c.clip(); c.setTransform(m); }
-      arm(c, A, A.night || st.lv > 4.4 ? st.cosmic : p, st); c.restore();
+      arm(c, A, A.night || st.lv > 4.4 ? st.cosmic : p, st, A.over); c.restore();
     }
     c.restore();
   };
@@ -381,7 +387,7 @@
     love: { ...base, bg: '#ff9ec4', bg2: '#ff7fb0', hair: '#5a0a3a', hairM: '#a31a5c', hairH: '#ff5f8f', spot: '#ff1f6b', skinS: '#ffc0c4', lid: '#ff5f8f', cloth2: '#ff1f6b', rim: '#ff1f6b' },
     divine: { ...base, bg: '#ff4a1c', bg2: '#e32a3c', hair: '#140a3c', hairM: '#3b27a6', hairH: '#ff9a3c', spot: '#ff2e74', lid: '#3b27a6', cloth2: '#3b27a6', rim: '#3b27a6' },
   };
-  E.NIGHT = { ink: '#0b0426', skin: '#2b1785', skinS: '#1c0d5c', hair: '#140a3c', hairM: '#3b27a6', hairH: '#ff9a3c', spot: '#ffc93c', gold: '#ffc93c', white: '#fff3cf', iris: '#ff4a6e', lid: '#ffc93c', cloth1: '#fff0dd', cloth2: '#3b27a6', rim: '#ffc93c', bg: '#ff4a1c', bg2: '#e32a3c' };
+  E.NIGHT = { ink: '#0b0426', skin: '#311b98', skinS: '#1f0f68', hair: '#140a3c', hairM: '#5a3fd6', hairH: '#ff9a3c', spot: '#ffc93c', gold: '#ffc93c', white: '#fff3cf', iris: '#ff4a6e', lid: '#ffc93c', cloth1: '#fff0dd', cloth2: '#3b27a6', rim: '#ffc93c', bg: '#ff4a1c', bg2: '#e32a3c' };
   const KEYS = Object.keys(base);
   E.blendPal = (a, b, k) => { const o = {}; for (const q of KEYS) o[q] = mix(a[q], b[q], k); return o; };
   E.rawPal = (m) => { const o = {}; for (const q of KEYS) o[q] = rgb(m[q]); return o; };
@@ -394,7 +400,7 @@
   };
   /** The afterimage: one ink on coloured paper, printed half a second late. */
   E.ghostPal = function (r) {
-    const a = css(mix(r.bg, r.bg2, 0.2)), d = css(mix(r.bg2, r.ink, 0.55)), m = css(mix(r.bg, [255, 255, 255], 0.22)), o = E.cook(r);
+    const a = css(mix(r.bg, r.bg2, 0.2)), d = css(mix(mix(r.bg2, r.spot, 0.45), r.ink, 0.42)), m = css(mix(r.bg, [255, 255, 255], 0.22)), o = E.cook(r);
     for (const k of ['skin', 'white', 'cloth1', 'iris2', 'goldH', 'lipH']) o[k] = m; for (const k of ['skinS', 'gold', 'iris', 'lid', 'goldS', 'tongue', 'cloth2']) o[k] = a;
     for (const k of ['hair', 'line', 'ink', 'lip', 'spot', 'nail', 'maw', 'pupil', 'glove']) o[k] = d; o.hairM = o.hairH = a; o._blush = r.bg2; return o;
   };
