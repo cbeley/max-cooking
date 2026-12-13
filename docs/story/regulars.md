@@ -108,6 +108,7 @@ bonds: {
 Heart `n` is ready when `pts >= hearts[n].need`, its `after` shift has a star (`MAX.progress.stars`), all earlier hearts are opened, and no speaker is away.
 
 **Screens:** seats on the shift card and the Endless card; small portraits with bars on the results; "wants a word" on results and map; a Regulars tab in the cookbook (card, hint or favourite, likes, hearts, replays, outfit and title toggles) with the fridge door.
+- Encora puts the boat down for good at `4-1`. If one of her earlier scenes is opened after that, show `happy` in place of `tipsy`, and the apron look.
 - Offer one scene at a time. Others wait with a dot in the book. Never start one right after a campaign scene without a press.
 - Play scenes with the MAX-028 overlay: the line format is the same.
 - `chat`: one random line from a seated friend on the results or the map, not the same one twice running.
