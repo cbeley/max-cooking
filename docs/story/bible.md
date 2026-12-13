@@ -28,7 +28,7 @@ Thirty years ago young Minnie opened a tiny restaurant, Mum's Kitchen. On her fi
 | **Max**, 19 | Prove he belongs under the sign | Never stops, never says the hard thing | The Max on the sign is Gran, Maxine | "One more second" | All gas. Quiet when it matters |
 | **Rosa**, his aunt | A family that sits down together | Bosses instead of explaining | Was La Cuchara, masked wrestler; walked out mid-match the night her mother died, to raise Max | Wrestling slips into cooking | Dry, warm, orders |
 | **Baron** | To be forgiven | Hides behind manners and naps | Not a baron. Baron Dobbs, waiter at Mum's Kitchen | Naps, understatement | Velvet butler |
-| **Bandit**, raccoon | To be let in by the door | Assumes he will be thrown out | Breaks in nightly to put money INTO the till | "Allegedly." Owns geese | Heist whisper |
+| **Bandit**, fox | To be let in by the door | Assumes he will be thrown out | Breaks in nightly to put money INTO the till | "Allegedly." Owns geese | Heist whisper |
 
 **Between them:** Rosa raised Max and fusses over everyone. Bandit acts as though he does not adore Rosa. Bandit is the only one who noticed Baron naps with one eye open. Max and Encora both hide things behind noise, so they hurt each other, then understand each other.
 **Maxine** (never seen): fed the town, asked "Who wants seconds?", and set out one plate too many each night. She could count perfectly well. The plate was for Encora.

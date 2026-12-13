@@ -426,7 +426,7 @@
     },
     bandit: {
       shiftstart: ['I have a key now. I used the window.'],
-      max: ['That plate is a STEAL. Allegedly.', 'Clean job. No crumbs. No witnesses.', 'Too good for the bin. High praise.'],
+      max: ['That plate is a STEAL. Allegedly.', 'Clean job. No crumbs. No witnesses.', 'Better than a henhouse. High praise.'],
       burnt: ['I have eaten worse. Today.', 'I was never here. Neither was it.'],
       fire: ['It was like that when I got here!', 'Fire! I have an alibi!'],
       combo: ['The perfect heist. With plates.'],
