@@ -408,4 +408,76 @@
     'max shocked: She did not say sorry!',
     'flambe shocked: SOR-- no. No! I am NOT! I am not sorry at ALL!',
     'rosa love: The ceiling is on fire. Leave it. She is busy.');
+
+  // ---- MISE: wants to be wanted when she is not ready -------------------------------------------------
+  cast('mise', 'Mise', 'Goddess of Having Everything Ready', 'Salad', '#8bbf3a', 'Labels things. "Onions: diced. Nerves: also diced." Crisp, commanding. The labels fall off when she is upset.');
+  scene('meet-mise', '4-2', ['mise'],
+    'mise neutral: You are four minutes late. I had planned for five. Well done.',
+    'max shocked: Who are YOU? And why are there a thousand tiny bowls?',
+    'mise smug: Mise. Goddess of Having Everything Ready. Bowl one: salt. Bowl two: more salt.',
+    'mise neutral: Bowl nine hundred and four: your next question.',
+    'max neutral: What is in that drawer? The one that is... scratching?',
+    'mise shocked: Drawer: decorative. Contents: none. Scratching: the wind.',
+    'bandit neutral: Lady, we are in space.',
+    'mise angry: Then it is a VERY good drawer.');
+  friend('mise', {
+    joins: '4-2', favourite: 'guac', likes: ['dragonroll', 'volauvent', 'margherita'],
+    hint: 'Everything in one bowl, touching. No order. No system. ...Do not tell anybody I asked.',
+    found: 'Verdict: disgraceful. Structure: none. Request: the rest of it. All of it. Now.',
+    power: { name: 'Already Done', rule: 'Whatever you are about to need, she has chopped.', misfire: 'She also prepares for things that will not happen. There is soup for a wedding between two bees.' },
+    chat: [
+      'Breathe in. Good. I have the next one ready.',
+      'Compliments: top drawer. Take one. You look as if you need a blue.',
+      'I iron my tea towels. I iron my receipts. I am completely fine.',
+      'Umbrella: packed. Second umbrella: packed. Rain: late.',
+      'You may flirt with me between 4:10 and 4:15. Come prepared.',
+      'Lipstick: perfect. Staring: understandable. Your soup: boiling over.',
+      'That is not a mess. That is an order I have not thought of yet.',
+      'I was ready for your question. I was not ready for that shirt.',
+      'I can turn this chair on a coin. I did. I kept the coin. Drawer nine.',
+      'A place for everything. Not everything has agreed to it.',
+      'I am not bossy. I am early, and everybody else is wrong.',
+    ],
+  });
+  heart('mise', '4-2', note('guac', 'Laminated', 'Step one: mash. Step two: there is no step two. I have checked. I have not slept.'),
+    'max happy: I made you something! It is sort of a... dip?',
+    'mise shocked: Contents: unsorted. Colours: touching. Bowls: ONE.',
+    'max sad: Sorry. I can take it ba--',
+    'mise angry: Do not move.',
+    'mise love: ...Report: magnificent. Chin: compromised. Napkins: drawer four. Hurry.',
+    'rosa smug: So you do like a salad.',
+    'mise angry: It is a DIP. I was the Salad for nine hundred years, Rosa. It is a DIP.');
+  heart('mise', '4-2', title('drawer', 'Trusted With Drawer Nine', 'You have been told where things are. Not everything. But things.'),
+    'minnie happy: What a beautiful system, dear. Is it alphabetical?',
+    'mise smug: By colour. Then by weight. Then by regret.',
+    'minnie love: Oh, that is good. I only had the one label. It said "less".',
+    'mise neutral: Did it work?',
+    'minnie neutral: No, dear. What is in that drawer?',
+    'mise sad: ...Everything that did not fit the system.',
+    'minnie neutral: Ah. Yes. I had one of those. It was the sun.');
+  heart('mise', '4-2', perk('mise', 'Already Done', 'chopboard', 'Boards slowly chop by themselves. Customers wait 8% less. She has told them to sit up.', (m) => { p(m, 'autoChop', 0.08); x(m, 'patience', 0.92); }),
+    'max neutral: What is the big binder for?',
+    'mise smug: Contingencies. Tab four: rain. Tab ninety: bees. Tab ninety-one: rain, but it is bees.',
+    'max neutral: Tab 213 is empty.',
+    'mise sad: "The lights go down, and Encora does not come back on." I had no tab for it.',
+    'mise sad: So I left the stage to write one. Two minutes, I thought. I am still writing it.',
+    'max neutral: What have you got so far?',
+    'mise sad: "Go and ask her if she is all right."');
+  heart('mise', '4-2', outfit('mise', 'jumble', 'Not Ready', 'Inside-out band shirt belted as a dress, odd socks, glasses lost in her own hair, every drawer open. Laughing.'),
+    'mise shocked: Nobody come in! Shirt: inside out! Socks: odd! Drawers: OPEN!',
+    'umami neutral: I have been in here since breakfast.',
+    'mise angry: You SAW?',
+    'umami smug: Fairy lights. A rubber chicken. Every postcard I ever sent you.',
+    'mise sad: I look like a jumble sale.',
+    'umami love: Yes. I would buy all of it.',
+    'mise love: ...Cheeks: pink. Cause: you. Filed under: later.');
+  heart('mise', '4-2', photo('mise', 'Four Minutes Late', 'Mise and Encora, one lamp, two cups of tea. Every drawer is shut except one, and nobody is looking at it.'),
+    'encora neutral: You have your tab face on, darling.',
+    'mise sad: Question. If I am not ready... what am I FOR?',
+    'encora neutral: Did you never wonder why I was always late?',
+    'encora love: You were there first. Lamp on, tea poured. I liked walking in on it.',
+    'mise shocked: You were late on PURPOSE?',
+    'encora smug: Four minutes. Every night. For nine hundred years.',
+    'mise love: I had you down as a fault.',
+    'mise love: Correction. Tab one: Encora. Four minutes late. Keep the tea warm.');
 })();
