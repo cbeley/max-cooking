@@ -16,6 +16,7 @@
     run: { upgrades: [], cleared: {} }, // the current loadout; cleared shifts don't hand out a second draft
     bossLosses: {},                 // world -> defeats in a row; the engine eases the boss with each one
     endless: [],                    // [{name, score, wave, players}] best first, 10 max
+    story: { seen: {}, met: {} },   // scenes played and characters introduced (src/ui/story.js)
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
   });

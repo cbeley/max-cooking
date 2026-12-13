@@ -19,10 +19,14 @@ for (const [id, c] of Object.entries(cast)) {
 
 // scenes: the exact set the game asks for
 const want = ['intro', 'endless', ...finale];
-for (let w = 0; w < 5; w++) want.push(`${w}-0-pre`, `${w}-0-post`, `${w}-1-pre`, `${w}-1-post`, `boss-${w}-in`, `boss-${w}-down`, `${w}-2-post`);
+for (let w = 0; w < 5; w++) want.push(...(w ? [`${w}-0-pre`] : []), // before 1-1 there is the intro
+   `${w}-0-post`, `${w}-1-pre`, `${w}-1-post`, `boss-${w}-in`, `boss-${w}-down`, `${w}-2-post`);
 ok(finale[finale.length - 1] === 'ending', 'finale must finish with "ending"');
 for (const k of want) ok(scenes[k], `missing scene ${k}`);
 for (const k of Object.keys(scenes)) ok(want.includes(k), `scene ${k} is never played`);
+const order = box.MAX.STORY.order || [], titles = box.MAX.STORY.titles || {};
+ok(order.length === new Set(want).size && want.every((k) => order.includes(k)), 'order must list every scene once'); for (const k of want) ok(str(titles[k]), `no title for ${k}`);
+const DIRECTIONS = { look: /^(apron|stage|evening|blouse)$/, show: /^\w+$/, close: /^true$/ }, props = new Set((/PROPS = \{([\s\S]*?)\n  \};/.exec(sourceOf('ui')) || ['', ''])[1].match(/^    (\w+)/gm)?.map((q) => q.trim()) || []);
 const said = new Map(); let lines = 0, chars = 0;
 const once = (t, at) => { ok(!said.has(t), `${at}: same text as ${said.get(t)}`); said.set(t, at); };
 for (const [k, S] of Object.entries(scenes)) {
@@ -31,6 +35,8 @@ for (const [k, S] of Object.entries(scenes)) {
     const at = `${k}[${i}]`; lines++; chars += String(l.text).length;
     ok(cast[l.who], `${at}: unknown speaker "${l.who}"`); ok(MOODS.includes(l.mood), `${at}: unknown mood "${l.mood}"`);
     ok(str(l.text), `${at}: empty`); ok(l.text.length <= LINE, `${at}: ${l.text.length} characters, limit ${LINE}`); clean(l.text, at); once(l.text, at);
+    for (const [q, v] of Object.entries(l)) if (!['who', 'mood', 'text'].includes(q)) ok(DIRECTIONS[q] && DIRECTIONS[q].test(v), `${at}: unknown stage direction "${q}:${v}"`);
+    if (l.show) ok(props.has(l.show), `${at}: nothing to show for "${l.show}"`);
   });
 }
 for (const id of Object.keys(cast)) ok(Object.values(scenes).some((S) => S.some((l) => l.who === id)), `cast ${id} never speaks in a scene`);
