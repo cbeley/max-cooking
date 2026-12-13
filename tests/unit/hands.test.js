@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { openKitchen, FRAME } from '../helpers/kitchen.mjs';
+import { knownBug } from '../helpers/known-bug.mjs';
 
 describe('moving', () => {
   test('the chef starts fast and stops fast', () => {
@@ -114,6 +115,22 @@ describe('grabbing and placing', () => {
     k.run(0.5);
     expect(k.chef.x).toBeGreaterThan(x + 30);
   });
+});
+
+knownBug('MAX-087', 'a plate that slides into food on a counter keeps both', () => {
+  const k = openKitchen({ world: 3, shift: 1 });
+  const free = (s) => s.type === 'counter' && !k.S.isSolid(s.col, s.row + 1);
+  const counter = k.station('counter', free);
+  const food = k.food('cheese');
+  const plate = k.S.newPlate();
+  counter.item = food;
+  k.standFree(1400, 800);
+  Object.assign(k.g, { sliding: 1, slideX: 0, slideY: -1 });
+  k.S.toFloor(plate, counter.x, counter.y + 80, 0, -300);
+  k.run(1);
+  const held = [...k.g.stations, ...k.g.items, ...k.g.chefs].map((h) => h.item).filter(Boolean);
+  expect(held).toContain(plate);
+  expect([...held, ...plate.parts]).toContain(food);
 });
 
 describe('throwing and catching', () => {

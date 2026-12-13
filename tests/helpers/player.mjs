@@ -56,7 +56,7 @@ export function makePlayer(MAX, { greed = 1.12, react = 0.25, useMax = true } = 
         return o;
       };
     if (job.loose) {
-      if (ch.loose === t) return press();
+      if (ch.loose === t || (ch.loose && Math.hypot(t.x - ch.x, t.y - ch.y) < 40)) return press(); // in a pile, take what is on top
       const way = route(S, ch, (c, r) => c === Math.floor((t.x - 160) / 80) && r === Math.floor((t.y - 260) / 80));
       return way && way.length > 1
         ? head(tileX(way[1][0]) - ch.x, tileY(way[1][1]) - ch.y)
