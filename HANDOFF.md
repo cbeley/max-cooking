@@ -6,6 +6,8 @@
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
 ## Status log (newest first)
+- 2026-12-12: Merged: meme cast art, 12 characters not yet in shifts (MAX-041); expert bot fix (MAX-016) and upgrade measurements (MAX-017); boss HUD, arrows, star events, save guard (MAX-018, 020, 051, 054, 055); story portraits for all 17 characters (MAX-047); GitHub's main with the Pages workflow and README. The dialogue overlay is in (`index.html?scene=demo`) but not wired into the campaign (MAX-028). Known failures: MAX-013 in `npm run check`, MAX-052 in `tools/e2e.mjs`.
+- 2026-12-12: Client decisions recorded in `docs/STUDIO.md`: free and MIT licensed, no raccoons, no online co-op, updated character rule. The repository is public.
 - 2026-12-12: Merged the real-input test (MAX-019, `tools/e2e.mjs`, about 3.5 minutes, run before releases and at each migration step) and the first-minute critique (MAX-031, `docs/research/critique.md`). Architecture plan amended. Cut-off: open branches get finished, no new `js/` work before MAX-034.
 - 2026-12-12: Merged the build system (MAX-032) and architecture plan (MAX-033, `docs/ARCHITECTURE.md`). `npm run check` runs everything; `npm run build` writes `dist/max-cooking.html`, the whole game in one file (not tracked by git, so rebuild it after merges). Not yet opened in Safari or on a real Mac.
 - 2026-12-12: Merged the story (MAX-027): `docs/story/bible.md`, script in `js/data/story.js`, checked by `tools/validate-story.mjs`. Nothing shows it in the game until MAX-028.
