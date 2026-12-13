@@ -1,6 +1,6 @@
 # THE FIVE COURSES AND SECONDS (MAX-069)
 Encora's old band. The script is `js/data/pantheon.js`; if the two disagree, the script wins. Canon comes from `docs/story/bible.md`.
-**Artist: part 1 is all you need.** Parts 2 to 6 are the characters, the break-up, the song and the build notes.
+**Artist: part 1 is all you need.** Then: 2 the characters, 3 the break-up and reunion, 4 how they visit, 5 the song, 6 the cutting room.
 
 **The idea in one breath:** the greatest girl group in heaven had five courses on the poster and six women on the stage. Each of them has spent thirty years sure that she was the spare.
 
@@ -176,3 +176,136 @@ One family of outfits, so that they read as a band, cut six ways so that they st
 
 ## If time is short
 Order: Midnight, Umami, Hangry, Al Dente, Flambe, Mise, then the poster, then `stage`, then the heart outfits. Midnight is met first and carries the story.
+
+---
+
+# PART 2. WHO THEY ARE
+**The rule that keeps them from being types:** each woman's power is the thing she cannot do for herself. Midnight keeps a light on for everyone and sits in the dark. Umami makes everything more itself and has no word for herself. Hangry feeds an army and is afraid of her own hunger. Flambe makes everybody look and cannot bear to be seen. Mise is ready for everything except being loved when she is not. Al holds the door and has never walked through it.
+
+| | Want | Flaw | Secret | Running gag | Power, and how it misfires |
+|---|---|---|---|---|---|
+| **Midnight** | A visitor who is not sad | Never asks anybody to stay | She found Encora asleep by a fridge and carried her to Max's. The whole story starts with her | Knows what you ate. Does not know about the magnets | Keeps whatever she shines on. It becomes 2 a.m. there |
+| **Umami** | Somebody to come and look for her | Tests people instead of asking | She took the sandwich to see if anyone would notice. Someone did | "I do not mind." She has been there the whole time | Makes everything more itself, people included |
+| **Al Dente** | To be asked to stay | Respects a shut door so much that he never knocks | Rents the storage unit, tunes the instruments, never cancelled the show | Stands exactly on the threshold. Goes soft at eleven minutes | Trouble cannot cross his line. Neither can he |
+| **Hangry** | To be loved in the minute before she is fed | Says the unforgivable thing at 11:52, then hides from it | She told Encora they would be better without her | Two voices in one sentence. The empty kitten lunchbox | Makes the brave braver, and the whole street hungry |
+| **Flambe** | To be looked at without anything going wrong | Tries to be small, and cannot | Believes her last rocket burned something down | "HELLO! Sorry. Hello." The cardigan | Burns brighter when watched, goes out when stared at |
+| **Mise** | To be wanted when she is not ready | Writes a plan instead of asking the question | The drawers. And ten thousand lunch labels | "Thing: status." The drawer that scratches | Has already chopped it. Also catered a wedding for bees |
+
+**The voices, names covered up**
+- Midnight: *"Go to bed. ...Fine. One olive. Then go to bed."*
+- Umami: *"You forgot I was here. I do not mind. I have written down the date."*
+- Al Dente: *"No. But I would like you to know that I enjoyed the question."*
+- Hangry: *"I HAVE NEVER LOVED ANYTHING! ...Is that gravy? I love everything."*
+- Flambe: *"My hair is NOT blue. It is... stop looking at it. You can look a bit."*
+- Mise: *"You may flirt with me between 4:10 and 4:15. Come prepared."*
+
+Pet names are part of the voice, so do not mix them: "darling" is Encora's, "dear" is Minnie's, "petal", "pumpkin" and "sweet pea" are Hangry's, "trouble" and "gorgeous" are Midnight's. Umami, Al and Mise use none. Flambe's rule: capitals, sorry, then the truth. The two times she is quiet from the first word are the two times it matters most.
+
+**Who they are to each other**
+- **Hangry and Mise:** the great friendship. Mise packed her a bowl labelled 11:50 every day, two minutes before she turned. She never stopped writing the labels.
+- **Umami and Hangry:** rivals for "the hot one" for nine hundred years. Hangry is the one who comes looking for her, and does it before lunch.
+- **Umami and Mise:** a slow burn. Umami is the only person who has seen inside the drawers, and she would buy all of it.
+- **Midnight and Encora:** sister and runaway. Midnight never asks what is wrong. She ought to have.
+- **Flambe and the DJ:** one is loud when shy, the other is loud because shy. They say "hi" and the whole valley melts.
+- **Al and Rosa:** two people who hold everything up, taking turns to notice. All grown up, entirely in eye contact and tea towels.
+
+**And to our crew:** Midnight and Baron keep each other company at night. Umami and Bandit are the only two who can hide from each other. Hangry had La Cuchara's poster on her wall. Baron understands Flambe's guilt before anyone else, and neither knows that it is the same fire. Minnie and Mise recognise each other at once.
+
+**Nobody owns a type.** The flirting is theirs to start and theirs to stop, it is about food and forearms, and nobody is ever too anything to mean it. Adults only: the goddesses never flirt with Max, who is 19 and far too busy. He is the little brother of the piece.
+
+# PART 3. THE BREAK-UP AND THE REUNION
+**What happened.** Thirty years ago, the last show. Hangry had skipped lunch because her sandwich was missing. Umami had moved it to see who would notice. Flambe, nervous, ate it. Hangry told Encora they would be better without her. Then Midnight turned the lights down for the encore, twenty thousand people shouted "one more", and in the wings Encora heard another small voice say "one more second". Showing off, she gave it two. She saw the sky go orange and walked out of the front door without a word.
+
+In the dark, each of the others slipped out too, by a different door, for a different small reason. **Each has believed ever since that she was the only one who left,** and that she ended the band. When the lights came up there was only Al, who read the terms and conditions to a full house for forty minutes, slowly, so that they would have time to come back.
+
+**The poster.** It has always said five, and there were always six. Each woman decided that the spare was her. The paper was simply too narrow: the band is called **The Five Courses and Seconds**. Al was going to fix it after the show.
+
+**How it fits the bible**
+- It is the same fire as the bible's, seen from the stage. Nothing there changes: Encora told nobody, the second was hers, Minnie and Baron blamed themselves.
+- Before the finale the player is only told that the band broke up, that Encora is hiding something (we know that from 2-3 on), and that Flambe saw the sky go orange. **Flambe is a fair red herring:** a careful player will suspect her, and be glad to be wrong.
+- "Everything I do comes out twice" pays off again. Encora already apologised to Minnie in the finale. She owes a second one.
+- Nothing about the two seconds, or about the ampersand, is said before 5-3 is cleared. The validator checks this.
+- Minnie blamed herself, Baron blamed himself, and now five more people turn out to have done the same thing. It is the theme again: everybody was carrying it alone, and it weighs almost nothing shared.
+
+**Order of play**
+| Stage | Scenes | After |
+|---|---|---|
+| 1. One at a time | `meet-*`, and friendship hearts. Around heart 3 each one confesses that she left. The player spots the pattern first | 1-3 on |
+| 2. Together, dodging | `band-fridge`, `band-soup`, `band-main`, `band-hottest`, `band-flame` | 2-1 to 4-3 |
+| 3. Out with it | `reunion-doors`, `-terms`, `-sandwich`, `-encora`, `-poster`, `-song`, in that order, one per visit | 5-3, all six met |
+| 4. The show | `concert-pre`, the song, `concert-encore` in the blackout, the last chorus, `concert-post` | Straight after |
+
+(Shift numbers in this document count from 1, as the player sees them. In the data they count from 0.)
+
+# PART 4. HOW THEY VISIT
+- They are **guests after hours**. Nothing in the campaign waits for them. Once a world is cleared, a small light goes on at that stop on the map (Midnight's is a fridge door). Replaying a shift there, or Endless, may bring the guest in.
+- Suggested odds: certain on the first replay, then about one shift in three. Never in a boss shift. Never two entrances on one visit.
+- `MAX.PANTHEON.bonds` has the same shape as `MAX.BONDS`, so the Regulars seats, hearts and book can take them as they are. Two extra rules: `needs` (Al comes once two of them are found), and a heart waits until every band member who speaks in it has been met.
+- **Small effects** are heart 3 perks, all made from existing mods. None is simply better, except in character:
+
+| | Perk | Effect |
+|---|---|---|
+| Midnight | Door Left Open | Patience up 20%, walking down 4% |
+| Umami | More So | MAX food pays 20% more, GOOD food 10% less |
+| Al Dente | The Line | One broken combo forgiven, fire spreads 20% slower |
+| Hangry | It Is 11:52 | Customers 15% faster, speed tips 40% bigger |
+| Flambe | Everybody Look | MAX MODE 2 seconds longer, 10% score per burning station |
+| Mise | Already Done | Boards chop slowly by themselves, patience down 8% |
+
+The numbers are a first guess and have not been balanced with the bots.
+
+# PART 5. THE SONG: "SAVE ME A SEAT"
+For the composer. Words only; the tune is yours and must be original. Full lyric with singers: `MAX.PANTHEON.song`, or `node tools/validate-pantheon.mjs --print song`.
+
+**What it is:** a warm, strutting disco-soul number with a lump in its throat. Around 112 to 116 beats a minute, so that people cook to it. Major key, with one borrowed minor chord under "late".
+
+**The chorus**
+> Save me a seat! Save me a plate!
+> I know I'm late, I know I'm late!
+> Leave on the light, don't lock the door,
+> And when I'm home, just ask me:
+> One more? *(ONE MORE! ONE MORE!)*
+
+**The last chorus, where the others answer**
+> You saved my seat! You saved my plate!
+> I was so late! You said, "We'll wait!"
+> Left on the light, left wide the door,
+> So here we are, now ask us:
+> One more? *(ONE MORE! ONE MORE!)*
+
+**How to make it hummable**
+- Lines 1 and 2 are the hook: four beats each, two halves the same shape, the second half a step higher. Stress SEAT, PLATE, LATE, LATE. A child should have it after one hearing.
+- "One more?" is a rising question, two notes. The crowd answers with the same two notes turned upside down. That answer works alone as a jingle, so it can hide in the title theme and the results screen long before anybody knows why.
+- Keep the chorus within an octave. Nobody should need to be a goddess.
+
+| Section | Bars | Who and what |
+|---|---|---|
+| Intro | 4 | Fridge hum, one held note. The door opens: full chord |
+| Verse 1 | 8 | Bass and drums. Hangry, then Umami |
+| Lift 1 | 4 | Keys join. Midnight, very close |
+| Chorus 1 | 10 | All, and the crowd |
+| Verse 2 | 8 | Mise and keys, then Flambe and guitar |
+| Lift 2 | 4 | Midnight, smiling |
+| Chorus 2 | 10 | Add claps |
+| Clause | 4 | Bass alone. Al speaks. He did not know he had a solo |
+| Bridge | 8 | Encora and one soft organ. "It was never you", five times, once to each of them |
+| Blackout | 4 | **Silence.** This is where it stopped thirty years ago. The crowd brings it back |
+| Chorus 3 | 10 | Up a key, new words |
+| Last line | 4 | See below |
+
+**The last line.** It was blank because they all wanted to sing it. In the end they all do. Each has her own line of exactly five syllables, five notes, all at once, stacking into one chord. Then everyone sings a sixth note together: "More!" **Five notes for five courses, and one for seconds.** Bring them in one at a time in rehearsal versions, so that players can hear each line before they collide.
+
+**In the game (MAX-071):** every MAX plate adds a player to the band, in the order drums, bass, keys, voices, guitar, Encora. A burnt plate drops nobody; it makes Flambe shout "SORRY!" on the beat.
+
+**Where it may be heard early:** Midnight hums lines 1 and 2 from the day we meet her. No words, and never the last line.
+
+# PART 6. CUTTING ROOM
+Three or more drafts were written for each entrance. The best of those we did not use, in case somebody needs a spare:
+| | Kept | Cut |
+|---|---|---|
+| Midnight | "Do not turn on the big light." | "You are up late. So is the cheese." / "Close the door. You are letting the moon out." |
+| Umami | "Do not get up. Nobody did." | "You were about to say something. They always are." / "I was here before the chair." |
+| Al Dente | "Better not. I would only enjoy it." | "Nobody panic. I have a clipboard." / "I will not come in. I will stand here, firmly." |
+| Hangry | "WHICH OF YOU IS THE SANDWICH?" | "FEED ME, OR BE REMEMBERED." / "I have eaten nothing since breakfast, and I was RUDE to breakfast." |
+| Flambe | "I AM AN OVEN! ...Sorry. I am an oven." | "DO NOT LOOK AT ME! Sorry. Look at me a bit." / "HELLO! Sorry. Hello." (now her first chat line) |
+| Mise | "You are four minutes late. I had planned for five. Well done." | "Sit. I have prepared a sigh." / "Do not touch the bowls. Do not look at the bowls." |
