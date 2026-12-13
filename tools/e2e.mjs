@@ -221,7 +221,7 @@ await step('quit to map from pause (mouse), then BACK to title (mouse)', async (
 });
 await step('settings by mouse: change music slider, SFX slider, reduced motion', async () => {
   await pg.waitForTimeout(900); await click(pg, 1330, 676); await waitFor(pg, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await pg.waitForTimeout(600);
-  await click(pg, 700 + 420 * 0.25, 212); await click(pg, 700 + 420 * 0.5, 302); await click(pg, 1065, 572); await snap(pg, '12-settings');
+  await click(pg, 700 + 420 * 0.25, 196); await click(pg, 700 + 420 * 0.5, 264); await click(pg, 1065, 468); await snap(pg, '12-settings');
   const s = await pg.evaluate(() => MAX.save.get('settings')); must(Math.abs(s.music - 0.25) < 0.06 && Math.abs(s.sfx - 0.5) < 0.06 && s.reduced === true, JSON.stringify(s));
   await click(pg, 800, 822); await waitFor(pg, () => MAX.ui.screen === 'title', null, 3000, 'back from settings');
 });
