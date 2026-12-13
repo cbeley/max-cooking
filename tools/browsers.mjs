@@ -5,6 +5,7 @@ import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
 process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
@@ -21,7 +22,7 @@ for (const name of engines) {
   pg.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   await pg.addInitScript((r) => { const N = window.AudioContext || window.webkitAudioContext; if (!N) return; const W = class extends N { constructor(o) { super({ ...(o || {}), sampleRate: r }); } }; window.AudioContext = W; if (window.webkitAudioContext) window.webkitAudioContext = W; }, rate);
-  await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(1500);
+  await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(1500);
   const res = { engine: name, version: b.version(), ua: await pg.evaluate(() => navigator.userAgent.slice(-40)) };
   res.probe = await pg.evaluate(() => ({ dpr: devicePixelRatio, canvas: [document.getElementById('game').width, document.getElementById('game').height], roundRect: !!CanvasRenderingContext2D.prototype.roundRect, worker: (() => { try { const w = new Worker(URL.createObjectURL(new Blob(['postMessage(1)'], { type: 'text/javascript' }))); w.terminate(); return true; } catch (e) { return String(e.name); } })(), ls: (() => { try { localStorage.setItem('t', '1'); localStorage.removeItem('t'); return true; } catch (e) { return String(e.name); } })() }));
   await pg.screenshot({ path: path.join(out, name + '-title.png') });

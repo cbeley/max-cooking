@@ -1,14 +1,16 @@
-// Loads the whole game headlessly, the way index.html does, and hands back a fresh MAX.
-// This is the ONLY test file that knows how the game's files are found and started. When the code moves to ES modules, change this file alone.
+// Loads the whole built game without a browser and hands back a fresh MAX.
+// This is the ONLY file that knows how Node tests and tools start the game. It runs the same script as dist/max-cooking.html,
+// and builds it first when the source has changed.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { ensureBuilt } from '../../tools/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const ORDER = [...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
-const SCRIPTS = ORDER.map((file) => new vm.Script(read(file), { filename: path.join(ROOT, file) }));
+const BUNDLE = (await ensureBuilt()).replace(/html$/, 'js');
+const SCRIPT = new vm.Script(fs.readFileSync(BUNDLE, 'utf8'), { filename: BUNDLE });
 
 /**
  * Source text of some layers of the game (folders of src/), for checks that can only be made by reading code.
@@ -226,7 +228,7 @@ export function loadGame(o = {}) {
   vm.createContext(win);
   win.Math = vm.runInContext('Math', win);
   win.Math.random = seeded(o.noise || 12345);
-  for (const s of SCRIPTS) s.runInContext(win);
+  SCRIPT.runInContext(win);
   const MAX = win.MAX;
   MAX.headless = !o.reactions;
   MAX.manual = true;

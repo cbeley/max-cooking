@@ -7,6 +7,7 @@
 import { createRequire } from 'module';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
 process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
@@ -19,7 +20,7 @@ async function launch() {
   const o = engine === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--js-flags=--expose-gc', '--enable-precise-memory-info'] } : {};
   const b = await pw[engine].launch(o), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr }), pg = await ctx.newPage(), errs = [];
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(600);
+  await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(600);
   return { b, pg, errs };
 }
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };

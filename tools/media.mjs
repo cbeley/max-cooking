@@ -8,6 +8,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 
 const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max-cooking/pw') + '/x.js');
 const { chromium } = req('playwright-core');
@@ -61,7 +62,7 @@ await page.addInitScript(() => {
   performance.now = () => clock;
   window.requestAnimationFrame = () => 0;
 });
-await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+await page.goto(pathToFileURL(await ensureBuilt()).href);
 await page.waitForTimeout(400);
 
 await page.evaluate(() => {

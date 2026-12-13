@@ -1,11 +1,13 @@
-// The client double-clicks a file, offline. Both the source page and the one-file build must start a shift that way,
-// with no errors and with music, on a 48 kHz device (the rate that once made music silent on Macs).
+// The client double-clicks a file, offline. The built game must start a shift that way, with no errors and with music, on a
+// 48 kHz device (the rate that once made music silent on Macs). The development page must do the same through the dev server.
+// index.html in the root is not opened here: on a branch it is an older build, and on main `build.mjs --check` proves it is this one.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createServer } from 'vite';
 
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(import.meta.dirname, '../..');
 
 /** Loudness of the music bus over `sec` seconds. */
 const musicLevel = (page, sec = 2.5) => page.evaluate(async (sec) => {
@@ -23,24 +25,29 @@ const musicLevel = (page, sec = 2.5) => page.evaluate(async (sec) => {
   return { rms: Math.sqrt(sum / n), rate: context.sampleRate, state: context.state };
 }, sec);
 
-for (const [name, file] of [['source index.html', 'index.html'], ['built max-cooking.html', 'dist/max-cooking.html']]) {
-  test(`${name} starts a shift from file://`, async ({ page, context }) => {
-    let target = path.join(root, file);
-    if (file.startsWith('dist/')) { // alone in an empty folder, so a forgotten dependency cannot be found by accident
+for (const name of ['built game from file://', 'development page from npm run dev']) {
+  const built = name.startsWith('built');
+  test(`${name} starts a shift`, async ({ page, context }) => {
+    let target, server;
+    if (built) { // alone in an empty folder, so a forgotten dependency cannot be found by accident
       const copy = test.info().outputPath('game.html');
-      fs.copyFileSync(target, copy);
-      target = copy;
+      fs.copyFileSync(path.join(root, 'dist/max-cooking.html'), copy);
+      target = pathToFileURL(copy).href;
+    } else {
+      server = await createServer({ root, logLevel: 'warn', server: { host: '127.0.0.1', port: 5199, strictPort: false } });
+      await server.listen();
+      target = server.resolvedUrls.local[0];
     }
     const errors = [], requests = [];
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); });
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('request', (r) => requests.push(r.url()));
-    await context.setOffline(true);
+    if (built) await context.setOffline(true);
     await page.addInitScript(() => {
       const Native = window.AudioContext;
       window.AudioContext = class extends Native { constructor(o) { super({ ...o, sampleRate: 48000 }); } };
     });
-    await page.goto(pathToFileURL(target).href);
+    await page.goto(target);
 
     // Real key presses through the menus until the countdown is over and the chef can move.
     const playing = () => page.evaluate(() => MAX.game.mode === 'play' && !MAX.game.frozen && !MAX.ui.screen);
@@ -60,8 +67,8 @@ for (const [name, file] of [['source index.html', 'index.html'], ['built max-coo
     expect(music).toMatchObject({ rate: 48000, state: 'running' });
     expect(music.rms).toBeGreaterThan(0.005);
     expect(errors).toEqual([]);
-    expect(requests.filter((u) => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:'))).toEqual([]);
-    if (file.startsWith('dist/')) expect(requests.filter((u) => u.startsWith('file:'))).toHaveLength(1);
+    if (built) expect(requests.filter((u) => !u.startsWith('data:') && !u.startsWith('blob:'))).toEqual([target]);
     await page.screenshot({ path: test.info().outputPath('playing.png') });
+    await server?.close();
   });
 }

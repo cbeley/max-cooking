@@ -1,7 +1,8 @@
-// usage: node tools/shot.mjs "index.html?bot=1" out.png [--w 1600 --h 900 --wait 800 --eval "js"] (--eval may return a value/promise; it's printed)
+// usage: node tools/shot.mjs "dist/max-cooking.html?bot=1" out.png [--w 1600 --h 900 --wait 800 --eval "js"] (--eval may return a value/promise; it's printed)
 import { createRequire } from 'module';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const [page0, out, ...r] = process.argv.slice(2);
@@ -13,6 +14,7 @@ const pg = await b.newPage({ viewport: { width: +opt('w', 1600), height: +opt('h
 let bad = 0;
 pg.on('console', (m) => { if (m.type() === 'error') { bad++; console.log('CONSOLE ERROR', m.text()); } else if (m.type() === 'log') console.log(m.text()); });
 pg.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', e.stack); });
+await ensureBuilt(); // also for tools/sheet.html, which uses dist/max-cooking.js
 await pg.goto(pathToFileURL(path.join(root, file)).href + (query ? '?' + query : ''));
 await pg.waitForTimeout(+opt('wait', 800));
 const ev = opt('eval'); if (ev) { const v = await pg.evaluate(ev); if (v !== undefined) console.log(typeof v === 'string' ? v : JSON.stringify(v)); await pg.waitForTimeout(150); }
