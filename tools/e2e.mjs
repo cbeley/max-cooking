@@ -14,7 +14,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
 const timeline = +arg('timeline', 0); // seconds between screenshots during the first hand-play (also plays the full first 60 s); needs --shot
-const URL_ = pathToFileURL(await ensureBuilt()).href;
+const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
 

@@ -5,7 +5,7 @@ const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k)
 const list = opt('only', '0-1,1-1,2-1,3-1,4-1,0-2').split(','); let bad = 0; const f = (x, w = 7) => x.toFixed(1).padStart(w);
 console.log(`shift  music   sfx  output  peak | music-sfx  buried%  | sfx hits over music, median / loudest 10% | gap s  score`);
 await Promise.all([0, 1, 2].map(async () => { while (list.length) {
-  const id = list.shift(), [w, s] = id.split('-'), { b, pg } = await open(rate, 'dist/max-cooking.html', (t, m) => { if (t === 'error') { bad++; console.log(id, t, m); } });
+  const id = list.shift(), [w, s] = id.split('-'), { b, pg } = await open(rate, 'dist/max-cooking.html?splash=0', (t, m) => { if (t === 'error') { bad++; console.log(id, t, m); } });
   await pg.waitForTimeout(2500); await pg.keyboard.press('Home'); await pg.waitForTimeout(800);
   await pg.evaluate(([w, s, k]) => { MAX.noSave = true; MAX.ui.show(null); MAX.bot.start(k); MAX.startShift({ world: w, shift: s, players: 1, upgrades: [] }); }, [+w, +s, skill]); await pg.waitForTimeout(+s === 2 ? 5500 : 4200); await tap(pg); await pg.waitForTimeout(8000); await take(pg);
   await pg.evaluate(() => { window.tune = [0, 0]; setInterval(() => { const P = MAX.music._engine.players.at(-1), l = P && P.song.parts.find((p) => p.lead); if (l) { tune[1]++; if (MAX.music.isMax || MAX.music.intensity > (l.lo || 0) - .03) tune[0]++; } }, 50); }); await pg.waitForTimeout(sec * 1000); const [M, S, O] = await take(pg), score = await pg.evaluate(() => MAX.game.score + ' ' + MAX.music.track + ', tune on ' + Math.round(100 * tune[0] / tune[1]) + '% of the time'); await b.close();
