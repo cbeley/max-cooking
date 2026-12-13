@@ -7,10 +7,11 @@
   const WIN = { good: 1, perfect: 1.35, max: 1.6, burn: 1.78 };          // p at which each stage begins
   const DWELL = { good: 4, perfect: 2.8, max: 2.1 };                     // seconds spent in each stage
   const BASE_Q = { good: 1, perfect: 1.5, max: 2.25, burnt: 1 }, Q_VAL = { good: 0, perfect: 1, max: 2, burnt: -1 };
+  const TAP = 0.22, HOLD = 0.34, BUF = 0.16; // grab: shorter than TAP is a tap, longer winds up a throw (HOLD when it just placed something); early presses wait BUF
   const BEAT = 0.42, CHEF_R = 25, FLAMMABLE = { counter: 1, board: 1, pan: 1, pot: 1, grill: 1, fryer: 1, oven: 1 };
   // patience / win (doneness windows) / fire (spread) / boss (appetite) / score are multipliers; help: which shifts show next-step arrows
   const DIFFICULTY = {
-    chill: { patience: 1.7, win: 1.5, fire: 0, boss: 0.65, score: 1, spawn: 1.1, help: () => true },
+    chill: { patience: 1.7, win: 1.5, fire: 0, boss: 0.46, score: 1, spawn: 1.1, help: () => true },
     cook: { patience: 1, win: 1, fire: 1, boss: 1, score: 1, spawn: 1, help: (g) => !g.endless && g.world === 0 && g.shift < 2 },
     max: { patience: 0.8, win: 0.85, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95, help: () => false },
   };
@@ -228,6 +229,10 @@
     if (!res.hand && st.item === item && (st.type === 'counter' || st.type === 'board')) ch.undo = { st, item };
     return true;
   }
+  /** The tap found no home: say why, or put it on the floor. */
+  function setDown(ch) { if (ch.target && (ch.deny || !ch.targetOk)) deny(ch); else dropItem(ch); }
+  /** Running at something that would take what we hold? Then a tap made a little early should wait for it. */
+  function placeAhead(ch) { for (let d = 60; d <= 130; d += 14) { const st = stationAt(ch.x + ch.fx * d, ch.y + ch.fy * d); if (st && st.type !== 'belt') return !!accepts(st, ch.item); } return false; }
   function deny(ch) {
     const st = ch.target, it = ch.item, x = st.x, y = st.y - 66; let t = 'NO ROOM';
     if (st.fire > 0) t = 'FIRE!';
@@ -354,7 +359,7 @@
       ch.dashBuf = 0; ch.dashT = 0.17; ch.dashCd = 0.6 * m.dashCd; const l = im > 0.2 ? im : 1, dx = im > 0.2 ? ix / l : ch.fx, dy = im > 0.2 ? iy / l : ch.fy; ch.dx = dx; ch.dy = dy;
       MAX.emit('dash', { x: ch.x, y: ch.y, id: ch.id });
     }
-    const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1); ch.slow = Math.max(0, (ch.slow || 0) - dt);
+    const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1); ch.slow = Math.max(0, (ch.slow || 0) - dt);
     if (ch.dashT > 0) { ch.dashT -= dt; const v = 880 * m.dashPower * (orbit ? 0.9 : 1); ch.vx = ch.dx * v; ch.vy = ch.dy * v; if (ch.dashT <= 0) { ch.vx = ch.dx * top * 1.15; ch.vy = ch.dy * top * 1.15; } }
     else {
       const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1), a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
@@ -369,10 +374,11 @@
     if (moved < 0.4 * hyp(mx, my)) { ch.vx = clamp((ch.x - bx) / dt, -900, 900); ch.vy = clamp((ch.y - by) / dt, -900, 900); }
     if (ch.moving) { ch.walk += moved * 0.045; ch.stepAcc += moved; if (ch.stepAcc > 74) { ch.stepAcc = 0; MAX.emit('step', { x: ch.x, y: ch.y, id: ch.id }); } }
 
+    if (pressGrab) { ch.buf = BUF; ch.used = false; ch.pend = 0; } // before the stun check: a press just before waking up counts
+    if (pressAct) { ch.actBuf = BUF; ch.actArm = true; } else ch.actBuf = (ch.actBuf || 0) - dt;
     findTarget(ch); if (stunned) return;
 
     // GRAB: instant on press; keep holding to wind up a throw
-    if (pressGrab) { ch.buf = 0.16; ch.used = false; }
     if (inp.grab && !ch.used && !ch.charging && ch.buf > 0) {
       if (!ch.item) { if (tryTake(ch)) { ch.used = true; ch.buf = 0; } }
       else if (tryPlace(ch)) { ch.used = true; ch.buf = 0; ch.holdT = 0; }
@@ -381,22 +387,26 @@
     if (ch.undo) { // still holding after setting it on a counter: we meant to throw it
       ch.holdT += dt;
       if (!inp.grab || ch.item || ch.undo.st.item !== ch.undo.item) ch.undo = null;
-      else if (ch.holdT > 0.2) { ch.item = ch.undo.item; ch.undo.st.item = null; ch.undo = null; ch.charging = true; ch.chargeT = 0.16; ch.deny = false; }
+      else if (ch.holdT > HOLD) { ch.item = ch.undo.item; ch.undo.st.item = null; ch.undo = null; ch.charging = true; ch.chargeT = TAP; ch.deny = false; }
     }
     if (!inp.grab && ch.buf > 0 && !ch.item && !ch.used && tryTake(ch)) { ch.used = true; ch.buf = 0; }
     if (ch.charging) {
       if (!ch.item) ch.charging = false;
       else if (relGrab || !inp.grab) {
-        if (ch.chargeT < 0.19) { if (!tryPlace(ch)) { if (ch.target && ch.deny) deny(ch); else dropItem(ch); } ch.undo = null; } else throwItem(ch);
+        if (ch.chargeT < TAP) { if (!tryPlace(ch)) { if (ch.moving && placeAhead(ch)) ch.pend = BUF; else setDown(ch); } ch.undo = null; } else throwItem(ch);
+        ch.used = true; ch.buf = 0; // this press is spent: without this the still-open buffer grabbed the item straight back
         ch.charging = false;
-      } else { ch.chargeT += dt; ch.charge = clamp((ch.chargeT - 0.16) / (0.6 / m.throwCharge), 0, 1); if (ch.chargeT > 0.16) aimAt(ch); }
+      } else { ch.chargeT += dt; ch.charge = clamp((ch.chargeT - TAP) / (0.6 / m.throwCharge), 0, 1); if (ch.chargeT >= TAP) aimAt(ch); }
     }
+    if (ch.pend > 0) { ch.pend -= dt; if (!ch.item) ch.pend = 0; else if (tryPlace(ch)) ch.pend = 0; else if (ch.pend <= 0) setDown(ch); }
     if (!ch.charging) { ch.charge = 0; ch.aim = null; }
 
     // ACTION: chop or fight fire
-    if (inp.action && !(ch.item && ch.item.kind !== 'ext' && !choppable(ch.item))) {
+    if (!inp.action && ch.actBuf <= 0) ch.actArm = false;
+    if ((inp.action || (ch.actBuf > 0 && ch.actArm)) && !(ch.item && ch.item.kind !== 'ext' && !choppable(ch.item))) {
       const st = ch.actTarget;
-      if (ch.item && choppable(ch.item)) { const b = ch.target; if (pressAct && b && b.type === 'board' && !b.item && ch.targetOk) { place(b, ch.item, ch, false); ch.item = null; findTarget(ch); } }
+      if (ch.item && choppable(ch.item)) { const b = ch.target; if (ch.actArm && b && b.type === 'board' && !b.item && ch.targetOk) { place(b, ch.item, ch, false); ch.item = null; ch.actArm = false; findTarget(ch); } }
+      else if (!inp.action) { /* a buffered tap only ever places */ }
       else if ((ch.item || (st && st.fire > 0)) && spray(ch, dt)) { /* sprayed */ }
       else if (st && st.type === 'board' && choppable(st.item)) {
         ch.chopping = true; st.chopBy = g.t;
@@ -430,14 +440,15 @@
   }
   /** Pushing straight at the very edge of a station slides you round it. */
   function cornerAssist(ch, ix, iy, dt) {
-    const v = 210 * dt, E = CHEF_R + 5, c = Math.floor((ch.x - OX) / T), r = Math.floor((ch.y - OY) / T);
+    const v = 210 * dt, E = CHEF_R + 5, N = ch.targetOk ? 14 : 30, // give way less when pushing at something usable
+      c = Math.floor((ch.x - OX) / T), r = Math.floor((ch.y - OY) / T);
     if (Math.abs(ix) > 0.7 && Math.abs(iy) < 0.35) {
       const s = Math.sign(ix), cn = Math.floor((ch.x + s * E - OX) / T); if (cn === c) return; const o = ch.y - OY - r * T;
-      if (isSolid(cn, r)) { if (o < 18 && !isSolid(cn, r - 1) && !isSolid(c, r - 1)) ch.y -= v; else if (o > 62 && !isSolid(cn, r + 1) && !isSolid(c, r + 1)) ch.y += v; }
+      if (isSolid(cn, r)) { if (o < N && !isSolid(cn, r - 1) && !isSolid(c, r - 1)) ch.y -= v; else if (o > T - N && !isSolid(cn, r + 1) && !isSolid(c, r + 1)) ch.y += v; }
       else if (o < E && isSolid(cn, r - 1)) ch.y += v; else if (o > T - E && isSolid(cn, r + 1)) ch.y -= v;
     } else if (Math.abs(iy) > 0.7 && Math.abs(ix) < 0.35) {
       const s = Math.sign(iy), rn = Math.floor((ch.y + s * E - OY) / T); if (rn === r) return; const o = ch.x - OX - c * T;
-      if (isSolid(c, rn)) { if (o < 18 && !isSolid(c - 1, rn) && !isSolid(c - 1, r)) ch.x -= v; else if (o > 62 && !isSolid(c + 1, rn) && !isSolid(c + 1, r)) ch.x += v; }
+      if (isSolid(c, rn)) { if (o < N && !isSolid(c - 1, rn) && !isSolid(c - 1, r)) ch.x -= v; else if (o > T - N && !isSolid(c + 1, rn) && !isSolid(c + 1, r)) ch.x += v; }
       else if (o < E && isSolid(c - 1, rn)) ch.x += v; else if (o > T - E && isSolid(c + 1, rn)) ch.x -= v;
     }
   }
@@ -472,12 +483,12 @@
     st.stage = s;
     if (s === 'burnt') { f.burnt = true; f.q = 'good'; g.stats.burnt++; MAX.emit('burnt', { x: st.x, y: st.y, ing: f.ing }); ignite(st); } else { f.q = s; MAX.emit('cookstage', { stage: s, x: st.x, y: st.y, ing: f.ing }); }
   }
-  function ignite(st) { if (st.fire > 0) return; st.fire = 0.5; st.fireAge = 0; st.spread = 0; g.stats.fires++; MAX.emit('fire', { x: st.x, y: st.y }); }
+  function ignite(st) { if (st.fire > 0) return; st.fire = 0.3; st.fireAge = 0; st.spread = 0; g.stats.fires++; MAX.emit('fire', { x: st.x, y: st.y }); }
   function stepStations(dt) {
     const m = g.mods; let burning = 0; for (const s of g.stations) if (s.fire > 0) burning++;
     for (const st of g.stations) {
       if (st.fire > 0) {
-        const tended = g.t - (st.tended || -9) < 0.3; st.fireAge += dt; if (!tended) { st.fire = Math.min(1, st.fire + dt * 0.18); st.spread += dt * m.fireSpread * g.diff.fire; } // fighting a fire holds it back
+        const tended = g.t - (st.tended || -9) < 0.3; st.fireAge += dt; if (!tended) { st.fire = Math.min(1, st.fire + dt * 0.1); st.spread += dt * m.fireSpread * g.diff.fire; } // fighting a fire holds it back
         const it = st.item; if (it && it.kind === 'food' && !it.burnt && st.fireAge > 4) { it.burnt = true; it.q = it.q || 'good'; }
         if (st.spread > 8.5) {
           st.spread = 0; const near = [];
@@ -548,7 +559,7 @@
   const dareOk = (id) => (g.endless || g.world > 0 || g.shift > 0) && MAX.RECIPES[id].parts.some((k) => !/\.(raw|chopped)$/.test(k));
   function spawnCustomer() {
     const used = new Set(g.customers.filter((c) => c.state !== 'leave' && c.state !== 'angry').map((c) => c.slot)), free = []; for (let i = 0; i < SLOTS; i++) if (!used.has(i)) free.push(i);
-    if (!free.length) return; const mid = g.passX, slot = free.sort((a, b) => Math.abs(slotX(a) - mid) - Math.abs(slotX(b) - mid))[free.length > 2 && rnd() < 0.35 ? 1 : 0], x = slotX(slot), fromL = slot < SLOTS / 2, folk = (MAX.art && Object.keys(MAX.art.customer || {})) || [], p = patienceFor(g.forceOrder || (g.forceOrder = nextOrder())), recipe = g.forceOrder; g.forceOrder = null;
+    if (!free.length) return; const mid = g.passX, slot = free.sort((a, b) => Math.abs(slotX(a) - mid) - Math.abs(slotX(b) - mid))[free.length > 2 && rnd() < 0.35 ? 1 : 0], x = slotX(slot), fromL = slot < SLOTS / 2, folk = (MAX.art && MAX.art.customerIds) || [], p = patienceFor(g.forceOrder || (g.forceOrder = nextOrder())), recipe = g.forceOrder; g.forceOrder = null;
     const here = g.customers.map((c) => c.type), pool = folk.filter((f) => here.indexOf(f) < 0), c = { uid: uid++, type: pick(pool.length ? pool : folk.length ? folk : FALLBACK_FOLK), recipe, slot, x: fromL ? -70 : 1670, y: 254, tx: x, state: 'enter', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: rnd() * 9, walk: 0, boss: false, dare: dareOk(recipe) && rnd() < 0.1 };
     g.customers.push(c); MAX.emit('customer_in', { x, y: 200, recipe, uid: c.uid, dare: c.dare });
   }
@@ -614,7 +625,7 @@
   /** Advance the game by dt seconds in fixed 1/60 steps. Only runs in mode 'play' and when not frozen. */
   MAX.update = function (dt) {
     acc += dt; let n = 0;
-    while (acc >= STEP - 1e-9) { acc -= STEP; if (g.mode !== 'play' || g.frozen) { acc = 0; break; } step(STEP); if (++n > 36000) break; }
+    while (acc >= STEP - 1e-9) { acc -= STEP; if (g.mode !== 'play' || g.frozen) { acc = 0; if (g.frozen && MAX.input.settle) MAX.input.settle(); break; } step(STEP); if (++n > 36000) break; }
   };
 
   // ---- Planner: what should this chef do next? Feeds the tutorial arrow; bots and tests use it too. ----------

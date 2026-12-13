@@ -68,7 +68,7 @@
               '...4.v.##.^.P...',
               '...6........F...',
               '####E.a..b.T####'] },
-      { name: 'DJ Slurpquake', boss: { hp: [56, 95] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
+      { name: 'DJ Slurpquake', boss: { hp: [55, 95] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
         recipes: ['onigiri', 'soba', 'tempuraudon', 'tonkotsu', 'dragonroll', 'dragonramen'], crates: ['rice', 'seaweed', 'noodle', 'pork', 'egg', 'shrimp', 'avocado'],
         map: ['#2#D##TSSSST#D2#',
               '................',
@@ -100,7 +100,7 @@
               '................',
               '....a......b....',
               '##1#FF#E#OO#7###'] },
-      { name: 'Scorchard the Unspiced', boss: { hp: [62, 110] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
+      { name: 'Scorchard the Unspiced', boss: { hp: [98, 165] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
         recipes: ['elote', 'guac', 'alpastor', 'quesabirria', 'tlayuda', 'molcajete'], crates: ['avocado', 'tortilla', 'corn', 'cheese', 'pork', 'pineapple', 'beef', 'chili'],
         map: ['#4#2#DSSSSSD#2#4',
               '................',
@@ -132,7 +132,7 @@
               '............VV3.',
               '..a....b........',
               'E####D##########'] },
-      { name: 'Nonna Magma', boss: { hp: [94, 160] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
+      { name: 'Nonna Magma', boss: { hp: [103, 172] }, duration: 150, patience: 1.15, spawn: [0, 0], max: [2, 3],
         recipes: ['cacio', 'focaccia', 'arrabbiata', 'parm', 'margherita', 'timpano'], crates: ['noodle', 'cheese', 'dough', 'tomato', 'chili', 'chicken', 'basil'],
         map: ['#2#7#DSSSSSD#7#2',
               '................',
@@ -164,7 +164,7 @@
               '..4#...#..PP#...',
               '.......#........',
               'T..a.......b...E'] },
-      { name: 'Glorbulon the Peckish', boss: { hp: [64, 108] }, duration: 160, patience: 1.2, spawn: [0, 0], max: [2, 3],
+      { name: 'Glorbulon the Peckish', boss: { hp: [73, 118] }, duration: 160, patience: 1.2, spawn: [0, 0], max: [2, 3],
         recipes: ['lavacake', 'pavlova', 'croquembouche', 'volauvent', 'wellington', 'supernova'], crates: ['chocolate', 'icecream', 'egg', 'strawberry', 'dough', 'lobster', 'mushroom', 'beef'],
         map: ['#2#8#DSSSSSD#8#2',
               '................',
@@ -185,13 +185,14 @@
           '.....#BBBB#.....',
           '................',
           '###.a......b.###'] });
-  // Score needed for 1, 2, 3 stars: STARS[world][shift] = [solo, duo]. Tuned with tools/sim-test.mjs --tune.
+  // Score needed for 1, 2, 3 stars: STARS[world][shift] = [solo, duo]. About 20 / 55 / 100% of what the average bot (no upgrades, cook) scores; bosses: of its winning runs.
+  // Scores follow balance: after changing prices, spawns, combos, fire or boss HP, measure again with tools/playtest.mjs --runs 40.
   const STARS = (MAX.STAR_TABLE = [
-    [[[300, 900, 1700], [500, 1500, 2800]], [[500, 1500, 2800], [900, 2600, 4800]], [[700, 1800, 3400], [1200, 3200, 6000]]],
-    [[[400, 1200, 2200], [700, 2100, 3900]], [[500, 1600, 3000], [900, 2800, 5200]], [[800, 2000, 3700], [1300, 3500, 6500]]],
-    [[[400, 1200, 2200], [700, 2100, 3900]], [[600, 1700, 3200], [1000, 3000, 5600]], [[800, 2100, 3900], [1400, 3700, 6800]]],
-    [[[400, 1300, 2400], [700, 2200, 4100]], [[600, 1800, 3300], [1000, 3100, 5800]], [[800, 2200, 4000], [1400, 3800, 7000]]],
-    [[[400, 1300, 2500], [700, 2300, 4300]], [[600, 1900, 3500], [1100, 3300, 6100]], [[900, 2300, 4300], [1500, 4000, 7500]]],
+    [[[650, 1800, 3300], [1250, 3400, 6200]], [[1500, 4100, 7400], [2600, 7200, 13000]], [[900, 2400, 4500], [1800, 5000, 9200]]],
+    [[[900, 2500, 4600], [1700, 4700, 8500]], [[700, 1900, 3400], [1700, 4600, 8400]], [[600, 1700, 3000], [1250, 3400, 6200]]],
+    [[[800, 2300, 4100], [1700, 4700, 8600]], [[850, 3000, 5400], [3000, 8300, 15100]], [[1250, 3500, 6300], [2600, 7100, 12900]]],
+    [[[1050, 2900, 5300], [2200, 6200, 11200]], [[1100, 3100, 5600], [3000, 8300, 15100]], [[1250, 3400, 6200], [2500, 7000, 12700]]],
+    [[[800, 2100, 3900], [1450, 4000, 7300]], [[650, 2200, 4000], [2200, 6000, 10800]], [[750, 2100, 3700], [1450, 3900, 7100]]],
   ]);
 
   function endlessDef(w) {

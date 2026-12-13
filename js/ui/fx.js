@@ -92,17 +92,18 @@
   }
 
   // ---------- text + shockwaves ----------
-  const texts = [], waves = [];
+  const texts = [], waves = []; let ruler = null;
+  function widthOf(s, size) { if (!ruler) ruler = document.createElement('canvas').getContext('2d'); ruler.font = '900 100px ' + FONT; return ruler.measureText(String(s)).width * size / 100 + size * 0.3; }
   function text(str, x, y, o) {
     o = o || {};
     if (texts.length > 26) texts.shift();
     // Callouts from the same moment stack upwards; older ones in the way bow out quickly.
-    const size = o.size || 34, half = String(str).length * size * 0.34;
+    let size = o.size || 34, wide = widthOf(str, size); if (wide > W - 80) { size *= (W - 80) / wide; wide = W - 80; } const half = wide / 2; x = clamp(x, half + 20, W - half - 20); // never off the screen, whatever the font
     for (const q of texts) {
-      const qy = q.y - q.rise * Math.min(1, q.t / q.life); if (!!o.screen !== q.screen || Math.abs(q.x - x) > half + q.s.length * q.size * 0.34 || Math.abs(qy - y) > (size + q.size) * 0.55) continue;
+      const qy = q.y - q.rise * Math.min(1, q.t / q.life); if (!!o.screen !== q.screen || Math.abs(q.x - x) > half + q.half || Math.abs(qy - y) > (size + q.size) * 0.55) continue;
       if (q.t < 0.12 && !o.screen) y = qy - (size + q.size) * 0.56; else q.t = Math.max(q.t, q.life - 0.14);
     }
-    texts.push({ s: String(str), x: clamp(x, 90, W - 90), y: clamp(y, 175, H - 30), t: 0, life: o.life || 1, size: o.size || 34, col: o.color || '#fff', rot: o.rot == null ? rnd(-0.09, 0.09) : o.rot, rise: o.rise == null ? 70 : o.rise, rainbow: !!o.rainbow, screen: !!o.screen });
+    texts.push({ s: String(str), x, half, y: clamp(y, 175, H - 30), t: 0, life: o.life || 1, size, col: o.color || '#fff', rot: o.rot == null ? rnd(-0.09, 0.09) : o.rot, rise: o.rise == null ? 70 : o.rise, rainbow: !!o.rainbow, screen: !!o.screen });
   }
   function wave(x, y, o) { o = o || {}; if (waves.length > 16) waves.shift(); waves.push({ x, y, t: 0, life: o.life || 0.45, r: o.r || 130, col: o.color || '#fff', w: o.w || 14 }); }
   const backOut = (t) => { t = clamp(t, 0, 1) - 1; return 1 + t * t * (2.9 * t + 1.9); };
