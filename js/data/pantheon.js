@@ -262,4 +262,76 @@
     'al shocked: I had a speech. I have had it for years. It had SUBHEADINGS.',
     'bandit smug: Pal. Look at your foot.',
     'al love: Yes. It has been over the line for some time.');
+
+  // ---- HANGRY: wants to be loved in the minute BEFORE she is fed --------------------------------------
+  cast('hangry', 'Hangry', 'Goddess of the Hour Before Lunch', 'Starter', '#1f6fd6', 'Two voices. Before a bite: a siege. After a bite: your favourite auntie. It can turn in the middle of a word.');
+  scene('meet-hangry', '2-2', ['hangry'],
+    'baron shocked: Every clock says 11:52. And all the cutlery is facing the door.',
+    'hangry angry: WHICH OF YOU IS THE SANDWICH?',
+    'scorchard shocked: I AM A DRAGON AND I WOULD LIKE TO GO HOME.',
+    'hangry angry: I WILL WEAR THIS KITCHEN AS A HAT! I WILL... is that a pickle?',
+    'rosa neutral: It is. Open.',
+    'hangry love: Oh, that is GORGEOUS. Oh, look at you all. Are you sleeping? Who knitted that?',
+    'hangry happy: Hangry. Goddess of the Hour Before Lunch. Sorry about your door, petal.',
+    'baron neutral: What door?');
+  friend('hangry', {
+    joins: '2-2', favourite: 'hotchicken', likes: ['alpastor', 'horseshoe', 'parm'],
+    hint: 'A SANDWICH. One that fights back. I left a very good job for one like it.',
+    found: 'That is the one. That is the one I went out for. ...No, pumpkin, it is only the chilies.',
+    power: { name: 'It Is 11:52', rule: 'She makes the brave braver.', misfire: 'She also makes everybody in the street hungry, at once, and they can all see you.' },
+    chat: [
+      'Step back, sweet pea. It is 11:49 and I can smell your ankles.',
+      'I HAVE NEVER LOVED ANYTHING! ...Is that gravy? I love everything.',
+      'I could carry you home over one shoulder. Ask nicely. Bring crisps.',
+      'Never send a letter before lunch. That is how I lost a duchy.',
+      'Flexing? No, petal. This is just how I hold a napkin.',
+      'I have forgiven all my enemies except one vending machine.',
+      'You have a crumb on your lip. I have not decided which of us gets it.',
+      'Every war in history started at 11:52. Do not look it up. EAT.',
+      'Umami says I stomp. I do not stomp. The floor flinches.',
+      'I once challenged the sea. It had snacks in it. We are very close now.',
+      'Somebody said "you are not you when you are hungry". I am. That is the problem.',
+    ],
+  });
+  heart('hangry', '2-2', note('hotchicken', 'Written Before AND After', 'MAKE IT NOW. MAKE IT HOT. HURRY. ...and toast the bun, my darling, and put your feet up, and thank you.'),
+    'hangry angry: WHERE IS MY LUNCH? I WILL FIGHT THE MOON!',
+    'rosa neutral: One minute. Arm-wrestle me while you wait.',
+    'hangry shocked: That elbow. I KNOW that elbow. You are LA CUCHARA!',
+    'rosa smug: And you are losing.',
+    'hangry love: I had your POSTER! Put me through a table! Please! Any table!',
+    'baron neutral: Might I suggest the other one, madam? That one has my tea on it.');
+  heart('hangry', '2-2', title('hat', 'Worn As a Hat', 'She threatened to wear your kitchen as a hat. You fed her. This is the highest honour she gives.'),
+    'max neutral: So... why the kitten lunchbox?',
+    'hangry happy: A friend used to fill it, pumpkin. Tiny bowl, tiny lid. "Hangry: 11:50."',
+    'hangry happy: Two minutes before I turned. Every day. She had me TIMED.',
+    'max happy: What is in it now?',
+    'hangry sad: The label.',
+    'max love: ...Give it here. Cheese, or ham?',
+    'hangry love: Oh, petal. Both.');
+  heart('hangry', '3-0', perk('hangry', 'It Is 11:52', 'bolt', 'Customers come 15% faster, and speed tips are 40% bigger. They are HUNGRY.', (m) => { x(m, 'spawnRate', 1.15); x(m, 'tipMult', 1.4); }),
+    'scorchard neutral: YOU COULD CRUSH A CITY. WHY DO YOU SELL SANDWICHES?',
+    'hangry sad: I skipped lunch once. Before our last show. And I said a thing to a friend.',
+    'hangry sad: "We would be better without you." Then I stormed off to find a sandwich.',
+    'hangry sad: When I came back there was no band. I did that. Me and my mouth.',
+    'hangry sad: I never mean what I say at 11:52. She had a watch on each wrist, and she did not know.',
+    'scorchard sad: AND THE SANDWICH?',
+    'hangry love: I make one every day, in case she walks past. So. It turned into a shop.');
+  heart('hangry', '4-1', outfit('hangry', 'sunday', 'Nobody Is In Trouble', 'Butter yellow off-the-shoulder sundress with pockets, plait over one shoulder, arms out. The boots stay.'),
+    'hangry angry: IT IS 11:52! EVERYBODY GET BACK! I AM GOING TO SAY SOMETHING!',
+    'nonna neutral: So say it. I am sitting down.',
+    'hangry angry: IT WILL BE TERRIBLE!',
+    'nonna neutral: I raised forty chefs. I have been called things by a VOLCANO. Say it.',
+    'hangry sad: ...Those curtains are a bit heavy for the room.',
+    'nonna shocked: THAT is the monster? That? They ARE heavy! Come here!',
+    'hangry love: But I have not had a bite yet. Nonna. I have not HAD one yet.',
+    'nonna love: I know. First the hug. Then the soup.');
+  heart('hangry', '4-2', photo('hangry', 'Eleven Fifty', 'Two women on one step, sharing a tiny bowl. One is enormous, one is immaculate, and both have sauce on their chins.'),
+    'mise neutral: Hangry. Bowl: one. Time: 11:50. Do not make a fuss.',
+    'hangry shocked: You still have the LABELS?',
+    'mise sad: I wrote one every day. I did not know where to send them.',
+    'hangry sad: How many are there?',
+    'mise neutral: Ten thousand, nine hundred and fifty. Drawers six to ninety.',
+    'hangry love: Budge up.',
+    'mise neutral: You have not touched your bowl.',
+    'hangry love: I am not even hungry, sweet pea. I just want to sit here.');
 })();
