@@ -69,7 +69,7 @@ Encora's old band. The script is `js/data/pantheon.js`; if the two disagree, the
 - **Prop.** A small lacquer bowl of broth, always steaming. The steam rises in the shape of a question mark.
 - **Signature trick.** She is already in the picture. In group art she is at the edge, perfectly composed, and at least one other person is looking round for her.
 - **Pose.** Seen three-quarters from behind, looking back over the bare shoulder, glasses pushed down with one finger. Weight on one hip. She is leaving. She would love you to ask her not to.
-- **Outfit `kelp` (heart 4): Found You.** Short fitted kelp green jacket dress with huge gold buttons, sheer-free black tights, knee boots, hair in one enormous high ponytail. No glasses, so we finally see her eyes open. The badge now says UMAMI in five different people's handwriting.
+- **Outfit `kelp` (heart 4): Found You.** Short fitted kelp green jacket dress with huge gold buttons, opaque black tights, knee boots, hair in one enormous high ponytail. No glasses, so we finally see her eyes open. The badge now says UMAMI in five different people's handwriting.
 - **Moods.**
   - *neutral*: unreadable. Steam is a question mark.
   - *happy*: one corner of the mouth, one millimetre. Steam is a tick.
@@ -103,7 +103,7 @@ Encora's old band. The script is `js/data/pantheon.js`; if the two disagree, the
 
 ## FLAMBE, Goddess of Showing Off
 **She makes you feel:** that the whole room just got warmer and she is mortified about it.
-- **Face.** Heart-shaped, freckles everywhere, huge amber eyes, upturned nose, big wide stage mouth in coral red. A gap in her front teeth. She blushes from the collarbone up and it shows.
+- **Face.** Heart-shaped, freckles everywhere, huge amber eyes, upturned nose, big wide stage mouth in coral red. A gap in her front teeth. A grown showgirl's face: cheekbones, heavy lashes, laugh lines. She blushes from the collarbone up and it shows.
 - **Hair. It is fire,** and it is the best mood gauge in the game. On stage: a huge orange and gold blaze twice the height of her head. Comfortable: a soft flickering bob. Embarrassed: **a tiny low blue pilot light.** Keep the shapes chunky and flat, three tones, no soft glow.
 - **Body.** Short, hourglass, big bust and big hips, small waist, round thighs. Built like an old-fashioned pin-up and poses like one, for exactly as long as she forgets people are looking.
 - **Everyday.** Hot coral satin corset top, gold flame boning, high-waisted orange shorts, coral thigh-high boots with a burnt toe. Over all of it, an enormous shapeless grey cardigan, **which she keeps pulling shut. It is always falling off one shoulder, and one cuff is smoking.** That is the ridiculous part.
@@ -165,9 +165,9 @@ One family of outfits, so that they read as a band, cut six ways so that they st
 | | Cut | Number |
 |---|---|---|
 | Hangry | Halter catsuit, bare back and arms, cobalt sash, thigh boots | I, on the belt buckle |
-| Umami | Long backless gown, slit to the hip bone, copper lining, coat finally worn properly | II, on the open back |
+| Umami | Long backless gown, high slit, copper lining, coat finally worn properly | II, on the open back |
 | Mise | Sharp plum tuxedo dress with deep V, chair re-enamelled plum and gold, underlit | III, on the wheel hubs |
-| Midnight | Corset gown with a train of tiny bulbs, sheer-free black gloves to the shoulder | IV, as fridge magnets |
+| Midnight | Corset gown with a train of tiny bulbs, opaque black gloves to the shoulder | IV, as fridge magnets |
 | Flambe | Showgirl bodysuit, gold flame skirt open at the front, boots, **no cardigan** | V, burned into the guitar |
 | Encora | Her tablecloth gown, re-cut by Mise: off the shoulder, fitted, plum and cream check, the gravy stain embroidered over in gold. No boat. Both watches tell the same time | **& SECONDS**, on a sash |
 | Al Dente | Plum velvet dinner jacket, black shirt open three buttons | A stamp on his hand: PAID |
