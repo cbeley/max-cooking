@@ -29,13 +29,13 @@
   const MAX = (window.MAX = window.MAX || {});
   const RULES = (MAX.BOND_RULES = {
     seats: 3,                     // friends at the counter per shift: 1 saved by the player, 2 who drop in
-    need: [6, 14, 24, 36, 50],    // total points for hearts 1 to 5
+    need: [6, 16, 32, 55, 85],    // total points for hearts 1 to 5
     stay: 2,                      // each seated friend, when a shift ends, win or lose
     like: 1, favourite: 2,        // per plate of a dish they like, or their favourite, served to anybody
     maxPlate: 1,                  // extra for any plate served at q 'max', whatever the dish
     plateCap: 8,                  // most points one friend can get from plates in one shift
     found: 3,                     // once per friend: the first time their favourite is served while they are seated. Not capped
-    endlessWaves: 4,              // Endless: every 4 waves count as one shift (+stay, and the plate cap starts again)
+    endlessWaves: 5,              // Endless: every 4 waves count as one shift (+stay, and the plate cap starts again)
   });
   const B = (MAX.BONDS = {});
   // Scene lines: 'who mood: text', the same as story.js
