@@ -14,22 +14,23 @@
   addEventListener('resize', resize); resize();
 
   MAX.pause = () => { if (MAX.game.mode === 'play') { MAX.game.mode = 'pause'; MAX.input.clear(); MAX.emit('pause', {}); call('ui', 'show', 'pause'); } };
-  MAX.resume = () => { if (MAX.game.mode === 'pause') { MAX.game.mode = 'play'; MAX.input.clear(); MAX.emit('resume', {}); } };
+  MAX.resume = () => { if (MAX.game.mode === 'pause') { MAX.game.mode = 'play'; MAX.input.clear(); MAX.input.regrip(); MAX.emit('resume', {}); } };
   MAX.quitToTitle = () => { MAX.game.mode = 'title'; MAX.game.over = true; MAX.input.clear(); call('ui', 'show', 'title'); };
 
   // ---- Events ------------------------------------------------------------------------------------
   let unlocked = false; const unlock = () => { if (!unlocked) { unlocked = true; } call('audio', 'unlock'); };
   const SWALLOW = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'Enter', 'Tab', 'Quote']);
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey) return; if (SWALLOW.has(e.code)) e.preventDefault(); if (e.repeat) return; unlock();
+    if (e.metaKey || e.key === 'Meta') { MAX.input.lift(); return; } // macOS sends no keyup for keys released while Cmd is down
+    if (e.ctrlKey) return; if (SWALLOW.has(e.code)) e.preventDefault(); if (e.repeat) return; MAX.input.finger(e.code, true); unlock();
     const used = call('ui', 'onKey', e.code); if (used) return;
     if ((e.code === 'Escape' || e.code === 'KeyP') && !hasUiKeys()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); }
     if (e.code === 'KeyM' && !hasUiKeys()) { MAX._mute = !MAX._mute; call('audio', 'mute', MAX._mute); }
     if (MAX.game.mode === 'play') MAX.input.key(e.code, true);
   });
   const hasUiKeys = () => !!(MAX.ui && MAX.ui.onKey);
-  addEventListener('keyup', (e) => MAX.input.key(e.code, false));
-  addEventListener('blur', () => { MAX.input.clear(); if (!MAX.input.override) MAX.pause(); });
+  addEventListener('keyup', (e) => { MAX.input.finger(e.code, false); MAX.input.key(e.code, false); });
+  addEventListener('blur', () => { MAX.input.lift(); if (!MAX.input.override) MAX.pause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
   const pt = (type) => (e) => { const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
   addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
@@ -41,7 +42,7 @@
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
     call('fx', 'update', dt); call('ui', 'update', dt);
-    if (MAX.input.startPressed() && MAX.game.mode === 'play') MAX.pause();
+    if (!hasUiKeys() && MAX.input.startPressed()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); } // with the UI loaded, ui.js owns Start
     const ts = MAX.fx && typeof MAX.fx.timeScale === 'number' ? MAX.fx.timeScale : 1;
     try { MAX.update(dt * ts); } catch (e) { report('sim', e); }
     MAX.draw();
