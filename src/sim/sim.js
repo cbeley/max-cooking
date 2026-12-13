@@ -13,7 +13,7 @@
   // noLose (chill): customers sigh and order again instead of leaving, a finished shift is always worth a star, and bosses have no clock.
   // Chill reaches MAX sooner and holds it far longer, so waiting for MAX is exciting and safe.
   const DIFFICULTY = {
-    chill: { patience: 1.7, win: { good: 0.7, perfect: 0.7, max: 4.5 }, fire: 0, boss: 0.46, score: 1, spawn: 1.1, noLose: true },
+    chill: { patience: 1.7, win: { good: 0.7, perfect: 0.7, max: 4.5 }, fire: 0, boss: 0.6, score: 1, spawn: 1.1, noLose: true },
     cook: { patience: 1, win: { good: 1, perfect: 1, max: 1 }, fire: 1, boss: 1, score: 1, spawn: 1 },
     max: { patience: 0.8, win: { good: 0.85, perfect: 0.85, max: 0.85 }, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95 },
   }, EASIEST_FIRST = ['chill', 'cook', 'max'];
@@ -469,7 +469,7 @@
   function stunChef(ch, sec, kx, ky) {
     if (ch.dashing || ch.stun > 0 || g.t - (ch.hitT || -9) < 1.2) return false; // dashing dodges everything
     ch.hitT = g.t; ch.stun = sec * g.mods.stunTime; ch.sad = 1.5; ch.vx = kx || 0; ch.vy = ky || 0;
-    if (ch.item) { const p = freeSpot(ch.x + (rnd() * 80 - 40), ch.y + (rnd() * 60 - 30), ch.x, ch.y); launch(ch.item, ch.x, ch.y, p.x, p.y, null, null); ch.item = null; }
+    if (ch.item && !g.diff.noLose) { const p = freeSpot(ch.x + (rnd() * 80 - 40), ch.y + (rnd() * 60 - 30), ch.x, ch.y); launch(ch.item, ch.x, ch.y, p.x, p.y, null, null); ch.item = null; }
     MAX.emit('stun', { x: ch.x, y: ch.y, id: ch.id }); return true;
   }
 

@@ -56,6 +56,7 @@
     const mates = help ? help.mates : [], hot = help && !it && near((s) => COOKERS[s.type] && s.item && !s.item.burnt && s.fire <= 0 && s.item.p >= greed + 0.06 && !mates.some((m) => m.want === 's' + s.id));
     if (hot) return go(hot, 'SAVE IT', 'grab', 's' + hot.id);
     const ready = !it && near((s) => s.item && s.item.dish && s.fire <= 0 && orders.some((o) => o.recipe === s.item.dish) && !mates.some((m) => m.want === 's' + s.id)); if (ready) return go(ready, 'GRAB THE DISH', 'grab', 's' + ready.id);
+    const fell = help && !it && lying((q) => q.kind === 'plate' && q.dish && orders.some((o) => o.recipe === q.dish)); if (fell) return { loose: fell, act: 'grab', text: 'PICK IT UP' };
     const rescue = !it && near((s) => COOKERS[s.type] && s.item && s.item.burnt && s.fire <= 0); if (rescue) return go(rescue, 'CLEAR IT');
 
     // Pick an order: one nobody else is on
@@ -65,8 +66,9 @@
     if (!order) return it ? setDown() : null;
 
     const R = MAX.RECIPES[order.recipe].parts, sub = (p) => fits(p, order), team = mates.filter((m) => m.uid === order.uid), theirs = team.find((m) => m.item && m.item.kind === 'plate' && m.item.parts.length && sub(m.item));
-    let wp = it && it.kind === 'plate' ? (sub(it) ? it : null) : null, wpSt = null;
-    if (!wp) { wp = theirs ? theirs.item : null; if (!wp) for (const s of all) if (s.item && s.item.kind === 'plate' && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length || (s.item.parts.length === wp.parts.length && far(s) < far(wpSt)))) { wp = s.item; wpSt = s; } }
+    let wp = it && it.kind === 'plate' ? (sub(it) ? it : null) : null, wpSt = null, wpL = null;
+    if (!wp) { wp = theirs ? theirs.item : null; if (!wp) for (const s of all) if (s.item && s.item.kind === 'plate' && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length || (s.item.parts.length === wp.parts.length && far(s) < far(wpSt)))) { wp = s.item; wpSt = s; }
+      const l = help && !theirs && lying((q) => q.kind === 'plate' && q.parts.length && sub(q) && (!wp || q.parts.length > wp.parts.length)); if (l) { wp = l.item; wpSt = null; wpL = l; } }
     const missing = R.filter((k) => !wp || !wp.parts.some((f) => key(f) === k)), taken = (k) => team.some((m) => m.want === k || (m.item && m.item.kind === 'food' && !m.item.burnt && m.item.ing === split(k).ing));
     const doneKey = (s) => (s.item && s.item.kind === 'food' && !s.item.burnt && s.fire <= 0 && !(s.item.cooker && s.item.p < 1) ? key(s.item) : null);
     const cooking = (k) => near((s) => COOKERS[s.type] && s.item && s.item.cooker && !s.item.burnt && s.item.ing + '.' + (s.item.q ? s.item.state : after(s.item, s.type)) === k && !(s.item.p >= 1 && s.fire > 0));
@@ -86,7 +88,7 @@
     }
     // Holding food: take it to its next step
     if (it) {
-      if (missing.indexOf(key(it)) >= 0 && !(it.cooker && it.p < 1)) return theirs && wp === theirs.item ? setDown() : wpSt ? go(wpSt, 'ADD TO PLATE') : go(near((s) => s.type === 'plates'), 'PLATE IT');
+      if (missing.indexOf(key(it)) >= 0 && !(it.cooker && it.p < 1)) return (theirs && wp === theirs.item) || wpL ? setDown() : wpSt ? go(wpSt, 'ADD TO PLATE') : go(near((s) => s.type === 'plates'), 'PLATE IT');
       for (const k of missing) {
         const w = split(k); if (w.ing !== it.ing) continue; const done = it.state === 'raw' ? 0 : it.state.split('.').length, nx = w.steps[done]; if (!nx || w.steps.slice(0, done).join('.') !== (it.state === 'raw' ? '' : it.state)) continue;
         if (nx === 'chopped') return go(near(free('board')) || counter(), VERB.chopped, 'grab', k);
@@ -110,6 +112,7 @@
       return go(near((s) => s.type === 'crate' && s.ing === w.ing), 'GRAB ' + name(w.ing), 'grab', k);
     }
     if (theirs || team.some((m) => m.want === 'plate' || (m.item && m.item.kind === 'plate'))) return null; // a friend has this one covered
+    if (wpL) return { loose: wpL, act: 'grab', text: 'PICK IT UP', want: 'plate' };
     return wpSt ? go(wpSt, 'GRAB THE PLATE', 'grab', 'plate') : go(near((s) => s.type === 'plates'), 'GRAB A PLATE', 'grab', 'plate');
   }
 
