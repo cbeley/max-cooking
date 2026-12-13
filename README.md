@@ -137,7 +137,7 @@ Every task, bug and argument is on the [studio board](https://cbeley.github.io/m
 - **Zero runtime dependencies.** No engine, no framework. Plain JavaScript and a canvas.
 - **Zero image files in the game.** Every burger, boss and gravy stain is drawn by code. The pictures on this page are the game, photographed while a bot plays it.
 - **Zero sound files.** The music and every sizzle are synthesised live while you play, and the band reacts to how well you are doing.
-- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 900 KB. Save it, email it to your nan.
+- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 1 MB. Save it, email it to your nan.
 
 It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human client who keeps asking for MAX.
 
