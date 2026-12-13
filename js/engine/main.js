@@ -34,6 +34,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
   const pt = (type) => (e) => { const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
   addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
+  addEventListener('click', unlock); addEventListener('touchend', unlock); // Safari counts click/touchend/keydown as audio gestures; do not rely on pointerdown alone
   addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- Loop -----------------------------------------------------------------------------------------
