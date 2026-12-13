@@ -11,8 +11,8 @@ Everything finished is on `main`, all checks green, pushed to GitHub. Work in pr
 | Work | Branch | Next step |
 |---|---|---|
 | **Encora bake-off (MAX-088), top priority** | A: `worktree-agent-aeb1f1e38ffedf052` (finished) | Client picks. See `docs/pitches/<a,b,c>/` on each branch |
-| | B: `worktree-agent-a180165ccae006f1b` (unfinished) | Finish the lush cinematic version; notes in `docs/pitches/b/NOTES.md` |
-| | C: `worktree-agent-a07ea3b3d1e75542f` (in revision) | Replace blue skin, many arms and third eye (reads as Hindu imagery) with molten gold and gravy; notes in `docs/pitches/c/NOTES.md` |
+| | B: `worktree-agent-a180165ccae006f1b` at 2879c90 (playable, unfinished) | Prove or fix the frame rate (about 260 ms a frame without a GPU), tune the duel, make a GIF; `docs/pitches/b/NOTES.md` |
+| | C: `worktree-agent-a07ea3b3d1e75542f` at 1450a2b (playable, revised) | The Hindu-looking imagery is gone; move the missing forehead chip away from mid-brow so it cannot read as a third eye, and re-measure level 5; `docs/pitches/c/NOTES.md` |
 | **Code move to ES modules (MAX-034)** | `worktree-agent-a5681dd22a178a2ce` | Steps 0-3 by one agent, then step 4 with five. Notes in `docs/handoff/code-move.md` there. No other `js/` work until it is done |
 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Paused until a style wins the bake-off |
 
