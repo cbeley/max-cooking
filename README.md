@@ -53,9 +53,9 @@ Also: throw food across the room. Throw finished plates at customers for a **TRI
 
 | | For | What happens |
 |---|---|---|
-| **CHILL** | Just vibes | Patient customers, wider timing, fires that go out by themselves, arrows that show you what to do next |
+| **CHILL** | Just vibes | Patient customers, wider timing, smaller boss appetites, fires that go out by themselves, arrows that show you what to do next |
 | **COOK** | The real deal | The kitchen as intended |
-| **MAX** | Bring pain | Everyone is impatient, fire spreads faster, no help at all. Scores x1.5, and three stars earn you a crown |
+| **MAX** | Bring pain | Everyone is impatient, timing is tighter, bosses are hungrier, fire spreads faster, no help at all. Scores x1.5, and three stars earn you a crown |
 
 Stars and unlocks are shared. Change your mind between any two shifts. Nobody will say a word.
 
@@ -121,13 +121,13 @@ And the one winking at the top of this page? That is **Encora, Goddess of Second
 
 **In the oven, NOT in the game yet**
 - **The story.** 40 scenes are written and the cast has its portraits. The game does not show them yet. No spoilers here.
-- **Friendships.** Regulars you get to know, with favourite dishes and stories of their own
+- **Friendships.** Thirteen regulars to get to know, with favourite dishes and stories of their own. All written, none of it playable yet
 - **Meme customers.** Twelve are drawn. None of them has been let in yet
 - Baron and Bandit as playable chefs: an idea, not a promise
 
 **Straight talk**
 - This is version 0.1. Balance is still being tuned.
-- Chrome is where we test most. Firefox starts and plays in our tests too. Nobody has checked real Safari on a Mac yet, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
+- Chrome is where we test most. Firefox and WebKit, the engine inside Safari, start and play in our tests too. Safari itself has only had a quick look on a real Mac, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
 - You need a keyboard or a gamepad. There are no touch controls.
 
 Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/) ([plain text version](tracker/BOARD.md)).
@@ -156,7 +156,7 @@ npm run build      # the whole game in one file: dist/max-cooking.html
 npm run check      # every test we have
 ```
 
-Every push to `main` is built, tested in a browser and published by [GitHub Actions](.github/workflows/pages.yml). One check is red at the moment: a known bug with dropping food on the floor ([MAX-013](tracker/issues/MAX-013.md)).
+Every push to `main` is built, tested in a browser and published by [GitHub Actions](.github/workflows/pages.yml).
 
 `npm run check` also needs Chromium. On Debian or Ubuntu, `./tools/setup.sh` installs what is missing. `node tools/media.mjs` takes every picture on this page again.
 
