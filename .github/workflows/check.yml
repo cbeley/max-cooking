@@ -1,9 +1,10 @@
-# UNTESTED: written before the repository had a remote. Check the first run before trusting it.
+# Full check (`npm run check`) on main and on pull requests. Verified on GitHub: it runs end to end. Known red until MAX-013 is fixed (tools/sim-test.mjs: "tap with no station drops").
 name: check
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
