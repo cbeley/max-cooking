@@ -1,6 +1,7 @@
-# Builds the one-file game and puts it on GitHub Pages at every push to main.
-# Needs one manual step, once: Settings > Pages > Build and deployment > Source: "GitHub Actions".
-# UNTESTED until that is done. Until then the deploy job fails; turn Pages on and run this again.
+# Publishes the one-file build of the game, and the studio board at /tracker/, to GitHub Pages on every push to main.
+# Gate: the build must succeed and the browser smoke tests (tests/e2e) must pass on the built file.
+# The full `npm run check` (check.yml) is separate, so a known failing balance or sim test does not keep the
+# playable game off the site; a broken build or a game that will not start does.
 name: pages
 on:
   push:
@@ -8,13 +9,18 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: # one deployment at a time, and never stop one half way
+  pages: write
+  id-token: write
+concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      CHROME: /usr/bin/google-chrome # preinstalled on GitHub's Ubuntu image
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,25 +28,24 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-      - name: Build the game and collect the site
+      - name: Build and smoke-test the one-file game
+        run: npm run test:e2e
+      - name: Assemble the site
         run: |
-          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" # change this if the site gets its own domain
-          npm run build
-          mkdir _site
+          mkdir -p _site
           cp dist/max-cooking.html _site/index.html
-          cp docs/media/social.jpg LICENSE _site/
+          cp dist/max-cooking.html _site/max-cooking.html # direct download link
+          mkdir -p _site/tracker # the studio board: tracker/board.html reads tracker/data.js
+          cp tracker/board.html _site/tracker/index.html
+          cp tracker/data.js _site/tracker/data.js
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      pages: write # publish the site
-      id-token: write # prove to Pages where the deployment comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
