@@ -6,7 +6,7 @@ import { execSync } from 'child_process';
 const common = path.resolve(execSync('git rev-parse --git-common-dir').toString().trim()), root = path.dirname(common), dir = path.join(root, 'tracker/issues');
 const [cmd, a, ...rest] = process.argv.slice(2), args = [a, ...rest], opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
 const KEYS = ['id', 'title', 'type', 'status', 'points', 'prio', 'epic', 'who', 'created', 'closed'], COLS = ['todo', 'doing', 'review', 'blocked', 'done'];
-export const load = () => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => { const [, h, b] = fs.readFileSync(path.join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/), o = { body: b.trim() }; for (const l of h.split('\n')) { const i = l.indexOf(':'); o[l.slice(0, i)] = l.slice(i + 1).trim(); } o.points = +o.points || 0; o.prio = +o.prio || 3; return o; });
+export const load = () => fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => { const [, h, b] = fs.readFileSync(path.join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/), o = { body: b.trim() }; for (const l of h.split('\n')) { const i = l.indexOf(':'); o[l.slice(0, i)] = l.slice(i + 1).trim(); } o.points = +o.points || 0; o.prio = o.prio === '' || isNaN(+o.prio) ? 3 : +o.prio; return o; });
 const text = (o) => '---\n' + KEYS.map((k) => `${k}: ${o[k] ?? ''}`).join('\n') + `\n---\n${o.body}\n`, file = (id) => path.join(dir, id + '.md');
 const save = (o) => fs.writeFileSync(file(o.id), text(o)), today = new Date().toISOString().slice(0, 10), stamp = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
 function board() {

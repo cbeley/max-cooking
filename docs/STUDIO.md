@@ -51,3 +51,18 @@ Client → **Manager** (the main session: priorities, decisions, talking to the 
 - The integrator starts each ping by confirming it is in the main checkout on `main`. If it is not, it changes nothing and tells the manager. Nobody else writes to main.
 - Models are set per role in `.claude/agents/*.md`: haiku for bookkeeping, sonnet for research, testing and compatibility, opus for design, code, art, writing, music and integration.
 - New findings become issues, not chat. The manager turns issues into the next wave.
+
+## Fuel: never run dry (the client does not babysit us)
+`python3 tools/fuel.py` estimates how much of the 5-hour usage window we have burned, learned from the times we really hit the limit. It cannot see usage outside this project, so leave a margin.
+- **GREEN:** work. At most 5 workers at once; ten empty the tank in about 25 minutes.
+- **AMBER (55%):** start nothing new. Running workers finish the issue they are on.
+- **RED (75%):** the manager tells every worker to commit, write its tracker note and stop; updates HANDOFF.md; pushes; schedules the restart for just after the reset.
+- The manager keeps `python3 tools/fuel.py --watch` running in the background (it ends, and so wakes the manager, when the colour gets worse), plus a background timer for the reset. Work then resumes without the client.
+- Workers commit at least every 10 to 15 minutes and keep their tracker note current, so that a sudden stop costs minutes.
+- Resuming an old worker re-reads its whole history. Past roughly 250k tokens of context, start a fresh worker from its notes instead.
+
+## Deciding without the client
+The client sets direction and plays the game. Everything else is the manager's call: decide, note it in HANDOFF.md, move on. Ask only about money, accounts, legal matters or something that cannot be undone. Offer choices as "I picked X; say so if you want Y".
+
+## README
+Do not touch README.md for every feature. One refresh per milestone (MAX-097).
