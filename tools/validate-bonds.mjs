@@ -10,6 +10,7 @@ const box = { console }; box.window = box; vm.createContext(box);
 for (const f of ['js/data/food.js', 'js/data/story.js', 'js/engine/mods.js', 'js/ui/upgrades.js', 'js/data/bonds.js']) vm.runInContext(read(f), box, { filename: f });
 const { BONDS = {}, BOND_RULES: RULES = {}, RECIPES, STORY, UPGRADES, defaultMods } = box.MAX, { cast } = STORY;
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0;
+// These must exist. More friends may be added without touching this list.
 const WHO = ['encora', 'rosa', 'baron', 'bandit', 'brenda', 'dj', 'scorchard', 'nonna', 'glorbulon', 'colette', 'dennis', 'ethel', 'minnie'];
 const MOODS = ['neutral', 'happy', 'angry', 'sad', 'shocked', 'smug', 'tipsy', 'love'], REWARDS = ['recipeNote', 'title', 'perk', 'outfit', 'photo'], LINE = 90, DESC = 140;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -50,7 +51,7 @@ function perk(r, where) {
 const ids = new Set(); let scenes = 0, lines = 0, chats = 0;
 for (const w of WHO) ok(BONDS[w], `missing friend "${w}"`);
 for (const [who, b] of Object.entries(BONDS)) {
-  ok(WHO.includes(who) && cast[who], `${who}: not in the cast`); if (b.with !== undefined) ok(cast[b.with], `${who}: unknown partner "${b.with}"`);
+  ok(cast[who], `${who}: not in the cast`); if (b.with !== undefined) ok(cast[b.with], `${who}: unknown partner "${b.with}"`);
   const join = at(b.joins); ok(join >= 0, `${who}: bad joins "${b.joins}"`); if (b.away) ok(at(b.away.from) < at(b.away.until), `${who}: bad away`);
   // dishes: the favourite must be cookable in Endless, so never a legendary one
   ok(RECIPES[b.favourite] && !RECIPES[b.favourite].legendary, `${who}: bad favourite "${b.favourite}"`);
