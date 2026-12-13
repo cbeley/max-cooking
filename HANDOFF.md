@@ -5,26 +5,24 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
-## Where we stopped (2026-12-13) and what to do next
-Everything finished is on `main`, all checks green, pushed to GitHub. Work in progress sits in local worktrees under `.claude/worktrees/` (not pushed). Read a worker's notes before touching its branch, and do not delete a worktree until its work is merged.
+## Where we stopped (2026-12-13, evening, tank RED, resets about 20:17)
+Branches below live only in local worktrees under `.claude/worktrees/`. Never `cd` into them.
 
 | Work | Branch | Next step |
 |---|---|---|
-| **Encora bake-off (MAX-088), top priority** | A: `worktree-agent-aeb1f1e38ffedf052` (finished) | Client picks. See `docs/pitches/<a,b,c>/` on each branch |
-| | B: `worktree-agent-a180165ccae006f1b` at 2879c90 (playable, unfinished) | Prove or fix the frame rate (about 260 ms a frame without a GPU), tune the duel, make a GIF; `docs/pitches/b/NOTES.md` |
-| | C: `worktree-agent-a07ea3b3d1e75542f` at 1450a2b (playable, revised) | The Hindu-looking imagery is gone; move the missing forehead chip away from mid-brow so it cannot read as a third eye, and re-measure level 5; `docs/pitches/c/NOTES.md` |
-| Code move to ES modules (MAX-034) | merged | Step 1 is on main: `js/` is now `src/`, `index.html` is built. Steps 2 to 4 are paused, because the client wants features now. Notes: `docs/handoff/code-move.md` |
-| Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Paused until a style wins the bake-off |
+| Arrows for ever, CHILL cannot be lost (MAX-090, 091) | `worktree-agent-a49da542bdd974693` 0f38669 | Ready: merge first |
+| Save versions, splash with instant music (MAX-092, 093) | `worktree-agent-a8bf5571950c44228` | Ready: merge second. Then connect `settings.arrows` and `settings.barks` to their switches |
+| Story as a visual novel (MAX-094) | `worktree-agent-a108cf50ee41becc8` 0b9d7e7 | Playable. Whole-campaign test, e2e, checks; notes in `docs/handoff/story.md` there |
+| Final Encora (MAX-095) | `worktree-agent-a25e97094ca7f052d` | First version works; notes in `docs/pitches/final/NOTES.md` there. Then the duel and MAX-089 |
+| Music lab (MAX-096) | `worktree-agent-a253c72a3889c9854` 95effa2 | Three listening models failed calibration. Network access is approved: try Audiobox Aesthetics and LAION-CLAP once, else compose by craft; notes in `docs/music-lab.md` there |
+| Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in the final Encora's style |
 
-**Then, in order:** "One More Second" duel with Encora as a mode and in the kitchen (MAX-089), story scenes in the campaign (MAX-028, 086), friendships (MAX-082), meme customers (MAX-042, 043), first-minute fixes (MAX-056, 057, 060, 061), choose your chef (MAX-085), gentler offer of CHILL after boss losses (MAX-084).
-
-**What the client wants right now:** one amazing, reactive, unhinged, attractive character face to face with the player, as in the hit "Drunken Goddess Reflux" (a real game; learn from it, never copy it). They called our static portraits boring. Manager's suggestion to them: combine A's animation and pupil-reading duel with a prettier Encora.
-
-**Waiting for the client:** pick an Encora; listen to the new music (map, orbit and boss themes have only been measured); set GitHub Settings > Pages > Source to "GitHub Actions".
-
-**Lessons for the manager:** never `cd` into a worktree, because the session moves there and drags every agent you message along; use absolute paths. Workers hand over through the tracker, not by messaging the integrator. GitHub access is granted only now and then, so push when you have it: `git push https://github.com/cbeley/max-cooking.git main`, after scanning for secrets and personal info.
+**Goal of the next session:** one build with arrows, saves, splash, story and Encora, live on the website. Then friendships (MAX-082), memes (MAX-042, 043), Encora in the kitchen (MAX-089), first-minute fixes (MAX-057, 060), choose your chef (MAX-085).
+**Decisions made for the client:** Encora is pitch C's look with pitch A's motion; CHILL is the default; the code reorganisation is paused after step 1; the README waits for the next milestone (MAX-097).
+**Access:** GitHub pushes work at the moment, and the client approved all network requests.
 
 ## Status log (newest first)
+- 2026-12-13 (evening): Client: arrows vanished and they lost; wants story, easy fun, instant music, safe saves, no babysitting. Fuel gauge built. Arrows, easy mode, saves and splash finished; story and final Encora playable on branches.
 - 2026-12-13: Merged step 1 of the code move (MAX-034): `js/` is now `src/`, `index.html` is built by `node tools/build.mjs --release` (integrator only), and the title screen shows the build time and id. Quick golden comparison identical, `npm run check` all pass. Steps 2 to 4 paused. MAX-028, 049, 050, 056, 062, 084 and 086 folded into MAX-091, 092 and 094.
 - 2026-12-13: Tests, goddess band scripts and remixed music merged. Client rejected the portrait style; three animated Encora pitches started, A and C playable. Code move started. Pushed to GitHub.
 - 2026-12-13: Merged on the `integration` branch (worktree `.claude/worktrees/integration`), waiting for main to be fast-forwarded to it: the automated test suite (MAX-035; it replaces `tools/sim-test.mjs`, and `tools/golden.mjs` compares whole games), The Five Courses scripts (MAX-069, data only) and the music and sound mix (MAX-023; measured, but nobody has listened to it yet). All checks green, including all 24 real-input steps. Two filed bugs are marked as known in the tests: MAX-049 and MAX-087. The `before-modules` tag is not placed yet.
