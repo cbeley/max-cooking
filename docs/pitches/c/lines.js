@@ -5,6 +5,7 @@
     start: [
       ['Darling. You cooked. For little old infinite me?', 'She has been waiting since Tuesday.'],
       ['One pan. Two hands. No mercy, darling.', 'Please let her have some.'],
+      ['You may stare, darling. Everyone does.', 'A bit of her forehead is missing.'],
       ['I have outwaited glaciers.', 'She cried at a bus stop.'],
       ['Hold on tight. I always do.', 'Nobody has ever held on back.'],
       ['Another helping? I could not possibly.', 'She could. Twice.'],
@@ -40,7 +41,7 @@
     burnboth: [['We are terrible at this. Again?', 'She has never had a we.'], ['Look what WE made, darling!', 'It is on fire.']],
     bored: [['I am being ignored. ME.', 'It has been six seconds.'], ['Hello? I am over here. All of me.', 'All of us.'], ['I could smite something.', 'She could not find her shoe.']],
     knock: [['Darling. DARLING.', 'She is touching the glass.'], ['Are you seeing another goddess?', 'Please say no.'], ['I can see you. Both of you.', 'There is only one of you.']],
-    boat: [['That is a HAT, darling.', 'It is a gravy boat.'], ['Careful. That is vintage. And full.', 'It is always full.']],
+    boat: [['That is a HAT, darling.', 'There are geese in it.'], ['Careful. That is vintage. And full.', 'It is always full.']],
     nose: [['Boop? BOOP? I invented Thursdays.', 'Do it again.'], ['You boop the infinite. Noted.', 'She wrote it in her diary.']],
     eye: [['My EYE. It was nearly lunchtime.', 'It is five past somewhere.'], ['Do not touch the hands of time.', 'They are fingerprints now.']],
     lips: [['Mwah. That one was free.', 'They are all free.'], ['Buy me a roast first.', 'Any food. Really.']],
@@ -48,8 +49,8 @@
     hair: [['It is not greasy. It is gravy.', 'Both.'], ['You are stroking a sauce, darling.', 'She will allow it.']],
     gown: [['Paws off. This is a tablecloth.', 'She sat in soup once.'], ['Eyes up here. And here. And here.', 'She keeps finding more.']],
     forehead: [['Is something showing?', 'Everything is showing.'], ['Do not pick at it, sweetness.', 'That is load-bearing.']],
-    pokes: [['Poke me ONCE more.', 'She hopes you do.'], ['I have hands too, darling. COUNT them.', 'I lost count.'], ['Fine. Keep going. It is nice.', 'Nobody has visited in an age.']],
-    level: [['', ''], ['Hic. Ignore the arms.', 'They are hers. All of them.'], ['A hairline. It is character.', 'She is cracking.'], ['Did my face fall? Be a dear.', 'Leave it off. I like her like this.'], ['I seem to be... showing.', 'This is what she is.'], ['BEHOLD! Seconds. ALL of them!', 'Hello. You waited for us.']],
+    pokes: [['Poke me ONCE more.', 'She hopes you do.'], ['I have hands too, darling. COUNT them.', 'Mine are the late ones.'], ['Fine. Keep going. It is nice.', 'Nobody has visited in an age.']],
+    level: [['', ''], ['Hic. Ignore the arms.', 'They are mine. I am running late.'], ['A hairline. It is character.', 'She is cracking.'], ['Did my face fall? Be a dear.', 'Leave it off. I like her like this.'], ['I seem to be... showing.', 'This is what she is.'], ['BEHOLD! I contain multitudes!', 'It is two geese.']],
     over: [['You ran out of nerve. I have spares.', 'Second chance? It is her whole job.']],
   };
 })();
