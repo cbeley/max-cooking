@@ -136,7 +136,8 @@
     "world": 0,
     "shift": 1,
     "players": 1,
-    "seed": 101
+    "seed": 101,
+    "difficulty": "cook"
    },
    "inputs": [
     "m:kk0 13:ka0 2:ec0 2:dd0 2:ce0 1:cf0 1:bf0 l:ak0 3:ka0 1:kk1 f:kk0 f:uk0 3:ka0 1:kk1 f:kk0 p:ak0 2:ce0 2:dd0 1:ec0 1:fb0 g:ka0 1:pb0 2:qc0 2:rd0 2:se0 l:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 1:tn0 51:uk0 3:ka0 1:kk1 f:kk0 2:bp0 3:bo0 46:ak0 3:ku0 a:kk0 1a:kk2 2v:kk0 1:kk1 f:kk0 1l:uk0 3:ka0 1:kk1 f:kk0 1y:ak0 3:ku0 1:kk1 f:kk0 e:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 e:ak0 a:rr9 k:ul0 17:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 17:uk0 3:ku0 bc:kk0 1:kk1 f:kk0 1i:uk0 3:ka0 1:kk1 f:kk0 1y:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 2:tp0 3:to0 4x:uk0 3:ka0 1:kk1 f:kk0 1:bp0 3:bo0 46:ak0 3:ku0 6i:kk0 1:kk1 f:kk0 1l:uk0 3:ka0 1:kk1 f:kk0 b:ak0 1:cq0 2:dr0 2:es0 1:fs0 1:ft0 1:gt0 1e:ku0 3:uk0 1:kk1 f:kk0 4:gb0 b:ka0 3:uk0 1:kk1 f:kk0 3n:kk2 1:kk1 f:kk0 4:fb0 1:gb0 5:ka0 2:qc0 2:rd0 1:se0 1:sf0 1r:uk0 3:ka0 1:kk1 f:kk0 11:uk0 2:se0 2:rd0 1:qc0 1:pc0 1:pb0 h:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 l:ak0 3:ka0 1:kk1 f:kk0 t:uk0 3:ka0 1:kk1 f:kk0 17:ak0 3:ku0 a8:kk0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 1l:uk0 3:ku0 1:kk1 f:kk0 f:ak0 3:ku0 1:kk1 f:kk0 11:ak0 2:cq0 2:dr0 1:es0 1:fs0 1:ft0 1c:ku0 3:ak0 1:kk1 f:kk0 f:ka0 3:ak0 1:kk1 f:kk0 3n:kk2 10:ka0 1:qc0 2:rd0 2:se0 1:sf0 1:tf0 1:tg0 10:uk0 3:ka0 1:kk1 f:kk0 4a:ak0 3:ka0 1:kk1 f:kk0 4a:uk0 3:ku0 1:kk1 f:kk0 1g:ak0 2:cq0 2:dr0 2:es0 1:ft0 m:ku0 1:kk1 f:kk0 t:ka0 1:kk1 f:kk0 2d:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 2:bp0 1:bo0 a:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 2:tp0 3:to0 12:uk0 3:ku0 51:kk0 5:kk4 5:ja2 1:dd0 1:cd0 4:ce0 1:bf0 8:ak0 3:ku0 5d:kk0 1:kk1 f:kk0 3:tg0 1:th0 1h:uk0 3:ka0 1:kk1 1:kk8 e:kk0 a:ak0 1:cq0 1:dr0 1:es0 1:fs0 1:gt0 t:ku0 16:bo0 1:sf0 7:se0 1:sf0 2:tf0 2:tg0 1:th0 x:uk0 1:kk1 f:kk0 e:ka0 3:uk0 1:kk1 f:kk0 1:kk2 1:kk1 f:kk0 2:ec0 1:fc0 1:fb0 4:ka0 1:qc0 1:rc0 1:rd0 1:se0 1:tf0 1i:uk0 3:ka0 1:kk1 f:kk0 2:tp0 1:to0 s:uk0 2:se0 1:rd0 1:qc0 1:pb0 g:ka0 1:ec0 1:dd0 1:ce0 1:cf0 1:bg0 l:ak0 3:ka0 1:kk1 f:kk0 2:tn0 p:uk0 3:ka0 1:kk1 f:kk0 5:bo0 x:ak0 3:ku0 1:kk1 f:kk0 q:ak0 3:ka0 1:kk1 f:kk0 1k:uk0 3:ku0 1:kk1 f:kk0 f:ak0 3:ku0 1:kk1 f:kk0 26:ak0 1:cp0 2:cq0 2:dr0 2:rd0 1:rc0 4:qc0 1:rc0 3:rd0 2:se0 1:tf0 u:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:ps0 1d:ku0 3:ak0 1:kk1 f:kk0 4:ob0 c:ka0 3:ak0 1:kk1 f:kk0 2k:kk2 1:pc0 3:pb0 x:ka0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 1:tg0 11:uk0 3:ka0 1:kk1 f:kk0 4a:ak0 3:ka0 1:kk1 f:kk0 1e:uk0 17:uh3 1:kk0 z:ak0 2z:uk0 3:ka0 1:kk1 f:kk0 1:sp0 3:tp0 1:to0 8:uk0 1l:ak0 1:cq0 1:cr0 1:dr0 1:ds0 1:es0 1:fs0 1:ft0 n:ku0 1:kk1 f:kk0 r:uk0 3:ka0 1:kk1 f:kk0 r:uk0 3:ka0 20:kk2 1:kk1 f:kk0 4:bo0 7:ak0 1:cq0 1:cr0 1:dr0 1:ds0 2:es0 1:ft0 1:gt0 i:ku0 2:qs0 2:rr0 2:sq0 3:uk0 2:sq0 2:rr0 1:rs0 1:qs0 1:ps0 1:pt0 8:ku0 1:kk1 f:kk0 p:uk0 1:se0 2:rd0 2:qc0 1:pb0 1:ob0 w:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 7:ak0 3:ka0 1:kk1 f:kk0 e:ak0 3:ka0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:tp0 4:to0 p:uk0 3:ka0 a3:kk0 1:kk1 f:kk0 5:bo0 o:ak0"
@@ -149,6 +150,7 @@
     "stats": {
      "served": 7,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 0,
      "perfect": 7,
@@ -205,54 +207,55 @@
     "difficulty": "chill"
    },
    "inputs": [
-    "o:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 1f:ka0 3:ak0 1:kk1 f:kk0 l:uk0 1:sf0 3:se0 1:sd0 2:rd0 1:rc0 1:qc0 1:pc0 1:pb0 4:ka0 1:qc0 1:rd0 1:sd0 1:se0 2:tf0 27:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 r:uk0 3:ka0 1:kk1 f:kk0 d:uk0 3:ka0 1:kk1 f:kk0 1:kk1 e:kk0 a:rr9 k:ul0 7:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 19:ak0 3:ku0 1a:kk0 3:bg0 a:ak0 3:ka0 1:kk1 f:kk0 2l:ak0 2:cq0 1:dr0 1:ds0 1:es0 2:ft0 l:ku0 3:ak0 1:kk1 f:kk0 f:uk0 1:th0 5:tg0 2:uk0 2:se0 1:sp0 1:sq0 1:sr0 1:rr0 1:qs0 1:ps0 x:ku0 1:qs0 2:rr0 2:sq0 1:tp0 1:to0 1o:uk0 2:se0 2:rd0 1:qc0 1:pc0 l:ka0 3:uk0 1:kk1 f:kk0 f:ak0 6:bo0 2:ak0 1:cq0 2:cr0 2:dr0 3:es0 1:ft0 i:ku0 1:es0 1:ds0 1:dr0 1:cr0 1:cq0 1:cp0 1:bp0 1t:ak0 1:kk1 f:kk0 2r:uk0 1:kk1 f:kk0 1t:ka0 2:qc0 1:rd0 2:se0 1:tf0 8:uk0 3:ka0 1:kk1 f:kk0 9:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 c:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pc0 1:pb0 o:ka0 1:kk1 f:kk0 1w:ak0 3:ka0 1:kk1 f:kk0 4:to0 13:uk0 3:ka0 1:kk1 f:kk0 1:sp0 3:tp0 1:to0 m:uk0 3:ka0 1:kk1 f:kk0 4:bo0 7:ak0 1:cq0 2:dr0 2:es0 1:ft0 1:gt0 11:ku0 3:ak0 4m:kk0 1:kk1 f:kk0 13:ka0 1:ec0 1:dc0 1:dd0 2:ce0 2:bf0 1d:ak0 3:ka0 1:kk1 f:kk0 1t:ak0 1:cq0 1:cr0 1:dr0 2:es0 1:fs0 1:ft0 m:ku0 3:ak0 1:kk1 f:kk0 e:uk0 1:tn0 3:to0 1:uk0 1:to0 2:uk0 2:sq0 1:tf0 2:se0 1:rd0 1:rc0 1:qc0 1:pb0 i:ka0 1:qc0 2:rd0 2:se0 1:tf0 1:tg0 26:uk0 3:ku0 1:kk1 f:kk0 3:tf0 1:tg0 5:uk0 1:sp0 2:sq0 1:rr0 1:rs0 1:qs0 1:pt0 1m:ku0 1:fs0 4:es0 1:qc0 1:pc0 8:pb0 1:ob0 5:ka0 c:ku0 2:fs0 2:es0 2:qc0 2:pc0 6:pb0 1:ob0 1o:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 7:ak0 3:ka0 1:kk1 f:kk0 s:uk0 3:ka0 1:kk1 f:kk0 s:ak0 3:ku0 1j:kk0 16:bo0 1:sq0 1:ot0 1:pt0 1:ps0 1:qs0 1:rr0 1:sq0 8:uk0 1:tn0 3:to0 1:uk0 1:to0 1:uk0 1:tp0 7:uk0 cz:kk0 1:kk1 f:kk0 3:bo0 a:ak0 1:an0 1:bn0 4:bo0 1:ak0 1:bo0 2:ak0 3:cq0 1:cf0 1:ce0 2:dd0 1:ec0 1:fb0 b:ka0 1:kk1 f:kk0 1u:ak0 1:cq0 1:cr0 1:dr0 2:es0 2:ft0 1e:ku0 1:ak0 17:uh3 1:kk0 5:ec0 j:ka0 3:uk0 1:kk1 f:kk0 12:kk2 1:ku0 1:uk0 1:kk2 1:kk1 f:kk0 2:gt0 1:ec0 2:fb0 a:ka0 3:uk0 1:kk1 f:kk0 k:ak0 2:bg0 1:bf0 2:ak0 2:ce0 2:cq0 1:dr0 1:ds0 1:es0 1:ft0 a:ku0 3:ak0 1:kk1 f:kk0 f:uk0 7:tg0 2:uk0 2:se0 1:sd0 2:rd0 2:qc0 1:pc0 1:pb0 i:ka0 1:qc0 2:rd0 2:se0 1:tf0 1:tg0 26:uk0 3:ku0 1:kk1 f:kk0 2:bf0 3:bg0 2v:ak0 1:cp0 2:cq0 2:dr0 1:es0 1:fs0 1q:ku0 3:ak0 1:kk1 f:kk0 2q:uk0 1:kk1 f:kk0 1u:ka0 2:qc0 2:rd0 1:se0 1:sf0 1:tf0 8:uk0 3:ka0 1:kk1 f:kk0 4:tp0 2:to0 2:uk0 1:tp0 k:uk0 3:ka0 1:kk1 f:kk0 2:bp0 3:bo0 o:ak0 3:ku0 j:kk0 2:ku0 h:kk0 1:ku0 2:kk0 8:uk0 3:ku0 12:kk0 3:ku0 c:kk0 3:ku0 h:kk0 2:ku0 q:kk0 1:ku0 h:kk0 1:ku0 2o:kk0",
-    "o:kk0 1g:ak0 1:cd0 1:dd0 2:ec0 1:fb0 1:gb0 6:ka0 1:ec0 2:dd0 2:ce0 2:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 1f:ka0 3:ak0 1:kk1 f:kk0 l:uk0 1:sf0 3:se0 1:sd0 2:rd0 2:qc0 1:pc0 1:pb0 4:ka0 1:qc0 1:rd0 1:sd0 1:se0 1:tf0 1:tg0 1b:uk0 1a:kk2 e:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:ps0 l:ku0 3:uk0 1:kk1 f:kk0 p:ka0 2:qc0 2:rd0 2:se0 1:tf0 l:uk0 g:ak0 g:uk0 g:ak0 g:uk0 g:ak0 g:uk0 k:ak0 3:ka0 1:kk1 f:kk0 u:uk0 3:ka0 1:kk1 f:kk0 4:bo0 p:ak0 3:ku0 ef:kk0 1:kk1 f:kk0 15:ak0 3:ka0 1:kk1 f:kk0 t:uk0 3:ka0 1:kk1 f:kk0 d:ku0 2:hu0 u:ku0 3:uk0 et:kk0 1:kk1 f:kk0 4:ft0 1:gt0 m:ku0 3:uk0 s:kk0 1:kk1 f:kk0 1:qs0 1:rs0 1:kk1 f:kk0 2o:ak0 1:ce0 2:dd0 2:ec0 2:fb0 12:ka0 3:ak0 1:kk1 f:kk0 e:uk0 1:tn0 5:to0 1:uk0 1:tp0 1:uk0 1:tp0 1:uk0 1:tf0 2:se0 2:rd0 1:qc0 1:pb0 h:ka0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 1:tg0 1o:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:pt0 l:ku0 3:uk0 1:kk1 f:kk0 10:ku0 7:qs0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 2:fb0 3:gb0 1g:ka0 3:uk0 5:kk0 5:kk4 5:ja2 2:qc0 1:rc0 2:rd0 1:se0 6:uk0 3:ku0 f2:kk0 1:kk1 f:kk0 3:tf0 2:tg0 5:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:pt0 k:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 1d:ak0 3:ka0 1:kk1 f:kk0 1t:ak0 1:cq0 2:dr0 1:es0 1:fs0 1:ft0 t:ku0 1:rd0 1:rc0 2:qc0 1:pc0 4:pb0 1:pc0 2:qc0 2:rd0 1:se0 5:uk0 6:tg0 1:tf0 8:uk0 5:kk2 1:ka0 1:uk0 1:kk2 1:ka0 2:uk0 3:kk2 1:ka0 2:uk0 2:kk2 1:ka0 2:uk0 2:bf0 4:bg0 9:ak0 1:ah0 1:bh0 5:bg0 1:ak0 1:bg0 2:ak0 2:ce0 1:bp0 2:cq0 2:dr0 1:es0 1:se0 8:rd0 2:se0 1:sf0 1:tf0 6:uk0 1:uh0 1:th0 3:tg0 1:uk0 1:tg0 2:uk0 4:se0 3:rd0 2:qc0 1:pb0 8:ka0 3:uk0 1:kk1 f:kk0 1g:ku0 2:qs0 2:rr0 2:sq0 1:tp0 1n:uk0 1:sf0 1:se0 1:sd0 1:rd0 1:rc0 1:qc0 1:pb0 7:ka0 3:uk0 1:kk1 f:kk0 c:ak0 1:an0 2:bn0 4:bo0 1:ak0 1:bo0 2:ak0 3:cq0 3:dr0 2:es0 1:fs0 1:ft0 4:ku0 1:es0 2:dr0 1:cq0 2:bp0 1p:ak0 1:cf0 1:ce0 1:cd0 1:dd0 2:ec0 1:fb0 k:ka0 3:ak0 1:kk1 f:kk0 i:uk0 1:tg0 3:tf0 2:uk0 1:se0 1:sp0 1:sq0 2:rr0 1:qs0 1:pt0 i:ku0 2:qs0 2:rr0 2:sq0 1:tp0 1:to0 1n:uk0 2:se0 2:rd0 1:qc0 1:pc0 1:pb0 l:ka0 3:uk0 1:kk1 f:kk0 10:ka0 2:qc0 1:rc0 1:rd0 1:sd0 1:se0 1:sf0 7:uk0 3:ka0 1:kk1 f:kk0 4:ku0 3k:kk0 1:ak0 1:ku0 7:kk0 1:ak0 2:ku0 a:kk0 1:ak0 2:ku0 6:kk0 l:boe 9:rd0 2:se0 1:sf0 1:tf0 1:tg0 9:uk0 3:ku0 16:kk0 1:ak0 1:ku0 b:kk0 1:ak0 2:ku0 2f:kk0 2:se0 1:sf0 1:tf0 4:uk0 2:sq0 2:rr0 1:qs0 1:ps0 n:ku0"
+    "o:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 1f:ka0 3:ak0 1:kk1 f:kk0 l:uk0 1:sf0 3:se0 1:sd0 2:rd0 1:rc0 1:qc0 1:pc0 1:pb0 4:ka0 1:qc0 1:rd0 1:sd0 1:se0 2:tf0 27:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 r:uk0 3:ka0 1:kk1 f:kk0 d:uk0 3:ka0 1:kk1 f:kk0 1:kk1 e:kk0 a:rr9 k:ul0 7:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 19:ak0 3:ku0 1a:kk0 3:bg0 a:ak0 3:ka0 1:kk1 f:kk0 2l:ak0 2:cq0 1:dr0 1:ds0 1:es0 2:ft0 l:ku0 3:ak0 1:kk1 f:kk0 f:uk0 1:th0 5:tg0 2:uk0 2:se0 1:sp0 1:sq0 1:sr0 1:rr0 1:qs0 1:ps0 x:ku0 1:qs0 2:rr0 2:sq0 1:tp0 1:to0 1o:uk0 2:se0 2:rd0 1:qc0 1:pc0 l:ka0 3:uk0 1:kk1 f:kk0 f:ak0 6:bo0 2:ak0 1:cq0 2:cr0 2:dr0 3:es0 1:ft0 i:ku0 1:es0 1:ds0 1:dr0 1:cr0 1:cq0 1:cp0 1:bp0 1t:ak0 1:kk1 f:kk0 2r:uk0 1:kk1 f:kk0 1x:ka0 1:kk1 f:kk0 p:ku0 2:hu0 g:ku0 3:uk0 79:kk0 1:kk1 f:kk0 4:ft0 1:gt0 m:ku0 3:uk0 s:kk0 1:kk1 f:kk0 q:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1t:ka0 1:kk1 f:kk0 n:ak0 1:bp0 17:ak0 1:cq0 2:dr0 1:es0 1:fs0 1:ft0 1:gt0 9:ku0 k:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 3:tp0 2:to0 46:uk0 3:ku0 d:kk0 3:ku0 j:kk0 2:ku0 l:kk0 1:ku0 k:kk0 1:ku0 m:kk0 1:ku0 2z:kk0 1:kk1 f:kk0 1:dr0 4:bo0 2:bn0 e:ak0 16:bo0 2:pb0 4:ob0 d:ka0 1:kk1 f:kk0 6:ak0 2:ah0 1:ak0 1:ah0 2:ak0 1:bg0 1:ak0 2:bg0 b:ak0 1:bg0 w:ak0 1:cp0 2:cq0 1:dr0 1:ds0 1:es0 1:ft0 k:ku0 3:ak0 1:kk1 f:kk0 6:tf0 4:tg0 4:uk0 1:uh0 2:th0 6:tg0 1:tf0 2:uk0 3:se0 2:rd0 2:qc0 1:pb0 1:ob0 h:ka0 2:qc0 2:rd0 1:se0 1:sf0 1:tf0 26:uk0 3:ku0 1:kk1 f:kk0 5:bg0 z:ak0 2:cq0 2:dr0 2:es0 1d:ku0 3:ak0 1:kk1 f:kk0 j:uk0 2:tp0 2:sp0 2:uk0 1:sq0 2:rr0 2:qs0 1:ps0 1:pt0 1:ot0 8:ku0 3:uk0 1:kk1 f:kk0 1v:ka0 1:qc0 2:rd0 2:se0 1:tf0 m:uk0 3:ka0 1:kk1 f:kk0 f:ak0 3:ku0 2l:kk0 17:uh3 1:kk0 i:ak0 3:ka0 1:kk1 f:kk0 2:tp0 3:to0 o:uk0 3:ka0 1:kk1 f:kk0 1:bp0 3:bo0 p:ak0 3:ku0 2d:kk0 1:kk1 f:kk0 15:ak0 3:ka0 1:kk1 1:kk8 e:kk0 w:ak0 1:cr0 1:dr0 1:es0 1:ft0 1:gt0 19:ku0 3:uk0 1:kk1 f:kk0 7:ku0 1:ps0 1:qs0 1:rr0 1:sq0 1:sp0 1f:uk0 1:se0 1:rd0 1:qc0 1:pc0 1:ob0 9:ka0 3:uk0 1:kk1 f:kk0 5:bo0 8:ak0 1:an0 2:bn0 1:bo0 2:ak0 1:bo0 1:bp0 2:ak0 1:cq0 2:dr0 2:es0 1:ft0 5:ku0 1:es0 1:dr0 1:cq0 1:cp0 1:bo0 1g:ak0 2:ce0 1:dd0 1:ec0 1:fb0 w:ka0 3:ak0 1:kk1 f:kk0 4:to0 h:uk0 2:se0 2:rd0 2:qc0 1:pb0 g:ka0 1:qc0 1:rc0 1:rd0 1:se0 1:tf0 1v:uk0 3:ku0 1:kk1 f:kk0 31:ak0 1:cp0 2:cq0 2:dr0 1:es0 1:fs0 y:ku0 3:ak0 1:kk1 f:kk0 e:uk0 1:uh0 1:th0 3:tg0 2:uk0 1:tf0 2:se0 1:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:qs0 1:ps0 1:pt0 i:ku0 1:qs0 1:rs0 1:rr0 1:sr0 1:sq0 1:sp0 1:tp0 1o:uk0 2:se0 2:rd0 1:qc0 1:pc0 1:pb0 k:ka0 3:uk0 1:kk1 f:kk0 k:ka0",
+    "o:kk0 1g:ak0 1:cd0 1:dd0 2:ec0 1:fb0 1:gb0 6:ka0 1:ec0 2:dd0 2:ce0 2:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 1f:ka0 3:ak0 1:kk1 f:kk0 l:uk0 1:sf0 3:se0 1:sd0 2:rd0 2:qc0 1:pc0 1:pb0 4:ka0 1:qc0 1:rd0 1:sd0 1:se0 1:tf0 1:tg0 1b:uk0 1a:kk2 e:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:ps0 l:ku0 3:uk0 1:kk1 f:kk0 p:ka0 2:qc0 2:rd0 2:se0 1:tf0 l:uk0 g:ak0 g:uk0 g:ak0 g:uk0 g:ak0 g:uk0 k:ak0 3:ka0 1:kk1 f:kk0 u:uk0 3:ka0 1:kk1 f:kk0 4:bo0 p:ak0 3:ku0 7q:kk0 1:kk1 f:kk0 15:ak0 3:ka0 1:kk1 f:kk0 1t:ak0 1:cq0 2:dr0 1:es0 1:fs0 1:ft0 1:gt0 1t:ku0 3:ak0 1:kk1 f:kk0 1u:uk0 g:ak0 3:ka0 1:kk1 f:kk0 12:uk0 2:se0 1:sd0 1:rd0 1:rc0 1:qc0 1:pc0 1:pb0 19:ka0 1:na0 d:ka0 1:rc0 1:rd0 2:se0 1:tf0 1:tg0 a:uk0 3:ka0 1:kk1 f:kk0 9:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 c:uk0 1:se0 2:rd0 2:qc0 1:pc0 1:pb0 o:ka0 1:kk1 f:kk0 1w:ak0 3:ka0 1:kk1 f:kk0 4:to0 q:uk0 2s:ak0 2:cq0 2:dr0 2:es0 1:ft0 1:gt0 m:ku0 3:ak0 1:kk1 f:kk0 j:uk0 1:to0 2:tp0 2:uk0 1:tf0 2:se0 2:rd0 1:qc0 1:pb0 g:ka0 2:qc0 1:rd0 1:sd0 1:se0 1:sf0 1:tf0 l:uk0 2:uh0 1k:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 r:uk0 3:ka0 1:kk1 f:kk0 d:uk0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 2:bp0 3:bo0 12:ak0 3:ku0 3y:kk0 1:ak0 2:ku0 c:kk0 1:ak0 2:ku0 10:kk0 1:ak0 2:ku0 3i:kk0 1:kk1 8:kk0 5:kk4 5:ja2 e:uk0 3:ka0 1:kk1 f:kk0 5:bo0 1l:ak0 3:bo0 1:ak0 1:bp0 3:ak0 3:an0 3:ak0 2:bn0 8:ak0 1:am0 d:ak0 1:am0 r:ak0 1:cq0 2:dr0 2:es0 2:ft0 o:ku0 3:ak0 1:kk1 f:kk0 4:tp0 h:uk0 1:sf0 3:se0 3:rd0 2:qc0 2:pb0 i:ka0 1:qc0 1:rd0 1:sd0 1:se0 1:tf0 1:tg0 2i:uk0 1:sq0 2:rr0 2:qs0 2:pt0 m:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 36:ak0 1:cp0 2:cq0 2:dr0 1:es0 1:fs0 1d:ku0 3:ak0 1:kk1 f:kk0 c:uk0 1:uh0 1:th0 4:tg0 1:uk0 1:tg0 1:uk0 1:tf0 2:uk0 2:se0 2:rd0 1:rc0 2:qc0 1:pb0 1:ob0 m:ka0 3:uk0 1:kk1 f:kk0 3n:kk2 1:kk1 f:kk0 13:ku0 1:qs0 1:rs0 1:rr0 2:sq0 1:tp0 b:uk0 3:ka0 1:kk1 f:kk0 3:sq0 1:tp0 19:uk0 2:se0 1:rd0 1:rc0 1:qc0 1:pb0 1n:ka0 1:qc0 2:rd0 2:se0 1:sf0 1:tf0 l:uk0 1:uk8 o:uk0 3:ka0 1:kk1 f:kk0 n:ak0 1:cq0 2:dr0 1:es0 1:ft0 k:ku0 3:ak0 1:kk1 f:kk0 y:ku0 3:ak0 1:kk1 f:kk0 5:ob0 1h:ka0 1:ec0 1:dd0 1:cd0 1:ce0 17:ak0 3:ka0 1:kk1 f:kk0 2:bp0 1:bo0 1g:ak0 1:cr0 1:dr0 1:es0 1:ft0 1:gt0 l:ku0 3:ak0 1:kk1 f:kk0 2:th0 a:uk0 2:uh0 3:th0 1:uk0 2:tg0 3:uk0 1:se0 2:rd0 1:qc0 1:pb0 1:ob0 h:ka0 2:qc0 1:rd0 1:se0 1:tf0 1h:uk0 2:sq0 2:rr0 2:qs0 1:ps0 1:pt0 l:ku0 3:uk0 1:kk1 f:kk0 k:ak0 1:bp0 1:cp0 2:cq0 1:ak0 1:cq0 3:dr0 2:es0 2:ft0 v:ku0 1:es0 2:dr0 2:cq0 1:bp0 1:bo0 6:ak0 l:boe 7:ak0 1:ce0 2:dd0 2:ec0 1:fb0 4:ka0 2:ec0 2:dd0 2:ce0 1:bf0 1:bg0 4:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 n:ka0 3:ak0 1:kk1 f:kk0 c:uk0 1:un0 1:tn0 4:to0 1:uk0 1:to0 1:uk0 1:tp0 2:uk0 2:sq0 2:rr0 2:qs0 1:ps0 1:pt0 1:ot0 i:ku0 1:qs0 2:rr0 1:sq0 1:sp0 1:tp0 1:to0 11:uk0 k:ak0 3:ka0 1:kk1 b:kk0"
    ],
    "result": {
     "mode": "play",
-    "score": 1310,
+    "score": 19550,
     "wave": 0,
     "boss": null,
     "stats": {
-     "served": 5,
+     "served": 6,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 0,
-     "perfect": 6,
-     "max": 0,
+     "perfect": 5,
+     "max": 3,
      "dish_good": 0,
-     "dish_perfect": 5,
-     "dish_max": 0,
+     "dish_perfect": 4,
+     "dish_max": 2,
      "burnt": 0,
      "fires": 0,
      "putOut": 0,
-     "chops": 7,
-     "crits": 2,
-     "throws": 0,
+     "chops": 11,
+     "crits": 0,
+     "throws": 1,
      "catches": 0,
      "potShots": 0,
      "tricks": 0,
-     "dares": 0,
-     "allMax": 0,
+     "dares": 1,
+     "allMax": 2,
      "tacos": 1,
      "tacoThrow": 0,
-     "bestCombo": 5,
-     "maxModes": 0,
+     "bestCombo": 6,
+     "maxModes": 1,
      "byChef": [
       3,
-      2
+      3
      ]
     },
     "checkpoints": [
      "10s score 0 68d645cb48b4",
-     "20s score 0 63a34b0e1418",
-     "30s score 280 84bd3724e1b4",
-     "40s score 490 749cfd687acd",
-     "50s score 490 a0728f52046e",
-     "60s score 1310 c9b29d446e26",
-     "70s score 1310 a431f6da6b36"
+     "20s score 95 4c0e3f815aa8",
+     "30s score 490 cf6dec3a8bfe",
+     "40s score 845 9a55efc12261",
+     "50s score 1155 9f61fed45261",
+     "60s score 1155 854667cda584",
+     "70s score 19550 204e7569711d"
     ],
-    "end": "65b94b6dd376625d"
+    "end": "0c849b9d77b7b0a6"
    }
   },
   {
@@ -261,10 +264,11 @@
     "world": 2,
     "shift": 2,
     "players": 1,
-    "seed": 303
+    "seed": 303,
+    "difficulty": "cook"
    },
    "inputs": [
-    "2p:kk0 q:ka0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 1o:uk0 1:se0 2:rd0 2:qc0 2:pb0 9:ka0 1:kk1 f:kk0 9:ak0 1:ce0 1:cd0 1:dd0 2:ec0 1:fb0 1:gb0 l:ka0 3:uk0 1:kk1 f:kk0 2k:kk2 c:ak0 2:ce0 2:dd0 2:ec0 1:fb0 3:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 p:uk0 2:sq0 2:rr0 2:qs0 1:pt0 1e:ku0 1:kk1 f:kk0 1l:ka0 1:kk1 f:kk0 t:uk0 3:ku0 1:kk1 a:kk0 1a:kk2 b:ak0 1k:cq0 1:cr0 4:dr0 3:es0 1:fs0 t:ku0 3:uk0 1:kk1 f:kk0 3:fb0 2:gb0 a:ka0 3:uk0 1:kk1 f:kk0 2k:kk2 c:ak0 1:cf0 2:ce0 2:dd0 1:ec0 1:fc0 d:ka0 1:kk1 f:kk0 1e:uk0 3:ku0 a:rr9 k:ul0 1a:ak0 2:cq0 2:dr0 2:es0 1:ft0 1d:ku0 1:kk1 f:kk0 9:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pc0 1:pb0 1f:ka0 1:kk1 f:kk0 30:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 3:pt0 1:ot0 6:ku0 2:es0 2:dr0 1:cq0 1:cp0 l:ak0 3:ka0 1:kk1 f:kk0 4:to0 z:uk0 2:se0 2:rd0 1:qc0 1:pc0 o:ka0 2:ak0 1:bp0 2:cq0 5:dr0 1:cr0 1:cq0 1:cf0 1:ce0 1:cd0 1:dd0 1:ec0 1:fc0 1:fb0 6:ka0 2:ec0 2:dd0 2:ce0 1:bf0 m:ak0 3:ku0 1c:kk2 2:tf0 3:tg0 12:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 t:uk0 3:ka0 1:kk1 f:kk0 9:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 1:ot0 x:ku0 2:es0 2:dr0 1:cq0 1:bp0 l:ak0 3:ka0 6z:kk0 1:kk1 f:kk0 4:to0 l:uk0 2:se0 2:rd0 2:qc0 l:ka0 3:ak0 1s:kk0 1:kk1 f:kk0 3:ob0 6:ka0 1:fb0 2:ec0 2:dd0 2:ce0 1c:ak0 3:ka0 1:kk1 f:kk0 1t:ak0 1:cq0 2:dr0 2:es0 1:ft0 1:gt0 w:ku0 1:es0 2:dr0 2:cq0 1:bp0 1:bo0 5:ak0 1:cq0 1:dr0 1:ds0 1:es0 1:ft0 1:gt0 a:ku0 1:kk1 f:kk0 9:uk0 1:se0 2:rd0 1:qc0 1:pc0 1:pb0 1a:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 l:ak0 3:ku0 1:kk1 f:kk0 4:tg0 q:uk0 3:ka0 1:kk1 f:kk0 1l:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:tp0 3:to0 13:uk0 3:ku0 6c:kk0 2:ak0 1:bo0 1e:bp0 3:bo0 b:ak0 3:ku0 1e:kk2 17:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 1z:uk0 3:ka0 1:kk1 f:kk0 5:bo0 1q:ak0 1:cq0 2:dr0 2:es0 1:ft0 1:gt0 n:ku0 3:uk0 1:kk1 f:kk0 5:gb0 b:ka0 3:uk0 1:kk1 f:kk0 5:gt0 k:ku0 1:ps0 2:qs0 2:rr0 2:sq0 2i:uk0 3:ka0 1:kk1 f:kk0 3:to0 7:uk0 2:se0 1:rd0 1:rc0 1:qc0 1:pb0 l:ka0 3:ak0 1:kk1 f:kk0 3n:kk2 c:uk0 1k:se0 4:rd0 1:rc0 3:qc0 1:pb0 4:ka0 1:qc0 2:rd0 1:sd0 2:se0 1:tf0 1:tg0 8:uk0 3:ka0 1:kk1 f:kk0 1a:uk0 3:ka0 1:kk1 f:kk0 2s:ak0 3:ku0 1:kk1 f:kk0 2v:ak0 3:ku0 1:kk1 f:kk0 1l:uk0 3:ka0 1:kk1 f:kk0 q:ak0 r:uk0 1:sq0 2:rr0 2:qs0 1:pt0 n:ku0 3:uk0 1:kk1 f:kk0 f:ka0 3:uk0 1:kk1 f:kk0 3n:kk2 b:ak0 2:ce0 2:dd0 2:ec0 1:fb0 3:ka0 1:ec0 2:dd0 2:ce0 2:bf0 n:ak0 3:ka0 1:kk1 f:kk0 p:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 1e:ku0 1:kk1 f:kk0 v:ka0 1q:uk0 1:sq0 2:rr0 2:qs0 2:pt0 i:ku0 5:ku2 1i:kk2 9:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 1d:ka0 5:kk4 5:ja2 7:kk0 1:kk1 f:kk0 4:tp0 1:to0 m:uk0 3:ku0 1:kk1 f:kk0 o:ak0 2:cq0 2:dr0 2:es0 1:fs0 1e:ku0 1e:kk0"
+    "2p:kk0 q:ka0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 1o:uk0 1:se0 2:rd0 2:qc0 2:pb0 9:ka0 1:kk1 f:kk0 9:ak0 1:ce0 1:cd0 1:dd0 2:ec0 1:fb0 1:gb0 l:ka0 3:uk0 1:kk1 f:kk0 2k:kk2 c:ak0 2:ce0 2:dd0 2:ec0 1:fb0 3:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 p:uk0 2:sq0 2:rr0 2:qs0 1:pt0 1e:ku0 1:kk1 f:kk0 1l:ka0 1:kk1 f:kk0 t:uk0 3:ku0 1:kk1 a:kk0 1a:kk2 b:ak0 1k:cq0 1:cr0 4:dr0 3:es0 1:fs0 t:ku0 3:uk0 1:kk1 f:kk0 3:fb0 2:gb0 a:ka0 3:uk0 1:kk1 f:kk0 2k:kk2 c:ak0 1:cf0 2:ce0 2:dd0 1:ec0 1:fc0 d:ka0 1:kk1 f:kk0 1e:uk0 3:ku0 a:rr9 k:ul0 1a:ak0 2:cq0 2:dr0 2:es0 1:ft0 1d:ku0 1:kk1 f:kk0 9:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pc0 1:pb0 1f:ka0 1:kk1 f:kk0 30:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 3:pt0 1:ot0 6:ku0 2:es0 2:dr0 1:cq0 1:cp0 l:ak0 3:ka0 1:kk1 f:kk0 4:to0 z:uk0 2:se0 2:rd0 1:qc0 1:pc0 o:ka0 2:ak0 1:bp0 2:cq0 5:dr0 1:cr0 1:cq0 1:cf0 1:ce0 1:cd0 1:dd0 1:ec0 1:fc0 1:fb0 6:ka0 2:ec0 2:dd0 2:ce0 1:bf0 m:ak0 3:ku0 1c:kk2 2:tf0 3:tg0 12:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 t:uk0 3:ka0 1:kk1 f:kk0 9:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 1:ot0 x:ku0 2:es0 2:dr0 1:cq0 1:bp0 l:ak0 3:ka0 6z:kk0 1:kk1 f:kk0 4:to0 l:uk0 2:se0 2:rd0 2:qc0 l:ka0 3:ak0 1s:kk0 1:kk1 f:kk0 3:ob0 6:ka0 1:fb0 2:ec0 2:dd0 2:ce0 1c:ak0 3:ka0 1:kk1 f:kk0 1t:ak0 1:cq0 2:dr0 2:es0 1:ft0 1:gt0 w:ku0 1:es0 2:dr0 2:cq0 1:bp0 1:bo0 5:ak0 1:cq0 1:dr0 1:ds0 1:es0 1:ft0 1:gt0 a:ku0 1:kk1 f:kk0 13:ak0 2:ce0 1:dd0 2:ec0 2:fb0 10:ka0 3:uk0 1:kk1 f:kk0 2:fb0 2:gb0 5:ka0 2:qc0 2:rd0 2:se0 1:tf0 1c:uk0 3:ka0 1:kk1 f:kk0 1k:ak0 3:ka0 1:kk1 f:kk0 e:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:tp0 4:to0 p:uk0 3:ku0 6u:kk0 8:kk2 19:ku2 1a:kk2 2:to0 13:uk0 3:ka0 1:kk1 f:kk0 2:bp0 3:bo0 1g:ak0 3:ka0 1:kk1 f:kk0 2:tp0 2:to0 b:uk0 3:ku0 1:kk1 f:kk0 1j:uk0 3:ka0 1:kk1 f:kk0 1v:ak0 1:cq0 1:dr0 1:ds0 1:es0 1:ft0 1:gt0 o:ku0 3:uk0 1:kk1 f:kk0 2:fb0 3:gb0 a:ka0 3:uk0 1:kk1 f:kk0 1:ft0 3:gt0 l:ku0 2:qs0 2:rr0 1:sq0 1:tp0 2i:uk0 3:ka0 1:kk1 f:kk0 2:tp0 2:to0 6:uk0 2:se0 2:rd0 2:qc0 l:ka0 3:ak0 1:kk1 f:kk0 3n:kk2 c:uk0 2:se0 2:rd0 2:qc0 1:pb0 3:ka0 1:qc0 2:rd0 2:se0 2:tf0 9:uk0 3:ka0 1:kk1 f:kk0 7:uk0 1k:ak0 2:ka0 1:kk1 f:kk0 1b:uk0 3:ka0 1:kk1 f:kk0 2:bo0 5m:ak0 3:ku0 1:kk1 f:kk0 2d:uk0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 q:uk0 1l:ak0 1:cq0 1:dr0 1:ds0 1:es0 2:ft0 1:gt0 n:ku0 3:uk0 1:kk1 f:kk0 4:gb0 b:ka0 3:uk0 1:kk1 f:kk0 2k:kk2 c:ak0 1:cf0 2:ce0 2:dd0 2:ec0 3:ka0 1:ec0 1:dc0 1:dd0 1:cd0 2:ce0 1:bf0 m:ak0 3:ka0 1:kk1 f:kk0 p:uk0 1:sq0 2:rr0 2:qs0 1:pt0 2u:ku0 5:ku2 1i:kk2 a:la0 2:ka0 1:la0 1:ka0 1:la0 1:ka0 1:la0 1:ka0 1:la0 1:kk1 f:kk0 j:ku0 1:kk1 f:kk0 1l:ka0 1:kk1 5:kk4 5:ja2 5:kk0 3:tp0 2:to0 o:uk0 3:ku0 1:kk1 f:kk0 q:ak0 1:cq0 1:dr0 1:es0 1:fs0 1:ft0 1g:ku0 1s:kk0"
    ],
    "result": {
     "mode": "play",
@@ -274,6 +278,7 @@
     "stats": {
      "served": 4,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 0,
      "perfect": 5,
@@ -284,8 +289,8 @@
      "burnt": 0,
      "fires": 3,
      "putOut": 3,
-     "chops": 38,
-     "crits": 2,
+     "chops": 35,
+     "crits": 3,
      "throws": 0,
      "catches": 0,
      "potShots": 0,
@@ -306,13 +311,13 @@
      "20s score 0 b6aed0405cca",
      "30s score 100 c0f397ab9c38",
      "40s score 100 625caf33555b",
-     "50s score 470 11d54e466c9b",
-     "60s score 645 521e98ee8d1b",
-     "70s score 645 edd538cddb53",
-     "80s score 1150 afb359571626",
-     "90s score 1150 d769f5c6c82c"
+     "50s score 470 3c02237e1d5b",
+     "60s score 645 9f2b472162c9",
+     "70s score 645 427e272ced3b",
+     "80s score 1150 48d7636d0102",
+     "90s score 1150 a952566ee5d0"
     ],
-    "end": "9b17e6a74808ff17"
+    "end": "d0b25982c3da2975"
    }
   },
   {
@@ -325,17 +330,18 @@
     "difficulty": "max"
    },
    "inputs": [
-    "k:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 12:ka0 1:kk1 f:kk0 d:uk0 3:ka0 1:kk1 f:kk0 2:bo0 1:bn0 m:ak0 1:cf0 2:ce0 1:dd0 1:dc0 1:ec0 1:fb0 g:ka0 2:qc0 2:rd0 2:se0 1:tf0 z:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 b:kk0 a:rr9 k:ul0 v:ak0 3:ka0 1:kk1 f:kk0 t:uk0 3:ku0 82:kk0 1:kk1 f:kk0 2:un0 3:uk0 3:to0 1:uk0 2:to0 1r:uk0 3:ka0 1:kk1 f:kk0 1:sp0 3:tp0 1:to0 2f:uk0 2:sq0 2:rr0 2:qs0 2:pt0 10:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 3:ka0 3:ob0 3:ka0 1:qc0 1:fb0 2:ec0 2:dd0 1:ce0 p:ak0 1:cq0 1:ak0 2:an0 3:ak0 1:bo0 1:ak0 1:bo0 1:ak0 1:cp0 1:cq0 4:ak0 1:bn0 1:ak0 1:bo0 1:ak0 2:bp0 2:ak0 1:cf0 1:ce0 1:dd0 1:dc0 2:ec0 2:ka0 2:ec0 3:dd0 2:ce0 1:bf0 z:ak0 3:ku0 1:kk1 f:kk0 3:tg0 c:uk0 3:ku0 1:kk1 f:kk0 3n:kk2 3:bf0 2:bg0 5:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 5:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 1:sq0 2:rr0 2:qs0 1:pt0 1:ot0 9:ku0 1:kk1 f:kk0 2n:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 n:ku0 4h:kk0 1:kk1 f:kk0 a:ka0 1:fc0 2:ec0 2:dd0 2:ce0 18:ak0 2:ce0 2:dd0 2:ec0 1:fb0 1:gb0 m:ka0 1:kk1 f:kk0 1h:ak0 1:cq0 2:dr0 1:es0 1:fs0 1:ft0 1:gt0 9:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1g:uk0 2:sq0 2:rr0 2:qs0 1:pt0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 3n:kk2 1e:uk0 1:se0 1:rd0 1:qc0 1:pb0 1:ob0 b:ka0 3:gb0 3:ka0 1:fc0 1:ec0 5:ka0 1:kk1 f:kk0 22:ak0 1:cq0 1:dr0 1:ds0 1:es0 1:fs0 1:ft0 1:gt0 a:ku0 1:kk1 f:kk0 p:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 4:ka0 1:ec0 1:dc0 1:dd0 1:cd0 1:ce0 1:cf0 1:bf0 1:bg0 8:ak0 3:ku0 1b:kk0 9:uk0 3:ku0 b:kk0 16:bo0 2:rd0 5:se0 1:sf0 1:tf0 10:uk0 3:ku0 6:kk0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 17:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 1:tf0 3:tg0 n:uk0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 s:ak0 3:ku0 5t:kk0 17:uh3 1:kk0 2:to0 1:tp0 2:to0 o:uk0 3:ka0 1:kk1 f:kk0 3:tp0 1:to0 1p:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 1:ot0 n:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:ce0 1:dd0 1:dc0 1:ec0 1:fb0 1:gb0 6:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 x:ak0 1:ak8 2:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 5:ob0 7:ka0 2:ec0 1:dd0 1:ce0 1:bf0 a:ak0 1:bo0 2:bp0 5:ak0 3:ka0 1:kk1 f:kk0 6:cq0 7:ak0 1:uk0 d:tn0 2:uk0 2:to0 3:uk0 1:sq0 2:un0 2k:uk0 2:rr0 1:qs0 1:pt0 n:ku0 1:kk1 f:kk0 x:ak0 1:ce0 1:dd0 1:ec0 1:fc0 1:gb0 6:ka0 2:ec0 1:dd0 2:ce0 1:bg0 v:ak0 1:kk1 f:kk0 9:ka0 1:fb0 1:ec0 2:dd0 1:ce0 15:ak0 3:ka0 1:kk1 f:kk0 2:to0 4:tn0 2:uk0 3:to0 2:uk0 1:tp0 1:uk0 2:un0 2:uk0 2:to0 2:uk0 1:tp0 1:uk0 1:sq0 1k:uk0 3:ka0 1:kk1 f:kk0 3:tp0 2:to0 1o:uk0 1:sq0 2:rr0 2:qs0 1:pt0 1:th0 1:tg0 1:sf0 2:se0 1:sd0 1:rd0 1:sd0 2:se0 a:uk0 j:ak0 2:cq0 1:dr0 2:es0 1:ft0 m:ku0 1:kk1 f:kk0 f:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 5:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 11:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 3:nb0 a:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 l:ak0 3:ka0 1:kk1 f:kk0 k:ak0 1:bo0 1:ak0 1:cp0 5:ak0 3:ka0 1:kk1 f:kk0 2:tp0 3:to0 a:uk0 1:un0 1:tn0 2:uk0 1:to0 1:uk0 1:to0 37:uk0 1:sr0 1:rr0 2:qs0 1:pt0 1:ot0 p:ku0 2c:kk0 1:kk1 f:kk0 c:ak0 2:bh0 3:ak0 2:bf0 3:ak0 2:ah0 2:ak0 1:bg0 1:ak0 1:bg0 1:bf0 3:ak0 1:ce0 1:dd0 1:ec0 1:fb0 1:gb0 9:ka0 3:ec0 3:dd0 2:ce0 7:ak0 1:bg0 1:ak0 1:bg0 1:bf0 3:ak0 2:ah0 2:ak0 1:bh0 1:bg0 b:ak0 5r:kk0 1:kk1 f:kk0 s:uk0 2:se0 2:rd0 2:qc0 1:pb0 7:ka0 1:kk1 f:kk0 2b:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 3:tf0 1:tg0 x:uk0 1:tp0 2:sq0 2:rr0 2:qs0 7:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1i:uk0 2:sq0 1:rr0 2:qs0 2:pt0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 3n:kk2 1g:uk0 2:se0 2:rd0 2:qc0 1:pb0 n:ka0 1:kk1 f:kk0 1s:ak0 2:cq0 2:dr0 2:es0 1:ft0 9:ku0 1:kk1 f:kk0 p:ak0 1:ce0 1:cd0 1:dd0 2:ec0 2:fb0 4:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 10:ak0 3:ku0 1n:kk0 1:kk1 f:kk0 1:tf0 3:tg0 p:uk0 3:ku0 12:kk0 1:kk1 f:kk0 4:tf0 1:tg0 d:uk0 2:tg0 m:uk0 3:ka0 1:kk1 1:kk8 e:kk0 1i:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:pt0 k:ku0 1:kk1 f:kk0 4:bg0 9:ak0 3:ku0 1:kk1 f:kk0 1:ce0 1:cf0 2:bf0 r:ak0 1:ce0 2:dd0 1:ec0 1:fb0 6:ka0 1:ec0 1:dc0 1:dd0 1:ce0 1:bf0 p:ak0 1:bo0 1:ak0 2:bp0 6:ak0 3:ku0 1:kk1 f:kk0 2:ku0 3:ak0 1:kk1 f:kk0 4:dd0 1:dc0 2:ec0 1:dc0 1:dd0 2:ce0 1:bf0 j:ak0 3:ka0 1:kk1 f:kk0 2l:uk0 1:sp0 1:sq0 1:rr0 1:rs0 1:qs0 k:ku0 1:kk1 f:kk0 4:bg0 t:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 5:ka0 1:ec0 1:dd0 2:ce0 1:bf0 1:bg0 12:ak0 1:kk1 f:kk0 3:ka0 y:dr1 1:kk0 3:tg0 1:th0 2j:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:ps0 7:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 12:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 1:ob0 1:nb0 8:ka0 1:fb0 2:ec0 2:dd0 2:ce0 k:ak0 3:ka0 1:kk1 f:kk0 r:ak0 3:ka0 1:kk1 f:kk0 1:to0 3r:uk0 1:sq0 1:rr0 2:qs0 1:pt0 1:ot0 p:ku0 2g:kk0 1:kk1 f:kk0 10:ak0 2:ce0 2:dd0 2:ec0 1:fb0 4:ka0 2:ec0 1:dd0 1:cd0 2:ce0 1:bf0 11:ak0 5n:kk0 1:kk1 f:kk0 o:uk0 1:se0 2:rd0 2:qc0 1:pb0 1:ob0 a:ka0 1:kk1 f:kk0 1j:ak0 3:ka0 1:kk1 f:kk0 3:bp0 1:bo0 o:ak0 3:ka0 1:kk1 f:kk0 7:tf0 7:uk0 4:ka0 1:kk1 f:kk0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 7:kk0",
-    "k:kk0 27:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1:gb0 1:ka0 1:rr0 1:rs0 3:qs0 4:ps0 3:qs0 2:rr0 1:sq0 1b:uk0 3:ku0 1:kk1 f:kk0 1u:ak0 2:ce0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 4:ka0 1a:kk2 1k:ka0 1:pc0 1:qc0 1:rc0 1:rd0 1:sd0 1:se0 1:sf0 l:uk0 3:ku0 2q:kk0 1:ak0 1:ku0 1:kk0 2:ak0 2:ku0 3:kk0 2:ak0 2:ku0 8:kk0 1:ak0 2:ku0 8:kk0 1:ak0 2:ku0 75:kk0 1:kk1 f:kk0 3:ka0 2:ak0 2:ka0 1:kk1 f:kk0 g:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ku0 1:kk1 f:kk0 3:tf0 2:tg0 w:uk0 1:sp0 2:sq0 2:rr0 2:qs0 8:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1i:uk0 2:sq0 2:rr0 2:qs0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 b:kk2 1:ku0 1:ak0 2:kk2 2:ku0 2:ak0 8:kk2 2:ku0 2:ak0 7:kk2 1:ku0 2:ak0 2:kk2 1:ku0 2:ak0 1:kk2 1:ku0 2:ak0 1:kk2 1:ku0 2:ak0 23:kk2 1:qc0 1:pc0 2:pb0 4:ka0 1:fc0 2:ec0 1:dd0 1:cd0 1:ce0 1:cf0 v:ak0 1:cf0 1:ce0 1:cd0 1:dd0 2:ec0 1:fb0 2:ka0 2:ec0 2:dd0 1:cd0 1:ce0 1:cf0 1:bf0 z:ak0 3:ka0 1:kk1 f:kk0 1u:uk0 2:sq0 2:rr0 2:qs0 1:pt0 9:ku0 1:kk1 f:kk0 n:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 4:ka0 2:ec0 2:dd0 2:ce0 2:cf0 1:bf0 z:ak0 3:ku0 15:kk0 1:kk1 f:kk0 1:tf0 4:tg0 o:uk0 3:ku0 13:kk0 1:kk1 f:kk0 3:tf0 1:tg0 12:uk0 3:ka0 1:kk1 f:kk0 2d:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 4:tf0 1:tg0 9:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 2:tp0 3:to0 o:uk0 3:ku0 4r:kk0 3:ak0 2:ku0 5:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 3:kk0 3:ak0 2:ku0 5:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 3:kk0 3:ak0 2:ku0 5:kk0 2:ak0 2:ku0 2:kk0 1:ak0 2:ku0 3y:kk0 1:kk1 f:kk0 1:se0 2:sf0 1:tf0 r:uk0 5:kk4 5:ja2 4:sq0 1:tp0 z:uk0 3:ka0 1:kk1 f:kk0 3:tp0 1:to0 2h:uk0 1:sq0 2:rr0 2:qs0 2:pt0 11:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 b:ka0 1:fc0 2:ec0 1:dd0 1:cd0 1:ce0 1:cf0 1m:ak0 2:ce0 2:dd0 2:ec0 1:fb0 5:ka0 1:ec0 1:dd0 2:ce0 1:bf0 1:bg0 12:ak0 3:ku0 1:kk1 f:kk0 5:tg0 b:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 5:bg0 6:ak0 2:ce0 2:dd0 2:ec0 1:fb0 1:gb0 4:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 2:sq0 1:rr0 1:rs0 1:qs0 2:pt0 8:ku0 1:kk1 f:kk0 2m:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 55:kk0 1:kk1 f:kk0 a:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 18:ak0 2:ce0 2:dd0 2:ec0 1:fb0 n:ka0 1:kk1 1:kk8 e:kk0 a:ak0 17:uk0 2:to0 2:uk0 1:tp0 1:sq0 4:uk0 3:ka0 1:kk1 f:kk0 6:tp0 1:to0 3:uk0 1:ak0 2:cq0 1:cp0 4:bp0 6:ak0 2:an0 2:ak0 2:bo0 2:ak0 1:cp0 2:cq0 2:dr0 1:es0 1:fs0 1:ft0 c:ku0 1:se0 1:rd0 2:qc0 1:pc0 1:pb0 3:pt0 2:qs0 2:rr0 1:sq0 z:uk0 2:se0 1:rd0 1:qc0 1:pb0 l:ka0 1:kk1 f:kk0 2:bo0 b:ak0 3:ka0 1:kk1 f:kk0 1:cq0 2:cp0 1:bp0 44:ak0 3:ku0 1:kk1 f:kk0 1:uk0 3:tg0 2:tf0 2:uk0 1:se0 4:uk0 3:ku0 1:kk1 f:kk0 2:sf0 2:tf0 3d:uk0 l:boe 6:rd0 3:se0 21:uk0 1:se0 2:rd0 2:qc0 2:pb0 9:ka0 1:kk1 f:kk0 4m:ak0 3:ku0 53:kk0 1:kk1 f:kk0 5:tg0 1v:uk0 3:ka0 1:kk1 f:kk0 1j:uk0 2:uh0 2:uk0 1:th0 1:tg0 3:uk0 1:tg0 1:tf0 3:uk0 1:ui0 1:uk0 2:uh0 2:uk0 2:th0 2:uk0 1:tg0 1:uk0 2:tf0 3:uk0 2:uh0 2:uk0 1:uh0 1:uk0 2:th0 2:uk0 2:tg0 3:uk0 1:sf0 1:uk0 1:tp0 1:sp0 3:sq0 3:rr0 1:mu0 w:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 c:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:bf0 1n:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1:gb0 4:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 12:ak0 3:ku0 1:kk1 f:kk0 3:se0 1:tf0 7:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 5:bg0 7:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 5:ka0 1:ec0 1:dd0 1:cd0 1:ce0 2:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 1:sq0 2:rr0 2:qs0 1:pt0 1:ot0 8:ku0 1:kk1 f:kk0 2m:uk0 2:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:ps0 m:ku0 58:kk0 1:kk1 f:kk0 a:ka0 1:fc0 1:ec0 1:dc0 1:dd0 2:ce0 1:bf0 18:ak0 1:ce0 2:dd0 2:ec0 2:fb0 n:ka0 1:kk1 f:kk0 15:uk0 3:ka0 1:kk1 f:kk0 15:uk0 3:ka0 1:kk1 f:kk0 2:bp0 3:bo0 13:ak0 3:uk0 c:ak0 3:ka0 1:kk1 f:kk0 3:bp0 1:bo0 28:ak0 1:bn0 2:bo0 q:ak0 1:ak8 l:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 1:tg0 2u:uk0 3:ka0 1:kk1 f:kk0 l:ak0 1:bo0 1:ak0 1:cp0 1:cq0 3:ak0 1:an0 1:ak0 2:bn0 4:ak0 1:bp0 1:cp0 3:ak0 1:an0 1:ak0 2:bn0 3:ak0 1:bo0 1:ak0 2:bp0 4:ak0 2:an0 4:ak0 1:bo0 1:bp0 3:ak0 1:an0 1:ak0 2:an0 4:ak0 2:bo0 y:ak0 1:bo0 3:bp0 5:ak0 3:ku0 1:kk1 f:kk0 1p:uk0 3:ka0 1:kk1 f:kk0 28:uk0 1:sq0 2:rr0 1:qs0 2:pt0 12:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 c:ka0 2:ec0 2:dd0 1:ce0 1:cf0 1n:ak0 1:ce0 2:dd0 2:ec0 2:fb0 5:ka0 1:ec0 2:dd0 1:ce0 2:bf0 12:ak0 3:ku0 1:kk1 f:kk0 5:tg0 b:uk0 3:ku0 1:kk1 f:kk0 3n:kk2 3:bf0 2:bg0 5:ak0 2:ce0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1:gb0 4:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 9:ku0 1:kk1 f:kk0 2m:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:ps0 l:ku0 42:kk0 1:kk1 f:kk0 a:ka0 2:ec0 2:dd0 2:ce0 1:bf0 18:ak0 2:ce0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 n:ka0 1:kk1 f:kk0 35:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 3:tg0 y:uk0 1:tp0 2:sq0 2:rr0 2:qs0 7:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 l:uk0 1:tg0 1:tf0 2:uk0 1:se0 3:uh0 2:uk0 3:tg0 3:uk0 1:sf0 1:se0 1:uh0 1:uk0 1:uh0 1:uk0 1:uh0 1:uk0 1:th0 1:uk0 1:tg0 1:uk0 1:tg0 1:uk0 1:sf0 1:uk0 1:tp0 2:sq0 1:rr0 1:rs0 1:qs0 6:ku0 1:kk1 f:kk0 6:bf0 a:ak0 1:kk1 f:kk0 13:kk2 d:sf8 3:fs0 5:es0 1:ds0 1:dr0 1:cr0 1:cq0 6:ak0 8:kk2"
+    "k:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 12:ka0 1:kk1 f:kk0 d:uk0 3:ka0 1:kk1 f:kk0 3:to0 6:uk0 1:sq0 2:rr0 2:qs0 2:pt0 5:ku0 1:qs0 2:rr0 1:sq0 1:sp0 1:tp0 1:to0 i:uk0 2:sq0 2:rr0 2:qs0 1:pt0 1:ot0 n:ku0 1:kk1 f:kk0 1s:ak0 2:ce0 2:dd0 2:ec0 2:fb0 1q:ka0 1:qc0 2:rd0 2:se0 1:tf0 1:tg0 9:uk0 3:ka0 1:kk1 f:kk0 3:uk0 a:rr9 k:ul0 4:bg0 2:bh0 1:ah0 i:ak0 3:ku0 25:kk0 1:uk0 1:ku0 6:kk0 1:uk0 2:ku0 c:kk0 1:uk0 2:ku0 1l:kk0 1:uk0 2:ku0 51:kk0 1:kk1 f:kk0 5:tg0 1:th0 2:uk0 1:tg0 1:tf0 1r:uk0 3:ka0 1:kk1 f:kk0 2k:uk0 2:sq0 2:rr0 2:qs0 1:pt0 10:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 3:ka0 1:nb0 2:ob0 3:ka0 1:pc0 1:qc0 1:fb0 2:ec0 1:dd0 1:ce0 1:bf0 l:ak0 1:bo0 1:ak0 1:bo0 1:bp0 5:ak0 1:an0 1:bn0 4:ak0 2:bp0 4:ak0 1:an0 1:ak0 1:bn0 1:ak0 2:bo0 3:ak0 1:cf0 1:ce0 1:cd0 1:dd0 2:ec0 1:fc0 1:ka0 2:ec0 3:dd0 2:ce0 1:bf0 z:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ku0 1:kk1 f:kk0 3n:kk2 3:bf0 2:bg0 5:ak0 1:ce0 1:cd0 1:dd0 2:ec0 1:fc0 1:fb0 5:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 1:sq0 2:rr0 2:qs0 1:pt0 1:ot0 9:ku0 1:kk1 f:kk0 2m:uk0 1:sp0 1:sq0 1:sr0 2:rr0 1:qs0 1:ps0 1:pt0 l:ku0 4g:kk0 1:kk1 f:kk0 a:ka0 2:ec0 2:dd0 2:ce0 1:bf0 18:ak0 2:ce0 2:dd0 2:ec0 1:fb0 1:gb0 m:ka0 1:kk1 f:kk0 1h:ak0 1:cq0 2:dr0 2:es0 1:ft0 9:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1g:uk0 2:sq0 1:rr0 1:rs0 1:qs0 2:pt0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 3n:kk2 1e:uk0 1:se0 1:sd0 1:rd0 1:qc0 1:pb0 c:ka0 2:gb0 2:ka0 1:fb0 2:ec0 5:ka0 1:kk1 f:kk0 a:ak0 1:bo0 4:ak0 1:bp0 1m:ak0 1:cq0 1:dr0 1:ds0 1:es0 1:fs0 1:ft0 1:gt0 a:ku0 1:kk1 f:kk0 p:ak0 1:ce0 2:dd0 2:ec0 2:fb0 4:ka0 1:ec0 1:dc0 1:dd0 1:cd0 1:ce0 1:cf0 1:bf0 c:ak0 3:ku0 8:uk0 3:ku0 13:kk0 2:uk0 2:ku0 g:kk0 16:bo0 3:se0 3:sf0 3:tf0 1:tg0 11:uk0 3:ku0 1:kk0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 17:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 2:tf0 1:tg0 o:uk0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 t:ak0 3:ku0 5v:kk0 17:uh3 1:kk0 5:to0 p:uk0 3:ka0 1:kk1 f:kk0 3:tp0 1:to0 1p:uk0 1:sq0 1:rr0 1:rs0 1:qs0 1:pt0 1:ot0 o:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:ce0 1:dd0 2:ec0 1:fb0 1:gb0 6:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 x:ak0 1:ak8 2:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 5:ob0 7:ka0 2:ec0 1:dd0 1:ce0 1:bf0 9:ak0 2:bo0 2:ak0 1:cp0 1:cq0 3:ak0 3:ka0 1:kk1 f:kk0 6:cq0 7:ak0 1:uk0 c:tn0 1:un0 2:uk0 2:to0 2:uk0 1:sp0 1:sq0 1:um0 1:uk0 1:un0 2i:uk0 1:sq0 2:rr0 1:qs0 1:pt0 1:ot0 l:ku0 1:kk1 f:kk0 2:bg0 v:ak0 1:cd0 1:dd0 1:ec0 1:fb0 7:ka0 2:ec0 1:dd0 1:ce0 1:cf0 1:bg0 v:ak0 1:kk1 f:kk0 3:ob0 6:ka0 1:fb0 1:ec0 1:dc0 1:dd0 1:ce0 1:bf0 15:ak0 3:ka0 1:kk1 f:kk0 4:tp0 1:to0 c:uk0 2:to0 1m:uk0 3:ka0 1:kk1 f:kk0 1:tp0 3:sp0 3:tp0 d:uk0 1:to0 a:uk0 1:tn0 z:uk0 1:sq0 2:rr0 1:sr0 6:sq0 2:tp0 g:uk0 1:cq0 9:ak0 2:cq0 3:dr0 2:es0 1:ft0 m:ku0 1:kk1 f:kk0 f:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:cd0 1:dd0 2:ec0 1:fb0 1:gb0 6:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 11:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 3:nb0 9:ka0 1:fb0 2:ec0 2:dd0 2:ce0 k:ak0 3:ka0 1:kk1 f:kk0 k:ak0 3:bp0 6:ak0 3:ka0 1:kk1 f:kk0 4:to0 b:uk0 1:un0 1:tn0 2:uk0 2:to0 38:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 1:ot0 n:ku0 2d:kk0 1:kk1 f:kk0 p:ak0 2:bh0 3:ak0 2:bf0 2:ak0 1:cd0 1:dd0 1:ec0 1:fb0 1:gb0 9:ka0 3:ec0 3:dd0 2:ce0 8:ak0 1:bg0 1:ak0 2:bf0 3:ak0 2:ah0 2:ak0 2:bg0 3:ak0 1:cf0 1:ce0 4:ak0 5r:kk0 1:kk1 f:kk0 r:uk0 1:sf0 2:se0 2:rd0 2:qc0 8:ka0 1:kk1 f:kk0 2b:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 2:tg0 z:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:pt0 7:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1i:uk0 2:sq0 2:rr0 2:qs0 1:pt0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 2k:kk2 1g:uk0 2:se0 2:rd0 2:qc0 1:pb0 1:ob0 m:ka0 1:kk1 f:kk0 1s:ak0 2:cq0 2:dr0 2:es0 2:ft0 8:ku0 1:kk1 f:kk0 p:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 5:ka0 1:ec0 2:dd0 2:ce0 2:bf0 11:ak0 3:ku0 2p:kk0 1:kk1 f:kk0 4:tg0 p:uk0 3:ku0 12:kk0 1:kk1 f:kk0 3:tf0 2:tg0 b:uk0 2:tg0 o:uk0 3:ka0 1:kk1 1:kk8 e:kk0 1j:uk0 1:sq0 1:sr0 1:rr0 1:qs0 1:pt0 l:ku0 1:kk1 f:kk0 4:bg0 9:ak0 3:ku0 1:kk1 f:kk0 2:cf0 2:bf0 r:ak0 1:ce0 1:cd0 1:dd0 1:ec0 1:fb0 1:gb0 5:ka0 1:ec0 2:dd0 1:ce0 1:bf0 r:ak0 1:bp0 1:cq0 4:ak0 3:ku0 1:kk1 f:kk0 5:ku0 3:ak0 1:kk1 f:kk0 1:ka0 1:gb0 2:fb0 3:ka0 2:dd0 1:ce0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 2:to0 2:tp0 3:to0 c:uk0 1:to0 g:uk0 1:um0 e:uk0 1:un0 1:uk0 1:tn0 1:to0 1:uk0 1:to0 1:tp0 11:uk0 1:sq0 1:rr0 1:rs0 1:qs0 1:pt0 m:ku0 1:kk1 f:kk0 3:bg0 w:ak0 1:ce0 1:dd0 1:dc0 1:ec0 2:fb0 6:ka0 1:ec0 1:dd0 1:cd0 1:ce0 1:bf0 1:bg0 12:ak0 1:kk1 e:kk0 y:dr1 1:kk0 3:tg0 1:th0 2j:uk0 2:sq0 2:rr0 2:qs0 1:pt0 8:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 11:ak0 1:ce0 1:dd0 1:dc0 1:ec0 2:fb0 1:gb0 5:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 12:ak0 3:ku0 1:kk1 f:kk0 2:ak0 1:kk1 f:kk0 2:pb0 3:ob0 6:ka0 2:ec0 2:dd0 2:ce0 1:bf0 l:ak0 3:ka0 1:kk1 f:kk0 1:ak0 1:ah0 1:bh0 2:bg0 q:ak0 3:ka0 1:kk1 f:kk0 3s:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 2c:kk0 1:kk1 f:kk0 11:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 5:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 1:bg0 11:ak0 3w:kk0 2:ak0 1:kk0 1:ak0 2:kk0 3:ak0 4:kk0 2:ak0 2:kk0 3:ak0 4:kk0 2:ak0 2:kk0 3:ak0 4:kk0 2:ak0 2:kk0 3:ak0 4:kk0 2:ak0 1:kk0 1:ak0 2:kk0 3:ak0 4:kk0 2:ak0 1:kk0 1:kk1 f:kk0 2:sf0 2:tf0 j:uk0 1:se0 1:rd0 1:rc0 1:qc0 2:pb0 b:ka0 1:kk1 f:kk0 1j:ak0 3:ka0 1:kk1 f:kk0 2:bp0 2:bo0 n:ak0 3:ka0 1:kk1 f:kk0 3:bp0 1:bo0 9:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 3:tp0 2:to0 o:uk0 1:ku0",
+    "k:kk0 27:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1:gb0 1:ka0 1:rr0 1:rs0 3:qs0 4:ps0 3:qs0 2:rr0 1:sq0 1b:uk0 3:ku0 1:kk1 f:kk0 1u:ak0 1:ce0 1:cd0 1:dd0 2:ec0 2:fb0 4:ka0 1a:kk2 3:fb0 3:gb0 1c:ka0 1:pc0 1:qc0 1:rc0 1:rd0 1:ka0 6:ak0 s:uk0 3:ku0 1d:kk0 3:ku0 b:kk0 3:ku0 b:kk0 3:ku0 b:kk0 3:ku0 c:kk0 3:ku0 k:kk0 2:ku0 n:kk0 1:ku0 t:kk0 1:ku0 11:kk0 1:ku0 4f:kk0 1:kk1 f:kk0 5:ka0 1:ak0 4:ka0 1:kk1 f:kk0 5:bo0 b:ak0 3:ku0 1:kk1 f:kk0 e:uk0 3:ku0 1:kk1 f:kk0 11:uk0 1:sp0 2:sq0 2:rr0 1:qs0 1:ps0 7:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1i:uk0 2:sq0 2:rr0 2:qs0 1:pt0 8:ku0 1:kk1 f:kk0 d:ak0 1:kk1 f:kk0 d:kk2 2:ku0 2:ak0 8:kk2 2:ku0 2:ak0 7:kk2 1:ku0 2:ak0 2:kk2 2:ku0 2:ak0 2e:kk2 2:qc0 1:pc0 1:pb0 4:ka0 1:fc0 1:ec0 1:dc0 1:dd0 2:ce0 1:bf0 v:ak0 2:ce0 2:dd0 2:ec0 1:fb0 2:ka0 2:ec0 2:dd0 1:cd0 1:ce0 1:cf0 1:bf0 z:ak0 3:ka0 1:kk1 f:kk0 1u:uk0 2:sq0 2:rr0 2:qs0 1:pt0 9:ku0 1:kk1 f:kk0 n:ak0 1:ce0 2:dd0 1:ec0 2:fb0 5:ka0 1:ec0 1:dc0 1:dd0 1:cd0 3:ce0 1:cf0 1:bf0 z:ak0 3:ku0 14:kk0 1:kk1 f:kk0 4:tg0 p:uk0 3:ku0 12:kk0 1:kk1 f:kk0 3:tf0 1:tg0 12:uk0 3:ka0 1:kk1 f:kk0 2d:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 4:tf0 1:tg0 9:uk0 3:ka0 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 3:tp0 2:to0 o:uk0 3:ku0 4q:kk0 3:ak0 2:ku0 5:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 3:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 2:kk0 2:ak0 2:ku0 3:kk0 3:ak0 2:ku0 5:kk0 2:ak0 2:ku0 42:kk0 1:kk1 f:kk0 2:se0 1:sf0 1:tf0 q:uk0 5:kk4 5:ja2 4:sq0 1:sp0 1:tp0 z:uk0 3:ka0 1:kk1 f:kk0 2:tp0 2:to0 2h:uk0 1:sq0 1:rr0 1:rs0 1:qs0 2:pt0 12:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 b:ka0 1:fb0 2:ec0 2:dd0 2:ce0 1m:ak0 2:ce0 2:dd0 2:ec0 1:fb0 4:ka0 1:ec0 1:dc0 1:dd0 1:cd0 1:ce0 1:cf0 1:bf0 1:bg0 10:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 3:bf0 2:bg0 6:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 1:dd0 1:cd0 1:ce0 1:bf0 1:bg0 o:ak0 3:ka0 1:kk1 f:kk0 13:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 8:ku0 1:kk1 f:kk0 2m:uk0 2:sq0 2:rr0 2:qs0 1:ps0 m:ku0 57:kk0 1:kk1 f:kk0 a:ka0 1:fc0 2:ec0 1:dd0 1:cd0 1:ce0 1:cf0 18:ak0 2:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 m:ka0 1:kk1 1:kk8 e:kk0 a:ak0 16:uk0 1:tn0 1:to0 2:uk0 2:tp0 6:uk0 3:ka0 1:kk1 f:kk0 7:tp0 2:uk0 c:ak0 2:an0 2:ak0 3:bo0 4:ak0 1:cq0 1:dr0 1:es0 1:ft0 1:gt0 d:ku0 1:uk0 1:tg0 1:se0 1:sd0 1:rd0 1:rc0 6:qc0 2:rd0 10:uk0 2:se0 1:rd0 1:qc0 1:pc0 1:ob0 8:ka0 1:kk1 f:kk0 1:bo0 c:ak0 3:ka0 1:kk1 f:kk0 2:cq0 1:cp0 1:bp0 42:ak0 3:ku0 1:kk1 f:kk0 1:uk0 2:uh0 2:th0 1:uk0 1:th0 2:uk0 1:tg0 2:uk0 1:se0 3:uk0 3:ku0 1:kk1 f:kk0 1:se0 1:sf0 2:tf0 1t:uk0 3:tg0 3:uk0 1:se0 1:uh0 4:uk0 1:th0 1:uk0 1:tg0 3:uk0 1:sf0 7:uk0 1:tg0 13:uk0 l:boe 1:rr0 2:sq0 1:sp0 1:tp0 2:to0 1:tn0 1:un0 12:uk0 1:sf0 2:se0 2:rd0 2:qc0 8:ka0 1:kk1 f:kk0 4m:ak0 3:ku0 52:kk0 1:kk1 f:kk0 5:tg0 1v:uk0 3:ka0 1:kk1 f:kk0 2k:uk0 1:sf0 1:se0 1:uk0 1:sp0 2:sq0 3:rr0 2:qs0 6:ku0 1:nt0 1:ot0 2:ku0 1:pt0 1:ku0 2:qs0 2:ku0 1:nu0 1:nt0 2:ku0 2:ot0 2:ku0 1:pt0 1:qs0 5:ku0 1:kk1 f:kk0 4:ce0 6:ak0 3:ku0 1:kk1 f:kk0 c:ka0 2:ec0 2:dd0 2:ce0 1:bf0 1m:ak0 2:ce0 2:dd0 2:ec0 1:fb0 1:gb0 4:ka0 1:ec0 1:dd0 1:cd0 1:ce0 2:bf0 12:ak0 3:ku0 1:kk1 f:kk0 3:se0 1:tf0 8:uk0 3:ku0 1:kk1 f:kk0 z:kk2 1:ak0 1:ku0 1h:kk2 5:bg0 7:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 1:gb0 4:ka0 1:ec0 2:dd0 2:ce0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 13:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 8:ku0 1:kk1 f:kk0 2m:uk0 2:sq0 2:rr0 2:qs0 1:pt0 m:ku0 59:kk0 1:kk1 f:kk0 a:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 18:ak0 2:ce0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 n:ka0 1:kk1 f:kk0 15:uk0 3:ka0 1:kk1 f:kk0 15:uk0 3:ka0 1:kk1 f:kk0 1:bp0 4:bo0 2a:ak0 m:uk0 3:ka0 1:kk1 f:kk0 5:bo0 1y:ak0 2:bo0 t:ak0 1:ak8 h:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ku0 1:kk1 f:kk0 2k:uk0 3:ka0 1:kk1 f:kk0 12:ak0 1:an0 1:bn0 2:ak0 2:bo0 2:ak0 1:bp0 1:cq0 2:ak0 2:an0 2:ak0 2:bo0 2:ak0 2:bp0 2:ak0 2:an0 2:ak0 2:bn0 2:ak0 1:bo0 1:bp0 2:ak0 1:cq0 1:an0 2:ak0 1:an0 1:bn0 2:ak0 2:bo0 2:ak0 1:bp0 1:cq0 2:ak0 2:an0 2:ak0 2:bo0 2:ak0 2:bp0 5:ak0 3:ku0 1:kk1 f:kk0 j:uk0 1:tg0 1:tf0 5:uk0 1:th0 2:uk0 1:tg0 4:uk0 1:uh0 p:uk0 3:ka0 1:kk1 f:kk0 3:tf0 22:uk0 2:sq0 1:rr0 1:qs0 1:pt0 z:ku0 1:kk1 f:kk0 f:ak0 3:ku0 1:kk1 f:kk0 c:ka0 1:fc0 1:ec0 1:dc0 1:dd0 2:ce0 1:bf0 1m:ak0 1:ce0 2:dd0 2:ec0 1:fb0 1:gb0 4:ka0 2:ec0 2:dd0 4:ce0 1:bf0 z:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ku0 1:kk1 f:kk0 3n:kk2 3:bf0 2:bg0 5:ak0 1:ce0 2:dd0 3:ec0 2:fb0 4:ka0 1:ec0 1:dd0 1:cd0 1:ce0 1:bf0 1:bg0 n:ak0 3:ka0 1:kk1 f:kk0 7:uk0 3:to0 w:uk0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 1:ot0 9:ku0 1:kk1 f:kk0 2n:uk0 1:sq0 1:sr0 1:rr0 2:qs0 1:pt0 n:ku0 3z:kk0 1:kk1 f:kk0 b:ka0 2:ec0 2:dd0 1:ce0 1:cf0 1:bf0 18:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 1:fb0 n:ka0 1:kk1 f:kk0 3e:ak0 3:ku0 1:kk1 f:kk0 3:sf0 1:tf0 6:uk0 3:ku0 1:kk1 f:kk0 3:tf0 2:tg0 x:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:pt0 8:ku0 1:kk1 f:kk0 3:ak0 1:kk1 f:kk0 1i:uk0 2:sq0 2:rr0 2:qs0 1:pt0 8:ku0 1:kk1 f:kk0 e:ak0 1:kk1 f:kk0 22:kk2 d:sf8 5:ft0 1:fs0 3:es0 1:ds0 1:dr0 1:cq0 6:ak0 1:kk2 7:uk0"
    ],
    "result": {
     "mode": "results",
-    "score": 27185,
+    "score": 27195,
     "wave": 0,
     "boss": null,
     "stats": {
      "served": 14,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 1,
      "perfect": 16,
@@ -347,7 +353,7 @@
      "fires": 0,
      "putOut": 0,
      "chops": 75,
-     "crits": 3,
+     "crits": 5,
      "throws": 1,
      "catches": 0,
      "potShots": 0,
@@ -364,22 +370,22 @@
      ]
     },
     "checkpoints": [
-     "10s score 0 937a8a6863ea",
-     "20s score 165 a3769a791893",
-     "30s score 700 96cb17484b8f",
-     "40s score 1025 7b0637f7a63d",
-     "50s score 1505 76ba72c88a99",
-     "60s score 2075 d26d0b01001f",
-     "70s score 17250 8e9167b556a6",
-     "80s score 17250 bf5f8a2e64e3",
-     "90s score 19460 e709612dc813",
-     "100s score 20245 4242f1d23a20",
-     "110s score 21570 cbb1c9368583",
-     "120s score 25055 696f0822960c",
-     "130s score 25855 2a8633ef9629",
-     "135s score 27185 89fabe580c72"
+     "10s score 0 8907eed9b8de",
+     "20s score 165 8e5e75505cb9",
+     "30s score 700 835c2b1697c3",
+     "40s score 1025 a75cdc406559",
+     "50s score 1505 2683c97b5a3c",
+     "60s score 2075 af9bd40dbf04",
+     "70s score 17255 8c5645b25094",
+     "80s score 17255 251d232b46ea",
+     "90s score 19465 93a3219e2522",
+     "100s score 20250 25a56898f90e",
+     "110s score 25065 db78499faecc",
+     "120s score 25065 c3c322da316f",
+     "130s score 25865 3c4929c0691b",
+     "135s score 27195 467f26a7f211"
     ],
-    "end": "29861172355d5a05"
+    "end": "7530f71ef7e38c98"
    }
   },
   {
@@ -389,6 +395,7 @@
     "shift": 2,
     "players": 2,
     "seed": 505,
+    "difficulty": "cook",
     "bossLosses": 1,
     "upgrades": [
      "cannon",
@@ -399,56 +406,57 @@
     ]
    },
    "inputs": [
-    "2p:kk0 g:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pb0 1:ob0 e:ka0 2:ha0 2:hb0 3:gb0 a:ka0 1:ce0 1:bf0 1:bh0 4:ak0 1:bo0 2:cq0 1:dr0 1:ds0 2:es0 2:ft0 5:fb0 3:ec0 1:dd0 1:ah0 6:ak0 1:bn0 1:bo0 3:bp0 1:cp0 3:cq0 1:cr0 2:dr0 5:ak0 3:ka0 1:kk1 f:kk0 3:cq0 2:bf0 2:cf0 4:ce0 1:cd0 2:dd0 2:ec0 1:fb0 b:ka0 1:nb0 4:ob0 9:ka0 3:uk0 1:kk1 f:kk0 9:qc0 1:rc0 3:rd0 2:se0 1:tf0 1g:uk0 3:ka0 1:kk1 f:kk0 5:dr0 1:cr0 1:an0 e:ak0 a:rr9 k:ul0 4:bg0 4:dd0 1:cd0 2:ce0 1:cf0 1l:ak0 3:ka0 1:kk1 f:kk0 c:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 7:to0 u:uk0 3:ku0 3:kk0 r:ak0 3:ku0 33:kk0 1j:tg0 2:th0 19:uk0 3:ka0 1:kk1 f:kk0 1x:ak0 3:ka0 1:kk1 f:kk0 r:uk0 3:ku0 4:kk0 p:ak0 3:ku0 9:kk0 1:kk1 f:kk0 1s:uk0 3:ka0 1:kk1 f:kk0 1f:uk0 2:sq0 1:rr0 1:rs0 1:ps0 1:ot0 c:ku0 1:hu0 1:ht0 5:gt0 6:ft0 i:ku0 2:qs0 1:rr0 1:sq0 1:sp0 1:to0 4:uk0 1:sf0 1:se0 1:rd0 1:qc0 1:pc0 1:pb0 2:ob0 1:sd0 6:rd0 2:rc0 2:qc0 2:rc0 4:rd0 2:se0 1:tf0 8:uk0 3:ka0 1:kk1 f:kk0 3:bo0 4:bn0 3:an0 1o:ak0 3:ku0 1:kk1 f:kk0 e:uk0 3:ku0 7:kk2 9:ak0 3:ku0 19:kk2 1:kk1 f:kk0 3:tf0 3:tg0 1x:uk0 3:ka0 1:kk1 f:kk0 49:ak0 3:ka0 1:kk1 f:kk0 8:un0 u:uk0 1:se0 1:sd0 1:rd0 1:qc0 1:pb0 4:ka0 1:fb0 1:ec0 1:dd0 2:ce0 2:bf0 3:bg0 6:dd0 5:cd0 5:dd0 2:ec0 1:fb0 i:ka0 1:fc0 1:ec0 2:dd0 1:ce0 1:bg0 a:ak0 1:an0 1:bn0 6:bo0 7:bp0 8:ak0 3:ku0 1:kk1 f:kk0 2z:uk0 2:sq0 2:rr0 1:qs0 1:ot0 c:ku0 1:iu0 1:hu0 1:ht0 4:gt0 6:ft0 1:gt0 8:ku0 3:uk0 1:kk1 f:kk0 s:ka0 3:uk0 1:kk1 f:kk0 6:pb0 1:pc0 4:qc0 3:rd0 1:se0 9:uk0 3:ka0 1:kk1 f:kk0 7:sq0 y:uk0 2:sq0 1:rr0 2:qs0 1:ot0 4:ku0 1:gt0 1:fs0 1:es0 1:dr0 2:cq0 2:bp0 3:bo0 c:dr0 1:ds0 2:es0 2:ft0 8:ku0 3:ak0 1:kk1 f:kk0 4:ob0 4:nb0 2:na0 r:ka0 1:fc0 1:ec0 1:dd0 1:cd0 1:ce0 1:bg0 b:ak0 1:an0 7:bo0 6:bp0 3r:ak0 3:ku0 2:kk0 u:uk0 3:ku0 6:kk0 e:ak0 3:ku0 16:kk0 o:tf0 16:bo0 4:tg0 4:rd0 1:sd0 8:se0 1:sf0 2:tf0 2z:uk0 2:sq0 1:rr0 1:qs0 1:ps0 1:ot0 4:ku0 1:gt0 1:ft0 1:es0 1:dr0 6:cq0 1:cr0 4:dr0 2:es0 x:ku0 2:qs0 1:rr0 1:sq0 1:tp0 1:to0 4:uk0 1:tg0 1:sf0 1:se0 1:rd0 2:qc0 1:pc0 1:pb0 4:ob0 b:rd0 3:se0 1:tf0 1:tg0 9:uk0 3:ka0 1:kk1 f:kk0 3:bn0 6:an0 1p:ak0 3:ku0 1:kk1 f:kk0 d:uk0 3:ku0 2h:kk2 t:uk0 1:se0 1:rd0 1:qc0 1:pc0 1:ob0 4:ka0 1:gb0 1:fb0 1:ec0 2:dd0 b:ce0 1:cd0 3:dd0 2:ec0 n:ka0 3:uk0 3:kk2 9:ku0 5:qc0 1:rc0 3:rd0 2:se0 1:tf0 a:uk0 3:ku0 5:kk2 k:ak0 3:ku0 1e:kk2 1:kk1 f:kk0 w:ak0 17:uh3 1:kk0 e:ak0 1:bp0 2:cq0 1:cr0 1:dr0 1:es0 1:fs0 7:ku0 1:nu0 1:nt0 3:ot0 5:pt0 1:qs0 1:rr0 1:sq0 1:sp0 1:se0 u:uk0 7:un0 3:rr0 5:sq0 1:sp0 10:uk0 1:sp0 1:sq0 1:rr0 1:qs0 1:ot0 2:ku0 1:pt0 1:qs0 2:rr0 3:sq0 4:uk0 3:tp0 2:sp0 h:sq0 c:ot0 6:pt0 1:ps0 3:qs0 2:rr0 1:sq0 a:uk0 2:tg0 2:tf0 1:sf0 3:se0 1:sp0 1:sq0 1:rr0 1:qs0 1:pt0 1:ku0 1:ot0 1:qs0 1:rs0 1:rr0 2:sq0 6:uk0 1:to0 5:tp0 3:sp0 6:sq0 3:ot0 b:pt0 1:pb0 1:pc0 5:qc0 1:rc0 2:rd0 1:sd0 2:se0 2:tf0 1:tg0 c:uk0 5:un0 9:uk0 1:sq0 2:rr0 1:qs0 1:pt0 1:ot0 4:ku0 1:gt0 1:ft0 1:es0 2:dr0 2:cq0 2:bp0 4:bo0 9:dr0 3:es0 1:fs0 1:ft0 1:gt0 o:ku0 1:kk1 f:kk0 5:tf0 3:tg0 1y:uk0 3:ka0 1:kk1 f:kk0 4a:ak0 3:ka0 1:kk1 f:kk0 6:bn0 3:an0 e:ak0 1:cf0 1:ce0 1:cd0 1:dd0 1:ec0 1:fb0 4:ka0 1:pb0 1:qc0 1:rd0 2:se0 2:tf0 1:tg0 1:qc0 1:rc0 6:rd0 5:sd0 4:rd0 2:qc0 1:pb0 7:ka0 3:uk0 1:kk1 f:kk0 5:gt0 3:ht0 1:hu0 s:ku0 2:qs0 1:rr0 1:sq0 1:tp0 5:uk0 1:sf0 1:sd0 1:rd0 1:qc0 1:pc0 1:pb0 3:ob0 7:rd0 4:rc0 5:rd0 2:se0 1:tf0 23:uk0 1:rs0 1:qs0 1:ps0 1:pt0 1:pb0 1:qc0 1:rd0 1:se0 1:tf0 1:uh0 3:uk0 1:un0 1:to0 1:qs0 3:pt0 1:ot0 1:ob0 1:pb0 1:pc0 1:qc0 2:rd0 1:se0 1:tf0 7:uk0 1:tp0 2:sq0 2:rr0 1:rs0 4:qs0 1:ps0 1:pt0 4:tp0 3:to0 2:tn0 11:uk0 1:sq0 2:rr0 1:qs0 1:pt0 k:ku0 3:uk0 1:kk1 f:kk0 4:gb0 4:hb0 2:ha0 h:ka0 3:uk0 1:kk1 f:kk0 2:ec0 2:ka0 1:pb0 2:pc0 4:qc0 1:rc0 2:rd0 2:se0 1:tf0 a:uk0 3:ka0 1:kk1 f:kk0 7:sq0 y:uk0 2:sq0 1:rr0 1:qs0 1:ps0 1:ot0 4:ku0 1:gt0 1:es0 2:dr0 2:cq0 2:bp0 3:bo0 c:dr0 1:ds0 2:es0 2:ft0 9:ku0 3:ak0 1:kk1 1:kk8 e:kk0 5:ft0 2:fs0 4:es0 2:dr0 2:cq0 8:ak0 1:bh0 2:bg0 2:bf0 1:cf0 5:ce0 1:ah0 3k:ak0 1:ce0 1:dd0 1:ec0 1:fb0 4:ka0 1:pb0 1:qc0 1:rd0 1:se0 1:sf0 1:tf0 e:qs0 1:rs0 5:rr0 3:sq0 1:sp0 1:tp0 8:uk0 2:se0 2:rd0 1:qc0 1:pb0 1:ob0 6:ka0 1:fb0 1:fc0 1:ec0 2:dd0 5:ce0 6:dd0 1:ec0 j:ka0 3:uk0 1:kk1 f:kk0 2:se0 3:tf0 1:tg0 3c:uk0 3:ku0 1:kk1 f:kk0 y:ak0 3:ka0 1:kk1 f:kk0 1f:ak0 1:cq0 1:cr0 1:dr0 1:es0 1:gt0 3:ku0 1:ot0 1:ps0 2:rr0 1:sq0 1:sp0 1:tp0 4:rd0 c:se0 2:sf0 3:tf0 1:tg0 7:uk0 2:sq0 1:sr0 1:rr0 2:qs0 1:pt0 6:ku0 1:ft0 1:es0 2:dr0 2:cq0 1:bp0 1:fs0 c:es0 1:fs0 1:ft0 7:ku0 3:ak0 1:kk1 f:kk0 6:rd0 3:qc0 p:ka0 3:ak0 1:kk1 f:kk0 12:ku0 2:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bg0 4:ce0 1:cd0 4:dd0 1:bp0 1:cp0 3:cq0 1:dr0 1:ds0 1:es0 7:ku0 1:nt0 1:ot0 2:pt0 1:ps0 4:qs0 4:rr0 1:nu0 e:ku0 1:qs0 2:rr0 1:sq0 1:tp0 1:uk0",
-    "2p:kk0 36:ak0 1:ce0 1:dd0 1:dc0 1:ec0 1:fb0 5:ka0 1:ob0 1:pc0 1:qc0 1:rd0 1:sd0 2:se0 2:tf0 4:tg0 1:th0 7:rd0 1:rc0 3:qc0 1:pc0 1:pb0 1:ob0 h:ka0 1a:kk2 d:kk0 1:kk1 f:kk0 g:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pb0 6:ka0 1:fb0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 1:fc0 8:ec0 1:fc0 2:fb0 1:gb0 a:ka0 3:ak0 1:kk1 f:kk0 12:ku0 2:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bg0 4:ce0 4:dd0 2:bp0 1:cp0 2:cq0 2:dr0 1:es0 7:ku0 1:nt0 2:ot0 2:pt0 4:qs0 1:rs0 3:rr0 1:nu0 e:ku0 1:qs0 2:rr0 1:sq0 1:tp0 5:uk0 1:tf0 1:se0 2:rd0 2:qc0 2:pc0 3:pb0 1:ob0 a:se0 2:tf0 1:tg0 b:uk0 3:ka0 1:kk1 f:kk0 1f:uk0 2:se0 1:rd0 1:qc0 1:pb0 5:ka0 1:ec0 2:dd0 1:ce0 1:cf0 1:bf0 3:bg0 6:dd0 5:cd0 5:dd0 2:ec0 1:fb0 i:ka0 2:ec0 1:dd0 1:ce0 1:bf0 5:ak0 1:cq0 1:dr0 1:ds0 1:es0 2:ft0 1:gt0 1:cq0 6:dr0 1:ds0 6:es0 1:ds0 3:dr0 2:cq0 1:bp0 7:ak0 3:ku0 1:kk1 f:kk0 a:uk0 3:ku0 b:kk2 1d:uk0 3:ku0 14:kk2 7:bf0 1:bg0 11:ak0 1:ce0 1:dd0 1:dc0 1:ec0 1:gb0 4:ka0 1:ob0 1:pb0 1:qc0 1:rd0 1:sd0 9:se0 1:sd0 3:rd0 1:rc0 1:qc0 1:pc0 11:ka0 1:kk1 f:kk0 1:sp0 6:tp0 1:to0 10:uk0 1:sq0 1:sr0 1:rr0 1:qs0 1:pt0 1:ot0 4:ku0 1:ft0 1:es0 2:dr0 2:cq0 2:bp0 3:bo0 d:dr0 2:es0 1:fs0 1:ft0 o:ku0 1:kk1 f:kk0 7:bf0 1:bg0 10:ak0 2:ce0 1:dd0 2:ec0 1:gb0 5:ka0 1:ob0 1:pc0 1:qc0 8:rd0 2:qc0 n:ka0 3:ak0 1:kk1 f:kk0 9:qc0 4:rd0 2:se0 1:tf0 a:uk0 3:ka0 1:kk1 f:kk0 4:bo0 4:bn0 2:an0 d:ak0 1:cq0 1:cr0 1:dr0 1:es0 1:ft0 1:gt0 4:ku0 1:ot0 2:qs0 1:rr0 7:sq0 1:sr0 4:rr0 2:qs0 n:ku0 3:ak0 1:kk1 f:kk0 s:ka0 3:ak0 1:kk1 f:kk0 12:ku0 2:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bg0 3:ce0 1:cd0 4:dd0 1:bp0 1:cp0 3:cq0 1:dr0 1:ds0 1:es0 7:ku0 1:nt0 1:ot0 2:pt0 1:ps0 4:qs0 4:rr0 1:nu0 e:ku0 1:qs0 1:rr0 1:sr0 1:sq0 1:to0 5:uk0 1:tg0 1:sf0 1:se0 1:rd0 2:qc0 1:pc0 4:pb0 1:ob0 a:se0 1:sf0 1:tf0 1:tg0 a:uk0 3:ka0 1:kk1 f:kk0 11:ak0 1:cf0 1:ce0 1:dd0 1:dc0 1:ec0 1:gb0 4:ka0 1:pb0 1:qc0 1:rd0 1:se0 1:sf0 1:tf0 2:tg0 1:qc0 6:rd0 1:sd0 4:se0 1:sd0 4:rd0 2:qc0 1:pb0 h:ka0 1:pb0 2:qc0 1:rd0 1:se0 1:tf0 4:uk0 1:tp0 1:sq0 1:sr0 4:rr0 4:to0 3:tp0 1:sp0 5:sq0 1:sp0 2:tp0 9:uk0 3:ku0 1:kk1 f:kk0 3:ce0 b:ak0 3:ku0 2g:kk2 d:ak0 1:ce0 1:cd0 1:dd0 1:dc0 1:ec0 1:fc0 2:gb0 e:ka0 2:na0 2:nb0 r:ka0 1:kk1 f:kk0 1:tp0 8:to0 a:uk0 1:sq0 2:rr0 1:qs0 1:pt0 1:ot0 5:ku0 1:ft0 1:es0 1:dr0 1:cr0 1:cq0 1:cp0 2:bp0 1:bo0 3:es0 1:ds0 5:dr0 1:ds0 3:es0 1:fs0 1:ft0 o:ku0 1:kk1 f:kk0 6:bf0 2:bg0 9:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:gb0 c:ka0 2:na0 1:nb0 7:ob0 a:ka0 3:ak0 3:kk0 9:ku0 2:fb0 1:fc0 4:ec0 2:dd0 2:ce0 a:ak0 3:ku0 5:kk0 i:uk0 5:ku0 1e:kk0 1:kk1 f:kk0 y:uk0 3:ka0 1:kk1 f:kk0 8:an0 1z:ak0 2:cq0 1:dr0 1:es0 1:fs0 1:gt0 5:ku0 1:pt0 1:qs0 1:rr0 1:sr0 1:sq0 1:sp0 2:tp0 3:to0 b:rr0 3:qs0 1:pt0 1:ot0 9:ku0 3:uk0 1:kk1 f:kk0 4:hb0 5:ha0 t:ka0 2:qc0 1:rd0 1:se0 1:tf0 c:uk0 1:un0 1:tn0 6:to0 6:tp0 36:uk0 5:kk4 5:ja2 2:ku0 16:ak0 3:ku0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 38:ak0 3:ku0 1:kk1 f:kk0 1:bg0 6:bh0 3:ah0 i:ak0 3:ka0 1:kk1 f:kk0 d:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 4w:uk0 3:ku0 4:kk0 q:ak0 3:ku0 6i:kk0 1:kk1 f:kk0 4:bg0 l:ak0 1:ce0 4:ak0 3:ka0 1:kk1 f:kk0 3:bf0 2:cf0 9:ce0 2:cf0 1:bf0 3:ak0 1:cp0 1:cq0 1:cr0 1:dr0 1:es0 1:ft0 1:ak0 1:bh0 3:bg0 3:bf0 9:ak0 1:bh0 4:bg0 6:ak0 4:ah0 7:ak0 1:bg0 1:bf0 1:ak0 1:bf0 2:ak0 2:cq0 2:dr0 1:es0 1:ft0 a:ku0 1:nu0 1:nt0 6:ot0 4:pt0 1:ot0 9:ku0 3:ak0 1:kk1 f:kk0 c:ka0 2:hb0 4:gb0 a:ka0 3:ak0 1:kk1 f:kk0 2:gt0 a:ft0 5:gt0 c:ku0 2:ht0 2:gt0 4:ku0 1:fs0 2:es0 2:dr0 1:cq0 1:bp0 1:bo0 5:ak0 1:bg0 1:cf0 4:ce0 4:dd0 1:bp0 1:cp0 2:cq0 2:dr0 1:es0 7:ku0 1:nt0 2:ot0 2:pt0 1:ps0 4:qs0 4:rs0 2:qs0 g:ku0 1:qs0 2:rr0 1:sq0 1:to0 f:uk0 2:uh0 1:th0 3:tg0 5:tf0 9:uk0 3:ka0 1:kk1 f:kk0 1f:uk0 1:se0 2:rd0 1:qc0 1:pb0 5:ka0 1:fb0 1:ec0 1:dd0 2:ce0 2:bf0 3:bg0 1:bh0 d:dd0 3:ec0 1:fb0 j:ka0 2:ec0 1:dd0 1:ce0 1:bf0 4:ak0 1:bp0 1:cq0 1:dr0 2:es0 2:ft0 2:gt0 6:dr0 2:ds0 4:es0 1:ds0 4:dr0 2:cq0 1:bp0 8:ak0 3:ku0 1:kk1 f:kk0 c:uk0 3:ku0 1u:kk2 3:sf0 5:tf0 m:uk0 1:se0 2:rd0 1:qc0 1:pb0 6:ka0 1:gb0 1:fc0 1:ec0 8:dd0 2:ec0 w:ka0 2:qc0 1:rd0 1:se0 1:sf0 1:tg0 4:uk0 1:to0 1:sp0 5:sq0 1:sr0 3:rr0 6:uk0 3:ka0 1:kk1 f:kk0 6:bo0 3:bn0 15:ak0 1:cq0 2:dr0 1:es0 1:ft0 5:ku0 1:pt0 1:qs0 2:rr0 2:sq0 2:tp0 3:to0 1:tn0 b:rr0 3:qs0 2:pt0 o:ku0 1:kk1 5:kk0 l:boe 4:ce0 3:dd0 2:bh0 2:ah0 q:ak0 1:ce0 1:dd0 1:dc0 1:ec0 1:fb0 5:ka0 1:pb0 1:qc0 2:rd0 b:se0 1:sd0 3:rd0 2:qc0 n:ka0 3:ak0 1:kk1 f:kk0 a:qc0 3:rd0 2:se0 1:tf0 9:uk0 3:ka0 1:kk1 f:kk0 5:bo0 3:bn0 1:an0 19:ak0 3:ka0 1:kk1 f:kk0 5:un0 1y:uk0 1:uk8 1s:uk0 3:ku0 1:kk1 f:kk0 1:qs0 1:ps0 2:pt0 2:ot0 z:ku0 1:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bf0 1:ce0 1:dd0 2:ec0 1:fb0 2:ft0 1:fs0 2:es0 1:dr0 1:cq0 4:ak0 1:ah0 1:bg0 1:bf0 2:ce0 2:dd0 2:ec0 1:fc0 2:fb0 2:gb0 2:dd0 2:ec0 1:fb0 1:gb0 1:hb0 6:ka0 1:ob0 1:pb0 2:qc0 2:rd0 3:se0 2:tf0 7:uk0 3:ka0 1:kk1 f:kk0 6:bp0 2:bo0 1d:ak0 3:ku0 1:kk1 f:kk0 m:uk0 3:ku0 1:kk2 1:kk1 f:kk0 3:rd0 1:sd0 2:se0 1l:uk0 3:ka0 1:kk1 f:kk0 3u:ak0 3:ka0 1:kk1 f:kk0 9:bo0 8:ak0 1:ce0 1:cd0 1:dd0 1:ec0 1:fb0 4:ka0 1:pb0 1:qc0 1:rd0 2:se0 2:tf0 2:tg0 4:ot0 4:ob0 2:pb0 1:pc0 2:qc0 1:rd0 2:se0 4:uk0 1:sf0 4:se0 2:rd0 1:qc0 7:ka0 3:uk0 1:kk1 f:kk0 4:gt0 4:ht0 3:hu0 r:ku0 1:ps0 1:qs0 1:rs0 1:rr0 1:sq0 1:tp0 4:uk0 1:tg0 1:se0 1:rd0 1:rc0 1:qc0 2:pb0 1:ob0 1:se0 1:sd0 7:rd0 3:rc0 5:rd0 2:se0 1:tf0 q:uk0 2:to0 16:uk0"
+    "2p:kk0 g:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pb0 1:ob0 e:ka0 2:ha0 2:hb0 3:gb0 a:ka0 1:ce0 1:bf0 1:bh0 4:ak0 1:bo0 2:cq0 1:dr0 1:ds0 2:es0 2:ft0 5:fb0 3:ec0 1:dd0 1:ah0 6:ak0 1:bn0 1:bo0 3:bp0 1:cp0 3:cq0 1:cr0 2:dr0 5:ak0 3:ka0 1:kk1 f:kk0 3:cq0 2:bf0 2:cf0 4:ce0 1:cd0 2:dd0 2:ec0 1:fb0 b:ka0 1:nb0 4:ob0 9:ka0 3:uk0 1:kk1 f:kk0 9:qc0 1:rc0 3:rd0 2:se0 1:tf0 1g:uk0 3:ka0 1:kk1 f:kk0 5:dr0 1:cr0 1:an0 e:ak0 a:rr9 k:ul0 4:bg0 4:dd0 1:cd0 2:ce0 1:cf0 1l:ak0 3:ka0 1:kk1 f:kk0 c:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 7:to0 u:uk0 3:ku0 3:kk0 r:ak0 3:ku0 33:kk0 1j:tg0 2:th0 19:uk0 3:ka0 1:kk1 f:kk0 1x:ak0 3:ka0 1:kk1 f:kk0 s:uk0 3:ku0 3:kk0 s:ak0 3:ku0 6:kk0 1:kk1 f:kk0 2:uh0 15:uk0 1:tg0 1:tf0 1:sf0 1:se0 j:uk0 3:ka0 1:kk1 f:kk0 1f:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ot0 c:ku0 1:hu0 1:ht0 5:gt0 7:ft0 h:ku0 1:ps0 1:qs0 2:rr0 1:sq0 1:tp0 4:uk0 1:tg0 1:se0 2:rd0 1:qc0 1:pc0 1:pb0 2:ob0 1:se0 e:rd0 1:sd0 2:se0 1:tf0 8:uk0 3:ka0 1:kk1 f:kk0 3:bo0 4:bn0 3:an0 1o:ak0 3:ku0 1:kk1 f:kk0 d:uk0 3:ku0 2h:kk2 1:kk1 f:kk0 22:uk0 3:ka0 1:kk1 f:kk0 3d:ak0 1:bo0 1:bp0 1:cp0 1:cq0 x:ak0 3:ka0 1:kk1 f:kk0 6:bn0 3:an0 f:ak0 2:ce0 1:dd0 1:ec0 1:fb0 4:ka0 1:ob0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 3:tg0 7:rd0 3:sd0 6:rd0 2:qc0 1:pb0 8:ka0 3:uk0 1:kk1 f:kk0 4:gt0 3:ht0 3:hu0 r:ku0 1:ps0 1:qs0 2:rr0 1:sq0 1:to0 4:uk0 1:tf0 1:se0 1:rd0 2:qc0 2:pb0 2:ob0 g:rd0 2:se0 1:tf0 14:uk0 1:to0 1:tp0 4:sq0 22:uk0 3:ka0 1:kk1 f:kk0 4:cq0 l:ak0 2:ce0 1:dd0 1:ec0 1:fb0 5:ka0 1:qc0 2:rd0 1:se0 1:sf0 1:tf0 3:tg0 7:rd0 4:sd0 5:rd0 2:qc0 1:pb0 8:ka0 3:uk0 1:kk1 f:kk0 5:dd0 2:ec0 1:pb0 1:pc0 3:qc0 1:rc0 2:rd0 1:sd0 1:se0 1:sf0 1:tf0 e:uk0 3:ka0 1:kk1 f:kk0 2:rr0 1:sr0 4:sq0 y:uk0 1:sq0 1:sr0 1:rr0 1:qs0 1:pt0 5:ku0 1:ft0 1:es0 1:dr0 2:cq0 1:cp0 1:bp0 3:bo0 1:bn0 d:dr0 2:es0 1:fs0 1:ft0 9:ku0 3:ak0 1:kk1 f:kk0 7:nb0 3:na0 s:ka0 2:ec0 1:dd0 1:ce0 1:bf0 6:ak0 1:bp0 2:cq0 4:dr0 d:bo0 45:ak0 3:ku0 4:kk0 q:uk0 3:ku0 8:kk0 16:bo0 1:rr0 1:sr0 1:sq0 1:tp0 1:to0 a:uk0 1:th0 4:tg0 d:tf0 1:tg0 b:uk0 1:kk1 f:kk0 5:fb0 3:gb0 a:ka0 2:qc0 1:rd0 1:se0 1:sf0 1:tg0 d:uk0 2:un0 1:tn0 4:to0 3:tp0 1:to0 3c:uk0 3:ku0 4:kk0 q:ak0 3:ku0 1:kk1 f:kk0 6:ce0 1:cf0 1:bf0 b:ak0 3:ka0 1:kk1 f:kk0 8:rr0 4:qs0 2:pt0 c:ku0 4:ak0 1:bg0 2:ce0 1:dd0 3:ec0 1:ft0 1:fs0 3:es0 2:dr0 1:cq0 1:bp0 6:ak0 1:ah0 1:bh0 1:bg0 2:bf0 1:cf0 8:ce0 1b:ak0 1:kk1 f:kk0 5:pb0 3:ob0 e:ka0 3:ak0 1:kk1 f:kk0 12:ku0 2:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bf0 2:ce0 1:cd0 4:dd0 2:bp0 3:cq0 2:dr0 1:es0 7:ku0 1:nt0 1:ot0 2:pt0 1:ps0 3:qs0 1:rs0 4:rr0 1:nu0 d:ku0 2:qs0 1:rr0 1:sq0 1:sp0 1:to0 d:uk0 1:uh0 1:th0 3:tg0 9:tf0 8:uk0 3:ka0 1:kk1 f:kk0 12:ak0 2:ce0 1:dd0 1:ec0 1:fb0 5:ka0 1:qc0 1:rd0 17:uh3 1:kk0 f:ku0 2:qs0 2:rr0 1:sq0 1:tp0 c:uk0 1:uh0 1:th0 4:tg0 5:tf0 9:uk0 3:ka0 1:kk1 f:kk0 12:ak0 1:ce0 2:dd0 1:ec0 1:fb0 5:ka0 1:ob0 1:pc0 1:qc0 2:rd0 3:se0 1:sf0 2:tf0 3:pc0 4:pb0 3:ob0 m:ka0 1:fb0 1:fc0 1:ec0 1:pb0 2:qc0 2:rd0 1:se0 1:tf0 5:uk0 1:tp0 1:sq0 1:sr0 3:rr0 1:tn0 5:to0 4:tp0 3:to0 a:uk0 3:ku0 1:kk1 f:kk0 c:ak0 3:ku0 1u:kk2 a:ce0 1:cf0 1:bf0 3:ak0 2:ce0 3:dd0 1:ec0 1:fc0 1:fb0 9:ka0 2:na0 1:nb0 5:ob0 p:ka0 1:kk1 f:kk0 3:tp0 6:to0 a:uk0 1:sq0 2:rr0 1:qs0 1:pt0 1:ot0 4:ku0 1:gt0 1:fs0 1:es0 1:dr0 2:cq0 1:cp0 1:bp0 2:bo0 2:es0 1:ds0 6:dr0 1:ds0 3:es0 1:fs0 1:ft0 o:ku0 1:kk1 f:kk0 6:bf0 2:bg0 8:ak0 2:ce0 2:dd0 2:ec0 1:fb0 a:ka0 1:na0 1:nb0 5:ob0 3:pb0 2:ob0 9:ka0 3:ak0 1:kk1 f:kk0 6:qc0 1:rc0 4:rd0 1:sd0 2:se0 1:sf0 1:tf0 b:uk0 3:ka0 1:kk1 1:kk8 e:kk0 7:tn0 3:un0 11:uk0 1:sq0 1:rr0 1:qs0 1:pt0 3:ku0 1:gt0 1:fs0 1:ds0 1:dr0 1:cq0 1:cp0 1:bp0 3:dd0 1:cd0 9:ce0 3:cf0 4:bf0 1:bg0 9:ak0 2:cq0 2:dr0 1:es0 1:ft0 6:ku0 1:pt0 1:qs0 1:rr0 1:sr0 1:sq0 1:sp0 1:tp0 1:to0 5:qs0 5:rs0 4:qs0 1:pt0 g:ku0 2:qs0 1:rr0 1:sq0 4:uk0 1:sf0 1:rd0 2:qc0 1:pb0 1:ob0 2:ot0 2:pt0 1:qs0 1:to0 1:un0 5:uk0 1:tg0 1:tf0 2:se0 2:rd0 2:qc0 2:pb0 2:ob0 2:rd0 2:qc0 1:pb0 1:ob0 1:nb0 6:ka0 1:gb0 1:fb0 2:ec0 2:dd0 1:cd0 2:ce0 1:cf0 2:bf0 6:ak0 3:ka0 1:kk1 f:kk0 5:bp0 3:bo0 1c:ak0 3:ku0 1:kk1 f:kk0 l:uk0 3:ku0 1:kk2 1:kk1 f:kk0 6:se0 1m:uk0 3:ka0 1:kk1 f:kk0 3u:ak0 3:ka0 1:kk1 f:kk0 9:bo0 9:ak0 1:ce0 1:dd0 1:dc0 1:fc0 1:gb0 4:ka0 1:pc0 1:rc0 1:rd0 1:se0 1:sf0 1:tf0 2:tg0 7:ot0 3:ob0 3:pb0 1:pc0 3:qc0 2:rd0 2:se0 5:uk0 1:sf0 3:se0 2:rd0 1:qc0 1:pc0 8:ka0 3:uk0 1:kk1 f:kk0 3:dd0 1:dc0 3:ec0 2:ka0 1:pc0 3:qc0 3:rd0 2:se0 1:tf0 1:tg0 b:uk0 2:un0 4:tn0 c:uk0 3:ka0 1:kk1 f:kk0 7:tn0 3:un0 3l:uk0 3:ku0 1:kk1 f:kk0 o:uk0 1:sq0 1:sr0 1:rr0 1:qs0 1:pt0 6:ku0 1:gt0 3:es0 1:ds0 3:dr0 1:es0 1:ds0 2:dr0 2:cq0 1:cp0 1:bp0 1:bo0 1:bn0 8:ak0 1:bg0 1:bf0 3:ce0 3:dd0 2:bp0 2:cq0 2:dr0 1:es0 1:ft0 e:ku0 3:ak0 6:kk2 f:ka0 1:ak0 1:ka0 2:ak0 1:ka0 2:ak0 1:ka0 2:ak0 1:ka0 2:ak0 1:ka0 2:ak0 a:ka0 1:ak0 1:ka0 1:ak0 1:ka0 1:ak0 1:ka0 2:ak0 1:ka0 2:ak0 1:ka0 2:ak0 1:ka0 2:ak0 4:qs0 5:ps0 5:pt0 8:ku0 1:es0 1:ds0 1:dr0 1:cq0 1:bp0 1:bo0 5:ak0 1:bf0 1:ce0 1:cd0 1:dd0 1:dc0 2:ec0 1:fc0 4:fb0 5:gb0 1:ce0 2:cf0 2:bf0 4:bg0 1:bh0 j:ak0 2:bg0 3:ak0 1:ce0 1:ak0 1:ah0 2a:ak0 1:ce0 2:dd0 1:ec0 1:fb0 1:gb0 4:ka0 1:ob0 1:pb0 1:qc0 2:rd0 a:se0 1:sd0 3:rd0 2:qc0 n:ka0 3:ak0 3:kk2 9:ku0 5:ec0 1:dc0 2:dd0 1:cd0 1:ce0 1:cf0 1:bf0 b:ak0 3:ku0 5:kk2 2:ku2 k:uk0 3:ku0 1:kk1 f:kk0 w:ak0",
+    "2p:kk0 36:ak0 1:ce0 1:dd0 1:dc0 1:ec0 1:fb0 5:ka0 1:ob0 1:pc0 1:qc0 1:rd0 1:sd0 2:se0 2:tf0 4:tg0 1:th0 7:rd0 1:rc0 3:qc0 1:pc0 1:pb0 1:ob0 h:ka0 1a:kk2 d:kk0 1:kk1 f:kk0 g:uk0 1:se0 1:sd0 1:rd0 2:qc0 1:pb0 6:ka0 1:fb0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 1:fc0 8:ec0 1:fc0 2:fb0 1:gb0 a:ka0 3:ak0 1:kk1 f:kk0 12:ku0 2:es0 1:dr0 1:cq0 1:bp0 4:ak0 1:bg0 4:ce0 4:dd0 2:bp0 1:cp0 2:cq0 2:dr0 1:es0 7:ku0 1:nt0 2:ot0 2:pt0 4:qs0 1:rs0 3:rr0 1:nu0 e:ku0 1:qs0 2:rr0 1:sq0 1:tp0 5:uk0 1:tf0 1:se0 2:rd0 2:qc0 2:pc0 3:pb0 1:ob0 a:se0 2:tf0 1:tg0 b:uk0 3:ka0 1:kk1 f:kk0 12:ak0 2:ce0 1:dd0 1:ec0 1:fc0 5:ka0 1:pb0 1:qc0 1:rd0 2:se0 1:tf0 2:tg0 1:qc0 7:rd0 4:sd0 5:rd0 2:qc0 1:pb0 h:ka0 1:pb0 2:qc0 1:rd0 1:se0 1:tf0 4:uk0 1:tp0 1:sq0 5:rr0 3:to0 3:tp0 1:sp0 7:sq0 1:sp0 1:tp0 8:uk0 3:ku0 1:kk1 f:kk0 c:ak0 3:ku0 2o:kk2 6:bf0 1:bg0 8:ak0 2:ce0 2:dd0 1:ec0 1:fc0 1:gb0 a:ka0 2:na0 1:nb0 8:ob0 o:ka0 1:kk1 f:kk0 4:tp0 5:to0 9:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:pt0 6:ku0 1:fs0 1:es0 1:dr0 2:cq0 1:bp0 1:fs0 d:es0 2:ft0 n:ku0 1:kk1 f:kk0 7:bf0 1:bg0 8:ak0 2:ce0 2:dd0 1:ec0 1:fc0 1:fb0 a:ka0 1:na0 1:nb0 5:ob0 3:pb0 2:ob0 9:ka0 3:ak0 3:kk0 8:ku0 2:fb0 1:fc0 3:ec0 1:dc0 2:dd0 1:ce0 1:bf0 a:ak0 7:ku0 p:uk0 3:ku0 17:kk0 1:kk1 f:kk0 w:uk0 3:ka0 1:kk1 f:kk0 n:ak0 2:cq0 1:dr0 1:es0 1:fs0 1:gt0 e:ku0 2:nu0 1:nt0 4:ot0 4:pt0 1:ot0 8:ku0 3:ak0 1:kk1 f:kk0 s:ka0 3:ak0 1:kk1 f:kk0 5:rr0 2:nu0 w:ku0 1:fs0 1:es0 2:dr0 1:cq0 1:bp0 5:ak0 4:ce0 4:dd0 1:bp0 1:cp0 2:cq0 1:cr0 1:dr0 1:es0 1:fs0 6:ku0 1:nu0 1:nt0 1:ot0 2:pt0 1:ps0 8:qs0 f:ku0 1:qs0 1:rr0 1:sr0 1:sq0 1:to0 4:uk0 1:tg0 1:sf0 1:se0 1:rd0 3:qc0 1:pc0 4:pb0 1:ob0 9:se0 1:sf0 2:tf0 1:tg0 b:uk0 3:ka0 1:kk1 f:kk0 12:ak0 2:ce0 1:dd0 1:ec0 1:fc0 1:gb0 4:ka0 1:pb0 1:qc0 1:rd0 1:se0 1:sf0 1:tf0 2:tg0 1:rc0 6:rd0 2:sd0 2:se0 2:sd0 4:rd0 2:qc0 1:pb0 h:ka0 1:pb0 2:qc0 1:rd0 1:se0 1:tf0 4:uk0 1:tp0 1:sq0 1:sr0 4:rr0 4:to0 2:tp0 2:sp0 6:sq0 2:tp0 8:uk0 3:ku0 1:kk1 f:kk0 c:ak0 3:ku0 2i:kk2 4:cf0 4:bf0 7:ak0 2:ce0 2:dd0 2:ec0 1:fb0 a:ka0 2:na0 1:nb0 7:ob0 o:ka0 1:kk1 f:kk0 3:tp0 6:to0 9:uk0 2:sq0 2:rr0 1:qs0 1:pt0 1:ot0 5:ku0 1:ft0 1:es0 1:dr0 1:cr0 1:cq0 1:cp0 1:ft0 1:fs0 c:es0 1:fs0 1:ft0 m:ku0 1:kk1 f:kk0 7:bf0 1:bg0 8:ak0 2:ce0 3:dd0 1:ec0 1:fb0 c:ka0 1:na0 2:nb0 6:ob0 a:ka0 3:ak0 4:kk0 a:ku0 3:fb0 2:fc0 4:ec0 2:dd0 2:ce0 9:ak0 3:ku0 5:kk0 i:uk0 5:ku0 1d:kk0 1:kk1 f:kk0 y:uk0 3:ka0 1:kk1 f:kk0 2:cr0 2:cq0 1:an0 23:ak0 2:cq0 1:dr0 2:es0 1:gt0 5:ku0 1:pt0 1:qs0 1:rr0 2:sq0 1:sp0 1:tp0 3:to0 c:rr0 1:rs0 2:qs0 1:ps0 1:pt0 9:ku0 3:uk0 1:kk1 f:kk0 6:pt0 1:ps0 4:qs0 2:rr0 1:sr0 1:sq0 a:uk0 1:th0 5:tg0 2t:uk0 1:se0 2:rd0 1:qc0 1:pb0 1:ob0 4:ka0 1:gb0 1:fc0 1:ec0 1:dd0 1:cd0 a:ce0 4:dd0 2:ec0 w:ka0 1:qc0 1:rc0 1:rd0 1:se0 1:tf0 1:tg0 4:uk0 1:to0 1:tp0 1:sp0 5:sq0 5:kk4 5:ja2 2:uk0 3:ku0 1:kk1 f:kk0 7:dd0 3:ah0 m:ak0 3:ka0 1:kk1 f:kk0 y:ak0 3f:uk0 3:ka0 1:kk1 f:kk0 n:ak0 3:ka0 1:kk1 f:kk0 3:dr0 3:an0 18:ak0 1:bp0 2:cq0 1:an0 1x:ak0 1:cq0 1:dr0 2:es0 1:gt0 5:ku0 1:pt0 1:qs0 1:rs0 1:rr0 c:sq0 1:sr0 3:rr0 1:qs0 1:ps0 w:ku0 1:es0 2:dr0 1:cq0 1:bp0 1:bo0 4:ak0 1:bg0 2:cf0 5:ce0 1:cd0 3:dd0 8:bg0 1:bh0 c:ak0 3:ka0 1:kk1 f:kk0 o:ak0 1:ce0 1:cd0 1:dd0 1:ec0 1:fb0 5:ka0 1:pc0 1:qc0 1:rd0 2:se0 2:tf0 3:tg0 e:rd0 1:rc0 2:qc0 1:pb0 8:ka0 3:uk0 1:kk1 f:kk0 4:dd0 1:dc0 2:ec0 1:ka0 1:pc0 4:qc0 2:rd0 1:sd0 1:se0 1:sf0 1:tf0 b:uk0 2:un0 2:tn0 3:to0 4l:uk0 3:ka0 1:kk1 f:kk0 4:dr0 2:an0 11:ak0 3:ku0 1:kk1 f:kk0 8:uk0 46:ak0 3:ku0 4:kk0 q:uk0 3:ku0 7t:kk0 1:kk8 2:kk0 1:kk1 f:kk0 4:se0 1:sf0 3:tf0 1b:uk0 3:ka0 1:kk1 f:kk0 v:ak0 1:cr0 1:dr0 1:es0 1:gt0 3:ku0 1:nt0 1:pt0 1:qs0 1:rr0 2:sq0 1:tp0 1:sd0 2:rd0 1:sd0 9:se0 3:sf0 5:tf0 1:tg0 8:uk0 2:sq0 2:rr0 1:qs0 1:pt0 1:ot0 5:ku0 1:ft0 1:es0 2:dr0 2:cq0 2:bp0 1:bo0 5:es0 4:ds0 4:es0 1:fs0 1:ft0 7:ku0 3:ak0 1:kk1 f:kk0 6:rd0 4:qc0 n:ka0 3:ak0 1:kk1 f:kk0 3:ui0 9:uj0 l:boe 3:ui0 5:uj0 1:uh0 2:ui0 4:uj0 1:ui0 d:uj0 6:ui0 e:uj0 3h:uk0 1:kk1 f:kk0 2m:ak0 1:cq0 1:dr0 1:es0 1:ft0 3:ku0 1:ot0 1:qs0 1:rr0 2:sq0 1:tp0 1:to0 3:bp0 2:cq0 1:dr0 5:ku0 1:nu0 1:ot0 1:pt0 2:qs0 2:rr0 2:sq0 1:sp0 2:tp0 2:to0 8:qs0 1:ps0 1:pt0 1:ot0 9:ku0 1:kk1 f:kk0 2k:kk2 1:bf0 8:bg0 c:ak0 48:uk0 2:sq0 1:rr0 1:qs0 1:pt0 5:ku0 1:gt0 3:es0 1:ds0 4:dr0 7:ku0 1:kk1 f:kk0 9:bg0 p:ak0 1:ce0 2:dd0 1:ec0 1:fb0 5:ka0 1:pb0 1:qc0 2:rd0 2:se0 2:tf0 3:tg0 1:th0 e:uk0 3:ka0 r:kk2 3a:ak0 1:ce0 2:dd0 1:ec0 1:fb0 1:gb0 4:ka0 1:ob0 1:pc0 1:qc0 1:rd0 1:sd0 a:se0 1:sd0 3:rd0 2:qc0 n:ka0 3:ak0 3:kk2 9:ku0 5:ec0 3:dd0 1:cd0 1:ce0 1:cf0 1:bf0 a:ak0 3:ku0 5:kk2 k:uk0 3:ku0 x:kk2 3:th0 1:tg0 2:th0 1r:uk0"
    ],
    "result": {
     "mode": "play",
-    "score": 5295,
+    "score": 3325,
     "wave": 0,
-    "boss": 0.189,
+    "boss": 0.306,
     "stats": {
      "served": 6,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 0,
      "perfect": 7,
-     "max": 3,
+     "max": 2,
      "dish_good": 0,
-     "dish_perfect": 5,
-     "dish_max": 1,
-     "burnt": 3,
-     "fires": 3,
-     "putOut": 1,
-     "chops": 31,
-     "crits": 4,
+     "dish_perfect": 6,
+     "dish_max": 0,
+     "burnt": 2,
+     "fires": 2,
+     "putOut": 2,
+     "chops": 34,
+     "crits": 2,
      "throws": 1,
      "catches": 0,
      "potShots": 0,
      "tricks": 0,
      "dares": 0,
-     "allMax": 1,
+     "allMax": 0,
      "tacos": 0,
      "tacoThrow": 0,
      "bestCombo": 6,
      "maxModes": 1,
      "byChef": [
-      2,
-      4
+      3,
+      3
      ]
     },
     "checkpoints": [
-     "10s score 0 b6fccb06fc4b",
-     "20s score 130 30339d33ed97",
-     "30s score 385 28e83c4e5a3f",
-     "40s score 640 52f1e8efddc5",
-     "50s score 640 21121ffa6418",
-     "60s score 1270 c7808ad5a7c4",
-     "70s score 1270 9722eb75c08b",
-     "80s score 1655 0d3bd7c71c51",
-     "90s score 5295 3c588c1e2b98"
+     "10s score 0 a6b45df327bc",
+     "20s score 130 ac8391ec6634",
+     "30s score 385 f4146b4c568d",
+     "40s score 640 791c5b79cbba",
+     "50s score 1305 cdcaade77508",
+     "60s score 1305 85831c1336e9",
+     "70s score 3325 a806885ec49c",
+     "80s score 3325 849144f82ec7",
+     "90s score 3325 49f09086e102"
     ],
-    "end": "f95b85fc0b0dbc44"
+    "end": "223504751d81008f"
    }
   },
   {
@@ -458,6 +466,7 @@
     "shift": 0,
     "players": 1,
     "seed": 606,
+    "difficulty": "cook",
     "endless": true,
     "upgrades": [
      "skyhigh",
@@ -468,28 +477,29 @@
     ]
    },
    "inputs": [
-    "m:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 n:ka0 1:kk1 f:kk0 1j:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 1:kk1 f:kk0 9:uk0 1:se0 1:rd0 1:rc0 1:qc0 2:pb0 x:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 l:ak0 3:ku0 1:kk1 f:kk0 2:bf0 2:bg0 n:ak0 3:ka0 1:kk1 f:kk0 46:uk0 1:sq0 1:sr0 1:rr0 2:qs0 2:pt0 m:ku0 3:ak0 1:kk1 f:kk0 3:ob0 m:ka0 1:fb0 2:ec0 2:dd0 1:ce0 1a:kk2 3b:ak0 3:ku0 2e:kk0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 2z:uk0 a:rr9 k:ul0 2:bf0 1:fb0 3:ec0 2:dd0 1:ce0 1c:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 1:kk1 f:kk0 3i:uk0 3:ku0 79:kk0 1:kk1 f:kk0 f:ak0 3:ka0 1:kk1 f:kk0 3c:ak0 1:cq0 1:cr0 1:dr0 2:es0 1:fs0 1:ft0 n:ku0 3:uk0 1:kk1 f:kk0 3:ft0 1:gt0 5:ku0 1:ps0 1:qs0 1:rs0 1:rr0 2:sq0 1:tp0 1q:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 1:kk1 f:kk0 9:uk0 1:se0 1:sd0 1:rd0 2:qc0 2:pb0 w:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 l:ak0 3:ku0 1:kk1 f:kk0 2:bf0 2:bg0 o:ak0 3:ka0 1:kk1 f:kk0 46:uk0 2:sq0 2:rr0 1:qs0 1:ps0 1:pt0 l:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 3a:ak0 3:ku0 3p:kk0 1:kk1 f:kk0 4:ka0 1:kk1 1:kk8 e:kk0 2m:uk0 3:ku0 1:kk1 f:kk0 q:ak0 3:ku0 1:kk1 f:kk0 4:tg0 1:th0 a:uk0 3:ka0 1:kk1 f:kk0 3b:ak0 3:ku0 1:kk1 f:kk0 2z:uk0 3:ku0 1:kk1 f:kk0 5:bg0 a:ak0 3:ka0 1:kk1 f:kk0 16:uk0 3:ku0 1:kk1 f:kk0 s:ak0 3:ku0 1:kk1 f:kk0 1:tf0 3:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4j:uk0 1:tp0 2:sq0 2:rr0 2:qs0 k:ku0 3:ak0 1:kk1 f:kk0 3:ob0 l:ka0 1:fb0 2:ec0 2:dd0 2:ce0 y:ak0 3:ku0 45:kk0 1:kk1 f:kk0 3:bg0 b:ak0 3:ka0 1:kk1 f:kk0 17:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 2:tf0 3:tg0 a:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4k:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:pt0 k:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 z:ak0 3:ku0 43:kk0 1:kk1 f:kk0 3:bf0 1:bg0 a:ak0 3:ka0 1:kk1 f:kk0 17:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 5:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 2:ku0 5:kk4 5:ja2 3:ku0 3:uk0 1:kk1 f:kk0 a:ka0 1:pc0 2:qc0 2:rd0 2:se0 3o:uk0 3:ku0 4t:kk0 16:bo0 6:rd0 1:sd0 2:se0 z:uk0 3:ku0 1:kk1 f:kk0 4:bg0 b:ak0 3:ka0 1:kk1 f:kk0 3c:ak0 2:cq0 2:dr0 2:es0 1:fs0 1:ft0 l:ku0 3:uk0 1:kk1 f:kk0 3:gt0 6:ku0 1:ps0 1:qs0 1:rs0 1:rr0 2:sq0 1:tp0 1q:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 1:kk1 f:kk0 9:uk0 1:se0 1:sd0 1:rd0 2:qc0 2:pb0 w:ka0 2:ec0 1:dd0 1:cd0 1:ce0 1:bf0 l:ak0 3:ku0 1:kk1 f:kk0 3:bf0 1:bg0 o:ak0 3:ka0 1:kk1 f:kk0 46:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 1:fb0 2:ec0 2:dd0 2:ce0 3a:ak0 3:ku0 3n:kk0 1:kk1 f:kk0 4:ka0 1:kk1 1:kk8 e:kk0 24:uk0 17:uh3 1:kk0 1:cp0 6:bp0 2:bo0 46:ak0 3:ku0 1:kk1 f:kk0 3v:uk0 2:sq0 1:rr0 1:qs0 1:pt0 k:ku0 3:ak0 1:kk1 f:kk0 7:ku0 1:ft0 2:es0 2:dr0 2:cq0 l:ak0 3:ka0 1:kk1 f:kk0 3:to0 m:uk0 1:sf0 2:se0 2:rd0 1:qc0 1:pc0 k:ka0 3:ak0 1:kk1 f:kk0 4:ob0 6:ka0 2:ec0 2:dd0 1:ce0 1:cf0 z:ak0 3:ku0 1:kk1 f:kk0 4:tg0 z:uk0 2:sq0 2:rr0 1:qs0 1:ps0 v:ku0 2:es0 2:dr0 2:cq0 l:ak0 3:ka0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 1:kk1 f:kk0 3:to0 l:uk0 1:tf0 2:se0 2:rd0 2:qc0 u:ka0 2:ec0 2:dd0 2:ce0 1:bf0 z:ak0 3:ku0 87:kk0 1:kk1 f:kk0 2:bf0 2:bg0 9:ak0 3:ka0 1:kk1 f:kk0 1j:ak0 3:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 2:tf0 3:tg0 1g:uk0 3:ku0 1:kk1 f:kk0 4:bg0 7:ak0 1:bp0 2:cq0 2:dr0 1:es0 1:fs0 z:ku0 1:kk1 f:kk0 2k:kk2 12:ka0 1:pc0 2:qc0 2:rd0 1:se0 1:sf0 1d:uk0 3:ka0 1:kk1 f:kk0 2a:ak0 l:boe 2:bf0 1:cf0 1:ce0 1:cf0 l:ak0 3:ku0 1:kk1 f:kk0 2:tf0 3:tg0 12:uk0 3:ku0 1:kk1 f:kk0 3:tf0 1:tg0 x:uk0 1:sp0 2:sq0 1:rr0 1:rs0 1:qs0 1:pt0 z:ku0 1:kk1 f:kk0 17:ka0 1:kk1 f:kk0 1z:uk0 3:ku0 1:kk1 f:kk0 t:ak0"
+    "m:kk0 a:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 5:ka0 1:ec0 1:dc0 1:dd0 2:ce0 1:cf0 1:bf0 5:ak0 1:ce0 2:dd0 1:ec0 1:fc0 1:fb0 1:gb0 n:ka0 1:kk1 f:kk0 1j:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 11:ak0 2:ce0 2:dd0 1:ec0 1:fc0 1:fb0 v:ka0 1:pc0 1:qc0 1:rc0 1:rd0 1:sd0 1:se0 1:tf0 l:uk0 3:ka0 1:kk1 f:kk0 44:uk0 1:sq0 2:rr0 2:qs0 1:pt0 1:ot0 m:ku0 3:ak0 1:kk1 f:kk0 3:pt0 1:ot0 1a:kk2 6:ku0 1:fs0 2:es0 2:dr0 1:cq0 1:cp0 3o:ak0 3:ka0 d:kk0 1:kk1 f:kk0 4:to0 z:uk0 2:se0 2:rd0 2:qc0 10:ka0 1:kk1 f:kk0 25:uk0 a:rr9 k:ul0 1:cf0 5:bf0 3:bg0 1:bh0 1:ah0 17:ak0 3:ku0 1:kk1 f:kk0 2:tf0 3:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3x:ak0 3:ku0 1:kk1 f:kk0 4:ka0 1:kk1 f:kk0 1:kk1 f:kk0 3j:uk0 3:ku0 76:kk0 1:kk1 f:kk0 f:ak0 3:ka0 1:kk1 f:kk0 3c:ak0 2:cq0 2:dr0 2:es0 1:ft0 1:gt0 m:ku0 3:uk0 1:kk1 f:kk0 3:ft0 1:gt0 6:ku0 2:qs0 1:rr0 1:sr0 1:sq0 1:tp0 1r:uk0 3:ku0 1:kk1 f:kk0 2k:kk2 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 11:ak0 2:ce0 2:dd0 1:ec0 1:fc0 1:fb0 u:ka0 1:pc0 2:qc0 1:rd0 1:sd0 1:se0 1:sf0 l:uk0 3:ka0 1:kk1 f:kk0 44:uk0 2:sq0 1:rr0 1:rs0 1:qs0 1:ps0 1:pt0 m:ku0 3:ak0 1:kk1 f:kk0 2:pt0 2:ot0 5:ku0 1:fs0 2:es0 1:dr0 1:cr0 1:cq0 1:bp0 3o:ak0 3:ka0 1p:kk0 1:kk1 f:kk0 4:to0 z:uk0 1:sf0 2:se0 2:rd0 1:qc0 1:pc0 z:ka0 1:kk1 1:kk8 e:kk0 20:uk0 3:ku0 1:kk1 f:kk0 r:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3b:ak0 3:ku0 1:kk1 f:kk0 30:uk0 3:ku0 1:kk1 f:kk0 5:bg0 a:ak0 3:ka0 1:kk1 f:kk0 18:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 4:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4k:uk0 2:sq0 2:rr0 2:qs0 l:ku0 3:ak0 1:kk1 f:kk0 3:ob0 m:ka0 2:ec0 2:dd0 1:ce0 1:bf0 z:ak0 3:ku0 43:kk0 1:kk1 f:kk0 3:bf0 1:bg0 9:ak0 3:ka0 1:kk1 f:kk0 16:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 1:tf0 4:tg0 b:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4j:uk0 1:tp0 2:sq0 2:rr0 2:qs0 l:ku0 3:ak0 1:kk1 f:kk0 3:ob0 m:ka0 1:fc0 2:ec0 2:dd0 1:ce0 1:cf0 y:ak0 3:ku0 42:kk0 1:kk1 f:kk0 1:bf0 3:bg0 a:ak0 3:ka0 1:kk1 f:kk0 17:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 1:tf0 4:tg0 a:uk0 3:ka0 1:kk1 f:kk0 3p:ak0 5:kk4 5:ja2 t:uk0 3:ku0 1:kk1 f:kk0 3g:uk0 3:ku0 4s:kk0 16:bo0 1:tg0 5:rd0 1:sd0 2:se0 z:uk0 3:ku0 6:kk0 1:kk1 f:kk0 4:bg0 b:ak0 3:ka0 1:kk1 f:kk0 3d:ak0 1:cq0 1:cr0 1:dr0 2:es0 1:ft0 m:ku0 3:uk0 1:kk1 f:kk0 3:ft0 1:gt0 6:ku0 2:qs0 2:rr0 1:sq0 1:sp0 1r:uk0 3:ku0 1:kk1 f:kk0 3n:kk2 1:kk1 f:kk0 t:ak0 3:ka0 1:kk1 f:kk0 11:ak0 2:ce0 2:dd0 1:ec0 1:fc0 v:ka0 1:pc0 2:qc0 1:rd0 1:sd0 1:se0 1:tf0 k:uk0 3:ka0 1:kk1 f:kk0 45:uk0 1:sq0 2:rr0 1:qs0 1:ps0 1:pt0 n:ku0 3:ak0 1:kk1 f:kk0 3:pt0 1:ot0 5:ku0 1:fs0 2:es0 1:dr0 1:cr0 1:cq0 1:bp0 3o:ak0 3:ka0 1p:kk0 1:kk1 f:kk0 4:to0 z:uk0 1:sf0 2:se0 2:rd0 1:qc0 1:pc0 z:ka0 1:kk1 e:kk0 17:uh3 1:kk0 5:to0 12:uk0 3:ku0 1:kk1 f:kk0 t:ak0 3:ku0 1:kk1 f:kk0 f:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 4k:uk0 1:sp0 1:sq0 1:sr0 1:rr0 1:rs0 1:qs0 1:pt0 k:ku0 3:ak0 1:kk1 f:kk0 4:ob0 l:ka0 2:ec0 2:dd0 1:ce0 1:cf0 1:bf0 y:ak0 3:ku0 43:kk0 1:kk1 f:kk0 3:bg0 b:ak0 3:ka0 1:kk1 f:kk0 1j:ak0 3:ku0 1:kk1 f:kk0 d:ak0 3:ku0 1:kk1 f:kk0 2:tf0 3:tg0 1g:uk0 3:ku0 1:kk1 f:kk0 2:bf0 2:bg0 7:ak0 2:cq0 2:dr0 1:es0 1:fs0 10:ku0 1:kk1 f:kk0 3n:kk2 13:ka0 2:qc0 1:rd0 2:se0 1:tf0 1d:uk0 3:ka0 1:kk1 f:kk0 3w:ak0 3:ku0 1:kk1 f:kk0 17:uk0 3:ku0 1:kk1 f:kk0 3:tf0 1:tg0 x:uk0 2:sq0 2:rr0 2:qs0 1:pt0 z:ku0 1:kk1 f:kk0 17:ka0 1:kk1 1:kk8 e:kk0 o:ak0 3:ku0 1:kk1 f:kk0 a:ak0 3:ku0 1:kk1 f:kk0 5:tg0 10:uk0 l:boe 2:tf0 1:sf0 4:se0 1:sf0 1:tf0 1:tg0 8:uk0 1:kk1 f:kk0 o:ku0 1:kk1 f:kk0 1:kk2 y:ka0 2:qc0 1:rd0 1:se0 1:tf0 16:uk0 3:ka0 1:kk1 f:kk0 1:bo0 2:bn0 38:ak0 3:ku0 1:kk1 f:kk0 15:uk0 3:ku0 1:kk1 f:kk0 7:uk0"
    ],
    "result": {
     "mode": "play",
-    "score": 4485,
+    "score": 4955,
     "wave": 5,
     "boss": null,
     "stats": {
      "served": 10,
      "lost": 0,
+     "sighs": 0,
      "wrong": 0,
      "good": 0,
      "perfect": 9,
-     "max": 1,
+     "max": 2,
      "dish_good": 0,
      "dish_perfect": 9,
      "dish_max": 1,
      "burnt": 0,
      "fires": 0,
      "putOut": 0,
-     "chops": 32,
-     "crits": 4,
+     "chops": 39,
+     "crits": 3,
      "throws": 0,
      "catches": 0,
      "potShots": 0,
@@ -506,23 +516,23 @@
      ]
     },
     "checkpoints": [
-     "10s score 0 707ba0422d78",
-     "20s score 90 0a231479b915",
-     "30s score 90 d539221d88f7",
-     "40s score 235 19329ad5a53c",
-     "50s score 415 a6b73c29b667",
-     "60s score 880 ba0f2d82238b",
-     "70s score 1320 7cabe5b67719",
-     "80s score 1320 457ab9558383",
-     "90s score 1900 371903884782",
-     "100s score 2260 e30544fd42f8",
-     "110s score 2260 fcee15fbdd4d",
-     "120s score 2705 8b64362a6266",
-     "130s score 2705 a50337319675",
-     "140s score 3545 18d2b7afff4d",
-     "150s score 4485 9ec11a39bdd5"
+     "10s score 0 e2776fbcd9d5",
+     "20s score 90 f7d699a13052",
+     "30s score 90 6e24d3ce5795",
+     "40s score 235 5c4fc2587502",
+     "50s score 415 006f8c684922",
+     "60s score 1345 7b430fd8e1cc",
+     "70s score 1785 464f6387f88d",
+     "80s score 1785 39a03cbb9127",
+     "90s score 2365 31af00833c17",
+     "100s score 2725 ef29a1b26ed4",
+     "110s score 2725 3544053e9610",
+     "120s score 3165 35e88c921bfa",
+     "130s score 4010 65e9877cfaa5",
+     "140s score 4010 8c2e0dc4a75e",
+     "150s score 4955 ecc585278f64"
     ],
-    "end": "13302d116377e002"
+    "end": "d5b8744d3638cc1f"
    }
   }
  ]

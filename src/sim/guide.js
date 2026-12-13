@@ -62,7 +62,8 @@
     // Pick an order: one nobody else is on
     const others = new Set(); for (const o of g.chefs) if (o !== ch && o.goal) others.add(o.goal);
     const fits = (p, o) => p.parts.every((f) => MAX.RECIPES[o.recipe].parts.indexOf(key(f)) >= 0), open = orders.filter((o) => !others.has(o.uid));
-    const order = (help && (orders.find((o) => o.uid === help.mine) || (it && it.kind === 'plate' && it.parts.length && open.find((o) => fits(it, o))))) || open[0] || orders[0]; ch.goal = order ? order.uid : 0;
+    const shared = help && help.mates.some((m) => m.uid && m.uid === help.mine); // both on one order: the first with free hands moves to a new one
+    const order = (help && ((shared && !it && open[0]) || orders.find((o) => o.uid === help.mine) || (it && it.kind === 'plate' && it.parts.length && open.find((o) => fits(it, o))))) || open[0] || orders[0]; ch.goal = order ? order.uid : 0;
     if (!order) return it ? setDown() : null;
 
     const R = MAX.RECIPES[order.recipe].parts, sub = (p) => fits(p, order), team = mates.filter((m) => m.uid === order.uid), theirs = team.find((m) => m.item && m.item.kind === 'plate' && m.item.parts.length && sub(m.item));
