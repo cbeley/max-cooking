@@ -1,0 +1,6 @@
+<body style="margin:0"><canvas id=c></canvas><script src=lib.js></script><script src=encora.js></script><script src=faces.js></script><script>
+const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight,cv=document.getElementById('c');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+const lv=+(q.get('lv')||0),names=(q.get('n')||'flirt,smug,wink,laugh,kiss,dare,shock,greed').split(','),cols=+(q.get('cols')||4),cw=W/cols,ch=H/Math.ceil(names.length/cols),z=+(q.get('z')||1);
+names.forEach((n,i)=>{const p=ENC.cook(ENC.rawPal(ENC.MOODS[q.get('m')||'lounge'])),nn=ENC.cook(ENC.rawPal(ENC.NIGHT),1);c.save();c.beginPath();c.rect(i%cols*cw,(i/cols|0)*ch,cw,ch);c.clip();c.fillStyle=p.white;c.fill();c.translate((i%cols+.5)*cw,(i/cols|0)*ch+ch/2);c.scale(z,z);c.translate(0,-345);const v=ENC.faceOf(n);
+ENC.figure(c,{v,v2:ENC.faceOf('dead'),p,cosmic:nn,lv,fl:Math.max(0,(lv-2)/3),two:lv>=5?1:0,arms:[],t:3.4,base:c.getTransform()});c.restore();c.fillStyle='#000';c.font='16px sans-serif';c.fillText(n,i%cols*cw+8,(i/cols|0)*ch+20)});
+</script>

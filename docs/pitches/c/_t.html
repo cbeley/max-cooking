@@ -1,0 +1,11 @@
+<body style="margin:0"><canvas id=c></canvas><script src=lib.js></script><script src=encora.js></script><script>
+const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight,cv=document.getElementById('c');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+const V0={x:0,y:560,roll:0,hx:0,hy:0,tilt:-.05,yaw:.18,pitch:0,jaw:0,oL:.9,oR:.9,sL:.1,sR:.1,slant:.2,gx:0,gy:0,ir:1,pu:1,bL:0,bR:.3,aL:0,aR:0,mw:1,mo:0,mc:.5,sk:.3,te:0,tg:0,pk:0,wv:0,bl:.5,tr:0,grit:0,tout:0,cross:0,spin:0,heart:0,clk:.9,puff:0};
+const m=q.get('m')||'lounge',lv=+(q.get('lv')||0),raw=ENC.rawPal(ENC.MOODS[m]),p=ENC.cook(raw),n=ENC.cook(ENC.rawPal(ENC.NIGHT),1);
+const z=+(q.get('z')||1);c.fillStyle=p.bg;c.fillRect(0,0,W,H);c.translate(W/2,+(q.get('dy')||0));c.scale(z,z);
+const v={...V0,...JSON.parse(q.get('v')||'{}')};
+const t=3.4;c.save();c.translate(v.x,330);ENC.halo(c,p,{t,lv,clk:.9,clk2:.87,zones:[[.4,.65,p.hairM],[.65,.85,p.lid],[.85,1,p.spot]]});c.restore();
+const arms=[{s:[-160,62],x:-230,y:250,a:-1.2,pose:'mudra',flip:1,bend:1,watch:1},{s:[160,62],x:150,y:250,a:2.6,pose:'rest',flip:-1,bend:-1,watch:2}];
+if(lv>=1)arms.unshift({s:[-160,62],x:-330,y:-120,a:-1.5,pose:'open',flip:1,bend:1,back:1,night:1,eye:lv>3?1:0},{s:[160,62],x:330,y:-120,a:-1.6,pose:'mudra',flip:-1,bend:-1,back:1,night:1,eye:lv>3?1:0});
+ENC.figure(c,{v,v2:{...v,mc:-.5,sk:0},p,cosmic:n,lv,fl:Math.max(0,(lv-2)/3),two:lv>=5?1:0,arms,t,base:c.getTransform()});
+</script>
