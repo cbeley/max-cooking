@@ -68,7 +68,7 @@
     const q = spline(p, false, seg || 8, true), s = scale(), n = q.length / 3, X = [], Y = [], L = [], R = [];
     for (let i = 0; i < n; i++) { const o = pt(q[i * 3], q[i * 3 + 1]); X.push(o[0]); Y.push(o[1]); }
     let ang = 0;
-    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); ang = Math.atan2(Y[b] - Y[a], X[b] - X[a]); const w = q[i * 3 + 2] * s, nx = -Math.sin(ang) * w, ny = Math.cos(ang) * w; if (i === 0 && w > 3) for (let k = 1; k < 4; k++) { const g = ang + Math.PI - 0.785 * (k - 2) ; L.push(X[0] + Math.cos(g) * w, Y[0] + Math.sin(g) * w); } L.push(X[i] + nx, Y[i] + ny); R.push(X[i] - nx, Y[i] - ny); if (i === n - 1 && w > 1.5) for (let k = 1; k < 6; k++) { const g = ang + Math.PI / 2 - Math.PI * k / 6; L.push(X[i] + Math.cos(g) * w, Y[i] + Math.sin(g) * w); } }
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); ang = Math.atan2(Y[b] - Y[a], X[b] - X[a]); const w = q[i * 3 + 2] * s, nx = -Math.sin(ang) * w, ny = Math.cos(ang) * w; if (i === 0 && w > 3) for (let k = 1; k < 6; k++) { const g = ang + Math.PI * 1.5 - Math.PI * k / 6; L.push(X[0] + Math.cos(g) * w, Y[0] + Math.sin(g) * w); } L.push(X[i] + nx, Y[i] + ny); R.push(X[i] - nx, Y[i] - ny); if (i === n - 1 && w > 1.5) for (let k = 1; k < 6; k++) { const g = ang + Math.PI / 2 - Math.PI * k / 6; L.push(X[i] + Math.cos(g) * w, Y[i] + Math.sin(g) * w); } }
     for (let i = R.length - 2; i >= 0; i -= 2) L.push(R[i], R[i + 1]);
     return raw ? L : poly(L, fill, lw ? lw * s : 0);
   }

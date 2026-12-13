@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#0aa"><canvas id=c></canvas><script src=ink.js></script><script src=encora.js></script><script src=faces.js></script><script>
+const q=new URLSearchParams(location.search),K=PITCH,G=K.G,L=(q.get('f')||'sultry,dare,scandal,devastated,rage,thrilled').split(','),z=+(q.get('z')||.6),cv=document.getElementById('c'),n=+(q.get('n')||3);
+cv.width=1000*z*n;cv.height=900*z*Math.ceil(L.length/n);const c=cv.getContext('2d');
+L.forEach((f,i)=>{const S=K.make();S.sauce=+(q.get('s')||0);S.tgt={...K.BASE,...K.FACES[f]};for(let j=0;j<240;j++){S.beat+=.0125;K.step(S,1/120,{x:0,y:0})}
+c.setTransform(z,0,0,z,(i%n)*1000*z-300*z,(i/n|0)*900*z);c.save();c.beginPath();c.rect(300,0,1000,900);c.clip();c.fillStyle='#12a08e';c.fillRect(300,0,1000,900);G.begin(c);G.setBoil(1,1,1);K.draw(S,'back');c.fillStyle='#fff0d0';c.fillRect(300,800,1000,100);K.draw(S,'front');c.restore()})
+</script>
