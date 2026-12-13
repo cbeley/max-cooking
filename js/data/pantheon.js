@@ -15,7 +15,8 @@
 //   hint, found                  what they say while it is secret, and when it is first served. At most 90 characters
 //   hearts    5 of { need, after, scene:[{who,mood,text}], reward:{type,id,name,desc,...} }
 //             need  = total friendship points (same numbers as MAX.BOND_RULES.need)
-//             after = earliest campaign point, the same 'world-shift' form. Points still count while it waits
+//             after = earliest campaign point, the same 'world-shift' form. Points still count while it waits.
+//             A heart also waits until every band member who speaks in it has been met
 //             reward, always in this order: recipeNote {recipe}, title, perk {icon, apply(mods)}, outfit {look}, photo
 //   chat      10 or more one-liners for between shifts, at most 90 characters, safe at any time after `joins`
 //   power     { name, rule, misfire }   flavour text for the perk of heart 3, which is the same power in play
@@ -23,7 +24,8 @@
 // scenes[key] [{ who, mood, text }]  4 to 8 lines, at most 90 characters, plain ASCII, moods as in story.js
 //   'meet-<id>'  her entrance. Plays the first time she visits
 //   'band-*'     the band together, before they know. 'reunion-*' and 'concert-*' are the ending
-// play        [{ key, after, needs }]  when each scene may play. Reunion and concert scenes run in this order, one per visit;
+// play        [{ key, after, needs, until? }]  when each scene may play: `after` cleared, everybody in `needs` met, `until` not cleared yet
+//             (a 'meet-' scene lists herself too: it is the one that marks her as met). Reunion and concert scenes run in this order, one per visit;
 //             'concert-pre', then the song, 'concert-encore' in the blackout, then the last chorus, then 'concert-post'
 // barks[who][event]  same events and limits as MAX.STORY.barks (45 characters). Only while she is visiting
 // song        { title, sections:[{ id, note, lines:[{ who, text }] }] }   who may be 'all' or 'crowd'
@@ -194,7 +196,7 @@
 
   // ---- AL DENTE: wants somebody to ask him to stay ----------------------------------------------------
   cast('al', 'Al Dente', 'God of Firm Boundaries', 'The Bill', '#7d2740', 'Deep, dry, exact. Speaks in clauses and time limits. Says no the way other men say your name.');
-  scene('meet-al', '1-2', ['midnight', 'umami'],
+  scene('meet-al', '1-2', ['midnight', 'umami', 'al'],
     'rosa neutral: There is a man in our doorway. He is not coming in. He is not going away.',
     'al neutral: Al Dente. God of Firm Boundaries. I do not cross a line until I am asked.',
     'rosa smug: Then I am asking. Sit. Put those forearms somewhere I can see them.',
@@ -206,7 +208,7 @@
   friend('al', {
     joins: '1-2', needs: ['midnight', 'umami'], favourite: 'arrabbiata', likes: ['cacio', 'focaccia', 'wellington'],
     hint: 'Pasta. Angry. Nine minutes. If you say "ten" to me, I will have to sit down.',
-    found: 'Nine minutes exactly. ...Do you do this for everyone, or is this a line I should know about?',
+    found: 'Nine minutes exactly. ...Do you do this for everyone? No. Do not answer. I have a tie on.',
     power: { name: 'The Line', rule: 'He draws a line, and trouble cannot cross it.', misfire: 'Neither can he. He has been stuck on the wrong side of a doorway since Tuesday.' },
     chat: [
       'I am soft for ninety seconds a day. You have had eighty.',
@@ -491,6 +493,7 @@
     'encora sad: An old colleague. We used to sing. I had the solos. It is a long story.',
     'midnight neutral: I have thirty years of long stories in here. And half a trifle.',
     'encora tipsy: ...How big a half?');
+  G.play[G.play.length - 1].until = '4-0'; // she still has the boat
   scene('band-soup', '1-2', ['midnight', 'umami'],
     'umami neutral: You live in every fridge in the world, and you never called. I do not mind.',
     'midnight neutral: I left you a note on the miso. Every week. For thirty years.',
@@ -603,7 +606,7 @@
     'colette shocked: I had one word ready. I have lost it.',
     'hangry love: Which last line did we pick? I could not hear. I was sobbing into a cymbal.',
     'umami smug: I sang mine.',
-    'mise smug: I sang mine.',
+    'mise smug: Mine: also sung.',
     'flambe happy: I SANG MINE! Not sorry!',
     'midnight love: We all did. At once. ...It fitted.',
     'al neutral: New clause. From now on, everybody leaves by the same door.',
@@ -676,7 +679,7 @@
       fire: ['Fire: tab six. Walk, do not flap.'],
       wrong: ['Ticket: read. By you: eventually.'],
       combo: ['This is what I hear when I fall asleep.'],
-      bump: ['Corners! I am on WHEELS, darling boy!'],
+      bump: ['Corners! These WHEELS do not brake!'],
       maxready: ['Miracle: prepared. Whenever you like.'],
       hurry: ['Ten seconds: more than I need.'],
       lose: ['Plan B was always the good one. Again.'],
