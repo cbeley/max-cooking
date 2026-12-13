@@ -27,7 +27,7 @@
   /** The card after a scene. */
   function cardFor(key) {
     const w = worldOf(key), m = /^(\d)-(\d)-(pre|post)$/.exec(key);
-    if (key === 'intro') return { head: 'YOU ARE MAX. YOUR GOAL:', text: 'Win back the 5 stove knobs, and save every flame in the world!', sub: 'Feed the hungry. The monster with the first knob will smell it.', knobs: 0, time: 4.2 };
+    if (key === 'intro') return { head: 'YOU ARE MAX. YOUR GOAL:', text: 'Win back the 5 stove knobs, and save every flame in the world!', sub: 'Start cooking! The smell will bring the monster with the first knob.', knobs: 0, time: 4.2 };
     if (key === 'ending') return { family, knobs: 5, time: 600 }; if (key === 'endless') return { head: 'ENDLESS SHIFT', text: 'Feed the whole galaxy. Last as long as you can!', knobs: 5 };
     if (/down$/.test(key)) return w === 4 ? { head: 'ONE LAST THING', text: 'Minnie Mum is at the Great Stove. Stop her!', knobs: 0, lost: true, time: 2.4 } : { head: 'BOSS FED!', text: `${S.cast[BOSS[w]].name} is full. Knob ${w + 1} is yours!`, knobs: w, time: 2.4 };
     if (S.finale.includes(key)) return null; if (/in$/.test(key)) return goalAt(w, 2); if (m[3] === 'pre') return goalAt(w, +m[2]);
@@ -43,7 +43,7 @@
   // ================= PLAYING SCENES =================
   const NIGHT = new Set(['2-2-post', '3-1-pre', '3-1-post', '4-0-post', '4-1-pre', '4-2-post']);
   function stage(key) {
-    const w = worldOf(key); return { bg: WORLDS[w].id, world: w, tone: NIGHT.has(key) ? 'night' : /^boss-\d-in$/.test(key) ? 'boss' : /down$|^ending/.test(key) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key], looks: at_(key) > at_('4-1-post') ? { encora: 'apron' } : {} };
+    const w = worldOf(key); return { key, bg: WORLDS[w].id, world: w, tone: NIGHT.has(key) ? 'night' : /^boss-\d-in$/.test(key) ? 'boss' : /down$|^ending/.test(key) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key], looks: at_(key) > at_('4-1-post') ? { encora: 'apron' } : {} };
   }
   /** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
   function run(keys, fn) {
@@ -87,7 +87,7 @@
   // A lost shift gets no scene, only somebody who is kind about it.
   on('results', (c) => {
     const d = ui.data; if (d.endless || d.starsN > 0 || ui.age < 1.2) return; if (!d.kind) d.kind = choose('lose') || { who: 'max', text: 'Again! We were so close!' }; const k = backOut((ui.age - 1.2) / 0.35), z = 30, w = Math.min(520, measure(c, d.kind.text, 'bold ' + z + 'px ' + BODY) + 60);
-    at(c, 112, 800, 0, Math.max(0.01, k), () => { rr(c, 60, -32, w, 64, 24, '#fff', 6); txt(c, d.kind.text, 60 + w / 2 + 8, 1, z, { body: true, max: w - 44 }); vn.face(c, d.kind.who, 0, 0, 82, { mood: 'happy', look: wears(d.kind.who) }); });
+    at(c, 98, 820, 0, Math.max(0.01, k), () => { rr(c, 50, 8, w, 60, 24, '#fff', 6); txt(c, d.kind.text, 50 + w / 2 + 10, 39, z, { body: true, max: w - 44 }); vn.face(c, d.kind.who, 0, 0, 72, { mood: 'happy', look: wears(d.kind.who) }); });
   });
 
   // ----- STORY: every scene so far, to watch again -----

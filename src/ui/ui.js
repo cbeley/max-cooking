@@ -495,7 +495,7 @@
     button(c, 'book', 'COOKBOOK', x, 452, 360, 88, '#22a7d8', { rot: -0.015, delay: 0.29, fn: () => push('cookbook') });
     button(c, 'how', 'HOW TO PLAY', x, 564, 360, 88, '#4fb52f', { rot: 0.02, delay: 0.36, fn: () => push('howto') });
     button(c, 'set', 'SETTINGS', x, 676, 360, 88, C.purple, { rot: -0.02, delay: 0.43, fn: () => push('settings') });
-    star(c, x - 62, 782, 24, C.yellow); txt(c, n + ' / 45', x - 28, 782, 34, { align: 'left' });
+    const sx = MAX.story && MAX.story.seen('intro') ? x - 172 : x - 62; star(c, sx, 782, 24, C.yellow); txt(c, n + ' / 45', sx + 34, 782, 34, { align: 'left', max: 130 });
     txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
   };
   SCREENS.players = (c) => {

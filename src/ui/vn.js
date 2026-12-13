@@ -72,7 +72,7 @@
     const g = MAX.game, was = !!g && g.mode === 'play'; if (was) { g.mode = 'play:scene'; if (MAX.input) MAX.input.clear(); } // the sim only steps in 'play'
     q = { lines, o, done, i: -1, t: 0, age: 0, n: 0, talk: 0, out: 0, was, skipped: false, front: [null, null], back: null, leaving: [], on: -1, cam: { z: 1, x: W / 2, y: H / 2 }, kick: 0, flash: 0, card: null, goal: 0, esc: null, held: false, held_keys: new Set(), press: null, fast: 0, log: null, next: [], looks: Object.assign({}, o.looks) };
     if (history.length) history.push(null); // a rule between scenes
-    MAX.emit('scene_start', { n: lines.length }); if (o.tone === 'boss') sfx('boss_in'); say(0);
+    MAX.emit('scene_start', { n: lines.length, key: o.key }); if (o.tone === 'boss') sfx('boss_in'); say(0);
   }
   /** Puts the speaker of line i on stage and starts typing. The new face takes the seat of whoever was not talking; that person steps back. */
   function say(i) {
@@ -284,12 +284,12 @@
     const o = q.o.goal, t = q.goal, k = Math.max(0.01, backOut(t / 0.3)), n = 5; c.save(); c.globalAlpha *= clamp(t / 0.2, 0, 1); c.fillStyle = 'rgba(30,8,36,.6)'; c.fillRect(0, 0, W, H); c.restore();
     if (o.family) { o.family(c, t); return; }
     at(c, 800, 452, -0.02, k, () => {
-      panel(c, -600, -204, 1200, 408, C.pink, { r: 40, drop: 16 }); txt(c, o.head || 'YOUR GOAL', 0, -142, 40, { fill: C.yellow, max: 1080 });
+      panel(c, -600, -224, 1200, 448, C.pink, { r: 40, drop: 16 }); txt(c, o.head || 'YOUR GOAL', 0, -164, 42, { fill: C.yellow, max: 1080 });
       for (let i = 0; i < n; i++) {
-        const x = (i - 2) * 168, got = i < o.knobs && !(o.gain === i && t < 0.75), cur = i === o.knobs && !o.lost; c.beginPath(); c.arc(x, -36, 64, 0, TAU); c.fillStyle = 'rgba(43,16,48,.4)'; c.fill(); if (cur) { c.lineWidth = 7; c.setLineDash([16, 12]); c.lineDashOffset = reduced() ? 0 : -ui.t * 40; c.strokeStyle = C.yellow; c.stroke(); c.setLineDash([]); }
-        if (got) { const s = o.gain === i ? Math.max(1, 3.4 - (t - 0.75) * 12) : 1; prop(c, 'knob', x, -36, s * 1.16, { world: i, turn: 1 }); } else txt(c, o.lost ? '?' : i + 1, x, -36, 58, { fill: cur ? C.yellow : '#e9a9c8' });
+        const x = (i - 2) * 168, got = i < o.knobs && !(o.gain === i && t < 0.75), cur = i === o.knobs && !o.lost; c.beginPath(); c.arc(x, -54, 64, 0, TAU); c.fillStyle = 'rgba(43,16,48,.4)'; c.fill(); if (cur) { c.lineWidth = 7; c.setLineDash([16, 12]); c.lineDashOffset = reduced() ? 0 : -ui.t * 40; c.strokeStyle = C.yellow; c.stroke(); c.setLineDash([]); }
+        if (got) { const s = o.gain === i ? Math.max(1, 3.4 - (t - 0.75) * 12) : 1; prop(c, 'knob', x, -54, s * 1.16, { world: i, turn: 1 }); } else txt(c, o.lost ? '?' : i + 1, x, -54, 58, { fill: cur ? C.yellow : '#e9a9c8' });
       }
-      const z = 50; K.para(c, o.text, 0, 88, z, 1100, { body: false, lines: 2, middle: true, lh: 1.14 }); if (o.sub) txt(c, o.sub, 0, 162, 28, { body: true, fill: '#fff', max: 1080 });
+      const z = 50; K.para(c, o.text, 0, 90, z, 1100, { body: false, lines: 2, middle: true, lh: 1.14 }); if (o.sub) txt(c, o.sub, 0, 176, 30, { body: true, fill: '#fff', max: 1080 });
     });
   }
   function drawLog(c) {
@@ -308,7 +308,7 @@
     const px = clamp(m.x, W / 2 / m.z, W - W / 2 / m.z), py = clamp(m.y, H / 2 / m.z, H - H / 2 / m.z), view = () => { c.translate(W / 2 + Math.sin(ui.t * 61) * kick, H / 2 + Math.cos(ui.t * 53) * kick); c.scale(m.z, m.z); c.translate(-px, -py); };
     c.save(); view();
     if (r.o.bg) background(c); c.restore();
-    c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 90); c.clip(); view(); people(c); c.restore(); drawShow(c);
+    c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 90); c.clip(); view(); if (r.goal) c.translate(0, 136 * easeOut(Math.min(1, r.goal / 0.3))); people(c); c.restore(); drawShow(c);
     if (r.flash > 0 && !reduced()) { c.fillStyle = `rgba(255,255,255,${(r.flash * 0.5).toFixed(3)})`; c.fillRect(0, 0, W, H); }
     nameCard(c); if (!r.goal) { textBox(c); buttons(c); caption(c); } else goalCard(c); if (r.goal && MAX.fx) MAX.fx.drawOver(c); if (r.log) drawLog(c); c.restore();
   }
