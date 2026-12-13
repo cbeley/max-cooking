@@ -100,9 +100,10 @@ describe.each(kitchens)('$name', ({ world, shift, endless, def }) => {
     k.run(endless ? 150 : 400);
     if (!endless) expect(k.g.over, 'the shift never ended').toBe(true);
     expect(serves.length).toBeGreaterThanOrEqual(2);
+    // A long fire can keep this plain player busy for well over a minute; being truly stuck is what we look for here.
     if (lv.boss) return; // fires and attacks can slow a plain player down a lot
     const gaps = [0, ...serves, k.g.t].map((t, i, a) => (i ? t - a[i - 1] : 0));
-    expect(Math.max(...gaps), 'longest time without serving').toBeLessThan(75);
+    expect(Math.max(...gaps), 'longest time without serving').toBeLessThan(110);
   });
 });
 

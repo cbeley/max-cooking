@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { openKitchen, FRAME } from '../helpers/kitchen.mjs';
-import { knownBug } from '../helpers/known-bug.mjs';
 
 describe('moving', () => {
   test('the chef starts fast and stops fast', () => {
@@ -82,7 +81,7 @@ describe('grabbing and placing', () => {
     k.run(0.2);
     expect(k.chef.item).toBeTruthy();
   });
-  knownBug('MAX-013', 'tapping GRAB in the open drops the item, and it can be picked up again', () => {
+  test('tapping GRAB in the open drops the item, and it can be picked up again', () => {
     const k = openKitchen();
     k.standFree(320, 740, -1, 0);
     const item = (k.chef.item = k.food('bun'));
