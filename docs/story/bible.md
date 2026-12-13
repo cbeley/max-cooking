@@ -20,7 +20,7 @@ Thirty years ago young Minnie opened a tiny restaurant, Mum's Kitchen. On her fi
 - **Voice:** faded lounge diva. A grand entrance that trips on its own hem. "Darling." Short and plain when she tells the truth.
 - **Really helpful:** her blessings work, she explains the enemy, she finds the courage to come back, and she gives Minnie exactly one second when it counts.
 - **Arc:** hides in the flour (1), dodges Minnie on the radio (2), learns Maxine was Max's gran (3), is told to own up (4), confesses, leaves, comes back because a plate was set for her, works without the boat, apologises with no excuses, gets the first plate (5).
-- **Rules:** adult, played for comedy, never sexualised. Sauce is mostly gravy, some cooking sherry. Nobody tells her to drink, nobody mocks her for it, she offers it to nobody but Sir Loin, and that is gravy. She puts the boat down by choice, with no lecture.
+- **Rules:** adult, played for comedy, glamorous and flirty in a pin-up way at about a teen rating; no nudity, nothing explicit. Sauce is mostly gravy, some cooking sherry. Nobody tells her to drink, nobody mocks her for it, she offers it to nobody but Sir Loin, and that is gravy. She puts the boat down by choice, with no lecture.
 
 ## The crew
 | | Want | Flaw | Secret | Running gag | Voice |
