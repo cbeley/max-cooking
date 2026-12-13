@@ -122,7 +122,7 @@
     get opaque() { return !!ui.screen && ui.screen !== 'pause' && !(under() && ui.screen !== 'title'); },
     show(name, data) {
       ui.screen = name || null; ui.data = data || {}; ui.age = 0; focus = null; widgets = []; prev = []; mouseDown = null; idle = 0;
-      if (name === 'title') ui.back = [];
+      if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
     update, draw, onPointer, onKey, go,
@@ -565,6 +565,7 @@
     button(c, 'set', 'SETTINGS', x, 676, 360, 88, C.purple, { rot: -0.02, delay: 0.43, fn: () => push('settings') });
     star(c, x - 62, 782, 24, C.yellow); txt(c, n + ' / 45', x - 28, 782, 34, { align: 'left' });
     txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
+    if (MAX.save.notice) txt(c, MAX.save.notice, 580, 846, 30, { max: 860, fill: C.yellow, lw: 8 }); // save was reset (src/core/save.js)
   };
   SCREENS.players = (c) => {
     rays(c, '#ff8a1f', '#ffa13a', 800, 460); heading(c, "WHO'S COOKING?");
@@ -713,7 +714,7 @@
     const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 40, 880, 80, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 40, 896, 80, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 40, 880, 80, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 40, 896, 80, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
     slider('mus', 'Music', 212, 'music', true); slider('sfx', 'Sound effects', 302, 'sfx'); slider('shk', 'Screen shake', 392, 'shake'); toggle('mut', 'Mute everything', 482, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 572, () => reduced(), (v) => (s.reduced = v));
-    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE EVERYTHING?' : 'RESET SAVE', 800, 668, d.sure ? 600 : 340, 76, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('SAVE ERASED', 'Fresh apron, fresh start'); } });
+    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 668, d.sure ? 600 : 340, 76, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
