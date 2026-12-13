@@ -1,4 +1,4 @@
-# Publishes the one-file build of the game to GitHub Pages on every push to main.
+# Publishes the one-file build of the game, and the studio board at /tracker/, to GitHub Pages on every push to main.
 # Gate: the build must succeed and the browser smoke tests (tests/e2e) must pass on the built file.
 # The full `npm run check` (check.yml) is separate, so a known failing balance or sim test does not keep the
 # playable game off the site; a broken build or a game that will not start does.
@@ -35,6 +35,9 @@ jobs:
           mkdir -p _site
           cp dist/max-cooking.html _site/index.html
           cp dist/max-cooking.html _site/max-cooking.html # direct download link
+          mkdir -p _site/tracker # the studio board: tracker/board.html reads tracker/data.js
+          cp tracker/board.html _site/tracker/index.html
+          cp tracker/data.js _site/tracker/data.js
           touch _site/.nojekyll
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
