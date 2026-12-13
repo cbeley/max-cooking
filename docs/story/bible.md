@@ -87,5 +87,8 @@ Small, immaculate, beige, kind as a locked door. She founded Just Enough.
 **Portrait moods:** neutral, happy, angry, sad, shocked, smug, tipsy, love. `tipsy` is used only by Encora. All eight for Encora; seven for the four crew; the rest only need the moods the script gives them, and the existing art can cover most with brows, mouth, tears and blush.
 **Props:** gravy boat, five stove knobs, the chipped blue-rim plate, beige biscuit, two geese, the Great Stove with its dial.
 
+## Encora's old band
+The Five Courses, their manager and the reunion: `docs/story/pantheon.md`, `js/data/pantheon.js`. It happens around and after the campaign and changes nothing above.
+
 ## House rules for new lines
 One idea per line. Under 60 characters if you can, never over 90 (barks 45). Plain ASCII, no real brands, no jokes that need a meme explained. The joke is never somebody's body, accent or poverty. Run `node tools/validate-story.mjs`.
