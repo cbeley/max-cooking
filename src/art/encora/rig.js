@@ -52,7 +52,7 @@ function direct(S, dt) {
   if (S.acts) { S.actT += dt; while (S.acts.length && S.actT >= S.acts[0][0]) S.tgt = S.acts.shift()[1]; if (S.second && S.actT > S.second) { S.second = 0; S.d.sq += 2.2; S.d.hy -= 120; S.d.y -= 120; S.d.ha += (rnd(S) - 0.5) * 1.1; } }
 }
 export function step(S, dt, o = {}) {
-  S.t += dt; const { v, d, t } = S, look = o.gaze || S.gaze; S.look = o.look === undefined ? S.look : o.look || ''; if (o.sauce != null) S.sauceT = clamp(o.sauce, 0, 5); S.sauce += clamp(S.sauceT - S.sauce, -dt * 1.6, dt * 1.6); S.talk = o.talk || 0; if (o.mood) feel(S, o.mood); direct(S, dt); recolour(S);
+  S.t += dt; const { v, d, t } = S, look = o.gaze || S.gaze; S.look = o.look === undefined ? S.look : o.look || ''; if (o.sauce != null) S.sauceT = clamp(o.sauce, 0, 5); S.sauce += clamp(S.sauceT - S.sauce, -dt * 1.6, dt * 1.6); S.talk = o.talk || 0; if (o.mood) feel(S, o.mood); direct(S, dt); if (o.colour) S.colour = o.colour; recolour(S);
   const sc = S.sauce, g = S.tgt; S.beat += dt * (o.bpm || 62 + sc * 9) / 60; const b = S.beat, bounce = abs(sin(b * Math.PI)), sway = sin(b * Math.PI / 2 + S.phase), sway2 = sin(b * Math.PI / 2 - 0.7 + S.phase), amp = (0.62 + sc * 0.3) * (g.still ? 0.12 : 1) * (o.calm ? 0.3 : 1), quick = g.speed || 1;
   S.blinkT -= dt; if (S.blinkT < 0) { S.blink = 0.085; S.blinkT = S.dbl ? 1.8 + rnd(S) * 3 : 0.2; S.dbl = !S.dbl; } S.blink -= dt; const shut = S.blink > 0;
   S.gaze[0] += (clamp(look[0] ?? look.x ?? 0, -1, 1) - S.gaze[0]) * min(1, dt * 9); S.gaze[1] += (clamp(look[1] ?? look.y ?? 0, -1, 1) - S.gaze[1]) * min(1, dt * 9); const lx = S.gaze[0], ly = S.gaze[1], dart = g.noLook || g.still ? 0 : 0.07 * sin(floor(t * 1.3) * 12.9);

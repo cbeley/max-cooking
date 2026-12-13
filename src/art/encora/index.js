@@ -1,6 +1,6 @@
 // MAX.art.encora: ENCORA, GODDESS OF SECONDS, as a live character that any screen can use.
 //   const her = MAX.art.encora.create({ seed, idle });
-//   her.update(dt, { mood, look, sauce, talk, gaze: { x, y }, event, clock, pupil, bpm, calm });
+//   her.update(dt, { mood, look, sauce, talk, gaze: { x, y }, event, clock, pupil, colour, bpm, calm });
 //   her.draw(ctx, { x, y, scale, crop, ghost, halo, lw, part, floor });
 // mood: one of MOODS or any name in EXTRAS. look: '', 'apron' or 'stage'. sauce 0..5. talk 0..1. gaze -1..1. clock 0..1 sets the hands in her eyes.
 // event: 'jump', { type: 'poke', x, y }, { type: 'grab', x, y }, { type: 'drag', dx, dy }, { type: 'release' } or { type: 'face', face, hold }.
@@ -18,7 +18,7 @@ export function create(o) {
     update(dt, i = {}) { dt = Math.min(0.25, Math.max(0, dt)); if (i.event) event(S, i.event); const n = Math.ceil(dt * 60 - 0.01); for (let k = 0; k < n; k++) step(S, dt / n, i); return her; },
     /** Straight to a face with no acting in between, for stills. */
     settle(mood, i = {}) { S.look = i.look || ''; S.sauce = S.sauceT = i.sauce || 0; S.t = i.t || 0; S.D.grabs = []; S.D.ripples = []; S.drag = null; S.then = null; snap(S, FACES[mood] ? mood : 'neutral'); if (i.talk) { S.v.mo = Math.max(S.v.mo * 0.45, 0.08) + i.talk * 0.62; S.v.mw *= 1 - i.talk * 0.16; } return her; },
-    act: (face, i) => act(S, face, i), hit: (x, y) => hit(S, x, y), head: () => headAt(S.v),
+    act: (face, i) => act(S, face, i), event: (e) => event(S, e), hit: (x, y) => hit(S, x, y), head: () => headAt(S.v),
     draw(c, i = {}) {
       const z = i.scale || 1, lw = i.lw || 1.2; c.save(); c.translate(i.x || 0, i.y || 0); c.scale(z, z);
       if (i.crop === 'bust') { c.beginPath(); c.rect(-900, -1400, 1800, 1400 + BUST); c.clip(); }

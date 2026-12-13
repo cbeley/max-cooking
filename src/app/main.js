@@ -28,4 +28,5 @@ import '../content/upgrades.js';
 import '../ui/ui.js';
 import './bot.js';
 import './boot.js';
+import '../modes/one-more-second/index.js'; // opens only with ?mode=oms
 import './build-tag.js';

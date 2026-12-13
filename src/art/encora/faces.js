@@ -61,6 +61,7 @@ const F = {
   chug: { eo: [0.45, 0.35], low: 0, et: -0.2, bh: [1.2, 1], mw: 0.5, mo: 0.35, mc: 0.2, lp: 1.6, cheek: 1.7, fw: 1.05, nod: -1, ha: -0.2, hy: -20, sq: 0.1, bl: 1.2, te: 0, drink: 1, turn: 0.1, hr: [150, 168, -0.7, 'hold', 1, 60, 40] },
   passout: { eo: [0, 0.14], low: 0.9, et: -0.2, bh: [0.5, 1], mw: 1.2, mo: 0.3, mc: 1.3, ms: 0.5, to: 1, ha: 0.95, hx: -80, hy: 200, x: -30, melt: 0.3, bl: 1.5, drool: 1, sh: -10, still: 1, boatA: 0.5, turn: 0.1, hl: [-230, 170, -1, 'limp', 0.3, 30, 20], hr: [220, 170, 0.6, 'limp', 0, 30, 20] },
   meme: { eo: [1.1, 0.6], low: 1, et: 0.2, bh: [1.3, -0.4], bA: [0, 0.8], ir: 0.66, pu: 0.8, mw: 1.55, mo: 0.4, gr: 1, te: 1, mc: 1.35, ms: 0.15, mq: 2.6, ha: 0.16, turn: -0.15, bl: 0.9, hl: HIP },
+  reach: { eo: [0.85, 0.7], et: 0.45, gy: 1, gx: -0.4, noLook: 1, mw: 0.9, mo: 0.2, mc: 0.9, ms: 0.6, lean: 0.36, turn: -0.2, bh: [0.2, 0.9], hl: [-96, 150, 2.6, 'pinch', 0.3, 90, 10], to: 0.35 },
   // ---- the truth: what the afterimage does half a second later
   longing: { eo: [0.6, 0.58], et: 0, low: 0.6, bh: [0.35, 0.35], bA: [-0.75, -0.75], bc: 0.5, pu: 1.35, mw: 0.74, mc: -0.15, ms: 0.1, gx: 0.5, ha: 0.08, turn: 0.3, bl: 0.4, hr: [120, 60, -0.6, 'rest', 0.3, 80, 90] },
   guilty: { eo: [0.5, 0.46], et: -0.25, low: 0.7, bh: [0.35, 0.3], bA: [-0.9, -0.9], bc: 0.3, gx: 0.9, gy: 0.7, mw: 0.72, mc: -0.6, ms: -0.2, ha: 0.14, nod: 0.4, turn: 0.45, sh: 14, bl: 0.5, sweat: 0.5, noLook: 1, hl: [-60, 40, 0.8, 'cup', 0.3, 100, 110] },
