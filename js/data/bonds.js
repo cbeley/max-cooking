@@ -29,13 +29,13 @@
   const MAX = (window.MAX = window.MAX || {});
   const RULES = (MAX.BOND_RULES = {
     seats: 3,                     // friends at the counter per shift: 1 saved by the player, 2 who drop in
-    need: [6, 16, 32, 55, 85],    // total points for hearts 1 to 5
+    need: [6, 16, 30, 50, 75],    // total points for hearts 1 to 5
     stay: 2,                      // each seated friend, when a shift ends, win or lose
     like: 1, favourite: 2,        // per plate of a dish they like, or their favourite, served to anybody
     maxPlate: 1,                  // extra for any plate served at q 'max', whatever the dish
     plateCap: 8,                  // most points one friend can get from plates in one shift
     found: 3,                     // once per friend: the first time their favourite is served while they are seated. Not capped
-    endlessWaves: 5,              // Endless: every 4 waves count as one shift (+stay, and the plate cap starts again)
+    endlessWaves: 5,              // Endless: every 5 waves count as one more shift (+stay, and the plate cap starts again)
   });
   const B = (MAX.BONDS = {});
   // Scene lines: 'who mood: text', the same as story.js
@@ -59,12 +59,12 @@
     found: 'A burger with something to hide! We have so much in common.',
     chat: [
       'I blessed the salt. Now there are two salts. One of them is sugar.',
-      'The geese have formed a union. I respect it.',
-      'Do I look like a goddess or a sofa? There is no wrong answer.',
+      'This dress has a slit to here and a gravy stain to there. Both were worth it.',
+      'I never chase, darling. I find some good lighting and I wait.',
       'I have been asked to leave heaven twice. Once was for the singing.',
       'Life is a circle, darling. So is a pizza. I rest my case.',
       'My other sandal? It is having its own adventure.',
-      'I was early once. I did not care for it.',
+      'I winked at the moon once. He has been going through phases ever since.',
       'I would pay you a compliment, but you would get two and be unbearable.',
       'If you feel a warm glow, that is me. Or the fryer. Check the fryer.',
       'I have lit the sun every day for nine billion years. Do I get a card? I do not.',
@@ -87,18 +87,19 @@
     'encora neutral: I had a temple once. Marble. Forty steps. It is a carpet shop now.',
     'max sad: That is awful.',
     'encora smug: It is EXCELLENT carpet. I go on Sundays. I lie on the thick ones.',
-    'encora neutral: And a young man comes over and says, "Can I help you?"',
+    'encora neutral: And a man with marvellous forearms says, "Can I help you, madam?"',
     'encora sad: Nobody in that building has asked me that for a thousand years.',
     'max neutral: What do you tell him?',
     'encora love: "Just looking, darling." Then I go home and I am happy for a week.');
-  heart('encora', '4-1', outfit('encora', 'apron', 'On The Rota', 'Sleeves rolled, apron on, gloves off, no boat. Name badge reads ENCORA ENCORA.'),
+  heart('encora', '4-1', outfit('encora', 'apron', 'On The Rota', 'Sleeves rolled, apron tied like an evening gown, lipstick perfect, no boat. Name badge reads ENCORA ENCORA.'),
     'rosa neutral: You have washed that pot six times.',
     'encora neutral: I am told that is how one gets a clean pot.',
     'rosa smug: That is how one gets a smaller pot.',
     'encora sad: I used to have a choir, Rosa. Now I have a rubber glove and a rota.',
     'rosa neutral: You are on the rota because you are staff. Staff come back tomorrow.',
     'encora shocked: ...I am on it Thursday. I am on it TWICE on Thursday.',
-    'rosa love: I know who I hired.');
+    'rosa neutral: I know who I hired. Scrub.',
+    'encora smug: Say that again, darling. Slower. And keep the gloves on.');
   heart('encora', '4-2', photo('encora', 'Second Helping', 'Encora at the window table, mouth full, waving the camera away. The plate has a chipped blue rim. It is empty.'),
     'encora neutral: I stood outside your gran\'s window every night, you know. In the rain, mostly.',
     'max neutral: Why did you never come in?',
@@ -119,10 +120,10 @@
       'That is not a diced onion. That is an onion that fell down the stairs.',
       'Wash it again. Wash it like somebody\'s mother is coming.',
       'Nobody leaves here hungry. Nobody leaves with my good tubs, either.',
-      'That pan is older than you, and it complains less.',
-      'Sleep is free. Get some. That is an order.',
+      'The tomato man carried in six crates for me, one by one. I ordered two.',
+      'The old costume still fits. That is all anybody needs to know.',
       'You did well today. I told the neighbours. I told the whole bus.',
-      'I have two moods. Cooking, and why is nobody cooking.',
+      'I could carry you out of a burning building. I would not even put down the pan.',
       'Yes, there are vegetables in it. No, I will not say where.',
     ],
   });
@@ -141,7 +142,7 @@
     'max happy: What is his name, anyway?',
     'rosa neutral: Tomas.',
     'max shocked: The tomato man is called TOMAS?',
-    'rosa angry: Nobody say ANYTHING. ...Is he still there? Has he got the van with the good doors?');
+    'rosa angry: Nobody say ANYTHING. ...Is he lifting the big crates? Move. I cannot see.');
   heart('rosa', '2-2', perk('rosa', 'Ring Feet', 'boot', 'Boss hits stun you 30% less, and you stop and turn 15% better.', (m) => { x(m, 'stunTime', 0.7); x(m, 'grip', 1.15); }),
     'max neutral: Whatever happened to the mask? La Cuchara\'s mask?',
     'rosa neutral: You are wearing it.',
@@ -150,7 +151,7 @@
     'max sad: You gave up all of that. For me.',
     'rosa neutral: I gave it up for bedtime. You made me read the one about the duck. Every night.',
     'rosa love: Best main event I ever had.');
-  heart('rosa', '2-2', outfit('rosa', 'champion', 'And Still Champion', 'Old gold title belt worn over the apron, buckle shaped like a spoon. Mask pushed up on her hair like sunglasses.'),
+  heart('rosa', '2-2', outfit('rosa', 'champion', 'And Still Champion', 'Sleeves off, champion shoulders, old gold title belt over the apron with a spoon for a buckle. Mask pushed up on her hair like sunglasses.'),
     'scorchard shocked: CUCHARA! THE BELL NEVER RANG!',
     'rosa neutral: What bell?',
     'scorchard shocked: THAT NIGHT! NOBODY ENDED THE MATCH! WE ARE STILL WRESTLING!',
@@ -442,7 +443,7 @@
     'dennis neutral: Colette. I wrote 400 questions. I have cut it to one.',
     'colette neutral: Good edit.',
     'dennis shocked: She is behind me. Max. She is BEHIND me.',
-    'colette smug: Ask.',
+    'colette smug: Ask. Slowly.',
     'dennis love: ...What can I get you?');
   heart('dennis', '4-2', photo('dennis', 'No Returns', 'Dennis on his stool, holding a bowl. A small soggy corner of paper floats next to the egg. Everyone is pretending not to see it.'),
     'dennis neutral: Max, please look after this for me. It is my receipt.',
@@ -463,12 +464,12 @@
     chat: [
       'I gave the sunset two stars. It dragged.',
       'I am smiling. On the inside. It is cramped in there.',
-      'You said "delicious" eleven times today. Ration them.',
+      'A man asked what I was wearing. I said, "An expression."',
       '"Loud." That is my review of you. It is a compliment.',
-      'A man described a soup to me for an hour. It was soup.',
+      'I crossed my legs at a gala once. Two waiters resigned.',
       'My favourite word is "and". It means there is more.',
       '"Crunch." There. You heard it. That is writing.',
-      'I cut my birthday speech down to "Thanks". Then to "Th".',
+      'One should leave something to the imagination. I leave most of the sentence.',
       'I was going to leave an hour ago. "Comfortable."',
       'Somebody called me cold. I said, "Crisp."',
     ],
@@ -496,7 +497,7 @@
     'colette neutral: Read what I put instead.',
     'rosa neutral: "Her."',
     'rosa smug: ...Leave it. Put it on the window.');
-  heart('colette', '4-2', outfit('colette', 'ribbon', 'One Adjective', 'The same severe black coat, now with an enormous red ribbon. She is daring you to mention it.'),
+  heart('colette', '4-2', outfit('colette', 'ribbon', 'One Adjective', 'A severe black evening dress, long gloves, one enormous red ribbon. She is daring you to mention it.'),
     'colette shocked: Max. I have to describe something, and I have run out of small words.',
     'max neutral: Is it a dish?',
     'colette neutral: A person. Square. Polite. Warm at the back.',
