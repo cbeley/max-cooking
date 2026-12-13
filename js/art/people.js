@@ -60,9 +60,9 @@
     // Baron: absurd stovepipe that bends
     (c, w, D, sq) => { const h = 68 * sq; c.beginPath(); c.moveTo(-17, 3); c.bezierCurveTo(-18, -h * 0.4, -20 + w * 0.6, -h * 0.6, -22 + w * 1.9, -h * 0.94); c.quadraticCurveTo(w * 2, -h * 1.22, 22 + w * 2.1, -h * 0.94); c.bezierCurveTo(20 + w * 0.6, -h * 0.6, 18, -h * 0.4, 17, 3); c.closePath(); ink(c, '#fff', 4); for (const x of [-7, 5]) curve(c, x, -10, x * 1.1, -h * 0.5, x * 1.3 + w * 1.5, -h * 0.8, '#ddd3e8', 3); rr(c, -20, -8, 40, 13, 4, D.main, 3.5); },
     // Bandit: stolen hat, patched, wedged between two enormous fox ears
-    (c, w, D, sq) => { const h = 38 * sq, flop = sq > 0.6 && sq < 0.85 ? 0.75 : sq < 0.6 ? 0.3 : 0; soft(c, [[-18, 4], [-25, -8], [-30 + w, -h * 0.75], [-15 + w, -h * 1.14], [2 + w, -h * 0.98], [17 + w, -h * 1.22], [32 + w, -h * 0.78], [26, -8], [18, 4]], '#fff', 4);
+    (c, w, D, sq, back) => { const h = 38 * sq, flop = sq > 0.6 && sq < 0.85 ? 0.75 : sq < 0.6 ? 0.3 : 0; soft(c, [[-18, 4], [-25, -8], [-30 + w, -h * 0.75], [-15 + w, -h * 1.14], [2 + w, -h * 0.98], [17 + w, -h * 1.22], [32 + w, -h * 0.78], [26, -8], [18, 4]], '#fff', 4);
       c.save(); c.translate(3 + w * 0.6, -h * 0.62); c.rotate(0.22); rr(c, -7, -7, 14, 13, 2, '#ffd23e', 2.5); c.restore();
-      for (const d of [-1, 1]) { c.save(); c.translate(d * 23, 0); c.scale(d, 1); c.rotate(0.3 + flop + w * d * 0.012); foxEar(c, D, true); c.restore(); }
+      for (const d of [-1, 1]) { c.save(); c.translate(d * 23, 0); c.scale(d, 1); c.rotate(0.3 + flop + w * d * 0.012); foxEar(c, D, !back); c.restore(); }
       rr(c, -25, -8, 50, 12, 5, D.main, 3.5); },
   ];
 
@@ -119,7 +119,7 @@
     if (o.dash) c.transform(side ? 1.1 : 0.95, 0, side ? -0.22 : 0, side ? 0.93 : 1.06, 0, 0); else if (o.sad) c.scale(1.04, 0.94); else c.scale(1 - sq, 1 + sq);
     if (mv && !side) c.rotate(s * 0.05);
     // tail
-    if (id === 3) { const tail = () => { c.save(); c.translate(side ? -8 : back ? -6 : 10, -15); if (side) c.scale(-1, 1); c.rotate((back ? -0.12 : 0.08) + sin(t * 4 + ph) * 0.1 + (o.sad ? 0.5 : 0)); if (o.sad) c.scale(0.92, 0.85); foxTail(c, D); c.restore(); }; if (back) A._tail = tail; else { A._tail = null; tail(); } }
+    if (id === 3) { const tail = () => { c.save(); c.translate(side ? -8 : back ? -6 : 10, -15); if (side) c.scale(-1, 1); c.rotate((back ? 0.5 : side ? 0.2 : 0.34) + sin(t * 4 + ph) * 0.1 + (o.sad ? 0.3 : 0)); if (o.sad) c.scale(0.92, 0.85); foxTail(c, D); c.restore(); }; if (back) A._tail = tail; else { A._tail = null; tail(); } }
     // legs
     const L = D.leg, lx = D.bw * 0.5;
     for (const d of [-1, 1]) { const lift = mv ? Math.max(0, d * s) * 7 : 0, fwd = side ? d * s * 11 : 0, x = side ? fwd + d * 3 : d * lx; limb(c, side ? d * 2 : x, -L - 6, x, -L, x, -5 - lift, 7, '#4a3a5e', 5); blob(c, x + (side ? 4 : back ? 0 : d * 1.5), -4 - lift, 9.5, 5.5, id === 1 ? '#ff5fa2' : id === 2 ? '#6b3a2a' : D.main, 3.2); }
@@ -162,8 +162,8 @@
       if (id === 1) for (const d of [-1, 1]) if (!(side && d > 0)) { c.beginPath(); c.arc(d * 23, 13, 5, 0, TAU); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 2.4; c.strokeStyle = '#ffd23e'; c.stroke(); }
       if (id === 0) poly(c, [[-18, -14], [-10, -17], [-2, -8], [2, -17], [12, -9], [16, -16], [-4, -21]], D.hair, 0);
       c.save(); c.translate(0, 2); chefFace(c, id, D, o, side ? 7 : 0, side); c.restore();
-    } else { c.globalAlpha = 0.5; curve(c, -10, 4, 0, 12, 10, 4, shade(D.hair, -0.25), 3); c.globalAlpha = 1; }
-    c.save(); c.translate(side ? -3 : 0, -D.hry + 4); c.rotate(o.sad ? -0.22 : side ? -0.07 : 0); HATS[id](c, lag * 1.6 + (o.dash ? -10 : 0), D, (o.carry ? 0.5 : o.sad ? 0.72 : 1) * (1 + (mv ? hop * 0.1 : 0))); c.restore();
+    } else if (!D.fur) { c.globalAlpha = 0.5; curve(c, -10, 4, 0, 12, 10, 4, shade(D.hair, -0.25), 3); c.globalAlpha = 1; }
+    c.save(); c.translate(side ? -3 : 0, -D.hry + 4); c.rotate(o.sad ? -0.22 : side ? -0.07 : 0); HATS[id](c, lag * 1.6 + (o.dash ? -10 : 0), D, (o.carry ? 0.5 : o.sad ? 0.72 : 1) * (1 + (mv ? hop * 0.1 : 0)), back); c.restore();
     c.restore();
     if (o.carry) { hand(hl); hand(hr); } else if (side && !(o.max && !(chop > 0.02))) { arm(1, hr); knife(); }
     if (o.max) for (let i = 0; i < 6; i++) { const q = (t * 1.5 + i / 6) % 1; star(c, sin(i * 2.4) * 48, 4 - q * 120, 4, 7 * (1 - q), 2.4 * (1 - q), t * 4, '#fff', 0); }
