@@ -5,10 +5,12 @@ import path from 'node:path';
 
 const OUT = 'max-cooking.html';
 
-/** Link preview tags, added only when SITE_URL says where the page will live (.github/workflows/pages.yml sets it). */
-function socialTags(site) {
-  if (!site) return [];
-  const base = site.replace(/\/*$/, '/');
+/** Link preview tags for the copy on GitHub Pages. Only GitHub Actions sets GITHUB_REPOSITORY; other builds stay clean. */
+function socialTags(repository) {
+  if (!repository) return [];
+  const [owner, repo] = repository.split('/');
+  const base = `https://${owner}.github.io/${repo}/`;
+  const image = `https://raw.githubusercontent.com/${repository}/main/docs/media/social.jpg`;
   const title = 'MAX COOKING';
   const text = 'GOOD. PERFECT. MAX!!! ON FIRE. You decide when to pull it. A free arcade cooking game, right in your browser.';
   const tag = (key, name, content) => ({ tag: 'meta', attrs: { [key]: name, content }, injectTo: 'head' });
@@ -18,10 +20,10 @@ function socialTags(site) {
     tag('property', 'og:title', title),
     tag('property', 'og:description', text),
     tag('property', 'og:url', base),
-    tag('property', 'og:image', `${base}social.jpg`), // docs/media/social.jpg, copied there by the workflow
+    tag('property', 'og:image', image),
     tag('property', 'og:image:width', '1600'),
     tag('property', 'og:image:height', '800'),
-    tag('property', 'og:image:alt', 'The MAX COOKING logo with its chefs, customers and bosses'),
+    tag('property', 'og:image:alt', 'The MAX COOKING logo with Max, Rosa, Encora and five small angry bosses'),
     tag('name', 'twitter:card', 'summary_large_image'),
   ];
 }
@@ -45,7 +47,7 @@ function singleFile() {
           if (/<\/script|<!--/i.test(code)) throw new Error(`${src} contains "</script" or "<!--"; split the string so it can be inlined`);
           return `<script>/* ${src} */\n${code}\n</script>`;
         });
-        return { html: page, tags: socialTags(process.env.SITE_URL) };
+        return { html: page, tags: socialTags(process.env.GITHUB_REPOSITORY) };
       },
     },
     generateBundle: {
