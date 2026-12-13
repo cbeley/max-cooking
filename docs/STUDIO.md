@@ -4,7 +4,7 @@
 ## Standing client decisions
 These outrank older text anywhere in the repository. The integrator rejects branches that break them.
 - **2026-12-12: the game is free and open source under the MIT license.** We are not selling it. "Good enough to sell" above is the quality bar, not a plan.
-- **NO RACCOONS anywhere, ever.** Bandit is becoming a fox (MAX-077).
+- **NO RACCOONS anywhere, ever.** Bandit is a fox.
 - **Characters:** cute and lovable adults. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. README and store-style images stay suitable for a public GitHub page.
 - **No online co-op.** Two players share one screen.
 - **Safari is low priority.**
@@ -30,7 +30,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `npm test` | Unit tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM) |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
-| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. Known failure until MAX-052 is merged: gamepad Start does not resume |
+| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 24 steps must pass |
 
 - Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
