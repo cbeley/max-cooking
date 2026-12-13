@@ -21,6 +21,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `npm test` | Unit tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM) |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
+| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. Known failure until MAX-052 is merged: gamepad Start does not resume |
 
 - Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
