@@ -34,14 +34,17 @@ export function dome(s) {
   if (!p.ghost) { brush([[-128, -40], [-128, -98], [-84, -150], [-30, -172]], 20, p.hairM); brush([[-120, -60], [-114, -104], [-80, -140]], 8, p.hairH); } pop();
 }
 /** The hair that frames the face: one huge swoop, one small answer. */
-export function fringe(s) {
+export function fringe(s, only) {
   const { v, p, t, b1 } = s, l = sin(t * 2.1) * 1.6 + b1.x * 0.1, up = s.look === 'apron';
   push(v.turn * -7, (v.cran - 1) * -80, 0, v.fw * (1 + v.hair * 0.12), 1);
+  if (only !== -1) {
   const R = loop([[-44, -134, 1], [-6, -168], [70, -166], [134, -116], [146 + l, -40], [138 + l, 16], [112 + l, 34, 1], [106, -12], [90, -56], [54, -88], [8, -108]], p.hair, 4.6);
   if (!p.ghost) { clip(R); brush([[-30, -134], [36, -146], [98, -114], [124, -44], [122, 30]], 26, p.hairM); brush([[-6, -146], [56, -146], [108, -104], [128, -46]], 10, p.hairH); brush([[0, -116], [56, -102], [98, -62], [112, 6]], 11, p.hairD); brush([[14, -128], [66, -112], [104, -70], [116, -10]], 4, p.hairH); unclip(); }
+  }
+  if (only !== 1) {
   const Lf = loop(up ? [[-44, -134, 1], [-84, -146], [-122, -108], [-128, -50], [-112 + l, 6, 1], [-106, -40], [-90, -80], [-66, -108]] : [[-44, -134, 1], [-88, -144], [-130, -104], [-138, -40], [-118 + l, 10, 1], [-108, -34], [-92, -78], [-68, -108]], p.hair, 4.6);
   if (!p.ghost) { clip(Lf); brush([[-58, -126], [-98, -106], [-122, -50], [-120, 4]], 15, p.hairM); brush([[-70, -130], [-106, -102], [-126, -50]], 6, p.hairH); unclip(); }
-  if (p.tired) brush([[-30, -126], [-12, -150], [30, -158]], 4, p.white);
+  }
   pop();
 }
 /** World 5 and after: tied up in the same checked cloth as her gown, with two loose ends, and no crown. */

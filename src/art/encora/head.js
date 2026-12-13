@@ -36,7 +36,7 @@ export function eye(s, side, o) {
   const X = side * (57 + v.ex + pop1 * 16) * v.fw + T * 20 + (o ? o.x : 0), Y = v.ey + v.nod * 13 - pop1 * 8 + (o ? o.y : 0), W = 41;
   push(X, Y, side * -0.22 * v.et, side * es * 1.08 * fs * (1 + pop1 * 0.2), es * 1.08 * (1 + pop1 * 0.34));
   const prof = (u) => pow(max(0, 1 - pow(abs(u), 2.15)), 0.86), ly = (u) => low * 19 * prof(u * 0.98 - 0.04) + 4 - u * 5, uy = (u, k) => lerp(ly(u), -43 * prof(u * 0.95 + 0.06) - u * 6 + 3, k);
-  const up = U7.map((u) => [u * W, uy(u, e)]), dn = U7.slice(1, -1).reverse().map((u) => [u * W, ly(u)]), crease = max(0.96, e + 0.1), LT = (u) => uy(u, crease) * lerp(0.66, 1.12, clamp((u + 1) / 1.5)) - 5;
+  const up = U7.map((u) => [u * W, uy(u, e)]), dn = U7.slice(1, -1).reverse().map((u) => [u * W, ly(u)]), crease = max(0.96, e + 0.1), LT = (u) => uy(u, min(crease, 1.25 + (crease - 1.25) * 0.8)) * lerp(0.66, e > 1 ? 1.04 : 1.12, clamp((u + 1) / 1.5)) - 5;
   if (!o) { // the lid: one flat poster shape that runs out into a wing
     const lid = loop([[-W - 3, 8, 1], ...U7.slice(1, -1).map((u) => [u * (W + 3) + 2, LT(u)]), [W + 27, -33, 1], [W + 9, -3], ...dn], p.lid, 0);
     clip(lid); loop([[-30, LT(-0.6) - 8], [6, LT(0.1) - 12], [50, LT(0.8) - 12], [80, -50], [58, LT(0.8) + 1], [16, LT(0.3) + 3], [-14, LT(-0.3) + 2]], p.lidH, 0); unclip();
@@ -47,7 +47,7 @@ export function eye(s, side, o) {
     let gx = clamp(v.gx, -1.2, 1.2) * 19 * side - v.cr * 23 + 1, gy = clamp(v.gy, -1.1, 1.1) * 13 - 4 + (1 - min(1, e)) * 8; if (s.sauce > 2) { gx += sin(t * 1.1 + (L ? 0 : 2.4)) * (s.sauce - 2) * 1.6; gy += cos(t * 0.9 + (L ? 0 : 1.7)) * (s.sauce - 2) * 1.2; }
     push(gx, gy, 0, side, 1); iris(s, L, 25 * v.ir); pop();
     loop([...U7.map((u) => [u * 52, uy(u, e) - 12]), ...U7.slice().reverse().map((u) => [u * 52, uy(u, e) + 6.5])], 'rgba(43,16,48,.3)', 0);
-    if (v.tear > 0.3) fade(0.9, () => loop([[-46, 30], [-40, ly(-0.8) - 6], [0, ly(0) - 10 - 3 * sin(t * 5)], [40, ly(0.8) - 8], [46, 30]], p.tear));
+    if (v.tear > 0.3) fade(0.8, () => loop([[-34, 30], [-26, ly(-0.6) - 2], [0, ly(0) - 7 - 2 * sin(t * 5)], [26, ly(0.6) - 3], [34, 30]], p.tear));
     unclip();
   }
   // lash line: one fat sweep into a wing, then two lashes, because everything of hers comes twice
@@ -104,7 +104,7 @@ export function mouth(s) {
     const th = max(0, v.te) * 15 + v.gr * o * 0.62;
     if (v.te > 0.05 || v.gr > 0.1) {
       const ed = (u) => tp(u) + th * (0.5 + 0.5 * Math.sqrt(1 - u * u * 0.98)); loop([...UM.map((u) => [u * w * 1.1, tp(u) - 8]), ...UM.slice().reverse().map((u) => [u * w * 1.06, ed(u)])], '#fffdf6', 1.8, 4);
-      if (v.gr > 0.3) { loop([...UM.map((u) => [u * w * 1.1, ed(u) + 2]), ...UM.slice().reverse().map((u) => [u * w * 1.1, bt(u) + 8])], '#fffdf6', 1.8, 4); for (let i = -4; i < 5; i++) { const x = (i + 0.5) / 4.6 * w; brush([[x * 1.02, tp(0) - 18], [x, lerp(tp(0), bt(0), 0.5)], [x * 0.98, bt(0) + 14]], 2.8, p.ink, 0.9, 0.9, 3); } } else if (o > 12) { const g = w * 0.42; loop([[g, tp(0.4) - 5], [g + 11, tp(0.6) - 5], [g + 10, ed(0.6)], [g + 1, ed(0.45)]], p.gold, 0, 2); }
+      if (v.gr > 0.3) { loop([...UM.map((u) => [u * w * 1.1, ed(u) + 2]), ...UM.slice().reverse().map((u) => [u * w * 1.1, bt(u) + 8])], '#fffdf6', 1.8, 4); for (let i = -4; i < 5; i++) { const x = (i + 0.5) / 4.6 * w; brush([[x * 1.02, tp(0) - 18], [x, lerp(tp(0), bt(0), 0.5)], [x * 0.98, bt(0) + 14]], 2.8, p.ink, 0.9, 0.9, 3); } } else if (o > 40 && !p.ghost) { const g = w * 0.42; loop([[g, tp(0.4) - 5], [g + 11, tp(0.6) - 5], [g + 10, ed(0.6)], [g + 1, ed(0.45)]], p.gold, 0, 2); }
     }
     unclip();
   } else brush([[-w - 8, tp(-1) - 3, 0.5], [-w * 0.5, tp(-0.5) + 1, 1], [-w * 0.14, cy(0) + 2, 0.9], [0, cy(0) - 0.5, 0.8], [w * 0.14, cy(0) + 2, 0.9], [w * 0.5, tp(0.5) + 1, 1], [w + 10, tp(1) - 4, 0.7]], 4.6, p.ink, 0.5, 0.4);

@@ -94,11 +94,11 @@ export function arm(s, A, part) {
 }
 export function hand(s, A) {
   const { v, p } = s, k = A.L ? 'L' : 'R', bare = s.look === 'apron', sk = bare ? p.skin : p.glove, nail = bare ? p.lip : p.gold, m = A.L ? -1 : 1; push(A.x, A.y, A.a, A.s * -m, A.s);
-  const F = (i, bx, by, w, lw) => { const a = v[k + i * 3], l = v[k + (i * 3 + 1)], c = v[k + (i * 3 + 2)], x1 = bx + sin(a) * l * 0.5, y1 = by - cos(a) * l * 0.5, b = a + c, x2 = x1 + sin(b) * l * 0.5, y2 = y1 - cos(b) * l * 0.5, q = a + c * 1.25; tube([[bx, by, w], [x1, y1, w * 0.86], [x2, y2, w * 0.55]], sk, lw == null ? 4.4 : lw, 5); if (lw !== 0 && !(abs(c) > 1.9)) { push(x2, y2, q); loop([[-w * 0.5, 5], [-w * 0.42, -6], [0, -19, 1], [w * 0.42, -6], [w * 0.5, 5], [0, 8]], nail, 2.4, 4); pop(); } };
-  if (s.look === 'stage' && !A.L && v.mic > 0.5) ladle(p);
+  const mic = s.look === 'stage' && !A.L && !p.ghost, Q = (j) => (mic ? HANDS.hold[j] : v[k + j]), F = (i, bx, by, w, lw) => { const a = Q(i * 3), l = Q(i * 3 + 1), c = Q(i * 3 + 2), x1 = bx + sin(a) * l * 0.5, y1 = by - cos(a) * l * 0.5, b = a + c, x2 = x1 + sin(b) * l * 0.5, y2 = y1 - cos(b) * l * 0.5, q = a + c * 1.25; tube([[bx, by, w], [x1, y1, w * 0.86], [x2, y2, w * 0.55]], sk, lw == null ? 4.4 : lw, 5); if (lw !== 0 && !(abs(c) > 1.9)) { push(x2, y2, q); loop([[-w * 0.5, 5], [-w * 0.42, -6], [0, -19, 1], [w * 0.42, -6], [w * 0.5, 5], [0, 8]], nail, 2.4, 4); pop(); } };
+  if (mic) ladle(p);
   F(3, 16, -28, 7.4); F(2, 6, -34, 8.2); F(1, -5, -35, 8.4); F(0, -15, -30, 8.2);
   loop([[-19, -8], [-19, -34], [-4, -41], [15, -36], [20, -12], [11, 9], [-10, 9]], sk, 4.4); F(0, -15, -30, 7.6, 0); loop([[-17, -10], [-16, -31], [-4, -35], [13, -31], [17, -12], [9, 11], [-9, 11]], sk, 0); F(4, -13, -6, 8.4);
   if (!bare && !p.ghost) brush([[12, -2], [15, -16], [10, -28]], 5, p.gloveS); pop();
 }
 /** On stage the microphone is a ladle. */
-function ladle(p) { tube([[-4, 62, 5], [-2, -20, 5], [0, -62, 5]], p.gold, 4.4, 3); loop([[-27, -84], [27, -84], [21, -58], [0, -48], [-21, -58]], p.gold, 5); dot(0, -85, 27, 8, p.goldS, 4); }
+function ladle(p) { tube([[-4, 62, 5], [-2, -20, 5], [0, -92, 5]], p.gold, 4.4, 3); loop([[-30, -116], [30, -116], [24, -88], [0, -76], [-24, -88]], p.gold, 5); dot(0, -117, 30, 9, p.goldS, 4); brush([[-20, -108], [-15, -94], [-4, -85]], 5, p.goldH); }
