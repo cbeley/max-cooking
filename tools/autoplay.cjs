@@ -1,4 +1,4 @@
-// A simple planner-driven player used by sim-test (headless) and for tuning. make(opts) -> MAX.input.override function.
+// A simple planner-driven player used by tools/tune.mjs. make(opts) -> MAX.input.override function.
 // opts: greed (p to pull at), react (seconds of dithering between decisions), maxMode (use MAX)
 globalThis.makeAutoplay = function (opts) {
   opts = Object.assign({ greed: 1.12, react: 0.25, maxMode: true }, opts); const mem = [];

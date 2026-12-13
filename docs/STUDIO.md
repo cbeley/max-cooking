@@ -27,11 +27,13 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 |---|---|
 | `npm run dev` | Dev server on port 5173 that reloads when a file changes. Second server: `npm run dev -- --port 5174`. To reach it from the Mac, the port must be published from the sandbox |
 | `npm run build` | Writes `dist/max-cooking.html`, the whole game in one file. This is the file to send to someone; it runs by double click, offline |
-| `npm test` | Unit tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM) |
+| `npm test` | Unit and content tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM). About 930 tests in 10 seconds |
+| `node tools/golden.mjs` | Does the game still play exactly as recorded? `--quick --against REF` per commit and `--full --against REF` per step during MAX-034. After a deliberate change of rules or numbers: `--update`, and say so in the commit. Never `--update` while code is being moved |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
 | `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 24 steps must pass |
 
+- A filed but unfixed bug gets a `knownBug('MAX-000', ...)` test. It turns red the moment the bug is fixed: change it to `test(...)` and it guards the fix.
 - Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.

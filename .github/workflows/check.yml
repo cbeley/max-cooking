@@ -1,4 +1,4 @@
-# Full check (`npm run check`) on main and on pull requests. Verified on GitHub: it runs end to end. Known red until MAX-013 is fixed (tools/sim-test.mjs: "tap with no station drops").
+# Full check (`npm run check`) on main and on pull requests. Verified on GitHub: it runs end to end. No known failures: red means something broke.
 name: check
 on:
   push:
