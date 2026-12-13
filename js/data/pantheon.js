@@ -191,4 +191,75 @@
     'colette love: "She is the reason I went back for another spoon."',
     'umami shocked: ...That is it. That is ME.',
     'colette smug: I know. I was paid by nobody, and I would like it framed.');
+
+  // ---- AL DENTE: wants somebody to ask him to stay ----------------------------------------------------
+  cast('al', 'Al Dente', 'God of Firm Boundaries', 'The Bill', '#7d2740', 'Deep, dry, exact. Speaks in clauses and time limits. Says no the way other men say your name.');
+  scene('meet-al', '1-2', ['midnight', 'umami'],
+    'rosa neutral: There is a man in our doorway. He is not coming in. He is not going away.',
+    'al neutral: Al Dente. God of Firm Boundaries. I do not cross a line until I am asked.',
+    'rosa smug: Then I am asking. Sit. Put those forearms somewhere I can see them.',
+    'al shocked: Better not. I would only enjoy it.',
+    'al neutral: I manage The Five Courses. I put them down for one minute, thirty years ago.',
+    'max neutral: And now you are missing all five?',
+    'al sad: I am missing all six.',
+    'bandit neutral: Pal. Have you READ your poster?');
+  friend('al', {
+    joins: '1-2', needs: ['midnight', 'umami'], favourite: 'arrabbiata', likes: ['cacio', 'focaccia', 'wellington'],
+    hint: 'Pasta. Angry. Nine minutes. If you say "ten" to me, I will have to sit down.',
+    found: 'Nine minutes exactly. ...Do you do this for everyone, or is this a line I should know about?',
+    power: { name: 'The Line', rule: 'He draws a line, and trouble cannot cross it.', misfire: 'Neither can he. He has been stuck on the wrong side of a doorway since Tuesday.' },
+    chat: [
+      'I am soft for ninety seconds a day. You have had eighty.',
+      'No. But I would like you to know that I enjoyed the question.',
+      'I do not flirt. I hold eye contact until the paperwork is done.',
+      'Roll the sleeve to here. No. HERE. Now nobody will argue with you.',
+      'They threw me at a wall to see if I was ready. The wall apologised.',
+      'I told Flambe she could have one small firework. She asked me to define "one".',
+      'Umami says I never say hello. I say hello every day. She is always looking away.',
+      'Take your break. That was not an order. That was a hug with a clipboard.',
+      'I ironed this shirt for nobody in particular. She has not noticed.',
+      'Clause four: no crying on the contract. Clause five: here is a handkerchief.',
+      'I have said no to three kings, two volcanoes and one extremely good trifle.',
+    ],
+  });
+  heart('al', '1-2', note('arrabbiata', 'Initialled on Every Line', '1. Nine minutes. 2. Not ten. 3. If guests arrive late, start again. 4. I will know. Signed, A. Dente.'),
+    'max happy: Just leave it in! One more second, and it is...',
+    'al angry: No. Nine minutes. We are not going to have this conversation.',
+    'max shocked: But what about MAX?',
+    'al neutral: There is a moment when a thing is perfect. One step past it is baby food.',
+    'rosa smug: I do like a man who knows when to take it out of the water.',
+    'al shocked: ...Is it warm in here? It is warm in here.',
+    'rosa smug: Listen to that. Ten minutes.');
+  heart('al', '1-2', title('guest', 'On the Guest List', 'Plus one. Al wrote "plus one" and then looked at it for quite some time.'),
+    'baron neutral: You have stood on that doorstep for three hours, sir.',
+    'al neutral: I would not want to intrude.',
+    'baron neutral: Miss Rosa asked you in. The boy asked you in. The cat held the door.',
+    'al neutral: People are polite.',
+    'baron neutral: The CAT, sir?',
+    'al sad: ...If I sit down, I may not want to get up again.',
+    'baron love: That, sir, is what the chair is for.');
+  heart('al', '2-2', perk('al', 'The Line', 'shield', 'Your combo is forgiven once per shift, and fire spreads 20% slower.', (m) => { p(m, 'combosave', 1); x(m, 'fireSpread', 0.8); }),
+    'bandit smug: I broke into your storage unit. Drums. A keyboard. A very small broken piano.',
+    'al neutral: I go on Sundays. I dust.',
+    'bandit shocked: You TUNED them. Nobody has touched them for thirty years, and they are in TUNE.',
+    'al sad: They might ring. It would be unprofessional to be flat.',
+    'bandit neutral: So ring THEM.',
+    'al sad: A shut door is a boundary. I am the god of those. I have never once knocked.',
+    'bandit love: Pal. Knock. Or I teach you windows.');
+  heart('al', '4-1', outfit('al', 'soft', 'Eleven Minutes', 'Cream cable-knit jumper, sleeves pushed up, glasses on, barefoot, two mugs. No timer. He has slept.'),
+    'rosa smug: That is a tea towel. You have been off duty for an hour.',
+    'al neutral: I do not go off duty. I go soft at eleven minutes. It is different.',
+    'rosa neutral: It is ten and a half. Tell me one thing that is not in a folder.',
+    'al neutral: ...I like the sound a house makes when everyone in it has eaten.',
+    'rosa love: Oh, you are in trouble.',
+    'al shocked: That was twelve minutes.',
+    'rosa smug: I know. I can count.');
+  heart('al', '4-2', photo('al', 'Clause One', 'Al asleep at the table, tie undone, cheek on his clipboard. Somebody has put a cardigan over him. It is slightly singed.'),
+    'al neutral: Somebody has left a chair in the doorway. Half in. Half out.',
+    'rosa neutral: I thought we could meet in the middle.',
+    'al sad: I have spent my life telling people where the line is. Nobody asked which side I wanted.',
+    'max neutral: Which side do you want?',
+    'al shocked: I had a speech. I have had it for years. It had SUBHEADINGS.',
+    'bandit smug: Pal. Look at your foot.',
+    'al love: Yes. It has been over the line for some time.');
 })();
