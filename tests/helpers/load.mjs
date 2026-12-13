@@ -11,7 +11,10 @@ const ORDER = [...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
 const SCRIPTS = ORDER.map((file) => new vm.Script(read(file), { filename: path.join(ROOT, file) }));
 
 /** Source text of one part of the game, for checks that can only be made by reading code. part: 'engine' | 'ui' | 'audio' | 'art' | 'data' */
-export const sourceOf = (part) => ORDER.filter((f) => f.startsWith('js/' + part + '/')).map(read).join('\n');
+export const sourceOf = (part) =>
+  ORDER.filter((f) => f.startsWith('js/' + part + '/'))
+    .map(read)
+    .join('\n');
 
 /** Event names the game can send, found in the code of the given part (default: everything). */
 export function emittedEvents(part) {
@@ -21,49 +24,116 @@ export function emittedEvents(part) {
 
 /** Event names that audio, effects, UI and renderer listen to, once everything is wired up. */
 export function listenedEvents(MAX) {
-  if (MAX.music && MAX.music.init) { // the music director subscribes with a regex-readable on('name') when a real AudioContext starts, which we do not have here
-    const body = sourceOf('audio'); for (const m of body.matchAll(/\bon\('([a-z_]+)'/g)) if (!MAX._subs[m[1]]) MAX._subs[m[1]] = [];
+  if (MAX.music && MAX.music.init) {
+    // the music director subscribes with a regex-readable on('name') when a real AudioContext starts, which we do not have here
+    const body = sourceOf('audio');
+    for (const m of body.matchAll(/\bon\('([a-z_]+)'/g)) if (!MAX._subs[m[1]]) MAX._subs[m[1]] = [];
   }
-  return Object.keys(MAX._subs).filter((e) => e !== '*').sort();
+  return Object.keys(MAX._subs)
+    .filter((e) => e !== '*')
+    .sort();
 }
 
 // ---- Browser stand-ins -----------------------------------------------------------------------------------------
 const num = (v) => typeof v !== 'number' || Number.isFinite(v);
 /** A 2D context that draws nothing but is as strict as a browser about bad numbers. With `log`, records every call. */
 export function makeContext(log) {
-  const state = { globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '10px sans-serif' }, stack = [];
-  const gradient = () => ({ addColorStop(at, colour) { if (!(at >= 0 && at <= 1)) throw new RangeError('addColorStop outside 0..1: ' + at); if (log) log.push(['stop', at, colour]); } });
+  const state = {
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+      fillStyle: '#000',
+      strokeStyle: '#000',
+      lineWidth: 1,
+      font: '10px sans-serif',
+    },
+    stack = [];
+  const gradient = () => ({
+    addColorStop(at, colour) {
+      if (!(at >= 0 && at <= 1)) throw new RangeError('addColorStop outside 0..1: ' + at);
+      if (log) log.push(['stop', at, colour]);
+    },
+  });
   const special = {
-    save() { stack.push(Object.assign({}, state)); }, restore() { if (stack.length) Object.assign(state, stack.pop()); },
+    save() {
+      stack.push(Object.assign({}, state));
+    },
+    restore() {
+      if (stack.length) Object.assign(state, stack.pop());
+    },
     measureText: (s) => ({ width: String(s).length * (parseFloat(/([\d.]+)px/.exec(state.font)?.[1]) || 10) * 0.6 }),
-    createLinearGradient: gradient, createRadialGradient: gradient, createConicGradient: gradient, createPattern: () => ({ setTransform() {} }),
-    getImageData: (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }), getLineDash: () => [], isPointInPath: () => false,
-    arc(x, y, r) { if (r < 0) throw new RangeError('arc with negative radius ' + r); }, ellipse(x, y, a, b) { if (a < 0 || b < 0) throw new RangeError('ellipse with negative radius ' + a + ',' + b); },
+    createLinearGradient: gradient,
+    createRadialGradient: gradient,
+    createConicGradient: gradient,
+    createPattern: () => ({ setTransform() {} }),
+    getImageData: (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
+    getLineDash: () => [],
+    isPointInPath: () => false,
+    arc(x, y, r) {
+      if (r < 0) throw new RangeError('arc with negative radius ' + r);
+    },
+    ellipse(x, y, a, b) {
+      if (a < 0 || b < 0) throw new RangeError('ellipse with negative radius ' + a + ',' + b);
+    },
   };
   const fns = new Map();
   return new Proxy(state, {
     get(_, k) {
-      if (typeof k === 'symbol') return undefined; if (k in state) return state[k];
-      if (!fns.has(k)) fns.set(k, (...a) => {
-        const bad = a.findIndex((v) => !num(v)); if (bad >= 0) throw new TypeError(`canvas ${k}() got ${a[bad]} as argument ${bad + 1}`);
-        if (log) log.push([k, ...a.map((v) => (v && typeof v === 'object' && !Array.isArray(v) ? '[object]' : v))]); return special[k] ? special[k](...a) : undefined;
-      });
+      if (typeof k === 'symbol') return undefined;
+      if (k in state) return state[k];
+      if (!fns.has(k))
+        fns.set(k, (...a) => {
+          const bad = a.findIndex((v) => !num(v));
+          if (bad >= 0) throw new TypeError(`canvas ${k}() got ${a[bad]} as argument ${bad + 1}`);
+          if (log) log.push([k, ...a.map((v) => (v && typeof v === 'object' && !Array.isArray(v) ? '[object]' : v))]);
+          return special[k] ? special[k](...a) : undefined;
+        });
       return fns.get(k);
     },
-    set(_, k, v) { if (!num(v)) throw new TypeError(`canvas ${String(k)} set to ${v}`); state[k] = v; if (log) log.push([k, v && typeof v === 'object' ? '[object]' : v]); return true; },
+    set(_, k, v) {
+      if (!num(v)) throw new TypeError(`canvas ${String(k)} set to ${v}`);
+      state[k] = v;
+      if (log) log.push([k, v && typeof v === 'object' ? '[object]' : v]);
+      return true;
+    },
   });
 }
 function makeElement(tag) {
-  let ctx = null; return { tagName: tag, style: {}, width: 300, height: 150, getContext: () => (ctx = ctx || makeContext()), addEventListener() {}, removeEventListener() {}, appendChild() {}, setAttribute() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1600, height: 900 }), toDataURL: () => 'data:,' };
+  let ctx = null;
+  return {
+    tagName: tag,
+    style: {},
+    width: 300,
+    height: 150,
+    getContext: () => (ctx = ctx || makeContext()),
+    addEventListener() {},
+    removeEventListener() {},
+    appendChild() {},
+    setAttribute() {},
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1600, height: 900 }),
+    toDataURL: () => 'data:,',
+  };
 }
 /** localStorage stand-in. `blocked`: every use throws, as in some private windows. `full`: reading works, writing throws. */
 export function makeStorage(initial = {}, { blocked, full } = {}) {
-  const m = new Map(Object.entries(initial)), stop = () => { throw new Error('SecurityError: storage is blocked'); };
+  const m = new Map(Object.entries(initial)),
+    stop = () => {
+      throw new Error('SecurityError: storage is blocked');
+    };
   if (blocked) return { getItem: stop, setItem: stop, removeItem: stop, clear: stop, data: m };
-  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { if (full) throw new Error('QuotaExceededError'); m.set(k, String(v)); }, removeItem: (k) => m.delete(k), clear: () => m.clear(), data: m };
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => {
+      if (full) throw new Error('QuotaExceededError');
+      m.set(k, String(v));
+    },
+    removeItem: (k) => m.delete(k),
+    clear: () => m.clear(),
+    data: m,
+  };
 }
-const seeded = (s) => () => ((s = (Math.imul(s, 48271) >>> 0) % 2147483647 || 1) / 2147483647);
+const seeded = (s) => () => (s = (Math.imul(s, 48271) >>> 0) % 2147483647 || 1) / 2147483647;
 
 /**
  * Start a fresh copy of the game. Nothing is shared between copies.
@@ -75,18 +145,69 @@ const seeded = (s) => () => ((s = (Math.imul(s, 48271) >>> 0) % 2147483647 || 1)
  * Any console.error inside the game throws, so a hidden error always fails the test.
  */
 export function loadGame(o = {}) {
-  const listeners = {}, listen = (e, f) => (listeners[e] = listeners[e] || []).push(f), storage = o.storage === undefined ? makeStorage() : o.storage, canvas = makeElement('canvas');
+  const listeners = {},
+    listen = (e, f) => (listeners[e] = listeners[e] || []).push(f),
+    storage = o.storage === undefined ? makeStorage() : o.storage,
+    canvas = makeElement('canvas');
   const win = {
-    console: { log() {}, debug() {}, info() {}, warn() {}, error(...a) { const e = a.find((x) => x && x.stack); throw new Error('console.error: ' + a.map((x) => (x && x.message) || x).join(' ') + (e ? '\n' + e.stack : '')); } },
-    document: { readyState: 'complete', hidden: false, createElement: makeElement, getElementById: (id) => (id === 'game' ? canvas : null), querySelector: () => null, addEventListener: listen, body: makeElement('body'), documentElement: makeElement('html') },
-    navigator: { userAgent: 'test', getGamepads: () => o.gamepads || [] }, location: { search: '', href: 'file:///index.html', protocol: 'file:' },
-    innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1, performance: { now: () => 0 }, requestAnimationFrame: () => 0, cancelAnimationFrame() {}, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
-    addEventListener: listen, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), URLSearchParams,
+    console: {
+      log() {},
+      debug() {},
+      info() {},
+      warn() {},
+      error(...a) {
+        const e = a.find((x) => x && x.stack);
+        throw new Error('console.error: ' + a.map((x) => (x && x.message) || x).join(' ') + (e ? '\n' + e.stack : ''));
+      },
+    },
+    document: {
+      readyState: 'complete',
+      hidden: false,
+      createElement: makeElement,
+      getElementById: (id) => (id === 'game' ? canvas : null),
+      querySelector: () => null,
+      addEventListener: listen,
+      body: makeElement('body'),
+      documentElement: makeElement('html'),
+    },
+    navigator: { userAgent: 'test', getGamepads: () => o.gamepads || [] },
+    location: { search: '', href: 'file:///index.html', protocol: 'file:' },
+    innerWidth: 1600,
+    innerHeight: 900,
+    devicePixelRatio: 1,
+    performance: { now: () => 0 },
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
+    setTimeout: () => 0,
+    clearTimeout() {},
+    setInterval: () => 0,
+    clearInterval() {},
+    addEventListener: listen,
+    removeEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    URLSearchParams,
   };
-  win.window = win.self = win; if (storage) win.localStorage = storage; else Object.defineProperty(win, 'localStorage', { get() { throw new Error('SecurityError: no storage here'); } });
-  vm.createContext(win); win.Math = vm.runInContext('Math', win); win.Math.random = seeded(o.noise || 12345);
+  win.window = win.self = win;
+  if (storage) win.localStorage = storage;
+  else
+    Object.defineProperty(win, 'localStorage', {
+      get() {
+        throw new Error('SecurityError: no storage here');
+      },
+    });
+  vm.createContext(win);
+  win.Math = vm.runInContext('Math', win);
+  win.Math.random = seeded(o.noise || 12345);
   for (const s of SCRIPTS) s.runInContext(win);
-  const MAX = win.MAX; MAX.headless = !o.reactions; MAX.manual = true; MAX.game.mode = 'title';
-  Object.defineProperty(MAX, '__window', { value: win }); Object.defineProperty(MAX, '__fire', { value: (type, ev) => { for (const f of listeners[type] || []) f(Object.assign({ preventDefault() {} }, ev)); } });
+  const MAX = win.MAX;
+  MAX.headless = !o.reactions;
+  MAX.manual = true;
+  MAX.game.mode = 'title';
+  Object.defineProperty(MAX, '__window', { value: win });
+  Object.defineProperty(MAX, '__fire', {
+    value: (type, ev) => {
+      for (const f of listeners[type] || []) f(Object.assign({ preventDefault() {} }, ev));
+    },
+  });
   return MAX;
 }
