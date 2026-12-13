@@ -61,14 +61,14 @@
     if (fill) { trace(r); c.fillStyle = fill; c.fill(); }
     return r;
   }
-  function loop(p, fill, lw, seg) { return poly(world(spline(p, true, seg || 7)), fill, lw ? lw * scale() : 0); }
+  function loop(p, fill, lw, seg) { return poly(world(spline(p, true, seg || (p.length < 9 ? 10 : 8))), fill, lw ? lw * scale() : 0); }
   function clip(r) { c.save(); trace(r); c.clip(); }
   /** Tapered limb: points are [x, y, halfWidth]. */
   function tube(p, fill, lw, seg, raw) {
     const q = spline(p, false, seg || 8, true), s = scale(), n = q.length / 3, X = [], Y = [], L = [], R = [];
     for (let i = 0; i < n; i++) { const o = pt(q[i * 3], q[i * 3 + 1]); X.push(o[0]); Y.push(o[1]); }
     let ang = 0;
-    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); ang = Math.atan2(Y[b] - Y[a], X[b] - X[a]); const w = q[i * 3 + 2] * s, nx = -Math.sin(ang) * w, ny = Math.cos(ang) * w; if (i === 0 && w > 3) for (let k = 1; k < 6; k++) { const g = ang + Math.PI * 1.5 - Math.PI * k / 6; L.push(X[0] + Math.cos(g) * w, Y[0] + Math.sin(g) * w); } L.push(X[i] + nx, Y[i] + ny); R.push(X[i] - nx, Y[i] - ny); if (i === n - 1 && w > 1.5) for (let k = 1; k < 6; k++) { const g = ang + Math.PI / 2 - Math.PI * k / 6; L.push(X[i] + Math.cos(g) * w, Y[i] + Math.sin(g) * w); } }
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); ang = Math.atan2(Y[b] - Y[a], X[b] - X[a]); const w = q[i * 3 + 2] * s, nx = -Math.sin(ang) * w, ny = Math.cos(ang) * w; if (i === 0 && w > 3) for (let k = 1; k < 12; k++) { const g = ang + Math.PI * 1.5 - Math.PI * k / 12; L.push(X[0] + Math.cos(g) * w, Y[0] + Math.sin(g) * w); } L.push(X[i] + nx, Y[i] + ny); R.push(X[i] - nx, Y[i] - ny); const N = w > 9 ? 12 : 5; if (i === n - 1 && w > 1.5) for (let k = 1; k < N; k++) { const g = ang + Math.PI / 2 - Math.PI * k / N; L.push(X[i] + Math.cos(g) * w, Y[i] + Math.sin(g) * w); } }
     for (let i = R.length - 2; i >= 0; i -= 2) L.push(R[i], R[i + 1]);
     return raw ? L : poly(L, fill, lw ? lw * s : 0);
   }
@@ -77,7 +77,7 @@
     if (flat) return; const n = p.length; a = a || 0; b = b || 0;
     tube(p.map((q, i) => { const u = i / (n - 1), m = Math.sin(Math.PI * (u * 0.94 + 0.03)), e = u < 0.5 ? a : b; return [q[0], q[1], w * 0.5 * (q[2] || 1) * Math.max(0.06, e + (1 - e) * m) * LW]; }), col || K.C.INK, 0, seg || 7);
   }
-  function dot(x, y, rx, ry, fill, lw) { const p = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; p.push([x + Math.cos(a) * rx, y + Math.sin(a) * (ry || rx)]); } return loop(p, fill, lw, 3); }
+  function dot(x, y, rx, ry, fill, lw) { const p = []; const big = rx * scale() > 90; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.push([x + Math.cos(a) * rx, y + Math.sin(a) * (ry || rx)]); } return loop(p, fill, lw, big ? 9 : rx * scale() > 26 ? 5 : 2); }
   K.clamp = (v, a, b) => (v < a ? a : v > b ? b : v); K.lerp = (a, b, k) => a + (b - a) * k;
   let seed = 7; K.rnd = () => { seed = (seed * 16807) % 2147483647; return (seed & 0xfffff) / 0x100000; }; K.seed = (s) => { seed = s; };
   K.pick = (a) => a[Math.floor(K.rnd() * a.length)];

@@ -53,6 +53,8 @@
   };
   const headAt = (v) => { const L = v.lean; return { x: K.CX + v.x * 1.25 + v.hx, y: 338 + v.y * 1.25 + v.hy + L * 168, s: (1.14 + L * .64) * (1 + v.glass * .12), a: v.ha }; };
   K.headAt = headAt;
+  /** Her pointing glove, enormous, for returning the favour. */
+  K.bigHand = (x, y, a, s) => { const v = {}; H.point.forEach((n, i) => (v['R' + i] = n)); v.R1 = 92; v.R5 = v.R2 = .04; v.R4 = 26; const hs = cos(a), sn = sin(a), L = 118 * s, hx = x - sn * L, hy = y + hs * L; G.tube([[hx - sn * 6 * s, hy + hs * 6 * s, 17 * s], [hx - sn * 120 * s, hy + hs * 120 * s, 26 * s], [hx - sn * 330 * s, hy + hs * 330 * s, 40 * s]], C.GOLD, 5.5, 9); hand({ v }, { x: hx, y: hy, a, s, side: 1, L: false }, 0); };
   const chestAt = (v) => ({ x: K.CX + v.x, y: 622 + v.y - v.bsq * 34 + v.lean * 66, s: 1 + v.lean * .3, a: v.ca });
   K.step = function (S, dt, look) {
     S.t += dt; const v = S.v, d = S.d, g = S.tgt, sc = S.sauce, t = S.t, b = S.beat;
@@ -83,7 +85,7 @@
       N.forEach((n, j) => {
         const r = L.r[j] * (1 + wild * .35) + (wild * (L.a[0] > 0 ? .45 : -.45)) + sin(t * (1.3 + sc * .35) + i * 1.9 - j * .8) * (.05 + sc * .045) + an, sg = L.seg * s * on, tx = px + sin(r) * sg, ty = py + cos(r) * sg;
         if (S.first) { n.x = tx; n.y = ty; }
-        const k = 330 / (1 + j * .55), z = 10 / (1 + j * .12); n.vx += (k * (tx - n.x) - z * n.vx) * dt; n.vy += (k * (ty - n.y) - z * n.vy) * dt; n.x += n.vx * dt; n.y += n.vy * dt; { const ex = n.x - px, ey = n.y - py, el = Math.hypot(ex, ey) || 1, mx = sg * 1.35 + .01, mn = sg * .7; if (el > mx) { n.x = px + ex / el * mx; n.y = py + ey / el * mx; } else if (el < mn) { n.x = px + ex / el * mn; n.y = py + ey / el * mn; } } px = n.x; py = n.y;
+        const k = 330 / (1 + j * .55), z = 10 / (1 + j * .12); n.vx += (k * (tx - n.x) - z * n.vx) * dt; n.vy += (k * (ty - n.y) - z * n.vy) * dt; n.x += n.vx * dt; n.y += n.vy * dt; { const ex = n.x - px, ey = n.y - py, el = Math.hypot(ex, ey) || 1, mx = sg * 1.35 + .01, mn = sg * .7; if (el > mx) { n.x = px + ex / el * mx; n.y = py + ey / el * mx; } else if (el < mn) { n.x = px + ex / el * mn; n.y = py + ey / el * mn; } } if (i < 2) { const hx = n.x - h.x, hy = n.y - h.y, lx = (hx * cs + hy * sn) / h.s, ly = (-hx * sn + hy * cs) / h.s, lim = 112 * v.fw - max(0, ly - 60) * .25; if (ly > -60 && ly < 190 && (i === 0 ? lx < lim : lx > -lim)) { const nx = i === 0 ? lim : -lim; n.x += (nx - lx) * cs * h.s; n.y += (nx - lx) * sn * h.s; n.vx *= .6; } } px = n.x; py = n.y;
       });
     });
     S.first = false;
@@ -103,7 +105,7 @@
   function drawArm(S, A, part) {
     const { sx, sy, mx, my, wx, wy, s, side } = A, cx = mx * 2 - (sx + wx) / 2, cy = my * 2 - (sy + wy) / 2;
     const at = (t, w) => [(1 - t) * (1 - t) * sx + 2 * t * (1 - t) * lerp(mx, cx, .6) + t * t * wx, (1 - t) * (1 - t) * sy + 2 * t * (1 - t) * lerp(my, cy, .6) + t * t * wy, w * s];
-    if (part !== 2) G.tube([at(0, 37), at(.15, 33), at(.3, 29), at(.5, 26)], C.SKIN, 5.5, 7); if (part === 1) return;
+    if (part !== 2) G.tube([at(0, 37), at(.15, 33), at(.3, 29), at(.5, 26)], C.SKIN, 5.5, 9); if (part !== 2 && !G.isFlat()) G.tube([[sx - side * 46 * s, sy + 12 * s, 30 * s], [sx - side * 14 * s, sy + 8 * s, 33 * s], [at(.1, 1)[0], at(.1, 1)[1], 31 * s]], C.SKIN, 0); if (part === 1) return;
     G.tube([at(.4, 35), at(.46, 30), at(.6, 27), at(.8, 21), at(1, 16)], C.GOLD, 5.5, 7);
     const of = (t, o) => { const p = at(t, 1); return [p[0], p[1] + o * s, 1]; };
     G.brush([of(.46, 14), of(.65, 12), of(.9, 8)], 10 * s, C.GOLD2); G.brush([of(.46, -14), of(.62, -13), of(.78, -9)], 5 * s, C.WHITE);

@@ -9,7 +9,7 @@
     back(c, g, x0, w) {
       const s = g.sauceV, i = Math.min(4, Math.floor(s)), k = clamp(s - i, 0, 1), a = mix(BG[i][0], BG[i + 1][0], k), b = mix(BG[i][1], BG[i + 1][1], k), cx = 800, cy = 330, t = g.t;
       c.fillStyle = a; c.fillRect(x0, -20, w, 940); c.fillStyle = b; const n = s > 4.5 ? 12 : 18, tw = s < 1.5 ? 0 : (s - 1.5) * .0011, wob = s > 2 ? (s - 2) * .05 : 0, pulse = 1 + .05 * Math.abs(sin(g.beat * Math.PI));
-      c.beginPath(); for (let j = 0; j < n; j++) for (let side = 0; side < 2; side++) for (let r = 0; r <= 10; r++) { const R = (side ? 10 - r : r) * 118 * pulse, A = (j + side * .5) / n * TAU + t * (.05 + s * .07) + R * tw + sin(R * .008 - t * 2.4) * wob; const X = cx + cos(A) * R, Y = cy + sin(A) * R; r || side ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.fill();
+      c.beginPath(); for (let j = 0; j < n; j++) for (let side = 0; side < 2; side++) for (let r = 0; r <= 40; r++) { const R = (side ? 40 - r : r) * 29.5 * pulse, A = (j + side * .5) / n * TAU + t * (.05 + s * .07) + R * tw + sin(R * .008 - t * 2.4) * wob; const X = cx + cos(A) * R, Y = cy + sin(A) * R; r || side ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.fill();
       // curtains, drawn with the same brush as her
       G.setBoil(g.boil, 1, 1); for (const sd of [-1, 1]) { const ex = sd < 0 ? x0 : x0 + w, q = (n) => ex - sd * (n + sin(t * 1.1 + n) * 5); G.loop([[ex + sd * 60, -60], [q(150), -60], [q(170), 120], [q(110), 360], [q(62), 520], [q(120), 700], [q(130), 960], [ex + sd * 60, 960]], s > 2.5 && s < 3.6 ? C.TEAL2 : C.RED2, 7); for (const n of [30, 70, 112]) G.brush([[q(n + 14), -40], [q(n + 10), 200], [q(n * .5 + 8), 500], [q(n * .9), 860]], 11, 'rgba(28,11,34,.45)'); G.tube([[q(-20), 500, 15], [q(40), 530, 15], [q(80), 512, 12]], C.GOLD, 6); }
     },
@@ -41,7 +41,7 @@
       if (fire > 0) flames(x, y, fire, t);
     },
     flames, yolk, word, text, bubble, hud,
-    vignette(c, g, x0, w) { const d = g.danger; if (d > .02) { c.globalAlpha = d * .55; const gr = c.createRadialGradient(800, 450, 380, 800, 450, w * .62); gr.addColorStop(0, 'rgba(255,56,32,0)'); gr.addColorStop(1, '#ff3820'); c.fillStyle = gr; c.fillRect(x0, -20, w, 940); c.globalAlpha = 1; } },
+    vignette(c, g, x0, w) { const d = g.danger; if (d > .02) { c.globalAlpha = d * .4; const gr = c.createRadialGradient(800, 450, 380, 800, 450, w * .62); gr.addColorStop(0, 'rgba(255,56,32,0)'); gr.addColorStop(1, '#ff3820'); c.fillStyle = gr; c.fillRect(x0, -20, w, 940); c.globalAlpha = 1; } },
     speed(c, g, x0, w, k) { if (k < .02) return; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + ((g.boil * 1.7 + i * i * .13) % .2), r0 = 560 + (i * 97 + g.boil * 61) % 160; G.brush([[800 + cos(a) * 1150, 450 + sin(a) * 900], [800 + cos(a) * r0 * 1.2, 450 + sin(a) * r0 * .75]], 34 * k, C.INK, 1, 0, 2); } },
   };
   function yolk(g, x, y, mine, s) {
