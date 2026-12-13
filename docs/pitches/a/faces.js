@@ -25,7 +25,7 @@
     wink: { eo: [.8, 0], lowR: -1.8, et: .35, bh: [.9, -.5], mw: 1.35, mo: .4, mc: 1.5, ms: .7, te: 1, ha: .14, hr: [168, 70, .3, 'up2', 1, 80], boat: 0, bl: .9, to: .5 },
     suspicious: { eo: [.2, .42], et: .35, low: .42, bh: [-.95, .7], ba: .7, gx: -.9, mw: .75, mo: 0, mc: -.6, ms: -.5, mx: -14, turn: .6, ha: .08, hx: 30, pu: .6, lp: .8 },
     innocent: { eo: 1.5, es: 1.46, et: -.35, low: 1.05, ir: 1.35, pu: 1.75, ex: 4, bh: [.8, .8], ba: -1.1, mw: .5, mo: .06, mc: .9, ms: 0, lp: 1, my: 10, ha: .16, hy: 18, cheek: .4, bl: 1.1, nod: .2, hl: [-40, -6, .75, 'cup', 0, 110], sh: 16 },
-    chug: { eo: [.5, .4], low: -.2, et: -.3, bh: [1.3, 1.1], mw: .6, mo: .5, mc: .2, lp: 1.6, cheek: 1.8, fw: 1.06, nod: -1, ha: -.24, hy: -24, hr: [112, 60, -.5, 'hold', 1, 110], tilt: -.75, boat: 1, sq: .12, bl: 1.2, te: 0 },
+    chug: { eo: [.5, .4], low: -.2, et: -.3, bh: [1.3, 1.1], mw: .6, mo: .5, mc: .2, lp: 1.6, cheek: 1.8, fw: 1.06, nod: -1, ha: -.24, hy: -24, hr: [100, 100, -.5, 'hold', 1, 110], tilt: -.75, boat: 1, sq: .12, bl: 1.2, te: 0 },
     flinch: { eo: [.25, .1], low: .1, et: -.7, ba: -.5, bh: [.2, 0], mw: 1.5, mo: .42, mc: -.8, gr: 1, te: 1, mq: 3.6, ha: .2, hx: 56, hy: -8, turn: .75, sq: -.16, sh: 44, sweat: 1, hl: [-150, 0, -.5, 'open', 0, 60], noLook: 1 },
     hunger: { lean: .34, eo: [.95, .8], et: .35, gy: 1, noLook: 1, pu: 1.6, bh: [.6, .3], mw: 1.3, mo: .22, mc: .9, ms: .3, te: 1.2, lp: 1.2, drool: .9, nod: .5, bl: 1, hl: [-156, 148, .3, 'pinch', 0, 60] },
     reach: { eo: [.9, .75], et: .45, gy: 1, gx: -.4, noLook: 1, mw: .9, mc: .9, ms: .6, lean: .42, turn: -.25, bh: [.2, .9], hl: [-116, 170, 2.2, 'pinch', 0, 90], to: .4, mo: .2 },

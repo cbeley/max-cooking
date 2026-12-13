@@ -8,7 +8,7 @@
   K.stage = {
     back(c, g, x0, w) {
       const s = g.sauceV, i = Math.min(4, Math.floor(s)), k = clamp(s - i, 0, 1), a = mix(BG[i][0], BG[i + 1][0], k), b = mix(BG[i][1], BG[i + 1][1], k), cx = 800, cy = 330, t = g.t;
-      c.fillStyle = a; c.fillRect(x0, -20, w, 940); c.fillStyle = b; const n = s > 4.5 ? 12 : 18, tw = s < 1.5 ? 0 : (s - 1.5) * .0011, wob = s > 2 ? (s - 2) * .05 : 0, pulse = 1 + .05 * Math.abs(sin(g.beat * Math.PI));
+      c.fillStyle = a; c.fillRect(x0, -60 - (g.view ? g.view.oy : 0) * 1.2, w, 1000 + (g.view ? g.view.oy : 0) * 1.2); c.fillStyle = b; const n = s > 4.5 ? 12 : 18, tw = s < 1.5 ? 0 : (s - 1.5) * .0011, wob = s > 2 ? (s - 2) * .05 : 0, pulse = 1 + .05 * Math.abs(sin(g.beat * Math.PI));
       c.beginPath(); for (let j = 0; j < n; j++) for (let side = 0; side < 2; side++) for (let r = 0; r <= 40; r++) { const R = (side ? 40 - r : r) * 29.5 * pulse, A = (j + side * .5) / n * TAU + t * (.05 + s * .07) + R * tw + sin(R * .008 - t * 2.4) * wob; const X = cx + cos(A) * R, Y = cy + sin(A) * R; r || side ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.fill();
       // curtains, drawn with the same brush as her
       G.setBoil(g.boil, 1, 1); for (const sd of [-1, 1]) { const ex = sd < 0 ? x0 : x0 + w, q = (n) => ex - sd * (n + sin(t * 1.1 + n) * 5); G.loop([[ex + sd * 60, -60], [q(150), -60], [q(170), 120], [q(110), 360], [q(62), 520], [q(120), 700], [q(130), 960], [ex + sd * 60, 960]], s > 2.5 && s < 3.6 ? C.TEAL2 : C.RED2, 7); for (const n of [30, 70, 112]) G.brush([[q(n + 14), -40], [q(n + 10), 200], [q(n * .5 + 8), 500], [q(n * .9), 860]], 11, 'rgba(28,11,34,.45)'); G.tube([[q(-20), 500, 15], [q(40), 530, 15], [q(80), 512, 12]], C.GOLD, 6); }
@@ -37,7 +37,7 @@
       } else { G.loop([[x - 150, y + 6], [x - 90, y - 18], [x, y - 8], [x + 80, y - 22], [x + 150, y + 4], [x + 60, y + 26], [x - 70, y + 24]], '#3a1a1a', 4); }
       for (let i = 0; i < 9; i++) { const u = (t * (1.6 + hot * 2) + i * .37) % 1, a = i * 2.4, r = 150 + 40 * u; G.dot(x + cos(a) * r, y + sin(a) * 34 - sin(u * Math.PI) * (26 + hot * 60), 4.5 * (1 - u) + 1, 0, h > .75 ? C.GOLD : C.WHITE, 2.5); }
       // steam is two brush strokes, always in pairs
-      if (h > .1) for (let i = 0; i < 2 + hot * 4; i++) { const u = (t * .42 + i * .5) % 1, sx = x + (i % 2 ? 60 : -60) + i * 13 - 20, c = G.ctx(); c.globalAlpha = (1 - u) * (.35 + hot * .4); G.brush([[sx, y - 30 - u * 90], [sx + sin(t * 2 + i) * 24, y - 80 - u * 130], [sx - sin(t * 2.3 + i) * 26, y - 130 - u * 170]], 18 * (1 + hot), hot > .6 ? C.INK : C.WHITE); c.globalAlpha = 1; }
+      if (h > .1) for (let i = 0; i < 2 + hot * 4; i++) { const u = (t * .42 + i * .5) % 1, sx = x + (i % 2 ? 1 : -1) * (170 + i * 9), c = G.ctx(); c.globalAlpha = (1 - u) * (.35 + hot * .4); G.brush([[sx, y - 30 - u * 90], [sx + sin(t * 2 + i) * 24, y - 80 - u * 130], [sx - sin(t * 2.3 + i) * 26, y - 130 - u * 170]], 18 * (1 + hot), C.WHITE); c.globalAlpha = 1; }
       if (fire > 0) flames(x, y, fire, t);
     },
     flames, yolk, word, text, bubble, hud,
@@ -61,7 +61,7 @@
     const mw = 290, L = [[]]; let cur = 0; for (const wd of b.text.split(' ')) { const m = c.measureText(wd + ' ').width; if (cur + m > mw && cur) { L.push([]); cur = 0; } L[L.length - 1].push(wd); cur += m; }
     const lines = L.map((l) => l.join(' ')), W = Math.max(...lines.map((l) => c.measureText(l).width)) / 2 + 38, H = lines.length * 23 + 34, X = clamp(b.x, x0 + W + 26, x0 + w - W - 26), Y = b.y + sin(t * 1.7) * 4, s = b.side;
     G.push(X, Y, sin(t * 1.3) * .015 - s * .03, k, k); const j = (i) => sin(t * 2.2 + i * 2) * 4;
-    G.loop([[-W + 20, -H + j(1)], [0, -H - 9 + j(2)], [W - 16, -H + 4 + j(3)], [W + j(4), 0], [W - 20, H + j(5)], [s > 0 ? 10 : 46, H + 7], [s > 0 ? -W * .5 : W * .5, H + 4, 1], [s > 0 ? -W - 54 : W + 54, H + 34, 1], [s > 0 ? -W + 16 : W - 16, H - 14, 1], [-W + (s > 0 ? 2 : 10), s > 0 ? H * .3 : H - 4], [-W + j(6), 0]], b.shout ? C.GOLD : C.WHITE, 7); G.pop();
+    G.loop([[-W + 20, -H + j(1)], [0, -H - 9 + j(2)], [W - 16, -H + 4 + j(3)], ...(s > 0 ? [[W + j(4), 0], [W - 20, H + j(5)], [10, H + 7], [-W * .5, H + 4, 1], [-W - 54, H + 34, 1], [-W + 16, H - 14, 1], [-W + 2, H * .3]] : [[W + j(4), H * .2], [W - 10, H - 14, 1], [W + 54, H + 34, 1], [W * .5, H + 4, 1], [-W * .2, H + 7], [-W + 10, H - 4 + j(5)]]), [-W + j(6), 0]], b.shout ? C.GOLD : C.WHITE, 7); G.pop();
     c.save(); c.translate(X, Y); c.rotate(sin(t * 1.3) * .015 - s * .03); c.scale(k, k); const vis = Math.floor(a * 34); let n = 0; lines.forEach((l, i) => { const y = (i - (lines.length - 1) / 2) * 46, seen = l.slice(0, Math.max(0, vis - n)); n += l.length + 1; const lx = -c.measureText(l).width / 2; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = serif + '42px ' + SF; const echo = l.slice(0, Math.max(0, vis - n - 4 + l.length)); c.fillStyle = 'rgba(0,191,166,.55)'; c.fillText(echo, lx + 4, y + 4); c.fillStyle = C.INK; c.fillText(seen, lx, y); }); c.restore();
   }
   function hud(c, g, x0, w) {

@@ -33,7 +33,7 @@
   function scale() { let s = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])); if (base) s *= Math.sqrt(Math.abs(base[0] * base[3] - base[1] * base[2])); return s; }
   // Catmull-Rom through points [x, y, corner?]; returns flat [x,y,...] in local space. extra = third channel (width) when wantW.
   function spline(p, closed, seg, wantW) {
-    const out = [], n = p.length, m = closed ? n : n - 1;
+    if (flat) seg = Math.max(2, seg >> 1); const out = [], n = p.length, m = closed ? n : n - 1;
     for (let i = 0; i < m; i++) {
       const b = p[i], d = p[(i + 1) % n], a = closed || i > 0 ? p[(i - 1 + n) % n] : b, e = closed || i + 2 < n ? p[(i + 2) % n] : d;
       const k = 0.5, cb = !wantW && b[2], cd = !wantW && d[2];

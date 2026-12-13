@@ -117,15 +117,14 @@
   K.render = function (c, g, W, H, dpr) {
     const z = Math.max(H / 900, Math.min(W / 1000, H / 900)) * Math.min(1, W / (H / 900) / 1000), w = W / z, h0 = H / z, x0 = 800 - w / 2, oy = h0 - 900; c.setTransform(dpr * z, 0, 0, dpr * z, -x0 * dpr * z, oy * dpr * z); g.view = { z, x0, oy, w }; const ST = K.stage, S = g.S;
     G.begin(c); c.save(); const sh = g.shake; c.translate(800 + sin(g.t * 83) * sh, 520 + cos(g.t * 97) * sh); c.scale(g.zoom, g.zoom); c.rotate(sin(g.t * .8) * .004 * g.sauceV + sin(g.t * 71) * sh * .0006); c.translate(-800, -520);
-    if (oy > 0) { c.fillStyle = '#0b6f6d'; c.fillRect(x0, -oy - 40, w, oy + 60); }
     const sv = G.wav, gr = G.grabs, rp = G.ripples; G.wav = sv; G.grabs = []; G.ripples = []; ST.back(c, g, x0 - 60, w + 120); ST.clock(g); G.grabs = gr; G.ripples = rp;
     const lw = 1 + g.sauceV * .05; G.setBoil(g.boil, .8 + g.sauceV * .55, lw);
     if (g.twin > .02) { const cx = K.CX; c.save(); c.translate(0, (1 - g.twin) * 700 + 60); c.translate(Math.max(x0 + 215, 290), 0); c.scale(-.86, .86); c.translate(-800, 40); const gg = G.grabs, rr = G.ripples; G.grabs = []; G.ripples = []; K.draw(g.T, 'back'); K.draw(g.T, 'front'); G.grabs = gg; G.ripples = rr; c.restore(); K.CX = cx; }
-    c.save(); c.translate(800, 860); c.scale(1.09, 1.09); c.translate(-800, -860);
+    c.save(); c.translate(800, 860); c.scale(1.05, 1.05); c.translate(-800, -860);
     // the echo: a flat ink ghost of where she was, one beat late
     const sp = Math.hypot(S.hv[0], S.hv[1]), n = g.hist.length; if (n > 6 && (sp > 160 || g.sauceV > 2.6)) { const off = 6 + g.sauceV * 5; c.save(); c.translate(-off, off * .5); K.draw(g.hist[n - 6], 'front', C.RED); c.restore(); c.save(); c.translate(off, 0); K.draw(g.hist[n - 3], 'front', C.TEAL); c.restore(); }
     K.draw(S, 'back'); c.restore(); const a = G.grabs, b = G.ripples, wv = G.wav, keep = () => { G.grabs = a; G.ripples = b; G.wav = wv; }; G.grabs = []; G.ripples = []; G.wav = 0; ST.counter(c, g, x0 - 60, w + 120); G.grabs = a; G.ripples = b; G.wav = wv;
-    c.save(); c.translate(800, 860); c.scale(1.09, 1.09); c.translate(-800, -860); K.draw(S, 'front'); smoke(g); c.restore();
+    c.save(); c.translate(800, 860); c.scale(1.05, 1.05); c.translate(-800, -860); K.draw(S, 'front'); smoke(g); c.restore();
     G.grabs = []; G.ripples = []; G.wav = 0; G.setBoil(g.boil, 1, 1); ST.pan(g);
     if (g.pour > 0) { const k = g.pour; G.tube([[930, 560, 8], [880, 640, 13], [850, 810, 11]], '#a3480c', 5); G.dot(850, 816, 50 * k, 14, '#a3480c', 4); }
     if (g.puff > 0) { const k = g.puff; for (let i = 0; i < 3; i++) G.brush([[760 + i * 40, 600 + (1 - k) * 130], [770 + i * 30, 660 + (1 - k) * 130], [750 + i * 50, 720 + (1 - k) * 120]], 20 * k, C.WHITE); }
@@ -145,7 +144,7 @@
   function boopBack(g) { const t = g.boop, k = (u) => (u < .16 ? u / .16 : u < .3 ? 1 : Math.max(0, 1 - (u - .3) / .22)), a = t < .62 ? k(t) : k(t - .62), e = a * a * (3 - 2 * a); if (a <= 0) return; const s = .4 + 2.2 * e, x = lerp(1100, 830, e), y = lerp(760, 430, e); K.bigHand(x, y, -.62, s * 1.75); }
 
   // ================================================================ hands on
-  const toHer = (g, x, y) => ({ x: (x - 800) / 1.09 + 800, y: (y - 860) / 1.09 + 860 });
+  const toHer = (g, x, y) => ({ x: (x - 800) / 1.05 + 800, y: (y - 860) / 1.05 + 860 });
   K.zone = function (g, x, y) {
     const p = toHer(g, x, y), v = g.S.v, h = K.headAt(v), dx = (p.x - h.x) / h.s, dy = (p.y - h.y) / h.s, X = dx * cos(-h.a) - dy * sin(-h.a), Y = dx * sin(-h.a) + dy * cos(-h.a), J = v.jaw * 80;
     for (const [hx, hy, f] of [[v.lx, v.ly, v.lf], [v.rx, v.ry, v.rf]]) { const ax = f > .5 ? h.x + hx * h.s : 800 + hx, ay = f > .5 ? h.y + hy * h.s : 622 + hy; if (Math.hypot(p.x - ax, p.y - ay + 25) < 52) return 'hand'; }
