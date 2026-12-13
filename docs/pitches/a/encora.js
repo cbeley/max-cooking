@@ -39,12 +39,12 @@
   };
   // ---------------------------------------------------------------- springs
   const LOCKS = [ // attach (head local), nodes, segment, rest angles (0 = down, + = screen right), width, sauce at which it appears
-    { a: [108, -84], n: 8, seg: 40, r: [.62, .5, .05, -.55, -.75, .1, 1.3, 2.7], w: 35, s: 0 },
+    { a: [108, -84], n: 8, seg: 40, r: [.42, .42, .16, -.2, -.42, -.2, .6, 1.5], w: 35, s: 0 },
     { a: [-106, -60], n: 5, seg: 34, r: [-.45, -.1, .25, .5, -.9], w: 22, s: 0 },
     { a: [-96, -150], n: 5, seg: 40, r: [-1.5, -1.2, -.5, .5, 1.7], w: 18, s: 1.5 },
     { a: [104, -165], n: 5, seg: 42, r: [1.6, 1.9, 1.2, .2, -1.2], w: 19, s: 2.5 },
-    { a: [-52, -262], n: 5, seg: 42, r: [-2.2, -1.9, -1.2, -.2, 1.2], w: 17, s: 3.4 },
-    { a: [58, -268], n: 6, seg: 42, r: [2.5, 2.1, 1.4, .7, -.6, -1.6], w: 17, s: 4.2 },
+    { a: [-66, -226], n: 6, seg: 40, r: [-1.5, -1.2, -.6, .2, -.5, -1.6], w: 17, s: 3.4 },
+    { a: [84, -228], n: 6, seg: 42, r: [1.5, 1.1, .4, -.3, .5, 1.8], w: 17, s: 4.2 },
     { a: [-112, -20], n: 6, seg: 40, r: [-.9, -.6, -.1, .6, 1.2, 2], w: 20, s: 4.4 },
   ];
   K.make = function () {
@@ -79,30 +79,31 @@
     const cs = cos(h.a), sn = sin(h.a);
     LOCKS.forEach((L, i) => {
       const N = S.locks[i], s = h.s, wild = v.hair + (i > 0 ? sc * .05 : 0); let px = h.x + (L.a[0] * v.fw * cs - L.a[1] * sn) * s * .98, py = h.y + (L.a[0] * sn + L.a[1] * cs) * s * .98, an = h.a * .5;
-      const on = clamp((sc - L.s) * 2 + (L.s === 0 ? 1 : 0) + v.hair * .8, 0.02, 1.15);
+      const on = N.on = clamp((sc - L.s) * 2 + (L.s === 0 ? 1 : 0), 0, 1.1);
       N.forEach((n, j) => {
-        const r = L.r[j] * (1 + wild * 1.1) + (wild * (L.a[0] > 0 ? .5 : -.5)) + sin(t * (1.3 + sc * .35) + i * 1.9 - j * .8) * (.05 + sc * .045) + an, sg = L.seg * s * on, tx = px + sin(r) * sg, ty = py + cos(r) * sg;
+        const r = L.r[j] * (1 + wild * .35) + (wild * (L.a[0] > 0 ? .45 : -.45)) + sin(t * (1.3 + sc * .35) + i * 1.9 - j * .8) * (.05 + sc * .045) + an, sg = L.seg * s * on, tx = px + sin(r) * sg, ty = py + cos(r) * sg;
         if (S.first) { n.x = tx; n.y = ty; }
-        const k = 330 / (1 + j * .55), z = 10 / (1 + j * .12); n.vx += (k * (tx - n.x) - z * n.vx) * dt; n.vy += (k * (ty - n.y) - z * n.vy) * dt; n.x += n.vx * dt; n.y += n.vy * dt; px = n.x; py = n.y;
+        const k = 330 / (1 + j * .55), z = 10 / (1 + j * .12); n.vx += (k * (tx - n.x) - z * n.vx) * dt; n.vy += (k * (ty - n.y) - z * n.vy) * dt; n.x += n.vx * dt; n.y += n.vy * dt; { const ex = n.x - px, ey = n.y - py, el = Math.hypot(ex, ey) || 1, mx = sg * 1.35 + .01, mn = sg * .7; if (el > mx) { n.x = px + ex / el * mx; n.y = py + ey / el * mx; } else if (el < mn) { n.x = px + ex / el * mn; n.y = py + ey / el * mn; } } px = n.x; py = n.y;
       });
     });
     S.first = false;
   };
-  K.snap = (S) => ({ v: { ...S.v }, locks: S.locks.map((l) => l.map((n) => ({ x: n.x, y: n.y }))), ear: S.ear.map((e) => ({ a: e.a })), b1: { ...S.b1 }, b2: { ...S.b2 }, hv: S.hv.slice(), t: S.t, sauce: S.sauce });
+  K.snap = (S) => ({ v: { ...S.v }, locks: S.locks.map((l) => { const a = l.map((n) => ({ x: n.x, y: n.y })); a.on = l.on; return a; }), ear: S.ear.map((e) => ({ a: e.a })), b1: { ...S.b1 }, b2: { ...S.b2 }, hv: S.hv.slice(), t: S.t, sauce: S.sauce });
 
   // ================================================================ drawing
   function arm(S, side) { // rubber hose with a will of its own
     const v = S.v, ch = chestAt(v), L = side < 0, sx = ch.x + (side * 128 * cos(ch.a) - -46 * sin(ch.a)) * ch.s, sy = ch.y + (side * 128 * sin(ch.a) - 46 * cos(ch.a)) * ch.s - v.sh;
     const hd = headAt(v), front = v[(L ? 'l' : 'r') + 'f'] > .5; let x = v[L ? 'lx' : 'rx'], y = v[L ? 'ly' : 'ry'];
     if (front) { x = hd.x + x * hd.s; y = hd.y + y * hd.s; } else { x = K.CX + x + v.x * .25; y = 622 + y + v.y * .3; if (y > 795) y = 795; }
+    if (front && v.lean > .8) return { sx: x + side * 210, sy: y + 560, mx: x + side * 150, my: y + 250, x, y, a: v[L ? 'la' : 'ra'], s: hd.s * .86, wx: x - sin(v[L ? 'la' : 'ra']) * 12, wy: y + 12, side, L };
     const a = v[L ? 'la' : 'ra'] * 1, B = v[L ? 'lb' : 'rb'], mx = (sx + x) / 2 + side * B, my = (sy + y) / 2 + abs(B) * .55, s = front ? lerp(1, hd.s, .7) * .98 : 1 + v.lean * .22;
     const hs = cos(a), sn = sin(a), wx = x - sn * 12 * s, wy = y + hs * 12 * s;
     return { sx, sy, mx, my, x, y, a, s, wx, wy, side, L };
   }
-  function drawArm(S, A) {
+  function drawArm(S, A, part) {
     const { sx, sy, mx, my, wx, wy, s, side } = A, cx = mx * 2 - (sx + wx) / 2, cy = my * 2 - (sy + wy) / 2;
     const at = (t, w) => [(1 - t) * (1 - t) * sx + 2 * t * (1 - t) * lerp(mx, cx, .6) + t * t * wx, (1 - t) * (1 - t) * sy + 2 * t * (1 - t) * lerp(my, cy, .6) + t * t * wy, w * s];
-    G.tube([at(0, 37), at(.15, 33), at(.3, 29), at(.5, 26)], C.SKIN, 5.5, 7);
+    if (part !== 2) G.tube([at(0, 37), at(.15, 33), at(.3, 29), at(.5, 26)], C.SKIN, 5.5, 7); if (part === 1) return;
     G.tube([at(.4, 35), at(.46, 30), at(.6, 27), at(.8, 21), at(1, 16)], C.GOLD, 5.5, 7);
     const of = (t, o) => { const p = at(t, 1); return [p[0], p[1] + o * s, 1]; };
     G.brush([of(.46, 14), of(.65, 12), of(.9, 8)], 10 * s, C.GOLD2); G.brush([of(.46, -14), of(.62, -13), of(.78, -9)], 5 * s, C.WHITE);
@@ -110,7 +111,7 @@
   }
   function hand(S, A, hold) {
     const v = S.v, p = A.L ? 'L' : 'R', m = A.L ? -1 : 1; G.push(A.x, A.y, A.a, A.s * 1.12 * -m * (A.L ? 1 : 1), A.s * 1.12);
-    if (hold === 1) boatShape(v.tilt, m);
+    if (hold === 1) { if (v.tilt < -.3) { G.push(0, 0, -A.a, 1); G.push(-44, -20, 0, 1); boatShape(v.tilt, m); G.pop(); G.pop(); } else boatShape(v.tilt, m); }
     const F = (i, bx, by, w) => { const a = v[p + i * 3], l = v[p + (i * 3 + 1)], k = v[p + (i * 3 + 2)], x1 = bx + sin(a) * l * .5, y1 = by - cos(a) * l * .5, b = a + k, x2 = x1 + sin(b) * l * .55, y2 = y1 - cos(b) * l * .55; G.tube([[bx, by, w], [x1, y1, w * .88], [x2, y2, w * .42]], C.GOLD, 4.6, 5); };
     F(3, 17, -32, 8.5); F(2, 7, -37, 9.5); F(1, -5, -38, 9.5); F(0, -16, -33, 9.5);
     G.loop([[-21, -10], [-20, -38], [-4, -45], [17, -39], [23, -14], [13, 9], [-12, 9]], C.GOLD, 4.6);
@@ -119,7 +120,7 @@
     G.pop();
   }
   function boatShape(tilt, m) {
-    G.push(6, -34, tilt * 1, 1.12);
+    const fl = tilt < -.3; G.push(fl ? -10 : 6, fl ? -30 : -34, fl ? .55 : tilt, fl ? -1.12 : 1.12, 1.12);
     G.loop([[52, -20], [78, -22], [84, 8], [50, 16], [52, 8], [70, 2], [68, -10], [52, -10]], C.CREAM, 4.5);
     G.loop([[-92, -42, 1], [-58, -26], [0, -20], [58, -28], [56, 10], [26, 34], [-22, 34], [-58, 6]], C.CREAM, 5.5);
     G.loop([[-84, -38], [-50, -24], [0, -18], [52, -25], [10, -10], [-40, -13]], '#8a3d0a', 0);
@@ -157,8 +158,8 @@
   K.star4 = star4;
 
   function lock(S, i, under) {
-    const L = LOCKS[i], N = S.locks[i], h = headAt(S.v); const cs = cos(h.a), sn = sin(h.a), px = h.x + (L.a[0] * S.v.fw * cs - L.a[1] * sn) * h.s * .9, py = h.y + (L.a[0] * sn + L.a[1] * cs) * h.s * .9; if (Math.hypot(N[0].x - px, N[0].y - py) < L.seg * .25) return;
-    const w = L.w * h.s, p = [[px, py, w * .8]]; N.forEach((n, j) => p.push([n.x, n.y, w * [1, 1.1, 1.14, 1.05, .92, .72, .46, .12][j + 8 - N.length] * .9])); p[p.length - 1][2] = 1.5;
+    const L = LOCKS[i], N = S.locks[i], h = headAt(S.v); const cs = cos(h.a), sn = sin(h.a), px = h.x + (L.a[0] * S.v.fw * cs - L.a[1] * sn) * h.s * .9, py = h.y + (L.a[0] * sn + L.a[1] * cs) * h.s * .9; if (N.on < .12) return;
+    const w = L.w * h.s * min(1, N.on), p = [[px, py, w * .35]]; N.forEach((n, j) => p.push([n.x, n.y, w * [1, 1.1, 1.14, 1.05, .92, .72, .46, .12][j + 8 - N.length] * .9])); p[p.length - 1][2] = 1.5;
     G.tube(p, C.INK, 4, 7); G.brush(p.slice(1).map((q, j) => [q[0] - w * .28, q[1] - w * .1, 1]), w * .34, C.TEAL2); G.brush(p.slice(1, 4).map((q) => [q[0] - w * .34, q[1] - w * .12, 1]), w * .16, C.TEAL);
   }
   function hairBack(S) {
@@ -197,18 +198,19 @@
     const v = S.v, J = v.jaw, w = v.fw, ck = v.cheek * 22, T = v.turn, cr = v.cran, gl = v.glass, R = (x) => x * w - T * 5 * (x > 0 ? 1 : -1) * .6;
     const R1 = (x) => (x > 0 ? x * (1 - T * .05) : x * (1 + T * .05)) * w;
     const p = [[0, -142 * cr], [R1(74), -124 * cr], [R1(114 + gl * 14), -54], [R1(112 + ck + gl * 26), 12 + J * 8], [R1(98 + ck * 1.2 + gl * 24), 58 + J * 26], [R1(60 + gl * 34), 112 + J * 62], [R1(24 + gl * 40) + T * 7, 142 + J * 84 - gl * 8], [T * 8, 148 + J * 88 - gl * 14], [R1(-24 - gl * 40) + T * 7, 142 + J * 84 - gl * 8], [R1(-60 - gl * 34), 112 + J * 62], [R1(-98 - ck * 1.2 - gl * 24), 58 + J * 26], [R1(-112 - ck - gl * 26), 12 + J * 8], [R1(-114 - gl * 14), -54], [R1(-74), -124 * cr]];
-    const soot = v.soot, f = G.loop(p, soot > .5 ? '#3a2430' : C.SKIN, 6.5);
-    if (G.isFlat()) return; const sh = soot > .5 ? '#25131f' : C.SKIN2;
+    const soot = v.soot, f = G.loop(p, C.SKIN, 6.5);
+    if (G.isFlat()) return; const sh = C.SKIN2;
     G.clip(f);
     G.loop([[-130, -160], [130, -160], [140, 30], [112, 30], [100, -30], [84, -58], [30, -100], [-60, -112], [-96, -60], [-106, 10], [-140, 10]], sh, 0);
     G.loop([[118, -40], [140, 40], [90, 150 + J * 80], [0, 190 + J * 90], [30, 138 + J * 82], [76, 92 + J * 50], [100, 40 + J * 10]], sh, 0);
+    if (soot > .3) { G.ctx().globalAlpha = soot * .55; for (const q of [[-78, 34, 30, 17], [66, 70, 24, 13], [30, -92, 34, 12], [-30, 128, 22, 10]]) { G.dot(q[0], q[1], q[2], q[3], '#6b4a52', 0); G.dot(q[0] + 9, q[1] - 8, q[2] * .6, q[3] * .8, '#6b4a52', 0); } G.ctx().globalAlpha = 1; }
     if (v.bl > .05 && soot < .5) for (const s of [-1, 1]) { const b = v.bl, x = s * 74 + T * 14, y = 46 + J * 14; G.ctx().globalAlpha = min(1, .3 + b * .4); G.dot(x, y, 22 + b * 10, 10 + b * 6, '#ff5a44', 0); G.ctx().globalAlpha = 1; for (let i = -1; i < 2; i++) G.brush([[x + i * 12 + 4, y - 8], [x + i * 12 - 4, y + 8]], 3.5, C.RED); }
     if (gl > .3) { G.ctx().globalAlpha = gl * .5; G.loop([[-96, 20], [-40, 4], [40, 4], [96, 20], [86, 80], [30, 124], [-30, 124], [-86, 80]], C.WHITE, 0); G.ctx().globalAlpha = 1; }
     G.unclip();
   }
   function ears(S) {
     const v = S.v; for (const s of [-1, 1]) {
-      const x = s * (112 * v.fw + v.glass * 20) - v.turn * 10 * 1, y = 22; G.loop([[x, y - 18], [x + s * 18, y - 20], [x + s * 16, y + 6], [x, y + 16]], v.soot > .5 ? '#3a2430' : C.SKIN, 5);
+      const x = s * (112 * v.fw + v.glass * 20) - v.turn * 10 * 1, y = 22; G.loop([[x, y - 18], [x + s * 18, y - 20], [x + s * 16, y + 6], [x, y + 16]], C.SKIN, 5);
       const e = S.ear[s < 0 ? 0 : 1], a = e.a - v.ha * .8; G.push(x + s * 11, y + 12, a, 1);
       G.brush([[0, 0], [0, 26]], 5, C.INK, .8, .8); G.dot(0, 20, 6, 6, C.GOLD, 4); G.dot(0, 48, 25, 25, C.GOLD, 5); G.dot(0, 48, 18, 18, C.WHITE, 0);
       if (!G.isFlat()) { const tt = (S.t + (s > 0 ? 1 : 0)) * 2.1 + (S.tick || 0) * S.t * 2; G.brush([[0, 48], [sin(tt) * 15, 48 - cos(tt) * 15]], 6, C.RED, .7); G.brush([[0, 48], [sin(tt / 9) * 9, 48 - cos(tt / 9) * 9]], 6, C.INK, .7); }
@@ -221,9 +223,9 @@
     const X = s * (56 + v.ex + pop * 16) * v.fw + T * 24 + (o ? o.x : 0), Y = -6 + v.ey + v.nod * 14 - pop * 8 + (o ? o.y : 0);
     G.push(X, Y, s * -.3 * v.et, s * es * 1.1 * fs * (1 + pop * .2), es * 1.1 * (1 + pop * .34));
     const prof = (u) => Math.pow(max(0, 1 - Math.pow(abs(u), 2.4)), .8), ly = (u) => low * 25 * prof(u) + 2 - u * 2, uy = (u, e) => lerp(ly(u), -44 * prof(u * .96 - .03) - u * 5 + 2, e), U = [-1, -.72, -.36, 0, .36, .72, 1], W = 46, up = U.map((u) => [u * W, uy(u, eo)]), dn = U.slice(1, -1).reverse().map((u) => [u * W, ly(u)]);
-    const sk = v.soot > .5 ? '#3a2430' : C.TEAL, sock = max(1.12, eo + .06);
+    const sk = C.TEAL, sock = max(1.12, eo + .06);
     // eyeshadow goes all the way up. she was told once it was too much.
-    if (!o) { const sp = G.loop([[-50, 6], ...U.slice(1, -1).map((u) => [u * 52, uy(u, sock) - 6 - (u + .6) * 8]), [64, -22], [52, 4], ...dn], sk, 0); if (v.soot < .5) { G.clip(sp); G.loop([[-60, -20], [0, -62], [70, -70], [70, -38], [10, -46 - eo * 4], [-50, -8]], '#7be8cf', 0); G.unclip(); G.brush([[-44, -2], ...[-.4, 0, .4, .8].map((u) => [u * 50, uy(u, sock) - 5]), [60, -20]], 3.5, C.TEAL2); } }
+    if (!o) { const sp = G.loop([[-50, 6], ...U.slice(1, -1).map((u) => [u * 52, uy(u, sock) - 6 - (u + .6) * 8]), [64, -22], [52, 4], ...dn], sk, 0); { G.clip(sp); G.loop([[-60, -20], [0, -62], [70, -70], [70, -38], [10, -46 - eo * 4], [-50, -8]], '#7be8cf', 0); G.unclip(); G.brush([[-44, -2], ...[-.4, 0, .4, .8].map((u) => [u * 50, uy(u, sock) - 5]), [60, -20]], 3.5, C.TEAL2); } }
     if (eo > .07) {
       const p = up.map((q) => q.slice()); p[0][2] = 1; p[6][2] = 1; const w = G.loop([...p, ...dn], C.WHITE, o ? 4 : 2.4, 6);
       G.clip(w); let gx = clamp(v.gx, -1.2, 1.2) * 21 * s - v.cr * 24, gy = clamp(v.gy, -1.1, 1.1) * 15 - 4 + (1 - min(1, eo)) * 5; const pu = max(.06, v.pu + (L ? 0 : v.puR)), ir = 24 * v.ir;
@@ -243,7 +245,7 @@
     G.pop();
     if (o) return;
     // brow: drawn on, and free to leave
-    G.push(X, Y - 62 - bh * 30 - max(0, eo - 1) * 26 - pop * 18, 0, s * lerp(1, es, .5), 1); const ba = v.ba; G.brush([[-34, 8 + ba * 22, .9], [-12, -4 + ba * 9 - v.bc * 3, 1.3], [18, -10 - ba * 4 - v.bc * 6, 1.1], [52, 6 - ba * 12 + v.bc * 4, .4]], 13, C.INK, .75, .05); G.pop();
+    G.push(X, Y - 62 - bh * 30 - max(0, eo - 1) * 26 - pop * 18, 0, s * lerp(1, es, .5), 1); const ba = v.ba; if (v.soot > .5) { for (let i = 0; i < 3; i++) G.brush([[-14 + i * 16, 2 - i * 2], [-10 + i * 16 + sin(S.t * 3 + i) * 3, -9], [-14 + i * 16, -19 - sin(S.t * 2 + i) * 5]], 4.5, C.INK, .8, 0); } else G.brush([[-34, 8 + ba * 22, .9], [-12, -4 + ba * 9 - v.bc * 3, 1.3], [18, -10 - ba * 4 - v.bc * 6, 1.1], [52, 6 - ba * 12 + v.bc * 4, .4]], 13, C.INK, .75, .05); G.pop();
     if (v.tear > .05) { // mascara takes the scenic route
       const b = min(1, v.tear); for (const [k, w, l] of [[-.35, 12, 88], [.15, 17, 124], [.55, 10, 70]]) { const x = X + s * k * 44 * es, y = Y + 22 * es; const y2 = y + l * b * (1 + .1 * sin(S.t * 4 + k * 9)); G.brush([[x, y, 1], [x + s * 5 + sin(S.t * 5 + k) * 2, lerp(y, y2, .5), 1], [x + s * 2, y2, 1.2]], w, C.INK, .8, .7); }
       G.tube([[X + s * 6, Y + 24 * es, 6], [X + s * 13, Y + 62, 9 * b + 1], [X + s * 10 + sin(S.t * 6) * 3, Y + 60 + 62 * b, 11 * b + 1]], '#8ff0e0', 3);
@@ -254,7 +256,7 @@
     const v = S.v, T = v.turn, w = 37 * v.mw, o = v.mo * 46, c = v.mc * 19, sk = v.ms * 13, lp = v.lp, q = v.mq, gl = v.glass, X = v.mx + T * 17, Y = 88 + v.my + v.jaw * 22 + v.nod * 9;
     const U = [-1, -.82, -.5, -.2, 0, .2, .5, .82, 1], pf = (u) => Math.pow(max(0, 1 - Math.pow(abs(u), q)), 1 / min(q, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * u + v.wob * sin(u * 8 + S.t * 17) * 6, tp = (u) => cy(u) - o * .34 * pf(u), bt = (u) => cy(u) + o * .78 * pf(u), bx = (u) => u * w * lerp(1, v.mb, .9);
     G.push(X, Y, v.mr, 1);
-    const ut = 9.5 * lp, lt = 13 * lp, lipc = v.soot > .5 ? '#7d1626' : C.RED, I = U.map((u) => [u * w, tp(u)]), J = U.slice(1, -1).reverse().map((u) => [bx(u), bt(u)]);
+    const ut = 9.5 * lp, lt = 13 * lp, lipc = C.RED, I = U.map((u) => [u * w, tp(u)]), J = U.slice(1, -1).reverse().map((u) => [bx(u), bt(u)]);
     if (S.sauce > 2.6) { G.ctx().globalAlpha = .55; G.brush([[w * .8, tp(.8) - 4], [w * 1.25, tp(1) - 12 * v.ms - 10], [w * 1.25 + 20 + S.sauce * 3, tp(1) - 20]], 16, C.RED, .8, .1); G.ctx().globalAlpha = 1; } // lipstick has left the lips
     const top = U.map((u) => [u * (w + 5), tp(u) - ut * (u === 0 ? .62 : abs(u) < .3 ? 1.12 : abs(u) < .6 ? .82 : abs(u) < .9 ? .4 : 0)]), bot = U.slice(1, -1).reverse().map((u) => [bx(u) * 1.02, bt(u) + lt * Math.pow(1 - u * u, .6)]);
     top[0][2] = top[8][2] = 1; G.loop([...top, ...bot], lipc, 4.2, 5);
@@ -277,7 +279,7 @@
   function features(S) {
     const v = S.v, T = v.turn, sc = S.sauce;
     // nose: two strokes
-    const nx = T * 27, ny = 44 + v.nod * 14 + v.jaw * 4, n = v.nose; if (v.glass > .4) { G.loop([[nx - 22, ny - 4], [nx - 10, ny - 20], [nx + 10, ny - 20], [nx + 22, ny - 4], [nx + 10, ny + 8], [nx - 10, ny + 8]], C.SKIN2, 4); for (const s of [-1, 1]) G.dot(nx + s * 8, ny - 4, 4, 5, C.INK, 0); } else { G.loop([[nx - 2, ny - 26], [nx + 15 + n * 8, ny], [nx + 4, ny + 7], [nx - 13 - n * 8, ny + 2]], v.soot > .5 ? '#25131f' : C.SKIN2, 0); G.brush([[nx - 14 - n * 8, ny + 1], [nx - 3, ny + 8 + n * 6], [nx + 12 + n * 8, ny], [nx + 9 + n * 6, ny - 10]], 6, C.INK, .3, .2); }
+    const nx = T * 27, ny = 44 + v.nod * 14 + v.jaw * 4, n = v.nose; if (v.glass > .4) { G.loop([[nx - 22, ny - 4], [nx - 10, ny - 20], [nx + 10, ny - 20], [nx + 22, ny - 4], [nx + 10, ny + 8], [nx - 10, ny + 8]], C.SKIN2, 4); for (const s of [-1, 1]) G.dot(nx + s * 8, ny - 4, 4, 5, C.INK, 0); } else { G.loop([[nx - 2, ny - 26], [nx + 15 + n * 8, ny], [nx + 4, ny + 7], [nx - 13 - n * 8, ny + 2]], C.SKIN2, 0); G.brush([[nx - 14 - n * 8, ny + 1], [nx - 3, ny + 8 + n * 6], [nx + 12 + n * 8, ny], [nx + 9 + n * 6, ny - 10]], 6, C.INK, .3, .2); }
     mouth(S);
     // beauty mark, and its understudy
     G.dot(T * 14 + 58, 76 + v.jaw * 18, 4.6, 4.6, C.INK, 0); G.dot(T * 14 + 70, 88 + v.jaw * 18, 3.4, 3.4, C.INK, 0);
@@ -294,7 +296,7 @@
     if (part !== 'front') torso(S);
     if (part !== 'back') {
       const AL = arm(S, -1), AR = arm(S, 1), fl = v.lf > .5, fr = v.rf > .5, bt = v.boat > .5 ? 1 : 0;
-      for (const A of [AL, AR]) { if (!(A.L ? fl : fr)) { drawArm(S, A); hand(S, A, A.L ? 0 : bt); } }
+      for (const A of [AL, AR]) { if (A.L ? fl : fr) { if (v.lean < .8) drawArm(S, A, 1); } else { drawArm(S, A); hand(S, A, A.L ? 0 : bt); } }
       // smear: the head stretches along its own velocity
       const sp = Math.hypot(S.hv[0], S.hv[1]), k = clamp((sp - 260) / 5200, 0, .5), va = Math.atan2(S.hv[1], S.hv[0]), sq = clamp(v.sq, -.5, .9);
       let m = G.mat(hx, hy, h.a, h.s * (1 - sq * .62), h.s * (1 + sq)); if (k > 0) m = G.mul(G.mul([1, 0, 0, 1, hx, hy], G.mul(G.mul(G.mat(0, 0, va, 1, 1), [1 + k, 0, 0, 1 - k * .45, 0, 0]), G.mat(0, 0, -va, 1, 1))), G.mul([1, 0, 0, 1, -hx, -hy], m));
@@ -304,7 +306,7 @@
       G.frame(m, warp); ears(S); faceShape(S); G.unframe();
       G.frame(m, warp); hairFront(S); if (!flat) features(S); G.unframe();
       lock(S, 1); lock(S, 0);
-      for (const A of [AL, AR]) { if (A.L ? fl : fr) { drawArm(S, A); hand(S, A, A.L ? 0 : bt); } }
+      for (const A of [AL, AR]) { if (A.L ? fl : fr) { drawArm(S, A, 2); hand(S, A, A.L ? 0 : bt); } }
     }
     if (flat) G.flat(null);
   };
