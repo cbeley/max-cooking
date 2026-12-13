@@ -50,12 +50,12 @@ function row(label, r) {
 }
 if (has('mem')) {
   if (engine !== 'chromium') { console.log('--mem needs Chromium (performance.memory, gc)'); process.exit(2); }
-  const { b, pg, errs } = await launch(), minutes = +arg('minutes', 20);
+  const { b, pg, errs } = await launch(), minutes = +arg('minutes', 12);
   const out = await pg.evaluate(async ([minutes]) => {
-    MAX.noSave = true; MAX.manual = true; MAX.ui.show(null); MAX.startShift({ world: 2, shift: 1, players: 2, endless: true, upgrades: [], seed: 5 }); MAX.bot.start('average'); const g = MAX.game, rows = [], gc = () => window.gc && window.gc();
+    MAX.noSave = true; MAX.manual = true; MAX.ui.show(null); MAX.startShift({ world: 2, shift: 1, players: 2, endless: true, upgrades: [], seed: 5 }); MAX.game.frozen = false; MAX.game.mode = 'play'; MAX.bot.start('average'); const g = MAX.game, rows = [], gc = () => window.gc && window.gc();
     const count = () => ({ items: g.items.length, customers: g.customers.length, chefs: g.chefs.length, hazards: (g.hazards || []).length });
     for (let m = 0; m <= minutes; m++) {
-      if (m) for (let i = 0; i < 3600; i++) { if (g.mode !== 'play') { g.mode = 'play'; } g.timeLeft = Math.max(g.timeLeft || 0, 60); if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
+      if (m) for (let i = 0; i < 3600; i++) { g.frozen = false; if (g.mode !== 'play') { g.mode = 'play'; } g.timeLeft = Math.max(g.timeLeft || 0, 60); if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
       gc(); await new Promise((r) => setTimeout(r, 50)); gc(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), wave: g.wave, score: g.score, mode: g.mode, ...count() });
     } return rows;
   }, [minutes]);
