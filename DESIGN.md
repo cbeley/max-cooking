@@ -3,8 +3,8 @@
 The later you pull it, the more you score. Everything is loud, juicy, fast, funny. Solo or 2P local co-op.
 
 ## Hard rules
-- Must run by double-clicking `index.html` (file://) on a Mac, offline. So: **classic scripts, no ES modules, no build, no fetch(), no CDN, no binary assets.** All art is procedural Canvas 2D; all audio is WebAudio synthesis.
-- One global: `window.MAX`. Every file is an IIFE in strict mode attaching to it. Load order is in `index.html`.
+- Must run by double-clicking `index.html` (file://) on a Mac, offline. So the built `index.html` is **one file with one classic script: no fetch(), no CDN, no binary assets.** Source files in `src/` are ES modules. All art is procedural Canvas 2D; all audio is WebAudio synthesis.
+- One global: `window.MAX`. Every file is an IIFE in strict mode attaching to it. Load order is in `src/app/main.js`; `index.html` is built from it.
 - **Only edit files you own.** Need a change elsewhere? Message the owner/manager (SendMessage). Never `git commit`.
 - 60fps on a laptop. No per-frame allocation storms, no `shadowBlur`/`filter` in per-frame drawing (fine inside cached sprites).
 - No real brands or copyrighted characters.
@@ -37,7 +37,7 @@ Grab ingredient from crate → (chop) → (cook) → plate → serve at pass bef
 
 Controls — P1: WASD, Space grab/throw, E action, LShift dash, Q MAX. P2: arrows, Enter grab, `/` action, RShift dash, `.` MAX. Solo: both sets control P1. Gamepads: A grab, X action, B dash, Y MAX. Esc/P pause, M mute.
 
-## Data contract (Agent 2 owns `js/data/food.js`, `js/data/flavor.js`)
+## Data contract (Agent 2 owns `src/content/food.js`, `src/content/flavor.js`)
 State = steps joined by dots: `'raw'`, `'chopped'`, `'grill'`, `'chopped.pan'`. Steps: `chopped` (board), and cookers `pan`,`pot`,`grill`,`fryer`,`oven`. Max one cook step, always last.
 ```js
 MAX.INGREDIENTS = { beef:{ id, name, color:'#hex', states:['raw','grill', ...] /* every legal state, only ones recipes need + path to them */,
@@ -49,7 +49,7 @@ MAX.FLAVOR = { orders:[], happy:[], max:[], angry:[], burnt:[], tips:[], bosses:
 ```
 Each world uses ≤8 ingredients so its crates fit. No two recipes may share an identical part set.
 
-## Art contract (`js/art/core.js` is the manager's; read it)
+## Art contract (`src/art/core.js` is the manager's; read it)
 Draw functions are called with ctx translated to the anchor. Register with:
 ```js
 MAX.art.food.<ing>  = (ctx, state, o) => {}   // centred at 0,0 in a 100×100 box, transparent bg, no plate
@@ -66,7 +66,7 @@ Engine calls only the wrappers `MAX.drawFood/drawDish/drawStation/...`, which ca
 
 Station types: `crate` (o.ing shown on it), `counter`, `board`, `pan`, `pot`, `grill`, `fryer`, `oven`, `plates`, `pass`, `trash`, `extinguisher`, `belt` (o.dir).
 
-## Engine API (Agent 1 owns `js/engine/*`)
+## Engine API (Agent 1 owns `src/sim/*`, `src/render/render.js`, `src/app/{input,boot}.js`)
 ```js
 MAX.game = { mode:'title'|'play'|'pause'|'results'|..., shift, world, chefs[], stations[], items[], customers[], boss, score, combo, meter /*0..1*/, maxT, timeLeft, players }
 MAX.startShift({world:0..4, shift:0..2, players:1|2, endless:bool, upgrades:[ids]}); MAX.update(dt); MAX.render(ctx);   // update must work headless with fixed dt
@@ -76,22 +76,22 @@ MAX.on(evt, fn) / MAX.emit(evt, data)
 Events: `grab drop throw catch chop chopdone cookstart cookstage{stage,x,y} pull{q,x,y} burnt fire extinguish plate serve{q,score,combo,trick,x,y} wrong customer_in customer_lost combo{n} combobreak maxready maxstart maxend boss_in boss_hit boss_attack{kind} boss_defeat gimmick{kind} tick{left} shiftstart shiftend{stars,score,stats} step dash bump`
 All positional events carry logical x,y. FX, UI and audio react **only** to events and read-only `MAX.game`.
 
-## FX/UI (Agent 7 owns `js/ui/*`), Audio (Agent 6 owns `js/audio/*`)
+## FX/UI (Agent 7 owns `src/ui/*`, `src/render/fx.js`, `src/content/upgrades.js`, `src/app/bot.js`), Audio (Agent 6 owns `src/audio/*`)
 ```js
 MAX.fx = { update(dt), drawUnder(ctx), drawOver(ctx), shake(n), hitstop(sec), burst(kind,x,y,o), text(str,x,y,o), timeScale }
 MAX.ui = { update(dt), draw(ctx), show(screen, data), onPointer(type,x,y), onKey(code) }  // screens: title, world map, how-to, recipe cookbook, upgrade draft, results, pause, settings
-MAX.UPGRADES = { id:{id,name,desc,icon,rarity,max, apply(mods)} }   // mutates `mods` (engine defines defaults in js/engine/mods.js, Agent 7 may ask for more)
+MAX.UPGRADES = { id:{id,name,desc,icon,rarity,max, apply(mods)} }   // mutates `mods` (engine defines defaults in src/sim/mods.js, Agent 7 may ask for more)
 MAX.save = { get(k), set(k,v) }  // localStorage guarded
 MAX.audio = { unlock(), sfx(name,o), music(track|null), setIntensity(0..1), setMax(bool), mute(bool), volume(kind,v) }
-MAX.bot  // js/ui/bot.js: plays via MAX.input.override; attract mode on title + `?bot=1`; used for QA
+MAX.bot  // src/app/bot.js: plays via MAX.input.override; attract mode on title + `?bot=1`; used for QA
 ```
 
 ## Testing
 `node tools/shot.mjs <page> <out.png> [--w 1600 --h 900 --wait 800 --eval "js"]` screenshots through headless Chromium and prints console errors (exit 1 on any). `tools/sheet.html?set=food-A|food-B|dish|station|people|floor|icon` renders contact sheets. LOOK at your screenshots with Read, critique, and iterate.
 
 ## Audio split (supersedes the audio notes above)
-- **Agent 6, `js/audio/audio.js`**: AudioContext, buses (`sfx`, `music` → master compressor → out), volumes/mute, unlock, all SFX and cooker loops, and the public `MAX.audio` object. It holds **no music**: `music/setIntensity/setMax` forward to `MAX.music` if present. On unlock it calls `MAX.music.init(audioCtx, musicBusNode)`.
-- **Agent 8, `js/audio/music.js`**: `MAX.music = { init(ctx, dest), play(track|null), setIntensity(0..1), setMax(bool), stinger(name), beat, bpm, renderOffline(track, seconds, o) }`, all safe no-ops before init. `beat` is the running beat position as heard now (float).
+- **Agent 6, `src/audio/audio.js`**: AudioContext, buses (`sfx`, `music` → master compressor → out), volumes/mute, unlock, all SFX and cooker loops, and the public `MAX.audio` object. It holds **no music**: `music/setIntensity/setMax` forward to `MAX.music` if present. On unlock it calls `MAX.music.init(audioCtx, musicBusNode)`.
+- **Agent 8, `src/audio/music.js`**: `MAX.music = { init(ctx, dest), play(track|null), setIntensity(0..1), setMax(bool), stinger(name), beat, bpm, renderOffline(track, seconds, o) }`, all safe no-ops before init. `beat` is the running beat position as heard now (float).
 - Tracks: `title`, `map`, `diner`, `neon`, `inferno`, `volcano`, `orbit`, `boss` (o.world flavours it), `results`.
 - Agent 8 also owns the **music director** in music.js: it listens to `MAX.on` events and `MAX.game` and decides track, intensity, MAX MODE, stingers, filters and ducking by itself. UI and engine do not need to call it, except that UI calls `MAX.audio.music('title'|'map'|'results')` for its screens.
 - Visuals may read `MAX.music.beat` so things bob in time; guard for absence.
