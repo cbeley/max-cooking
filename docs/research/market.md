@@ -1,5 +1,7 @@
 # Market research: audience, positioning, what sells (MAX-024)
 
+**Client decision, 2026-12-12 (after this report): the game is free and open source under the MIT license, with no online co-op.** The research below is left as written; its advice on pricing, selling and online co-op is no longer a plan.
+
 Written 2026-12-12 by the market researcher. Method and limits first, because they matter.
 
 **Limits.** Research was done through web search. Most publisher and trade pages (Gamedeveloper, GamesRadar, PC Gamer, GameDiscoverCo) refused direct fetches (HTTP 403), so every figure below comes from search-result summaries of those pages, not from my reading the full article. Where a number is a third-party estimate rather than a publisher statement, it says so. Where I could not verify something, it says "unverified". No number here is invented; where no source gave one, there is none.

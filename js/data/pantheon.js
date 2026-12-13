@@ -1,6 +1,6 @@
 // The Five Courses and Seconds: Encora's old band. Owner: lead writer. Why, art brief and song notes: docs/story/pantheon.md
 // Check with: node tools/validate-pantheon.mjs    Read as a play: node tools/validate-pantheon.mjs --print all
-// Data only: nothing here touches the game by itself. Loads after story.js and does not change it.
+// Data only: nothing here touches the game by itself. Loads after story.js and bonds.js and changes neither.
 //
 // MAX.PANTHEON = { order, cast, bonds, scenes, play, barks, song }
 //
@@ -35,7 +35,7 @@
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
   const G = (MAX.PANTHEON = { order: ['midnight', 'umami', 'al', 'hangry', 'flambe', 'mise'], cast: {}, bonds: {}, scenes: {}, play: [], barks: {}, song: null });
-  const NEED = [6, 16, 32, 55, 85]; // keep equal to MAX.BOND_RULES.need
+  const NEED = MAX.BOND_RULES ? MAX.BOND_RULES.need : [6, 16, 32, 55, 85]; // bonds.js loads first, so the numbers always match
   const say = (l) => { const m = l.match(/^(\w+) (\w+): ([\s\S]+)$/); return m ? { who: m[1], mood: m[2], text: m[3] } : { who: '?', mood: '?', text: l }; };
   const cast = (id, name, title, course, color, voice) => { G.cast[id] = { name, title, course, color, voice, art: 'new' }; };
   const scene = (key, after, needs, ...lines) => { G.scenes[key] = lines.map(say); G.play.push({ key, after, needs }); };

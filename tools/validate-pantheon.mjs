@@ -7,8 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const box = { console }; box.window = box; vm.createContext(box);
-const files = ['js/data/food.js', 'js/data/story.js', 'js/engine/mods.js', 'js/ui/upgrades.js', 'js/data/pantheon.js'];
-if (fs.existsSync(path.join(root, 'js/data/bonds.js'))) files.push('js/data/bonds.js');
+const files = ['js/data/food.js', 'js/data/story.js', 'js/engine/mods.js', 'js/ui/upgrades.js', 'js/data/bonds.js', 'js/data/pantheon.js'];
 for (const f of files) vm.runInContext(read(f), box, { filename: f });
 const { PANTHEON: G, STORY, RECIPES, UPGRADES, BONDS = {}, BOND_RULES, defaultMods } = box.MAX;
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
