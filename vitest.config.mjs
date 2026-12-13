@@ -5,6 +5,5 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.js'],
     environment: 'node',
-    passWithNoTests: true, // remove once the first tests are merged
   },
 });
