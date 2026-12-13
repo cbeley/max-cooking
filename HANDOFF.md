@@ -5,7 +5,27 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
+## Where we stopped (2026-12-13) and what to do next
+Everything finished is on `main`, all checks green, pushed to GitHub. Work in progress sits in local worktrees under `.claude/worktrees/` (not pushed). Read a worker's notes before touching its branch, and do not delete a worktree until its work is merged.
+
+| Work | Branch | Next step |
+|---|---|---|
+| **Encora bake-off (MAX-088), top priority** | A: `worktree-agent-aeb1f1e38ffedf052` (finished) | Client picks. See `docs/pitches/<a,b,c>/` on each branch |
+| | B: `worktree-agent-a180165ccae006f1b` (unfinished) | Finish the lush cinematic version; notes in `docs/pitches/b/NOTES.md` |
+| | C: `worktree-agent-a07ea3b3d1e75542f` (in revision) | Replace blue skin, many arms and third eye (reads as Hindu imagery) with molten gold and gravy; notes in `docs/pitches/c/NOTES.md` |
+| **Code move to ES modules (MAX-034)** | `worktree-agent-a5681dd22a178a2ce` | Steps 0-3 by one agent, then step 4 with five. Notes in `docs/handoff/code-move.md` there. No other `js/` work until it is done |
+| Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Paused until a style wins the bake-off |
+
+**Then, in order:** "One More Second" duel with Encora as a mode and in the kitchen (MAX-089), story scenes in the campaign (MAX-028, 086), friendships (MAX-082), meme customers (MAX-042, 043), first-minute fixes (MAX-056, 057, 060, 061), choose your chef (MAX-085), gentler offer of CHILL after boss losses (MAX-084).
+
+**What the client wants right now:** one amazing, reactive, unhinged, attractive character face to face with the player, as in the hit "Drunken Goddess Reflux" (a real game; learn from it, never copy it). They called our static portraits boring. Manager's suggestion to them: combine A's animation and pupil-reading duel with a prettier Encora.
+
+**Waiting for the client:** pick an Encora; listen to the new music (map, orbit and boss themes have only been measured); set GitHub Settings > Pages > Source to "GitHub Actions".
+
+**Lessons for the manager:** never `cd` into a worktree, because the session moves there and drags every agent you message along; use absolute paths. Workers hand over through the tracker, not by messaging the integrator. GitHub access is granted only now and then, so push when you have it: `git push https://github.com/cbeley/max-cooking.git main`, after scanning for secrets and personal info.
+
 ## Status log (newest first)
+- 2026-12-13: Tests, goddess band scripts and remixed music merged. Client rejected the portrait style; three animated Encora pitches started, A and C playable. Code move started. Pushed to GitHub.
 - 2026-12-13: Merged on the `integration` branch (worktree `.claude/worktrees/integration`), waiting for main to be fast-forwarded to it: the automated test suite (MAX-035; it replaces `tools/sim-test.mjs`, and `tools/golden.mjs` compares whole games), The Five Courses scripts (MAX-069, data only) and the music and sound mix (MAX-023; measured, but nobody has listened to it yet). All checks green, including all 24 real-input steps. Two filed bugs are marked as known in the tests: MAX-049 and MAX-087. The `before-modules` tag is not placed yet.
 - 2026-12-12: Merged: engine fixes, star goals and boss balance (MAX-013, 014, 015, 052, 065); browser fixes and faster backdrops (MAX-021, 022); friendship stories, data only (MAX-046, `docs/story/regulars.md`); Bandit the fox and the glamour pass (MAX-077, 078); MIT license, README and pictures (MAX-037, 067, 068). **No known failing checks: `npm run check` must be fully green from now on.** README pictures come from `node tools/media.mjs`. Audio (MAX-023) and tests (MAX-035) followed on 2026-12-13.
 - 2026-12-12: Merged: meme cast art, 12 characters not yet in shifts (MAX-041); expert bot fix (MAX-016) and upgrade measurements (MAX-017); boss HUD, arrows, star events, save guard (MAX-018, 020, 051, 054, 055); story portraits for all 17 characters (MAX-047); GitHub's main with the Pages workflow and README. The dialogue overlay is in (`index.html?scene=demo`) but not wired into the campaign (MAX-028). Known failures: MAX-013 in `npm run check`, MAX-052 in `tools/e2e.mjs`.
