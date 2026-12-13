@@ -97,11 +97,11 @@ describe('damaged, missing or blocked saves never stop the game', () => {
     expect(typeof MAX.save.get('totals').serves).toBe('number');
     expect(MAX.save.get('settings').sfx).toBeGreaterThan(0);
   });
-  knownBug('MAX-050', 'nonsense numbers inside a save do not poison totals', () => {
+  test('nonsense numbers inside a save do not poison totals', () => {
     const { MAX } = withSave({ v: VERSION, stars: { '0-0': 'three', '0-1': 2 } });
     expect(MAX.progress.total()).toBe(2);
   });
-  knownBug('MAX-051', 'nonsense boss losses do not make a boss impossible', () => {
+  test('nonsense boss losses do not make a boss impossible', () => {
     const { MAX } = withSave({ v: VERSION, bossLosses: { 0: 'many' } });
     const g = MAX.startShift({ shift: 2, seed: 1, bossLosses: MAX.progress.bossLosses(0) });
     expect(g.boss.hpMax).toBeGreaterThan(0);

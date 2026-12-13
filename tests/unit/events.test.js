@@ -4,7 +4,7 @@ import { knownBug } from '../helpers/known-bug.mjs';
 import { emittedEvents, listenedEvents, loadGame } from '../helpers/load.mjs';
 import { makePlayer } from '../helpers/player.mjs';
 
-const KNOWN = { star: 'MAX-020' },
+const KNOWN = {},
   emitted = emittedEvents(),
   listened = listenedEvents(loadGame());
 

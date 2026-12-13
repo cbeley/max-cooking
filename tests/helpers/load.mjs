@@ -86,7 +86,11 @@ export function makeContext(log) {
         fns.set(k, (...a) => {
           const bad = a.findIndex((v) => !num(v));
           if (bad >= 0) throw new TypeError(`canvas ${k}() got ${a[bad]} as argument ${bad + 1}`);
-          if (log) log.push([k, ...a.map((v) => (v && typeof v === 'object' && !Array.isArray(v) ? '[object]' : v))]);
+          if (log)
+            log.push([
+              k,
+              ...a.map((v) => (v && typeof v === 'object' && !Array.isArray(v) ? v.steps || '[object]' : v)),
+            ]);
           return special[k] ? special[k](...a) : undefined;
         });
       return fns.get(k);
@@ -98,6 +102,20 @@ export function makeContext(log) {
       return true;
     },
   });
+}
+/** Path2D stand-in that remembers its steps, so drawings made from different paths are seen as different. */
+class FakePath {
+  constructor(from) {
+    this.steps = from ? [typeof from === 'string' ? from : from.steps.slice()] : [];
+  }
+}
+for (const step of 'moveTo lineTo bezierCurveTo quadraticCurveTo arc arcTo ellipse rect roundRect closePath addPath'.split(
+  ' ',
+)) {
+  FakePath.prototype[step] = function (...a) {
+    if (!a.every(num)) throw new TypeError(`Path2D ${step}() got ${a}`);
+    this.steps.push([step, ...a]);
+  };
 }
 function makeElement(tag) {
   let ctx = null;
@@ -186,6 +204,7 @@ export function loadGame(o = {}) {
     removeEventListener() {},
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     URLSearchParams,
+    Path2D: FakePath,
   };
   win.window = win.self = win;
   if (storage) win.localStorage = storage;

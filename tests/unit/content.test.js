@@ -260,6 +260,17 @@ describe('everything has its picture', () => {
         for (const o of [{}, { carry: true }, { act: 1 }, { dash: true }, { max: true }, { sad: true }])
           expect(inks(draw(art.chef, { t: 1, id, dir, walk: 2, act: 0, ...o }))).toBeGreaterThan(5);
   });
+  const cast = Object.keys(MAX.STORY.cast);
+  const moods = uniq([...JSON.stringify(MAX.STORY).matchAll(/"mood":"(\w+)"/g)].map((m) => m[1]));
+  test.each(cast)('%s from the story has a portrait for every mood the story uses', (who) => {
+    expect(art.portrait[who], 'no drawing').toBeTypeOf('function');
+    const looks = moods.map((mood) => draw(art.portrait[who], { t: 1, mood, talk: 0 }));
+    for (const log of looks) expect(inks(log)).toBeGreaterThan(5);
+    expect(uniq(looks.map((log) => JSON.stringify(log))), 'two moods share one drawing').toHaveLength(moods.length);
+  });
+  test('only customers that exist can walk in', () => {
+    for (const id of art.customerIds) expect(art.customer[id], id).toBeTypeOf('function');
+  });
   test('the golden taco', () => {
     expect(inks(draw(art.goldenTaco, { t: 1 }))).toBeGreaterThan(3);
   });

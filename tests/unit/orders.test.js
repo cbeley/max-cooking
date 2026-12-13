@@ -80,22 +80,25 @@ describe('serving and score', () => {
     expect(perfect).toBeGreaterThan(good);
     expect(max).toBeGreaterThan(perfect * 1.3);
   });
-  test('a dish with every cooked part at MAX is ALL-MAX and gets a bonus; one lesser part spoils it', () => {
+  test('a dish with every cooked part at MAX is ALL-MAX and pays half as much again; one lesser part spoils it', () => {
+    // Three cooked parts, so that one PERFECT part still leaves the dish at MAX quality and only the bonus differs.
     const go = (spoil) => {
-      const k = openKitchen({ world: 2, shift: 2 });
-      k.g.boss = null;
-      k.customer('alpastor');
+      const k = openKitchen();
+      const parts = ['beef.grill', 'chicken.fryer', 'potato.chopped.fryer'];
+      k.MAX.RECIPES.mixedgrill = { ...k.MAX.RECIPES.smash, id: 'mixedgrill', parts };
+      k.g.level.recipes = ['mixedgrill'];
+      k.customer('mixedgrill');
       k.standAt('pass');
-      const plate = (k.chef.item = k.dish('alpastor', 'max'));
-      if (spoil) plate.parts.find((f) => f.cooker).q = 'perfect';
+      k.chef.item = k.dish('mixedgrill', 'max');
+      if (spoil) k.chef.item.parts[0].q = 'perfect';
       k.tap('grab');
-      return [k.g.score, k.events('serve')[0]];
+      return k.events('serve')[0];
     };
-    const [best, all] = go(false),
-      [lesser, notAll] = go(true);
+    const all = go(false);
+    const spoiled = go(true);
     expect(all).toMatchObject({ allMax: true, q: 'max' });
-    expect(notAll.allMax).toBe(false);
-    expect(best).toBeGreaterThan(lesser * 1.3);
+    expect(spoiled).toMatchObject({ allMax: false, q: 'max' });
+    expectRatio(all.score / spoiled.score, 1.5);
   });
   test('DOUBLE DARE pays three times, but only for an ALL-MAX plate', () => {
     const pay = (q, dare) => openKitchen().serve('smash', q, { dare });

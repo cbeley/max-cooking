@@ -1,8 +1,12 @@
 // Golden comparison: does the game still behave exactly as it did? The proof that moving code around changed nothing (docs/ARCHITECTURE.md).
-//   node tools/golden.mjs                       quick: 6 recorded shifts against tests/golden/golden.json (also part of `npm test`)
-//   node tools/golden.mjs --full                40 whole shifts: every kitchen with 1 and 2 players, all difficulties, endless, upgrades; against tests/golden/full.json
-//   node tools/golden.mjs --full --against REF  the same, plus pictures and music from a real browser, compared with the game at git commit REF
-//   node tools/golden.mjs --update              record both files again. ONLY when rules, numbers or kitchens changed on purpose; say so in the commit. Never during a move.
+//   node tools/golden.mjs                        quick, no browser: 6 recorded shifts against tests/golden/golden.json (`npm test` does this too)
+//   node tools/golden.mjs --quick --against REF  the same plus a handful of pictures, compared with the game at git commit REF. For every commit
+//   node tools/golden.mjs --full --against REF   40 whole shifts (tests/golden/full.json: every kitchen with 1 and 2 players, three difficulties, endless,
+//                                                upgrades), every picture, every drawing and all the music. For every step and merge
+//   node tools/golden.mjs --full                 the 40 shifts only, no browser
+//   node tools/golden.mjs --update               record both files again. ONLY when rules, numbers or kitchens changed on purpose;
+//                                                say so in the commit. Never while code is being moved
+// For the move, REF is the commit before step 1. Nothing is stored: both versions are drawn in the same browser on this machine.
 // Exit code 1 on any difference. Differing pictures are saved so you can look at them.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -164,7 +168,7 @@ async function compareInBrowser(ref) {
       args: ['--no-sandbox'],
     });
   try {
-    const [was, is] = [await look(browser, old), await look(browser, root)];
+    const [was, is] = [await look(browser, old, has('full')), await look(browser, root, has('full'))];
     fs.rmSync(out, { recursive: true, force: true });
     for (const name of new Set([...Object.keys(was.pictures), ...Object.keys(is.pictures)]))
       if (was.pictures[name] !== is.pictures[name]) {
@@ -203,11 +207,11 @@ async function compareInBrowser(ref) {
   return differ;
 }
 
-async function look(browser, dir) {
+async function look(browser, dir, full) {
   const pictures = {},
     errors = [];
   let sound = {};
-  for (const clock of [0, 12345.6]) {
+  for (const clock of full ? [0, 12345.6] : [0]) {
     // the clock stands still, so every animation is caught at two moments
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
     page.on('pageerror', (e) => errors.push(e.message));
@@ -229,7 +233,7 @@ async function look(browser, dir) {
     Object.assign(
       pictures,
       await page.evaluate(
-        ([at, tag]) => {
+        ([at, tag, full]) => {
           const MAX = window.MAX,
             cv = document.getElementById('game'),
             out = {};
@@ -295,9 +299,10 @@ async function look(browser, dir) {
             ],
             ['results', { world: 0, shift: 0 }, (g) => g.over, 300],
           ];
-          for (const [name, shift, when, after, setup] of at
-            ? MOMENTS.filter(([n]) => ['tutorial', 'boss1', 'endless'].includes(n))
-            : MOMENTS) {
+          const few = at ? ['tutorial', 'boss1', 'endless'] : ['serve', 'boss1', 'maxmode', 'taco'];
+          for (const [name, shift, when, after, setup] of full && !at
+            ? MOMENTS
+            : MOMENTS.filter(([n]) => few.includes(n))) {
             window.__reseed();
             MAX.fx.reset();
             MAX.ui.show(null);
@@ -373,6 +378,17 @@ async function look(browser, dir) {
           );
           for (let i = 0; i * 84 < people.length; i++)
             sheet('customers' + (i + 1), 130, people.slice(i * 84, (i + 1) * 84));
+          const moods = ['neutral', 'happy', 'sad', 'angry', 'shocked', 'smug', 'love', 'tipsy'];
+          for (const mood of moods) {
+            const draw = (who) => () => {
+              c.translate(0, 110);
+              c.scale(0.42, 0.42);
+              MAX.art.portrait[who](c, { t: 2.5, mood, talk: 0.5 });
+            };
+            sheet('portraits-' + mood, 225, Object.keys(MAX.art.portrait || {}).map(draw));
+          }
+          const prop = (id) => () => MAX.art.prop[id](c, { t: 2.5, dial: 0.7, knobs: 3 });
+          sheet('props', 300, Object.keys(MAX.art.prop || {}).map(prop));
           sheet(
             'bosses',
             300,
@@ -386,10 +402,10 @@ async function look(browser, dir) {
           );
           return out;
         },
-        [clock, clock ? '-later' : ''],
+        [clock, clock ? '-later' : '', full],
       ),
     );
-    if (!clock)
+    if (full && !clock)
       sound = await page.evaluate(async () => {
         const out = {};
         for (const track of [

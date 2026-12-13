@@ -135,7 +135,7 @@ export const lists = () => {
       ingredients: Object.keys(M.INGREDIENTS),
       recipes: Object.keys(M.RECIPES),
       upgrades: Object.keys(M.UPGRADES),
-      customers: Object.keys(M.art.customer),
+      customers: M.art.customerIds || Object.keys(M.art.customer), // the ones who can walk in
       difficulties: Object.keys(M.DIFFICULTY),
     }),
   );
