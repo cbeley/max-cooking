@@ -1,7 +1,7 @@
 // Story portraits: big anime-sticker busts of the whole cast. Owner: artist.
 // MAX.art.portrait[who](ctx, { t, mood, talk }): bottom-centre at 0,0, about 420 wide x 520 tall, facing right.
 // Moods: neutral happy angry sad shocked smug tipsy love (anything else = neutral). talk 0..1 opens the mouth.
-// Extra for encora only: look:'apron' = apron on, gloves off, no gravy boat (after she comes back in world 5).
+// look (optional outfit): encora 'apron' (after she comes back in world 5: no gloves, no boat) and 'stage'; rosa 'evening'; colette 'blouse'.
 // Also MAX.art.prop.{gravyBoat plate biscuit knob goose}(ctx,{t}) ~100px and greatStove ~220px, all centred. Options are by each one.
 // Stateless: the same inputs always give the same picture. Shapes are cached Path2Ds, so nothing heavy happens per frame.
 (function () {
@@ -10,7 +10,7 @@
   const { ink, blob, rr, poly, shine, shade, star } = A;
   const R = (A.portrait = {});
   const sin = Math.sin, cos = Math.cos, abs = Math.abs, lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const LW = 7, SHADE = 'rgba(96,28,104,.17)';
+  let LW = 7; const SHADE = 'rgba(96,28,104,.17)';
 
   // ================================================================ drawing helpers
   const paths = new Map();
@@ -185,8 +185,12 @@
 
   /** Register. fn(c, e, t, talk, b) where b is breath -1..1. */
   function cast(id, fn, over) {
-    R[id] = (c, o) => { o = o || {}; const t = o.t || 0, m = MOOD[o.mood] ? o.mood : 'neutral', e = over && over[m] ? over[m] : MOOD[m]; c.save(); c.beginPath(); c.rect(-240, -600, 480, 600); c.clip(); c.lineJoin = c.lineCap = 'round'; fn(c, e, t, clamp(o.talk || 0, 0, 1), sin(t * 2.1), o); c.restore(); };
+    R[id] = (c, o) => { o = o || {}; const t = o.t || 0, m = MOOD[o.mood] ? o.mood : 'neutral', e = over && over[m] ? over[m] : MOOD[m]; c.save(); c.beginPath(); c.rect(-240, -600, 480, 600); c.clip(); c.lineJoin = c.lineCap = 'round'; fn(c, e, t, clamp(o.talk || 0, 0, 1), sin(t * 2.1), o); LW = 7; c.restore(); };
   }
+  /** Zoom out to show the waist and hips; outlines keep their weight. Coordinates stay those of a bust. */
+  const frame = (c, k, up) => { c.scale(k, k); c.translate(0, -up); LW = 6.6 / k; };
+  /** Lettering that still reads when the overlay mirrors a portrait for the right-hand side. */
+  const lettering = (c, fn) => { const m = c.getTransform(); c.save(); if (m.a * m.d - m.b * m.c < 0) c.scale(-1, 1); fn(); c.restore(); };
   /** Build per-character mood tweaks once. */
   const tweak = (o) => { const r = {}; for (const k in MOOD) r[k] = Object.assign({}, MOOD[k], o.all, o[k], { id: k }); return r; };
 
@@ -215,9 +219,13 @@
     sad: [120, -104, 0.05, -44, -116, 0.6, 'rest'], shocked: [156, -172, 0.55, -166, -226, -0.15, 'open'], smug: [158, -164, -0.14, -122, -224, 0.42, 'rest'],
     tipsy: [156, -176, 0.45, -172, -160, -0.7, 'open'], love: [152, -126, -0.05, -96, -200, 0.4, 'rest'],
   };
-  const BOA = []; for (let i = 0; i < 13; i++) { const u = i / 12 * 2 - 1; BOA.push([u * 142, -92 - (1 - u * u) * 4 - abs(u) * 38 + (abs(u) > 0.9 ? 16 : 0), 25 + (i * 7 % 5) * 1.6]); }
+  const BOA_L = [[-78, -140, 21], [-102, -131, 24], [-127, -113, 26], [-146, -88, 26], [-155, -58, 25], [-158, -26, 23], [-164, 4, 22], [-160, 34, 20], [-166, 60, 17]], BOA_R = [[86, -140, 21], [110, -131, 24], [135, -113, 26], [154, -88, 26], [163, -58, 25], [166, -26, 23], [160, 4, 20]];
+  const EN_GOWN = 'M-100,-72 C-102,-114 -62,-128 -34,-117 C-16,-110 0,-100 4,-88 C8,-100 24,-110 42,-117 C70,-128 110,-114 108,-72 C106,-36 76,-24 68,8 C74,42 130,58 142,140 L-142,140 C-134,58 -68,42 -62,8 C-68,-24 -98,-36 -100,-72Z';
+  function microphone(c, x, y, r) { at(c, x, y, r, () => { tube(c, 0, 44, 0, 10, 0, -14, 12, '#3a2464', 6); shape(c, 'M-25,-44 C-25,-74 25,-74 25,-44 C25,-22 14,-12 0,-12 C-14,-12 -25,-22 -25,-44Z', '#e6ecf8', LW, () => { fillP(c, 'M6,-80 L40,-80 L40,0 L0,0Z', '#b3bfd8'); strokeP(c, 'M-12,-74 L-12,-10 M0,-74 L0,-10 M12,-74 L12,-10', '#8592b4', 4); }); rr(c, -28, -46, 56, 10, 5, GOLD, 5); }); }
   cast('encora', (c, e, t, talk, b, o) => {
-    const helper = o.look === 'apron'; // after the confession: apron on, gloves off, no boat
+    const helper = o.look === 'apron', stage = o.look === 'stage', glove = helper ? EN_SKIN : stage ? '#ff4f9a' : GLOVE, gloveHi = helper ? '#ffdcc0' : stage ? '#ffa6cc' : '#cf6cdc'; frame(c, 0.8, 130);
+    const fur = stage ? '#ffd36b' : ORCHID, furHi = stage ? '#fff0b8' : '#f79be4', furLo = stage ? '#e09a2a' : '#b844a8';
+    const feather = (list) => { const q = list.map((p, i) => [p[0], p[1] + sin(t * 2 + i * 0.9) * 1.8 + b, p[2]]); puffs(c, q, fur); for (const p of q) { dot(c, p[0] - 4, p[1] - 6, p[2] * 0.6, furHi); curve(c, p[0] - 9, p[1] + 10, p[0], p[1] + 17, p[0] + 9, p[1] + 8, furLo, 3.5); } };
     const p = EN_POSE[e.id], wob = sin(t * 1.3), sway = e.woozy ? sin(t * 1.7) * 0.045 : sin(t * 1.05) * 0.012; c.rotate(sway - (e.id === 'neutral' ? 0.025 : 0));
     const hy = -262 + e.lift * 0.6 + b * 1.6, hx = 2, tilt = e.tilt + sin(t * 1.2) * 0.012;
     // plate halo: hangs crooked, bobs on its own
@@ -232,25 +240,29 @@
     at(c, -60, -20, sw * 0.008, () => shape(c, 'M20,-40 C-66,-44 -92,26 -56,62 C-94,78 -104,112 -86,138 C-104,138 -118,126 -120,110 C-136,150 -112,190 -64,186 C-20,180 10,120 10,30Z', CREAM, LW, () => { strokeP(c, 'M-34,-30 C-70,20 -8,56 -56,96 C-76,116 -64,150 -40,170', ORCHID, 11); strokeP(c, 'M-60,10 C-50,40 -24,60 -34,90 M-84,124 C-72,150 -56,158 -30,156', '#e9bdb6', 5); }));
     at(c, 70, -20, -sw * 0.008, () => shape(c, 'M-20,-40 C56,-40 72,22 40,54 C74,66 84,96 68,118 C82,120 94,110 98,98 C108,140 80,172 40,164 C10,156 -10,110 -10,30Z', CREAM, LW, () => { strokeP(c, 'M26,-30 C56,14 6,52 46,84 C62,106 52,130 34,150', ORCHID, 9); strokeP(c, 'M44,8 C36,36 18,52 26,76', '#e9bdb6', 5); }));
     c.restore();
-    // gown
-    c.save(); c.translate(0, b * 1.2); c.scale(1 + b * 0.004, 1);
-    shape(c, 'M-30,-210 L-34,-130 Q0,-96 42,-130 L40,-210Z', EN_SKIN, LW, () => fillP(c, 'M-40,-200 L-40,-168 Q10,-138 44,-172 L44,-200Z', EN_SH));
-    shape(c, 'M-166,30 C-182,-62 -158,-122 -86,-140 Q0,-64 88,-140 C160,-122 186,-62 170,30Z', gingham(c, 'encora', '#fff6ea', '#f9b9dc', '#ee83c6', 19), LW, () => {
-      fillP(c, 'M60,-140 C90,-60 70,0 40,40 L180,40 L180,-140Z', SHADE); fillP(c, 'M-70,-44 C-50,-62 -28,-48 -30,-34 C-14,-30 -20,-8 -38,-14 C-50,2 -74,-8 -68,-22 C-84,-28 -82,-42 -70,-44Z', '#9a5a26'); dot(c, -88, -8, 5, '#9a5a26'); dot(c, -24, 0, 4, '#9a5a26'); shine(c, -56, -40, 6, 3, -0.4, 0.5);
+    // gown: sweetheart neckline, wasp waist, one hip out
+    c.save(); c.translate(0, b * 1.2); c.scale(1 + b * 0.004, 1); if (e.id !== 'sad') c.transform(1, 0, -0.07, 1, 0, 0);
+    shape(c, 'M-32,-210 L-37,-147 C-70,-139 -114,-136 -130,-104 C-118,-84 -92,-70 -70,-50 L78,-50 C100,-70 126,-84 138,-104 C122,-136 78,-139 46,-147 L42,-210Z', EN_SKIN, LW, () => { fillP(c, 'M-40,-200 L-40,-168 Q10,-138 48,-172 L48,-200Z', EN_SH); strokeP(c, 'M-62,-126 C-40,-122 -22,-128 -12,-136 M70,-126 C50,-122 32,-128 22,-136', EN_SH, 4.5); strokeP(c, 'M5,-104 Q2,-96 4,-82', EN_SH, 4.5); });
+    shape(c, EN_GOWN, stage ? '#6a24ac' : gingham(c, 'encora', '#fff6ea', '#f9b9dc', '#ee83c6', 19), LW, () => {
+      if (stage) for (let i = 0; i < 46; i++) { const x = (i * 67) % 280 - 140, y = (i * 41) % 250 - 116, k = 0.5 + 0.5 * sin(t * 3 + i * 1.7); spark(c, x, y, 4 + k * 6, i % 3 ? '#c98cff' : '#ffe27a', 0); }
+      fillP(c, 'M66,-130 C112,-60 40,-10 46,20 C60,60 100,80 96,150 L170,150 L170,-130Z', SHADE); strokeP(c, 'M-92,-50 C-66,-26 -18,-30 3,-58 C26,-30 76,-26 100,-50', 'rgba(150,30,110,.26)', 6); strokeP(c, 'M-40,-8 L-34,6 M48,-8 L42,6', 'rgba(150,30,110,.3)', 5);
+      at(c, 8, stage ? 70 : 82, 0, () => { fillP(c, 'M-70,-44 C-50,-62 -28,-48 -30,-34 C-14,-30 -20,-8 -38,-14 C-50,2 -74,-8 -68,-22 C-84,-28 -82,-42 -70,-44Z', '#9a5a26'); dot(c, -88, -8, 5, '#9a5a26'); dot(c, -24, 0, 4, '#9a5a26'); shine(c, -56, -40, 6, 3, -0.4, 0.5); }, stage ? 0.6 : 1);
     });
-    if (helper) { shape(c, 'M-62,-98 Q4,-62 70,-98 L84,30 L-78,30Z', '#fffaf0', LW, () => { fillP(c, 'M40,-110 L110,-110 L110,40 L30,40Z', SHADE); }); heart(c, 4, -30, 2, '#ff5f9e', 2.6); }
+    if (stage) strokeP(c, 'M-99,-78 C-98,-114 -60,-127 -34,-117 C-16,-110 0,-100 4,-88 C8,-100 24,-110 42,-117 C68,-127 106,-114 107,-78', GOLD, 6); else strokeP(c, 'M-92,-86 C-86,-110 -56,-118 -36,-109 C-18,-102 -2,-92 4,-78 C10,-92 26,-102 44,-109 C64,-118 94,-110 100,-86', '#fff', 5);
+    if (helper) { shape(c, 'M-58,-74 Q4,-40 66,-74 L60,4 C66,40 96,70 104,140 L-98,140 C-90,70 -60,40 -54,4Z', '#fffaf0', LW, () => fillP(c, 'M30,-110 L130,-110 L130,150 L50,150 C60,80 24,40 30,4Z', SHADE)); heart(c, 4, 70, 2.3, '#ff5f9e', 2.6); }
+    shape(c, 'M-64,0 Q4,20 70,0 L73,22 Q4,44 -66,22Z', helper ? '#ff8fc0' : stage ? GOLD : ORCHID, LW, () => fillP(c, 'M20,-10 L90,-10 L90,50 L14,50Z', 'rgba(120,20,90,.24)'));
+    at(c, 4, 20, wob * 0.04, () => { blob(c, 0, 0, 19, 19, GOLD, 6); blob(c, 0, 0, 12, 12, '#fff', 0); c.lineWidth = 3.6; c.strokeStyle = '#d23a8c'; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 0); c.lineTo(6, 3); c.stroke(); });
     c.restore();
+    strokeP(c, 'M-34,-158 Q6,-136 44,-158', OUT, 17); strokeP(c, 'M-34,-158 Q6,-136 44,-158', stage ? GOLD : '#8d2fa0', 7); blob(c, 6, -144, 8, 9, GOLD, 5);
     // arms, then boa over the shoulders
-    const arm = (d, x, y, w) => { const ex = d * 192, ey = Math.max(-66, y * 0.28 - 16); tube(c, d * 122, -98, d * 176, -42, lerp(d * 122, x, 0.62) + d * 26, lerp(-60, y, 0.42) + 18, 42, EN_SKIN); tube(c, lerp(d * 122, ex, 0.75), -52, ex, ey, x, y, 33, helper ? EN_SKIN : GLOVE); curve(c, lerp(d * 122, ex, 0.75) - 5, -56, ex - 8, ey - 4, x - 7, y, helper ? '#ffdcc0' : '#cf6cdc', 5); };
+    const arm = (d, x, y) => { const ex = d * 196, ey = Math.max(-56, y * 0.28 - 8); tube(c, d * 120, -98, d * 176, -42, lerp(d * 122, x, 0.62) + d * 26, lerp(-60, y, 0.42) + 18, 39, EN_SKIN); feather(d < 0 ? BOA_L.slice(0, 3) : BOA_R.slice(0, 3)); tube(c, lerp(d * 122, ex, 0.78), -50, ex, ey, x, y, 32, glove); curve(c, lerp(d * 122, ex, 0.78) - 5, -54, ex - 8, ey - 4, x - 7, y, gloveHi, 5); };
     const bx = p[0], by = p[1] + b * 2 + sin(t * 1.6) * 2, fx0 = p[3], fy = p[4] + b * 2 + sin(t * 1.9 + 1) * 3;
     const handFront = e.id === 'smug' || e.id === 'love' || e.id === 'shocked' || e.id === 'sad';
-    const left = () => { if (p[6] === 'hip') { hose(c, [-122, -98, -176, -92, -182, -50], 42, EN_SKIN); hose(c, [-172, -76, -206, -46, -184, -18, -164, 0, -122, 2], 33, helper ? EN_SKIN : GLOVE); if (!helper) curve(c, -184, -54, -192, -36, -176, -20, '#cf6cdc', 5); watch(c, -166, -13, 0.75, t, 0); return; } arm(-1, fx0 + sin(p[5]) * -30, fy + 44); watch(c, fx0 + sin(p[5]) * -28, fy + 37, p[5] * 0.7, t, 0); hand(c, fx0, fy, p[5], 1.08, helper ? EN_SKIN : GLOVE, p[6], -1, helper && '#e0245e'); };
+    const left = () => { if (p[6] === 'hip') { hose(c, [-118, -98, -176, -92, -196, -40], 39, EN_SKIN); feather(BOA_L.slice(0, 3)); hose(c, [-190, -58, -214, -14, -182, 14, -158, 32, -116, 40], 32, glove); curve(c, -196, -52, -210, -18, -184, 8, gloveHi, 5); hand(c, -98, 44, 1.75, 1, glove, 'rest', -1, helper && '#e0245e'); watch(c, -146, 32, 1.4, t, 0); return; } arm(-1, fx0 + sin(p[5]) * -30, fy + 44); watch(c, fx0 + sin(p[5]) * -28, fy + 37, p[5] * 0.7, t, 0); hand(c, fx0, fy, p[5], 1.08, glove, p[6], -1, helper && '#e0245e'); };
     const right = () => {
       if (helper) { const q = e.id === 'sad' ? [52, -104, -0.6, 'rest'] : e.id === 'shocked' || e.id === 'happy' ? [166, -226, 0.25, 'open'] : e.id === 'love' ? [100, -196, -0.4, 'rest'] : e.id === 'angry' ? [160, -214, 0.1, 'fist'] : [166, -180, 0.4, 'open'], y = q[1] + b * 2; arm(1, q[0] - sin(q[2]) * 30, y + 44); watch(c, q[0] - sin(q[2]) * 28, y + 37, q[2] * 0.7, t, 1); hand(c, q[0], y, q[2], 1.05, EN_SKIN, q[3], 1, '#e0245e'); return; }
-      arm(1, bx - 34, by + 52); gravyBoat(c, bx, by, p[2] + sin(t * 1.6) * 0.04, t, e.id === 'tipsy' || e.id === 'shocked'); watch(c, bx - 38, by + 41, 0.15, t, 1); hand(c, bx - 42, by + 6, 0.1, 0.95, GLOVE, 'posh', -1); };
-    if (!handFront) left();
-    const boa = BOA.map((q, i) => [q[0], q[1] + sin(t * 2 + i * 0.9) * 1.8 + b, q[2]]); puffs(c, boa, ORCHID); for (const q of boa) { dot(c, q[0] - 4, q[1] - 6, q[2] * 0.6, '#f79be4'); curve(c, q[0] - 10, q[1] + 10, q[0], q[1] + 17, q[0] + 10, q[1] + 8, '#b844a8', 3.5); }
-    at(c, 4, -86, wob * 0.06, () => { blob(c, 0, 4, 19, 19, GOLD, 6); rr(c, -5, -25, 10, 10, 3, GOLD, 5); blob(c, 0, 4, 12, 12, '#fff', 0); c.lineWidth = 3.6; c.strokeStyle = '#d23a8c'; c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 4); c.lineTo(6, 7); c.stroke(); });
+      arm(1, bx - 34, by + 52); if (stage) microphone(c, bx - 42, by - 22, -0.3); else gravyBoat(c, bx, by, p[2] + sin(t * 1.6) * 0.04, t, e.id === 'tipsy' || e.id === 'shocked'); watch(c, bx - 38, by + 41, 0.15, t, 1); hand(c, bx - 42, by + 6, 0.1, 0.95, glove, stage ? 'fist' : 'posh', -1); };
+    feather(BOA_L); feather(BOA_R); if (!handFront) left();
     // head
     c.save(); c.translate(hx, hy); c.rotate(tilt);
     at(c, 14, -128, sin(t * 1.4) * 0.018, () => {
@@ -276,7 +288,7 @@
     c.restore();
     if (handFront) left(); right();
     fx(c, e, t, hx, hy - 10, 124);
-  }, tweak({ all: {}, neutral: { ti: 0.78, to: 0.86, mw: 23, mc: 8, sk: 0.8, bx: 10, br: 3, tilt: -0.075, gx: 0.2, bl: 0.75 }, smug: { mw: 26, wink: 1, bx: 6, bl: 0.8 }, angry: { ti: 0.6 }, happy: { mw: 30 }, sad: { mc: -5, mw: 16 }, tipsy: { ti: 0.7, to: 0.42, mw: 25, mo: 16, tilt: 0.13 } }));
+  }, tweak({ all: {}, neutral: { ti: 0.6, to: 0.7, mw: 23, mc: 8, sk: 0.8, bx: 11, br: 3, tilt: -0.075, gx: 0.2, bl: 0.75 }, smug: { ti: 0.55, to: 0.66, mw: 26, wink: 1, bx: 6, bl: 0.9 }, angry: { ti: 0.6 }, happy: { mw: 30 }, sad: { mc: -5, mw: 16 }, tipsy: { ti: 0.7, to: 0.42, mw: 25, mo: 16, tilt: 0.13 } }));
   const EN_FACE = { cx: 10, ey: 10, dx: 39, w: 27, h: 32, far: 0.92, seed: 1, by: -41, browLate: true, brow: '#a8467e', browW: 6, browL: 21, browO: { out: 0, arch: 12 }, nose: [18, 39, '#f0907c'], noseFn: noseS, my: 61, mx: 16, cheek: '#ff5a6e', eye: { big: 0.84, iris: '#b43fd0', glow: '#ff9ae6', lash: 9, wing: 13, shadow: '#c77bea', lashes: true }, mouth: { lip: '#e8266a', w: 0.84 } };
 
   // ================================================================ MINNIE MUM, founder of Just Enough
@@ -375,18 +387,38 @@
   // ---------------------------------------------------------------- ROSA, the aunt. Yes, THE aunt
   const RO = { skin: '#bf784b', sh: '#9a5239', hair: '#46204a', hhi: '#9450a0', main: '#12b5a6', coat: '#fff0f5', csh: '#e3c3d6' };
   const ROSA_FACE = { cx: 12, ey: 6, dx: 38, w: 26, h: 29, far: 0.91, seed: 4, by: -34, brow: '#2f1436', browW: 8.5, browL: 21, browO: { out: 0, arch: 12 }, nose: [18, 36, '#8f4634'], noseFn: noseS, my: 58, mx: 16, cheek: '#ff5a50', eye: { big: 0.83, iris: '#a8551a', glow: '#ffc04d', lash: 9, wing: 11, lashes: true, shadow: '#e0609a' }, mouth: { lip: '#e03a66', w: 0.84 } };
-  cast('rosa', (c, e, t, talk, b) => {
+  const flower = (c, x, y, k) => at(c, x, y, 0, () => {
+ for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 0.3; blob(c, cos(a) * 13, sin(a) * 13, 12, 12, '#ff5fa2', 5.5); } for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 0.3; blob(c, cos(a) * 11, sin(a) * 11, 10.5, 10.5, '#ff5fa2', 0); } dot(c, 0, 0, 9, '#ff9cc8'); strokeP(c, 'M-5,0 C-4,-7 6,-6 5,1 C4,5 -2,4 -1,0', '#c22a6c', 3.2); 
+  }, k);
+  const RO_DRESS = 'M-108,-74 C-108,-114 -66,-126 -38,-114 C-14,-104 22,-122 50,-146 L90,-139 C112,-122 122,-102 118,-72 C114,-36 84,-24 78,8 C84,42 138,58 148,140 L-140,140 C-132,58 -76,42 -70,8 C-76,-24 -106,-38 -108,-74Z';
+  cast('rosa', (c, e, t, talk, b, o) => {
+    const eve = o.look === 'evening'; frame(c, 0.84, 130);
     const hy = -238 + e.lift * 0.6 + b * 1.6, sw = sin(t * 1.8) * 2.5, big = e.id === 'happy' || e.id === 'shocked';
     c.save(); c.translate(0, hy); c.rotate(e.tilt); puffs(c, [[-84, -36, 34], [-102, 0, 36], [-100 + sw * 0.4, 42, 36], [-82 + sw, 78, 32], [86, -34, 30], [102, 0, 32], [100 + sw * 0.4, 42, 33], [84 + sw, 76, 29]], RO.hair); for (const [x, y, q] of [[-124, -26, -0.9], [-128, 44, -1.5], [126, -24, 1], [122, 50, 1.6]]) at(c, x, y, q + sin(t * 2 + x) * 0.08, () => { strokeP(c, 'M0,16 C-14,0 -14,-18 0,-20 C10,-20 8,-8 0,-10', OUT, 15); strokeP(c, 'M0,16 C-14,0 -14,-18 0,-20 C10,-20 8,-8 0,-10', RO.hhi, 4.5); }); strokeP(c, 'M-120,-12 C-124,-26 -112,-34 -104,-32 M-120,36 C-124,24 -116,18 -108,18 M-98,80 C-102,70 -94,64 -88,64 M98,-22 C106,-24 112,-18 112,-10 M104,28 C112,26 118,32 116,40', RO.hhi, 6); c.restore();
-    neckOf(c, RO.skin, RO.sh, 37, hy + 50);
-    jacket(c, b, 138, RO.coat, RO.csh, RO.main); shape(c, 'M-60,-140 L4,-98 L-20,-74 L-76,-112Z', RO.coat, 6); shape(c, 'M70,-140 L6,-98 L34,-74 L84,-112Z', RO.csh, 6);
-    const sleeve = (d, ex, ey, bx, by) => { hose(c, [d * 132, -90, d * 172, -84, ex, ey, lerp(ex, bx, 0.6), lerp(ey, by, 0.6), bx, by], 52, d > 0 ? RO.csh : RO.coat); at(c, bx, by, Math.atan2(by - ey, bx - ex) + Math.PI / 2, () => rr(c, -33, -11, 66, 22, 9, RO.coat, 6)); };
+    // strong shoulders, narrow waist
+    c.save(); c.scale(1 + b * 0.004, 1 + b * 0.004); if (e.id === 'smug') c.transform(1, 0, -0.07, 1, 0, 0);
+    shape(c, `M-37,${hy + 50} L-43,-143 C-84,-138 -134,-136 -150,-100 C-136,-80 -98,-70 -76,-46 L84,-46 C106,-70 144,-80 158,-100 C142,-136 92,-138 53,-143 L46,${hy + 50}Z`, RO.skin, LW, () => { fillP(c, 'M-60,-200 L70,-200 L70,-168 Q10,-134 -60,-168Z', RO.sh); strokeP(c, 'M-76,-124 C-50,-120 -28,-126 -14,-134 M86,-124 C60,-120 38,-126 26,-134', RO.sh, 5); strokeP(c, 'M5,-98 Q2,-88 4,-70', RO.sh, 4.5); });
+    if (eve) shape(c, RO_DRESS, '#d4204f', LW, () => { fillP(c, 'M70,-150 C120,-60 46,-14 50,20 C64,60 104,80 100,150 L170,150 L170,-150Z', 'rgba(90,0,60,.3)'); strokeP(c, 'M-94,-50 C-68,-26 -18,-30 3,-56 C28,-30 78,-26 104,-50', 'rgba(90,0,60,.32)', 6); strokeP(c, 'M-60,56 C-30,74 40,70 74,44 M-82,92 C-40,108 40,104 92,78', 'rgba(90,0,60,.28)', 6); strokeP(c, 'M-84,-92 C-78,-108 -60,-112 -46,-108', '#ff7f9c', 7); });
+    else {
+      shape(c, 'M-82,-139 L2,-70 L92,-139 C112,-134 118,-112 118,-78 C116,-40 88,-28 82,10 L-74,10 C-80,-28 -108,-40 -110,-78 C-110,-112 -102,-134 -82,-139Z', RO.coat, LW, () => { fillP(c, 'M74,-150 C110,-80 60,-30 50,20 L150,20 L150,-150Z', RO.csh); strokeP(c, 'M-100,-58 C-74,-32 -20,-34 3,-60 C28,-34 80,-32 108,-58', RO.csh, 7); strokeP(c, 'M3,-66 C-8,-44 -22,-26 -40,-12', OUT, 4.5); });
+      shape(c, 'M-82,-139 L2,-70 L-16,-50 L-96,-112Z', RO.coat, 6); shape(c, 'M92,-139 L2,-70 L26,-48 L106,-112Z', RO.csh, 6);
+      shape(c, 'M-88,-24 Q4,-2 96,-24 C86,0 82,14 88,34 C102,60 138,80 148,140 L-140,140 C-130,80 -94,60 -80,34 C-74,14 -78,0 -88,-24Z', RO.main, LW, () => { fillP(c, 'M50,-30 C40,0 44,30 62,60 C84,90 96,110 96,150 L170,150 L170,-30Z', 'rgba(30,10,80,.22)'); strokeP(c, 'M-84,-13 Q4,9 92,-13', '#ffd23e', 6); for (const y of [12, 32, 52]) for (const x of [-20, 28]) { dot(c, x, y, 7, OUT); dot(c, x, y, 4, '#ffd23e'); } });
+      // her old stage mask, tucked in the waistband. Nobody ask
+      at(c, -84, 54, 0.22 + sw * 0.01, () => { shape(c, 'M-28,-30 C-34,4 -24,32 0,42 C24,32 34,4 28,-30 C10,-38 -10,-38 -28,-30Z', '#ff5fa2', 6, () => { fillP(c, 'M-6,-44 L6,-44 L4,50 L-4,50Z', '#ffd23e'); fillP(c, 'M4,-50 L40,-50 L40,50 L8,50Z', 'rgba(90,0,90,.22)'); }); for (const d of [-1, 1]) { blob(c, d * 12, -8, 9.5, 8, '#ffd23e', 3); blob(c, d * 12, -8, 5.5, 4.5, OUT, 0); } blob(c, 0, 18, 8, 4.5, OUT, 0); });
+    }
+    if (eve) { shape(c, 'M-74,0 Q4,20 80,0 L82,20 Q4,42 -76,20Z', '#ffc52e', LW, () => fillP(c, 'M20,-10 L100,-10 L100,50 L14,50Z', 'rgba(170,70,0,.3)')); blob(c, 3, 19, 25, 20, '#ffe27a', 6); at(c, 3, 19, 0, () => { blob(c, 0, -6, 5.5, 7, '#d4204f', 0); rr(c, -2, -2, 4, 15, 2, '#d4204f', 0); }); }
+    c.restore();
     const spoon = (x, y, r) => at(c, x, y, r, () => { tube(c, 0, 60, 0, 0, 0, -30, 9, '#d99a54', 6); blob(c, 0, -54, 21, 29, '#e8b26c', LW); blob(c, 1, -52, 12, 19, '#c9823c', 0); });
+    // toned bare arms: shoulder cap, upper arm, forearm
+    const guns = (d, q, w) => { hose(c, [d * 138, -96, ...q], w || 41, RO.skin); curve(c, d * 128, -78, d * 144, -66, d * 160, -80, RO.sh, 4.5); };
+    const cuff = (x, y, r) => at(c, x, y, r, () => { rr(c, -26, -9, 52, 18, 7, '#ffc52e', 6); shine(c, -10, -3, 7, 2.5, 0, 0.7); });
+    const nails = eve ? '#d4204f' : '#ff5fa2';
     if (big) { // double biceps, because she can
-      for (const d of [-1, 1]) { const open = e.id === 'shocked', hx = d * (open ? 168 : 146), yy = -208 + sin(t * 3) * 2; if (!open && d > 0) spoon(hx, yy, 0.35); tube(c, d * 172, -60, d * 204, -120, hx, yy + 34, 37, RO.skin); if (!open) curve(c, d * 176, -112, d * 170, -134, d * 160, -140, RO.sh, 5); sleeve(d, d * 172, -54, d * 180, -88); hand(c, hx, yy, open ? d * 0.25 : d * -0.15, 1.16, RO.skin, open ? 'open' : 'fist', d, open && '#ff5fa2'); }
-    } else if (e.id === 'love') { spoon(150, -120, 0.3); tube(c, 170, -30, 176, -70, 154, -92, 36, RO.skin); sleeve(1, 166, -18, 168, -48); hand(c, 150, -120, 0.12, 1.12, RO.skin, 'fist', -1); tube(c, -170, -28, -120, -20, -62, -62, 36, RO.skin); sleeve(-1, -168, -26, -132, -28); hand(c, -32, -82, 0.95, 1.14, RO.skin, 'rest', -1, '#ff5fa2'); }
+      for (const d of [-1, 1]) { const open = e.id === 'shocked', hx = d * (open ? 186 : 150), yy = -206 + sin(t * 3) * 2; if (!open && d > 0) spoon(hx, yy, 0.35); hose(c, [d * 138, -98, d * 176, -112, d * 200, -62, d * 222, -110, hx, yy + 34], 42, RO.skin); curve(c, d * 150, -114, d * 172, -124, d * 188, -100, RO.sh, 5); cuff(lerp(d * 206, hx, 0.75), -158, d * -0.4); hand(c, hx, yy, open ? d * 0.25 : d * -0.15, 1.16, RO.skin, open ? 'open' : 'fist', d, open && nails); }
+    } else if (e.id === 'love') { spoon(156, -120, 0.3); guns(1, [186, -80, 184, -30, 188, -66, 158, -92]); hand(c, 156, -120, 0.12, 1.12, RO.skin, 'fist', -1); guns(-1, [-190, -70, -178, -14, -130, -20, -62, -70]); cuff(-104, -42, 1.1); hand(c, -32, -90, 0.95, 1.14, RO.skin, 'rest', -1, nails); }
+    else if (e.id === 'smug') { spoon(134, -132, 0.45); guns(1, [196, -80, 192, -26, 190, -66, 142, -104]); cuff(160, -86, -0.75); hand(c, 132, -130, -0.25, 1.12, RO.skin, 'fist', -1); guns(-1, [-200, -76, -202, -14, -168, 22, -112, 30]); cuff(-146, 18, 1.2); hand(c, -86, 34, 1.75, 1.08, RO.skin, 'rest', -1, nails); }
     else { // arms folded: the default aunt position
-      const y = b * 1.5 + (e.id === 'sad' ? 10 : 0); spoon(92, -112 + y, 0.5); tube(c, 168, -32 + y, 60, -42 + y, -66, -76 + y, 37, RO.skin); sleeve(1, 166, -30 + y, 130, -36 + y); tube(c, -166, -26 + y, -60, -8 + y, 58, -58 + y, 38, RO.skin); sleeve(-1, -166, -24 + y, -126, -20 + y); curve(c, -96, -4 + y, -50, -4 + y, 10, -26 + y, RO.sh, 5); hand(c, 84, -74 + y, 0.95, 1.12, RO.skin, 'rest', -1, '#ff5fa2');
+      const y = 18 + b * 1.5 + (e.id === 'sad' ? 8 : 0); spoon(96, -100 + y, 0.5); guns(1, [186, -64, 170, -28 + y, 60, -36 + y, -60, -66 + y]); guns(-1, [-182, -60, -164, -22 + y, -60, -2 + y, 58, -48 + y]); cuff(16, -34 + y, 1.2); curve(c, -104, -2 + y, -60, 0 + y, -20, -12 + y, RO.sh, 5); hand(c, 86, -64 + y, 0.95, 1.12, RO.skin, 'rest', -1, nails);
     }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.3) * 0.01);
     shape(c, 'M-82,-26 C-88,22 -74,50 -42,70 C-20,84 4,91 18,90 C34,89 50,76 62,60 C80,38 85,12 82,-22 C82,-80 44,-102 0,-102 C-48,-102 -82,-80 -82,-26Z', RO.skin, LW, () => { fillP(c, 'M82,-60 C84,18 60,56 8,78 L10,110 L110,90 L110,-60Z', RO.sh); fillP(c, 'M-90,-110 L90,-110 L84,-24 C60,-56 30,-60 4,-62 C-30,-40 -70,-38 -84,-2Z', RO.sh); });
@@ -394,13 +426,15 @@
     for (const d of [-1, 1]) at(c, d * 84 + 2, 38, sin(t * 2.2 + d) * 0.12, () => { c.beginPath(); c.arc(0, 16, 17, 0, TAU); c.lineWidth = 16; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6.5; c.strokeStyle = '#ffd23e'; c.stroke(); });
     puffs(c, [[-76, -46, 20], [-50, -64, 23], [-18, -73, 24], [20, -76, 23], [54, -67, 22], [79, -43, 17]], RO.hair); strokeP(c, 'M-60,-46 C-62,-58 -52,-64 -44,-62 M-28,-56 C-28,-68 -18,-72 -10,-70 M44,-52 C44,-62 54,-66 60,-62', RO.hhi, 5.5); puffs(c, [[-86, -12, 12]], RO.hair);
     brows(c, ROSA_FACE, e);
-    at(c, 4, -74, 0.07 + sw * 0.006, () => {
+    if (eve) { // no hat tonight
+      puffs(c, [[-64, -84, 27], [-30, -106, 31], [12, -112, 33], [52, -98, 29], [80, -72, 24], [-84, -56, 22], [-44, -70, 22], [0, -80, 24], [42, -74, 22]], RO.hair); strokeP(c, 'M-76,-84 C-78,-100 -62,-106 -52,-100 M-38,-110 C-36,-126 -16,-128 -10,-116 M18,-118 C22,-134 42,-128 44,-116 M60,-92 C66,-104 80,-98 80,-86 M-20,-84 C-18,-94 -4,-96 0,-88', RO.hhi, 6); flower(c, -70, -62, 1.5); brows(c, ROSA_FACE, e);
+    } else at(c, 4, -74, 0.07 + sw * 0.006, () => {
       shape(c, 'M-72,-16 C-128,-26 -140,-84 -100,-118 C-72,-150 -20,-146 6,-134 C50,-158 120,-140 150,-96 C176,-56 156,-12 110,-8 L72,-8Z', WHITE, LW, () => { fillP(c, 'M90,-160 C150,-90 110,-50 20,-20 L180,10 L190,-160Z', RO.csh); strokeP(c, 'M-34,-24 C-44,-60 -56,-76 -70,-90 M10,-24 C10,-60 14,-84 26,-100 M52,-20 C66,-50 92,-66 116,-66', '#dcb8cf', 7); shine(c, -90, -98, 10, 20, 0.7, 0.95); });
       shape(c, 'M-84,12 C-40,26 40,26 86,12 L82,-24 C40,-12 -40,-12 -80,-24Z', RO.main, LW, () => { fillP(c, 'M30,-40 L100,-40 L100,40 L20,40Z', 'rgba(30,10,80,.22)'); strokeP(c, 'M-70,-10 C-56,-5 -40,-2 -24,-1', '#8ff0e0', 5); });
-      at(c, -58, -4, t * 0.1 % 1 * 0, () => { for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 0.3; blob(c, cos(a) * 13, sin(a) * 13, 12, 12, '#ff5fa2', 5.5); } for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 0.3; blob(c, cos(a) * 11, sin(a) * 11, 10.5, 10.5, '#ff5fa2', 0); } dot(c, 0, 0, 9, '#ff9cc8'); strokeP(c, 'M-5,0 C-4,-7 6,-6 5,1 C4,5 -2,4 -1,0', '#c22a6c', 3.2); });
+      flower(c, -58, -4, 1);
     });
     c.restore(); fx(c, e, t, 2, hy - 2, 124);
-  }, tweak({ neutral: { ti: 0.9, to: 0.9, mc: 8, sk: 0.6, mw: 21, bx: 8, bl: 0.75 }, angry: { mw: 25 }, sad: { mc: -5 } }));
+  }, tweak({ neutral: { ti: 0.9, to: 0.9, mc: 8, sk: 0.6, mw: 21, bx: 8, bl: 0.75 }, angry: { mw: 25 }, sad: { mc: -5 }, smug: { ti: 0.46, to: 0.6, mw: 24, bl: 0.9, tilt: -0.1, bx: 12 } }));
 
   // ---------------------------------------------------------------- BARON, nobility, probably
   const BA = { skin: '#ffdcc6', sh: '#eeae9c', hair: '#f7f3ff', hsh: '#d3c8e6', main: '#f5b81f', coat: '#fffbea', csh: '#e6d8c6' };
@@ -438,33 +472,34 @@
   }, tweak({ neutral: { ti: 0.3, to: 0.2, br: 2 }, happy: { ti: 0.62, to: 0.6, mo: 15, mw: 22, br: 7 }, angry: { ti: 0.36, to: 0.6, mo: 0, ba: 11 }, sad: { ti: 0.72, to: 0.42 }, shocked: { ti: 1.2, to: 1.2, br: 22, mo: 24, mw: 15 }, smug: { ti: 0.36, to: 0.44 }, tipsy: { ti: 0.4, to: 0.2, mo: 8 }, love: { ti: 0.95, to: 0.86, mo: 12 } }));
 
   // ---------------------------------------------------------------- BANDIT, allegedly a chef
-  const BN = { fur: '#a9a5c2', sh: '#837ea2', dark: '#3d3850', main: '#5b5cf0', white: '#f7f3ff' };
-  const BANDIT_FACE = { cx: 10, ey: 0, dx: 42, w: 24, h: 25, far: 0.92, seed: 6, by: -38, brow: '#f7f3ff', browW: 8, browL: 17, browO: { out: 7, arch: 8 }, my: 50, mx: 15, cheek: '#ff6f8e', eye: { iris: '#e09a10', glow: '#ffe66b', lash: 7, wing: 6 }, mouth: { teeth: 'fang', w: 0.9 } };
+  const BN = { fur: '#e5627c', sh: '#b94266', paw: '#6e2a52', main: '#5b5cf0', white: '#fff4e8' };
+  const BANDIT_FACE = { cx: 10, ey: 0, dx: 42, w: 24, h: 25, far: 0.92, seed: 6, by: -40, browLate: true, brow: '#6e2a52', browW: 8, browL: 17, browO: { out: 0, arch: 8 }, my: 64, mx: 16, cheek: '#ff4f78', bx: 0.5, br: 15, eye: { big: 0.82, iris: '#e08a10', glow: '#ffec7a', lash: 8, wing: 13 }, mouth: { teeth: 'fang', w: 0.88 } };
   const BN_POSE = { neutral: [null, [134, -140, 0.1, 'posh']], happy: [[-158, -206, -0.2, 'open'], [160, -202, 0.2, 'open']], angry: [[-156, -170, 0, 'fist'], [156, -164, 0, 'fist']], sad: [[-36, -74, 0.8, 'rest'], [50, -74, -0.8, 'rest']], shocked: [[-164, -218, -0.15, 'open'], [166, -214, 0.15, 'open']], smug: [null, [138, -140, 0.1, 'open']], tipsy: [null, [134, -130, 0.3, 'open']], love: [[-76, -168, 0.4, 'rest'], [90, -166, -0.4, 'rest']] };
   cast('bandit', (c, e, t, talk, b) => {
     const hy = -232 + e.lift * 0.8 + b * 1.6, lag = sin(t * 2.2) * 3, p = BN_POSE[e.id], w = sin(t * 2.6) * 9;
-    // tail
-    at(c, 118, 6, 0.1 + w * 0.006, () => { const T = 'M-34,10 C10,-10 14,-70 10,-120 C8,-170 60,-196 82,-160 C104,-116 78,-20 30,30Z'; shape(c, T, BN.fur, LW, () => { strokeP(c, 'M-6,-14 L70,16 M4,-72 L96,-44 M4,-128 L100,-104', BN.dark, 24); fillP(c, 'M0,-150 L110,-140 L90,-210 L0,-210Z', BN.dark); }); });
-    c.save(); c.translate(0, hy); c.rotate(e.tilt); const er = e.id === 'sad' ? 0.5 : e.id === 'angry' ? 0.3 : e.id === 'shocked' ? -0.15 : 0; for (const d of [-1, 1]) at(c, d * 88, -64, d * (0.62 + er + (sin(t * 0.9 + d) > 0.96 ? 0.12 : 0)), () => { shape(c, 'M-34,30 C-40,-24 -18,-50 0,-52 C20,-50 40,-24 34,30Z', BN.sh, LW); fillP(c, 'M-18,26 C-22,-12 -10,-30 0,-32 C12,-30 22,-12 18,26Z', '#ffb3c8'); }); c.restore();
+    // tail: an enormous plume, one solid cream tip
+    at(c, 96, 10, w * 0.005, () => { const T = 'M-30,20 C70,36 118,-30 110,-118 C106,-176 74,-206 66,-268 C22,-236 -8,-190 2,-128 C8,-80 0,-40 -30,20Z'; shape(c, T, BN.fur, LW, () => { fillP(c, 'M70,-230 C70,-120 70,-40 10,30 L130,40 L130,-230Z', BN.sh); fillP(c, 'M-20,-166 L16,-156 L34,-186 L56,-150 L76,-182 L92,-152 L130,-176 L130,-290 L-20,-290Z', '#fff0e2'); fillP(c, 'M66,-270 C66,-220 92,-190 92,-152 L130,-176 L130,-280Z', '#f2d3c8'); strokeP(c, 'M22,-120 C20,-90 22,-70 12,-40 M50,-112 C54,-84 50,-60 40,-36', BN.sh, 6); }); });
     neckOf(c, BN.fur, BN.sh, 42, hy + 50);
     jacket(c, b, 112, '#eef0ff', '#c9cbec', BN.main, { badge: () => { at(c, 46, -30, 0.14, () => { rr(c, -17, -14, 34, 28, 4, '#ffd23e', 5); strokeP(c, 'M-11,-8 L-5,-8 M3,-8 L10,-8 M-11,8 L-5,8 M3,8 L10,8', OUT, 2.6); }); } });
-    const arm = (d, q) => { const y = q[1] + b * 2, hx = q[0] - sin(q[2]) * 32, yy = y + 34, ex = d * 184, ey = Math.max(-34, yy * 0.2 - 20); tube(c, d * 108, -86, d * 162, -80, ex, ey, 38, d > 0 ? '#c9cbec' : '#eef0ff'); tube(c, ex, ey, (ex + hx) / 2 + d * 10, (ey + yy) / 2 + 10, hx, yy, 30, BN.fur); hand(c, q[0], y, q[2], 1.06, BN.dark, q[3], -d); };
+    const arm = (d, q) => { const y = q[1] + b * 2, hx = q[0] - sin(q[2]) * 32, yy = y + 34, ex = d * 184, ey = Math.max(-34, yy * 0.2 - 20); tube(c, d * 108, -86, d * 162, -80, ex, ey, 38, d > 0 ? '#c9cbec' : '#eef0ff'); tube(c, ex, ey, (ex + hx) / 2 + d * 10, (ey + yy) / 2 + 10, hx, yy, 30, BN.fur); hand(c, q[0], y, q[2], 1.06, BN.paw, q[3], -d); };
     const coin = e.id === 'neutral' || e.id === 'smug' || e.id === 'tipsy';
     if (coin) { tube(c, -110, -86, -170, -60, -152, 30, 38, '#eef0ff'); arm(1, p[1]); const h = e.id === 'neutral' ? 0 : abs(sin(t * 2.4)), k = e.id === 'neutral' ? 0.95 : abs(cos(t * 7)) * 0.85 + 0.15; at(c, p[1][0] + (e.id === 'neutral' ? 2 : 4), p[1][1] - (e.id === 'neutral' ? 30 : 54) - h * 46 + b * 2, 0.15, () => { c.scale(k, 1); blob(c, 0, 0, 23, 23, '#ffc52e', 6); blob(c, 0, 0, 14, 14, '#ffe27a', 0); star(c, 0, 0, 5, 9, 4, -Math.PI / 2, '#d88a10', 0); }); }
     else if (e.id !== 'love') { arm(-1, p[0]); arm(1, p[1]); }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.5) * 0.014);
-    shape(c, 'M-92,-40 C-100,-8 -118,14 -128,34 C-112,36 -104,40 -100,44 C-108,54 -110,60 -112,66 C-92,66 -74,74 -50,82 C-20,96 30,96 56,82 C78,74 96,66 116,64 C112,58 110,52 104,44 C112,38 120,34 128,32 C116,12 104,-8 96,-40 C86,-88 46,-104 0,-104 C-46,-104 -84,-88 -92,-40Z', BN.fur, LW, () => {
-      fillP(c, 'M90,-60 C94,20 70,64 10,84 L10,120 L140,100 L140,-60Z', BN.sh); fillP(c, 'M-100,-110 L100,-110 L96,-44 L-100,-40Z', BN.sh);
-      fillP(c, 'M10,-34 C-20,-58 -80,-48 -96,-8 C-104,16 -124,30 -130,40 C-90,48 -50,50 -22,34 C-8,24 2,10 10,4 C20,10 28,22 42,32 C68,48 100,44 132,36 C120,26 108,14 102,-10 C88,-50 38,-56 10,-34Z', BN.dark);
-      fillP(c, 'M15,12 C-18,20 -42,50 -34,74 C-20,96 46,96 62,72 C68,48 46,20 15,12Z', BN.white); fillP(c, 'M15,-60 C8,-40 8,-10 15,10 C22,-10 22,-40 15,-60Z', '#d7d3ea');
+    shape(c, 'M-82,-50 C-90,-16 -104,4 -134,16 C-118,24 -112,30 -110,35 C-120,44 -126,52 -130,62 C-106,60 -84,64 -66,74 C-44,92 -12,108 17,108 C42,108 62,92 82,73 C98,63 114,59 136,60 C132,50 126,43 116,34 C120,28 126,22 138,14 C112,2 98,-18 90,-50 C80,-90 44,-104 2,-104 C-42,-104 -74,-90 -82,-50Z', BN.fur, LW, () => {
+      fillP(c, 'M-100,-110 L110,-110 L98,-44 L-92,-40Z', BN.sh); strokeP(c, 'M15,-58 C12,-30 12,-10 16,16', '#f58aa0', 10);
+      fillP(c, 'M-150,8 C-112,30 -76,42 -46,40 C-20,38 -4,24 3,6 C7,22 12,30 17,32 C22,30 26,22 30,6 C36,24 52,38 76,39 C102,40 124,26 150,6 L150,130 L-150,130Z', BN.white); fillP(c, 'M150,20 C112,42 88,60 62,82 C46,98 30,106 14,110 L150,130Z', '#f2d3c8');
     });
     face(c, BANDIT_FACE, e, t, talk);
-    shape(c, 'M-2,26 C2,18 28,18 32,26 C30,38 20,42 15,42 C10,42 0,38 -2,26Z', OUT, 0); shine(c, 9, 26, 5, 2.6, -0.2, 0.9);
-    for (const d of [-1, 1]) for (let i = 0; i < 2; i++) curve(c, 15 + d * 34, 48 + i * 11, 15 + d * 58, 46 + i * 12, 15 + d * 82, 50 + i * 17 + sin(t * 3 + i) * 1.5, OUT, 3.4);
+    shape(c, 'M5,35 C8,29 25,29 28,35 C27,44 20,48 16,48 C12,48 6,44 5,35Z', OUT, 0); shine(c, 12, 35, 4, 2.2, -0.2, 0.9);
+    for (const d of [-1, 1]) for (let i = 0; i < 2; i++) curve(c, 16 + d * 40, 60 + i * 9, 16 + d * 58, 57 + i * 11, 16 + d * 76, 60 + i * 15 + sin(t * 3 + i) * 1.5, OUT, 3);
     brows(c, BANDIT_FACE, e);
     at(c, 4, -68, 0.07 + lag * 0.006, () => {
-      shape(c, 'M-74,-14 C-116,-24 -134,-70 -104,-106 C-88,-148 -34,-156 -8,-138 C22,-176 98,-164 112,-112 C144,-84 126,-22 80,-12Z', WHITE, LW, () => { fillP(c, 'M66,-180 C120,-110 100,-50 30,-10 L160,0 L160,-180Z', WSH); strokeP(c, 'M-34,-24 C-38,-52 -50,-72 -62,-84 M6,-24 C6,-60 0,-84 -8,-96', '#cdbfe0', 7); shine(c, -82, -92, 9, 18, 0.6, 0.95); });
-      at(c, 52, -92, 0.28, () => { rr(c, -21, -19, 42, 38, 5, '#ffd23e', 5.5); strokeP(c, 'M-14,-26 L-14,-14 M0,-26 L0,-14 M14,-26 L14,-14 M-14,14 L-14,26 M0,14 L0,26 M14,14 L14,26', OUT, 3.4); });
+      shape(c, 'M-56,-14 C-84,-30 -92,-82 -70,-112 C-56,-146 -20,-152 0,-136 C24,-168 74,-156 80,-114 C98,-84 86,-30 62,-12Z', WHITE, LW, () => { fillP(c, 'M46,-180 C80,-110 70,-50 20,-10 L130,0 L130,-180Z', WSH); strokeP(c, 'M-24,-24 C-26,-52 -34,-72 -42,-84', '#cdbfe0', 7); shine(c, -62, -98, 7, 16, 0.4, 0.95); });
+      at(c, 18, -86, 0.2, () => { rr(c, -21, -19, 42, 38, 5, '#ffd23e', 5.5); strokeP(c, 'M-14,-26 L-14,-14 M0,-26 L0,-14 M14,-26 L14,-14 M-14,14 L-14,26 M0,14 L0,26 M14,14 L14,26', OUT, 3.4); });
+      const er = { sad: 0.95, angry: 0.6, shocked: -0.1, love: 0.3, tipsy: 0.45, happy: 0.06 }[e.id] || 0; // the ears do half the acting
+      for (const d of [-1, 1]) at(c, d * 66 + 2, 0, d * (0.14 + er * (e.id === 'tipsy' && d < 0 ? 0.1 : 1) + (sin(t * 0.9 + d) > 0.96 ? 0.14 : 0) + sin(t * 1.5 + d) * 0.015), () => { c.scale(d, 1);
+        shape(c, 'M-40,14 C-42,-50 -22,-104 22,-142 C50,-100 58,-40 46,20Z', BN.fur, LW, () => { fillP(c, 'M22,-150 C30,-100 40,-40 28,30 L70,30 L70,-150Z', BN.sh); fillP(c, 'M-20,20 C-22,-36 -8,-74 18,-104 C32,-70 36,-30 28,20Z', '#fff0e2'); fillP(c, 'M-2,20 C-4,-20 4,-52 18,-78 C26,-50 28,-20 22,20Z', '#ffb0b8'); fillP(c, 'M-50,-96 L0,-92 L14,-104 L28,-90 L70,-96 L70,-160 L-50,-160Z', BN.paw); }); });
       shape(c, 'M-86,12 C-40,26 40,26 90,12 L86,-26 C40,-14 -40,-14 -82,-26Z', BN.main, LW, () => { fillP(c, 'M30,-40 L110,-40 L110,40 L20,40Z', 'rgba(30,10,60,.25)'); strokeP(c, 'M-72,-12 C-54,-6 -34,-3 -14,-2', '#aab0ff', 5); });
     });
     c.restore(); if (e.id === 'love') { arm(-1, p[0]); arm(1, p[1]); }
@@ -571,32 +606,49 @@
 
   // ---------------------------------------------------------------- COLETTE PAN, critic. It is in the name
   const CO = { skin: '#ffe2d2', sh: '#f0b3a8', hair: '#33204f', hhi: '#7455b8', red: '#e0304a', suit: '#4b3168', ssh: '#35214f' };
-  const COLETTE_FACE = { cx: 12, ey: 14, dx: 37, w: 25, h: 28, far: 0.91, seed: 9, by: -27, browLate: true, brow: '#33204f', browW: 6, browL: 20, browO: { out: 0, arch: 12 }, nose: [18, 41, '#f0948a'], noseFn: noseS, my: 61, mx: 16, bx: 0.3, br: 14, cheek: '#ff6a80', eye: { big: 0.82, iris: '#a81f58', glow: '#ff86ac', heart: '#ffd23e', lash: 8, wing: 14, lashes: true, shadow: '#a678d8' }, mouth: { lip: '#d81f42', w: 0.72 } };
-  cast('colette', (c, e, t, talk, b) => {
+  const COLETTE_FACE = { cx: 12, ey: 14, dx: 37, w: 25, h: 28, far: 0.91, seed: 9, by: -27, browLate: true, brow: '#b898f5', browW: 6, browL: 19, browO: { out: 7, arch: 12 }, nose: [18, 41, '#f0948a'], noseFn: noseS, my: 61, mx: 16, bx: 0.3, br: 14, cheek: '#ff6a80', eye: { big: 0.82, iris: '#a81f58', glow: '#ff86ac', heart: '#ffd23e', lash: 8, wing: 14, lashes: true, shadow: '#a678d8' }, mouth: { lip: '#d81f42', w: 0.72 } };
+  cast('colette', (c, e, t, talk, b, o) => {
+    const off = o.look === 'blouse'; frame(c, 0.88, 120);
     const hy = -236 + e.lift * 0.6 + b * 1.5, sw = sin(t * 1.6) * 3;
     c.save(); c.translate(2, hy); c.rotate(e.tilt); shape(c, 'M-80,-60 C-112,-20 -112,40 -104,84 C-84,92 -58,86 -40,72 L50,72 C66,92 92,100 112,96 C104,60 112,-20 84,-60Z', CO.hair, LW, () => strokeP(c, 'M-98,0 C-100,30 -98,56 -92,74 M96,0 C98,40 98,66 102,86', CO.hhi, 6)); c.restore();
-    neckOf(c, CO.skin, CO.sh, 25, hy + 50); torso(c, b, 92, -126, CO.suit, CO.ssh);
-    shape(c, 'M-40,-126 L-12,-40 L-34,40 L-70,40 L-62,-70 L-84,-84Z', CO.suit, 5.5); shape(c, 'M52,-126 L24,-40 L44,40 L80,40 L72,-70 L94,-84Z', CO.ssh, 5.5); shape(c, 'M-38,-124 L6,-20 L50,-124Z', '#fff', 5.5, () => fillP(c, 'M16,-130 L60,-130 L10,-10Z', WSH));
-    // scarf
-    at(c, 40, -118, 0.1 + sw * 0.012, () => shape(c, 'M-20,-8 C-10,30 -16,70 -4,108 L12,100 L22,112 L38,98 C28,60 30,24 22,-14Z', CO.red, LW, () => { fillP(c, 'M10,-20 L60,-20 L60,120 L16,120Z', 'rgba(90,0,50,.28)'); strokeP(c, 'M-14,72 L36,62 M-12,84 L38,74', '#ffd23e', 5); }));
-    shape(c, 'M-56,-158 C-72,-130 -48,-102 4,-98 C58,-100 84,-130 66,-158 C40,-134 -28,-134 -56,-158Z', CO.red, LW, () => { fillP(c, 'M20,-160 L90,-160 L90,-90 L14,-90Z', 'rgba(90,0,50,.28)'); strokeP(c, 'M-50,-136 C-30,-116 -4,-112 20,-112', '#ff8296', 5); });
+    c.save(); c.scale(1 + b * 0.004, 1 + b * 0.004); if (e.id === 'neutral' || e.id === 'smug' || e.id === 'love') c.transform(1, 0, -0.06, 1, 0, 0);
+    shape(c, `M-25,${hy + 50} L-30,-142 L-84,-126 L-52,-40 L62,-40 L92,-126 L42,-142 L35,${hy + 50}Z`, CO.skin, LW, () => { fillP(c, 'M-50,-200 L60,-200 L60,-168 Q10,-138 -50,-168Z', CO.sh); strokeP(c, 'M-54,-124 C-36,-120 -20,-126 -10,-132 M64,-124 C46,-120 30,-126 20,-132', CO.sh, 4.5); strokeP(c, 'M5,-94 Q2,-86 4,-70', CO.sh, 4.5); });
+    const skirt = off ? '#2f2350' : '#2b1838'; shape(c, 'M-62,4 C-62,40 -106,60 -118,140 L128,140 C118,60 74,40 70,4Z', skirt, LW, () => { fillP(c, 'M36,0 C50,50 84,80 84,150 L150,150 L150,0Z', 'rgba(10,0,30,.35)'); strokeP(c, 'M-60,40 C-78,60 -92,84 -98,120', '#5d4590', 6); });
+    if (off) { // silk blouse, collar open, sleeves pushed up
+      shape(c, 'M-56,-137 L4,-58 L66,-137 C96,-132 114,-120 114,-82 C110,-42 80,-28 72,10 L-64,10 C-72,-28 -100,-42 -104,-82 C-104,-120 -86,-132 -56,-137Z', '#2fae78', LW, () => { fillP(c, 'M66,-150 C104,-80 50,-30 42,20 L140,20 L140,-150Z', '#1c7d5c'); strokeP(c, 'M-92,-58 C-68,-32 -20,-34 3,-58 C26,-34 78,-32 102,-58', '#1c7d5c', 6); strokeP(c, 'M-84,-96 C-80,-110 -70,-116 -58,-118 M-60,-16 L-44,6 M-34,-22 L-26,4', '#b6f5d2', 6); strokeP(c, 'M4,-56 L4,10', '#125a42', 4); dot(c, 4, -34, 4, GOLD); dot(c, 4, -12, 4, GOLD); });
+      shape(c, 'M-56,-137 L4,-58 L-34,-62 L-78,-112Z', '#4fcf95', 5.5); shape(c, 'M66,-137 L4,-58 L44,-60 L88,-112Z', '#279468', 5.5);
+      shape(c, 'M-68,0 Q4,16 76,0 L77,17 Q4,34 -68,17Z', '#7a2b3c', 6); rr(c, -11, 5, 30, 22, 5, GOLD, 5); rr(c, -4, 11, 16, 10, 2, '#7a2b3c', 0);
+      strokeP(c, 'M-28,-140 Q4,-92 40,-140', '#d9961a', 4); blob(c, 5, -110, 7, 8, CO.red, 4.5);
+    } else { // blazer cut like an opinion
+      shape(c, 'M-48,-138 L4,-74 L58,-138 L52,-20 L-44,-20Z', '#fff', 5.5, () => { fillP(c, 'M20,-140 L70,-140 L70,0 L4,0Z', WSH); strokeP(c, 'M4,-72 L4,-10', '#b9aacd', 4); });
+      shape(c, 'M-56,-136 L-6,-30 L4,-8 L16,-30 L66,-136 C98,-132 118,-120 116,-82 C112,-42 78,-30 70,2 C78,30 114,46 126,82 C92,90 48,82 18,62 L4,48 L-10,62 C-40,82 -84,90 -118,82 C-106,46 -70,30 -62,2 C-70,-30 -102,-42 -106,-82 C-108,-120 -88,-132 -56,-136Z', CO.suit, LW, () => { fillP(c, 'M72,-150 C110,-70 46,-24 48,6 C56,40 84,56 92,100 L150,100 L150,-150Z', CO.ssh); strokeP(c, 'M-94,-58 C-72,-32 -34,-32 -14,-46 M102,-58 C80,-32 42,-32 24,-46', CO.ssh, 6); strokeP(c, 'M-52,4 C-58,28 -84,44 -98,62', '#7855a0', 6); strokeP(c, 'M4,-8 L4,48', OUT, 5); strokeP(c, 'M-66,34 L-34,42 M44,42 L74,34', OUT, 5); });
+      shape(c, 'M-56,-136 L-4,-26 L-34,-60 L-52,-64 L-46,-78 L-78,-108Z', '#5d3f80', 5.5); shape(c, 'M66,-136 L14,-26 L44,-60 L62,-64 L56,-78 L88,-108Z', CO.suit, 5.5); dot(c, 4, 2, 9, OUT); dot(c, 4, 2, 5.5, GOLD);
+      at(c, 30, -136, 0.35 + sw * 0.02, () => { shape(c, 'M0,0 C18,10 34,14 46,34 C30,38 10,30 -4,10Z', CO.red, 5.5); shape(c, 'M0,2 C6,20 4,34 12,52 C-6,46 -16,26 -8,4Z', '#b01c40', 5.5); });
+      shape(c, 'M-33,-166 C-40,-148 -24,-132 6,-130 C34,-131 50,-148 43,-166 C28,-152 -18,-152 -33,-166Z', CO.red, 6, () => { fillP(c, 'M14,-170 L60,-170 L60,-120 L10,-120Z', 'rgba(90,0,50,.28)'); strokeP(c, 'M-28,-150 C-18,-142 -6,-140 8,-140', '#ff8296', 4.5); }); blob(c, 33, -138, 9, 8, CO.red, 5.5);
+    }
+    c.restore();
     // notepad and pen
     const score = { love: '10', happy: '9', smug: '3', angry: '0', shocked: '?!', sad: '...' }[e.id] || 'OK.';
-    const pen = { neutral: [112, -126, -0.35, 'fist'], smug: [124, -150, -0.2, 'fist'], love: [58, -92, -0.5, 'rest'], shocked: [132, -186, 0.2, 'open'], happy: [120, -150, -0.2, 'fist'], angry: [130, -160, 0.1, 'point'] }[e.id] || [112, -120, -0.35, 'fist'];
-    if (pen[3] === 'fist') at(c, pen[0] - 10, pen[1] + 2, pen[2] - 0.5 + sin(t * 3) * 0.04, () => { rr(c, -6, -52, 12, 84, 4, '#ffc52e', 5); poly(c, [[-6, -50], [6, -50], [0, -68]], '#ffe6c0', 5); });
-    armTo(c, 1, 90, -84, pen, 31, CO.ssh, CO.skin, '#fff', 0.94, CO.red);
-    const ny = -84 + b * 2, nx = -112; hose(c, [-88, -84, -152, -78, -164, -24, -150, 14, nx - 14, ny + 44], 31, CO.suit);
-    at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.fillText(score, 0, -6); });
-    hand(c, nx - 26, ny + 46, 0.6, 0.86, CO.skin, 'rest', -1, CO.red);
+    const pen = { neutral: [76, -140, -0.4, 'fist'], smug: [76, -140, -0.4, 'fist'], love: [58, -92, -0.5, 'rest'], shocked: [132, -186, 0.2, 'open'], happy: [120, -150, -0.2, 'fist'], angry: [130, -160, 0.1, 'point'] }[e.id] || [112, -120, -0.35, 'fist'];
+    const sl = off ? '#2fae78' : CO.suit, sd = off ? '#1c7d5c' : CO.ssh, atLips = e.id === 'neutral' || e.id === 'smug';
+    const write = () => { armTo(c, 1, 92, -88, pen, 30, sd, CO.skin, off ? '#4fcf95' : '#fff', 0.94, CO.red); if (pen[3] === 'fist') at(c, pen[0] - 8, pen[1] + 2, pen[2] - 0.52 + sin(t * 3) * 0.03, () => { rr(c, -6, -46, 12, 40, 4, '#ffc52e', 5); poly(c, [[-6, -44], [6, -44], [0, -60]], '#ffe6c0', 5); }); };
+    if (!atLips) write();
+    if (off) { hose(c, [-90, -88, -152, -80, -166, -22, -150, 18, -104, 26], 30, sl); at(c, -116, 24, 1.4, () => rr(c, -19, -8, 38, 17, 6, '#4fcf95', 6)); hand(c, -78, 34, 1.75, 0.94, CO.skin, 'rest', -1, CO.red); }
+    else {
+      const ny = -56 + b * 2, nx = -134; hose(c, [-92, -88, -152, -84, -178, -30, -184, 14, nx - 18, ny + 50], 30, sl);
+      at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText(score, 0, -6)); });
+      hand(c, nx - 26, ny + 46, 0.6, 0.86, CO.skin, 'rest', -1, CO.red);
+    }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.2) * 0.01);
     shape(c, 'M-78,-26 C-84,20 -70,50 -38,72 C-16,88 6,95 18,94 C32,92 48,78 58,62 C76,40 82,12 78,-22 C78,-78 42,-98 0,-98 C-44,-98 -78,-76 -78,-26Z', CO.skin, LW, () => { fillP(c, 'M80,-60 C82,18 58,56 14,82 L10,110 L110,90 L110,-60Z', CO.sh); fillP(c, 'M-90,-110 L90,-110 L84,-22 L-86,-22Z', CO.sh); });
     face(c, COLETTE_FACE, e, t, talk); dot(c, -22, 56, 3.2, OUT);
     // razor bob with a blunt fringe
-    shape(c, 'M-72,34 C-84,60 -92,76 -112,90 C-118,40 -118,-30 -92,-72 C-60,-112 60,-112 92,-72 C116,-30 118,50 122,104 C104,92 90,66 86,30 C86,4 84,-16 80,-32 C62,-27 46,-26 34,-28 L28,-40 L20,-27 C-10,-23 -40,-24 -62,-31 C-68,-10 -70,14 -72,34Z', CO.hair, LW, () => { strokeP(c, 'M-98,-30 C-94,-50 -82,-62 -70,-68 M-84,-44 C-50,-55 -10,-57 20,-54 M40,-54 C60,-56 76,-52 90,-44', CO.hhi, 8); strokeP(c, 'M-64,-46 C-40,-53 -20,-54 0,-53', '#b79cf0', 4.5); strokeP(c, 'M-100,10 C-102,36 -102,50 -102,66 M102,10 C104,40 106,60 108,76', CO.hhi, 6); });
+    shape(c, 'M-72,34 C-84,60 -92,76 -112,90 C-118,40 -118,-30 -92,-72 C-60,-112 60,-112 92,-72 C116,-30 118,50 122,104 C104,92 90,66 86,30 C86,4 84,-16 80,-32 C62,-27 46,-26 34,-28 L28,-40 L20,-27 C-10,-23 -40,-24 -62,-31 C-68,-10 -70,14 -72,34Z', CO.hair, LW, () => { strokeP(c, 'M-98,-30 C-94,-50 -82,-62 -70,-68 M-84,-44 C-50,-55 -10,-57 20,-54 M40,-54 C60,-56 76,-52 90,-44', CO.hhi, 8); strokeP(c, 'M-100,10 C-102,36 -102,50 -102,66 M102,10 C104,40 106,60 108,76', CO.hhi, 6); });
     brows(c, COLETTE_FACE, e);
-    at(c, -6, -74, -0.12 + sw * 0.004, () => { strokeP(c, 'M4,-74 C2,-88 10,-98 18,-102', OUT, 13); shape(c, 'M-94,6 C-140,-8 -128,-64 -62,-78 C-10,-92 84,-88 112,-48 C130,-16 100,10 74,12 C30,-4 -40,-4 -94,6Z', CO.red, LW, () => { fillP(c, 'M-110,0 C-40,-34 60,-30 130,-10 L130,40 L-110,40Z', 'rgba(90,0,50,.3)'); shine(c, -70, -56, 24, 8, -0.4, 0.75); }); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', OUT, 13); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', '#a8182f', 5); });
-    c.restore(); fx(c, e, t, 2, hy - 4, 124);
-  }, tweak({ neutral: { ti: 0.68, to: 0.78, bx: 6, mc: 3, mw: 18, bl: 0.5 }, smug: { mw: 22 }, angry: { ti: 0.5 } }));
+    if (off) at(c, 4, -84, -0.06, () => { for (const d of [-1, 1]) shape(c, d < 0 ? 'M-66,-12 C-64,-26 -14,-26 -6,-10 C-8,18 -54,22 -66,-12Z' : 'M66,-12 C64,-26 14,-26 6,-10 C8,18 54,22 66,-12Z', '#2b1030', 6, () => fillP(c, 'M-60,-24 L-40,-24 L-54,14 L-70,14Z M14,-24 L32,-24 L18,14 L4,14Z', 'rgba(190,140,255,.6)')); strokeP(c, 'M-8,-10 Q0,-16 8,-10', CO.red, 6); });
+    else at(c, -6, -74, -0.12 + sw * 0.004, () => { strokeP(c, 'M4,-74 C2,-88 10,-98 18,-102', OUT, 13); shape(c, 'M-94,6 C-140,-8 -128,-64 -62,-78 C-10,-92 84,-88 112,-48 C130,-16 100,10 74,12 C30,-4 -40,-4 -94,6Z', CO.red, LW, () => { fillP(c, 'M-110,0 C-40,-34 60,-30 130,-10 L130,40 L-110,40Z', 'rgba(90,0,50,.3)'); shine(c, -70, -56, 24, 8, -0.4, 0.75); }); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', OUT, 13); strokeP(c, 'M-90,6 C-40,-6 30,-6 76,12', '#a8182f', 5); });
+    c.restore(); if (atLips) write(); fx(c, e, t, 2, hy - 4, 124);
+  }, tweak({ neutral: { ti: 0.56, to: 0.68, bx: 15, mc: 5, mw: 19, sk: 0.5, bl: 0.6, tilt: -0.05 }, smug: { ti: 0.46, to: 0.58, bx: 18, mw: 22 }, angry: { ti: 0.5 } }));
 
   // ---------------------------------------------------------------- SIR LOIN, knight of the Gravy Quest
   const LOIN_FACE = { cx: 10, ey: 2, dx: 35, w: 21, h: 23, far: 0.91, seed: 10, by: -31, brow: '#e0a52a', browW: 11, browL: 20, browO: { out: 8, arch: 7 }, nose: [18, 30, '#ee9a78'], my: 52, mx: 14, bx: 0.35, br: 15, cheek: '#ff6f6a', eye: { big: 0.8, iris: '#2f86e0', glow: '#a5ecff', lash: 7.5, wing: 4 }, mouth: { w: 1.02 } };
@@ -668,7 +720,7 @@
     if (e.id === 'sad') for (const d of [-1, 1]) { const q = (t * 0.9 + (d > 0 ? 0.5 : 0)) % 1; c.globalAlpha = 1 - q; blob(c, 16 + d * 84, 56 + q * 40, 6, 9, '#7fd8ff', 4); c.globalAlpha = 1; } // the moustache leaks when she cries
     brows(c, BR_FACE, e);
     at(c, -2, -98, -0.05, () => { shape(c, 'M-122,16 C-128,-70 -70,-112 2,-112 C76,-112 130,-70 122,16Z', '#fff4ea', LW, () => { fillP(c, 'M-62,30 C-70,-50 -40,-112 2,-116 C46,-112 74,-50 64,30Z', '#f0374a'); for (let i = -3; i <= 3; i++) { strokeP(c, `M${-140 + i * 22},-110 L${-80 + i * 22},20 M${140 + i * 22},-110 L${80 + i * 22},20`, 'rgba(120,80,130,.25)', 2.5); } fillP(c, 'M70,-120 L140,-120 L140,30 L50,30Z', 'rgba(90,10,60,.2)'); });
-      c.font = '900 41px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 12; c.strokeStyle = OUT; c.strokeText('HUNGRY', 2, -24); c.fillStyle = '#fff'; c.fillText('HUNGRY', 2, -24);
+      c.font = '900 41px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 12; c.strokeStyle = OUT; lettering(c, () => { c.strokeText('HUNGRY', 0, -24); c.fillStyle = '#fff'; c.fillText('HUNGRY', 0, -24); });
       shape(c, 'M-134,20 C-90,-6 90,-6 142,16 C150,30 130,40 114,34 C60,18 -50,18 -108,38 C-126,42 -146,34 -134,20Z', '#c9203f', LW, () => strokeP(c, 'M-116,18 C-70,4 -20,2 20,3', '#ff8296', 5)); });
     c.restore(); arms(); fx(c, e, t, 4, hy + 20, 150);
   }, tweak({ neutral: { mw: 24, mc: 8, mo: 9, br: 4 }, happy: { mw: 32, mo: 26 }, shocked: { mo: 24 }, angry: { mo: 9 } }));
@@ -705,7 +757,7 @@
     const RD = '#f5402a', RS = '#c4202e', TE = '#1fb8a8', YE = '#ffd23e', PU = '#7436c8', hy = -258 + e.lift * 0.7 + b * 1.8, w = sin(t * 1.7) * 4;
     shape(c, 'M-100,-138 C-176,-104 -200,-20 -206,50 L214,50 C208,-20 186,-104 110,-138Z', PU, LW, () => { fillP(c, 'M-110,-120 C-160,-60 -166,0 -166,60 L174,60 C174,0 168,-60 120,-120Z', '#ffb52e'); fillP(c, 'M80,-140 L230,-140 L230,60 L130,60Z', 'rgba(60,10,90,.3)'); });
     neckOf(c, RD, RS, 44, hy + 54); torso(c, b, 124, -130, RD, RS, () => { strokeP(c, 'M4,-84 L4,60 M-72,-44 C-40,-20 -14,-24 4,-40 C24,-24 52,-20 84,-44', RS, 7); shine(c, -78, -92, 18, 8, -0.5, 0.55); });
-    strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', OUT, 62); strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', '#3a2464', 48); at(c, -8, -62, 0.62, () => { blob(c, 0, 0, 56, 35, YE, LW); blob(c, 0, 0, 43, 24, '#fff0a0', 4); c.fillStyle = '#e0301e'; c.font = '900 28px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.fillText('HOT!', 0, 10); });
+    strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', OUT, 62); strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', '#3a2464', 48); at(c, -8, -62, 0.62, () => { blob(c, 0, 0, 56, 35, YE, LW); blob(c, 0, 0, 43, 24, '#fff0a0', 4); c.fillStyle = '#e0301e'; c.font = '900 28px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText('HOT!', 0, 10)); });
     const Q = { sad: [[-56, -78, 0.6, 'rest'], [66, -70, -0.7, 'rest']], love: [[-60, -104, 0.5, 'rest'], [70, -104, -0.5, 'rest']], shocked: [[-160, -196, -0.1, 'open'], [166, -196, 0.1, 'open']], smug: [[-152, -190, 0.1, 'fist'], [164, -182, 0.1, 'point']] }[e.id] || [[-154, -192, 0.1, 'fist'], [160, -192, -0.1, 'fist']];
     for (const d of [-1, 1]) { const q = Q[d < 0 ? 0 : 1], hx = q[0] - sin(q[2]) * 38, yy = q[1] + 40, sk = d > 0 ? RS : RD; hose(c, [d * 124, -88, d * 168, -84, d * 174, -34, (d * 182 + hx) / 2, (yy - 30) / 2 + 8, hx, yy], 44, sk); at(c, hx, yy - 2, q[2], () => { rr(c, -28, -8, 56, 30, 9, YE, 6); strokeP(c, 'M-20,7 L20,7', '#e09a14', 4); }); hand(c, q[0], q[1] + b * 2, q[2], 1.22, sk, q[3], -d); }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.5) * 0.014);

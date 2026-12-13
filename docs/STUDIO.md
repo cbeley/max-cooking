@@ -1,6 +1,15 @@
 # How the MAX COOKING studio works
 **Client's goal:** the most fun, widest-appeal cooking game around, good enough to sell. Great for experts and for people terrible at games. Memes, lovable characters, a storyline, great tunes, TACO TIME. Runs on their Mac by double-clicking index.html, and in this container.
 
+## Standing client decisions
+These outrank older text anywhere in the repository. The integrator rejects branches that break them.
+- **2026-12-12: the game is free and open source under the MIT license.** We are not selling it. "Good enough to sell" above is the quality bar, not a plan.
+- **NO RACCOONS anywhere, ever.** Bandit is a fox.
+- **Characters:** cute and lovable adults. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. README and store-style images stay suitable for a public GitHub page.
+- **No online co-op.** Two players share one screen.
+- **Safari is low priority.**
+- **Everything merged is public.** No local machine paths, scratch paths or personal details in tracked files, tracker notes included: the board is published with the game.
+
 ## Rules for every agent
 1. Read `DESIGN.md` (contracts), this file and your issue. Dev setup: `./tools/setup.sh`.
 2. Work in your own git worktree and branch, never in the main checkout. Use paths relative to your worktree.
@@ -9,7 +18,7 @@
 5. Stay inside your files. If you need a change elsewhere, file an issue or make the smallest possible edit and say so in your report.
 6. **Verify on the real thing.** Run the real game, not only your module. Look at your screenshots. Our worst bug (silent music on Macs) passed every isolated check because nobody ran it in the game at 48 kHz.
 7. Say plainly what is untested. Never tune a test or a bot to make a number look good.
-8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down, no sexual content; alcohol jokes stay cartoonish.
+8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. Alcohol jokes stay cartoonish.
 9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
 
 ## Commands
@@ -21,12 +30,14 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `npm test` | Unit tests, `tests/unit/**/*.test.js` (Vitest, Node, no DOM) |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
-| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. Known failure until MAX-052 is merged: gamepad Start does not resume |
+| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 24 steps must pass |
 
 - Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
-- `.github/workflows/check.yml` runs the checks on GitHub. It is **untested** until the repository has a remote.
+- `.github/workflows/check.yml` runs the checks on GitHub. `pages.yml` publishes the built game and the tracker board to GitHub Pages on every push to main; it needs only the build and the browser tests to pass, so a red `check` does not stop a release.
+- Changes can also reach main on GitHub (the client's cloud agent merges pull requests there). The integrator fetches GitHub's main at the start of every ping and reviews it like any branch. No agent pushes.
+- `node tools/media.mjs` takes every README picture again from the real game. Run it after art, story or menu changes, look at the results, then commit `docs/media`.
 
 ## Where things are
 `js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tests/` unit and browser tests · `tracker/` board · `docs/ARCHITECTURE.md` where the code is going · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew
