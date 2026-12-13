@@ -4,6 +4,7 @@
 //
 // cast[id]   { name, title, color, voice, art }
 //            color: name plate. voice: how to read (and pitch) the lines.
+//            noFlip (optional): true = never mirror this portrait.
 //            art: 'chef:<0-3>' = MAX.art.chef, 'customer:<id>' = MAX.art.customer, 'boss:<world>' = MAX.art.boss, 'new' = still to be drawn.
 //
 // scenes[key] = [{ who, mood, text }, ...]   4 to 8 lines, text at most 90 characters, plain ASCII.
@@ -49,6 +50,9 @@
   cast('dennis', 'Dennis', 'A Robot Named Dennis', '#3fb4d8', 'customer:robot', 'Deadpan, precise, accidentally profound.');
   cast('loin', 'Sir Loin', 'Knight of the Gravy Quest', '#d8a020', 'customer:knight', 'Full trumpets at all times. Notices nothing.');
   cast('mayor', 'Mayor Mittens', 'Will Sign Anything', '#e8752a', 'customer:cat', 'Smooth politician until he sees string.');
+
+  // Drawn with lettering, which would read backwards if the overlay mirrored them on the right-hand side.
+  for (const id of ['brenda', 'colette', 'scorchard']) S.cast[id].noFlip = true;
 
   // ---- INTRO ---------------------------------------------------------------
   scene('intro',
