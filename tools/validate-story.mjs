@@ -1,12 +1,7 @@
-// Validates js/data/story.js: structure, lengths, speakers, moods, art references, bark events. Usage: node tools/validate-story.mjs [--print <scene>|all]
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+// Validates src/content/story.js: structure, lengths, speakers, moods, art references, bark events. Usage: node tools/validate-story.mjs [--print <scene>|all]
+import { loadGame, sourceOf } from '../tests/helpers/load.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const box = { console }; box.window = box; vm.createContext(box);
-vm.runInContext(read('js/data/story.js'), box, { filename: 'story.js' });
+const box = { MAX: loadGame() };
 const { cast = {}, scenes = {}, barks = {}, finale = [] } = box.MAX.STORY || {};
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0;
 const MOODS = ['neutral', 'happy', 'angry', 'sad', 'shocked', 'smug', 'tipsy', 'love'], WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
@@ -14,7 +9,7 @@ const LINE = 90, BARK = 45, DERIVED = ['max', 'trick', 'hurry', 'win', 'lose'];
 const clean = (t, at) => { ok(/^[\x20-\x7e]*$/.test(t), `${at}: plain ASCII only`); ok(t === t.trim() && !/ {2}/.test(t), `${at}: stray spaces`); };
 
 // cast
-const people = read('js/art/people.js'), customers = [...people.matchAll(/cust\('(\w+)'/g)].map((m) => m[1]);
+const customers = Object.keys(box.MAX.art.customer);
 for (const [id, c] of Object.entries(cast)) {
   for (const k of ['name', 'title', 'color', 'voice', 'art']) ok(str(c[k]), `cast ${id}: missing ${k}`);
   ok(/^#[0-9a-f]{6}$/i.test(c.color), `cast ${id}: bad color`);
@@ -41,7 +36,7 @@ for (const [k, S] of Object.entries(scenes)) {
 for (const id of Object.keys(cast)) ok(Object.values(scenes).some((S) => S.some((l) => l.who === id)), `cast ${id} never speaks in a scene`);
 
 // barks: every event must really be emitted by the engine, or be one of the derived names
-const emitted = new Set(); for (const f of fs.readdirSync(path.join(root, 'js/engine'))) for (const m of read('js/engine/' + f).matchAll(/emit\('(\w+)'/g)) emitted.add(m[1]);
+const emitted = new Set([...sourceOf('sim').matchAll(/emit\(\s*'(\w+)'/g)].map((m) => m[1]));
 let nb = 0;
 for (const [who, E] of Object.entries(barks)) {
   ok(cast[who], `barks: unknown speaker "${who}"`);

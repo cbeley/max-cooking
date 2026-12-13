@@ -10,15 +10,24 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const ORDER = [...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
 const SCRIPTS = ORDER.map((file) => new vm.Script(read(file), { filename: path.join(ROOT, file) }));
 
-/** Source text of one part of the game, for checks that can only be made by reading code. part: 'engine' | 'ui' | 'audio' | 'art' | 'data' */
-export const sourceOf = (part) =>
-  ORDER.filter((f) => f.startsWith('js/' + part + '/'))
+/**
+ * Source text of some layers of the game (folders of src/), for checks that can only be made by reading code.
+ * sourceOf('ui', 'render'), or sourceOf('sim', { except: ['mods.js'] })
+ */
+export function sourceOf(...layers) {
+  const { except = [] } = typeof layers.at(-1) === 'object' ? layers.pop() : {};
+  return layers
+    .flatMap((layer) => fs.readdirSync(path.join(ROOT, 'src', layer), { recursive: true }).map((f) => `src/${layer}/${f}`))
+    .filter((f) => f.endsWith('.js') && !except.includes(path.basename(f)))
+    .sort()
     .map(read)
     .join('\n');
+}
+const LAYERS = ['core', 'content', 'sim', 'art', 'render', 'audio', 'ui', 'app'].filter((l) => fs.existsSync(path.join(ROOT, 'src', l)));
 
-/** Event names the game can send, found in the code of the given part (default: everything). */
-export function emittedEvents(part) {
-  const src = part ? sourceOf(part) : ORDER.map(read).join('\n');
+/** Event names the game can send, found in the code. */
+export function emittedEvents() {
+  const src = sourceOf(...LAYERS);
   return new Set([...src.matchAll(/\bemit\(\s*['"]([a-z_]+)['"]/g)].map((m) => m[1]));
 }
 

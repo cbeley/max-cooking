@@ -117,7 +117,7 @@ if (wanted('title')) {
   save('title.webp', await page.evaluate(() => { __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4); return M.grab(1280, 720); }));
 }
 // The client wants no raccoons: Bandit stays out of the banner until he has been redrawn as a fox (MAX-077).
-const fox = !/raccoon/i.test(fs.readFileSync(path.join(root, 'js/art/people.js'), 'utf8'));
+const fox = !/raccoon/i.test(fs.readFileSync(path.join(root, 'src/art/people.js'), 'utf8'));
 /** The logo is lifted from the real title screen; the cast is drawn on top by the game's own art. */
 const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius, fox]) => {
   __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4);

@@ -1,8 +1,6 @@
 // Every upgrade must change only mods the engine declares AND reads. usage: node tools/check-upgrades.mjs
-import fs from 'fs'; import vm from 'vm'; import path from 'path'; import { fileURLToPath } from 'url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ctx = vm.createContext({ window: {}, console });
-for (const f of ['js/engine/mods.js', 'js/ui/upgrades.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, f);
-const M = ctx.window.MAX, src = fs.readdirSync(path.join(root, 'js/engine')).filter((f) => f !== 'mods.js').map((f) => fs.readFileSync(path.join(root, 'js/engine', f), 'utf8')).join('\n');
+import { loadGame, sourceOf } from '../tests/helpers/load.mjs';
+const M = loadGame(), src = sourceOf('sim', { except: ['mods.js'] });
 const base = M.defaultMods(); let bad = 0;
 for (const u of Object.values(M.UPGRADES)) {
   const m = M.defaultMods(); u.apply(m); const hit = Object.keys(m).filter((k) => JSON.stringify(m[k]) !== JSON.stringify(base[k]));

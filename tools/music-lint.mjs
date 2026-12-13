@@ -1,8 +1,6 @@
 // Music theory check without audio: node tools/music-lint.mjs   (bar lengths, melody against chord and scale, ranges, form length, motif presence)
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-globalThis.window = {}; const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-(0, eval)(fs.readFileSync(path.join(root, 'js/audio/music.js'), 'utf8'));
-const M = window.MAX.music, { songFor, buildBar, SCALE, pcOf, chordAt, rng, MOTIF } = M._; let bad = 0;
+import { loadGame } from '../tests/helpers/load.mjs';
+const M = loadGame().music, { songFor, buildBar, SCALE, pcOf, chordAt, rng, MOTIF } = M._; let bad = 0;
 const turn = (B, e, n) => e.d === 1 && B.ev.some((q) => q.i === e.i && q.k === e.k + 1 && q.n && q.n[0] === n + 1); // chromatic neighbour: one tick, resolving a half step up
 const list = [...M.tracks.filter((t) => t !== 'boss').map((t) => [t]), ...M.worlds.map((w) => ['boss', w]), ...M.worlds.map((w) => ['taco', w])];
 for (const [t, w] of list) {

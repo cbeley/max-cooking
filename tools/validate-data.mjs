@@ -1,15 +1,7 @@
-// Validates js/data/food.js (and js/data/flavor.js when present) against DESIGN.md. Usage: node tools/validate-data.mjs
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+// Validates src/content/food.js (and src/content/flavor.js when present) against DESIGN.md. Usage: node tools/validate-data.mjs
+import { loadGame } from '../tests/helpers/load.mjs';
 
-const data = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js', 'data');
-const box = { console }; box.window = box; vm.createContext(box);
-const load = (f) => vm.runInContext(fs.readFileSync(path.join(data, f), 'utf8'), box, { filename: f });
-load('food.js');
-const hasFlavor = fs.existsSync(path.join(data, 'flavor.js'));
-if (hasFlavor) load('flavor.js');
+const box = { MAX: loadGame() };
 
 const errors = [];
 const ok = (cond, msg) => { if (!cond) errors.push(msg); };
@@ -83,7 +75,7 @@ for (const w of WORLDS) {
 }
 COOKERS.forEach((c) => ok(allCookers.has(c), `cooker ${c} never used`));
 
-if (hasFlavor) {
+{
   ok(F, 'flavor.js did not set MAX.FLAVOR');
   const list = (name, arr, min, maxLen) => {
     ok(Array.isArray(arr) && arr.length >= min, `flavor.${name}: ${arr && arr.length} lines, need ${min}`);
@@ -105,4 +97,4 @@ if (hasFlavor) {
 }
 
 if (errors.length) { console.error(`\nFAIL: ${errors.length} problem(s)`); errors.forEach((e) => console.error(' - ' + e)); process.exit(1); }
-console.log(`\nOK: ${ings.length} ingredients, ${ings.reduce((n, [, v]) => n + v.states.length, 0)} states, ${recs.length} recipes${hasFlavor ? ', flavor valid' : ' (flavor.js not present yet)'}`);
+console.log(`\nOK: ${ings.length} ingredients, ${ings.reduce((n, [, v]) => n + v.states.length, 0)} states, ${recs.length} recipes, flavor valid`);

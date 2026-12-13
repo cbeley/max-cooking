@@ -1,13 +1,8 @@
-// Validates js/data/bonds.js (the Regulars): structure, ids, recipes, perks, moods, lengths, spoiler gates.
+// Validates src/content/bonds.js (the Regulars): structure, ids, recipes, perks, moods, lengths, spoiler gates.
 // Usage: node tools/validate-bonds.mjs [--print <who>|all]
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { loadGame, sourceOf } from '../tests/helpers/load.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const box = { console }; box.window = box; vm.createContext(box);
-for (const f of ['js/data/food.js', 'js/data/story.js', 'js/engine/mods.js', 'js/ui/upgrades.js', 'js/data/bonds.js']) vm.runInContext(read(f), box, { filename: f });
+const box = { MAX: loadGame() };
 const { BONDS = {}, BOND_RULES: RULES = {}, RECIPES, STORY, UPGRADES, defaultMods } = box.MAX, { cast } = STORY;
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0;
 // These must exist. More friends may be added without touching this list.
@@ -35,8 +30,8 @@ for (const k of ['seats', 'stay', 'like', 'favourite', 'maxPlate', 'plateCap', '
 ok(Array.isArray(RULES.need) && RULES.need.length === 5 && RULES.need.every((n, i) => n > (RULES.need[i - 1] || 0)), 'BOND_RULES.need must be 5 rising numbers');
 
 // perks may only use mods the engine declares and reads
-const engine = fs.readdirSync(path.join(root, 'js/engine')).filter((f) => f !== 'mods.js').map((f) => read('js/engine/' + f)).join('\n');
-const icons = new Set([...fs.readdirSync(path.join(root, 'js/art'))].flatMap((f) => [...read('js/art/' + f).matchAll(/\bI\.(\w+) = /g)].map((m) => m[1])));
+const engine = sourceOf('sim', { except: ['mods.js'] });
+const icons = new Set(Object.keys(box.MAX.art.icon));
 function perk(r, where) {
   ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id], `${where}: id is also an upgrade`); if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
   const base = defaultMods(), m = defaultMods(); r.apply(m); const hit = Object.keys(m).filter((k) => !same(m[k], base[k]));
