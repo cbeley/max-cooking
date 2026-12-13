@@ -548,7 +548,7 @@
   const dareOk = (id) => (g.endless || g.world > 0 || g.shift > 0) && MAX.RECIPES[id].parts.some((k) => !/\.(raw|chopped)$/.test(k));
   function spawnCustomer() {
     const used = new Set(g.customers.filter((c) => c.state !== 'leave' && c.state !== 'angry').map((c) => c.slot)), free = []; for (let i = 0; i < SLOTS; i++) if (!used.has(i)) free.push(i);
-    if (!free.length) return; const mid = g.passX, slot = free.sort((a, b) => Math.abs(slotX(a) - mid) - Math.abs(slotX(b) - mid))[free.length > 2 && rnd() < 0.35 ? 1 : 0], x = slotX(slot), fromL = slot < SLOTS / 2, folk = (MAX.art && Object.keys(MAX.art.customer || {})) || [], p = patienceFor(g.forceOrder || (g.forceOrder = nextOrder())), recipe = g.forceOrder; g.forceOrder = null;
+    if (!free.length) return; const mid = g.passX, slot = free.sort((a, b) => Math.abs(slotX(a) - mid) - Math.abs(slotX(b) - mid))[free.length > 2 && rnd() < 0.35 ? 1 : 0], x = slotX(slot), fromL = slot < SLOTS / 2, folk = (MAX.art && MAX.art.customerIds) || [], p = patienceFor(g.forceOrder || (g.forceOrder = nextOrder())), recipe = g.forceOrder; g.forceOrder = null;
     const here = g.customers.map((c) => c.type), pool = folk.filter((f) => here.indexOf(f) < 0), c = { uid: uid++, type: pick(pool.length ? pool : folk.length ? folk : FALLBACK_FOLK), recipe, slot, x: fromL ? -70 : 1670, y: 254, tx: x, state: 'enter', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: rnd() * 9, walk: 0, boss: false, dare: dareOk(recipe) && rnd() < 0.1 };
     g.customers.push(c); MAX.emit('customer_in', { x, y: 200, recipe, uid: c.uid, dare: c.dare });
   }

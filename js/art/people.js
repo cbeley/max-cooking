@@ -349,6 +349,8 @@
     for (const d of [-1, 1]) { const y = f.stage === 1 ? -42 : -64 + sin(t * (f.stage ? 28 : 5) + d) * 5; limb(c, d * 26, -50, d * 36, -50, d * 42, y, 9, g); } c.save(); c.translate(0, -72); blush(c, f, 20, 10); eyes(c, f, { dx: 11, r: 7.8, skin: g, by: -13, brow: '#6a5ac0' }); mouth(c, f, 0, 13, 9, { cheek: '#ffd9ee' }); c.restore(); rr(c, -22, -44, 44, 22, 8, '#fff', 3.5); c.save(); c.beginPath(); c.roundRect(-21, -43, 42, 20, 7); c.clip(); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) { c.fillStyle = '#ff6f86'; c.fillRect(-22 + i * 7.5, -44 + j * 7.5, 7.5, 7.5); } c.restore(); fume(c, f, -80, 32);
   });
   A.customerIds = Object.keys(C);
+  /** Shared acting rig, so other cast files (cast-memes.js) emote exactly like these customers. */
+  A.rig = { feel, eyes, mouth, fume, hot, cust, feet, body, arms, blush, line, curve, limb, dot, soft, shadow, clamp };
 
   /** TACO TIME bonus: ~80px, centred, flies in place (the engine moves it). */
   A.goldenTaco = function (c, o) {
