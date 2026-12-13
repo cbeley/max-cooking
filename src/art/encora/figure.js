@@ -1,5 +1,5 @@
 // ENCORA, PUT TOGETHER: one function draws the woman, her afterimage and every still, from a plain snapshot of numbers (rig.js).
-import { clamp, lerp, backOut, begin, frame, unframe, push, pop, mat, mul, loop, shard, tube, brush, dot, clip, unclip, setInk } from './ink.js';
+import { clamp, lerp, backOut, begin, frame, unframe, push, pop, mat, mul, loop, shard, tube, brush, dot, clip, unclip, setInk, gather } from './ink.js';
 import { contour, faceShape, features, eye, mouth, seam } from './head.js';
 import { LOCKS, lock, dome, fringe, scarf, boat, pour, goose } from './hair.js';
 import { torso, armOf, arm, hand, chip, gear, headAt } from './body.js';
@@ -57,7 +57,7 @@ const SPLIT = [[14, -190], [26, -110], [-6, -76], [16, -34], [-4, 8], [10, 42], 
 function cuckoo(s) {
   const { v, p, t, open: op } = s, old = setInk(ember.ink), pulse = 1 + 0.05 * sin(t * 6); const w = loop([[0, -150], [84 + op * 30, -90], [94 + op * 30, 20], [56, 120], [0, 150], [-56, 120], [-94 - op * 30, 20], [-84 - op * 30, -90]], '#7a160f', 5); clip(w);
   for (const q of [[124, '#f0560f'], [86, '#ffb01f'], [48, '#fff3c4']]) dot(0, -20, q[0] * pulse * 0.8, q[0] * pulse, q[1]); for (const q of [[-30, -92, 36, 11, 1], [34, -60, 32, 9, -1], [-20, -18, 26, 8, -1], [20, 20, 23, 8, 1], [-6, 62, 20, 7, -1]]) gear(q[0], q[1], q[2], q[3], t, q[4], '#c9741a', 2.6); unclip(); setInk(old);
-  if (op > 0.02) for (const h of [-1, 1]) { const k = clamp(op * 1.1 - (h > 0 ? 0.1 : 0), 0, 1.15), q = sin(t * 5 + h) * 5; goose(p, [[h * 8, 40], [h * 14, -60 * k], [h * (22 + 40 * k), -70 - 70 * k], [h * (30 + 96 * k) + q, -80 - 130 * k], [h * (36 + 84 * k) + q, -90 - 178 * k]], h, clamp(sin(t * 13 + (h > 0 ? 2.6 : 0)) * 1.4), 1.05); }
+  if (op > 0.02) for (const h of [-1, 1]) { const k = clamp(op * 1.1 - (h > 0 ? 0.1 : 0), 0, 1.15), q = sin(t * 5 + h) * 5; goose(p, [[h * 8, 40], [h * 14, -60 * k], [h * (22 + 50 * k), -70 - 60 * k], [h * (30 + 130 * k) + q, -80 - 100 * k], [h * (36 + 138 * k) + q, -90 - 158 * k]], h, clamp(sin(t * 13 + (h > 0 ? 2.6 : 0)) * 1.4), 1.05); }
   for (const h of [-1, 1]) {
     const g = h < 0 ? s : { ...s, p: ember, v: { ...s.truth, turn: v.turn, jaw: v.jaw, fw: v.fw, cran: v.cran, gx: v.gx, gy: v.gy, hair: v.hair, mo: Math.max(s.truth.mo, v.mo * 0.6) } }; push(h * (3 + 12 * op), 150, h * (0.02 + 0.17 * op)); push(0, -150); const o2 = setInk(g.p.ink);
     clip(shard([...SPLIT, [h * 420, 280], [h * 420, -190]], null, 0)); faceShape(g, h > 0 ? () => works(g) : null); if (h < 0) for (const [pts, at] of CRACKS) seam(pts, (s.sauce - at) / 0.8, p, 3.6); features(g); unclip(); clip(loop(contour(g.v), null, 0, 8)); seam(SPLIT, 1, p, 5 + op * 4); unclip(); setInk(o2); fringe(s, h); pop(); pop();
@@ -65,8 +65,8 @@ function cuckoo(s) {
 }
 /** Her halo: a dinner plate, a clock and the mood she is in. */
 export function halo(c, s, r = 292) {
-  const { p, t } = s, tick = floor(t) + backOut((t % 1) * 4), x = s.v.x * 0.6, y = -322 + s.v.y * 0.5; push(x, y, 0.06); dot(0, 0, r, r, p.gold, 6); dot(0, 0, r - 13, r - 13, p.cloth1, 4); dot(0, 0, r - 46, r - 46, p.bg, 4); const n = 12; for (let i = 0; i < n; i++) { const a = (i + tick * 0.5) / n * Math.PI * 2, R = r - 49; loop([[0, 0, 1], [sin(a) * R, -cos(a) * R, 1], [sin(a + 0.26) * R, -cos(a + 0.26) * R, 1]], p.bg2, 0, 1); }
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, u = sin(a), w = -cos(a); for (const k of [-4, 4]) tube([[u * (r - 38) + w * k, w * (r - 38) - u * k, 2.2], [u * (r - 21) + w * k, w * (r - 21) - u * k, 2.2]], p.ink, 0, 1); }
+  const { p, t } = s, tick = floor(t) + backOut((t % 1) * 4), x = s.v.x * 0.6, y = -322 + s.v.y * 0.5; push(x, y, 0.06); dot(0, 0, r, r, p.gold, 6); dot(0, 0, r - 13, r - 13, p.cloth1, 4); dot(0, 0, r - 46, r - 46, p.bg, 4); const n = 12; gather(p.bg2, 0, () => { for (let i = 0; i < n; i++) { const a = (i + tick * 0.5) / n * Math.PI * 2, R = r - 49; loop([[0, 0, 1], [sin(a) * R, -cos(a) * R, 1], [sin(a + 0.26) * R, -cos(a + 0.26) * R, 1]], p.bg2, 0, 1); } });
+  gather(p.ink, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, u = sin(a), w = -cos(a); for (const k of [-4, 4]) tube([[u * (r - 38) + w * k, w * (r - 38) - u * k, 2.2], [u * (r - 21) + w * k, w * (r - 21) - u * k, 2.2]], p.ink, 0, 1); } });
   for (const [a, l, w] of [[tick / 60 * Math.PI * 2, r - 8, 7], [tick / 60 * Math.PI * 2 - 0.21, r - 8, 7]]) brush([[0, 0], [sin(a) * l * 0.5, -cos(a) * l * 0.5], [sin(a) * l, -cos(a) * l]], w * 1.4, p.ink, 1, 0.7, 1); pop();
 }
 
@@ -78,9 +78,9 @@ export function figure(c, s, o) {
     frame(m, bend); dome(s); unframe(); if (!tied) { lock(s, 2); lock(s, 3); } for (let i = LOCKS.length - 1; i > 3; i--) if (!tied || i < 6) lock(s, i);
     torso(s); for (const A of [AL, AR]) if (A.over) { if (v.lean < 0.8 || !A.front) arm(s, A, 1); } else { arm(s, A); hand(s, A); } chip(s); if (o.part) return;
   }
-  frame(m, bend); if (!split || up < 0.2) { earring(s, -1); if (v.turn < 0.1 || tied) earring(s, 1); } if (split) cuckoo(s); else { china(s); fringe(s); } if (tied) scarf(s); else if (!drink) boat(s, up); unframe();
+  frame(m, bend); if (!split || up < 0.2) { earring(s, -1); if (v.turn < 0.1 || tied) earring(s, 1); } if (split) cuckoo(s); else if (!o.veiled) { china(s); fringe(s); } if (tied) scarf(s); else if (!drink) boat(s, up); unframe();
   if (!tied) { frame(m, bend); const P = v.hair > 0.5 || drink || up > 0.1 ? null : pour(s); unframe(); lock(s, 0, P); } lock(s, 1);
   if (s.sauce > 2.6 && !p.ghost) { frame(m, null); loose(s); unframe(); }
-  if (drink) { frame(m, bend); push(92 + v.turn * 15, 92, 0.42 + 0.05 * sin(s.t * 9), -0.74, 0.74); push(-2, 168, -0.13 - v.boatA); boat(s, 0.001); pop(); pop(); unframe(); }
+  if (drink) { frame(m, bend); push(70 + v.turn * 15, 168, 0.42 + 0.05 * sin(s.t * 9), -0.74, 0.74); push(-2, 168, -0.13 - v.boatA); boat(s, 0.001); pop(); pop(); unframe(); }
   for (const A of [AL, AR]) if (A.over) { arm(s, A, 2); hand(s, A); }
 }

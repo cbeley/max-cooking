@@ -16,7 +16,7 @@ let ri = 0;
 const next = () => { ri = (ri + 1) & 7; ring[ri].n = 0; return ring[ri]; };
 const tmp = new Float64Array(6000), side = new Float64Array(3000);
 
-export function begin(ctx, o) { c = ctx; M = [1, 0, 0, 1, 0, 0]; stack.length = 0; base = local = null; ink = o.ink; LW = o.lw || 1; coarse = !!o.coarse; boil = o.boil || 0; boilAmt = o.boilAmt == null ? 0.5 : o.boilAmt; D = o.deform || { grabs: [], ripples: [], wav: 0, t: 0 }; }
+export function begin(ctx, o) { c = ctx; M = [1, 0, 0, 1, 0, 0]; stack.length = 0; base = local = null; ink = o.ink; LW = o.lw == null ? 1 : o.lw; coarse = !!o.coarse; boil = o.boil || 0; boilAmt = o.boilAmt == null ? 0.5 : o.boilAmt; D = o.deform || { grabs: [], ripples: [], wav: 0, t: 0 }; }
 export const ctx = () => c;
 export const setInk = (col) => { const o = ink; ink = col; return o; };
 export function mul(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
@@ -57,18 +57,26 @@ function spline(p, closed, seg, wide) {
   if (!closed) { const e = p[n - 1]; tmp[o++] = e[0]; tmp[o++] = e[1]; if (wide) tmp[o++] = e[2]; }
   return o;
 }
-function trace(r) { const a = r.a; c.beginPath(); c.moveTo(a[0], a[1]); for (let i = 2; i < r.n; i += 2) c.lineTo(a[i], a[i + 1]); c.closePath(); }
+let pass = 0; // inside gather(): 1 collects outlines, 2 collects fills
+function trace(r) { const a = r.a; c.beginPath(); add(a, r.n); }
+function add(a, n) { c.moveTo(a[0], a[1]); for (let i = 2; i < n; i += 2) c.lineTo(a[i], a[i + 1]); c.closePath(); }
+function addBack(a, n) { c.moveTo(a[n - 2], a[n - 1]); for (let i = n - 4; i >= 0; i -= 2) c.lineTo(a[i], a[i + 1]); c.closePath(); }
+const grown = new Float64Array(6000);
+/** Many shapes of one colour as one path: far cheaper, and they melt together under one outline. fn is called twice. */
+export function gather(fill, outline, fn) { if (outline) { pass = 1; c.beginPath(); fn(); c.fillStyle = ink; c.fill(); } pass = 2; c.beginPath(); fn(); pass = 0; c.fillStyle = fill; c.fill(); }
 function paint(r, fill, lw) {
   const a = r.a, n = r.n; if (n < 6) return r;
-  if (lw) {
+  if (pass === 2) { let A = 0; for (let i = 0, j = n - 2; i < n; j = i, i += 2) A += a[j] * a[i + 1] - a[i] * a[j + 1]; (A > 0 ? add : addBack)(a, n); return r; }
+  if (lw && LW) {
     let A = 0; for (let i = 0, j = n - 2; i < n; j = i, i += 2) A += a[j] * a[i + 1] - a[i] * a[j + 1];
-    const sg = A > 0 ? 1 : -1; lw *= LW; c.beginPath();
+    const sg = A > 0 ? 1 : -1; lw *= LW;
     for (let i = 0; i < n; i += 2) {
       const p = i ? i - 2 : n - 2, q = i + 2 < n ? i + 2 : 0; let nx = (a[q + 1] - a[p + 1]) * sg, ny = -(a[q] - a[p]) * sg; const l = Math.sqrt(nx * nx + ny * ny) || 1; nx /= l; ny /= l;
       const lit = nx * 0.45 + ny * 0.85, w = lw * (0.55 + 0.85 * (lit > 0 ? lit : 0)) + (boilAmt ? Math.sin(i * 0.37 + boil * 2.4) * boilAmt : 0);
-      const X = a[i] + nx * w, Y = a[i + 1] + ny * w; i ? c.lineTo(X, Y) : c.moveTo(X, Y);
+      grown[i] = a[i] + nx * w; grown[i + 1] = a[i + 1] + ny * w;
     }
-    c.closePath(); c.fillStyle = ink; c.fill();
+    if (pass) { (sg > 0 ? add : addBack)(grown, n); return r; }
+    c.beginPath(); add(grown, n); c.fillStyle = ink; c.fill();
   }
   if (fill) { trace(r); c.fillStyle = fill; c.fill(); }
   return r;
@@ -103,8 +111,8 @@ export function brush(p, w, col, a = 0, b = 0, seg = 6) {
 }
 const CIRC = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU), Math.sin(i / 36 * TAU)]);
 export function dot(x, y, rx, ry, fill, lw, rot) {
-  ry = ry == null ? rx : ry; const r = next(), st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0; let n = 0;
-  for (let i = 0; i < 36; i += st) { const X = CIRC[i][0] * rx, Y = CIRC[i][1] * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C); r.a[n++] = o[0]; r.a[n++] = o[1]; } r.n = n; return paint(r, fill, lw ? lw * scale() : 0);
+  ry = ry == null ? rx : ry; const r = next(), big = rx > 150, st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0; let n = 0;
+  for (let i = 0; i < 36; i += big ? 0.5 : st) { const g = i / 36 * TAU, X = (big ? Math.cos(g) : CIRC[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C); r.a[n++] = o[0]; r.a[n++] = o[1]; } r.n = n; return paint(r, fill, lw ? lw * scale() : 0);
 }
 /** Draw with part opacity. */
 export function fade(a, fn) { const g = c.globalAlpha; c.globalAlpha = g * a; fn(); c.globalAlpha = g; }

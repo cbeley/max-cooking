@@ -58,7 +58,7 @@ const F = {
   flinch: { eo: [0.25, 0.1], low: 0.2, et: -0.5, bA: [-0.5, -0.5], bh: [0.2, 0], mw: 1.4, mo: 0.4, mc: -0.8, gr: 1, te: 1, mq: 3.6, ha: 0.2, hx: 40, turn: 0.6, sq: -0.13, sh: 40, sweat: 1, hl: [-150, 0, -0.5, 'open', 0.3, 60], noLook: 1 },
   boop: { eo: 1.02, es: 1.06, cr: 1, gy: 0.7, et: -0.1, bh: [0.9, 0.5], mw: 0.5, mo: 0.1, mc: -0.5, ms: 0.2, lp: 1.3, nose: 1, sq: -0.16, cheek: 0.5, noLook: 1, hy: 14, turn: 0 },
   glass: { lean: 1.2, glass: 1, eo: [1.1, 1.15], es: [1.12, 1.25], et: 0, cr: 0.18, bh: 1, mw: 1.2, mo: 0.3, mc: -0.1, ms: 0, lp: 2.2, te: 0.5, mr: -0.09, pu: 1.1, cheek: 0.9, sq: -0.1, hl: [-178, 20, -0.25, 'open', 1, 40], hr: [178, 20, 0.25, 'open', 1, 40], hy: -10, turn: 0 },
-  chug: { eo: [0.45, 0.35], low: 0, et: -0.2, bh: [1.2, 1], mw: 0.5, mo: 0.35, mc: 0.2, lp: 1.6, cheek: 1.7, fw: 1.05, nod: -1, ha: -0.2, hy: -20, sq: 0.1, bl: 1.2, te: 0, drink: 1, turn: 0.1, hr: [186, 92, -0.7, 'hold', 1, 60, 60] },
+  chug: { eo: [0.45, 0.35], low: 0, et: -0.2, bh: [1.2, 1], mw: 0.5, mo: 0.35, mc: 0.2, lp: 1.6, cheek: 1.7, fw: 1.05, nod: -1, ha: -0.2, hy: -20, sq: 0.1, bl: 1.2, te: 0, drink: 1, turn: 0.1, hr: [150, 168, -0.7, 'hold', 1, 60, 40] },
   passout: { eo: [0, 0.14], low: 0.9, et: -0.2, bh: [0.5, 1], mw: 1.2, mo: 0.3, mc: 1.3, ms: 0.5, to: 1, ha: 0.95, hx: -80, hy: 200, x: -30, melt: 0.3, bl: 1.5, drool: 1, sh: -10, still: 1, boatA: 0.5, turn: 0.1, hl: [-230, 170, -1, 'limp', 0.3, 30, 20], hr: [220, 170, 0.6, 'limp', 0, 30, 20] },
   meme: { eo: [1.1, 0.6], low: 1, et: 0.2, bh: [1.3, -0.4], bA: [0, 0.8], ir: 0.66, pu: 0.8, mw: 1.55, mo: 0.4, gr: 1, te: 1, mc: 1.35, ms: 0.15, mq: 2.6, ha: 0.16, turn: -0.15, bl: 0.9, hl: HIP },
   // ---- the truth: what the afterimage does half a second later

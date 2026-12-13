@@ -1,5 +1,5 @@
 // ENCORA'S FACE: china, clock eyes, brows, nose and a mouth that can be anything. Head space: eyes near y 0, chin near y 156, half width near 112.
-import { TAU, clamp, lerp, loop, tube, brush, dot, push, pop, clip, unclip, fade } from './ink.js';
+import { TAU, clamp, lerp, loop, tube, brush, dot, push, pop, clip, unclip, fade, gather } from './ink.js';
 
 const { sin, cos, abs, max, min, pow } = Math;
 
@@ -12,13 +12,12 @@ export function contour(v) {
 }
 
 export function faceShape(s, paintInside) {
-  const { v, p } = s, J = v.jaw, g = v.glass, f = loop(contour(v), p.skin, 6.2, 8);
-  clip(f);
-  if (paintInside) paintInside();
-  const far = v.turn >= -0.05 ? 1 : -1;
-  // one hard poster shadow down the far side, one thrown by the hair
-  loop([[far * 128, -60], [far * 150, 30], [far * 100, 150 + J * 80], [far * 6, 190 + J * 90], [far * 40, 148 + J * 82], [far * 70, 108 + J * 50], [far * 80, 70 + J * 12], [far * 72, 46], [far * 90, 26], [far * 88, -20]], p.skinS, 0);
-  loop([[-130, -160], [130, -160], [140, 30], [112, 22], [100, -36], [78, -72], [20, -104], [-50, -108], [-92, -66], [-104, 4], [-140, 4]], p.skinS, 0);
+  const { v, p } = s, J = v.jaw, g = v.glass, K = contour(v), f = loop(K, p.skin, 6.2, 8), far = v.turn >= -0.05 ? 1 : -1;
+  if (paintInside) { clip(f); paintInside(); unclip(); } // clipping is slow, so it is kept for the works inside her
+  // one hard poster shadow down the far side, one thrown by the hair. Both follow the outline, a hair's breadth inside it.
+  const C = K.map(([x, y]) => [x * 0.985, y * 0.99 + 1]), side = far > 0 ? C.slice(2, 9) : [C[14], C[13], C[12], C[11], C[10], C[9], C[8]];
+  loop([...side.map((q, i) => (i === 0 || i === 6 ? [q[0], q[1], 1] : q)), [far * 44 + v.turn * 5, 140 + J * 78], [far * 70, 104 + J * 50], [far * 82, 68 + J * 12], [far * 74, 46], [far * 91, 24], [far * 92, -16]], p.skinS, 0, 5);
+  loop([[C[13][0], C[13][1], 1], C[14], C[15], C[0], C[1], C[2], [C[3][0], C[3][1], 1], [98, -38], [78, -72], [20, -104], [-50, -108], [-92, -66]], p.skinS, 0, 5);
   if (v.soot > 0.3) fade(v.soot * 0.6, () => { for (const q of [[-74, 38, 30, 17], [60, 76, 24, 13], [26, -84, 34, 12], [-30, 132, 22, 10]]) { dot(q[0], q[1], q[2], q[3], '#6b4a52'); dot(q[0] + 9, q[1] - 8, q[2] * 0.6, q[3] * 0.8, '#6b4a52'); } });
   if (v.bl > 0.05 && v.soot < 0.5) for (const q of [-1, 1]) {
     const b = v.bl, x = q * 72 + v.turn * 12, y = 50 + J * 14;
@@ -26,20 +25,19 @@ export function faceShape(s, paintInside) {
     if (b > 0.75) for (let i = -1; i < 2; i++) brush([[x + i * 11 + 4, y - 8], [x + i * 11 - 4, y + 7]], 3.6, p.spot, 0.6, 0.6, 2);
   }
   if (g > 0.3) fade(g * 0.5, () => loop([[-96, 20], [-40, 4], [40, 4], [96, 20], [86, 80], [30, 124], [-30, 124], [-86, 80]], p.white));
-  unclip();
 }
 
 const U7 = [-1, -0.74, -0.4, 0, 0.4, 0.76, 1];
 /** One clock eye. side -1 is the viewer's left. o shifts and shrinks it, for spare eyes. */
 export function eye(s, side, o) {
-  const { v, p, t } = s, L = side < 0, e = max(0, L ? v.eoL : v.eoR), es = (L ? v.esL : v.esR) * (o ? o.s : 1), low = v.low + (L ? v.lowL : v.lowR), T = v.turn, fs = 1 - 0.17 * T * side, pop1 = v.pop;
+  const { v, p, t } = s, L = side < 0, e = max(0, L ? v.eoL : v.eoR), es = (1 + ((L ? v.esL : v.esR) - 1) * min(1, e + 0.25)) * (o ? o.s : 1), low = v.low + (L ? v.lowL : v.lowR), T = v.turn, fs = 1 - 0.17 * T * side, pop1 = v.pop;
   const X = side * (57 + v.ex + pop1 * 16) * v.fw + T * 20 + (o ? o.x : 0), Y = v.ey + v.nod * 13 - pop1 * 8 + (o ? o.y : 0), W = 41;
   push(X, Y, side * -0.22 * v.et, side * es * 1.08 * fs * (1 + pop1 * 0.2), es * 1.08 * (1 + pop1 * 0.34));
   const prof = (u) => pow(max(0, 1 - pow(abs(u), 2.15)), 0.86), ly = (u) => low * 19 * prof(u * 0.98 - 0.04) + 4 - u * 5, uy = (u, k) => lerp(ly(u), -43 * prof(u * 0.95 + 0.06) - u * 6 + 3, k);
   const up = U7.map((u) => [u * W, uy(u, e)]), dn = U7.slice(1, -1).reverse().map((u) => [u * W, ly(u)]), crease = max(0.96, e + 0.1), LT = (u) => uy(u, min(crease, 1.25 + (crease - 1.25) * 0.8)) * lerp(0.66, e > 1 ? 1.04 : 1.12, clamp((u + 1) / 1.5)) - 5;
   if (!o) { // the lid: one flat poster shape that runs out into a wing
-    const lid = loop([[-W - 3, 8, 1], ...U7.slice(1, -1).map((u) => [u * (W + 3) + 2, LT(u)]), [W + 27, -33, 1], [W + 9, -3], ...dn], p.lid, 0);
-    clip(lid); loop([[-30, LT(-0.6) - 8], [6, LT(0.1) - 12], [50, LT(0.8) - 12], [80, -50], [58, LT(0.8) + 1], [16, LT(0.3) + 3], [-14, LT(-0.3) + 2]], p.lidH, 0); unclip();
+    loop([[-W - 3, 8, 1], ...U7.slice(1, -1).map((u) => [u * (W + 3) + 2, LT(u)]), [W + 27, -33, 1], [W + 9, -3], ...dn], p.lid, 0);
+    brush([[-26, LT(-0.64) + 5], [2, LT(0.02) + 3.5], [32, LT(0.68) + 3.5], [W + 14, -26]], 6, p.lidH, 0.1, 0);
     brush([[-W + 8, LT(-0.8) + 6], ...[-0.5, -0.1, 0.35, 0.72].map((u) => [u * (W + 3), LT(u) + 9]), [W + 12, -24]], 3, p.lidS, 0.2, 0.1);
   }
   if (e > 0.07) {
@@ -82,7 +80,7 @@ function iris(s, L, r) {
   if (v.flame > 0.4) { const f = sin(t * 19) * 4; loop([[f, -24, 1], [8, -6], [15, 2], [9, 16], [-9, 16], [-15, 2], [-6, -4]], p.spot, 3); return; }
   const pu = max(0.06, v.pu + (L ? 0 : v.puR));
   if (!p.ghost) {
-    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 0.68 : 0.58; brush([[sin(a) * r * b, -cos(a) * r * b], [sin(a) * r * 0.82, -cos(a) * r * 0.82]], i % 3 ? 2 : 3, p.ink, 0.9, 0.9, 1); }
+    gather(p.ink, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 0.68 : 0.58; brush([[sin(a) * r * b, -cos(a) * r * b], [sin(a) * r * 0.82, -cos(a) * r * 0.82]], i % 3 ? 2 : 3, p.ink, 0.9, 0.9, 1); } });
     const a = v.clk * TAU; brush([[0, 0], [sin(a) * r * 0.74, -cos(a) * r * 0.74]], 4.2, p.ink, 1, 0.4, 1); const b = a / 12 + v.clk * 4; brush([[0, 0], [sin(b) * r * 0.5, -cos(b) * r * 0.5]], 5.4, p.ink, 1, 0.6, 1);
   }
   dot(0, 0, 10.8 * pu, 11.4 * pu, p.ink); dot(-r * 0.34, -r * 0.4, r * 0.27, r * 0.25, '#fff'); dot(r * 0.36, r * 0.36, r * 0.11, r * 0.11, '#fff');
@@ -96,8 +94,8 @@ export function mouth(s) {
   const ut = 11.5 * lp, lt = 17 * lp;
   if (s.sauce > 2.6 && !p.ghost) fade(0.5, () => brush([[w * 0.8, tp(0.8) - 4], [w * 1.25, tp(1) - 12 * v.ms - 10], [w * 1.25 + 14 + s.sauce * 3, tp(1) - 18]], 14, p.lip, 0.8, 0.1)); // the lipstick has left the lips
   const top = UM.map((u, i) => [u * (w + 5), tp(u) - ut * LIP[i]]), bot = UM.slice(1, -1).reverse().map((u) => [bx(u) * 1.02, bt(u) + lt * pow(1 - u * u, 0.62)]); top[0][2] = top[8][2] = 1; top[4][2] = lp < 2 ? 1 : 0;
-  const lips = loop([...top, ...bot], p.lip, 3.2, 5);
-  clip(lips); loop([[-w - 8, tp(-1) - 1], ...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * LIP[i + 1] * 0.28]), [w + 8, tp(1) - 1], [w * 0.5, bt(0.5) + 3], [0, bt(0) + 3], [-w * 0.5, bt(-0.5) + 3]], p.lipS, 0, 5); unclip();
+  loop([...top, ...bot], p.lip, 3.2, 5);
+  loop([[-w, tp(-1) + 1, 1], ...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * LIP[i + 1] * 0.28]), [w, tp(1) + 1, 1], [w * 0.5, bt(0.5) + 3], [0, bt(0) + 3], [-w * 0.5, bt(-0.5) + 3]], p.lipS, 0, 4);
   if (o > 2.5) {
     const a = UM.map((u) => [u * w, tp(u)]); if (v.mq < 4) a[0][2] = a[8][2] = 1; const m = loop([...a, ...UM.slice(1, -1).reverse().map((u) => [bx(u), bt(u)])], p.maw, 1.8, 5); clip(m);
     if (v.to < 1) { const y = bt(0) - o * 0.2 - v.to * 8; loop([[-w * 0.7, bt(0) + 20], [-w * 0.55, y + 4], [0, y - 6], [w * 0.55, y + 4], [w * 0.7, bt(0) + 20]], p.tongue, 2.6); }

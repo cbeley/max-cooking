@@ -23,7 +23,7 @@ export function create(o) {
       const z = i.scale || 1, lw = i.lw || 1.2; c.save(); c.translate(i.x || 0, i.y || 0); c.scale(z, z);
       if (i.crop === 'bust') { c.beginPath(); c.rect(-900, -1400, 1800, 1400 + BUST); c.clip(); }
       if (i.halo) figureHalo(c, lw);
-      if (i.ghost !== false && i.part !== 'front') { const a = i.ghost === undefined ? 1 : +i.ghost, k = i.ghostX == null ? 66 + S.sauce * 12 + S.peek * 130 : i.ghostX; if (a > 0) { c.save(); c.globalAlpha *= 0.88 * a; c.translate(-k, -14); c.rotate(-0.1 * S.peek); figure(c, afterimage(S), { lw: lw * 0.7, coarse: true, floor: i.floor }); c.restore(); } }
+      if (i.ghost !== false && i.part !== 'front') { const a = i.ghost === undefined ? 1 : +i.ghost, k = i.ghostX == null ? 66 + S.sauce * 12 + S.peek * 130 : i.ghostX; if (a > 0) { c.save(); c.globalAlpha *= 0.88 * a; c.translate(-k, -14); c.rotate(-0.1 * S.peek); figure(c, afterimage(S), { lw: 0, coarse: true, veiled: k < 90, floor: i.floor }); c.restore(); } }
       figure(c, S, { lw, deform: S.D, floor: i.floor, part: i.part }); c.restore();
     },
   };

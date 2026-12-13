@@ -1,5 +1,5 @@
 // ENCORA FROM THE NECK DOWN: china shoulders, a gown cut from a checked tablecloth, spoons for a necklace, gloves, and a watch on each wrist, one second apart.
-import { TAU, clamp, lerp, backOut, loop, shard, tube, brush, dot, push, pop, clip, unclip } from './ink.js';
+import { TAU, clamp, lerp, backOut, loop, shard, tube, brush, dot, push, pop, clip, unclip, gather } from './ink.js';
 import { seam } from './head.js';
 
 const { sin, cos, abs, max, min } = Math;
@@ -37,19 +37,22 @@ export function gear(x, y, r, n, t, dir, fill, lw) {
 }
 function gown(s, br) {
   const { v, p, t } = s, R = [...GOWN_TOP.map((q) => [q[0] * (1 + br * 0.004), q[1] + (q[0] ? br : 0), q[2]]), [141 + br, 48], [124, 90], [76, 140], [80, 164], [138, 212], [172, 276], [186, 360]];
-  const g = loop(mirror(R).map((q) => [q[0], q[1], q[2]]), p.cloth1, 6); clip(g);
-  if (s.look === 'stage') { loop([[-200, -60, 1], [200, -60, 1], [200, 400, 1], [-200, 400, 1]], p.cloth1, 0, 1); for (let i = 0; i < 26; i++) { const a = sin(i * 12.9) * 130, b = 10 + (i * 47 % 250), k = 0.5 + 0.5 * sin(t * 4 + i * 2.1); star(a, b, 4 + k * 7, p.cloth2); } } else checks(s);
-  // form: shade under the bust, down the far side, and the folds
-  loop([[150, -20], [118, 30], [108, 70], [70, 112], [56, 150], [80, 220], [70, 380], [220, 380]], 'rgba(43,16,48,.26)', 0);
-  brush([[-112, 64], [-70, 84], [-18, 62], [-2, 34]], 8, 'rgba(43,16,48,.3)', 0.1, 0.1); brush([[112, 64], [70, 84], [18, 62], [2, 34]], 8, 'rgba(43,16,48,.3)', 0.1, 0.1);
-  for (const q of [-1, 1]) brush([[q * 72, 146], [q * 34, 168], [q * 4, 164]], 6, 'rgba(43,16,48,.24)'); unclip();
+  loop(mirror(R), p.cloth1, 6); // no clipping below, it is slow: everything on the cloth is cut to its edge by hand
+  if (s.look === 'stage') { for (let i = 0; i < 26; i++) { const b = 24 + (i * 47 % 250), a = sin(i * 12.9) * (edge(b) - 16), k = 0.5 + 0.5 * sin(t * 4 + i * 2.1); star(a, b, 4 + k * 7, p.cloth2); } } else checks(s);
+  if (!p.ghost) {
+    loop([[118, 4], [126, 20, 1], [138, 50], [122, 90], [76, 138], [80, 164], [134, 212], [168, 276], [182, 360, 1], [84, 360, 1], [80, 220], [54, 160], [68, 112], [106, 68], [114, 30]], 'rgba(43,16,48,.26)', 0); // the far side in shade, and the folds
+    brush([[-112, 64], [-70, 84], [-18, 62], [-2, 34]], 8, 'rgba(43,16,48,.3)', 0.1, 0.1); brush([[112, 64], [70, 84], [18, 62], [2, 34]], 8, 'rgba(43,16,48,.3)', 0.1, 0.1); for (const q of [-1, 1]) brush([[q * 70, 146], [q * 34, 168], [q * 4, 164]], 6, 'rgba(43,16,48,.24)');
+  }
   const T = GOWN_TOP.slice().reverse().map((q) => [-q[0] * (1 + br * 0.004), q[1] + (q[0] ? br : 0)]); const hem = (P) => tube(P.map((q, i) => [q[0], q[1], 4 + 2.6 * sin(i / (P.length - 1) * 3.1)]), p.gold, 4); hem(T); hem(GOWN_TOP.map((q) => [q[0] * (1 + br * 0.004), q[1] + (q[0] ? br : 0)])); if (!p.ghost) { brush(T.map((q) => [q[0], q[1] - 2]), 3, p.goldH); dot(0, 28, 8, 8, p.lip, 4); dot(-2, 26, 2.6, 2.6, '#fff'); }
   if (s.look === 'apron') apron(s, br);
 }
 /** The tablecloth. Every second square is a clock face that has stopped at two. */
+const along = (P, u) => { for (let i = 1; i < P.length; i++) if (u <= P[i][0]) return lerp(P[i - 1][1], P[i][1], 0.5 - 0.5 * cos(Math.PI * clamp((u - P[i - 1][0]) / (P[i][0] - P[i - 1][0])))); return P[P.length - 1][1]; };
+const SIDE = [[0, 112], [18, 127], [50, 141], [90, 124], [140, 76], [164, 80], [212, 138], [276, 172], [360, 186]], NECK = [[0, 26], [16, 8], [48, -16], [84, -18], [116, 2], [127, 18]];
+const edge = (y) => along(SIDE, y), neck = (x) => along(NECK, abs(x));
 function checks(s) {
-  const { p, v } = s, n = 33; if (p.ghost === 2) return;
-  for (let j = 0; j < (s.floor > 240 ? 12 : 7); j++) for (let i = -4; i < 4; i++) { if ((i + j) & 1) continue; const y = -26 + j * n, w = (yy) => 1 - 0.24 * Math.exp(-((yy - 142) ** 2) / 2600) + max(0, yy - 170) * 0.0022, a = w(y), b = w(y + n), bow = (x) => 7 * cos(x * 0.012); loop([[i * n * a, y + bow(i * n), 1], [(i + 1) * n * a, y + bow((i + 1) * n), 1], [(i + 1) * n * b, y + n + bow((i + 1) * n), 1], [i * n * b, y + n + bow(i * n), 1]], p.cloth2, 0, 1); }
+  const { p } = s, n = 33, cell = (x, y) => { const e = edge(y); x = clamp(x, -e, e); return [x, max(y, neck(x)), 1]; };
+  gather(p.cloth2, 0, () => { for (let j = 0; j < (s.floor > 240 ? 11 : 7); j++) for (let i = -5; i < 5; i++) { if ((i + j) & 1) continue; const y = -26 + j * n, w = (yy) => 1 - 0.24 * Math.exp(-((yy - 142) ** 2) / 2600) + max(0, yy - 170) * 0.0022, a = w(y), b = w(y + n), bow = (x) => 7 * cos(x * 0.012), L = i * n, R = L + n, A = cell(L * a, y + bow(L)), B = cell(R * a, y + bow(R)), C = cell(R * b, y + n + bow(R)), D = cell(L * b, y + n + bow(L)); if (C[1] - B[1] > 2 || D[1] - A[1] > 2) shard([A, B, cell((R * a + R * b) / 2, y + n / 2 + bow(R)), C, D, cell((L * a + L * b) / 2, y + n / 2 + bow(L))]); } });
 }
 function apron(s, br) {
   const { p } = s; const a = loop([[-58, 22 + br, 1], [0, 30 + br], [58, 22 + br, 1], [66, 100], [92, 150], [150, 220], [160, 380], [-160, 380], [-150, 220], [-92, 150], [-66, 100]], '#fffaf0', 5.4); clip(a); loop([[60, 20], [40, 150], [80, 380], [220, 380], [160, 120]], 'rgba(43,16,48,.14)', 0); unclip();
@@ -60,7 +63,8 @@ function star(x, y, r, col) { loop([[x, y - r, 1], [x + r * 0.22, y - r * 0.22],
 /** A collar of spoons that tick round one at a time. */
 function collar(s, ch, sh) {
   const { p, t } = s; push(ch.x, ch.y - sh * 0.9, ch.a, ch.s); const N = p.ghost ? 0 : 9, on = Math.floor(t * 2) % N;
-  for (let i = 0; i < N; i++) { const u = (i / (N - 1) - 0.5) * 2, a = u * 1.15, x = sin(a) * 72, y = -80 + cos(a) * 42, hit = i === on ? backOut((t * 2 % 1) * 2) : 0; push(x, y, -a * 0.8); const L = 15 + 11 * (1 - u * u) + hit * 4; tube([[0, -2, 2], [0, L, 2]], p.gold, 3, 1); dot(0, L + 7, 6.4, 9.4, hit ? p.goldH : p.gold, 3.2); dot(-0.8, L + 6, 3.4, 5.8, p.goldS); pop(); }
+  const each = (f) => { for (let i = 0; i < N; i++) { const u = (i / (N - 1) - 0.5) * 2, a = u * 1.15, hit = i === on ? backOut((t * 2 % 1) * 2) : 0; push(sin(a) * 72, -80 + cos(a) * 42, -a * 0.8); f(15 + 11 * (1 - u * u) + hit * 4); pop(); } };
+  if (N) { gather(p.gold, 1, () => each((L) => { tube([[0, -2, 2], [0, L, 2]], p.gold, 3, 1); dot(0, L + 7, 6.4, 9.4, p.gold, 3.2); })); gather(p.goldS, 0, () => each((L) => dot(-0.8, L + 6, 3.4, 5.8, p.goldS))); }
   tube([[-70, -70, 4], [-40, -48, 6], [0, -40, 7.5], [40, -48, 6], [70, -70, 4]], p.gold, 4); if (!p.ghost) { brush([[-58, -62], [-30, -47], [0, -43]], 3.4, p.goldH); dot(0, -38, 11, 11, p.spot, 4); dot(-3, -41, 3.4, 3.4, '#fff'); } pop();
 }
 
