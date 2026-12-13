@@ -1,19 +1,18 @@
 <div align="center">
 
-<img src="docs/media/hero.webp" alt="The MAX COOKING logo on a sunburst, surrounded by four chefs, five giant hungry bosses, a grandma, a cat in a suit, a ghost and a robot" width="100%">
+<img src="docs/media/hero.webp" alt="The MAX COOKING logo on a sunburst, with chefs Max and Rosa cheering on the left, Encora, Goddess of Seconds, winking on the right with a golden gravy boat, and five small angry bosses between them" width="100%">
 
 ### Food goes GOOD. Then PERFECT. Then MAX!!! Then it is ON FIRE.<br>You decide when to pull it.
 
 <img src="docs/media/gameplay.gif" alt="Gameplay: a chef waits beside a burger until the dial says MAX, serves it, sets off MAX MODE, catches a flying golden taco and feeds a black hole in a top hat" width="640">
 
-## ▶ [PLAY NOW: grab the zip](https://github.com/cbeley/max-cooking/archive/refs/heads/main.zip)
+## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/)
 
-**Unzip it. Double-click `index.html`. Cook.**<br>
-No install. No account. No ads. No internet needed. Free, for ever, for everyone.
+No install. No account. No ads. Free, for ever, for everyone.
+
+**Rather keep it?** [Download the zip](https://github.com/cbeley/max-cooking/archive/refs/heads/main.zip), unzip it, double-click `index.html`. It works with the wifi off.
 
 </div>
-
-> **Play in the browser, coming to [cbeley.github.io/max-cooking](https://cbeley.github.io/max-cooking/).** If that link shows a 404, we have not lit that burner yet. The zip is the same game and works right now.
 
 ## The whole game in one picture
 
@@ -106,9 +105,11 @@ Every dish has a fact about real food hidden in the cookbook. Serve it with ever
 | **Max** | Player 1. All gas. Last words, daily: "one more second." |
 | **Rosa** | Player 2. The Aunt. Yes, THE Aunt. Love comes out as orders. |
 | **Baron** | Nobility, probably. Often just woke up. *Not playable yet.* |
-| **Bandit** | A raccoon. Allegedly a chef. *Not playable yet.* |
+| **Bandit** | Allegedly a chef. Talks like a heist film. *Not playable yet.* |
 
-They cook for 16 kinds of customer, including a vampire, an octopus, a yeti and one very tired food critic.
+They cook for 16 different customers, including a vampire, an octopus, a yeti and a food critic who does not smile.
+
+And the one winking at the top of this page? That is **Encora, Goddess of Seconds**: second helpings, second chances, and the ones on clocks. She arrives with the story.
 
 ## Where things stand
 
@@ -119,24 +120,24 @@ They cook for 16 kinds of customer, including a vampire, an octopus, a yeti and 
 - Music for every world, and 69 sound effects
 
 **In the oven, NOT in the game yet**
-- **The story.** 40 scenes are written. The game does not show them yet. No spoilers here.
+- **The story.** 40 scenes are written and the cast has its portraits. The game does not show them yet. No spoilers here.
 - **Friendships.** Regulars you get to know, with favourite dishes and stories of their own
-- **Meme customers** and the trouble they bring
+- **Meme customers.** Twelve are drawn. None of them has been let in yet
 - Baron and Bandit as playable chefs: an idea, not a promise
 
 **Straight talk**
 - This is version 0.1. Balance is still being tuned.
-- It is tested in Chromium. Safari and Firefox are still being checked, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
+- Chrome is where we test most. Firefox starts and plays in our tests too. Nobody has checked real Safari on a Mac yet, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
 - You need a keyboard or a gamepad. There are no touch controls.
 
-Every task, bug and argument is on the [board](tracker/BOARD.md).
+Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/) ([plain text version](tracker/BOARD.md)).
 
 ## How it is made
 
 - **Zero runtime dependencies.** No engine, no framework. Plain JavaScript and a canvas.
-- **Zero image files in the game.** Every burger, boss and raccoon is drawn by code. The pictures on this page are the game, photographed while a bot plays it.
+- **Zero image files in the game.** Every burger, boss and gravy stain is drawn by code. The pictures on this page are the game, photographed while a bot plays it.
 - **Zero sound files.** The music and every sizzle are synthesised live while you play, and the band reacts to how well you are doing.
-- **One file if you want it.** The build packs the whole game into a single HTML page of about 720 KB. Email it to your nan.
+- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 900 KB. Save it, email it to your nan.
 
 It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human client who keeps asking for MAX.
 
@@ -154,6 +155,8 @@ npm run dev        # dev server on http://localhost:5173, reloads when you save
 npm run build      # the whole game in one file: dist/max-cooking.html
 npm run check      # every test we have
 ```
+
+Every push to `main` is built, tested in a browser and published by [GitHub Actions](.github/workflows/pages.yml). One check is red at the moment: a known bug with dropping food on the floor ([MAX-013](tracker/issues/MAX-013.md)).
 
 `npm run check` also needs Chromium. On Debian or Ubuntu, `./tools/setup.sh` installs what is missing. `node tools/media.mjs` takes every picture on this page again.
 

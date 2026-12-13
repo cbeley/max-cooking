@@ -26,7 +26,8 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 - Add a script to the game by adding its `<script src>` line to `index.html`; the build follows that list. It stops if a file is missing or contains `</script` or `<!--`.
 - `node_modules` holds programs for one operating system. If `npm` is run on the Mac in a folder shared with the container, run `npm ci` again in the container, and the other way round.
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
-- `.github/workflows/check.yml` runs the checks on GitHub. It is **untested** until the repository has a remote.
+- `.github/workflows/check.yml` runs the checks on GitHub; `pages.yml` publishes the one-file game and the board to https://cbeley.github.io/max-cooking/ at every push to main.
+- `node tools/media.mjs` takes every README picture again from the real game. Run it after art, story or menu changes, look at the results, then commit `docs/media`.
 
 ## Where things are
 `js/engine` sim · `js/ui` menus, HUD, FX, upgrades, bot · `js/art` procedural art · `js/audio` SFX and music · `js/data` food and text · `tests/` unit and browser tests · `tracker/` board · `docs/ARCHITECTURE.md` where the code is going · `docs/research` · `docs/handoff` notes · `.claude/agents` the crew

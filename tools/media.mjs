@@ -116,14 +116,16 @@ async function find(name, m, seeds = 60) {
 if (wanted('title')) {
   save('title.webp', await page.evaluate(() => { __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4); return M.grab(1280, 720); }));
 }
-/** Logo and floating food come from the real title screen; the whole cast is drawn on top by the game's own art. */
-const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius]) => {
+// The client wants no raccoons: Bandit stays out of the banner until he has been redrawn as a fox (MAX-077).
+const fox = !/raccoon/i.test(fs.readFileSync(path.join(root, 'js/art/people.js'), 'utf8'));
+/** The logo is lifted from the real title screen; the cast is drawn on top by the game's own art. */
+const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius, fox]) => {
   __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4);
   const c = document.createElement('canvas'), S = 1.25; c.width = w * S; c.height = h * S; const g = c.getContext('2d'); g.scale(S, S);
   g.beginPath(); g.roundRect(0, 0, w, h, radius); g.clip();
   const k = w / 1600, H = h / k; g.scale(k, k); // from here on: 1600 wide
   // Lift the logo off the title screen: draw the screen with and without it (at age 0 it has not popped in yet) and keep what differs.
-  const cx = 800, cy = 292, z = 0.8, chef = MAX.drawChef, food = MAX.drawFood; MAX.drawChef = MAX.drawFood = () => {};
+  const cx = 835, cy = 275, z = 0.76, chef = MAX.drawChef, food = MAX.drawFood; MAX.drawChef = MAX.drawFood = () => {};
   const screen = (age) => { const a = document.createElement('canvas'); a.width = 2400; a.height = 1350; const l = a.getContext('2d', { willReadFrequently: true }); l.scale(1.5, 1.5); MAX.ui.age = age; MAX.ui.draw(l); return [a, l]; };
   const [logo, lc] = screen(5), [, bc] = screen(0); MAX.drawChef = chef; MAX.drawFood = food;
   const A = lc.getImageData(0, 0, 2400, 1350), B = bc.getImageData(0, 0, 2400, 1350).data;
@@ -133,14 +135,14 @@ const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius]) => {
   g.beginPath(); for (let i = 0; i < 18; i++) { const q = t + (i / 18) * Math.PI * 2, e = q + Math.PI / 18; g.moveTo(cx, cy); g.lineTo(cx + Math.cos(q) * 1900, cy + Math.sin(q) * 1900); g.lineTo(cx + Math.cos(e) * 1900, cy + Math.sin(e) * 1900); g.closePath(); } g.fill();
   g.drawImage(logo, cx - 580 * z, cy - 380 * z, 1600 * z, 900 * z);
   const put = (x, y, s, fn) => { g.save(); g.translate(x, y); g.scale(s, s); fn(); g.restore(); };
-  const bite = [['cheese', 'raw', 75, 90], ['beef', 'grill', 235, 170], ['lobster', 'pot', 380, 75], ['egg', 'pan', 1180, 80], ['strawberry', 'raw', 1245, 250], ['chili', 'raw', 355, 265]];
-  bite.forEach(([a, s, x, y], i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(i * 2.1) * 0.35); MAX.drawFood(g, a, s, 105); g.restore(); });
-  const boss = (id, x, y, s) => put(x, y, s, () => MAX.drawBoss(g, id, { t: 1.3, hp: 1, attack: 0, hurt: 0, eat: 0 }));
-  boss('orbit', 1425, 265, 0.85); boss('neon', 450, H - 50, 0.95); boss('volcano', 1150, H - 50, 0.95); boss('diner', 185, H - 100, 1.12); boss('inferno', 1415, H - 100, 1.12);
-  [['grandma', 60], ['cat', 318], ['ghost', 1282], ['robot', 1538]].forEach(([p, x], i) => put(x, H - 4, 1.35, () => MAX.drawCustomer(g, p, { t: i, mood: 1, eat: 0 })));
-  [[2, 578], [3, 1022], [0, 722], [1, 878]].forEach(([id, x]) => put(x, H - 12, 1.55, () => MAX.drawChef(g, id, { t: id * 0.7, id, dir: 'down', walk: 0, act: 0 })));
+  [['cheese', 'raw', 70, 75], ['beef', 'grill', 420, 110], ['egg', 'pan', 1180, 70], ['strawberry', 'raw', 1535, 95]].forEach(([a, st, x, y], i) => put(x, y, 1, () => { g.rotate(Math.sin(i * 2.1) * 0.35); MAX.drawFood(g, a, st, 105); }));
+  // Bosses small in the middle, story portraits big at the sides, Encora biggest of all.
+  ['diner', 'neon', 'orbit', 'volcano', 'inferno'].forEach((id, i) => put(668 + i * 102, H - [22, 12, 34, 12, 22][i], 0.46, () => MAX.drawBoss(g, id, { t: 1.3, hp: 1, attack: 0, hurt: 0, eat: 0 })));
+  const who = (id, x, s, mood, flip) => put(x, H + 4, s, () => { if (flip) g.scale(-1, 1); MAX.art.portrait[id](g, { t: 1.3, mood, talk: 0 }); });
+  if (fox) who('bandit', 1120, 0.72, 'smug', true);
+  who('rosa', 478, 0.74, 'happy'); who('max', 190, 1.02, 'happy'); who('encora', 1345, 1.22, 'smug');
   return c.toDataURL(type, 0.9);
-}, [w, h, type, radius]);
+}, [w, h, type, radius, fox]);
 if (wanted('hero')) save('hero.webp', await hero(1280, 608, 'image/webp', 28));
 if (wanted('social')) save('social.jpg', await hero(1280, 640, 'image/jpeg', 0));
 
