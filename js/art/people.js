@@ -30,14 +30,27 @@
   A.mix = mix; A.star = star; A.flame = flame;
 
   // ---------------------------------------------------------------- chefs
-  // Four loud silhouettes: cocky kid, mighty aunt, sleepy baron, raccoon thief.
+  // Four loud silhouettes: cocky kid, mighty aunt, sleepy baron, rose-red fox.
   const CH = [
     { name: 'Max', skin: '#ffcf9e', main: '#f03a36', coat: '#ffffff', hair: '#ff7a1a', bw: 19, bh: 30, hrx: 26, hry: 22, leg: 11 },
     { name: 'Rosa', skin: '#a9643c', main: '#12b5a6', coat: '#ffe9f2', hair: '#3a1c3a', bw: 27, bh: 33, hrx: 23, hry: 20, leg: 10 },
     { name: 'Baron', skin: '#ffd9c4', main: '#f5b81f', coat: '#fffbe8', hair: '#f4f1ff', bw: 14.5, bh: 36, hrx: 19, hry: 20, leg: 13 },
-    { name: 'Bandit', skin: '#a3a0b8', main: '#5b5cf0', coat: '#eef0ff', hair: '#6f6b88', bw: 20, bh: 27, hrx: 29, hry: 21, leg: 8, fur: true },
+    { name: 'Bandit', skin: '#e5627c', main: '#5b5cf0', coat: '#eef0ff', hair: '#b94266', bw: 20, bh: 27, hrx: 29, hry: 21, leg: 8, fur: true },
   ];
   A.chefNames = CH.map((d) => d.name); A.chefColors = CH.map((d) => d.main);
+
+  /** Big pointed ear, tip up, outer edge to the right. inner: show the soft inside. */
+  function foxEar(c, D, inner) {
+    c.beginPath(); c.moveTo(-11, 4); c.quadraticCurveTo(-11, -20, 4, -38); c.quadraticCurveTo(17, -18, 14, 6); c.closePath(); ink(c, D.skin, 3.8);
+    c.save(); c.clip(); if (inner) poly(c, [[-5, 6], [-4, -13], [4, -27], [10, -12], [9, 6]], '#fff0e2', 0); c.fillStyle = '#6e2a52'; c.fillRect(-12, -42, 32, 14); c.restore(); c.beginPath(); c.moveTo(-11, 4); c.quadraticCurveTo(-11, -20, 4, -38); c.quadraticCurveTo(17, -18, 14, 6); c.lineWidth = 3.8; c.strokeStyle = OUT; c.stroke();
+  }
+  /** Huge plume of a tail with one solid cream tip. Base at 0,0, curling up to the right. */
+  function foxTail(c, D) {
+    const p = () => { c.beginPath(); c.moveTo(-4, 5); c.bezierCurveTo(22, 17, 50, 4, 50, -24); c.bezierCurveTo(50, -46, 36, -54, 35, -76); c.bezierCurveTo(17, -66, 9, -50, 12, -32); c.bezierCurveTo(13, -20, 6, -12, -4, -9); c.closePath(); };
+    p(); c.fillStyle = D.skin; c.fill(); c.save(); c.clip(); blob(c, 40, -4, 26, 24, D.hair, 0); blob(c, 22, -18, 14, 26, D.skin, 0); poly(c, [[0, -44], [14, -42], [22, -50], [30, -40], [38, -48], [60, -38], [60, -90], [0, -90]], '#fff0e2', 0); c.restore(); p(); ink(c, null, 4);
+  }
+  /** Head with white cheek ruffs coming to a slim chin. */
+  const foxHead = (c, f, back) => [[-19 + f * 0.3, -21], [f * 0.3, -23], [19 + f * 0.3, -21], [29, -4], [back ? 32 : 43, 9], [26, 14], [13 + f * 0.6, 24], [f, 29], [-13 + f * 0.6, 24], [-26, 14], [back || f ? -34 : -43, 9], [-29, -4]];
 
   const HATS = [
     // Max: colossal wobbling mushroom toque
@@ -46,14 +59,17 @@
     (c, w, D, sq) => { const h = 34 * sq; soft(c, [[-20, 3], [-38, -6], [-46 + w, -h * 0.8], [-24 + w, -h * 1.25], [10 + w, -h * 1.2], [40 + w, -h * 1.15], [58 + w, -h * 0.4], [46, 2], [22, 2]], '#fff', 4); curve(c, 14, -8, 26 + w, -h * 0.4, 40 + w * 0.8, -h * 0.35, '#e6cfe0', 3.5); curve(c, -10, -8, -18 + w * 0.5, -h * 0.5, -20 + w, -h * 0.7, '#e6cfe0', 3.5); rr(c, -23, -8, 46, 12, 5, D.main, 3.5); blob(c, -14, -6, 7, 6, '#ff5fa2', 3); dot(c, -14, -6, 2.2, '#ffe14d'); },
     // Baron: absurd stovepipe that bends
     (c, w, D, sq) => { const h = 68 * sq; c.beginPath(); c.moveTo(-17, 3); c.bezierCurveTo(-18, -h * 0.4, -20 + w * 0.6, -h * 0.6, -22 + w * 1.9, -h * 0.94); c.quadraticCurveTo(w * 2, -h * 1.22, 22 + w * 2.1, -h * 0.94); c.bezierCurveTo(20 + w * 0.6, -h * 0.6, 18, -h * 0.4, 17, 3); c.closePath(); ink(c, '#fff', 4); for (const x of [-7, 5]) curve(c, x, -10, x * 1.1, -h * 0.5, x * 1.3 + w * 1.5, -h * 0.8, '#ddd3e8', 3); rr(c, -20, -8, 40, 13, 4, D.main, 3.5); },
-    // Bandit: stolen hat, too big, patched
-    (c, w, D, sq) => { const h = 38 * sq; soft(c, [[-22, 4], [-34, -8], [-42 + w, -h * 0.7], [-22 + w, -h * 1.1], [2 + w, -h * 0.95], [22 + w, -h * 1.22], [44 + w, -h * 0.75], [36, -8], [22, 4]], '#fff', 4); rr(c, -25, -9, 50, 13, 5, D.main, 3.5); c.save(); c.translate(14 + w * 0.6, -h * 0.58); c.rotate(0.25); rr(c, -7, -7, 14, 13, 2, '#ffd23e', 2.5); c.restore(); curve(c, -12, -10, -16 + w * 0.4, -h * 0.5, -14 + w * 0.7, -h * 0.65, '#d4d2ec', 3.5); },
+    // Bandit: stolen hat, patched, wedged between two enormous fox ears
+    (c, w, D, sq) => { const h = 38 * sq, flop = sq > 0.6 && sq < 0.85 ? 0.75 : sq < 0.6 ? 0.3 : 0; soft(c, [[-18, 4], [-25, -8], [-30 + w, -h * 0.75], [-15 + w, -h * 1.14], [2 + w, -h * 0.98], [17 + w, -h * 1.22], [32 + w, -h * 0.78], [26, -8], [18, 4]], '#fff', 4);
+      c.save(); c.translate(3 + w * 0.6, -h * 0.62); c.rotate(0.22); rr(c, -7, -7, 14, 13, 2, '#ffd23e', 2.5); c.restore();
+      for (const d of [-1, 1]) { c.save(); c.translate(d * 23, 0); c.scale(d, 1); c.rotate(0.3 + flop + w * d * 0.012); foxEar(c, D, true); c.restore(); }
+      rr(c, -25, -8, 50, 12, 5, D.main, 3.5); },
   ];
 
   function chefFace(c, id, D, o, fx, side) {
     const t = o.t || 0, blink = (t + id * 1.3) % 3.4 < 0.11 && !o.max, sad = o.sad, act = o.act > 0.02, mad = o.max;
     const ex = id === 3 ? 12.5 : id === 2 ? 8.5 : 10, er = [7.2, 6.6, 5.6, 6.6][id], far = side ? 0.72 : 1;
-    if (D.fur) { soft(c, [[fx - 27 + (side ? 6 : 0), -2], [fx - 16, -12], [fx, -5], [fx + 16, -12], [fx + 25, -2], [fx + 16, 8], [fx, 3], [fx - 16, 8]], '#3d3850', 0); blob(c, fx + 1, 9, 13, 9.5, '#f3efff', 0); }
+    if (D.fur) { c.save(); soft(c, foxHead(c, side ? 9 : 0), D.skin, 0); c.clip(); soft(c, [[fx - 52, 2], [fx - 28, 7], [fx - 13, 7], [fx - 5, 1], [fx, 11], [fx + 5, 1], [fx + 13, 7], [fx + 28, 7], [fx + 52, 2], [fx + 44, 34], [fx - 44, 34]], '#fff4e8', 0); c.restore(); }
     if (!sad) { c.globalAlpha = 0.55; blob(c, fx - ex - 7 + (side ? 4 : 0), 6, 4.5, 3, '#ff6b6b', 0); blob(c, fx + ex + 6, 6, 4.5, 3, '#ff6b6b', 0); c.globalAlpha = 1; }
     for (const d of [-1, 1]) {
       const x = fx + d * ex * (d < 0 ? (side ? 0.75 : 1) : 1), k = d < 0 ? far : 1;
@@ -69,15 +85,15 @@
     const by = [-13, -12.5, -11.5, -13][id], bw = [5.5, 4, 6.5, 0][id], bc = id === 2 ? '#fff' : D.hair;
     if (bw) for (const d of [-1, 1]) { const x = fx + d * ex * (d < 0 && side ? 0.75 : 1), tilt = sad ? -d * 4 : mad || act ? d * 4 : id === 0 ? (d > 0 ? 1 : -3) : 0, up = id === 0 && d < 0 && !sad && !mad ? -3 : 0; line(c, [x - 6, by + up - tilt * d * d * (d < 0 ? 1 : 1) * 0.6, x + 6, by + up + tilt * 0.6], OUT, bw + 3); line(c, [x - 6, by + up - tilt * 0.6, x + 6, by + up + tilt * 0.6], bc, bw); }
     // nose
-    if (D.fur) { blob(c, fx + 1, 4, 4.8, 3.6, OUT, 0); shine(c, fx - 0.5, 3, 1.6, 1, 0, 0.9); } else blob(c, fx + (side ? 3 : 0), 4, id === 2 ? 6 : 4, id === 2 ? 5 : 3.2, mix(D.skin, '#f0605a', 0.4), 2.4);
+    if (D.fur) { blob(c, fx + (side ? 3 : 0), 9, 4, 3, OUT, 0); shine(c, fx - 1 + (side ? 3 : 0), 8, 1.4, 0.9, 0, 0.9); } else blob(c, fx + (side ? 3 : 0), 4, id === 2 ? 6 : 4, id === 2 ? 5 : 3.2, mix(D.skin, '#f0605a', 0.4), 2.4);
     // mouth
-    const mx = fx + (side ? 2 : 0), my = D.fur ? 11 : 11;
+    const mx = fx + (side ? 2 : 0), my = D.fur ? 14.5 : 11;
     if (id === 2) { // moustache first, mouth peeks beneath
       if (sad) curve(c, mx - 5, 18, mx, 14, mx + 5, 18, OUT, 3); else blob(c, mx, 14.5, 5, mad ? 6 : 3.4, '#8e2338', 2.4);
       const m = sad ? 7 : mad ? -5 : sin(t * 2.2) * 1.5; c.beginPath(); c.moveTo(mx, 7); c.bezierCurveTo(mx + 9, 4, mx + 18, 9, mx + 27, 5 + m); c.bezierCurveTo(mx + 24, 17 + m * 0.5, mx + 9, 18, mx, 11); c.bezierCurveTo(mx - 9, 18, mx - 24, 17 + m * 0.5, mx - 27, 5 + m); c.bezierCurveTo(mx - 18, 9, mx - 9, 4, mx, 7); ink(c, '#fff', 3); return;
     }
     if (sad) { curve(c, mx - 7, my + 5, mx, my - 3, mx + 7, my + 5, OUT, 3.2); const q = (t * 0.8) % 1; c.globalAlpha = 1 - q; blob(c, fx + ex + 4, 4 + q * 18, 3, 4.5, '#6fd0ff', 2); c.globalAlpha = 1; return; }
-    const w = mad ? 13 : [10, 8.5, 0, 9][id], h = mad ? 13 : [9, 7, 0, 6][id];
+    const w = mad ? (D.fur ? 10 : 13) : [10, 8.5, 0, 8][id], h = mad ? (D.fur ? 10 : 13) : [9, 7, 0, 7][id];
     c.beginPath(); c.moveTo(mx - w, my - 2); c.quadraticCurveTo(mx, my + 1, mx + w, my - (id === 0 ? 5 : 2)); c.bezierCurveTo(mx + w * 0.9, my + h, mx - w * 0.9, my + h, mx - w, my - 2); c.closePath(); ink(c, '#8e2338', 2.8);
     c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(mx - w, my - 5, w * 2, 5.5 + (mad ? 2 : 0)); blob(c, mx + 1, my + h * 0.82, w * 0.6, h * 0.4, '#ff7288', 0); if (id === 0) { c.fillStyle = OUT; c.fillRect(mx - 1, my - 5, 2.4, 6); } c.restore();
     if (act && !mad) blob(c, mx + w * 0.7, my + 4, 3.6, 3.2, '#ff7288', 2.2);
@@ -88,7 +104,6 @@
     if (id === 0) for (const [x, y, r] of [[-27, -8, -2.5], [-29, 3, -2.9], [27, -8, -0.65], [29, 3, -0.25]]) { c.save(); c.translate(x * 0.82, y); c.rotate(r); poly(c, [[-2, -7], [15, 0], [-2, 7]], D.hair, 3.5); c.restore(); }
     if (id === 1) for (const d of [-1, 1]) { blob(c, d * 25, 2, 13, 13, D.hair, 3.5); blob(c, d * 22, 15, 10, 10, D.hair, 3.5); dot(c, d * 26 - 3, -3, 3, '#7a4a78'); }
     if (id === 2) for (const d of [-1, 1]) { blob(c, d * 19, 0, 8, 9, D.hair, 3.5); blob(c, d * 19, 9, 6, 6, D.hair, 3); }
-    if (id === 3) for (const d of [-1, 1]) { c.save(); c.translate(d * 25, -14); c.rotate(d * 0.55); blob(c, 0, 0, 10, 12, D.hair, 3.5); blob(c, 0, 1, 5, 7, '#ffb3c8', 0); c.restore(); }
   }
 
   A.chef = function (c, o) {
@@ -104,7 +119,7 @@
     if (o.dash) c.transform(side ? 1.1 : 0.95, 0, side ? -0.22 : 0, side ? 0.93 : 1.06, 0, 0); else if (o.sad) c.scale(1.04, 0.94); else c.scale(1 - sq, 1 + sq);
     if (mv && !side) c.rotate(s * 0.05);
     // tail
-    if (id === 3) { const w = sin(t * 4 + ph) * 8, y0 = -18, x0 = side ? -15 : back ? 0 : 14, tx = side ? -44 : back ? 20 + w : 42, ty = -42 + w * 0.5; const tail = () => { limb(c, x0, y0, (x0 + tx) / 2 + 4, y0 + 10, tx, ty, 14, '#a3a0b8', 7); for (const k of [0.45, 0.72]) { const x = x0 + (tx - x0) * k, y = y0 + (ty - y0) * k * k + 4; line(c, [x - 4, y - 4, x + 4, y + 4], '#3d3850', 6); } blob(c, tx, ty, 8, 8, '#3d3850', 3); }; if (back) A._tail = tail; else { A._tail = null; tail(); } }
+    if (id === 3) { const tail = () => { c.save(); c.translate(side ? -8 : back ? -6 : 10, -15); if (side) c.scale(-1, 1); c.rotate((back ? -0.12 : 0.08) + sin(t * 4 + ph) * 0.1 + (o.sad ? 0.5 : 0)); if (o.sad) c.scale(0.92, 0.85); foxTail(c, D); c.restore(); }; if (back) A._tail = tail; else { A._tail = null; tail(); } }
     // legs
     const L = D.leg, lx = D.bw * 0.5;
     for (const d of [-1, 1]) { const lift = mv ? Math.max(0, d * s) * 7 : 0, fwd = side ? d * s * 11 : 0, x = side ? fwd + d * 3 : d * lx; limb(c, side ? d * 2 : x, -L - 6, x, -L, x, -5 - lift, 7, '#4a3a5e', 5); blob(c, x + (side ? 4 : back ? 0 : d * 1.5), -4 - lift, 9.5, 5.5, id === 1 ? '#ff5fa2' : id === 2 ? '#6b3a2a' : D.main, 3.2); }
@@ -119,7 +134,7 @@
     else if (o.sad) { hl = [-bw - 2, by + 3]; hr = [bw + 2, by + 3]; }
     else if (side) { hl = [-s * 14 - 2, by - 5]; hr = [s * 14 + 3, by - 5]; }
     else { hl = [-bw - 7, by - 9 - s * 5]; hr = [bw + 7, by - 9 + s * 5]; if (id === 1 && !mv) { hl = [-bw + 3, by - 8]; hr = [bw - 3, by - 8]; } }
-    const hand = (h) => blob(c, h[0], h[1], id === 1 ? 7.5 : 6.5, id === 1 ? 7.5 : 6.5, D.fur ? '#3d3850' : D.skin, 3);
+    const hand = (h) => blob(c, h[0], h[1], id === 1 ? 7.5 : 6.5, id === 1 ? 7.5 : 6.5, D.fur ? '#6e2a52' : D.skin, 3);
     const arm = (d, h) => {
       const x = d * (bw - 3) * (side ? 0.35 : 1), ox = o.carry ? d * (bw + 22) : id === 1 && !mv && !o.max && !chop && !side ? d * (bw + 17) : x + d * 8;
       limb(c, x, sh, ox, (sh + h[1]) / 2 + 3, h[0], h[1], aw, sleeve); if (id === 1) { blob(c, (x + ox) / 2 + d * 1.5, sh + 4, 7.5, 7, D.coat, 0); }
@@ -140,9 +155,9 @@
     const hy = top - D.hry + 5 + (chop ? chopY * 2 : 0) + (o.sad ? 4 : 0), lag = mv ? -s * 4 : sin(t * 2.4 + id) * 2; // hat lags behind the body
     c.save(); c.translate(side ? 3 : 0, hy); c.rotate((o.sad ? 0.08 : 0) + (mv ? s * 0.03 : sin(t * 1.6 + id) * 0.02));
     chefHairBack(c, id, D);
-    blob(c, 0, 0, D.hrx, D.hry, back ? (D.fur ? D.hair : D.hair) : D.skin, 4);
+    if (D.fur) soft(c, foxHead(c, side ? 9 : 0, back), D.skin, 4); else blob(c, 0, 0, D.hrx, D.hry, back ? D.hair : D.skin, 4);
     if (!back) {
-      c.save(); c.beginPath(); c.ellipse(0, 0, D.hrx - 2, D.hry - 2, 0, 0, TAU); c.clip(); c.globalAlpha = 0.16; blob(c, D.hrx * 0.5, D.hry * 0.55, D.hrx * 0.9, D.hry * 0.8, '#7a1c5a', 0); c.globalAlpha = 1; if (!D.fur) blob(c, 2, 5, D.hrx * 0.86, D.hry * 0.78, D.skin, 0); c.restore();
+      if (!D.fur) { c.save(); c.beginPath(); c.ellipse(0, 0, D.hrx - 2, D.hry - 2, 0, 0, TAU); c.clip(); c.globalAlpha = 0.16; blob(c, D.hrx * 0.5, D.hry * 0.55, D.hrx * 0.9, D.hry * 0.8, '#7a1c5a', 0); c.globalAlpha = 1; blob(c, 2, 5, D.hrx * 0.86, D.hry * 0.78, D.skin, 0); c.restore(); }
       if (!side && id !== 3) for (const d of [-1, 1]) if (id === 0) blob(c, d * (D.hrx - 0.5), 3, 4.5, 5.5, D.skin, 3);
       if (id === 1) for (const d of [-1, 1]) if (!(side && d > 0)) { c.beginPath(); c.arc(d * 23, 13, 5, 0, TAU); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 2.4; c.strokeStyle = '#ffd23e'; c.stroke(); }
       if (id === 0) poly(c, [[-18, -14], [-10, -17], [-2, -8], [2, -17], [12, -9], [16, -16], [-4, -21]], D.hair, 0);
