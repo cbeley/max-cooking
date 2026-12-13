@@ -1,8 +1,7 @@
 // Reads the tunes from the note data. node tools/music-roll.mjs            → writing statistics per section for every track
 //                                     node tools/music-roll.mjs orbit:B   → text piano roll of that section's lead (and what plays under it)
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-globalThis.window = {}; const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); (0, eval)(fs.readFileSync(path.join(root, 'js/audio/music.js'), 'utf8'));
-const M = window.MAX.music, { songFor, buildBar, rng } = M._, NM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], nm = (n) => NM[n % 12] + (Math.floor(n / 12) - 1), base = (s) => s.replace(/\d+$/, '');
+import { loadGame } from '../tests/helpers/load.mjs';
+const M = loadGame().music, { songFor, buildBar, rng } = M._, NM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], nm = (n) => NM[n % 12] + (Math.floor(n / 12) - 1), base = (s) => s.replace(/\d+$/, '');
 const bars = (s, f, I) => { const k = f.split('+')[0], nb = (s.secs[k] || s.secs[base(k)]).ch.split('|').length, st = { I, tr: 0, lay: {}, r: rng(5) }; return Array.from({ length: nb }, (_, b) => buildBar(s, f, b, st)); };
 const tune = (s, B) => { const l = B.ev.filter((e) => e.s === 'lead'); if (l.length) return l; const m = {}; for (const e of B.ev) if (e.n && e.s === 'part' && e.n.length === 1 && !/bass|slap|upr/.test(e.i)) (m[e.i] = m[e.i] || []).push(e); return Object.values(m).sort((a, b) => b.length - a.length)[0] || []; };
 const arg = process.argv[2];

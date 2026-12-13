@@ -1,7 +1,5 @@
-// Dev server and one-file build for the classic-script game. index.html in the repository root stays the source of truth.
+// Dev server (app.html) and one-file build of the game. Build with `npm run build` (tools/build.mjs), which also stamps the time and an id into the page.
 import { defineConfig } from 'vite';
-import fs from 'node:fs';
-import path from 'node:path';
 
 const OUT = 'max-cooking.html';
 
@@ -29,36 +27,38 @@ function socialTags(repository) {
 }
 
 /**
- * Puts every `<script src="...">` of index.html inside the page, in the same order, so the result is one file that runs
- * from file://. The code is copied unchanged. A missing script stops the build.
+ * Turns the bundle into one ordinary classic script inside the page, because browsers refuse module files from file://.
+ * Output: max-cooking.html (the game) and max-cooking.js (the same script alone, for tools/sheet.html and the Node tests).
  */
 function singleFile() {
-  let root;
   return {
     name: 'max-cooking:single-file',
-    apply: 'build',
-    configResolved(config) { root = config.root; },
-    transformIndexHtml: {
-      order: 'pre',
-      handler(html) {
-        const page = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
-          const code = fs.readFileSync(path.join(root, src), 'utf8');
-          // These would end or confuse an inline script element.
-          if (/<\/script|<!--/i.test(code)) throw new Error(`${src} contains "</script" or "<!--"; split the string so it can be inlined`);
-          return `<script>/* ${src} */\n${code}\n</script>`;
-        });
-        return { html: page, tags: socialTags(process.env.GITHUB_REPOSITORY) };
-      },
+    configureServer(server) {
+      // The dev server's front page is app.html; index.html in the root is a finished build.
+      server.middlewares.use((req, res, next) => {
+        if (req.url === '/favicon.ico') return res.writeHead(204).end();
+        req.url = req.url.replace(/^\/(index\.html)?(?=\?|$)/, '/app.html');
+        next();
+      });
     },
+    transformIndexHtml: { order: 'pre', handler: (_, ctx) => (ctx.server ? [] : socialTags(process.env.GITHUB_REPOSITORY)) },
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
-        const page = bundle['index.html'];
-        if (!page) this.error('the build produced no index.html');
-        if (/<script[^>]*\ssrc=|<link[^>]*\shref=/i.test(page.source)) this.error('the page still loads a separate file');
-        page.fileName = OUT;
-        const extra = Object.values(bundle).filter((f) => f !== page).map((f) => f.fileName);
-        if (extra.length) this.error(`expected one output file, also got: ${extra.join(', ')}`);
+        const files = Object.values(bundle), page = bundle['app.html'], code = files.find((f) => f.type === 'chunk')?.code;
+        if (!page || !code || files.length !== 2) this.error(`expected one page and one script, got: ${files.map((f) => f.fileName).join(', ')}`);
+        // These would end or confuse an inline script element.
+        const bad = /.*(<\/script|<!--).*/i.exec(code);
+        if (bad) this.error(`the code contains "${bad[1]}"; split the string so it can be inlined: ${bad[0].slice(0, 200)}`);
+        const html = page.source
+          .replace(/<script type="module"[^>]*><\/script>\n?/, '')
+          .replace(/<!-- The development page.*?-->/, '<!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->')
+          .replace('data-build="dev"', () => `data-build="${process.env.MAX_BUILD || ''}"`)
+          .replace('</body>', () => `<script>\n${code}</script>\n</body>`);
+        if (/<script[^>]*\ssrc=|<script type="module"|<link[^>]*\shref=/i.test(html.replace(code, ''))) this.error('the page still loads a separate file');
+        for (const name of Object.keys(bundle)) delete bundle[name];
+        this.emitFile({ type: 'asset', fileName: OUT, source: html });
+        this.emitFile({ type: 'asset', fileName: OUT.replace('.html', '.js'), source: code });
       },
     },
   };
@@ -74,7 +74,17 @@ export default defineConfig({
     port: 5173,
     strictPort: true, // a published port must not move; for a second server: npm run dev -- --port 5174
     // Anchored to this folder: agents' worktrees live under .claude/, so '**/.claude/**' would ignore everything there.
-    watch: { ignored: ['.claude', 'tracker', 'docs', 'tests', 'test-results'].map((d) => `${import.meta.dirname}/${d}/**`) },
+    watch: { ignored: ['.claude', 'tracker', 'docs', 'dist', 'tests', 'test-results'].map((d) => `${import.meta.dirname}/${d}/**`) },
   },
-  build: { outDir: 'dist', emptyOutDir: true },
+  build: {
+    outDir: 'dist',
+    target: 'esnext', // leave the syntax as we wrote it
+    minify: false, // error reports and diffs stay readable
+    modulePreload: false,
+    rolldownOptions: {
+      input: 'app.html',
+      treeshake: false, // parts attach themselves to window.MAX, so nothing is safe to drop
+      output: { format: 'iife' },
+    },
+  },
 });

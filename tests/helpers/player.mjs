@@ -1,5 +1,5 @@
 // A plain but competent player for whole-shift tests. Walks with path-finding and presses the real buttons; asks the game's planner what to do next.
-// Deliberately separate from js/ui/bot.js, so tuning the bots never changes these tests.
+// Deliberately separate from src/app/bot.js, so tuning the bots never changes these tests.
 const tileX = (c) => 200 + c * 80,
   tileY = (r) => 300 + r * 80;
 const blank = () => ({ x: 0, y: 0, grab: false, action: false, dash: false, max: false });

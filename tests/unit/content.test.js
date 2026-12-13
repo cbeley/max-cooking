@@ -277,7 +277,7 @@ describe('everything has its picture', () => {
 
   const icons = uniq([
     ...Object.values(UPGRADES).map((u) => u.icon),
-    ...[...sourceOf('ui').matchAll(/\bicon\(c, '([A-Za-z]+)'|\bicon: '([A-Za-z]+)'/g)].map((m) => m[1] || m[2]),
+    ...[...sourceOf('ui', 'render', 'content', 'app').matchAll(/\bicon\(c, '([A-Za-z]+)'|\bicon: '([A-Za-z]+)'/g)].map((m) => m[1] || m[2]),
   ]);
   test.each(icons)('icon %s', (name) => {
     expect(art.icon[name], 'no drawing').toBeTypeOf('function');

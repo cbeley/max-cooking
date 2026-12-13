@@ -5,5 +5,6 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.js'],
     environment: 'node',
+    globalSetup: ['tools/build.mjs'], // builds the game once, before the test files start in parallel
   },
 });

@@ -1,8 +1,9 @@
 // A/B every upgrade against a same-seed baseline with the bot. usage: node tools/upgrade-ab.mjs [--seeds 12] [--seed0 5000] [--shifts 0-1,1-1,...] [--only id,id] [--copies 1]
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'), { chromium } = req('playwright-core'), a = process.argv.slice(2), opt = (k, d) => (a.includes('--' + k) ? a[a.indexOf('--' + k) + 1] : d), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage(); pg.on('pageerror', (e) => console.log('ERROR', e.stack));
-await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(400);
+await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(400);
 const shifts = opt('shifts', '0-1,0-2,1-1,1-2,2-1,2-2,3-1,3-2,4-0,4-2').split(',').map((s) => s.split('-').map(Number)), seeds = +opt('seeds', 12), seed0 = +opt('seed0', 5000), copies = +opt('copies', 1);
 const run = (ups) => pg.evaluate(([ups, shifts, seeds, seed0]) => {
   MAX.manual = MAX.headless = MAX.noSave = true; MAX.ui.show(null); MAX.bot.start({ greed: 1.42 }); const out = [];

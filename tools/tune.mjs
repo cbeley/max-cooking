@@ -1,7 +1,6 @@
 // usage: node tools/tune.mjs [--greed 1.12 --react 0.35 --runs 4 --players 1]  prints what autoplay scores per kitchen next to its star thresholds
-import { createRequire } from 'module'; import path from 'path'; import { fileURLToPath } from 'url';
-const req = createRequire(import.meta.url), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); globalThis.window = globalThis;
-for (const f of ['data/food', 'data/flavor', 'engine/mods', 'engine/levels', 'engine/input', 'engine/sim', 'engine/boss']) req(path.join(root, 'js', f + '.js')); req('./autoplay.cjs');
+import { loadGame } from '../tests/helpers/load.mjs'; import './autoplay.cjs';
+const MAX = (globalThis.MAX = loadGame()); // autoplay.cjs reads the global
 const r = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : +r[i + 1]; };
 const runs = opt('runs', 4), players = opt('players', 1);
 for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {

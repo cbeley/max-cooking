@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title><body style="margin:0;background:#cdb79a"><canvas id="c"></canvas>
-<script src="../js/art/core.js"></script><script src="../js/data/food.js"></script><script src="../js/art/foodA.js"></script><script src="../js/art/foodB.js"></script><script src="../js/art/dishes.js"></script><script src="../js/art/stations.js"></script><script src="../js/art/people.js"></script><script src="../js/art/portraits.js"></script><script src="../js/art/cast-memes.js"></script><script src="../js/art/scenery.js"></script>
+<script src="../dist/max-cooking.js"></script>
 <script>
 const q=new URLSearchParams(location.search),set=q.get('set')||'food-A',only=q.get('only'),cv=document.getElementById('c'),A=MAX.art,I=MAX.INGREDIENTS||{},R=MAX.RECIPES||{},W=['diner','neon','inferno','volcano','orbit'];
 const cells=[];let cw=190,ch=190,cols=8;const add=(l,f)=>cells.push([l,f]);

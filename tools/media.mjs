@@ -8,6 +8,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 
 const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max-cooking/pw') + '/x.js');
 const { chromium } = req('playwright-core');
@@ -61,7 +62,7 @@ await page.addInitScript(() => {
   performance.now = () => clock;
   window.requestAnimationFrame = () => 0;
 });
-await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+await page.goto(pathToFileURL(await ensureBuilt()).href);
 await page.waitForTimeout(400);
 
 await page.evaluate(() => {
@@ -117,7 +118,7 @@ if (wanted('title')) {
   save('title.webp', await page.evaluate(() => { __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4); return M.grab(1280, 720); }));
 }
 // The client wants no raccoons: Bandit stays out of the banner until he has been redrawn as a fox (MAX-077).
-const fox = !/raccoon/i.test(fs.readFileSync(path.join(root, 'js/art/people.js'), 'utf8'));
+const fox = !/raccoon/i.test(fs.readFileSync(path.join(root, 'src/art/people.js'), 'utf8'));
 /** The logo is lifted from the real title screen; the cast is drawn on top by the game's own art. */
 const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius, fox]) => {
   __seed(7); MAX.fx.reset(); MAX.quitToTitle(); M.run(2.4);

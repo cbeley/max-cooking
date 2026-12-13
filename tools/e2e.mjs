@@ -6,6 +6,7 @@ import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,7 +14,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
 const timeline = +arg('timeline', 0); // seconds between screenshots during the first hand-play (also plays the full first 60 s); needs --shot
-const URL_ = pathToFileURL(path.join(root, 'index.html')).href;
+const URL_ = pathToFileURL(await ensureBuilt()).href;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
 

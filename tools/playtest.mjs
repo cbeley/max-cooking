@@ -3,11 +3,12 @@
 //   --skill novice|average|expert   --difficulty chill|cook|max
 //   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'), { chromium } = req('playwright-core');
 const a = process.argv.slice(2), has = (k) => a.includes('--' + k), opt = (k, d) => (has(k) ? a[a.indexOf('--' + k) + 1] : d), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = new Map();
 const note = (s) => errs.set(s, (errs.get(s) || 0) + 1); pg.on('console', (m) => m.type() === 'error' && note(m.text().slice(0, 400))); pg.on('pageerror', (e) => note((e.stack || '' + e).slice(0, 400)));
-await pg.goto(pathToFileURL(path.join(root, 'index.html')).href); await pg.waitForTimeout(400);
+await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(400);
 const play = (o) => pg.evaluate((o) => {
   MAX.manual = true; MAX.headless = true; MAX.noSave = true; MAX.ui.show(null); MAX.bot.start(o.skill); MAX.bot.stuck = 0;
   const burns = {}, off = [MAX.on('burnt', (d) => (burns[d.ing] = (burns[d.ing] || 0) + 1))]; MAX.startShift(o); const g = MAX.game; let sim = 0, last = 0, sig = '', locks = [], lost = [];

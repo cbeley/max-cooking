@@ -1,11 +1,7 @@
 // Validates every kitchen: map shape, legal recipes, recipe coverage, and that solo and 2P spawns can reach all they need.
 // usage: node tools/check-levels.mjs
-import { createRequire } from 'module';
-import path from 'path';
-import { fileURLToPath } from 'url';
-const req = createRequire(import.meta.url), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-globalThis.window = globalThis;
-for (const f of ['data/food', 'engine/mods', 'engine/levels']) req(path.join(root, 'js', f + '.js'));
+import { loadGame } from '../tests/helpers/load.mjs';
+const MAX = loadGame();
 let bad = 0; const fail = (n, m) => { bad++; console.log('FAIL', n, m); };
 function check(name, w, s, endless) {
   const def = endless ? null : MAX.LEVELS[w][s]; if (def) def.map.forEach((r, i) => { if (r.length !== 16) fail(name, `row ${i} has ${r.length} cols`); }); if (def && def.map.length !== 8) fail(name, 'needs 8 rows');

@@ -1,24 +1,35 @@
-// Loads the whole game headlessly, the way index.html does, and hands back a fresh MAX.
-// This is the ONLY test file that knows how the game's files are found and started. When the code moves to ES modules, change this file alone.
+// Loads the whole built game without a browser and hands back a fresh MAX.
+// This is the ONLY file that knows how Node tests and tools start the game. It runs the same script as dist/max-cooking.html,
+// and builds it first when the source has changed.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { ensureBuilt } from '../../tools/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const ORDER = [...read('index.html').matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
-const SCRIPTS = ORDER.map((file) => new vm.Script(read(file), { filename: path.join(ROOT, file) }));
+const BUNDLE = (await ensureBuilt()).replace(/html$/, 'js');
+const SCRIPT = new vm.Script(fs.readFileSync(BUNDLE, 'utf8'), { filename: BUNDLE });
 
-/** Source text of one part of the game, for checks that can only be made by reading code. part: 'engine' | 'ui' | 'audio' | 'art' | 'data' */
-export const sourceOf = (part) =>
-  ORDER.filter((f) => f.startsWith('js/' + part + '/'))
+/**
+ * Source text of some layers of the game (folders of src/), for checks that can only be made by reading code.
+ * sourceOf('ui', 'render'), or sourceOf('sim', { except: ['mods.js'] })
+ */
+export function sourceOf(...layers) {
+  const { except = [] } = typeof layers.at(-1) === 'object' ? layers.pop() : {};
+  return layers
+    .flatMap((layer) => fs.readdirSync(path.join(ROOT, 'src', layer), { recursive: true }).map((f) => `src/${layer}/${f}`))
+    .filter((f) => f.endsWith('.js') && !except.includes(path.basename(f)))
+    .sort()
     .map(read)
     .join('\n');
+}
+const LAYERS = ['core', 'content', 'sim', 'art', 'render', 'audio', 'ui', 'app'].filter((l) => fs.existsSync(path.join(ROOT, 'src', l)));
 
-/** Event names the game can send, found in the code of the given part (default: everything). */
-export function emittedEvents(part) {
-  const src = part ? sourceOf(part) : ORDER.map(read).join('\n');
+/** Event names the game can send, found in the code. */
+export function emittedEvents() {
+  const src = sourceOf(...LAYERS);
   return new Set([...src.matchAll(/\bemit\(\s*['"]([a-z_]+)['"]/g)].map((m) => m[1]));
 }
 
@@ -217,7 +228,7 @@ export function loadGame(o = {}) {
   vm.createContext(win);
   win.Math = vm.runInContext('Math', win);
   win.Math.random = seeded(o.noise || 12345);
-  for (const s of SCRIPTS) s.runInContext(win);
+  SCRIPT.runInContext(win);
   const MAX = win.MAX;
   MAX.headless = !o.reactions;
   MAX.manual = true;

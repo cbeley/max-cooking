@@ -15,7 +15,7 @@ input[type=range]{flex:1;min-width:200px;accent-color:var(--hot)}label{display:f
 <div class="row"><label>Intensity <input id="int" type="range" min="0" max="1" step=".01" value=".6"><span id="iv">0.60</span></label><label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".9"></label></div>
 <div class="row" style="margin-top:14px"><button id="max">MAX MODE</button><button id="max8">MAX for 8 seconds</button><button id="taco">TACO TIME (10 s)</button><button id="ten">Last 20 seconds</button><button id="pause">Pause filter</button><button id="stop">Stop</button></div>
 <h2>Stingers (play one over a track: it follows the key)</h2><div class="row s" id="st"></div>
-</main><script src="../js/audio/music.js"></script><script>
+</main><script src="../src/audio/music.js"></script><script>
 const M=MAX.music,$=(i)=>document.getElementById(i);let ac,an,vol,comb=0,maxOn=false,ten=false,ps=false,star=0;
 function unlock(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;vol=ac.createGain();vol.gain.value=+$('vol').value;vol.connect(an);an.connect(ac.destination);M.init(ac,vol);M.setIntensity(+$('int').value);}if(ac.state!=='running')ac.resume();}
 function B(p,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{unlock();f(b);};p.append(b);return b;}

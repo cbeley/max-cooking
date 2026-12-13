@@ -1,6 +1,7 @@
 // Shared by the audio tests: opens the real game at a chosen device sample rate and records the buses sample by sample on the audio thread,
 // so a busy main thread cannot hide a gap. Also holds the loudness maths. Not a command by itself.
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
+import { ensureBuilt } from './build.mjs';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'), { chromium } = req('playwright-core');
 const WORKLET = `registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.n=0;this.b=[];}process(I){const N=4096;for(let i=0;i<I.length;i++){const b=this.b[i]||(this.b[i]=new Float32Array(N)),c=I[i];for(let k=0;k<128;k++){const l=c[0]?c[0][k]:0,r=c[1]?c[1][k]:l;b[this.n+k]=(l+r)/2;}}
@@ -12,7 +13,7 @@ export async function open(rate, page, log, o = {}) {
   const pg = await b.newPage({ viewport: { width: o.w || 640, height: o.h || 360 } });
   pg.on('console', (m) => { if (['error', 'warning'].includes(m.type())) log(m.type(), m.text()); }); pg.on('pageerror', (e) => log('error', 'PAGE ' + (e.stack || e)));
   await pg.addInitScript((r) => { const N = window.AudioContext; window.AudioContext = class extends N { constructor(o) { super({ ...(o || {}), sampleRate: r }); window.__ac = this; } }; }, rate);
-  const [f, q] = page.split('?'); await pg.goto(pathToFileURL(path.join(root, f)).href + (q ? '?' + q : '')); return { b, pg };
+  await ensureBuilt(); const [f, q] = page.split('?'); await pg.goto(pathToFileURL(path.join(root, f)).href + (q ? '?' + q : '')); return { b, pg };
 }
 /** Start recording. `nodes` is JS source for an array of AudioNodes; call after the context exists. */
 export const tap = (pg, nodes = '[MAX.audio.musicBus,MAX.audio.sfxBus,MAX.audio.output]') => pg.evaluate(async ([src, nodes]) => {

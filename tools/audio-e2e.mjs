@@ -5,7 +5,7 @@ import { open, tap, take, rms, peak, gap, loud } from './music-tap.mjs';
 const i = process.argv.indexOf('--rates'), rates = (i > 0 ? process.argv[i + 1] : '44100,48000,96000').split(',').map(Number);
 async function game(rate) {
   const out = [], bad = [], say = (s) => out.push(s), fail = (s) => { bad.push(s); say('  FAIL ' + s); };
-  const { b, pg } = await open(rate, 'index.html', (t, m) => (t === 'error' ? fail('console: ' + m) : say('  ' + t + ': ' + m))), ev = (f, a) => pg.evaluate(f, a), zz = (ms) => pg.waitForTimeout(ms);
+  const { b, pg } = await open(rate, 'dist/max-cooking.html', (t, m) => (t === 'error' ? fail('console: ' + m) : say('  ' + t + ': ' + m))), ev = (f, a) => pg.evaluate(f, a), zz = (ms) => pg.waitForTimeout(ms);
   /** Wait until the page says yes; a timeout is a failure with that name. */
   const until = async (what, f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(f)) return true; await zz(40); } fail('never happened: ' + what); return false; };
   const all = []; // music bus of the whole run, for the gap check

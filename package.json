@@ -2,6 +2,7 @@
   "name": "max-cooking",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "description": "MAX COOKING: an arcade cooking game. To play, double-click index.html; nothing here is needed for that.",
   "engines": {
@@ -9,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node tools/build.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "check": "bash tools/check-all.sh"

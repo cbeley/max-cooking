@@ -1,14 +1,8 @@
-// Validates js/data/pantheon.js (The Five Courses): cast, bonds, scenes, gates, perks, barks, song.
+// Validates src/content/pantheon.js (The Five Courses): cast, bonds, scenes, gates, perks, barks, song.
 // Usage: node tools/validate-pantheon.mjs [--print <id or scene>|song|all]
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { loadGame, sourceOf } from '../tests/helpers/load.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const box = { console }; box.window = box; vm.createContext(box);
-const files = ['js/data/food.js', 'js/data/story.js', 'js/engine/mods.js', 'js/ui/upgrades.js', 'js/data/bonds.js', 'js/data/pantheon.js'];
-for (const f of files) vm.runInContext(read(f), box, { filename: f });
+const box = { MAX: loadGame() };
 const { PANTHEON: G, STORY, RECIPES, UPGRADES, BONDS = {}, BOND_RULES, defaultMods } = box.MAX;
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const IDS = ['midnight', 'umami', 'al', 'hangry', 'flambe', 'mise'], LINE = 90, BARK = 45, DESC = 140;
@@ -49,8 +43,8 @@ for (const [id, c] of Object.entries(G.cast)) {
 }
 
 // bonds. Perks may only use mods the engine declares and reads
-const engine = fs.readdirSync(path.join(root, 'js/engine')).filter((f) => f !== 'mods.js').map((f) => read('js/engine/' + f)).join('\n');
-const icons = new Set(fs.readdirSync(path.join(root, 'js/art')).flatMap((f) => [...read('js/art/' + f).matchAll(/\bI\.(\w+) = /g)].map((m) => m[1])));
+const engine = sourceOf('sim', { except: ['mods.js'] });
+const icons = new Set(Object.keys(box.MAX.art.icon));
 function perk(r, where) {
   ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id], `${where}: id is also an upgrade`); if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
   const base = defaultMods(), m = defaultMods(); r.apply(m); const hit = Object.keys(m).filter((k) => !same(m[k], base[k])); ok(hit.length, `${where}: changes nothing`);
@@ -89,7 +83,7 @@ for (const p of G.play) {
 }
 
 // barks and song
-const events = new Set(['max', 'trick', 'hurry', 'win', 'lose']); for (const f of fs.readdirSync(path.join(root, 'js/engine'))) for (const m of read('js/engine/' + f).matchAll(/emit\('(\w+)'/g)) events.add(m[1]);
+const events = new Set(['max', 'trick', 'hurry', 'win', 'lose']); for (const m of sourceOf('sim').matchAll(/emit\(\s*'(\w+)'/g)) events.add(m[1]);
 let nb = 0; for (const id of IDS) { const E = G.barks[id] || {}; ok(E.lose && E.max, `barks ${id}: needs at least max and lose`); for (const [ev, L] of Object.entries(E)) { ok(events.has(ev), `barks ${id}.${ev}: no such event`); L.forEach((t, i) => { nb++; line(t, `barks ${id}.${ev}[${i}]`, from[id], BARK); }); } }
 ok(str(G.song?.title) && G.song.sections.length > 5, 'song missing'); const part = new Set();
 for (const s of G.song.sections) { ok(str(s.id) && !part.has(s.id), `song: section "${s.id}" used twice`); part.add(s.id); ok(str(s.note) && s.lines.length, `song ${s.id}: empty`); for (const l of s.lines) { ok(['all', 'crowd'].includes(l.who) || people[l.who], `song ${s.id}: unknown singer "${l.who}"`); ok(str(l.text) && l.text.length <= LINE && /^[\x20-\x7e]+$/.test(l.text), `song ${s.id}: bad line "${l.text}"`); } }

@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lists, record, replay } from '../tests/helpers/trace.mjs';
+import { ensureBuilt } from './build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
   args = process.argv.slice(2),
@@ -161,6 +162,13 @@ async function compareInBrowser(ref) {
   let differ = 0;
   execFileSync('git', ['archive', '--output', tar, ref], { cwd: root });
   execFileSync('tar', ['-xf', tar, '-C', old]);
+  // before-modules opens its source page; anything newer is built by its own tools
+  let before = path.join(old, 'index.html');
+  if (fs.existsSync(path.join(old, 'app.html'))) {
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(old, 'node_modules'));
+    execFileSync('node', ['tools/build.mjs'], { cwd: old });
+    before = path.join(old, 'dist/max-cooking.html');
+  }
   const { chromium } = createRequire(import.meta.url)('@playwright/test'),
     system = process.env.CHROME || '/usr/bin/chromium',
     browser = await chromium.launch({
@@ -168,7 +176,7 @@ async function compareInBrowser(ref) {
       args: ['--no-sandbox'],
     });
   try {
-    const [was, is] = [await look(browser, old, has('full')), await look(browser, root, has('full'))];
+    const [was, is] = [await look(browser, before, has('full')), await look(browser, await ensureBuilt(), has('full'))];
     fs.rmSync(out, { recursive: true, force: true });
     for (const name of new Set([...Object.keys(was.pictures), ...Object.keys(is.pictures)]))
       if (was.pictures[name] !== is.pictures[name]) {
@@ -207,7 +215,7 @@ async function compareInBrowser(ref) {
   return differ;
 }
 
-async function look(browser, dir, full) {
+async function look(browser, file, full) {
   const pictures = {},
     errors = [];
   let sound = {};
@@ -229,7 +237,7 @@ async function look(browser, dir, full) {
       const st = window.setTimeout;
       window.setTimeout = (f, ms) => (ms > 20 ? 0 : st(f, ms));
     }, clock);
-    await page.goto(pathToFileURL(path.join(dir, 'index.html')).href);
+    await page.goto(pathToFileURL(file).href);
     Object.assign(
       pictures,
       await page.evaluate(
