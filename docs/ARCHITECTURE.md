@@ -1,5 +1,5 @@
 # Architecture: how MAX COOKING grows
-Status: **plan**. The build (MAX-032) exists. Nothing under `js/` has moved; that is MAX-034 and starts when the manager says so. Until then `DESIGN.md` is the contract.
+Status: **steps 0 and 1 of MAX-034 are done (2026-12-13): `js/` is now `src/` and `index.html` is built. Steps 2 to 4 (formatting, splitting) are paused, because the client wants features now; new code goes into new, small modules.** Until the move is finished `DESIGN.md` is the contract.
 
 ## The decision
 **Plain JavaScript ES modules under `src/`, in layers that a script enforces, with content in packs that are found automatically. Vite turns it all into one ordinary HTML file.** No framework, no TypeScript, no runtime dependencies.
