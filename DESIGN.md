@@ -103,7 +103,7 @@ MAX.bot  // js/ui/bot.js: plays via MAX.input.override; attract mode on title + 
 | patience | x1.7 | x1 | x0.8 |
 | good/perfect/MAX windows | x1.5 | x1 | x0.85 |
 | fire | never spreads, dies out by itself | normal | spreads faster |
-| boss appetite | x0.65 | x1 | x1.25 |
+| boss appetite | x0.46 | x1 | x1.25 |
 | score | x1 | x1 | x1.5, and a 3-star clear earns a crown for that shift |
 | help | next-step arrows always on | arrows fade after shift 1-2 | none |
 These stack with upgrades. Numbers are starting points; tune to the targets.
