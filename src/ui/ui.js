@@ -153,6 +153,7 @@
   }
   function applySettings() { const s = MAX.save.get('settings'), a = MAX.audio; if (!a) return; try { if (a.volume) { a.volume('music', s.music); a.volume('sfx', s.sfx); } if (a.mute) a.mute(!!s.mute); } catch (e) { /* optional */ } }
   ui.applySettings = applySettings;
+  ui.kit = { logo, txt, rays, food, at, star, C, backOut }; // drawing helpers for src/ui/splash.js
 
   // ================= EVENTS =================
   const bot = () => ui.demo || (MAX.bot && MAX.bot.active);
@@ -253,7 +254,8 @@
     results: () => { if (!ui.data.name || ui.data.saved) go(ui.data.endless ? 'endless' : 'map', null, null); }, draft() {},
   };
   function update(dt) {
-    dt = Math.min(dt, 0.05); ui.t += dt; ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
+    dt = Math.min(dt, 0.05); ui.t += dt; if (MAX.splash && MAX.splash.blocking) return; // the splash owns the input until the first press
+    ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
     const g = MAX.game;
     for (const [id, s] of springs) { const to = focus === id ? 1 : 0; s.v += (to - s.f) * 420 * dt; s.v *= Math.max(0, 1 - 20 * dt); s.f += s.v * dt; s.p = Math.max(0, s.p - dt * 6); if (ui.t - (s.seen || 0) > 2) springs.delete(id); }
     if (!focus && prev.length && ui.age > 0.05 && !usedMouse) { const f = prev.find((w) => w.o.first) || prev.find((w) => !w.o.disabled); if (f) focus = f.id; }

@@ -125,20 +125,28 @@
   const vol = { music: 0.7, sfx: 0.9 }; let ac = null, bus = null, kit = null, loops = null, muted = false, inited = false, timer = 0;
   const last = {}, GAP = { step: 0.07, count: 0.03, ui_move: 0.03, spray: 0.09, drop: 0.03, customer_in: 0.1, stage_good: 0.08, deny: 0.12, bump: 0.12, boss_hit: 0.05 };
   const ready = () => ac && ac.state === 'running';
+  let held = false, engineOn = false, armed = false;
+  function build() {
+    if (ac) return true;
+    const K = window.AudioContext || window.webkitAudioContext; if (!K) return false;
+    try { ac = new K({ latencyHint: 'interactive' }); bus = makeBus(ac); kit = makeKit(ac, bus.sfx); apply(0); loops = {}; for (const k in LOOPS) loops[k] = makeLoop(ac, k, bus.sfx); } catch (e) { ac = null; return false; }
+    if (!timer) timer = setInterval(stir, 70);
+    return true;
+  }
+  /** Start the music engine, once the context really runs: the title then starts on a live clock and its downbeat is not skipped by a late first tick. */
+  function engine() {
+    if (engineOn || !ac) return;
+    if (ac.state !== 'running') { if (!armed) { armed = true; ac.addEventListener('statechange', () => { if (ac.state === 'running' && !held) engine(); }); } return; }
+    engineOn = true; if (MAX.music && MAX.music.init) { try { MAX.music.init(ac, bus.music); } catch (e) { console.error('[music.init]', e); } } }
   const audio = (MAX.audio = {
     /** Subscribe to engine events. Idempotent; main.js calls it once everything is loaded. */
     init() { if (inited || typeof MAX.on !== 'function') return; inited = true; wire(); },
+    /** Build the context, buses and cooker loops without a gesture. The browser keeps the context 'suspended' until a gesture; nothing is heard and no music engine runs yet. The splash calls this at load so a press only has to resume. */
+    prepare() { audio.init(); return build(); },
+    /** While held (splash waiting for the first press), the music engine is not started, so the song begins on a running clock, on its downbeat. */
+    hold(b) { held = !!b; if (!held && ac) { engine(); wake(); } },
     /** Must be reached from a user gesture. Cheap to call on every key press. */
-    unlock() {
-      audio.init();
-      if (!ac) {
-        const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
-        try { ac = new K({ latencyHint: 'interactive' }); bus = makeBus(ac); kit = makeKit(ac, bus.sfx); apply(0); loops = {}; for (const k in LOOPS) loops[k] = makeLoop(ac, k, bus.sfx); } catch (e) { ac = null; return; }
-        if (MAX.music && MAX.music.init) { try { MAX.music.init(ac, bus.music); } catch (e) { console.error('[music.init]', e); } }
-        if (!timer) timer = setInterval(stir, 70);
-      }
-      wake();
-    },
+    unlock() { audio.init(); if (!build()) return; if (!held) engine(); wake(); },
     /** Play a one-shot. o: {x (logical px, pans), n, q, vol...}. Unknown names are ignored. */
     sfx(name, o) {
       if (!ready() || muted || !kit) return; const fn = Object.prototype.hasOwnProperty.call(kit.R, name) ? kit.R[name] : null; if (!fn) return;
@@ -162,7 +170,7 @@
 
   /** Cooker + fire beds follow the kitchen: louder with more cookers, brighter as food nears MAX. */
   function stir() {
-    if (!ready()) { const u = navigator.userActivation; if (!document.hidden && performance.now() - triedAt > 1000 && (!u || u.hasBeenActive)) wake(); return; } const g = MAX.game, on = g && g.mode === 'play' && !g.frozen && Array.isArray(g.stations); for (const k in loops) { loops[k].n = 0; loops[k].hot = 0; }
+    if (!ready()) { const u = navigator.userActivation; if (!held && !document.hidden && performance.now() - triedAt > 1000 && (!u || u.hasBeenActive)) wake(); return; } const g = MAX.game, on = g && g.mode === 'play' && !g.frozen && Array.isArray(g.stations); for (const k in loops) { loops[k].n = 0; loops[k].hot = 0; }
     if (on) for (const s of g.stations) { const L = loops[s.type]; if (s.fire > 0) loops.fire.n += s.fire; else if (L && s.item && !s.item.burnt) { L.n++; L.hot = Math.max(L.hot, s.p || 0); } }
     const t = ac.currentTime; for (const k in loops) { const L = loops[k], v = L.n ? L.L.v * Math.min(1.6, Math.sqrt(L.n)) * (k === 'fire' ? 1 : 0.75 + 0.35 * clamp(L.hot - 0.6, 0, 1)) : 0; if (Math.abs(v - L.on) > 0.004) { L.on = v; L.g.gain.setTargetAtTime(v, t, v ? 0.09 : 0.06); } if (L.n && k !== 'fire') L.f.frequency.setTargetAtTime(L.L.f * (0.7 + 0.6 * clamp(L.hot / 1.6, 0, 1)), t, 0.2); }
   }

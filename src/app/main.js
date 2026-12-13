@@ -26,6 +26,7 @@ import '../render/render.js';
 import '../render/fx.js';
 import '../content/upgrades.js';
 import '../ui/ui.js';
+import '../ui/splash.js';
 import './bot.js';
 import './boot.js';
 import './build-tag.js';
