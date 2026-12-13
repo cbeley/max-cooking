@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Listens to rendered tracks with open audio models and measures them. Setup and how far to trust it: docs/music-ears.md.
+"""Listens to rendered tracks with open audio models and measures them. Setup and how far to trust it: docs/music-lab.md.
 
 usage: ~/.cache/max-cooking/ears/venv/bin/python -I tools/music-ears.py [--json out.json] [--full] file.wav [more files or folders]
 
