@@ -21,27 +21,29 @@ export function faceShape(s, paintInside) {
   if (v.soot > 0.3) fade(v.soot * 0.6, () => { for (const q of [[-74, 38, 30, 17], [60, 76, 24, 13], [26, -84, 34, 12], [-30, 132, 22, 10]]) { dot(q[0], q[1], q[2], q[3], '#6b4a52'); dot(q[0] + 9, q[1] - 8, q[2] * 0.6, q[3] * 0.8, '#6b4a52'); } });
   if (v.bl > 0.05 && v.soot < 0.5) for (const q of [-1, 1]) {
     const b = v.bl, x = q * 72 + v.turn * 12, y = 50 + J * 14;
-    fade(min(1, 0.35 + b * 0.45), () => dot(x, y, 22 + b * 9, 10 + b * 6, p.blush, 0, q * -0.22));
+    fade(min(0.6, 0.2 + b * 0.22), () => { dot(x, y, 27 + b * 11, 14 + b * 8, p.blush, 0, q * -0.22); dot(x + q * 3, y - 1, 18 + b * 8, 8 + b * 6, p.blush, 0, q * -0.22); });
     if (b > 0.75) for (let i = -1; i < 2; i++) brush([[x + i * 11 + 4, y - 8], [x + i * 11 - 4, y + 7]], 3.6, p.spot, 0.6, 0.6, 2);
   }
+  if (s.look === 'apron' && !p.ghost && v.soot < 0.3) { const x = v.turn * 12 + 58, y = 84 + J * 20; fade(0.85, () => { dot(x, y, 15, 6, '#fffdf8', 0, -0.5); dot(x + 13, y - 11, 9, 4, '#fffdf8', 0, -0.5); }); } // flour. She has not noticed
   if (g > 0.3) fade(g * 0.5, () => loop([[-96, 20], [-40, 4], [40, 4], [96, 20], [86, 80], [30, 124], [-30, 124], [-86, 80]], p.white));
 }
 
 const U7 = [-1, -0.74, -0.4, 0, 0.4, 0.76, 1];
 /** One clock eye. side -1 is the viewer's left. o shifts and shrinks it, for spare eyes. */
 export function eye(s, side, o) {
-  const { v, p, t } = s, L = side < 0, e = max(0, L ? v.eoL : v.eoR), es = (1 + ((L ? v.esL : v.esR) - 1) * min(1, e + 0.25)) * (o ? o.s : 1), low = v.low + (L ? v.lowL : v.lowR), T = v.turn, fs = 1 - 0.17 * T * side, pop1 = v.pop;
-  const X = side * (57 + v.ex + pop1 * 16) * v.fw + T * 20 + (o ? o.x : 0), Y = v.ey + v.nod * 13 - pop1 * 8 + (o ? o.y : 0), W = 41;
-  push(X, Y, side * -0.22 * v.et, side * es * 1.08 * fs * (1 + pop1 * 0.2), es * 1.08 * (1 + pop1 * 0.34));
-  const prof = (u) => pow(max(0, 1 - pow(abs(u), 2.15)), 0.86), ly = (u) => low * 19 * prof(u * 0.98 - 0.04) + 4 - u * 5, uy = (u, k) => lerp(ly(u), -43 * prof(u * 0.95 + 0.06) - u * 6 + 3, k);
+  const { v, p, t } = s, L = side < 0, e = max(0, L ? v.eoL : v.eoR), es = (1 + ((L ? v.esL : v.esR) - 1) * min(1, e + 0.25)) * (o ? o.s : 1), low = v.low + (L ? v.lowL : v.lowR), T = v.turn, fs = 1 - 0.17 * T * side, pop1 = v.pop, W = 41;
+  // However wide they open, the two never touch: past a point they only grow taller and rounder.
+  const want = W * es * 1.08 * fs * (1 + pop1 * 0.2), fit = o ? 1 : min(1, 53 * v.fw / want), wide = clamp((e - 1) * 2.4), X = side * max(o ? 0 : want * fit + 8, (57 + v.ex + pop1 * 9) * v.fw) + T * 20 + (o ? o.x : 0), Y = v.ey + v.nod * 13 - pop1 * 8 + (o ? o.y : 0);
+  push(X, Y, side * -0.22 * v.et, side * want / W * fit, es * 1.08 * (1 + pop1 * 0.16));
+  const prof = (u) => pow(max(0, 1 - pow(abs(u), 2.15 + wide * 0.5)), 0.86 - wide * 0.3), ly = (u) => low * 19 * prof(u * 0.98 - 0.04) + 4 - u * 5, uy = (u, k) => lerp(ly(u), -43 * prof(u * 0.95 + 0.06) - u * 6 + 3, k);
   const up = U7.map((u) => [u * W, uy(u, e)]), dn = U7.slice(1, -1).reverse().map((u) => [u * W, ly(u)]), crease = max(0.96, e + 0.1), LT = (u) => uy(u, min(crease, 1.25 + (crease - 1.25) * 0.8)) * lerp(0.66, e > 1 ? 1.04 : 1.12, clamp((u + 1) / 1.5)) - 5;
-  if (!o) { // the lid: one flat poster shape that runs out into a wing
-    loop([[-W - 3, 8, 1], ...U7.slice(1, -1).map((u) => [u * (W + 3) + 2, LT(u)]), [W + 27, -33, 1], [W + 9, -3], ...dn], p.lid, 0);
-    brush([[-26, LT(-0.64) + 5], [2, LT(0.02) + 3.5], [32, LT(0.68) + 3.5], [W + 14, -26]], 6, p.lidH, 0.1, 0);
-    brush([[-W + 8, LT(-0.8) + 6], ...[-0.5, -0.1, 0.35, 0.72].map((u) => [u * (W + 3), LT(u) + 9]), [W + 12, -24]], 3, p.lidS, 0.2, 0.1);
+  if (!o && wide < 0.9) { // the lid: one flat poster shape that runs out into a wing
+    loop([[-W - 3, 8, 1], ...U7.slice(1, -1).map((u) => [u * (W + 3) + 2, LT(u)]), [W + 27 - wide * 20, -33 + wide * 20, 1], [W + 9 - wide * 6, -3], ...dn], p.lid, 0);
+    brush([[-26, LT(-0.64) + 5], [2, LT(0.02) + 3.5], [32, LT(0.68) + 3.5], [W + 14 - wide * 14, -26]], 6, p.lidH, 0.1, 0);
+    brush([[-W + 8, LT(-0.8) + 6], ...[-0.5, -0.1, 0.35, 0.72].map((u) => [u * (W + 3), LT(u) + 9]), [W + 12 - wide * 12, -24]], 3, p.lidS, 0.2, 0.1);
   }
   if (e > 0.07) {
-    const a = up.map((q) => q.slice()); a[0][2] = a[6][2] = 1; const w = loop([...a, ...dn], p.white, o ? 4 : 1.6, 6); clip(w);
+    const a = up.map((q) => q.slice()); if (wide < 0.5) a[0][2] = a[6][2] = 1; const w = loop([...a, ...dn], p.white, o ? 4 : 1.6, 6); clip(w);
     let gx = clamp(v.gx, -1.2, 1.2) * 19 * side - v.cr * 23 + 1, gy = clamp(v.gy, -1.1, 1.1) * 13 - 4 + (1 - min(1, e)) * 8; if (s.sauce > 2) { gx += sin(t * 1.1 + (L ? 0 : 2.4)) * (s.sauce - 2) * 1.6; gy += cos(t * 0.9 + (L ? 0 : 1.7)) * (s.sauce - 2) * 1.2; }
     push(gx, gy, 0, side, 1); iris(s, L, 25 * v.ir); pop();
     loop([...U7.map((u) => [u * 52, uy(u, e) - 12]), ...U7.slice().reverse().map((u) => [u * 52, uy(u, e) + 6.5])], 'rgba(43,16,48,.3)', 0);
@@ -49,7 +51,7 @@ export function eye(s, side, o) {
     unclip();
   }
   // lash line: one fat sweep into a wing, then two lashes, because everything of hers comes twice
-  brush([[-W - 5, uy(-1, e) + 5, 0.3], ...[-0.74, -0.36, 0.05, 0.45, 0.8].map((u, i) => [u * (W + 1), uy(u, e) - 1.5, 0.62 + i * 0.17]), [W + 11, uy(0.96, e) - 9, 0.95], [W + 28, uy(1, e) - 23, 0.12]], o ? 8 : 13, p.ink, 0.45, 0.12);
+  brush([[-W - 5, uy(-1, e) + 5, 0.3], ...[-0.74, -0.36, 0.05, 0.45, 0.8].map((u, i) => [u * (W + 1), uy(u, e) - 1.5, 0.62 + i * 0.17]), [W + 11, uy(0.96, e) - 9, 0.95], [W + 28 - wide * 14, uy(1, e) - 23 + wide * 8, 0.12]], o ? 8 : 13, p.ink, 0.45, 0.12);
   if (!o && !p.ghost) {
     const a = uy(0.36, e), b = uy(0.72, e); brush([[14, a - 1], [24, a - 11], [31, a - 24]], 7, p.ink, 0.95, 0); brush([[30, b - 2], [44, b - 12], [52, b - 29]], 8, p.ink, 0.95, 0);
     if (e > 0.1) brush([[W + 3, uy(1, e) + 1], [W * 0.66, ly(0.66) + 1.5], [W * 0.1, ly(0.1) + 2.5]], 3.6, p.ink, 0.7, 0);
@@ -81,7 +83,7 @@ function iris(s, L, r) {
   const pu = max(0.06, v.pu + (L ? 0 : v.puR));
   if (!p.ghost) {
     gather(p.ink, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 0.68 : 0.58; brush([[sin(a) * r * b, -cos(a) * r * b], [sin(a) * r * 0.82, -cos(a) * r * 0.82]], i % 3 ? 2 : 3, p.ink, 0.9, 0.9, 1); } });
-    const a = v.clk * TAU; brush([[0, 0], [sin(a) * r * 0.74, -cos(a) * r * 0.74]], 4.2, p.ink, 1, 0.4, 1); const b = a / 12 + v.clk * 4; brush([[0, 0], [sin(b) * r * 0.5, -cos(b) * r * 0.5]], 5.4, p.ink, 1, 0.6, 1);
+    const a = v.clk * TAU; brush([[0, 0], [sin(a) * r * 0.74, -cos(a) * r * 0.74]], 4.2 * min(1, 0.45 + pu * 0.6), p.ink, 1, 0.4, 1); const b = a / 12 + v.clk * 4; brush([[0, 0], [sin(b) * r * 0.5, -cos(b) * r * 0.5]], 5.4 * min(1, 0.3 + pu * 0.75), p.ink, 1, 0.6, 1);
   }
   dot(0, 0, 10.8 * pu, 11.4 * pu, p.ink); dot(-r * 0.34, -r * 0.4, r * 0.27, r * 0.25, '#fff'); dot(r * 0.36, r * 0.36, r * 0.11, r * 0.11, '#fff');
 }

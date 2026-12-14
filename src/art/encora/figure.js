@@ -2,7 +2,7 @@
 import { clamp, lerp, backOut, begin, frame, unframe, push, pop, mat, mul, loop, shard, tube, brush, dot, clip, unclip, setInk, gather, layer, place, bent, density, pen } from './ink.js';
 import { contour, faceShape, features, eye, mouth, seam } from './head.js';
 import { LOCKS, lock, dome, fringe, scarf, boat, pour, goose } from './hair.js';
-import { torso, armOf, arm, hand, chip, gear, headAt } from './body.js';
+import { boa, torso, armOf, arm, hand, chip, gear, headAt } from './body.js';
 import { ember } from './palette.js';
 
 const { sin, cos, abs, hypot, exp, floor, min } = Math;
@@ -84,8 +84,12 @@ export function figure(c, s, o) {
   const { p, v } = s, tied = s.look === 'apron'; begin(c, { ink: p.ink, lw: o.lw, coarse: o.coarse, deform: o.deform, boil: floor(s.t * 9), boilAmt: o.coarse ? 0 : 0.35 }); s.hs = headAt(v).s; s.floor = o.floor == null ? 400 : o.floor; if (o.halo) halo(c, s);
   const m = headMatrix(s), bend = bender(s), AL = armOf(s, -1), AR = armOf(s, 1), split = s.sauce > 4.6 && !p.ghost, drink = v.drink > 0.5 && !tied, up = s.open || 0;
   if (o.part !== 'front') {
+    if (s.guest > 0 && !p.ghost) { // somebody is out of the boat
+      const g = s.guest, k = clamp(g < 1.6 ? backOut(g * 2.2) : g < 2.9 ? 1 - (g - 1.6) * 5 : g < 4 ? backOut((g - 2.9) * 3) * 0.75 : 0.75 - (g - 4) * 5, 0, 1.15), q = sin(s.t * 2.6) * 6, x = 246 + v.x;
+      if (k > 0.02) goose(p, [[x - 130, 20], [x - 60, 40 - 70 * k], [x + 10 + 30 * k, 50 - 130 * k], [x + 40 + 50 * k + q * 0.5, 40 - 220 * k], [x + 40 + 54 * k + q, 20 - 280 * k]], -1, g > 0.9 && g < 1.5 ? clamp(sin(g * 26) * 2) : 0, 1.75);
+    }
     frame(m, bend); dome(s); unframe(); if (!tied) { lock(s, 2); lock(s, 3); } for (let i = LOCKS.length - 1; i > 3; i--) if (!tied || i < 6) lock(s, i);
-    torso(s); for (const A of [AL, AR]) if (A.over) { if (v.lean < 0.8 || !A.front) arm(s, A, 1); } else { arm(s, A); hand(s, A); } chip(s); if (o.part) return;
+    if (s.look === 'stage') boa(s); torso(s); for (const A of [AL, AR]) if (A.over) { if (v.lean < 0.8 || !A.front) arm(s, A, 1); } else { arm(s, A); hand(s, A); } chip(s); if (o.part) return;
   }
   frame(m, bend); if (!split || up < 0.2) { earring(s, -1); if (v.turn < 0.1 || tied) earring(s, 1); } if (split) cuckoo(s, c, bend); else if (!o.veiled) { china(s); fringe(s); } if (tied) scarf(s); else if (!drink) boat(s, up); unframe();
   if (!tied) { frame(m, bend); const P = v.hair > 0.5 || drink || up > 0.1 ? null : pour(s); unframe(); lock(s, 0, P); } lock(s, 1);

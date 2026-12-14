@@ -14,16 +14,26 @@ const ACTED = KEYS.filter((k) => !ONOFF.has(k) && !/^[LR]\d/.test(k)), LATE = 16
 /** The beat between two moods: what crosses her face on the way there. [face, seconds] */
 const VIA = { love: ['innocent', 0.34], angry: ['deadpan', 0.42], sad: ['longing', 0.3], smug: ['suspicious', 0.26], tipsy: ['dizzy', 0.5], 'sad>happy': ['innocent', 0.36], 'angry>happy': ['flinch', 0.3], 'angry>neutral': ['boop', 0.3], 'shocked>neutral': ['deadpan', 0.45], 'angry>sad': ['scandal', 0.3] };
 /** Left alone, she cannot leave it alone. */
-const IDLE = { neutral: ['wink', 'smug', 'tempt', 'suspicious', 'kiss'], happy: ['laugh', 'wink', 'tongue'], angry: ['rage', 'suspicious', 'bite'], sad: ['cry', 'longing'], shocked: ['scandal', 'flinch'], smug: ['wink', 'bored', 'meme'], tipsy: ['dizzy', 'tongue', 'laugh', 'bliss'], love: ['kiss', 'bliss', 'innocent'] };
+const IDLE = { neutral: ['!slow', '!toss', '!watch', '!goose', 'wink', 'smug', 'tempt', 'suspicious', 'kiss'], happy: ['laugh', 'wink', 'tongue', '!toss', '!slow'], angry: ['rage', 'suspicious', 'bite'], sad: ['cry', 'longing'], shocked: ['scandal', 'flinch'], smug: ['wink', 'bored', 'meme', '!watch', '!toss', '!goose'], tipsy: ['dizzy', 'tongue', 'laugh', 'bliss', '!goose'], love: ['kiss', 'bliss', 'innocent', '!slow'] };
+/** Little turns in more than one step: [when, what happens]. `!name` in IDLE, or event { type: 'bit', name }. */
+const toss = (S) => { S.d.ha -= 3.4; S.d.hx -= 420; S.d.hy -= 220; }, soft = (S, n, speed = 0.4) => { act(S, n, { soft: true, colour: S.colour }); S.tgt.speed = S.acts[0][1].speed = speed; };
+export const BITS = {
+  slow: [[0, (S) => soft(S, 'slow', 0.22)], [0.75, (S) => soft(S, 'tempt', 0.3)], [1.9, (S) => (S.hold = 0.1)]], // the slow blink: closes, waits, and opens on you
+  toss: [[0, (S) => act(S, 'toss', { colour: S.colour })], [0.5, (S) => { act(S, 'tossed', { antic: 0.04, colour: S.colour }); toss(S); }], [1.15, (S) => toss(S)], [2.1, (S) => (S.hold = 0.1)]],
+  watch: [[0, (S) => act(S, 'watch', { colour: S.colour })], [1.1, (S) => act(S, 'watch2', { antic: 0.06, colour: S.colour })], [2, (S) => act(S, 'watch', { antic: 0.04, colour: S.colour })], [2.5, (S) => act(S, 'bored', { colour: S.colour })], [3.6, (S) => (S.hold = 0.1)]], // two watches, one second apart. Neither is right
+  goose: [[0, (S) => { S.guest = 0.001; }], [0.7, (S) => act(S, 'suspicious', { mod: { gx: 1.1, turn: 0.7, ha: 0.12 }, colour: S.colour })], [1.5, (S) => { act(S, 'hush', { antic: 0.04, colour: S.colour }); S.shoo = true; }], [2.9, (S) => act(S, 'neutral', { mod: { mw: 1.2, mc: 1.4, gr: 0.2 }, colour: S.colour })], [4, (S) => (S.hold = 0.1)]],
+};
+export function bit(S, name) { if (!BITS[name]) return; S.bit = { t: 0, q: BITS[name].slice() }; S.hold = 99; }
 
 const node = () => ({ x: 0, y: 0, vx: 0, vy: 0, o: 0, vo: 0 });
 const snapshot = () => ({ v: { ...BASE }, locks: LOCKS.map((L) => { const a = L.pts.map(node); a.on = 1; return a; }), ear: [{ a: 0, v: 0 }, { a: 0, v: 0 }], b1: node(), b2: node(), hv: [0, 0] });
 export function makeRig(o = {}) {
-  const S = { ...snapshot(), t: 0, d: {}, tgt: FACES.neutral, acts: null, actT: 0, second: 0, face: 'neutral', mood: 'neutral', look: '', colour: 'lounge', sauce: 0, sauceT: 0, talk: 0, beat: 0, phase: 0, blinkT: 1.7, blink: 0, dbl: 0, idleT: 4, hold: 0, gaze: [0, 0], open: 0, spare: 0, peek: 0, peekT: 2.5, first: true, seed: o.seed || 7, idle: o.idle !== false, D: { grabs: [], ripples: [], wav: 0, t: 0 }, hist: Array.from({ length: LATE }, snapshot), hi: 0, ht: 0, truth: { ...FACES.longing }, keep: [{}, {}, {}, {}] };
+  const S = { ...snapshot(), t: 0, d: {}, tgt: FACES.neutral, acts: null, actT: 0, second: 0, face: 'neutral', mood: 'neutral', look: '', colour: 'lounge', sauce: 0, sauceT: 0, talk: 0, beat: 0, phase: 0, blinkT: 1.7, blink: 0, dbl: 0, idleT: 4, hold: 0, gaze: [0, 0], open: 0, spare: 0, peek: 0, peekT: 2.5, first: true, seed: 1 + ((o.seed || 7) * 7919 + 104729) % 2147483000, idle: o.idle !== false, D: { grabs: [], ripples: [], wav: 0, t: 0 }, hist: Array.from({ length: LATE }, snapshot), hi: 0, ht: 0, truth: { ...FACES.longing }, keep: [{}, {}, {}, {}] };
   for (const k of KEYS) S.d[k] = 0; recolour(S, true); S.ghost = { ...snapshot(), ear: S.ear, D: { grabs: [], ripples: [], wav: 0, t: 0 } }; snap(S, 'neutral'); return S;
 }
 export function rnd(S) { S.seed = (S.seed * 16807) % 2147483647; return (S.seed & 0xfffff) / 0x100000; }
-const pick = (S, a) => a[floor(rnd(S) * a.length)];
+/** Deals a list like cards: everything comes up once before anything comes up again, and never the same twice running. */
+export function deal(S, key, list) { const H = S.hands || (S.hands = {}), h = H[key] || (H[key] = { left: [], last: null }); if (!h.left.length) h.left = list.slice(); let i = floor(rnd(S) * h.left.length); if (h.left[i] === h.last && h.left.length > 1) i = (i + 1) % h.left.length; return (h.last = h.left.splice(i, 1)[0]); }
 function recolour(S, now) {
   const key = S.colour + S.look; if (now || key !== S.pkey) { S.pkey = key; S.want = rawPalette(S.colour, S.look); S.mixing = 1; if (now) S.raw = rawPalette(S.colour, S.look); } if (!S.mixing && !now) return;
   if (!now) { blendInto(S.raw, S.want, 0.3); S.mixing *= 0.7; if (S.mixing < 0.01) { S.raw = rawPalette(S.colour, S.look); S.mixing = 0; } } else S.mixing = 0; S.p = cook(S.raw); S.gp = ghostPalette(S.raw);
@@ -31,7 +41,7 @@ function recolour(S, now) {
 /** Straight to a face, hair settled: for stills. */
 export function snap(S, name) {
   S.cut = (S.cut || 0) + 1; S.face = name; if (MOODS.includes(name)) S.mood = name; S.acts = null; S.second = 0; S.tgt = FACES[name] || FACES.neutral; S.v = { ...S.tgt }; for (const k of KEYS) S.d[k] = 0; S.colour = COLOURS[name] || 'lounge'; recolour(S, true); S.ph = null; S.first = true; for (const q of [S.b1, S.b2]) q.x = q.y = q.vx = q.vy = 0; physics(S, 1 / 60); S.hv[0] = S.hv[1] = 0;
-  S.truth = { ...FACES[TRUTH[name] || name] }; for (const h of S.hist) keep(S, h); S.blink = 0; S.hold = 0; S.idleT = 4; S.blinkT = 1.7; S.peek = 0; S.peekT = 2.5;
+  S.truth = { ...FACES[TRUTH[name] || name] }; for (const h of S.hist) keep(S, h); S.blink = 0; S.hold = 0; S.bit = null; S.guest = 0; S.idleT = 2.6; S.blinkT = 1.7; S.peek = 0; S.peekT = 2.5;
 }
 /** Acted, not cut: wind up, go too far, settle, and then do it again a little, because everything of hers happens twice. */
 export function act(S, name, o = {}) {
@@ -42,13 +52,16 @@ export function act(S, name, o = {}) {
 }
 /** A change of mood, through the beat between. */
 export function feel(S, mood) {
-  if (mood === S.mood && !S.hold) return; const from = S.mood; S.mood = mood; S.hold = 0; S.idleT = 4 + rnd(S) * 3; const via = VIA[from + '>' + mood] || VIA[mood]; if (via && from !== mood && MOODS.includes(mood)) { act(S, via[0], { antic: 0.06, colour: COLOURS[mood] }); S.then = [via[1], mood]; } else { S.then = null; act(S, mood, { antic: mood === 'shocked' ? 0.05 : 0.11 }); }
+  if (mood === S.mood) return; S.bit = null; S.guest = 0; const from = S.mood; S.mood = mood; S.hold = 0; S.idleT = 4 + rnd(S) * 3; const via = VIA[from + '>' + mood] || VIA[mood]; if (via && from !== mood && MOODS.includes(mood)) { act(S, via[0], { antic: 0.06, colour: COLOURS[mood] }); S.then = [via[1], mood]; } else { S.then = null; act(S, mood, { antic: mood === 'shocked' ? 0.05 : 0.11 }); }
   S.peekT = min(S.peekT, 0.5); // the truth comes out soon after
 }
 function direct(S, dt) {
   if (S.then && (S.then[0] -= dt) <= 0) { const m = S.then[1]; S.then = null; act(S, m); }
   if (S.hold > 0 && (S.hold -= dt) <= 0) { S.hold = 0; act(S, S.mood); S.idleT = 3.5 + rnd(S) * 4; }
-  if (S.idle && !S.then && !S.hold && S.talk < 0.05 && IDLE[S.mood] && !S.drag) { S.idleT -= dt; if (S.idleT <= 0) { act(S, pick(S, IDLE[S.mood]), { colour: COLOURS[S.mood] }); S.hold = 0.9 + rnd(S) * 0.8; } } else if (S.talk > 0.05) S.idleT = max(S.idleT, 1.6);
+  if (S.bit && S.talk > 0.05) { S.bit = null; S.hold = 0.05; S.shoo = true; }
+  if (S.bit) { S.bit.t += dt; while (S.bit && S.bit.q.length && S.bit.t >= S.bit.q[0][0]) S.bit.q.shift()[1](S); if (!S.bit.q.length) S.bit = null; }
+  if (S.guest) { S.guest += dt; if (S.guest > 4.2) { S.guest = 0; S.shoo = false; } }
+  if (S.idle && !S.then && !S.hold && S.talk < 0.05 && IDLE[S.mood] && !S.drag) { S.idleT -= dt; if (S.idleT <= 0) { const n = deal(S, S.mood, IDLE[S.mood]); if (n[0] === '!') bit(S, n.slice(1)); else { act(S, n, { colour: COLOURS[S.mood] }); S.hold = 0.9 + rnd(S) * 0.8; } } } else if (S.talk > 0.05) S.idleT = max(S.idleT, 1.6);
   if (S.acts) { S.actT += dt; while (S.acts.length && S.actT >= S.acts[0][0]) S.tgt = S.acts.shift()[1]; if (S.second && S.actT > S.second) { S.second = 0; S.d.sq += 2.2; S.d.hy -= 120; S.d.y -= 120; S.d.ha += (rnd(S) - 0.5) * 1.1; } }
 }
 export function step(S, dt, o = {}) {
@@ -89,7 +102,7 @@ function bends(S, dt) {
 }
 const POKED = { nose: 'boop', eye: 'flinch', cheek: 'scandal', mouth: 'bite', hair: 'rage', crown: 'scandal', body: 'scandal' };
 export function event(S, e) {
-  if (typeof e === 'string') e = { type: e }; const { x = 0, y = -250 } = e;
+  if (typeof e === 'string') e = { type: e }; if (e.type === 'bit') { bit(S, e.name); return; } S.bit = null; S.guest = 0; const { x = 0, y = -250 } = e;
   if (e.type === 'poke') { S.D.ripples.push({ x, y, a: 15, t: 0 }); S.d.hx += (S.v.x - x) * 6; S.d.ha += (S.v.x - x) * 0.03; S.d.hy -= 160; act(S, POKED[hit(S, x, y)] || 'scandal', { antic: 0.03, colour: S.colour }); S.hold = 1.3; } else if (e.type === 'grab') { S.drag = { x, y, dx: 0, dy: 0, vx: 0, vy: 0, r: 120, age: 0 }; S.D.grabs.push(S.drag); act(S, 'scandal', { mod: { hx: 0, hy: 0, turn: 0 }, antic: 0.02, colour: S.colour }); S.hold = 99; } else if (e.type === 'drag' && S.drag) { const l = hypot(e.dx, e.dy) || 1, k = 330 * Math.tanh(l / 330) / l; S.drag.dx = e.dx * k; S.drag.dy = e.dy * k; } else if (e.type === 'release' && S.drag) { const far = hypot(S.drag.dx, S.drag.dy); S.drag.free = true; S.drag = null; act(S, far > 170 ? 'dizzy' : 'deadpan', { antic: 0.2, colour: S.colour }); S.hold = 1.4; } else if (e.type === 'face') { act(S, e.face, e); S.hold = e.hold || 1.2; } else if (e.type === 'jump') { S.d.y -= 420; S.d.hy -= 300; S.d.sq += 2.4; }
 }
 /** Which part of her is at x, y (her space). */
@@ -103,7 +116,7 @@ export function physics(S, dt) {
   const { v, t, sauce: sc } = S, h = headAt(v), ph = S.ph || h; S.hv[0] = lerp(S.hv[0], (h.x - ph.x) / dt, 0.25); S.hv[1] = lerp(S.hv[1], (h.y - ph.y) / dt, 0.25); S.ph = h; if (S.first) S.hv[0] = S.hv[1] = 0;
   for (const [o, k, z, f] of [[S.b1, 190, 9, 0.05], [S.b2, 95, 5.5, 0.11]]) { o.vx += (-k * o.x - z * o.vx - S.hv[0] * f * 60) * dt; o.vy += (-k * o.y - z * o.vy - S.hv[1] * f * 46) * dt; o.x = clamp(o.x + o.vx * dt, -90, 90); o.y = clamp(o.y + o.vy * dt, -50, 60); }
   S.ear.forEach((e) => { e.v += (-38 * sin(e.a) - 1.7 * e.v - S.hv[0] * 0.05) * dt; e.a += e.v * dt; });
-  const cs = cos(h.a), sn = sin(h.a), fl = clamp((sc - 3.2) / 1.3) ** 1.5;
+  const cs = cos(h.a), sn = sin(h.a), fl = max(clamp((sc - 3.2) / 1.3) ** 1.5, clamp(v.hair) * 0.62);
   LOCKS.forEach((L, i) => {
     const N = S.locks[i]; let px = h.x + (L.a[0] * v.fw * cs - L.a[1] * sn) * h.s, py = h.y + (L.a[0] * sn + L.a[1] * cs) * h.s; const on = N.on = L.s ? clamp((sc - L.s) * 1.6, 0, 1.05) : 1; N[0].x = px; N[0].y = py; const sd = L.a[0] > 0 ? 1 : -1;
     // Every node only springs its angle, so a lock swings, whips and follows through but always keeps its curl.
@@ -111,7 +124,7 @@ export function physics(S, dt) {
     for (let j = 1; j < N.length; j++) {
       const n = N[j], A = L.down[j - 1], B = L.upw[j - 1]; let dr = B.r - A.r; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI;
       if (S.first) { n.o = up; n.vo = 0; } else { const k = 300 / (1 + j * 0.16); n.vo = clamp(n.vo + (k * (up - n.o) - 1.15 * Math.sqrt(k) * n.vo) * dt, -9, 9); n.o = lim(n.o + n.vo * dt); } up = n.o;
-      const r = A.r + dr * fl + v.hair * 0.5 * sd + n.o + sin(t * (1.15 + sc * 0.3) + i * 1.9 - j * 0.6) * (0.028 + sc * 0.026) * min(1, (N.length - j) / 5), sg = lerp(A.l, B.l, fl) * h.s * on * len; n.x = px += sin(r) * sg; n.y = py += cos(r) * sg;
+      const r = A.r + dr * fl + v.hair * 0.12 * sd + n.o + sin(t * (1.15 + sc * 0.3) + i * 1.9 - j * 0.6) * (0.028 + sc * 0.026) * min(1, (N.length - j) / 5), sg = lerp(A.l, B.l, fl) * h.s * on * len; n.x = px += sin(r) * sg; n.y = py += cos(r) * sg;
     }
   });
   S.first = false;

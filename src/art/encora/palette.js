@@ -15,7 +15,7 @@ export const MOOD_COLOURS = {
 };
 /** What is under the china: molten gold, gravy and clockwork. */
 const EMBER = { ...base, skin: '#ff9a26', skinS: '#e2560e', spot: '#ffe08a', lip: '#b3140f', white: '#fff3c8', iris: '#ff3d2e', lid: '#7a1410', lidH: '#ff6a2a', hairH: '#ffe08a' };
-const STAGE = { cloth1: '#7a2bc0', cloth2: '#ffbe38', glove: '#8a35d0' };
+const STAGE = { cloth1: '#6a24b8', cloth2: '#ffd25e', glove: '#ff2f86' };
 const KEYS = Object.keys(base);
 export const rawPalette = (name, look) => { const m = { ...MOOD_COLOURS[name] || base, ...(look === 'stage' ? STAGE : null) }, o = {}; for (const k of KEYS) o[k] = rgb(m[k]); return o; };
 export function blendInto(a, b, k) { for (const q of KEYS) for (let i = 0; i < 3; i++) a[q][i] += (b[q][i] - a[q][i]) * k; }
