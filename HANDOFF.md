@@ -10,9 +10,8 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 
 | Work | Branch | Next step |
 |---|---|---|
-| Story as a visual novel (MAX-094) | `worktree-agent-a108cf50ee41becc8` 0b9d7e7 | Playable. Whole-campaign test, e2e, checks; notes in `docs/handoff/story.md` there |
-| Final Encora (MAX-095) | `worktree-agent-a25e97094ca7f052d` | First version works; notes in `docs/pitches/final/NOTES.md` there. Then the duel and MAX-089 |
-| Music lab (MAX-096) | `worktree-agent-a253c72a3889c9854` 95effa2 | Three listening models failed calibration. Network access is approved: try Audiobox Aesthetics and LAION-CLAP once, else compose by craft; notes in `docs/music-lab.md` there |
+| 1. Final Encora and the duel (MAX-095) | `worktree-agent-ad9dbf7b095c4d788` ab02c77 | In review: the integrator merges it next |
+| 2. Story as a visual novel (MAX-094) | `worktree-agent-a5aad2f9f59758d75` | Merge after Encora, once it is in review. Then run `tools/e2e.mjs`, which was not run on the music merge |
 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in the final Encora's style |
 
 **Goal of the next session:** one build with arrows, saves, splash, story and Encora, live on the website. Then friendships (MAX-082), memes (MAX-042, 043), Encora in the kitchen (MAX-089), first-minute fixes (MAX-057, 060), choose your chef (MAX-085).
@@ -20,6 +19,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work at the moment, and the client approved all network requests.
 
 ## Status log (newest first)
+- 2026-12-13 (night): Merged the music (MAX-096): new title song and diner track, played by recorded CC0 instruments inside the one file (now 2.1 MB), checked offline. `npm run check` all pass; `tools/e2e.mjs` not run on this merge, fuel RED.
 - 2026-12-13 (night): Merged arrows that never vanish and CHILL that cannot be lost (MAX-090, 091; also MAX-053, 066), versioned saves and the press-to-cook splash (MAX-092, 093). Settings has switches for help arrows and boss chatter. `npm run check` all pass, `tools/e2e.mjs` 31 of 31 with new real-click steps. Found: Chromium sometimes forgets saves of a double-clicked `file://` page, with or without our code (MAX-107); the website looks safe.
 - 2026-12-13 (evening): Client: arrows vanished and they lost; wants story, easy fun, instant music, safe saves, no babysitting. Fuel gauge built. Arrows, easy mode, saves and splash finished; story and final Encora playable on branches.
 - 2026-12-13: Merged step 1 of the code move (MAX-034): `js/` is now `src/`, `index.html` is built by `node tools/build.mjs --release` (integrator only), and the title screen shows the build time and id. Quick golden comparison identical, `npm run check` all pass. Steps 2 to 4 paused. MAX-028, 049, 050, 056, 062, 084 and 086 folded into MAX-091, 092 and 094.
