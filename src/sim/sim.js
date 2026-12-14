@@ -9,12 +9,15 @@
   const BASE_Q = { good: 1, perfect: 1.5, max: 2.25, burnt: 1 }, Q_VAL = { good: 0, perfect: 1, max: 2, burnt: -1 };
   const TAP = 0.22, HOLD = 0.34, BUF = 0.16; // grab: shorter than TAP is a tap, longer winds up a throw (HOLD when it just placed something); early presses wait BUF
   const BEAT = 0.42, CHEF_R = 25, FLAMMABLE = { counter: 1, board: 1, pan: 1, pot: 1, grill: 1, fryer: 1, oven: 1 };
-  // patience / win (doneness windows) / fire (spread) / boss (appetite) / score are multipliers; help: which shifts show next-step arrows
+  // patience / win (seconds in each doneness stage) / fire (spread) / boss (appetite) / score are multipliers.
+  // noLose (chill): customers sigh and order again instead of leaving, a finished shift is always worth a star, and bosses have no clock.
+  // Chill reaches MAX sooner and holds it far longer, so waiting for MAX is exciting and safe.
   const DIFFICULTY = {
-    chill: { patience: 1.7, win: 1.5, fire: 0, boss: 0.46, score: 1, spawn: 1.1, help: () => true },
-    cook: { patience: 1, win: 1, fire: 1, boss: 1, score: 1, spawn: 1, help: (g) => !g.endless && g.world === 0 && g.shift < 2 },
-    max: { patience: 0.8, win: 0.85, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95, help: () => false },
-  };
+    chill: { patience: 1.7, win: { good: 0.7, perfect: 0.7, max: 4.5 }, fire: 0, boss: 0.6, score: 1, spawn: 1.1, noLose: true },
+    cook: { patience: 1, win: { good: 1, perfect: 1, max: 1 }, fire: 1, boss: 1, score: 1, spawn: 1 },
+    max: { patience: 0.8, win: { good: 0.85, perfect: 0.85, max: 0.85 }, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95 },
+  }, EASIEST_FIRST = ['chill', 'cook', 'max'];
+  const BOSS_CLOCK = 31; // with noLose the boss clock stops here: above every last-seconds alarm, so nothing ever says hurry
   const VERB = { pan: 'FRY IT', pot: 'BOIL IT', grill: 'GRILL IT', fryer: 'DEEP-FRY IT', oven: 'BAKE IT', chopped: 'CHOP IT' };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), hyp = Math.hypot;
   const approach = (v, to, d) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
@@ -121,8 +124,10 @@
     if (f.p >= 1 && !f.burnt) { g.stats[f.q]++; MAX.emit('pull', { x: st.x, y: st.y, q: f.q, ing: f.ing, id: chef ? chef.id : -1 }); if (f.q === 'max') addMeter(0.03); }
     return f;
   }
+  /** The extinguisher stays on its hook until something burns, so a stray press never hands you one. */
+  const hooked = (st) => st.type === 'extinguisher' && !!st.item && !g.stations.some((s) => s.fire > 0);
   function canTake(st) {
-    if (!st || st.fire > 0) return false;
+    if (!st || st.fire > 0 || hooked(st)) return false;
     return st.type === 'crate' || st.type === 'plates' || (!!st.item && st.type !== 'pass' && st.type !== 'trash');
   }
   function take(st, chef) {
@@ -168,7 +173,7 @@
     g.streak += 1 + (trick ? m.throwCombo : 0); setCombo();
     const fires = g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
     let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
-    pts += rec.price * 0.4 * clamp(who.patience, 0, 1) * m.tipMult;
+    pts += rec.price * 0.4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult; // no speed tip from somebody who had to sigh
     pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
     if (allMax) pts *= 1.5; if (dared) pts *= 3;
     pts = Math.round(pts / 5) * 5; g.score += pts;
@@ -197,7 +202,7 @@
     ch.actTarget = null; let as = 1e9;
     const c0 = Math.floor((ch.x - OX) / T), r0 = Math.floor((ch.y - OY) / T);
     for (let r = r0 - 2; r <= r0 + 2; r++) for (let c = c0 - 2; c <= c0 + 2; c++) {
-      const st = at(c, r); if (!st || st.type === 'belt') continue;
+      const st = at(c, r); if (!st || st.type === 'belt' || hooked(st)) continue;
       const gap = rectGap(st, px, py); if (gap > reach || rectGap(st, ch.x, ch.y) > 52 * g.mods.reach) continue;
       const usable = ch.item ? !!accepts(st, ch.item) : canTake(st), chop = st.type === 'board' && st.fire <= 0 && choppable(st.item);
       const s = gap + hyp(px - st.x, py - st.y) * 0.45 - (usable ? 24 : 0) - (st === ch.target ? 7 : 0);
@@ -464,7 +469,7 @@
   function stunChef(ch, sec, kx, ky) {
     if (ch.dashing || ch.stun > 0 || g.t - (ch.hitT || -9) < 1.2) return false; // dashing dodges everything
     ch.hitT = g.t; ch.stun = sec * g.mods.stunTime; ch.sad = 1.5; ch.vx = kx || 0; ch.vy = ky || 0;
-    if (ch.item) { const p = freeSpot(ch.x + (rnd() * 80 - 40), ch.y + (rnd() * 60 - 30), ch.x, ch.y); launch(ch.item, ch.x, ch.y, p.x, p.y, null, null); ch.item = null; }
+    if (ch.item && !g.diff.noLose) { const p = freeSpot(ch.x + (rnd() * 80 - 40), ch.y + (rnd() * 60 - 30), ch.x, ch.y); launch(ch.item, ch.x, ch.y, p.x, p.y, null, null); ch.item = null; }
     MAX.emit('stun', { x: ch.x, y: ch.y, id: ch.id }); return true;
   }
 
@@ -505,7 +510,7 @@
       const boost = (st.flare > 0 ? 2 : 1), max = g.maxT > 0;
       if (f.p < 1) f.p = Math.min(1, f.p + (dt / base) * m.cookSpeed * m.cookSpeedBy[st.type] * (1 + m.fireHeat * burning) * boost * (max ? 3.5 : 1));
       else {
-        const slow = (g.level.calm || 1) * g.diff.win; let rate;
+        const slow = (g.level.calm || 1) * g.diff.win[f.p < WIN.perfect ? 'good' : f.p < WIN.max ? 'perfect' : 'max']; let rate;
         if (f.p < WIN.perfect) rate = (WIN.perfect - 1) / (DWELL.good * m.winGood); else if (f.p < WIN.max) rate = (WIN.max - WIN.perfect) / (DWELL.perfect * m.winPerfect); else rate = (WIN.burn - WIN.max) / (DWELL.max * m.winMax);
         f.p += (rate / slow) * dt * boost * (max && f.p < WIN.max ? 4 : 1); if (max) f.p = Math.min(f.p, 1.69);
       }
@@ -563,6 +568,12 @@
     const here = g.customers.map((c) => c.type), pool = folk.filter((f) => here.indexOf(f) < 0), c = { uid: uid++, type: pick(pool.length ? pool : folk.length ? folk : FALLBACK_FOLK), recipe, slot, x: fromL ? -70 : 1670, y: 254, tx: x, state: 'enter', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: rnd() * 9, walk: 0, boss: false, dare: dareOk(recipe) && rnd() < 0.1 };
     g.customers.push(c); MAX.emit('customer_in', { x, y: 200, recipe, uid: c.uid, dare: c.dare });
   }
+  const SIGHS = ['*SIGH* SAME AGAIN, PLEASE', '*SIGH* I LIVE HERE NOW', '*SIGH* NO RUSH. I BROUGHT A BOOK', '*SIGH* MY TUMMY IS SINGING'];
+  /** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
+  function reorder(c) {
+    c.sighs = (c.sighs || 0) + 1; c.patienceLeft = c.maxPatience; c.patience = c.mood = 1; g.stats.sighs++;
+    say(SIGHS[(c.slot + c.sighs) % SIGHS.length], c.x, 250, '#ffe9a8'); MAX.emit('reorder', { x: c.x, y: 210, recipe: c.recipe, uid: c.uid, boss: !!c.boss, n: c.sighs });
+  }
   function lose(c) {
     g.stats.lost++; c.state = 'angry'; c.mood = 0; MAX.emit('customer_lost', { x: c.x, y: 210, recipe: c.recipe, boss: c.boss }); breakCombo(c.x, 260);
     if (g.endless) { g.lives--; if (g.lives <= 0) endShift(); }
@@ -571,9 +582,9 @@
     let active = 0; const max = g.maxT > 0;
     for (const c of g.customers.slice()) {
       c.t += dt;
-      if (c.boss) { c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } continue; }
+      if (c.boss) { c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } } continue; }
       if (c.state === 'enter') { c.x = approach(c.x, c.tx, 430 * dt); c.walk += dt * 10; active++; if (c.x === c.tx) c.state = 'wait'; }
-      else if (c.state === 'wait') { active++; c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) lose(c); if (g.over) return; }
+      else if (c.state === 'wait') { active++; c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; }
       else if (c.state === 'eat') { c.eatT += dt; c.eat = Math.min(1, c.eatT / 0.25); if (c.eatT > 1.1) { c.state = 'leave'; c.eat = 0; } }
       else { const out = c.tx < 800 ? -90 : 1690; c.x = approach(c.x, out, (c.state === 'angry' ? 380 : 300) * dt); c.walk += dt * 10; if (c.x === out) g.customers.splice(g.customers.indexOf(c), 1); }
     }
@@ -589,7 +600,7 @@
 
   // ---- Shift lifecycle -----------------------------------------------------------------------------------
   MAX.startShift = function (opts) {
-    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'cook'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.upgrades = (opts.upgrades || []).slice();
+    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'chill'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.bossHp = opts.bossHp || 1; b.upgrades = (opts.upgrades || []).slice();
     for (const id of b.upgrades) { const u = MAX.UPGRADES && MAX.UPGRADES[id]; if (u) { try { u.apply(b.mods); } catch (e) { console.error('[upgrade ' + id + ']', e); } } }
     const lv = MAX.buildLevel(b.world, b.shift, b.endless, b.players); b.level = lv; b.worldId = lv.worldId; b.seed = opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0); b.rng = makeRng(b.seed);
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
@@ -597,17 +608,27 @@
     g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y));
     g.duration = g.timeLeft = g.endless ? 30 : lv.duration + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.mode = 'play'; acc = 0; g.served0 = 0;
-    g.stats = { served: 0, lost: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
-    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); g.guide = g.diff.help(g); MAX.gimmicks.init(g); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
+    g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
+    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
     if (g.meter >= 1) MAX.emit('maxready', {});
     return g;
   };
   function endShift() {
     if (g.over) return; g.over = true; let stars = 0; for (const s of g.stars) if (g.score >= s) stars++;
     if (g.boss) stars = g.boss.hp <= 0 ? Math.max(1, stars) : 0;
+    else if (g.diff.noLose) stars = Math.max(1, stars);
     if (g.endless) stars = 0;
     g.mode = 'results'; MAX.emit('shiftend', { stars, score: g.score, stats: g.stats, thresholds: g.stars, boss: g.boss ? g.boss.hp <= 0 : null, endless: g.endless, difficulty: g.difficulty, wave: g.wave, world: g.world, shift: g.shift });
   }
+  const noClock = () => !!g.boss && !!g.diff.noLose;
+  /** Change difficulty during a shift. Only an easier one is taken at once; a harder one waits for the next shift. Returns true when it was applied. */
+  MAX.setDifficulty = function (id) {
+    const d = DIFFICULTY[id], was = g.diff; if (!d || !was || g.over || EASIEST_FIRST.indexOf(id) >= EASIEST_FIRST.indexOf(g.difficulty)) return false;
+    g.difficulty = id; g.diff = d;
+    for (const c of g.customers) { c.patienceLeft *= d.patience / was.patience; c.maxPatience *= d.patience / was.patience; }
+    if (g.boss) { g.boss.hpMax *= d.boss / was.boss; g.boss.hpLeft *= d.boss / was.boss; }
+    MAX.emit('difficulty', { difficulty: id }); return true;
+  };
   function step(dt) {
     const players = MAX.input ? MAX.input.sample(g, dt) : [];
     g.t += dt; stepMax(dt);
@@ -616,6 +637,7 @@
     if (g.chefs.length > 1) chefPairs();
     stepStations(dt); stepItems(dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
     if (!(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt;
+    if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);
     const s = Math.ceil(g.timeLeft); if (s !== g.lastTick) { g.lastTick = s; if (s > 0 && s <= 30 && !g.endless) MAX.emit('tick', { left: s }); }
     if (g.timeLeft <= 0) { if (g.endless) { g.wave++; g.timeLeft = g.duration; MAX.emit('wave', { n: g.wave }); } else { g.timeLeft = 0; endShift(); } }
     stepTaco(dt);
@@ -626,72 +648,6 @@
   MAX.update = function (dt) {
     acc += dt; let n = 0;
     while (acc >= STEP - 1e-9) { acc -= STEP; if (g.mode !== 'play' || g.frozen) { acc = 0; if (g.frozen && MAX.input.settle) MAX.input.settle(); break; } step(STEP); if (++n > 36000) break; }
-  };
-
-  // ---- Planner: what should this chef do next? Feeds the tutorial arrow; bots and tests use it too. ----------
-  // Returns {st, loose, act:'grab'|'action'|'wait'|'serve', text} or null. `greed` is the p at which to pull food.
-  function plan(ch, greed) {
-    greed = greed || 1.02; const it = ch.item, S = g.stations, near = (f) => { let b = null, bd = 1e9; for (const s of S) if (f(s)) { const d = hyp(s.x - ch.x, s.y - ch.y) + (s.unreach && s.unreach[ch.id] ? 9999 : 0); if (d < bd) { bd = d; b = s; } } return b; };
-    const go = (st, text, act) => (st ? { st, act: act || 'grab', text } : null), counter = () => near((s) => s.type === 'counter' && !s.item && s.fire <= 0) || near((s) => s.type === 'board' && !s.item && s.fire <= 0);
-    const fire = near((s) => s.fire > 0);
-    if (fire) { if (it && it.kind === 'ext') return go(fire, 'HOLD ACTION', 'action'); if (!it) { const burning = S.filter((s) => s.fire > 0), ext = near((s) => s.item && s.item.kind === 'ext' && s.fire <= 0), l = g.items.find((q) => !q.fly && q.item.kind === 'ext'); if (burning.length > 1 || fire.fire > 0.6) { if (l) return { loose: l, act: 'grab', text: 'GRAB THE EXTINGUISHER' }; if (ext) return go(ext, 'GRAB THE EXTINGUISHER'); } return go(fire, 'PUT IT OUT', 'action'); } }
-    if (it && it.kind === 'ext') return go(near((s) => s.type === 'extinguisher' && !s.item) || counter(), 'PUT IT BACK');
-    if (it && it.burnt) return go(near((s) => s.type === 'trash'), 'TRASH IT');
-    const orders = g.customers.filter((c) => c.state === 'wait' || c.state === 'enter').sort((a, b) => a.patienceLeft - b.patienceLeft);
-    if (it && it.dish && orders.some((o) => o.recipe === it.dish)) return go(near((s) => s.type === 'pass'), 'SERVE IT!', 'serve');
-    const ready = S.find((s) => s.item && s.item.dish && s.fire <= 0 && orders.some((o) => o.recipe === s.item.dish)); if (!it && ready) return go(ready, 'GRAB THE DISH');
-    const rescue = !it && S.find((s) => COOKERS[s.type] && s.item && s.item.burnt && s.fire <= 0); if (rescue) return go(rescue, 'CLEAR IT');
-    const others = new Set(); for (const o of g.chefs) if (o !== ch && o.goal) others.add(o.goal);
-    const order = orders.find((o) => !others.has(o.uid)) || orders[0]; ch.goal = order ? order.uid : 0;
-    if (!order) { if (it) return go(counter() || near((s) => s.type === 'trash'), 'SET IT DOWN'); return null; }
-    const R = MAX.RECIPES[order.recipe].parts, sub = (p) => p.parts.every((f) => R.indexOf(key(f)) >= 0);
-    let wp = it && it.kind === 'plate' ? (sub(it) ? it : null) : null, wpSt = null;
-    if (!wp) for (const s of S) if (s.item && s.item.kind === 'plate' && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length)) { wp = s.item; wpSt = s; }
-    const missing = R.filter((k) => !wp || !wp.parts.some((f) => key(f) === k));
-    const doneKey = (s) => s.item && s.item.kind === 'food' && !s.item.burnt && s.fire <= 0 && !(s.item.cooker && s.item.p < 1) ? key(s.item) : null;
-    const split = (k) => { const i = k.indexOf('.'); return { ing: k.slice(0, i), steps: k.slice(i + 1) === 'raw' ? [] : k.slice(i + 1).split('.') }; };
-    const cooking = (k) => S.find((s) => COOKERS[s.type] && s.item && s.item.cooker && !s.item.burnt && s.item.ing + '.' + (s.item.q ? s.item.state : after(s.item, s.type)) === k && !(s.item.p >= 1 && s.fire > 0));
-    const name = (ing) => (MAX.INGREDIENTS[ing].name || ing).toUpperCase();
-    if (it && it.kind === 'plate') {
-      if (!wp) return go(counter(), 'SET IT DOWN');
-      let wait = null;
-      for (const k of missing) {
-        const c = cooking(k); if (c) { if (c.item.p >= greed) return go(c, 'PULL IT!'); if (c.item.p > 0.6) wait = wait || { st: c, act: 'wait', text: 'WAIT FOR IT...' }; continue; }
-        const s = near((q) => doneKey(q) === k && !COOKERS[q.type]); if (s) return go(s, 'ADD ' + name(s.item.ing));
-        const w = split(k); if (!w.steps.length) return go(near((q) => q.type === 'crate' && q.ing === w.ing), 'ADD ' + name(w.ing));
-      }
-      return wait || go(counter(), 'SET IT DOWN');
-    }
-    if (it) {
-      if (missing.indexOf(key(it)) >= 0 && !(it.cooker && it.p < 1)) return wpSt ? go(wpSt, 'ADD TO PLATE') : go(near((s) => s.type === 'plates'), 'PLATE IT');
-      for (const k of missing) {
-        const w = split(k); if (w.ing !== it.ing) continue; const done = it.state === 'raw' ? 0 : it.state.split('.').length, nx = w.steps[done]; if (!nx || w.steps.slice(0, done).join('.') !== (it.state === 'raw' ? '' : it.state)) continue;
-        if (nx === 'chopped') return go(near((s) => s.type === 'board' && !s.item && s.fire <= 0) || counter(), VERB.chopped);
-        const c = near((s) => s.type === nx && !s.item && s.fire <= 0); if (c) return go(c, VERB[nx]); return go(counter(), 'SET IT DOWN');
-      }
-      return go(counter() || near((s) => s.type === 'trash'), 'SET IT DOWN');
-    }
-    const todo = missing.filter((k) => !cooking(k)).sort((a, b) => split(b).steps.length - split(a).steps.length);
-    for (const k of todo) {
-      const w = split(k); if (S.some((s) => doneKey(s) === k) || (!w.steps.length && (missing.length > 1 || wp))) continue;
-      const b = near((s) => s.type === 'board' && choppable(s.item) && s.item.ing === w.ing && w.steps[0] === 'chopped' && s.fire <= 0); if (b) return go(b, 'CHOP! CHOP!', 'action');
-      const nx = w.steps[w.steps.length - 1];
-      if (COOKERS[nx]) {
-        const jam = !S.some((s) => s.type === nx && !s.item && s.fire <= 0);
-        if (jam) { const j = S.find((s) => s.type === nx && s.item && s.item.p >= 1 && s.fire <= 0 && !orders.some((o) => MAX.RECIPES[o.recipe].parts.indexOf(key(s.item)) >= 0)); if (j) return go(j, 'CLEAR IT'); continue; }
-        if (w.steps.length > 1) { const c = near((s) => s.item && s.item.kind === 'food' && !COOKERS[s.type] && key(s.item) === w.ing + '.' + w.steps.slice(0, -1).join('.')); if (c) return go(c, 'GRAB IT'); }
-      }
-      const l = g.items.find((q) => !q.fly && q.item.kind === 'food' && q.item.ing === w.ing && !q.item.burnt); if (l) return { loose: l, act: 'grab', text: 'PICK IT UP' };
-      const raw = near((s) => s.type === 'counter' && s.item && s.item.kind === 'food' && s.item.ing === w.ing && s.item.state === 'raw' && !s.item.burnt); if (raw) return go(raw, 'GRAB IT');
-      return go(near((s) => s.type === 'crate' && s.ing === w.ing), 'GRAB ' + name(w.ing));
-    }
-    return wpSt ? go(wpSt, 'GRAB THE PLATE') : go(near((s) => s.type === 'plates'), 'GRAB A PLATE');
-  }
-  /** Guidance for the UI's arrow: what chef i should do next, from what they carry and the most urgent order. */
-  MAX.nextStep = function (i) {
-    const ch = g.chefs[i || 0]; if (!ch || g.over || !g.level) return null; const goal = ch.goal, p = plan(ch, 1.02); ch.goal = goal; if (!p) return null; const o = p.st || p.loose; // read-only: restore the claim plan() makes
-    const verb = p.act === 'action' ? (o.fire > 0 ? 'extinguish' : 'chop') : p.act === 'serve' ? 'serve' : p.act === 'wait' ? 'wait' : ch.item ? (p.st && p.st.type === 'trash' ? 'trash' : 'place') : 'grab';
-    return { x: o.x, y: o.y, verb, label: p.text, station: p.st || null, loose: p.loose || null };
   };
 
   // ---- TACO TIME: once a shift a golden taco wobbles across the kitchen ------------------------------------------
@@ -710,5 +666,5 @@
   }
 
   MAX.DIFFICULTY = DIFFICULTY;
-  MAX.sim = { T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, cookable, key, newFood, newPlate, addToPlate, plan, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
+  MAX.sim = { T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
 })();

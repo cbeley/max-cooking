@@ -88,8 +88,7 @@
     meter: 0, maxT: 0, maxDur: 8,
     lives: 0, wave: 0,        // endless only
     gimmick: null,            // {kind, warn 0..1, live 0..1} while active
-    difficulty: 'cook',       // 'chill' | 'cook' | 'max'; g.diff holds its multipliers
-    guide: false,             // true when the UI should draw MAX.nextStep(i) arrows
+    difficulty: 'chill',      // 'chill' | 'cook' | 'max'; g.diff holds its multipliers
     taco: null,               // {x,y,life 1..0} while the golden taco flies
     tacoTime: 0,              // seconds of x2 score left
     bossLosses: 0,            // consecutive defeats by this boss; each shrinks it 10%, up to 30%

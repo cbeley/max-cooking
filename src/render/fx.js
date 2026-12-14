@@ -259,6 +259,8 @@
     },
     wrong(d) { if (XY(d)) { text('WRONG DISH!', d.x, d.y - 30, { size: 38, color: '#ff5a5a' }); burst('smoke', d.x, d.y - 40, { n: 6 }); } fx.shake(0.3); },
     customer_lost(d) { if (XY(d)) { text('I\'M LEAVING!', d.x, d.y - 60, { size: 32, color: '#ff5a5a', life: 1.2 }); burst('smoke', d.x, d.y - 30, { n: 8 }); } fx.shake(0.3); fx.flash('#ff2030', 0.2); },
+    reorder(d) { if (XY(d)) burst('steam', d.x, d.y - 60, { n: 8 }); },
+    boss_hungry(d) { fx.shake(0.45); text('HUNGRIER!', 800, 330, { size: 60, color: '#ff8a3d', life: 1.4, rise: 20, screen: true }); if (XY(d)) burst('steam', d.x, d.y, { n: 14 }); },
     combo(d) {
       const n = (d && d.n) || 0;
       if (n === 5 || n === 10 || n === 15 || (n >= 20 && n % 10 === 0)) {
