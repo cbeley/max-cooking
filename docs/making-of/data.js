@@ -2,12 +2,12 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "46",
+   "value": "51",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "195",
+   "value": "196",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -388,6 +388,13 @@ window.MAKING_OF = {
    "studio": "Filed under growth. Eight story points, most of them for the button.",
    "look": "button",
    "tag": "funny"
+  },
+  {
+   "when": "2026-12-14 02:20",
+   "title": "Max tokens",
+   "client": "Those are some max numbers! [...] Sadly, we are hitting max tokens!",
+   "studio": "The kitchen goes dark until Wednesday, with a goddess waiting in the fridge.",
+   "tag": "tokens"
   }
  ]
 };

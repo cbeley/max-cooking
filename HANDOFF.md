@@ -5,21 +5,27 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
-## Where we stopped (2026-12-13, evening, tank RED, resets about 20:17)
+## Where we stopped (2026-12-14, about 02:30; the client expects new tokens on Wednesday 16 December)
+Live on https://cbeley.github.io/max-cooking/ : help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
+
 Branches below live only in local worktrees under `.claude/worktrees/`. Never `cd` into them.
 
-| Work | Branch | Next step |
-|---|---|---|
-| 0. GitHub's check is red (MAX-111) | main | One audio test fails only on GitHub. See the issue |
-| 1. Final Encora and the duel (MAX-095) | `worktree-agent-ad9dbf7b095c4d788` ab02c77 | In review: the integrator merges it next |
-| 2. Story as a visual novel (MAX-094) | `worktree-agent-a5aad2f9f59758d75` | Merge after Encora, once it is in review. Then run `tools/e2e.mjs`, which was not run on the music merge |
-| Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in the final Encora's style |
+| Order | Work | Branch | Next step |
+|---|---|---|---|
+| 1 | **Story, final Encora, duel in the menu** (MAX-094, 095, 105, 106). The client is HYPED for this | `worktree-agent-a56baa04395aaf770` f3ca127 | Campaign test passes. `npm run check` and one full `node tools/e2e.mjs` must pass, then merge and ship. See the status log for the result of the run started at wrap-up |
+| 2 | Rosa, Max, Minnie and Colette redrawn (MAX-100) | `worktree-agent-a0915e033b5a2dc2a` 6356d4c | Ready. Merge after the story; pass the looks `evening` and `blouse`; Rosa is slightly over 3 ms a frame. Bandit and Baron are left |
+| 3 | Seven more songs (MAX-108): neon boss, volcano, inferno boss, orbit, volcano boss, orbit boss, results | start from main | Ask whether the client liked the last four |
+| 4 | Encora in the corner of the kitchen (MAX-089) | `max-089-encora-corner-wip` | Review, then switch on |
+| 5 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in Encora's style |
 
-**Goal of the next session:** one build with arrows, saves, splash, story and Encora, live on the website. Then friendships (MAX-082), memes (MAX-042, 043), Encora in the kitchen (MAX-089), first-minute fixes (MAX-057, 060), choose your chef (MAX-085).
-**Decisions made for the client:** Encora is pitch C's look with pitch A's motion; CHILL is the default; the code reorganisation is paused after step 1; the README waits for the next milestone (MAX-097).
-**Access:** GitHub pushes work at the moment, and the client approved all network requests.
+**Then:** friendships (MAX-082), meme customers and events (MAX-042, 043), choose your chef (MAX-085), first-minute fixes (MAX-057, 060), MAX PROMO PAGE (MAX-112), a making-of link inside the game (MAX-113), README refresh (MAX-097).
+
+**Making-of:** add moments to `docs/making-of/moments.json`; the page recounts its numbers at every push. The client loves the numbers.
+**Fuel:** `python3 tools/fuel.py`. There also seems to be a weekly limit that the gauge does not know about. Four workers empty the tank in about 30 minutes.
+**Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-14 (night): Music approved ("DAT MUSIC SLAPS") and shipped, four more songs, making-of page live, GitHub checks green again (MAX-111). Story, Encora and duel on one branch, not merged. Client out of tokens until about Wednesday.
 - 2026-12-13 (night): Merged the music (MAX-096): new title song and diner track, played by recorded CC0 instruments inside the one file (now 2.1 MB), checked offline. `npm run check` all pass; `tools/e2e.mjs` not run on this merge, fuel RED.
 - 2026-12-13 (night): Merged arrows that never vanish and CHILL that cannot be lost (MAX-090, 091; also MAX-053, 066), versioned saves and the press-to-cook splash (MAX-092, 093). Settings has switches for help arrows and boss chatter. `npm run check` all pass, `tools/e2e.mjs` 31 of 31 with new real-click steps. Found: Chromium sometimes forgets saves of a double-clicked `file://` page, with or without our code (MAX-107); the website looks safe.
 - 2026-12-13 (evening): Client: arrows vanished and they lost; wants story, easy fun, instant music, safe saves, no babysitting. Fuel gauge built. Arrows, easy mode, saves and splash finished; story and final Encora playable on branches.
