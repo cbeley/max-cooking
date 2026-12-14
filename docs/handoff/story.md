@@ -13,3 +13,14 @@
 - `node tools/story-shots.mjs DIR --w 1600 --h 900 --wide 1.2`: scenes with wide fonts. `node tools/story-perf.mjs`: frame times.
 
 What is still open is in the tracker (epic story) and in the MAX-094 note.
+
+**State when work paused (not in review yet)**
+- Passed on the final game code: the campaign test (39 scenes, once, in order), `node tools/e2e.mjs` (25 of 25 steps, gamepad in menus and shifts included), unit and browser tests, all content checks. The opening was replayed with real keys: PLAY to the goal card in 18 seconds, to the kitchen in 22.
+- **Left:** `npm run check` still ends in FAILURES, only because of `node tools/audio-e2e.mjs --rates 48000`. It had 18 failures because its Enter presses landed in the opening scene; with the story marked as seen (the last change, in the tool only) 1 is left. Its output:
+```
+FAIL (1)
+^^ FAILED
+```
+  Run that tool alone on a quiet machine, find out whether it is load or a real fault, then run `npm run check` and mark MAX-094 `review`.
+- Not tested: gamepad inside scenes, typing sounds by ear, the ending's group picture by eye, barks in boss shifts (MAX-101), a Mac.
+- Frame time with Encora: median 6.5 to 10.6 ms at 1280x720 on a busy machine, so the 8 ms target is not proven (MAX-102). The cast's art still differs from hers (MAX-100).
