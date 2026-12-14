@@ -11,7 +11,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bi
 const fail = (m) => { bad++; console.log('FAIL', m); }, snap = (n) => dir && pg.screenshot({ path: path.join(dir, n + '.png') });
 pg.on('pageerror', (e) => fail('page error: ' + e.message)); pg.on('console', (m) => m.type() === 'error' && fail('console error: ' + m.text()));
 await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForFunction(() => MAX.ui.screen === 'title'); await pg.waitForTimeout(900);
-await pg.evaluate(() => { window.log = []; MAX.on('scene_start', (d) => log.push(d.key)); MAX.on('scene_end', () => log.push('|')); const show = MAX.ui.show; MAX.ui.show = (n, d) => { log.push('@' + (n || 'shift')); show(n, d); }; });
+await pg.evaluate(() => { MAX.save.set('difficulty', 'cook'); window.log = []; // on CHILL, the default, a shift cannot be lost
+  MAX.on('scene_start', (d) => log.push(d.key)); MAX.on('scene_end', () => log.push('|')); const show = MAX.ui.show; MAX.ui.show = (n, d) => { log.push('@' + (n || 'shift')); show(n, d); }; });
 const press = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(60); }, until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 40 });
 /** Reads whatever scenes are on until something else is on the screen. */
 async function read(target, shot) { let n = 0; for (let t = 0; t < 900; t++) { const s = await pg.evaluate(() => ({ on: MAX.vn.active, line: MAX.vn.line, screen: MAX.ui.screen, wipe: MAX.ui.kit.wiping(), mode: MAX.game.mode })); if (!s.on && !s.wipe && (s.screen || 'shift') === target) return; if (s.on && !s.wipe) { if (s.line.goal) { await pg.waitForTimeout(1300); if (shot) await snap(shot + '-goal-' + n++); } await press('Space'); } await pg.waitForTimeout(60); } throw new Error('never reached ' + target); }
