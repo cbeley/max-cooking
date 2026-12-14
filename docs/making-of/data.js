@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "185",
+   "value": "195",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "286",
+   "value": "292",
    "label": "story points done",
-   "small": "of 536 on the board"
+   "small": "of 537 on the board"
   },
   {
-   "value": "63",
+   "value": "65",
    "label": "issues closed",
-   "small": "49 still open"
+   "small": "48 still open"
   },
   {
    "value": "9",
@@ -356,7 +356,7 @@ window.MAKING_OF = {
    "when": "2026-12-13 20:56",
    "title": "DAT MUSIC SLAPS",
    "client": "DAT MUSIC SLAPs! Ship it!",
-   "studio": "Two days after the silent music: a recorded band, two new songs, and a composer who still has not heard a note of it.",
+   "studio": "A day and a half after the silent music: a recorded band, two new songs, and a composer who still has not heard a note of it.",
    "look": "beat",
    "sticker": {
     "src": "media/stickers/dj-happy.webp",
