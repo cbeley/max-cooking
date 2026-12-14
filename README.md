@@ -8,6 +8,8 @@
 
 ## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/) · [LIVE BOARD](https://cbeley.github.io/max-cooking/tracker/)
 
+<sub>[The making of](https://cbeley.github.io/max-cooking/making-of/): our EPIC journey, word for word.</sub>
+
 No install. No account. No ads. Free, for ever, for everyone.
 
 **Rather keep it?** [Download the zip](https://github.com/cbeley/max-cooking/archive/refs/heads/main.zip), unzip it, double-click `index.html`. It works with the wifi off.

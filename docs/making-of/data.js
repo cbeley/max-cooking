@@ -7,7 +7,7 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "184",
+   "value": "185",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
