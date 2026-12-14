@@ -40,6 +40,6 @@ export const heart = (x, y, h, col, lw = 0) => loop([[x, y + 13 * h, 1], [x - 13
 export const starShape = (x, y, r, col, lw = 0, a0 = 0, inner = 0.45) => { const q = []; for (let i = 0; i < 10; i++) { const a = a0 - Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? r * inner : r; q.push([x + cos(a) * R, y + sin(a) * R, 1]); } return loop(q, col, lw, 2); };
 export const swirl = (t, col, w = 8, k = 1) => { const q = []; for (let i = 0; i < 26; i++) { const a = i * 0.62 - t * 9, R = i * 1.35 * k; q.push([cos(a) * R, sin(a) * R]); } brush(q, w, col, 0.6, 0.9, 4); };
 /** A curl: a fat comma that winds in on itself. */
-export const curl = (x, y, r, a, dir, w, col, turns = 0.8) => { const q = []; for (let i = 0; i < 8; i++) { const u = i / 7, g = a + dir * u * turns * TAU, R = r * (1 - u * 0.78); q.push([x + cos(g) * R, y + sin(g) * R]); } brush(q, w, col, 0.2, 0.5, 3); };
+export const curl = (x, y, r, a, dir, w, col, turns = 0.8) => { const q = []; for (let i = 0; i < 6; i++) { const u = i / 5, g = a + dir * u * turns * TAU, R = r * (1 - u * 0.78); q.push([x + cos(g) * R, y + sin(g) * R]); } brush(q, w, col, 0.2, 0.5, 3); };
 /** Is this drawn small? Then leave out what nobody can see. */
 export const small = () => scale() < 0.3;
