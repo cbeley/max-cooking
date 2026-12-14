@@ -83,7 +83,7 @@ function iris(s, L, r) {
   const pu = max(0.06, v.pu + (L ? 0 : v.puR));
   if (!p.ghost) {
     gather(p.ink, 0, () => { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 0.68 : 0.58; brush([[sin(a) * r * b, -cos(a) * r * b], [sin(a) * r * 0.82, -cos(a) * r * 0.82]], i % 3 ? 2 : 3, p.ink, 0.9, 0.9, 1); } });
-    const a = v.clk * TAU; brush([[0, 0], [sin(a) * r * 0.74, -cos(a) * r * 0.74]], 4.2 * min(1, 0.45 + pu * 0.6), p.ink, 1, 0.4, 1); const b = a / 12 + v.clk * 4; brush([[0, 0], [sin(b) * r * 0.5, -cos(b) * r * 0.5]], 5.4 * min(1, 0.3 + pu * 0.75), p.ink, 1, 0.6, 1);
+    const a = v.clk * TAU; brush([[0, 0], [sin(a) * r * 0.74, -cos(a) * r * 0.74]], 4.2 * clamp((pu - 0.2) * 1.5, 0.22, 1), p.ink, 1, 0.4, 1); const b = a / 12 + v.clk * 4; brush([[0, 0], [sin(b) * r * 0.5, -cos(b) * r * 0.5]], 5.4 * clamp((pu - 0.2) * 1.5, 0.22, 1), p.ink, 1, 0.6, 1);
   }
   dot(0, 0, 10.8 * pu, 11.4 * pu, p.ink); dot(-r * 0.34, -r * 0.4, r * 0.27, r * 0.25, '#fff'); dot(r * 0.36, r * 0.36, r * 0.11, r * 0.11, '#fff');
 }

@@ -67,7 +67,8 @@ function direct(S, dt) {
 export function step(S, dt, o = {}) {
   S.t += dt; const { v, d, t } = S, look = o.gaze || S.gaze; S.look = o.look === undefined ? S.look : o.look || ''; if (o.sauce != null) S.sauceT = clamp(o.sauce, 0, 5); S.sauce += clamp(S.sauceT - S.sauce, -dt * 1.6, dt * 1.6); S.talk = o.talk || 0; if (o.mood) feel(S, o.mood); direct(S, dt); if (o.colour) S.colour = o.colour; recolour(S);
   const sc = S.sauce, g = S.tgt; S.beat += dt * (o.bpm || 62 + sc * 9) / 60; const b = S.beat, bounce = abs(sin(b * Math.PI)), sway = sin(b * Math.PI / 2 + S.phase), sway2 = sin(b * Math.PI / 2 - 0.7 + S.phase), amp = (0.62 + sc * 0.3) * (g.still ? 0.12 : 1) * (o.calm ? 0.3 : 1), quick = g.speed || 1;
-  S.blinkT -= dt; if (S.blinkT < 0) { S.blink = 0.085; S.blinkT = S.dbl ? 1.8 + rnd(S) * 3 : 0.2; S.dbl = !S.dbl; } S.blink -= dt; const shut = S.blink > 0;
+  const tell = o.pupil == null ? -1 : o.tell || 0; // in the duel her pupils belong to the fire: no face may hide them, and no blink either once they start to shrink
+  S.blinkT -= dt; if (tell > 0.15) S.blinkT = max(S.blinkT, 0.3); if (S.blinkT < 0) { S.blink = 0.085; S.blinkT = S.dbl ? 1.8 + rnd(S) * 3 : 0.2; S.dbl = !S.dbl; } S.blink -= dt; const shut = S.blink > 0;
   S.gaze[0] += (clamp(look[0] ?? look.x ?? 0, -1, 1) - S.gaze[0]) * min(1, dt * 9); S.gaze[1] += (clamp(look[1] ?? look.y ?? 0, -1, 1) - S.gaze[1]) * min(1, dt * 9); const lx = S.gaze[0], ly = S.gaze[1], dart = g.noLook || g.still ? 0 : 0.07 * sin(floor(t * 1.3) * 12.9);
   for (const k of KEYS) {
     let T = g[k], kk = 240, z = 0.46; if (FAST.has(k)) { kk = 620; z = 0.5; } else if (SLOW.has(k)) { kk = 120; z = 0.42; }
@@ -79,8 +80,9 @@ export function step(S, dt, o = {}) {
       case 'eoL': case 'eoR': T = shut ? 0 : T * (1 - sc * (k === 'eoR' ? 0.045 : 0.018)); break; case 'bhL': case 'bhR': T += S.talk * 0.22; break;
       case 'ry': case 'ly': T += sway2 * 5 * amp; break; case 'ra': T += sway * 0.08 * amp; break; case 'la': T += k === 'la' && g.lf < 0.2 ? 0 : -sway * 0.08 * amp; break;
       case 'mo': if (S.talk > 0.02) T = max(T * 0.45, 0.08) + S.talk * 0.62; break; case 'mw': if (S.talk > 0.02) T *= 1 - S.talk * 0.16; break; case 'gr': if (S.talk > 0.02) T *= 0.3; break;
-      case 'clk': T = o.clock == null ? T : o.clock; break; case 'pu': if (o.pupil != null) T *= o.pupil; break;
+      case 'clk': T = o.clock == null ? T : o.clock; break;
     }
+    if (tell >= 0) { if (k === 'pu') T = o.pupil; else if (k === 'puR' || k === 'star' || k === 'spiral' || k === 'heart' || k === 'flame') T = 0; else if (k === 'ir') T = 1.12; else if (k === 'gy') T = clamp(T, -0.4, 0.3); else if (k === 'gx') T = clamp(T, -0.5, 0.5); else if ((k === 'eoL' || k === 'eoR') && !shut) T = max(T, 0.6 + 0.4 * tell); else if (k === 'lowR' || k === 'lowL') T = max(T, 0); }
     kk *= quick; d[k] += (kk * (T - v[k]) - 2 * z * Math.sqrt(kk) * d[k]) * dt; v[k] += d[k] * dt;
   }
   v.eoL = max(v.eoL, 0); v.eoR = max(v.eoR, 0); v.mo = max(v.mo, 0); v.mw = max(v.mw, 0.12); v.lp = max(v.lp, 0.2); v.pu = max(v.pu, 0.08); v.mq = max(v.mq, 1.4);

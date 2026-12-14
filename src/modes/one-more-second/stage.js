@@ -35,7 +35,7 @@ export function pan(g) {
   } else loop([[x - 150, y + 6], [x - 90, y - 18], [x, y - 8], [x + 80, y - 22], [x + 150, y + 4], [x + 60, y + 26], [x - 70, y + 24]], '#3a1a1a', 4);
   gather(h > 0.75 ? p.gold : '#fffaf0', 1, () => { for (let i = 0; i < 9; i++) { const u = (t * (1.6 + hot * 2) + i * 0.37) % 1, a = i * 2.4, r = 150 + 40 * u; dot(x + cos(a) * r, y + sin(a) * 34 - sin(u * Math.PI) * (26 + hot * 60), 4.5 * (1 - u) + 1, null, 0, 2.5); } });
   if (h > 0.1) for (let i = 0; i < 2 + hot * 4; i++) { const u = (t * 0.42 + i * 0.5) % 1, sx = x + (i % 2 ? 1 : -1) * (170 + i * 9); fade((1 - u) * (0.35 + hot * 0.4), () => brush([[sx, y - 30 - u * 90], [sx + sin(t * 2 + i) * 24, y - 80 - u * 130], [sx - sin(t * 2.3 + i) * 26, y - 130 - u * 170]], 18 * (1 + hot), '#fffaf0')); } // steam, always in pairs
-  if (g.fire > 0) flames(x, y, g.fire, t);
+  if (g.fire > 0) flames(x, y, g.fire * 0.36, t);
 }
 const label = (s, x, y, size, col) => { label.todo.push([s, x, y, size, col]); }; label.todo = [];
 /** Small words that belong on things; drawn by words.js when the ink is dry. */
@@ -44,11 +44,16 @@ function yolk(g, x, y, mine, s) {
   const { p } = g.her.S, hot = clamp((g.heat - 0.7) * 3), b = 1 + 0.05 * sin(g.t * 8 + mine * 2) + hot * 0.16 * (1 + sin(g.t * 34 + mine)), r = 33 * b, w = sin(g.t * 7) * 4; dot(x, y - 4, r * (2 - s * 0.9), r * 0.84 * s, mine ? '#ffbe38' : '#ff4b3a', 4.5); dot(x - 11, y - 15, 9, 5, '#ffffff'); if (hot > 0) fade(hot * (0.4 + 0.4 * sin(g.t * 30)), () => dot(x, y - 4, r * 0.7, r * 0.55, '#ffffff'));
   brush([[x + 8, y - 20], [x + 13, y - 78]], 6, p.ink, 0.9, 0.9, 2); loop([[x + 12, y - 80, 1], [x + 60, y - 74 + w, 1], [x + 56, y - 50 + w, 1], [x + 9, y - 52, 1]], mine ? '#17897f' : '#fff3e2', 3.5, 3); label(mine ? 'YOU' : 'ME', x + 34, y - 64 + w / 2, 19, mine ? '#ffffff' : '#b3122a');
 }
+/** The tall fire stands behind her, so it never hides her face. Only small flames lick up in front, from the pan. */
+export function blaze(g) { if (g.fire > 0) for (const q of [-1, 0, 1]) flames(800 + q * 330, 850, g.fire * (q ? 1.45 : 1.75), g.t + q); }
 function flames(x, y, f, t) { for (const [n, w, hh, col] of [[7, 60, 430, '#ff3d2e'], [6, 46, 300, '#ffbe38'], [5, 30, 180, '#fffaf0']]) for (let i = 0; i < n; i++) { const a = (i / (n - 1)) * 2 - 1, X = x + a * 160, h = hh * f * (1 - a * a * 0.5) * (0.8 + 0.3 * sin(t * 13 + i * 2.6)), s = sin(t * 11 + i * 1.7) * 26; loop([[X - w, y + 8], [X - w * 0.7 + s * 0.3, y - h * 0.45], [X + s, y - h, 1], [X + w * 0.6 + s * 0.4, y - h * 0.4], [X + w, y + 8], [X, y + 26]], col, hh === 430 ? 7 : 0, 5); } }
 /** Yolks in the air, the gravy she adds, her breath on the fire, smoke from her hair, and gravy on your side of the glass. */
 export function loose(c, g, mouthAt) {
   const { p, v } = g.her.S, t = g.t; if (g.pour > 0) { tube([[930, 560, 8], [880, 640, 13], [850, 810, 11]], p.hairM, 5); dot(850, 816, 50 * g.pour, 14, p.hairM, 4); } if (g.puff > 0) for (let i = 0; i < 3; i++) brush([[760 + i * 40, 600 + (1 - g.puff) * 130], [770 + i * 30, 660 + (1 - g.puff) * 130], [750 + i * 50, 720 + (1 - g.puff) * 120]], 20 * g.puff, '#fffaf0');
-  for (const f of g.fly) { const u = clamp(f.t / 0.55); let x = lerp(f.x0, f.x1, u), y = lerp(f.y0, f.y1, u) - sin(u * Math.PI) * 330, s = 1; if (f.eat != null) { const k = clamp((f.eat - f.d) / 0.28); x = lerp(f.sx, mouthAt.x, k); y = lerp(f.sy, mouthAt.y, k) - sin(k * Math.PI) * 160; s = 1 - k * 0.25; } else dot(f.x1, 792, 62, 16, '#fffaf0', 5); push(x, y, f.t < 0.55 ? f.t * 13 : 0, s); dot(0, 0, 62, 34, '#fffaf0', 5); dot(0, -6, 30, 22, f.who ? '#ffbe38' : '#ff4b3a', 4.5); dot(-10, -14, 8, 4, '#ffffff'); pop(); }
+  for (const f of g.fly) { const u = clamp(f.t / 0.55); let x = lerp(f.x0, f.x1, u), y = lerp(f.y0, f.y1, u) - sin(u * Math.PI) * 330, s = 1; if (f.eat != null) { const k = clamp((f.eat - f.d) / 0.28); const T = f.to ? g.spot(f.to, f.who) : mouthAt; x = lerp(f.sx, T.x, k); y = lerp(f.sy, T.y, k) - sin(k * Math.PI) * 160; s = 1 - k * 0.25; } else dot(f.x1, 792, 62, 16, '#fffaf0', 5); push(x, y, f.t < 0.55 ? f.t * 13 : 0, s); dot(0, 0, 62, 34, '#fffaf0', 5); dot(0, -6, 30, 22, f.who ? '#ffbe38' : '#ff4b3a', 4.5); dot(-10, -14, 8, 4, '#ffffff'); pop(); }
+  if (g.specs > 0) for (const i of [0, 1]) { // egg on her face
+    const q = g.spot('eyes', i), u = 2.1 - g.specs, k = 1 + 0.5 * Math.exp(-u * 7) * cos(u * 30), d = min(40, u * 13), P = []; for (let j = 0; j < 12; j++) { const a = j / 12 * TAU; P.push([q.x + cos(a) * 60 * k * (1 + 0.12 * sin(j * 4 + i)), q.y + sin(a) * 50 * k * (1 + 0.14 * sin(j * 3 + i)) + (sin(a) > 0.8 ? d : 0)]); } loop(P, '#fffaf0', 5.5); dot(q.x, q.y + d * 0.15, 29 * k, 27 * k, i ? '#ffbe38' : '#ff4b3a', 4.5); dot(q.x - 10, q.y - 9, 8, 5, '#ffffff');
+  }
   if (v.soot > 0.4) for (let i = 0; i < 6; i++) { const u = (t * 0.5 + i / 6) % 1; fade((1 - u) * 0.8 * v.soot, () => dot(mouthAt.x + ((i % 3) - 1) * 70 + sin(t * 2 + i) * 20, mouthAt.y - 330 - u * 160, 14 + u * 34, 12 + u * 28, '#5d4a63')); }
 }
 export function splats(g) {

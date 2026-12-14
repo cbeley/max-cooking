@@ -1,9 +1,10 @@
 // MAX.art.encora: ENCORA, GODDESS OF SECONDS, as a live character that any screen can use.
 //   const her = MAX.art.encora.create({ seed, idle });
-//   her.update(dt, { mood, look, sauce, talk, gaze: { x, y }, event, clock, pupil, colour, bpm, calm });
+//   her.update(dt, { mood, look, sauce, talk, gaze: { x, y }, event, clock, pupil, tell, colour, bpm, calm });
 //   her.draw(ctx, { x, y, scale, crop, ghost, halo, lw, part, floor });
 // mood: one of MOODS or any name in EXTRAS. look: '', 'apron' or 'stage'. sauce 0..5. talk 0..1. gaze -1..1. clock 0..1 sets the hands in her eyes.
-// event: 'jump', { type: 'poke', x, y }, { type: 'grab', x, y }, { type: 'drag', dx, dy }, { type: 'release' } or { type: 'face', face, hold }.
+// pupil sets the size of her pupils whatever her face does (1 = normal), and tell 0..1 holds her eyes open so that they can be read.
+// event: 'jump', { type: 'poke', x, y }, { type: 'grab', x, y }, { type: 'drag', dx, dy }, { type: 'release' }, { type: 'bit', name: 'slow' | 'toss' | 'watch' | 'goose' } or { type: 'face', face, hold }.
 // x, y is the middle of her chest; 1 unit = 1 pixel at scale 1, where she is about 800 tall. crop 'bust' cuts her at the waist, like the story portraits.
 import { makeRig, step, snap, act, event, hit, afterimage } from './rig.js';
 import { figure, halo } from './figure.js';
@@ -29,7 +30,7 @@ export function create(o) {
   };
   const figureHalo = (c, lw) => { begin(c, { ink: S.p.ink, lw, boilAmt: 0 }); halo(c, S, 292, plate, lw); };
   // The afterimage is a soft print: under half the sharpness and 20 pictures a second are plenty.
-  const ghostly = (c, veiled, floor) => { const w = S.sauce > 2.1 || S.v.lean > 0.5 ? 500 : 340, o = { lw: 0, coarse: true, veiled, floor }, f = floor == null ? 400 : floor, age = S.t - (haze.t ?? -9); if (age >= 0.048 || age < 0 || S.cut !== haze.cut) { haze.t = S.t; haze.cut = S.cut; haze.n = (haze.n || 0) + 1; } if (!layer(haze, c, [-w, -610, w * 2, 615 + f], Math.ceil(density(c) * 10) / 25, haze.n + '/' + veiled, { ink: S.gp.ink, lw: 0 }, (q) => figure(q, afterimage(S), o))) figure(c, afterimage(S), o); };
+  const ghostly = (c, veiled, floor) => { const G = afterimage(S), o = { lw: 0, coarse: true, veiled, floor }, f = floor == null ? 400 : floor; let w = 280; for (const L of G.locks) if (L.on > 0.1) for (const n of L) w = Math.max(w, Math.abs(n.x)); w = Math.ceil((w + 50) / 40) * 40; const age = S.t - (haze.t ?? -9); if (age >= 0.048 || age < 0 || S.cut !== haze.cut) { haze.t = S.t; haze.cut = S.cut; haze.n = (haze.n || 0) + 1; } if (!layer(haze, c, [-w, -610, w * 2, 615 + f], Math.ceil(density(c) * 10) / 25, haze.n + '/' + veiled, { ink: S.gp.ink, lw: 0 }, (q) => figure(q, G, o))) figure(c, G, o); };
   return her;
 }
 
