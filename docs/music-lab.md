@@ -1,5 +1,24 @@
 # Music lab (MAX-096)
-Goal: judge our music without a human, then write a title song and a diner song people replay. **Status: ears installed, first calibration done, the ears are NOT good enough to choose songs. No new music written yet; the game's music is unchanged.**
+Goal: judge our music without a human, then write a title song and a diner song people replay. **Status: new title song, new diner track and a recorded band are in. No tool can judge whether a tune is good, so the songs were chosen by songwriting craft. The client's ears decide.**
+
+## Last try for ears: verdict
+- **Audiobox Aesthetics** (code and weights CC-BY-4.0, weights from dl.fbaipublicfiles.com) was calibrated on the same set as below. Its enjoyment score picks the intact song over a shuffled, clashing or telephone copy **of the same song** in 98 to 100% of 49 pairs. Between different songs it is weak (0.76, 0.85, 0.91). It cannot tell our tracks from scrambled drums or one looped bar (0.60 unpaired, 0.50 paired), and its production score prefers the bare ringtone.
+- **Use it only to compare two mixes of the same notes. Never to choose a song.**
+- **LAION-CLAP** (CC0) was not tried: its weights come from us.aws.cdn.hf.co, which still needs an approval.
+- More useful: the share of energy per octave against the 49 real tracks. The old diner and title were up to 10 dB stronger than the median real track between 1 and 8 kHz, which is thin and harsh. The new ones are mostly inside the middle 60% of real tracks.
+
+## Hooks considered
+Both songs share one idea: the call never changes, and the answer leaps higher each time, like somebody turning up the heat.
+| Song | Hook | Contour and rhythm | Verdict |
+|---|---|---|---|
+| title | 1 "Order up": B B D, E D B, then G, next time A, next time B | repeated notes on 3+3+2, small arch, leap of a sixth, a seventh, an octave | **chosen**: easy to sing, the leap is the memory, and it grows |
+| title | 2 scale walking down from G | smooth, even | pleasant, nothing to remember |
+| title | 3 offbeat stabs on one note | strong groove | a riff, not a tune |
+| title | 4 octave leap first, then steps down | famous shape | too close to well-known songs |
+| diner | 1 "Flip it": B C# E, C# E, then C#, next time D | swing pickup, same call over a ragtime circle of chords, leap of a sixth, then a seventh | **chosen**: the chords move under a tune that stays |
+| diner | 2 honking one note, then a third up | very rhythmic | tires quickly in a two minute loop |
+| diner | 3 chromatic slide down | comic | funny once |
+| diner | 4 the old climbing arpeggio | no repeated notes, no rest | no room for an answer |
 
 ## What installs and runs (CPU only, all under `~/.cache/max-cooking/ears`)
 | Listener | Source | Licence | What it gives |
@@ -30,7 +49,6 @@ Share of pairs in which the better track scored higher: 1.00 = always, 0.50 = co
 - Not checked: that every AudioCLIP weight loaded (`strict=False`) and that its input scale is right.
 
 ## Next steps
-1. If the two model hosts get approved, try Audiobox Aesthetics and LAION-CLAP with the same calibration (check weight licences first). Otherwise try a small classifier on the saved embeddings, tested on songs it never saw.
-2. Without a trusted judge, choose songs by theory (`tools/music-lint.mjs`), hook recurrence and groove measures, and the client's thumbs votes; say so openly.
-3. Title song first, then diner: several alternatives, better drums, bass and band sounds, human timing. Log versions here.
-4. Thumbs up/down in `tools/music-player.html`, before/after files for the client, `audio-e2e` at 44.1, 48 and 96 kHz, `npm run check`.
+1. The client compares the old and new files; thumbs votes decide the next round.
+2. Give the other tracks the same treatment. They already play on the recorded instruments, but their notes are unchanged.
+3. Check the map track's mix: with the same notes, the mix listener scored the new sound lower than the old (6.8 against 7.5).
