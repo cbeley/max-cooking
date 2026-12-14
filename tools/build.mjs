@@ -1,8 +1,9 @@
 // Builds the game into one file that runs by double click: dist/max-cooking.html.
 //   node tools/build.mjs             the same as `npm run build`
-//   node tools/build.mjs --release   also copies it to index.html in the root. Integrator only, inside the merge commit on main
+//   node tools/build.mjs --release   also copies it to index.html in the root and refreshes docs/making-of/data.js. Integrator only, inside the merge commit on main
 //   node tools/build.mjs --check     fails when index.html is not what today's source builds. Runs on main only
 // The build carries its time and an id made from the source, shown on the title screen: the same id means the same game.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +60,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     const html = await buildGame(),
       [, time, id] = stampOf(html);
-    if (process.argv.includes('--release')) fs.writeFileSync(release, html);
+    if (process.argv.includes('--release')) {
+      fs.writeFileSync(release, html);
+      execFileSync(process.execPath, [path.join(root, 'tools/making-of.mjs')], { stdio: 'inherit' });
+    }
     console.log(`built ${process.argv.includes('--release') ? 'index.html and ' : ''}dist/max-cooking.html, ${Math.round(html.length / 1024)} KB, ${time} ${id}`);
   }
 }

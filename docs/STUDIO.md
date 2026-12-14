@@ -40,6 +40,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
 - `.github/workflows/check.yml` runs the checks on GitHub. `pages.yml` publishes the built game and the tracker board to GitHub Pages on every push to main; it needs only the build and the browser tests to pass, so a red `check` does not stop a release.
 - Changes can also reach main on GitHub (the client's cloud agent merges pull requests there). The integrator fetches GitHub's main at the start of every ping and reviews it like any branch. No agent pushes.
+- The making-of page, `docs/making-of/index.html`: to add a moment, edit `docs/making-of/moments.json` only. GitHub publishes it from there. `node tools/making-of.mjs` refreshes the copy you open by double click (the release build does it too).
 - `node tools/media.mjs` takes every README picture again from the real game. Run it after art, story or menu changes, look at the results, then commit `docs/media`.
 
 ## Where things are
