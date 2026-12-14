@@ -14,6 +14,7 @@ import '../art/stations.js';
 import '../art/people.js';
 import '../art/portraits.js';
 import '../art/encora/index.js'; // after portraits.js: adds the live Encora to the cast
+import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same way
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
