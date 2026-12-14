@@ -30,6 +30,8 @@ import '../render/fx.js';
 import '../content/upgrades.js';
 import '../ui/ui.js';
 import '../ui/splash.js';
+import '../ui/vn.js';
+import '../ui/story.js';
 import './bot.js';
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opens only with ?mode=oms

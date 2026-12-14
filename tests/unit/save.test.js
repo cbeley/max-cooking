@@ -33,7 +33,7 @@ describe('saving', () => {
     expect(MAX.save.notice).toBe(null);
     expect(MAX.save.get('difficulty')).toBe('chill');
     expect(MAX.save.get('settings')).toMatchObject({ arrows: true, barks: true, mute: false });
-    expect(MAX.save.get('story')).toEqual({ seen: {} });
+    expect(MAX.save.get('story')).toEqual({ seen: {}, met: {} });
     expect(EPOCH).toBe(2);
   });
   test('the save says which version and epoch wrote it', () => {
@@ -61,7 +61,7 @@ const shapeOf = (v, path = '', out = []) => {
   return out;
 };
 const SHAPES = {
-  1: 'version:number|epoch:number|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|best:object|crowns:object|difficulty:string|players:number|cook:object|facts:object|run.cleared:object|run.upgrades:array|bossLosses:object|endless:array|learned:object|totals.maxes:number|totals.serves:number|totals.shifts:number|story.seen:object',
+  1: 'version:number|epoch:number|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|best:object|crowns:object|difficulty:string|players:number|cook:object|facts:object|run.cleared:object|run.upgrades:array|bossLosses:object|endless:array|learned:object|totals.maxes:number|totals.serves:number|totals.shifts:number|story.met:object|story.seen:object',
 };
 const norm = (t) => t.split('|').map((x) => x.replace(/^\./, '')).sort().join('|');
 describe('the shape of the save is versioned (docs/SAVES.md)', () => {
@@ -230,7 +230,7 @@ describe('every value is checked on load', () => {
     const s = load({
       stars: { '0-0': 3, '0-1': 9, '0-2': -4, '1-0': 'x', '1-1': 1.7 }, best: { '0-0': 100, '0-1': -1, '0-2': 'a' }, crowns: { '0-0': 1, '0-1': 0 }, cook: { smash: 3, bad: 'x' },
       bossLosses: { 0: 2, 1: -1 }, totals: { serves: 'many', maxes: 4, extra: 2 }, run: { upgrades: ['zen', 5, null, 'pyro'], cleared: { '0-0': 1, '0-1': 0 } },
-      learned: { a: true, b: 'x' }, story: { seen: { intro: true, odd: 'x' }, other: 5 },
+      learned: { a: true, b: 'x' }, story: { seen: { intro: true, odd: 'x' }, met: { rosa: 1, odd: 'x' }, other: 5 },
     });
     expect(s.get('stars')).toEqual({ '0-0': 3, '0-1': 3, '0-2': 0, '1-1': 1 });
     expect(s.get('best')).toEqual({ '0-0': 100 });
@@ -240,7 +240,7 @@ describe('every value is checked on load', () => {
     expect(s.get('totals')).toEqual({ serves: 0, maxes: 4, shifts: 0, extra: 2 });
     expect(s.get('run')).toEqual({ upgrades: ['zen', 'pyro'], cleared: { '0-0': 1 } });
     expect(s.get('learned')).toEqual({ a: true });
-    expect(s.get('story')).toEqual({ seen: { intro: true }, other: 5 });
+    expect(s.get('story')).toEqual({ seen: { intro: true }, met: { rosa: 1 }, other: 5 });
   });
   test('difficulty and players', () => {
     expect(load({ difficulty: 'max', players: 2 }).get('difficulty')).toBe('max');

@@ -1,0 +1,41 @@
+// Plays the whole campaign from a fresh save and checks the story: every scene in story.js once, in order, never two without a break, none after a loss.
+// Menus and scenes are driven with real key presses. Shifts are played by the bot at high speed, and every shift is also lost once on purpose first.
+// usage: node tools/story-campaign.mjs [--shot dir]   about 4 minutes
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import { pathToFileURL } from 'url';
+import { ensureBuilt } from './build.mjs';
+const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max-cooking/pw') + '/x.js'), { chromium } = req('playwright-core'), i = process.argv.indexOf('--shot'), dir = i < 0 ? null : process.argv[i + 1]; if (dir) fs.mkdirSync(dir, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] }), pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); let bad = 0;
+const fail = (m) => { bad++; console.log('FAIL', m); }, snap = (n) => dir && pg.screenshot({ path: path.join(dir, n + '.png') });
+pg.on('pageerror', (e) => fail('page error: ' + e.message)); pg.on('console', (m) => m.type() === 'error' && fail('console error: ' + m.text()));
+await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForFunction(() => MAX.ui.screen === 'title'); await pg.waitForTimeout(900);
+await pg.evaluate(() => { MAX.save.set('difficulty', 'cook'); window.log = []; // on CHILL, the default, a shift cannot be lost
+  MAX.on('scene_start', (d) => log.push(d.key)); MAX.on('scene_end', () => log.push('|')); const show = MAX.ui.show; MAX.ui.show = (n, d) => { log.push('@' + (n || 'shift')); show(n, d); }; });
+const press = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(60); }, until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 40 });
+/** Reads whatever scenes are on until something else is on the screen. */
+async function read(target, shot) { let n = 0; for (let t = 0; t < 900; t++) { const s = await pg.evaluate(() => ({ on: MAX.vn.active, line: MAX.vn.line, screen: MAX.ui.screen, wipe: MAX.ui.kit.wiping(), mode: MAX.game.mode })); if (!s.on && !s.wipe && (s.screen || 'shift') === target) return; if (s.on && !s.wipe) { if (s.line.goal) { await pg.waitForTimeout(1300); if (shot) await snap(shot + '-goal-' + n++); } await press('Space'); } await pg.waitForTimeout(60); } throw new Error('never reached ' + target); }
+const shift = () => until(() => !MAX.ui.screen && MAX.game.mode === 'play' && !MAX.game.frozen && MAX.ui.countdown <= 0);
+/** The bot cooks, as fast as the simulation goes. It gives its result to the normal game flow. */
+const cook = () => pg.evaluate(() => { const g = MAX.game; MAX.bot.start('expert'); MAX.bot.active = false; for (let n = 0; n < 60 * 600 && g.mode === 'play'; n++) MAX.update(1 / 60); MAX.input.override = null; return { over: g.over, score: g.score, hp: g.boss && g.boss.hp }; });
+
+await press('Enter'); await read('shift', 'intro'); let redo = 0;
+for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
+  const at = `${w + 1}-${s + 1}`, was = await pg.evaluate(() => [MAX.game.world, MAX.game.shift]); if (was[0] !== w || was[1] !== s) fail(`expected shift ${at}, got ${was}`);
+  await shift(); let n = await pg.evaluate(() => log.filter((k) => /^[^@|]/.test(k)).length);
+  await pg.evaluate(() => { MAX.game.score = 0; MAX.sim.endShift(); }); await until(() => MAX.ui.screen === 'results'); await pg.waitForTimeout(200); await press('Enter'); await pg.waitForTimeout(900); // lost on purpose: the first Enter ends the count, RETRY follows
+  if (await pg.evaluate(() => MAX.ui.screen === 'results')) await press('Enter'); await until(() => !MAX.ui.screen); if ((await pg.evaluate(() => log.filter((k) => /^[^@|]/.test(k)).length)) !== n) fail('a scene played after losing ' + at);
+  for (let go = 0; ; go++) {
+    await shift(); const r = await cook(); await until(() => MAX.ui.screen === 'results' || MAX.vn.active); await read('results', 'down-' + at); const stars = await pg.evaluate(() => MAX.ui.data.starsN); if (stars > 0) { console.log(`${at}: ${stars} stars, ${Math.round(r.score)}`); break; }
+    redo++; if (go > 6) throw new Error('the bot cannot clear ' + at); await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(700);
+  }
+  await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('draft', 'post-' + at); await pg.waitForTimeout(1500); await press('Digit2'); await until(() => MAX.ui.screen === 'map'); await pg.waitForTimeout(700); await snap('map-' + at);
+  if (w * 3 + s < 14) { await press('Enter'); await pg.waitForTimeout(700); await read('shift'); }
+}
+// endless: its scene comes the first time it is opened after the ending, and only then
+for (let k = 0; k < 2; k++) { await pg.evaluate(() => MAX.ui.go('endless')); await pg.waitForTimeout(1600); await read('endless', 'endless'); await pg.waitForTimeout(900); }
+const { log, order, left } = await pg.evaluate(() => ({ log, order: MAX.STORY.order, left: MAX.STORY.order.filter((k) => !MAX.save.get('story').seen[k]) })), got = log.filter((k) => /^[^@|]/.test(k));
+if (got.join() !== order.join()) fail('order\n  got    ' + got.join(' ') + '\n  wanted ' + order.join(' ')); if (left.length) fail('never seen: ' + left);
+const flow = log.filter((k) => k !== '|' && k !== '@scene'); flow.forEach((k, j) => { if (j && k[0] !== '@' && flow[j - 1][0] !== '@' && !/^ending/.test(k)) fail('two scenes in a row: ' + flow[j - 1] + ', ' + k); });
+await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); await b.close(); console.log(bad ? `${bad} problems` : `story campaign OK: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot`); process.exit(bad ? 1 : 0);

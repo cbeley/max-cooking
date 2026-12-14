@@ -6,15 +6,20 @@
 //            color: name plate. voice: how to read (and pitch) the lines.
 //            art: 'chef:<0-3>' = MAX.art.chef, 'customer:<id>' = MAX.art.customer, 'boss:<world>' = MAX.art.boss, 'new' = still to be drawn.
 //
-// scenes[key] = [{ who, mood, text }, ...]   4 to 8 lines, text at most 90 characters, plain ASCII.
+// scenes[key] = [{ who, mood, text, look?, show?, close? }, ...]   4 to 8 lines, text at most 90 characters, plain ASCII.
 //            mood: neutral happy angry sad shocked smug tipsy love
-//   'intro'                    once, first time Play is pressed
+//            Stage directions go in brackets after the mood: 'encora neutral [look:apron show:plate close]: text'
+//              look:<outfit>  she changes clothes on this line and keeps them on. Outfits are listed in src/art/portraits.js
+//              show:<prop>    a big picture pops up for this line. The list is PROPS in src/ui/vn.js
+//              close          the camera moves in for the punchline. The last line of a scene always gets this
+//   'intro'                    once, first time Play is pressed. It is also the scene before shift 1-1, so there is no '0-0-pre'
 //   '<world>-<shift>-pre'      before a shift, world 0-4, shift 0-1. Boss shifts (shift 2) use 'boss-<world>-in' instead.
 //   '<world>-<shift>-post'     after a CLEARED shift, shift 0-2
 //   'boss-<world>-in'          before a boss shift
 //   'boss-<world>-down'        the moment the boss is full, before the results
 //   'ending-*', 'ending'       after the last boss: play the keys in `finale` in order
-//   'endless'                  first time Endless is opened
+//   'endless'                  first time Endless is opened after the ending (Minnie and the DJ are friends by then)
+// order      every scene key in campaign order. titles[key]  the name on the STORY screen
 // Every scene can be skipped with one press and plays once by itself. Nothing needed to play is ever said only here.
 //
 // barks[who][event] = ['...']  one-liners of at most 45 characters. Never block play; at most one on screen, with a pause between.
@@ -29,7 +34,9 @@
   const S = (MAX.STORY = { cast: {}, scenes: {}, barks: {}, finale: ['4-2-post', 'ending-second', 'ending-regulars', 'ending'] });
   const cast = (id, name, title, color, art, voice) => { S.cast[id] = { name, title, color, voice, art }; };
   // Script lines: 'who mood: text'
-  const scene = (key, ...lines) => { S.scenes[key] = lines.map((l) => { const m = l.match(/^(\w+) (\w+): ([\s\S]+)$/); return m ? { who: m[1], mood: m[2], text: m[3] } : { who: '?', mood: '?', text: l }; }); };
+  const scene = (key, ...lines) => { S.scenes[key] = lines.map((l) => { const m = l.match(/^(\w+) (\w+)(?: \[([^\]]*)\])?: ([\s\S]+)$/); return m ? Object.assign({ who: m[1], mood: m[2], text: m[4] }, stage(m[3])) : { who: '?', mood: '?', text: l }; }); };
+  /** 'look:apron close' -> { look: 'apron', close: true } */
+  const stage = (s) => Object.fromEntries((s || '').split(' ').filter(Boolean).map((q) => { const [k, v] = q.split(':'); return [k, v || true]; }));
 
   // ---- CAST ----------------------------------------------------------------
   cast('max', 'Max', 'One More Second', '#f03a36', 'chef:0', 'Fast, bright, all gas. Short bursts. Goes quiet when it matters.');
@@ -51,24 +58,18 @@
   cast('mayor', 'Mayor Mittens', 'Will Sign Anything', '#e8752a', 'customer:cat', 'Smooth politician until he sees string.');
 
   // ---- INTRO ---------------------------------------------------------------
+  // Twenty seconds: who you are, who she is, what is wrong, what to do. Then straight into shift 1-1.
   scene('intro',
-    'max happy: One more second. One more second...',
+    'max happy [show:burger]: One more second. One more second...',
     'rosa neutral: Max. That burger is starting to glow.',
-    'max happy: ONE MORE SECOND!',
-    'encora tipsy: WHO CALLS ME? And why am I in a fridge?',
-    'baron neutral: Madam, you are wearing our coleslaw.',
-    'encora smug: I am Encora! Goddess of Seconds! Helpings, chances, the ones on clocks!',
-    'encora happy: "One more second" is a prayer, darling. You say it 400 times a day.',
-    'encora sad: Nobody else calls.');
+    'encora tipsy [close]: WHO CALLS ME? And why am I in a fridge?',
+    'encora smug: Encora, Goddess of Seconds! "One more second" is a prayer, darling. You rang!',
+    'encora sad [show:minnie]: Minnie Mum hid my five stove knobs. She wants every flame in the world on LOW!',
+    'max shocked: No flames? No BURGERS? What do I DO?',
+    'encora happy [show:geese]: FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!',
+    'bandit shocked: That is two geese.');
 
   // ---- 1. MAX'S DINER ------------------------------------------------------
-  scene('0-0-pre',
-    'encora smug: And now, a blessing for your kitchen! Behold! ONE perfect goose!',
-    'bandit shocked: That is two geese.',
-    'encora tipsy: Everything I do comes out twice. It is a condition. Or a gift. Or gravy.',
-    'rosa angry: No geese in my kitchen!',
-    'bandit smug: I know a guy who buys geese. I cannot say who. He is me.',
-    'max happy: Doors open! Cook it, wait for it, and pull it right before it burns!');
   scene('0-0-post',
     'ethel happy: Two burgers, dear. One for me, one for my Gerald.',
     'max neutral: Is Gerald running late?',
@@ -80,17 +81,17 @@
     'minnie neutral: Good morning, dear. Half a glass of water, please. Not too wet.',
     'max happy: Try the burger! We take it RIGHT to the edge!',
     'minnie sad: I am sure you do. And who is standing near the edge, dear?',
-    'minnie happy: Have a free Just Enough biscuit. You will never want anything again.',
+    'minnie happy [show:biscuit]: Have a free Just Enough biscuit. You will never want anything again.',
     'bandit shocked: I stole one. I have put it BACK. Ask me how often I do that.',
     'rosa neutral: Why is our goddess hiding in the flour?',
     'encora tipsy: I am not hiding. I am breaded.');
   scene('0-1-post',
-    'encora sad: Right. Confession. That small beige lady has my stove.',
-    'encora neutral: The Great Stove. It lights every flame there is. Your sun? Back left burner.',
-    'max shocked: You LOST the SUN?',
-    'encora tipsy: Just the five knobs! She has hidden them, to turn everything down to LOW.',
-    'rosa angry: Hidden them where?',
-    'encora neutral: With the five hungriest creatures alive. Who would dare ask for them back?',
+    'encora sad: Right. Confession. The small beige lady with the biscuit? THAT was Minnie Mum.',
+    'max shocked: I gave her the WINDOW SEAT!',
+    'encora neutral [show:stove]: She wants the Great Stove. It lights every flame there is. Your sun? Back left burner.',
+    'max shocked: She is going to turn down the SUN?',
+    'rosa angry: Not on my shift. Where did she hide the knobs?',
+    'encora neutral [show:knobs]: With the five hungriest creatures alive. Who would dare ask for them back?',
     'baron shocked: The soup is trembling. Either thunder, or a very large truck.');
   scene('boss-0-in',
     'brenda angry: BREAKER BREAKER! Table for one! Bring me the menu! ALL of the menu!',
@@ -107,12 +108,13 @@
     'bandit shocked: I am SITTING on the... fine. FINE. Here.',
     'brenda love: Do not look at me. The moustache is leaking.');
   scene('0-2-post',
-    'brenda happy: One stove knob, as promised! Was using it as a hood ornament.',
+    'brenda happy [show:knob]: One stove knob, as promised! Was using it as a hood ornament.',
     'max happy: One down, four to go! How do we reach the others?',
     'brenda smug: Meet Doris. Eighteen wheels. She can go anywhere. ANYWHERE.',
     'baron neutral: Even up the garden steps, I notice.',
     'encora tipsy: Road trip! I shall bless the engine!',
-    'brenda shocked: Why do I have two steering wheels?');
+    'brenda shocked: Why do I have two steering wheels?',
+    'encora tipsy: Everything I do comes out twice. It is a condition. Or a gift. Or gravy.');
 
   // ---- 2. NEON NOODLE ALLEY ------------------------------------------------
   scene('1-0-pre',
@@ -155,14 +157,14 @@
     'dj love: whoa. so that is what quiet feels like. it is nice. it has soup in it.',
     'max happy: That was the best show I have ever nearly died at!',
     'dj sad: you stayed? everybody always leaves before my last song.',
-    'encora love: Darling. I am the goddess of encores. Play it again.',
+    'encora love [look:stage close]: Darling. I am the goddess of encores. Play it again.',
     'dj shocked: like... the whole song? it is nine hours long.',
     'encora tipsy: ...Play the second half.');
   scene('1-2-post',
-    'dj happy: Knob number two! And you are live on SLURP FM! Say hi, whole world!',
+    'dj happy [show:knob]: Knob number two! And you are live on SLURP FM! Say hi, whole world!',
     'max happy: HI, WHOLE WORLD! COME HUNGRY!',
     'minnie neutral: Hello, dears. So loud. Encora, have you told them why I left the table?',
-    'encora shocked: Wrong number!',
+    'encora shocked [close]: Wrong number!',
     'rosa neutral: That was a radio.',
     'encora sad: Then it was a VERY wrong number. Where is my gravy?');
 
@@ -177,8 +179,8 @@
   scene('2-0-post',
     'loin happy: HARK! Sir Loin! Nine years have I sought the SACRED GRAVY BOAT!',
     'encora tipsy: Ooh, tricky. What does it look like?',
-    'loin smug: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!',
-    'encora neutral: No. Doesn\'t ring a bell.',
+    'loin smug [show:boat]: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!',
+    'encora neutral [close]: No. Doesn\'t ring a bell.',
     'max shocked: Encora, you are drinking from--',
     'encora happy: Hush, darling, the man is questing. More gravy, Sir Loin?',
     'loin happy: You are too kind! What a handsome jug! ONWARD!');
@@ -201,7 +203,7 @@
     'scorchard angry: I AM SCORCHARD! THE DRAGON! MY MOUTH IS A DESERT AND SO IS MY HEART!',
     'max neutral: You are a pepper.',
     'scorchard angry: I AM A DRAGON!',
-    'scorchard sad: One beige biscuit, and I taste NOTHING. I ate a candle. I felt only... wax.',
+    'scorchard sad [show:biscuit]: One beige biscuit, and I taste NOTHING. I ate a candle. I felt only... wax.',
     'rosa sad: Hello, Scorchy.',
     'scorchard shocked: ...Cuchara? Nobody has called me Scorchy since the night you left me.',
     'rosa neutral: Talk after dinner. Max, use ALL the chilies.');
@@ -274,7 +276,7 @@
     'dj shocked: um. all forty lines are ringing. all of them. at once.',
     'nonna love: ...Tell them I am busy. Tell them ten minutes. How is my hair?',
     'nonna sad: There was one more. Forty-one. Little Minnie. The best I ever taught.',
-    'nonna sad: After the fire she never cooked again. Take the knob. Bring my girl home.');
+    'nonna sad [show:knob]: After the fire she never cooked again. Take the knob. Bring my girl home.');
 
   // ---- 5. ORBITAL BISTRO ---------------------------------------------------
   scene('4-0-pre',
@@ -284,11 +286,11 @@
     'rosa neutral: What coat check lady?',
     'max neutral: Small. Beige. Very polite. She had a little ticket and everything.',
     'bandit shocked: I have been a professional for years and that is the best I ever saw.',
-    'minnie happy: Thank you for collecting them, dear. My knees are not what they were.');
+    'minnie happy [show:knobs]: Thank you for collecting them, dear. My knees are not what they were.');
   scene('4-0-post',
     'encora sad: No more geese. You should know what I did.',
     'encora sad: Thirty years ago a girl had her first big night. She whispered, "One more second."',
-    'encora sad: I was showing off. I was sauced. I gave her two.',
+    'encora sad [close]: I was showing off. I was sauced. I gave her two.',
     'baron shocked: The fire.',
     'encora sad: One second is magic. Two is a fire. I have known the difference ever since.',
     'max angry: You let us think she was just MEAN?',
@@ -303,14 +305,14 @@
     'max love: Set it out. The good plate. By the door.');
   scene('4-1-post',
     'encora sad: I only came back for my other sandal.',
-    'max neutral: That plate is yours.',
+    'max neutral [show:plate]: That plate is yours.',
     'encora shocked: ...Chipped blue rim. I know this plate. It was out every night. For YEARS.',
     'max love: Gran knew you were there.',
     'encora love: I thought she could not count.',
-    'encora neutral: No boat tonight. I broke it, so I will help fix it. If you will have me.',
+    'encora neutral [look:apron]: No boat tonight. I broke it, so I will help fix it. If you will have me.',
     'rosa love: Wash your hands.');
   scene('boss-4-in',
-    'minnie neutral: Glorbulon, dear, do have some dinner. It is called the Great Stove.',
+    'minnie neutral [show:stove]: Glorbulon, dear, do have some dinner. It is called the Great Stove.',
     'glorbulon happy: HOW GENEROUS. IS IT VEGETARIAN?',
     'max shocked: If he eats that, every flame goes out! Every kitchen! The SUN!',
     'minnie sad: No flames, no fires. Nobody gets hurt. It will all be just... lukewarm.',
@@ -328,8 +330,8 @@
 
   // ---- THE ENDING ----------------------------------------------------------
   scene('4-2-post',
-    'minnie sad: I have all five now. One little click, and nobody is ever burned again.',
-    'encora sad: Minnie. It was never your second that burned it. It was mine. I gave you two.',
+    'minnie sad [show:knobs]: I have all five now. One little click, and nobody is ever burned again.',
+    'encora sad [close]: Minnie. It was never your second that burned it. It was mine. I gave you two.',
     'encora sad: I should have said so thirty years ago. I am so sorry.',
     'minnie shocked: ...I thought I was greedy. All this time. I thought I had wanted too much.',
     'baron sad: I thought it was my fault, miss. For napping.',
@@ -337,11 +339,11 @@
     'max neutral: Minnie, what was the dish? The one you never got to serve?',
     'minnie sad: Cheese on toast, dear. But it was going to be VERY good.');
   scene('ending-second',
-    'max neutral: Here. Your pan. Your toast. Your call.',
+    'max neutral [show:toast]: Here. Your pan. Your toast. Your call.',
     'minnie shocked: Oh, no. No, I could not. It is bubbling. It is GOOD. That will do.',
     'nonna love: Little Minnie. Trust your nose.',
     'minnie shocked: It is perfect. I should stop. I should... Encora? One more second?',
-    'encora love: One, darling. Just the one. I counted.',
+    'encora love [close]: One, darling. Just the one. I counted.',
     'max shocked: IT\'S MAX! SHE PULLED IT AT MAX!',
     'minnie love: Oh. Oh, that is...',
     'minnie love: Might I have seconds?');
@@ -349,15 +351,15 @@
     'colette love: My review. Ahem. "I finished it, I cried on it, I would like to live in it."',
     'mayor happy: I have signed a new law! I even read it! It says DINNER!',
     'bandit smug: Ethel. I went through a ghost\'s trousers for you. Seeing glasses.',
-    'ethel love: ...Gerald. You are late.',
+    'ethel love [close]: ...Gerald. You are late.',
     'gerald love: Yes, dear. I am the late Gerald.',
-    'loin shocked: HOLD! That jug! The chip! The spout! HAS IT BEEN THERE THE WHOLE TIME?',
+    'loin shocked [show:boat]: HOLD! That jug! The chip! The spout! HAS IT BEEN THERE THE WHOLE TIME?',
     'encora happy: It has, sweetheart. Keep it. I find I have my hands full.',
     'dennis happy: I have licked the soup. It tastes like being asked.');
   scene('ending',
     'rosa neutral: Sit, everybody! Glorbulon, not on the moon. Max, who gets the first plate?',
     'encora neutral: Oh, skip me, darling. I come second. It is in the job.',
-    'max love: First plate. Chipped blue rim. It is yours.',
+    'max love [show:plate]: First plate. Chipped blue rim. It is yours.',
     'encora shocked: I do not get firsts.',
     'max love: You do here.',
     'encora love: ...It is cold, there is a goose in it, and it is the best thing I ever ate.',
@@ -371,6 +373,17 @@
     'encora smug: I have blessed the clock! It ends when nobody is hungry!',
     'baron neutral: So, never.',
     'max love: One more second. Forever. LET\'S COOK!');
+
+  // ---- ORDER AND TITLES ----------------------------------------------------
+  S.titles = {
+    intro: 'A Prayer in the Fridge', '0-0-post': 'Table for Two', '0-1-pre': 'The Free Biscuit', '0-1-post': 'The Window Seat', 'boss-0-in': 'All of the Menu', 'boss-0-down': 'A Second Stool', '0-2-post': 'Doris Goes Anywhere',
+    '1-0-pre': 'Nobody Knows Me', '1-0-post': 'Dennis Orders Soup', '1-1-pre': '"Damp."', '1-1-post': 'The Backwards Burglar', 'boss-1-in': 'He Ate the Stage', 'boss-1-down': 'The Last Song', '1-2-post': 'A Very Wrong Number',
+    '2-0-pre': 'Also Sun', '2-0-post': 'What a Handsome Jug', '2-1-pre': 'La Cuchara', '2-1-post': 'It Came with String', 'boss-2-in': 'You Are a Pepper', 'boss-2-down': 'Tag', '2-2-post': 'The Name on the Sign',
+    '3-0-pre': 'Left Wing Down', '3-0-post': 'The Other Trousers', '3-1-pre': 'One Second. One.', '3-1-post': 'Baron Dobbs', 'boss-3-in': 'You Look Thin', 'boss-3-down': 'It Needed Salt', '3-2-post': 'Forty Lines Ringing',
+    '4-0-pre': 'The Coat Check Lady', '4-0-post': 'I Gave Her Two', '4-1-pre': 'One Plate Too Many', '4-1-post': 'The Other Sandal', 'boss-4-in': 'Is It Vegetarian?', 'boss-4-down': 'Just Yourself', '4-2-post': 'One Little Click',
+    'ending-second': 'Just the One', 'ending-regulars': 'The Late Gerald', ending: 'The First Plate', endless: 'Free Seconds',
+  };
+  S.order = Object.keys(S.titles);
 
   // ---- BARKS ---------------------------------------------------------------
   S.barks = {
