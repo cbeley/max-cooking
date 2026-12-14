@@ -12,6 +12,7 @@ import '../art/dishes.js';
 import '../art/stations.js';
 import '../art/people.js';
 import '../art/portraits.js';
+import '../art/encora/index.js'; // after portraits.js: adds the live Encora to the cast
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
@@ -28,4 +29,5 @@ import '../content/upgrades.js';
 import '../ui/ui.js';
 import './bot.js';
 import './boot.js';
+import '../modes/one-more-second/index.js'; // opens only with ?mode=oms
 import './build-tag.js';
