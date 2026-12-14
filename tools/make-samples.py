@@ -9,7 +9,8 @@ import numpy as np, soundfile as sf, scipy.signal as sps, librosa
 SR = 44100; CACHE = os.path.expanduser('~/.cache/max-cooking/samples'); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 REPO = {'kit': 'sfzinstruments/virtuosity_drums/master', 'bass': 'sfzinstruments/karoryfer.black-and-blue-basses/main', 'gtr': 'sfzinstruments/karoryfer.black-and-green-guitars/main',
-        'sax': 'sfzinstruments/karoryfer.weresax/master', 'upr': 'sfzinstruments/karoryfer.meatbass/master', 'orch': 'sgossner/VSCO-2-CE/master', 'body': 'sfzinstruments/body_percussion/HEAD'}
+        'sax': 'sfzinstruments/karoryfer.weresax/master', 'upr': 'sfzinstruments/karoryfer.meatbass/master', 'orch': 'sgossner/VSCO-2-CE/master', 'body': 'sfzinstruments/body_percussion/HEAD',
+        'vcsl': 'sgossner/VCSL/master', 'emily': 'sfzinstruments/karoryfer.emilyguitar/HEAD'}
 
 
 def get(repo, path):
@@ -85,9 +86,13 @@ DR = {
     'conga': lambda: [perc('conga', 'Conga_22_HitN_51_100_rr3', .34), perc('conga', 'Conga_22_HitN_101_127_rr4', .34)], 'slapc': lambda: [perc('conga', 'Conga_17_HitHM1_71_127_rr2', .2)],
     'bell': lambda: [perc('cowbell', 'Cowbell1_Normal_v3_rr2', .28, hp=200)],
     'clap': lambda: [clap(0), clap(2)], 'snap': lambda: [simple(get('body', f'Samples/body/{SNAP[i]}'), .2, 400) for i in (0, 1)],
+    'guiro': lambda: [vc('Guiro/Guiro_Med_rr1_Mid.wav', .42)], 'guiroS': lambda: [vc('Guiro/Guiro_Fast_rr1_Mid.wav', .2), vc('Guiro/Guiro_Hit_rr2_Mid.wav', .16)], 'rattle': lambda: [vc('Vibraslap/Legacy/vibraslap_rr2.wav', 1.1, fade=.5)],
 }
 
 SNAP = ('snap_l_rr1.wav', 'snap_r_rr2.wav')
+
+
+def vc(f, sec, **k): return simple(get('vcsl', 'Idiophones/Struck Idiophones/' + f), sec, hp=300, **k)
 
 
 def clap(o):  # six hands at slightly different moments
@@ -102,6 +107,10 @@ def f0(y, lo, hi):
     f = librosa.pyin(a.astype(np.float64), fmin=lo, fmax=hi, sr=SR, frame_length=4096)[0]; return float(np.nanmedian(f))
 
 
+def squeeze(y):  # an accordion out of a harmonica (both are free reeds): the same note three times, two of them slightly out of tune, and a soft octave below
+    n = np.arange(len(y)); r = lambda k: np.interp(n * k, n, y); lo = r(.5); return norm(filt(y + .8 * r(1.0062) + .7 * r(.9945) + .35 * lo, 'hs', 5000, .7, -3))
+
+
 named = lambda n: {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}[n[0]] - (n[1] == 'b') + 12 * int(n[-1])  # guitar library: c5 = 60; its muted notes are too short to measure
 midi = lambda f: 69 + 12 * np.log2(f / 440)
 SETS = {  # bank: (repo, file pattern, notes as the library writes them, lowest and highest Hz, seconds, treatment)
@@ -114,7 +123,15 @@ SETS = {  # bank: (repo, file pattern, notes as the library writes them, lowest 
     'tbn': ('orch', 'Brass/Tenor Trombone/vib/tenortbn_vib_{}_v1_1.wav', 'F1 A#1 D#2 G#2 C3', 70, 600, 1.0, lambda y: norm(filt(y, 'hs', 2000, .7, 5))),
     'sax': ('sax', 'Samples/alto/{}_f_rr1_cnd.wav', 'db2 f2 a2 db3 f3 a3 db4 f4', 90, 1100, 1.25, lambda y: norm(filt(y, 'hp', 90))),
     'piano': ('orch', 'Keys/Upright Piano/Player_dyn3_rr1_{}.wav', '010 014 018 020 022 024 026 028 030 034', 50, 2200, 1.3, lambda y: norm(filt(filt(y, 'pk', 2500, .8, 3), 'hp', 60))),
+    'oca': ('vcsl', 'Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/SusVib/StdOcarina_SusVib_{}.wav', 'A3 C4 D#4 F#4 A4 C5', 180, 2600, 1.25, norm),
+    'reed': ('vcsl', 'Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Normal/Hohner-Super64_Normal _{}.wav', 'C3 E3 G3 C4 E4 G4 C5 E5', 90, 2400, 1.25, squeeze),
+    'mut': ('orch', 'Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_{}_v3_rr1.wav', 'C3 D#3 G#3 A#3 D4 F4', 150, 1200, 1.25, norm),
+    'mar': ('vcsl', 'Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_{}_med_01.wav', 'G2 B2 F3 C4 G4 B4 F5', 60, 2200, .7, norm),
+    'nylon': ('emily', 'notes/{}_mf_rr1.wav', 'e2 a2 eb3 gb3 a3 c4 eb4 gb4 a4 c5 eb5', 60, 1300, 1.3, lambda y: norm(filt(y, 'hp', 70))),
+    'timp': ('vcsl', 'Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani{}_Hit_v3_rr1_Sum.wav', '2 4', 55, 260, 1.1, lambda y: np.tanh(1.4 * norm(y))),
 }
+
+FIX = {('timp', '2'): 122.3, ('timp', '4'): 168.9}  # a kettledrum's lowest strong partial, which the pitch finder misses
 
 
 def main():
@@ -126,7 +143,7 @@ def main():
     for k, (r, p, ns, lo, hi, sec, fx) in SETS.items():
         rows = []
         for n in ns.split():
-            y = get(r, p.format(n)); s = onset(y, .12 if r in ('sax', 'orch') else .05); y = y[s:s + int((sec + .5) * SR)]; f = 440 * 2 ** ((named(n) - 69) / 12) if k == 'scratch' else f0(y, lo, hi); m = midi(f); y = fx(y); rows.append([*put(cut(y, sec, .25 if sec > .5 else .08, 0)), round(f, 2)]); print(k, n, round(m, 2), end=' | ')
+            y = get(r, p.format(n)); s = onset(y, .12 if r in ('sax', 'orch', 'vcsl') else .05); y = y[s:s + int((sec + .5) * SR)]; f = 440 * 2 ** ((named(n) - 69) / 12) if k == 'scratch' else FIX.get((k, n)) or f0(y, lo, hi); m = midi(f); y = fx(y); rows.append([*put(cut(y, sec, .25 if sec > .5 else .08, 0)), round(f, 2)]); print(k, n, round(m, 2), end=' | ')
         idx['i'][k] = sorted(rows, key=lambda q: q[2]); print(round(pos / SR, 1))
     y = np.concatenate(parts); tmp = os.path.join(CACHE, 'pack'); sf.write(tmp + '.wav', y, SR)
     if '--wav' in sys.argv: sf.write(arg('--wav', ''), y, SR)
