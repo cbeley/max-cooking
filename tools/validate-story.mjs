@@ -41,6 +41,8 @@ for (const [k, S] of Object.entries(scenes)) {
 }
 for (const id of Object.keys(cast)) ok(Object.values(scenes).some((S) => S.some((l) => l.who === id)), `cast ${id} never speaks in a scene`);
 
+const dare = box.MAX.STORY.dare || {}; for (const k of ['ask', 'win', 'lose', 'later']) { const at = `dare.${k}`; ok(str(dare[k]) && dare[k].length <= LINE, `${at}: missing or longer than ${LINE}`); clean(String(dare[k]), at); once(dare[k], at); }
+
 // barks: every event must really be emitted by the engine, or be one of the derived names
 const emitted = new Set([...sourceOf('sim').matchAll(/emit\(\s*'(\w+)'/g)].map((m) => m[1]));
 let nb = 0;

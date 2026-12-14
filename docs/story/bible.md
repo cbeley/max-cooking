@@ -79,6 +79,7 @@ The stage is `src/ui/vn.js`, the director `src/ui/story.js`. Look at any scene: 
 - "After" scenes belong to a cleared shift. After a loss there is only a `lose` bark on the results screen. They are always kind.
 - One press finishes a line, the next one goes on; holding runs through; holding Esc skips. Every scene plays by itself once and can be watched again on the STORY screen. A save that is already further on can watch what it missed there.
 - After each scene a card says the goal in one line; the map always shows it ("Knob 2 of 5: feed DJ Slurpquake"). The wording is `goalAt` in `src/ui/story.js`.
+- **The dare (MAX-106):** once, on the map after 1-2, Encora challenges the player to a best of three in ONE MORE SECOND (`src/ui/dare.js`, words in `S.dare`). It can be refused or lost without any cost. Saves that have already met Brenda never see it; the title screen has the full duel for everybody.
 - Tell the player nothing about controls in a scene: that stays in the how-to and tips.
 - `endless` plays the first time Endless is opened **after the ending**. Endless opens earlier than that, but Minnie handing out tickets would give the ending away.
 - Stage directions in the script: `[look:apron]`, `[show:knobs]`, `[close]`. See the top of `src/content/story.js`.

@@ -196,3 +196,25 @@ describe('what it is made of', () => {
     }
   });
 });
+
+describe('the short duel of the story', () => {
+  const short = { top: 1, nerve: 2, once: true };
+  test('two good pulls win it, and the next press leaves instead of starting again', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { g, end, rounds } = duel(seed, reader(0.25), short);
+      expect(end.won).toBe(true);
+      expect(rounds.length).toBe(2);
+      run(g, () => g.mt > 2);
+      button(g);
+      expect(g.quit).toBe(true);
+      expect(g.mode).toBe('over');
+    }
+  });
+  test('it always ends soon, also for somebody who presses at once every time', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { end, rounds } = duel(seed, (g) => g.heat > 0.31, short);
+      expect(end).not.toBeNull();
+      expect(rounds.length).toBeLessThanOrEqual(7);
+    }
+  });
+});

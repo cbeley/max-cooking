@@ -80,10 +80,6 @@
   }
   on('map', goalStrip);
   on('title', (c) => { if (book().seen.intro) button(c, 'story', 'STORY', 1452, 782, 180, 66, C.red, { size: 30, delay: 0.5, fn: () => K.push('story') }); });
-  on('settings', (c) => {
-    const s = MAX.save.get('settings'), v = s.barks !== false; button(c, 'barks', v ? 'ON' : 'OFF', 1436, 452, 190, 78, v ? '#4fb52f' : C.grey, { fn: () => { s.barks = !v; MAX.save.commit(); } });
-    txt(c, 'Friends chat', 1436, 352, 30, { max: 280 }); txt(c, 'during shifts', 1436, 388, 30, { max: 280 });
-  });
   on('endless', () => { if (ui.age > 0.5 && !K.wiping() && !vn.active && over() && due('endless')) K.go(null, null, () => { ui.show('scene'); run(['endless'], () => K.go('endless')); }); });
   // A lost shift gets no scene, only somebody who is kind about it.
   on('results', (c) => {
@@ -154,5 +150,5 @@
   hear('combo', (d) => d.n > 0 && d.n % 5 === 0); hear('combobreak', (d) => d.n >= 4); hear('extinguish', (d) => d.done); hear('catch', (d) => d.hand !== false);
   for (const ev of ['burnt', 'fire', 'customer_lost', 'wrong', 'bump', 'maxready', 'maxstart', 'taco_in', 'taco_catch', 'taco_miss', 'boss_hit', 'gimmick']) hear(ev);
 
-  MAX.story = { begin, before, down, after, replay, goal, seen, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
+  MAX.story = { begin, before, down, after, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
 })();

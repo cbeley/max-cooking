@@ -98,8 +98,8 @@
     o = o || {}; const s = hit(id, x - w / 2, y - h / 2, w, h, o), on = focus === id, enter = o.delay == null ? 1 : backOut((ui.age - o.delay) / 0.35);
     at(c, x, y, (o.rot || 0) + s.f * -0.02, enter * (1 + s.f * 0.07 - s.p * 0.06), () => {
       panel(c, -w / 2, -h / 2, w, h, o.disabled ? C.grey : on ? C.yellow : col, { r: Math.min(26, h / 2.4) });
-      const ix = o.icon ? h * 0.62 : 0; if (o.icon) icon(c, o.icon, -w / 2 + h * 0.55, 0, h * 0.62);
-      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, 0, h * 0.24, h * 0.23, { body: true, fill: '#fff', max: w - 50 });
+      const ix = o.face ? h * 1.1 : o.icon ? h * 0.62 : 0; if (o.face) MAX.duel.face(c, -w / 2 + h * 0.52, -4, h * 0.56, on); if (o.icon) icon(c, o.icon, -w / 2 + h * 0.55, 0, h * 0.62);
+      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, o.face ? ix / 2 : 0, h * 0.24, h * 0.23, { body: true, fill: on && !o.disabled ? OUT : '#fff', max: w - 50 - (o.face ? ix : 0) });
     });
   }
   function moveFocus(dx, dy) {
@@ -499,9 +499,10 @@
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
     button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: true, rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
-    button(c, 'endless', 'ENDLESS', x, 340, 360, 88, C.orange, { rot: 0.02, delay: 0.22, disabled: !eu, sub: eu ? null : 'Beat the first boss to unlock', fn: () => go('players', { next: 'endless' }) });
-    button(c, 'book', 'COOKBOOK', x, 452, 360, 88, '#22a7d8', { rot: -0.015, delay: 0.29, fn: () => push('cookbook') });
-    button(c, 'how', 'HOW TO PLAY', x, 564, 360, 88, '#4fb52f', { rot: 0.02, delay: 0.36, fn: () => push('howto') });
+    button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });
+    button(c, 'endless', 'ENDLESS', x, 456, 360, 88, C.orange, { rot: 0.02, delay: 0.22, disabled: !eu, sub: eu ? null : 'Beat the first boss to unlock', fn: () => go('players', { next: 'endless' }) });
+    button(c, 'book', 'COOKBOOK', x - 112, 566, 212, 82, '#22a7d8', { rot: -0.015, size: 29, delay: 0.29, fn: () => push('cookbook') });
+    button(c, 'how', 'HOW TO PLAY', x + 112, 566, 212, 82, '#4fb52f', { rot: 0.015, size: 29, delay: 0.36, fn: () => push('howto') });
     button(c, 'set', 'SETTINGS', x, 676, 360, 88, C.purple, { rot: -0.02, delay: 0.43, fn: () => push('settings') });
     diffButton(c, 575, 826, 400, 92, { rot: 0.01, delay: 0.5 });
     const sx = MAX.story && MAX.story.seen('intro') ? x - 172 : x - 62; star(c, sx, 782, 24, C.yellow); txt(c, n + ' / 45', sx + 34, 782, 34, { align: 'left', max: 130 });
@@ -663,7 +664,7 @@
     if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 606, C.cream, { r: 34, drop: 14 });
     const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
-    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsOn, setArrows); toggle('brk', 'Boss chatter', 530, chatterOn, (v) => (s.barks = v));
+    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsOn, setArrows); toggle('brk', 'Friends and bosses talk', 530, chatterOn, (v) => (s.barks = v));
     txt(c, 'Difficulty', 384, 614, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 614, 400, 78, under() ? { sub: 'see the pause menu for when it starts' } : null);
     if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });

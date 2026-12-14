@@ -22,6 +22,8 @@
 // order      every scene key in campaign order. titles[key]  the name on the STORY screen
 // Every scene can be skipped with one press and plays once by itself. Nothing needed to play is ever said only here.
 //
+// dare       what Encora says around the one duel of the campaign: { ask, win, lose, later }
+//
 // barks[who][event] = ['...']  one-liners of at most 45 characters. Never block play; at most one on screen, with a pause between.
 //   Same name as the engine event: burnt fire extinguish combo combobreak customer_lost wrong catch bump maxready maxstart
 //                                  taco_in taco_catch taco_miss boss_warn boss_hit gimmick shiftstart
@@ -384,6 +386,14 @@
     'ending-second': 'Just the One', 'ending-regulars': 'The Late Gerald', ending: 'The First Plate', endless: 'Free Seconds',
   };
   S.order = Object.keys(S.titles);
+
+  // ---- THE DARE: once, on the map after 1-2, Encora challenges the player to ONE MORE SECOND (src/ui/dare.js). One line each, at most 90 characters.
+  S.dare = {
+    ask: 'You, with the nerve! One egg, two yolks. First to flinch buys the gravy. Dare you?',
+    win: 'Beaten! By a mortal! Twice! Keep that nerve, darling. Brenda is worse than I am.',
+    lose: 'So close, darling! When my eyes go tiny, pull. Now go and burn something for me.',
+    later: 'Wise. Cowardly, but wise. I will be on the title screen, looking expensive.',
+  };
 
   // ---- BARKS ---------------------------------------------------------------
   S.barks = {

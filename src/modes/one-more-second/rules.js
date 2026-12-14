@@ -3,6 +3,7 @@
 // Her tell: her pupils are big while it is safe. They snap to pinpricks once whoever is left holding would burn, so tiny pupils = pull, in every round.
 // The first three rounds are gentle: she gets greedy and holds for two or three seconds instead of one. After two losses in a row she gets cocky,
 // turns up the heat and holds until it blows up in her face, so nobody who can press one button loses three times running.
+// o.top: her steps of sauce (5). o.once: one duel, then the next press sets g.quit instead of starting again.
 // You have 5 nerve. She has 5 steps of sauce, and one more after that puts her under the table.
 import { create } from '../../art/encora/index.js';
 import { deal, rnd } from '../../art/encora/rig.js';
@@ -18,7 +19,7 @@ export const HER = { x: 800, y: 634, z: 1 };
 export const GAGS = ['eat', 'specs', 'geese'];
 
 export function newDuel(o = {}) {
-  const her = create({ seed: o.seed || 11, idle: false }), g = { her, t: 0, beat: 0, mode: 'attract', mt: 0, sauce: o.sauce || 0, sauceV: o.sauce || 0, sauceAge: 9, nerve: o.nerve || 5, nerve0: o.nerve || 5, nerveAge: 9, heat: 0, clock: 0, base: 12, fireAt: 99, danger: 0, fire: 0, burnt: false, eggDrop: 0, eggSq: 0, eggV: 0, panJ: 0, panV: 0, yolk: [{ in: true }, { in: true }], fly: [], script: [], words: [], bub: null, bub2: null, shake: 0, flash: 0, zoom: 1, zoomV: 0, zoomT: 1, mouse: { x: 800, y: 400, idle: 0 }, stage: 0, hold: null, pokes: 0, pokeT: 0, drag: null, splat: [], next: 3, rounds: 0, seed: 1 + ((o.seed || 11) * 7919 + 104729) % 2147483000, hands: {}, wins: 0, lost: 0, learned: !!o.sauce, why: '', gag: null, done: o.done || null };
+  const her = create({ seed: o.seed || 11, idle: false }), g = { her, t: 0, beat: 0, mode: 'attract', mt: 0, sauce: o.sauce || 0, sauceV: o.sauce || 0, sauceAge: 9, nerve: o.nerve || 5, nerve0: o.nerve || 5, nerveAge: 9, heat: 0, clock: 0, base: 12, fireAt: 99, danger: 0, fire: 0, burnt: false, eggDrop: 0, eggSq: 0, eggV: 0, panJ: 0, panV: 0, yolk: [{ in: true }, { in: true }], fly: [], script: [], words: [], bub: null, bub2: null, shake: 0, flash: 0, zoom: 1, zoomV: 0, zoomT: 1, mouse: { x: 800, y: 400, idle: 0 }, stage: 0, hold: null, pokes: 0, pokeT: 0, drag: null, splat: [], next: 3, rounds: 0, seed: 1 + ((o.seed || 11) * 7919 + 104729) % 2147483000, hands: {}, wins: 0, lost: 0, learned: !!o.sauce, why: '', gag: null, top: o.top || 5, once: !!o.once, quit: false, band: !o.music, done: o.done || null };
   her.settle('neutral', { sauce: g.sauce, t: 2 });
   /** Where things are on the screen: her 'eyes' (0 left, 1 right) or the two 'geese' on her head. */
   g.spot = (what, i) => { const h = her.head(), q = i ? 1 : -1, X = (what === 'eyes' ? q * 57 : q * 32) + her.S.v.turn * 18, Y = what === 'eyes' ? 0 : -300, c = Math.cos(h.a), s = sin(h.a); return { x: HER.x + (h.x + (X * c - Y * s) * h.s) * HER.z, y: HER.y + (h.y + (X * s + Y * c) * h.s) * HER.z }; };
@@ -65,7 +66,7 @@ function survive(g) { // whoever was holding lasted the second
 }
 function hurtYou(g, t, soft) { at(g, t, () => { g.nerve--; g.nerveAge = 0; if (!soft) for (let i = 0; i < 6; i++) g.splat.push({ x: 800 + (rnd(g) - 0.5) * 1200, y: 120 + rnd(g) * 500, r: 50 + rnd(g) * 80, age: 0, s: rnd(g) * 9 }); kick(g, 20); sound.hurt(); }); }
 function takeSauce(g, t) {
-  if (g.sauce >= 5) { at(g, t, () => over(g, true)); return; }
+  if (g.sauce >= g.top) { at(g, t, () => over(g, true)); return; }
   at(g, t, () => { face(g, 'chug'); say(g, 'chug', { life: 1.5, alone: true }); sound.gulp(); }); for (let i = 1; i < 5; i++) at(g, t + 0.25 * i, () => { jolt(g, { sq: i % 2 ? 2.6 : -2.4, cheek: 8 }); sound.gulp(); });
   at(g, t + 1.25, () => { g.sauce++; g.sauceAge = 0; g.flash = 0.6; kick(g, 22); face(g, ['', 'thrilled', 'tongue', 'dizzy', 'kiss', 'feral'][g.sauce]); word(g, 'SAUCIER', 'hairH', 150, 1.1); sound.up(g.sauce); if (g.sauce > 4) sound.honk(); }); at(g, t + 1.75, () => say(g, LINES.level[g.sauce])); end(g, t + 3.6);
 }
@@ -124,6 +125,6 @@ function poke(g, x, y, z) {
   const p = toHer(g, x, y), n = ++g.pokes; g.pokeT = 1.4; sound.boing(n); const was = g.face; g.her.event({ type: 'poke', x: p.x, y: p.y }); g.her.S.hold = 0; g.next = max(g.next, 2); if (g.mode === 'result' || g.mode === 'over') { face(g, was || 'neutral', { antic: 0.03 }); return; }
   if (n >= 8) { face(g, 'rage'); if (n === 8) say(g, 'angry'); kick(g, 6 + n); if (n > 11) { g.pokes = 0; face(g, 'glass'); } } else if (n === 5 || n === 6) face(g, n === 5 ? 'deadpan' : 'suspicious'); else say(g, z, { life: 1.8 }); if (z === 'crown') sound.honk();
 }
-export function again(g) { g.learned = true; Object.assign(g, { nerve: g.nerve0, sauce: 0, rounds: 0, words: [], splat: [] }); newRound(g); }
+export function again(g) { if (g.once) { g.quit = true; return; } g.learned = true; Object.assign(g, { nerve: g.nerve0, sauce: 0, rounds: 0, words: [], splat: [] }); newRound(g); }
 /** Space or a pad button. */
 export function button(g) { sound.start(); g.mouse.idle = 0; if (g.mode === 'cook') pull(g, 1); else if (g.mode === 'attract') newRound(g); else if (g.mode === 'over' && g.mt > 1.5) again(g); }

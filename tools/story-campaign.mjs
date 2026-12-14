@@ -31,6 +31,7 @@ for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
     redo++; if (go > 6) throw new Error('the bot cannot clear ' + at); await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(700);
   }
   await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('draft', 'post-' + at); await pg.waitForTimeout(1500); await press('Digit2'); await until(() => MAX.ui.screen === 'map'); await pg.waitForTimeout(700); await snap('map-' + at);
+  if (at === '1-2') { await until(() => MAX.ui.screen === 'dare'); await pg.waitForTimeout(2000); await snap('dare'); await press('Enter'); await until(() => MAX.modes.running); await pg.waitForTimeout(500); await press('Escape'); await until(() => MAX.ui.screen === 'dare' && MAX.ui.data.say === 'later' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(700); await press('Enter'); await until(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(1500); if ((await pg.evaluate(() => MAX.ui.screen)) !== 'map') fail('she dared twice'); } // Encora's one dare, accepted and left early
   if (w * 3 + s < 14) { await press('Enter'); await pg.waitForTimeout(700); await read('shift'); }
 }
 // endless: its scene comes the first time it is opened after the ending, and only then

@@ -306,7 +306,7 @@ if (padPg) await padPg.close();
 // =============== DIFFICULTY, HELP ARROWS AND BOSS CHATTER, with real clicks ===============
 // Set up by hand: some stars, so that the first boss is open, and a boss loss that is brought forward. Everything else is a real click.
 {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await newSession({ ctx });
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await newSession({ ctx }); await p.evaluate(() => { const s = MAX.save.get('story').seen; for (const k of [...MAX.STORY.order, 'dare']) s[k] = 1; MAX.save.commit(); }); // the story has its own step below
   const saved = () => p.evaluate(() => MAX.save.get('difficulty')), setting = (k) => p.evaluate((k) => MAX.save.get('settings')[k], k);
   const cycle = async (where, x, y) => { // chill -> cook -> max -> chill
     for (const want of ['cook', 'max', 'chill']) { await click(p, x, y); must((await saved()) === want, `${where}: wanted ${want}, got ${await saved()}`); }
@@ -367,13 +367,30 @@ if (padPg) await padPg.close();
   await ctx.close();
 }
 
+// =============== ONE MORE SECOND ===============
+/** Plays the duel to its end with the space bar like a person who watches her pupils. Returns true for a win. */
+async function duel(pg) {
+  await waitFor(pg, () => MAX.modes.running, null, 5000, 'the duel'); await pg.waitForTimeout(800); await press(pg, 'Space'); let won = null;
+  for (let k = 0; k < 4000; k++) {
+    const g = await pg.evaluate(() => { const r = MAX.modes.running; return r && { mode: r.g.mode, tell: r.g.tell, mt: r.g.mt, won: r.g.won }; }); if (!g) return won;
+    if (g.mode === 'over' && g.mt > 1.7) { won = !!g.won; await press(pg, 'Space'); } else if (g.mode === 'cook' && g.tell > 0.6) { await pg.waitForTimeout(250); await press(pg, 'Space'); } await pg.waitForTimeout(50);
+  } throw new Error('the duel never ended');
+}
+await step('one more second: from the title and back, by mouse, keys and gamepad, with music', async () => {
+  const p = await newSession({ pad: true }), heard = () => p.evaluate(() => MAX.music.track), inDuel = () => waitFor(p, () => MAX.modes.running, null, 4000, 'the duel'), home = async (how) => { await waitFor(p, () => !MAX.modes.running && MAX.ui.screen === 'title' && !MAX.ui.kit.wiping(), null, 4000, 'title after ' + how); await p.waitForTimeout(900); must((await screen(p)) === 'title', how + ' also pressed something on the title'); must((await heard()) === 'title', 'title music after ' + how); };
+  const pad = async (i) => { await p.evaluate((i) => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set([i]) }; }, i); await p.waitForTimeout(150); await p.evaluate(() => window.__pad.pressed.clear()); await p.waitForTimeout(150); };
+  await click(p, 1330, 338); await inDuel(); await p.waitForTimeout(700); must((await heard()) === 'map', 'duel music: ' + (await heard())); await snap(p, 'oms-1'); await click(p, 800, 820); await waitFor(p, () => MAX.modes.running.g.mode === 'cook', null, 4000, 'a round by mouse'); await click(p, 118, 178); await home('LEAVE');
+  await press(p, 'ArrowDown'); await press(p, 'ArrowUp'); await press(p, 'ArrowDown'); must((await p.evaluate(() => MAX.ui.kit.focus())) === 'oms', 'ArrowDown from PLAY goes to ' + (await p.evaluate(() => MAX.ui.kit.focus()))); await press(p, 'Enter'); await inDuel(); await p.waitForTimeout(400); await press(p, 'Escape'); await home('Escape');
+  await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(200); await pad(0); await inDuel(); await p.waitForTimeout(400); await pad(0); await waitFor(p, () => MAX.modes.running.g.mode !== 'attract', null, 3000, 'a round by pad'); await pad(1); await home('pad B'); await p.close();
+});
+
 // =============== THE STORY, from a fresh save, with real keys ===============
 await step('story: PLAY -> opening -> shift 1-1 with no menu, and the first three shifts with their scenes', async () => {
   const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
   await p.evaluate(() => { window.__screens = []; window.__scenes = 0; MAX.on('scene_start', () => window.__scenes++); setInterval(() => { const s = MAX.ui.screen || 'shift'; if (window.__screens.at(-1) !== s) window.__screens.push(s); }, 20); }); // observer only
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
   const way = await p.evaluate(() => window.__screens); must(way.join(' ') === 'title scene shift', 'menus between PLAY and the first shift: ' + way.join(' ')); let losses = 0;
-  const want = [['intro', '0-0-post'], ['0-1-pre', '0-1-post'], ['boss-0-in', 'boss-0-down', '0-2-post']];
+  const want = [['intro', '0-0-post'], ['0-1-pre', '0-1-post', 'dare'], ['boss-0-in', 'boss-0-down', '0-2-post']];
   for (let s = 0; s < 3; s++) {
     for (let go = 0; ; go++) {
       must(go < 5, 'could not clear shift 1-' + (s + 1) + ' in 5 tries'); await waitGo(p); await play(p, { maxMs: 200000 }); await waitFor(p, () => MAX.ui.screen === 'results' || MAX.vn.active, null, 30000, 'the end of the shift'); if (await talking(p)) { await readScene(p, { shot: 's3-down' }); await waitFor(p, () => MAX.ui.screen === 'results', null, 6000, 'results after the boss'); }
@@ -381,10 +398,11 @@ await step('story: PLAY -> opening -> shift 1-1 with no menu, and the first thre
       losses++; await snap(p, 's-lost-' + s); await press(p, 'Enter'); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'retry'); must((await p.evaluate(() => window.__scenes)) === r.n, 'a scene played after a lost shift');
     }
     await press(p, 'Enter'); await readScene(p, { by: s === 1 ? 'mouse' : 'key', shot: 's' + (s + 1) + '-post' }); await waitFor(p, () => MAX.ui.screen === 'draft', null, 6000, 'draft'); await p.waitForTimeout(1600); await press(p, 'Digit2'); await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'map'); await p.waitForTimeout(1000); await snap(p, 's' + (s + 1) + '-map');
+     if (s === 1) { await waitFor(p, () => MAX.ui.screen === 'dare', null, 6000, 'the dare'); await p.waitForTimeout(1800); await snap(p, 's2-dare'); await press(p, 'Enter'); const won = await duel(p); await waitFor(p, () => MAX.ui.screen === 'dare' && ['win', 'lose'].includes(MAX.ui.data.say), null, 5000, 'her last word'); must((await p.evaluate(() => MAX.ui.data.say)) === (won ? 'win' : 'lose'), 'wrong last word'); await p.waitForTimeout(1500); await snap(p, 's2-dare-after'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map after the dare'); await p.waitForTimeout(1800); must((await screen(p)) === 'map', 'she dared twice'); }
     const got = await seen(), need = want.slice(0, s + 1).flat(); must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));
     if (s < 2) { await press(p, 'Enter'); await readScene(p); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'next shift'); }
   }
-  must((await p.evaluate(() => window.__scenes)) === 7, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 7, 'the story did not survive a reload'); await p.close(); return `goal known after ${sec} s, 7 scenes, ${losses} lost shifts`;
+  must((await p.evaluate(() => window.__scenes)) === 7, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 8, 'the story did not survive a reload'); await p.close(); return `goal known after ${sec} s, 7 scenes, ${losses} lost shifts`;
 });
 
 await browser.close();
