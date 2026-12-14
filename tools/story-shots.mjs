@@ -15,7 +15,7 @@ const pg = await b.newPage({ viewport: { width: +opt('w', 1280), height: +opt('h
 await wideFont(pg, +opt('wide', 1)); await pg.goto(url); await pg.waitForTimeout(600);
 const list = all ? await pg.evaluate(() => MAX.STORY.order) : scenes, want = opt('lines', all ? 'last' : '0,mid,last').split(',');
 for (const key of list) {
-  await pg.goto(url + '?scene=' + key); await pg.waitForFunction(() => MAX.vn.active && !MAX.ui.kit.wiping()); const n = await pg.evaluate((k) => MAX.STORY.scenes[k].length, key), stops = want.map((w) => (w === 'last' ? n - 1 : w === 'mid' ? n >> 1 : +w));
+  await pg.goto(url + '?splash=0&scene=' + key); await pg.waitForFunction(() => MAX.vn.active && !MAX.ui.kit.wiping()); const n = await pg.evaluate((k) => MAX.STORY.scenes[k].length, key), stops = want.map((w) => (w === 'last' ? n - 1 : w === 'mid' ? n >> 1 : +w));
   for (let i = 0; i < n; i++) {
     await pg.waitForFunction((i) => MAX.vn.line && MAX.vn.line.i === i, i); await pg.waitForTimeout(300);
     if (stops.includes(i)) { await pg.waitForFunction(() => MAX.vn.line.done); await pg.waitForTimeout(500); await pg.screenshot({ path: path.join(out, `${key}-${i}.png`) }); }

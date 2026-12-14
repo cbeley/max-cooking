@@ -159,7 +159,6 @@
   }
   function applySettings() { const s = MAX.save.get('settings'), a = MAX.audio; if (!a) return; try { if (a.volume) { a.volume('music', s.music); a.volume('sfx', s.sfx); } if (a.mute) a.mute(!!s.mute); } catch (e) { /* optional */ } }
   ui.applySettings = applySettings;
-  ui.kit = { logo, txt, rays, food, at, star, C, backOut }; // drawing helpers for src/ui/splash.js
 
   // ================= EVENTS =================
   const bot = () => ui.demo || (MAX.bot && MAX.bot.active);
@@ -668,7 +667,7 @@
     if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
-  /** What vn.js and story.js draw with. */
-  ui.kit = { W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
+  /** What splash.js, vn.js and story.js draw with. */
+  ui.kit = { logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();

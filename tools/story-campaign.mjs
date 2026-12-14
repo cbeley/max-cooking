@@ -10,7 +10,7 @@ const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] }), pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); let bad = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); }, snap = (n) => dir && pg.screenshot({ path: path.join(dir, n + '.png') });
 pg.on('pageerror', (e) => fail('page error: ' + e.message)); pg.on('console', (m) => m.type() === 'error' && fail('console error: ' + m.text()));
-await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForFunction(() => MAX.ui.screen === 'title'); await pg.waitForTimeout(900);
+await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForFunction(() => MAX.ui.screen === 'title'); await pg.waitForTimeout(900);
 await pg.evaluate(() => { window.log = []; MAX.on('scene_start', (d) => log.push(d.key)); MAX.on('scene_end', () => log.push('|')); const show = MAX.ui.show; MAX.ui.show = (n, d) => { log.push('@' + (n || 'shift')); show(n, d); }; });
 const press = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(60); }, until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 40 });
 /** Reads whatever scenes are on until something else is on the screen. */
