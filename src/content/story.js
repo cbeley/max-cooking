@@ -157,14 +157,14 @@
     'dj love: whoa. so that is what quiet feels like. it is nice. it has soup in it.',
     'max happy: That was the best show I have ever nearly died at!',
     'dj sad: you stayed? everybody always leaves before my last song.',
-    'encora love: Darling. I am the goddess of encores. Play it again.',
+    'encora love [look:stage close]: Darling. I am the goddess of encores. Play it again.',
     'dj shocked: like... the whole song? it is nine hours long.',
     'encora tipsy: ...Play the second half.');
   scene('1-2-post',
     'dj happy [show:knob]: Knob number two! And you are live on SLURP FM! Say hi, whole world!',
     'max happy: HI, WHOLE WORLD! COME HUNGRY!',
     'minnie neutral: Hello, dears. So loud. Encora, have you told them why I left the table?',
-    'encora shocked: Wrong number!',
+    'encora shocked [close]: Wrong number!',
     'rosa neutral: That was a radio.',
     'encora sad: Then it was a VERY wrong number. Where is my gravy?');
 
@@ -180,7 +180,7 @@
     'loin happy: HARK! Sir Loin! Nine years have I sought the SACRED GRAVY BOAT!',
     'encora tipsy: Ooh, tricky. What does it look like?',
     'loin smug [show:boat]: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!',
-    'encora neutral: No. Doesn\'t ring a bell.',
+    'encora neutral [close]: No. Doesn\'t ring a bell.',
     'max shocked: Encora, you are drinking from--',
     'encora happy: Hush, darling, the man is questing. More gravy, Sir Loin?',
     'loin happy: You are too kind! What a handsome jug! ONWARD!');

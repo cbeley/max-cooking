@@ -92,6 +92,7 @@
       react(p, l);
     } else q.on = -1;
     const loud = shouting(l); if (loud) { q.kick = Math.min(1, 0.45 + loud * 0.15); q.flash = 0.35; const other = q.front[1 - q.on]; if (other) { other.vh = -260; other.sh = 0.3; } }
+    if (q.card && q.card.who !== l.who) q.card.t = Math.max(q.card.t, 2.95); // the card leaves before it can cover the next face
     q.close = !!l.close || (i === q.lines.length - 1 && i > 0);
     if (l.show) sfx('card'); history.push({ who: l.who, text: l.text }); if (history.length > 240) history.splice(0, 40);
     MAX.emit('scene_line', { i, who: l.who, mood: l.mood });
@@ -246,7 +247,7 @@
   function paint(p) {
     const pr = ratio(), w = Math.round(SW * pr), h = Math.round(SH * pr), ink = q.ink || inks(p.mood), v = (p.pic = p.pic || document.createElement('canvas')), g = fit(v, w, h), d = p.seat === 2 ? 0 : p.seat ? -1 : 1, off = Math.round(8 * pr), dim = (p.seat === 2 ? 0.74 : 0.58) * p.dim; p.drawn = ui.t; p.key = keyOf(p); p.was = p.sc;
     g.setTransform(pr, 0, 0, pr, w / 2, h); g.save(); pose(g, p); figure(g, p); g.restore(); g.setTransform(pr, 0, 0, pr, 0, 0); g.globalCompositeOperation = 'source-atop';
-    if (dim > 0.02) { g.fillStyle = css(ink.dark, dim.toFixed(3)); g.fillRect(0, 0, SW, SH); } const l = g.createLinearGradient(0, SH - 430, 0, SH - 120); l.addColorStop(0, css(ink.dark, 0)); l.addColorStop(1, css(ink.dark, 0.5)); g.fillStyle = l; g.fillRect(0, SH - 430, SW, 430);
+    if (dim > 0.02) { g.fillStyle = css(ink.dark, dim.toFixed(3)); g.fillRect(0, 0, SW, SH); } const l = g.createLinearGradient(0, SH - 430, 0, SH - 120); l.addColorStop(0, css(ink.dark, 0)); l.addColorStop(1, css(ink.dark, 0.36)); g.fillStyle = l; g.fillRect(0, SH - 430, SW, 430);
     edge = edge || document.createElement('canvas'); const e = fit(edge, w, h); e.drawImage(v, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = css(ink.light); e.fillRect(0, 0, w, h); e.globalCompositeOperation = 'destination-out'; e.drawImage(v, -d * off, off); // the figure minus the figure moved away from the light
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.92 - 0.3 * p.dim; g.drawImage(edge, 0, 0);
   }
@@ -310,7 +311,7 @@
   }
   /** The first time anybody walks in: name and title, slammed across the screen. */
   function nameCard(c) {
-    const d = q.card; if (!d || q.goal) return; const k = castOf(d.who), a = Math.min(easeOut(d.t / 0.22), clamp((3.2 - d.t) / 0.25, 0, 1)), dir = d.side ? -1 : 1, name = k.name.toUpperCase(), w = Math.max(measure(c, name, '900 64px ' + LOUD), measure(c, k.title, 'bold 32px ' + BODY)) + 110; if (a <= 0) return;
+    const d = q.card; if (!d || q.goal) return; const k = d.who === 'max' ? Object.assign(castOf('max'), { title: 'This is you!' }) : castOf(d.who), a = Math.min(easeOut(d.t / 0.22), clamp((3.2 - d.t) / 0.25, 0, 1)), dir = d.side ? -1 : 1, name = k.name.toUpperCase(), w = Math.max(measure(c, name, '900 64px ' + LOUD), measure(c, k.title, 'bold 32px ' + BODY)) + 110; if (a <= 0) return;
     const bw = Math.min(w, 820), x = d.side ? 60 + (1 - a) * -900 : W - 60 - bw + (1 - a) * 900, cy = q.lines[q.i].show ? 560 : 470;
     at(c, x + bw / 2, cy, dir * -0.035, 1, () => { rr(c, -bw / 2 + 6, -64 + 9, bw, 132, 16, 'rgba(30,8,36,.5)'); rr(c, -bw / 2, -64, bw, 132, 16, '#fff', 10); rr(c, -bw / 2 + 8, -56, bw - 16, 116, 10, k.color); txt(c, name, 0, -20, 64, { max: bw - 60 }); txt(c, k.title, 0, 34, 32, { body: true, fill: '#fff', max: bw - 60 }); });
   }

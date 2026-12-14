@@ -68,9 +68,8 @@ test('RESET PROGRESS in Settings asks twice and keeps the settings', async ({ pa
   await openWith(page, null);
   await page.evaluate(() => { MAX.progress.record(0, 0, 3, 5, 'cook'); MAX.save.get('settings').music = 0.2; MAX.save.commit(); MAX.ui.show('settings'); });
   await page.waitForTimeout(700);
-  const reset = () => page.evaluate(() => { const w = MAX.ui._w && MAX.ui._w('reset'); return !!w; });
-  void reset;
-  await page.evaluate(() => { for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) MAX.ui.onKey(k); });
+  for (let i = 0; i < 14 && (await page.evaluate(() => MAX.ui.kit.focus())) !== 'reset'; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(60); }
+  expect(await page.evaluate(() => MAX.ui.kit.focus())).toBe('reset');
   await page.waitForTimeout(300);
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   expect(await page.evaluate(() => MAX.progress.total())).toBe(3); // first press only asks

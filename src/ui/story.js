@@ -42,8 +42,9 @@
 
   // ================= PLAYING SCENES =================
   const NIGHT = new Set(['2-2-post', '3-1-pre', '3-1-post', '4-0-post', '4-1-pre', '4-2-post']);
+  const SHOW = new Set(['1-2-post', 'endless']); // Encora is still dressed for the show
   function stage(key) {
-    const w = worldOf(key); return { key, bg: WORLDS[w].id, world: w, tone: NIGHT.has(key) ? 'night' : /^boss-\d-in$/.test(key) ? 'boss' : /down$|^ending/.test(key) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key], looks: at_(key) > at_('4-1-post') ? { encora: 'apron' } : {} };
+    const w = worldOf(key); return { key, bg: WORLDS[w].id, world: w, tone: NIGHT.has(key) ? 'night' : /^boss-\d-in$/.test(key) ? 'boss' : /down$|^ending/.test(key) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key], looks: { encora: SHOW.has(key) ? 'stage' : at_(key) > at_('4-1-post') ? 'apron' : undefined } };
   }
   /** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
   function run(keys, fn) {
