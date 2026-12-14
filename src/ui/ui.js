@@ -122,7 +122,7 @@
     get opaque() { return !!ui.screen && ui.screen !== 'pause' && !(under() && ui.screen !== 'title'); },
     show(name, data) {
       ui.screen = name || null; ui.data = data || {}; ui.age = 0; focus = null; widgets = []; prev = []; mouseDown = null; idle = 0;
-      if (name === 'title') ui.back = [];
+      if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
     update, draw, onPointer, onKey, go,
@@ -158,6 +158,7 @@
   }
   function applySettings() { const s = MAX.save.get('settings'), a = MAX.audio; if (!a) return; try { if (a.volume) { a.volume('music', s.music); a.volume('sfx', s.sfx); } if (a.mute) a.mute(!!s.mute); } catch (e) { /* optional */ } }
   ui.applySettings = applySettings;
+  ui.kit = { logo, txt, rays, food, at, star, C, backOut }; // drawing helpers for src/ui/splash.js
 
   // ================= EVENTS =================
   const bot = () => ui.demo || (MAX.bot && MAX.bot.active);
@@ -261,7 +262,8 @@
     results: () => { if (!ui.data.name || ui.data.saved) go(ui.data.endless ? 'endless' : 'map', null, null); }, draft() {},
   };
   function update(dt) {
-    dt = Math.min(dt, 0.05); ui.t += dt; ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
+    dt = Math.min(dt, 0.05); ui.t += dt; if (MAX.splash && MAX.splash.blocking) return; // the splash owns the input until the first press
+    ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
     const g = MAX.game;
     for (const [id, s] of springs) { const to = focus === id ? 1 : 0; s.v += (to - s.f) * 420 * dt; s.v *= Math.max(0, 1 - 20 * dt); s.f += s.v * dt; s.p = Math.max(0, s.p - dt * 6); if (ui.t - (s.seen || 0) > 2) springs.delete(id); }
     if (!focus && prev.length && ui.age > 0.05 && !usedMouse) { const f = prev.find((w) => w.o.first) || prev.find((w) => !w.o.disabled); if (f) focus = f.id; }
@@ -572,6 +574,7 @@
     diffButton(c, 575, 826, 400, 92, { rot: 0.01, delay: 0.5 });
     star(c, x - 62, 782, 24, C.yellow); txt(c, n + ' / 45', x - 28, 782, 34, { align: 'left' });
     txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
+    if (MAX.save.notice) txt(c, MAX.save.notice, 580, 846, 30, { max: 860, fill: C.yellow, lw: 8 }); // save was reset (src/core/save.js)
   };
   SCREENS.players = (c) => {
     rays(c, '#ff8a1f', '#ffa13a', 800, 460); heading(c, "WHO'S COOKING?");
@@ -730,7 +733,7 @@
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 32, 880, 64, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 32, 896, 64, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
     slider('mus', 'Music', 196, 'music', true); slider('sfx', 'Sound effects', 264, 'sfx'); slider('shk', 'Screen shake', 332, 'shake'); toggle('mut', 'Mute everything', 400, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 468, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 536, arrowsOn, setArrows);
     txt(c, 'Difficulty', 384, 614, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 614, 400, 78, under() ? { sub: 'see the pause menu for when it starts' } : null);
-    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE EVERYTHING?' : 'RESET SAVE', 800, 698, d.sure ? 600 : 300, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('SAVE ERASED', 'Fresh apron, fresh start'); } });
+    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();

@@ -21,6 +21,7 @@
   let unlocked = false; const unlock = () => { if (!unlocked) { unlocked = true; } call('audio', 'unlock'); };
   const SWALLOW = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'Enter', 'Tab', 'Quote']);
   addEventListener('keydown', (e) => {
+    if (MAX.splash && MAX.splash.key(e)) { if (SWALLOW.has(e.code)) e.preventDefault(); return; } // the splash takes the first press, which also starts the music
     if (e.metaKey || e.key === 'Meta') { MAX.input.lift(); return; } // macOS sends no keyup for keys released while Cmd is down
     if (e.ctrlKey) return; if (SWALLOW.has(e.code)) e.preventDefault(); if (e.repeat) return; MAX.input.finger(e.code, true); unlock();
     const used = call('ui', 'onKey', e.code); if (used) return;
@@ -32,17 +33,17 @@
   addEventListener('keyup', (e) => { MAX.input.finger(e.code, false); MAX.input.key(e.code, false); });
   addEventListener('blur', () => { MAX.input.lift(); if (!MAX.input.override) MAX.pause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
-  const pt = (type) => (e) => { const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
+  const pt = (type) => (e) => { if (MAX.splash && MAX.splash.pointer(type, e)) return; const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
   addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
-  addEventListener('click', unlock); addEventListener('touchend', unlock); // Safari counts click/touchend/keydown as audio gestures; do not rely on pointerdown alone
+  addEventListener('click', () => { unlock(); if (MAX.splash) MAX.splash.tap('click'); }); addEventListener('touchend', () => { unlock(); if (MAX.splash) MAX.splash.tap('tap'); }); // Safari counts click/touchend/keydown as audio gestures; do not rely on pointerdown alone
   addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- Loop -----------------------------------------------------------------------------------------
   let last = performance.now();
-  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); };
+  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); };
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
-    call('fx', 'update', dt); call('ui', 'update', dt);
+    call('splash', 'update', dt); call('fx', 'update', dt); call('ui', 'update', dt);
     if (!hasUiKeys() && MAX.input.startPressed()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); } // with the UI loaded, ui.js owns Start
     const ts = MAX.fx && typeof MAX.fx.timeScale === 'number' ? MAX.fx.timeScale : 1;
     try { MAX.update(dt * ts); } catch (e) { report('sim', e); }
@@ -50,5 +51,6 @@
   }
   call('audio', 'init');
   if (MAX.ui && MAX.ui.show) call('ui', 'show', 'title'); else MAX.startShift({ world: 0, shift: 0, players: 1 });
+  call('splash', 'start'); // after the title is shown: waits for the first press when the browser will not play sound yet
   requestAnimationFrame(frame);
 })();

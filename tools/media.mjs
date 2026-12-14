@@ -62,7 +62,7 @@ await page.addInitScript(() => {
   performance.now = () => clock;
   window.requestAnimationFrame = () => 0;
 });
-await page.goto(pathToFileURL(await ensureBuilt()).href);
+await page.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0');
 await page.waitForTimeout(400);
 
 await page.evaluate(() => {

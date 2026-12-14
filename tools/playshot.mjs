@@ -6,7 +6,7 @@ const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/ma
 const [out, ...r] = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: +opt('w', 1600), height: +opt('h', 900) } });
 const bad = new Set(); pg.on('console', (m) => m.type() === 'error' && bad.add('CONSOLE ' + m.text().slice(0, 300))); pg.on('pageerror', (e) => bad.add('PAGE ' + (e.stack || '').slice(0, 400)));
-await wideFont(pg, +opt('wide', 1)); await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(500);
+await wideFont(pg, +opt('wide', 1)); await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForTimeout(500);
 // shot: [name, startShift opts, predicate on g, frames to run on after it is true, setup code]
 const S = [
   ['intro', { world: 0, shift: 0 }, 'true', 70], ['ready', { world: 0, shift: 0 }, 'true', 110], ['tutorial', { world: 0, shift: 0 }, 'g.t>3', 5], ['serve', { world: 0, shift: 1 }, 'g.stats.served>=3', 9], ['combo', { world: 1, shift: 1 }, 'g.streak>=5', 14],

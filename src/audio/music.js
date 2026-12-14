@@ -675,14 +675,15 @@ const level = () => clamp(wantIntensity != null ? wantIntensity : smooth, 0, 1);
 const api = MAX.music = {
   tracks: ['title', 'map', 'diner', 'neon', 'inferno', 'volcano', 'orbit', 'boss', 'results'], worlds: WORLDS,
   stingers: ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'],
-  init(ctx, dest) { if (eng || !ctx) return; eng = new Engine(ctx, dest || ctx.destination); api._engine = eng; startTimer(); subscribe(); if (curName) { const n = curName, o = curOpt; curName = null; api.play(n, o); } },
+  init(ctx, dest) { if (eng || !ctx) return; eng = new Engine(ctx, dest || ctx.destination); api._engine = eng; startTimer(); subscribe(); if (curName) { const n = curName, o = curOpt; curName = null; api.play(n, { ...o, soon: true }); } }, // the first song after the engine starts has waited long enough (splash): no look-ahead, scheduled at once
   play(track, o) { // quantised to the next beat of whatever is playing
     track = track || null; o = o || {}; if (track === 'boss' && o.world == null && MAX.game) o = { ...o, world: worldId() };
     const key = track + (track === 'boss' ? worldId(o.world) : ''); if (track && !songFor(track, o)) return; if (key === curName + (curName === 'boss' ? worldId(curOpt.world) : '') && (cur || pend || !eng)) return;
     curName = track; curOpt = o; tacoOn = false; if (!WORLDS.includes(track) && track !== 'boss') maxOn = false; if (!eng) return;
-    const now = nowT(); let at = Math.max(now + .06, hold); pend = null; if (S[track] && S[track].rest) smooth = S[track].rest;
+    const now = nowT(); let at = Math.max(now + (o.soon ? .02 : .06), hold); pend = null; if (S[track] && S[track].rest) smooth = S[track].rest;
     if (cur) { at = Math.max(at, cur.timeTo(now + .12)); const late = cur.timeTo(now + .12); cur.stop(late - .012, hold > now ? .05 : .03); drop(); }
     if (track) { if (at - now < .15) begin(track, o, at); else pend = { name: track, o, at }; }
+    if (o.soon) pump();
   },
   setIntensity(v) { wantIntensity = v == null ? null : clamp(+v || 0, 0, 1); },
   setTension(v) { wantTension = v == null ? null : clamp(+v || 0, 0, 1); },

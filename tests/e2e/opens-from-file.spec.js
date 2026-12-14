@@ -49,6 +49,14 @@ for (const name of ['built game from file://', 'development page from npm run de
     });
     await page.goto(target);
 
+    // The first screen is the splash: sound is off until one press, and that press starts the title music.
+    expect(await page.evaluate(() => [MAX.splash.state, MAX.audio.context.state])).toEqual(['wait', 'suspended']);
+    await page.screenshot({ path: test.info().outputPath('splash.png') });
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => MAX.audio.context.state)).toBe('running');
+    await expect.poll(() => page.evaluate(() => MAX.music.track)).toBe('title');
+    expect((await musicLevel(page, 1.5)).rms).toBeGreaterThan(0.005);
+
     // Real key presses through the menus until the countdown is over and the chef can move.
     const playing = () => page.evaluate(() => MAX.game.mode === 'play' && !MAX.game.frozen && !MAX.ui.screen);
     await expect(async () => {

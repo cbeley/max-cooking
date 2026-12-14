@@ -1,5 +1,6 @@
 // Starts the game: imports every part, in the order the game has always loaded them. app.html loads this file in development;
 // `npm run build` bundles it into one file. Parts that still hang themselves on window.MAX need this exact order (docs/ARCHITECTURE.md).
+import '../core/save.js';
 import '../art/core.js';
 import '../content/food.js';
 import '../content/flavor.js';
@@ -26,6 +27,7 @@ import '../render/render.js';
 import '../render/fx.js';
 import '../content/upgrades.js';
 import '../ui/ui.js';
+import '../ui/splash.js';
 import './bot.js';
 import './boot.js';
 import './build-tag.js';
