@@ -14,13 +14,12 @@
 
 What is still open is in the tracker (epic story) and in the MAX-094 note.
 
-**State when work paused (not in review yet)**
-- Passed on the final game code: the campaign test (39 scenes, once, in order), `node tools/e2e.mjs` (25 of 25 steps, gamepad in menus and shifts included), unit and browser tests, all content checks. The opening was replayed with real keys: PLAY to the goal card in 18 seconds, to the kitchen in 22.
-- **Left:** `npm run check` still ends in FAILURES, only because of `node tools/audio-e2e.mjs --rates 48000`. It had 18 failures because its Enter presses landed in the opening scene; with the story marked as seen (the last change, in the tool only) 1 is left. Its output:
-```
-FAIL (1)
-^^ FAILED
-```
-  Run that tool alone on a quiet machine, find out whether it is load or a real fault, then run `npm run check` and mark MAX-094 `review`.
-- Not tested: gamepad inside scenes, typing sounds by ear, the ending's group picture by eye, barks in boss shifts (MAX-101), a Mac.
-- Frame time with Encora: median 6.5 to 10.6 ms at 1280x720 on a busy machine, so the 8 ms target is not proven (MAX-102). The cast's art still differs from hers (MAX-100).
+**State when work paused (2026-12-14, branch worktree-agent-a56baa04395aaf770; not in review yet)**
+Story, final Encora, her duel and main are merged here. New: ONE MORE SECOND on the title and one dare on the map after 1-2 (`src/ui/dare.js`, words in `S.dare`).
+- **Passed on the final game code (b8103ef):** `node tools/story-campaign.mjs` (39 scenes, once, in order, with the dare). Passed just before its last small change (which button is chosen after the duel): `npm test` (1019).
+- **`node tools/e2e.mjs`:** the last complete run had 32 of 33 steps. The failure was the new duel step, which expected the duel button to stay chosen. Fixed; that step then passed alone and in a second run, which was stopped during its last step (the story), before its summary.
+- **Audio:** the one old failure was the first-press limit (MAX-111). With the same PulseAudio sink running, the old test measures 383 ms and main's version 90 ms; `node tools/audio-e2e.mjs --rates 48000` passed after the merge, before the duel was wired in.
+- **Looked at:** opening, Brenda's scenes, ending and group picture, stage and apron looks in scenes (MAX-105), title, dare and duel; title and dare also with wide fonts.
+- **Next command:** `npm run check` (not run on this branch yet), then `node tools/e2e.mjs` for one complete run. If both pass, mark MAX-094, 095, 105 and 106 `review`.
+- **Not tested:** a real gamepad, the duel's sound by ear and its loudness against the map music, a Mac, gamepad inside scenes, barks in boss shifts (MAX-101). Frame time with Encora is still open (MAX-102, MAX-103).
+- **After that:** step 2, the kitchen corner on branch max-089-encora-corner-wip. Not started.
