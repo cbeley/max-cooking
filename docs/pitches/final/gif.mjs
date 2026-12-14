@@ -1,0 +1,7 @@
+// The GIF: her at rest, her idle turns, then one round of the duel. node docs/pitches/final/gif.mjs folder  (writes numbered pictures; ffmpeg joins them)
+import { open } from './shot.mjs';
+const dir = process.argv[2], L = await open('docs/pitches/final/index.html', 640, 360), FPS = 15; await L.p.goto(L.url('f=neutral')); await L.p.waitForFunction('window.ready');
+await L.p.evaluate(async () => { const R = await import('/src/modes/one-more-second/rules.js'), M = await import('/src/modes/one-more-second/index.js'); lab.cv.width = 640; lab.cv.height = 360; const g = R.newDuel({ seed: 5 }); let T = 0, i = 0; g.next = 99;
+  const cue = [[1.0, () => g.her.event({ type: 'bit', name: 'slow' })], [3.2, () => g.her.event({ type: 'bit', name: 'toss' })], [5.6, () => g.her.event({ type: 'bit', name: 'goose' })], [10, () => { R.button(g); g.herPull = 999; g.clock = 4.2; g.hands = {}; }]]; let pulled = 0;
+  window.frame = () => { for (let k = 0; k < 4; k++) { while (cue.length && T >= cue[0][0]) cue.shift()[1](); R.tick(g, 1 / 60); T += 1 / 60; if (g.tell > 0.6 && g.mode === 'cook') { pulled ||= T; if (T - pulled > 0.7) R.pull(g, 1); } } lab.c.setTransform(0.4, 0, 0, 0.4, 0, 0); M.draw(lab.c, g); i++; return g.rounds > 1 || T > 40; }; });
+for (let i = 0; i < 40 * FPS; i++) { const end = await L.p.evaluate(() => frame()); await L.p.screenshot({ path: `${dir}/${String(i).padStart(4, '0')}.png` }); if (end) { console.log(i, 'pictures'); break; } } await L.close();

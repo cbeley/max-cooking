@@ -19,7 +19,7 @@ export function bigWords(c, g) { const { p } = g.her.S; for (const w of g.words)
 export function hint(c, g) {
   if (g.mode !== 'cook' || g.learned || g.rounds > 2) return; const tiny = g.tell > 0.5; if (g.rounds === 2 && !tiny) return; const { p } = g.her.S, t = g.t, r = (tiny ? 62 : 70) + 5 * sin(t * (tiny ? 22 : 5)), col = tiny ? '#ff3d2e' : p.gold;
   for (const i of [0, 1]) { const q = g.spot('eyes', i); for (const [w, k] of [[13, p.ink], [7, col]]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); c.ellipse(q.x, q.y, r, r * 0.86, 0, 0, Math.PI * 2); c.stroke(); } }
-  const q = g.spot('eyes', 0), x = 262, y = 452 + sin(t * 3) * 5, lines = tiny ? ['TINY!', 'PULL NOW!'] : ['BIG PUPILS?', 'WAIT...'], k = tiny ? 1.12 + 0.06 * sin(t * 24) : 1; brush([[x + 150, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 10, q.y + 12]], 17, p.ink, 0.9, 0.5); brush([[x + 152, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 14, q.y + 12]], 8, col, 0.9, 0.5);
+  const q = g.spot('eyes', 0), x = 262, y = 418 + sin(t * 3) * 5, lines = tiny ? ['TINY!', 'PULL NOW!'] : ['BIG PUPILS?', 'WAIT...'], k = tiny ? 1.12 + 0.06 * sin(t * 24) : 1; brush([[x + 150, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 10, q.y + 12]], 17, p.ink, 0.9, 0.5); brush([[x + 152, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 14, q.y + 12]], 8, col, 0.9, 0.5);
   push(x, y, -0.04, k); loop([[-172, -56], [0, -62], [172, -54], [180, 0], [170, 56], [0, 62], [-170, 56], [-180, 0]], tiny ? '#ff3d2e' : '#fff3e2', 7); pop(); lines.forEach((s, i) => text(c, s, x, y + (i ? 25 : -24) * k, (i ? 46 : 48) * k, tiny ? '#ffffff' : p.ink, { rot: -0.04 }));
 }
 export function bubble(c, b, p, t) {
