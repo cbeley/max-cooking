@@ -40,7 +40,7 @@
 
   // ---- Loop -----------------------------------------------------------------------------------------
   let last = performance.now();
-  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); };
+  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); };
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
     call('splash', 'update', dt); call('fx', 'update', dt); call('ui', 'update', dt);

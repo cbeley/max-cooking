@@ -146,8 +146,8 @@
     p.vh += 2600 * dt; p.hop += p.vh * dt; if (p.hop > 0) { if (p.again && p.vh > 200) { p.vh = -280; p.again = 0; } else { p.vh = 0; } p.hop = 0; } p.sh = Math.max(0, (p.sh || 0) - dt); p.leanT = on ? p.leanT : 0; p.lean += ((p.leanT || 0) - p.lean) * Math.min(1, dt * 6); if (p.emote) p.emote.t += dt;
   }
   function stepCamera(dt) {
-    const c = q.cam, p = q.front[q.on], still = reduced(), close = q.close && q.t > 0.05 && !q.goal, z = close ? 1.2 : 1.015, x = p ? lerp(W / 2, SEAT[q.on], close ? 0.72 : 0.12) : W / 2, y = close ? 380 : H / 2, k = Math.min(1, dt * (close ? 5 : 4));
-    if (still) { c.z = 1; c.x = W / 2; c.y = H / 2; return; } c.z += (z - c.z) * k; c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+    const c = q.cam, p = q.front[q.on], still = reduced(), close = q.close && q.t > 0.05 && !q.goal, z = close ? 1.2 : 1, x = p ? lerp(W / 2, SEAT[q.on], close ? 0.72 : 0.12) : W / 2, y = close ? 380 : H / 2, k = Math.min(1, dt * (close ? 5 : 4));
+    if (still) { c.z = 1; c.x = W / 2; c.y = H / 2; return; } c.z += (z - c.z) * k; c.x += (x - c.x) * k; c.y += (y - c.y) * k; if (!close && Math.abs(c.z - 1) < 0.004) c.z = 1;
   }
   /** A short blip per few letters, pitched for the speaker. Goes through the sound effects slider. */
   function blip(who) {
@@ -197,7 +197,7 @@
     let [a, b] = (MOOD[mood] || CALM[q.o.bg] || CALM.diner).map(hex); if (tone === 'night') { a = mix(a, [28, 22, 92], 0.5); b = mix(b, [22, 14, 66], 0.6); } else if (tone === 'boss') { a = mix(a, [150, 10, 40], 0.3); b = mix(b, [70, 6, 40], 0.45); } else if (tone === 'warm') { a = mix(a, [255, 176, 60], 0.25); b = mix(b, [230, 90, 60], 0.25); }
     return (colours[key] = { key, a, b, light: mix(a, [255, 246, 214], 0.62), dark: mix(b, INK, 0.62) });
   }
-  let room = null; const posters = new Map(), PK = 0.8;
+  let room = null; const posters = new Map(), PK = 0.8, PW = W + 60, PH = H + 34; // a little larger than the screen, so it can drift
   /** The dining room of a world, close up, in greys. */
   function roomOf(id) {
     if (room && room.id === id) return room; const v = document.createElement('canvas'); v.width = W * PK; v.height = H * PK; const g = v.getContext('2d');
@@ -205,15 +205,15 @@
     g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, v.width, v.height); v.id = id; return (room = v);
   }
   function posterOf(ink) {
-    const key = q.o.bg + '/' + ink.key; let v = posters.get(key); if (v) { posters.delete(key); posters.set(key, v); return v; } if (posters.size > 4) { const old = posters.keys().next().value; v = posters.get(old); posters.delete(old); } else v = document.createElement('canvas');
-    v.width = W * PK; v.height = H * PK; const g = v.getContext('2d'); g.drawImage(roomOf(q.o.bg), 0, 0); g.scale(PK, PK); const all = (op, f) => { g.globalCompositeOperation = op; g.fillStyle = f; g.fillRect(0, 0, W, H); };
+    const pr = Math.min(1.25, MAX.pixelRatio || 1), key = q.o.bg + '/' + ink.key + '/' + pr; let v = posters.get(key); if (v) { posters.delete(key); posters.set(key, v); return v; } if (posters.size > 4) { const old = posters.keys().next().value; v = posters.get(old); posters.delete(old); } else v = document.createElement('canvas');
+    v.width = Math.round(PW * pr); v.height = Math.round(PH * pr); const g = v.getContext('2d'); g.scale(v.width / W, v.height / H); g.drawImage(roomOf(q.o.bg), 0, 0, W, H); const all = (op, f) => { g.globalCompositeOperation = op; g.fillStyle = f; g.fillRect(0, 0, W, H); };
     all('multiply', css(mix(ink.a, [255, 255, 255], 0.18))); all('lighten', css(mix(ink.b, INK, 0.16))); const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, css(ink.a, 0.62)); l.addColorStop(1, css(ink.b, 0.72)); all('source-over', l);
     g.fillStyle = css(mix(ink.b, INK, 0.45), 0.5); for (let j = 0; j < 15; j++) for (let i = 0; i < 48; i++) { g.beginPath(); g.arc(i * 34 + (j % 2) * 17, 470 + j * 19, 1.5 + j * 0.85, 0, TAU); g.fill(); } // halftone
     const r = g.createRadialGradient(800, 380, 300, 800, 430, 1050); const deep = mix(ink.b, INK, 0.42); r.addColorStop(0, css(deep, 0)); r.addColorStop(1, css(deep, 0.6)); all('source-over', r);
     posters.set(key, v); return v;
   }
   function print(c, ink, x, t) {
-    c.drawImage(posterOf(ink), -24 + Math.sin(t * 0.13) * 22, -14 + Math.cos(t * 0.1) * 12, W + 48, H + 28);
+    const v = posterOf(ink), pr = MAX.pixelRatio || 1, snap = (n) => Math.round(n * pr) / pr; c.drawImage(v, snap(-30 + Math.sin(t * 0.13) * 24), snap(-17 + Math.cos(t * 0.1) * 13), pr > 1.25 ? PW : v.width / pr, pr > 1.25 ? PH : v.height / pr); // whole pixels: many times cheaper
     const boss = q.o.tone === 'boss', n = boss ? 18 : 13, far = 1500; c.fillStyle = css(boss ? [255, 176, 46] : ink.light, q.o.tone === 'night' ? 0.1 : boss ? 0.2 : 0.17); c.beginPath();
     for (let i = 0; i < n; i++) { const a = (i / n) * TAU + t * (boss ? 0.12 : 0.05), w = Math.PI / n / 2 + 0.02; c.moveTo(x, 400); c.lineTo(x + Math.cos(a - w) * far, 400 + Math.sin(a - w) * far); c.lineTo(x + Math.cos(a + w) * far, 400 + Math.sin(a + w) * far); } c.fill();
   }
@@ -225,28 +225,41 @@
   }
 
   // ---- People -------------------------------------------------------------------------------------------------------------
-  function drawPerson(c, p, x) {
-    const on = q.on === p.seat && p.gone == null, still = reduced(), a = actOf(p.who), k = castOf(p.who), f = art.portrait && art.portrait[p.who], right = p.seat === 1 || (p.seat === 2 && q.on === 0);
-    const breathe = still || (f && f.live) ? 0 : Math.sin(ui.t * 2.1 + a.v) * 0.006, s = SCALE * (a.s || 1) * p.sc * (1 + p.lean * 0.05), wob = p.sh > 0 && !still ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0, sway = still ? 0 : p.mood === 'tipsy' ? Math.sin(ui.t * 1.7) * 0.03 : Math.sin(ui.t * 0.9 + a.v) * 0.005;
-    const sq = still ? 0 : clamp(-p.vh / 9000, -0.05, 0.05); c.translate(x + wob, BASE + (p.seat === 2 ? -16 : 0) + (still ? 0 : p.hop * 0.6)); c.rotate(sway + (on ? (right ? -0.012 : 0.012) : 0) + p.lean * (right ? -0.02 : 0.02)); c.scale(s * (1 - sq - breathe), s * (1 + sq + breathe));
-    if (right && !k.noFlip) c.scale(-1, 1); person(c, p.who, { t: ui.t, mood: p.mood, talk: on ? q.talk : 0, look: q.looks[p.who], ghost: on ? 1 : 0 });
+  const isLive = (who) => !!(art.portrait && art.portrait[who] && art.portrait[who].live), facing = (p) => p.seat === 1 || (p.seat === 2 && q.on === 0);
+  /** Squash, sway and breath. A `live` person sways by herself (and turning her would make her clipping slow). */
+  function pose(c, p) {
+    const on = q.on === p.seat && p.gone == null, still = reduced(), a = actOf(p.who), right = facing(p), live = isLive(p.who), breathe = still || live ? 0 : Math.sin(ui.t * 2.1 + a.v) * 0.006, s = p.sc * (1 + p.lean * 0.05);
+    const sway = still ? 0 : p.mood === 'tipsy' ? Math.sin(ui.t * 1.7) * 0.03 : Math.sin(ui.t * 0.9 + a.v) * 0.005, sq = still ? 0 : clamp(-p.vh / 9000, -0.05, 0.05); if (!live) c.rotate(sway + (on ? (right ? -0.012 : 0.012) : 0) + p.lean * (right ? -0.02 : 0.02)); c.scale(s * (1 - sq - breathe), s * (1 + sq + breathe));
   }
-  // Everybody is drawn on a spare canvas first, then lit: listeners sink into the colour of the scene, and the same light catches every edge that faces the middle.
-  let spare = null, edge = null; const SW = 1000, SH = 960, EK = 0.5;
-  const fit = (v, w, h) => { v = v || document.createElement('canvas'); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; } const g = v.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); return v; };
+  /** Where they stand this frame. */
+  const spot = (p) => ({ x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0), y: BASE + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * 0.6) });
+  function figure(c, p) {
+    const on = q.on === p.seat && p.gone == null, s = SCALE * (actOf(p.who).s || 1); c.scale(facing(p) && !castOf(p.who).noFlip ? -s : s, s);
+    person(c, p.who, { t: ui.t, mood: p.mood, talk: on ? q.talk : 0, look: q.looks[p.who], ghost: on ? 1 : 0 });
+  }
+  // Everybody has a picture of their own, lit for this scene: shadow from below, and one light that catches every edge that faces the middle.
+  // Speakers are painted every frame. Listeners ten times a second, one person per frame, and they sink into the colour of the scene.
+  // Pictures are put on the stage pixel for pixel where possible: stretching one costs ten times as much.
+  const SW = 960, SH = 900, IDLE = 0.1; let edge = null, turn = 0;
+  const fit = (v, w, h) => { v = v || document.createElement('canvas'); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; } const g = v.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); return g; };
+  const ratio = () => Math.min(1.25, MAX.pixelRatio || 1);
+  function paint(p) {
+    const pr = ratio(), w = Math.round(SW * pr), h = Math.round(SH * pr), ink = q.ink || inks(p.mood), v = (p.pic = p.pic || document.createElement('canvas')), g = fit(v, w, h), d = p.seat === 2 ? 0 : p.seat ? -1 : 1, off = Math.round(8 * pr), dim = (p.seat === 2 ? 0.74 : 0.58) * p.dim; p.drawn = ui.t; p.key = keyOf(p); p.was = p.sc;
+    g.setTransform(pr, 0, 0, pr, w / 2, h); g.save(); pose(g, p); figure(g, p); g.restore(); g.setTransform(pr, 0, 0, pr, 0, 0); g.globalCompositeOperation = 'source-atop';
+    if (dim > 0.02) { g.fillStyle = css(ink.dark, dim.toFixed(3)); g.fillRect(0, 0, SW, SH); } const l = g.createLinearGradient(0, SH - 430, 0, SH - 120); l.addColorStop(0, css(ink.dark, 0)); l.addColorStop(1, css(ink.dark, 0.5)); g.fillStyle = l; g.fillRect(0, SH - 430, SW, 430);
+    edge = edge || document.createElement('canvas'); const e = fit(edge, w, h); e.drawImage(v, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = css(ink.light); e.fillRect(0, 0, w, h); e.globalCompositeOperation = 'destination-out'; e.drawImage(v, -d * off, off); // the figure minus the figure moved away from the light
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.92 - 0.3 * p.dim; g.drawImage(edge, 0, 0);
+  }
+  const keyOf = (p) => [q.ink && q.ink.key, p.mood, facing(p), q.looks[p.who], p.seat].join();
   function lit(c, p) {
-    const pr = Math.min(1.25, MAX.pixelRatio || 1), w = Math.ceil(SW * pr), h = Math.ceil(SH * pr), ink = q.ink || inks(p.mood), far = p.seat === 2 ? 1 : 0.8; spare = fit(spare, w, h);
-    const g = spare.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); g.save(); g.translate(0, SH - H); drawPerson(g, p, SW / 2); g.restore(); g.globalCompositeOperation = 'source-atop';
-    if (p.dim > 0.02) { g.fillStyle = css(ink.dark, 0.72 * far * p.dim); g.fillRect(0, 0, SW, SH); }
-    const l = g.createLinearGradient(0, SH - 420, 0, SH - 150); l.addColorStop(0, css(ink.dark, 0)); l.addColorStop(1, css(ink.dark, 0.5)); g.fillStyle = l; g.fillRect(0, SH - 420, SW, 420);
-    c.drawImage(spare, p.x - SW / 2, H - SH, SW, SH); const ew = Math.ceil(w * EK), eh = Math.ceil(h * EK), d = p.x < 760 ? 1 : p.x > 840 ? -1 : 0, e = (edge = fit(edge, ew, eh)).getContext('2d'); // the rim: the figure minus the figure moved away from the light
-    e.drawImage(spare, 0, 0, ew, eh); e.globalCompositeOperation = 'source-in'; e.fillStyle = css(ink.light); e.fillRect(0, 0, ew, eh); e.globalCompositeOperation = 'destination-out'; e.drawImage(spare, -d * 9 * pr * EK, 9 * pr * EK, ew, eh); c.save(); c.globalAlpha *= 0.9; c.drawImage(edge, p.x - SW / 2, H - SH, SW, SH); c.restore();
+    const on = q.on === p.seat && p.gone == null, age = ui.t - p.drawn, moving = !p.pic || p.key !== keyOf(p) || (p.dim > 0.03 && p.dim < 0.97) ? 0.04 : IDLE; if (!p.pic || on) paint(p); else if (turn < 1 && (age > moving || age < 0)) { turn++; paint(p); }
+    const { x, y } = spot(p), pr = MAX.pixelRatio || 1, n = (v) => Math.round(v * pr) / pr, k = Math.abs(p.sc / p.was - 1) > 0.004 ? p.sc / p.was : 1; if (k === 1) c.drawImage(p.pic, n(x - SW / 2), n(y - SH), p.pic.width / ratio(), p.pic.height / ratio()); else c.drawImage(p.pic, x - (SW / 2) * k, y - SH * k, SW * k, SH * k);
   }
   /** Encora brings her own light (clock and afterimage in the mood's colour) when she speaks, so she is drawn straight on the stage. */
-  const ownLight = (p) => { const f = art.portrait && art.portrait[p.who]; return !!(f && f.live) && p.dim < 0.04; };
+  const ownLight = (p) => isLive(p.who) && q.on === p.seat && p.gone == null;
   function people(c) {
-    const all = [...q.leaving, q.back, ...(q.on === 0 ? [q.front[1], q.front[0]] : [q.front[0], q.front[1]])];
-    for (const p of all) { if (!p) continue; c.save(); c.globalAlpha *= clamp(p.in / 0.12, 0, 1) * (p.gone != null ? 1 - p.gone / 0.45 : 1); if (ownLight(p)) drawPerson(c, p, p.x); else lit(c, p); c.restore(); }
+    turn = 0; const all = [...q.leaving, q.back, ...(q.on === 0 ? [q.front[1], q.front[0]] : [q.front[0], q.front[1]])];
+    for (const p of all) { if (!p) continue; c.save(); c.globalAlpha *= clamp(p.in / 0.12, 0, 1) * (p.gone != null ? 1 - p.gone / 0.45 : 1); if (ownLight(p)) { const o = spot(p); c.translate(o.x, o.y); pose(c, p); figure(c, p); } else lit(c, p); c.restore(); }
     for (const p of q.front) if (p && q.on === p.seat && p.emote && !q.goal) emote(c, p);
     if (q.poof) { const k = q.poof.t / 0.7; c.save(); c.globalAlpha *= 1 - k; for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, r = 60 + 340 * easeOut(k); at(c, SEAT[q.poof.side] + Math.cos(a) * r, 480 + Math.sin(a) * r, a, 1, () => { MAX.fx.starPath(c, 26 * (1 - k) + 8, 4, 0.36); c.fillStyle = i % 2 ? C.yellow : '#fff'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); }); } c.restore(); }
   }
@@ -328,20 +341,20 @@
     if (!q) return; const r = q, a = r.held ? 1 : Math.min(r.o.bg ? 1 : clamp(r.age / 0.2, 0, 1), r.out ? 1 - r.out / 0.24 : 1), m = r.cam, kick = reduced() ? 0 : r.kick * r.kick * 14;
     c.save(); c.globalAlpha = a; if (!r.o.bg) { c.fillStyle = 'rgba(30,8,36,.62)'; c.fillRect(0, 0, W, H); } else { c.fillStyle = OUT; c.fillRect(0, 0, W, H); }
     const px = clamp(m.x, W / 2 / m.z, W - W / 2 / m.z), py = clamp(m.y, H / 2 / m.z, H - H / 2 / m.z), view = () => { c.translate(W / 2 + Math.sin(ui.t * 61) * kick, H / 2 + Math.cos(ui.t * 53) * kick); c.scale(m.z, m.z); c.translate(-px, -py); };
-    c.save(); view();
-    if (r.o.bg) background(c); c.restore();
-    c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 90); c.clip(); view(); if (r.goal) c.translate(0, 136 * easeOut(Math.min(1, r.goal / 0.3))); people(c); c.restore(); drawShow(c);
+    if (r.o.bg) background(c); // the camera moves the people only, which gives the stage some depth
+    c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 91); c.clip(); view(); if (r.goal) c.translate(0, 136 * easeOut(Math.min(1, r.goal / 0.3))); people(c); c.restore(); drawShow(c);
     if (r.flash > 0 && !reduced()) { c.fillStyle = `rgba(255,255,255,${(r.flash * 0.5).toFixed(3)})`; c.fillRect(0, 0, W, H); }
     nameCard(c); if (!r.goal) { textBox(c); buttons(c); caption(c); } else goalCard(c); if (r.goal && MAX.fx) MAX.fx.drawOver(c); if (r.log) drawLog(c); c.restore();
   }
 
   MAX.vn = {
-    play, update, draw, key, pointer, pad, skip, face, person, castOf, history, PROPS,
+    play, update, draw, key, keyup, pointer, pad, skip, face, person, castOf, history, PROPS,
     /** Taking input. False again as soon as the last word is said, even while the picture is still up. */
     get active() { return !!q && !q.held; },
     /** Hides whatever is underneath, so nobody needs to draw it. */
     get covers() { return !!q && !!q.o.bg && !q.out; },
-    /** For tests: which line is up. */
+    /** For tests: which scene, and which line is up. */
+    get scene() { return q && q.o.key; },
     get line() { return q && !q.held ? { i: q.i, of: q.lines.length, done: q.n >= q.lines[q.i].text.length, goal: !!q.goal } : null; },
     close() { if (q && q.held) q = null; },
   };
