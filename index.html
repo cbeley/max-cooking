@@ -1,11 +1,368 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-13T23:18Z 5ad37a4"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-14T04:28Z c8e26d2"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
 <body><canvas id="game"></canvas>
 <script>
 (function() {
+	// src/core/save.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
+		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
+		const VERSION = 1;
+		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
+		const EPOCH = 2;
+		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
+		const MIGRATE = {};
+		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
+		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+		const num = (v) => typeof v === "number" && isFinite(v);
+		const int = (v, lo, hi) => num(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : null;
+		const clamp01 = (v, d) => num(v) ? Math.min(1, Math.max(0, v)) : d;
+		const own = (o) => Object.keys(o).filter((k) => k !== "__proto__");
+		const defaults = (version, epoch) => ({
+			version,
+			epoch,
+			settings: {
+				music: .7,
+				sfx: .9,
+				mute: false,
+				reduced: null,
+				shake: 1,
+				arrows: true,
+				barks: true
+			},
+			stars: {},
+			best: {},
+			crowns: {},
+			difficulty: "chill",
+			players: 1,
+			cook: {},
+			facts: {},
+			run: {
+				upgrades: [],
+				cleared: {}
+			},
+			bossLosses: {},
+			endless: [],
+			learned: {},
+			totals: {
+				serves: 0,
+				maxes: 0,
+				shifts: 0
+			},
+			story: { seen: {} }
+		});
+		/** A map whose values must pass `ok(v)` -> cleaned value or null. Bad entries are dropped. */
+		const table = (src, ok) => {
+			const out = {};
+			if (obj(src)) for (const k of own(src)) {
+				const v = ok(src[k]);
+				if (v !== null) out[k] = v;
+			}
+			return out;
+		};
+		const count = (v) => int(v, 0, 1e12), flag = (v) => v ? 1 : null;
+		function cleanSettings(src, d) {
+			const s = Object.assign({}, d);
+			if (!obj(src)) return s;
+			for (const k of own(src)) if (!(k in d)) s[k] = src[k];
+			for (const k of [
+				"music",
+				"sfx",
+				"shake"
+			]) s[k] = clamp01(src[k], d[k]);
+			for (const k of [
+				"mute",
+				"arrows",
+				"barks"
+			]) s[k] = typeof src[k] === "boolean" ? src[k] : d[k];
+			s.reduced = typeof src.reduced === "boolean" ? src.reduced : null;
+			return s;
+		}
+		function cleanEndless(src) {
+			if (!Array.isArray(src)) return [];
+			const out = [];
+			for (const e of src) if (obj(e) && num(e.score) && e.score >= 0) out.push(Object.assign({}, e, {
+				name: typeof e.name === "string" && e.name ? e.name.slice(0, 8) : "MAX",
+				score: e.score,
+				wave: int(e.wave, 1, 1e6) || 1,
+				players: e.players === 2 ? 2 : 1
+			}));
+			return out.sort((a, b) => b.score - a.score).slice(0, 10);
+		}
+		/** Any parsed save at the right version and epoch -> a complete, safe save object. */
+		function clean(s, version, epoch) {
+			const d = defaults(version, epoch);
+			for (const k of own(s)) if (!(k in d)) d[k] = s[k];
+			d.settings = cleanSettings(s.settings, d.settings);
+			d.stars = table(s.stars, (v) => int(v, 0, 3));
+			d.best = table(s.best, (v) => num(v) && v >= 0 ? v : null);
+			d.crowns = table(s.crowns, flag);
+			d.cook = table(s.cook, count);
+			d.facts = table(s.facts, flag);
+			d.bossLosses = table(s.bossLosses, count);
+			d.learned = table(s.learned, (v) => v === true || v === 1 ? v : null);
+			d.difficulty = /^(chill|cook|max)$/.test(s.difficulty) ? s.difficulty : d.difficulty;
+			d.players = s.players === 2 ? 2 : 1;
+			const run = obj(s.run) ? s.run : {};
+			d.run = Object.assign({}, own(run).reduce((o, k) => (o[k] = run[k], o), {}), {
+				upgrades: Array.isArray(run.upgrades) ? run.upgrades.filter((id) => typeof id === "string").slice(0, 200) : [],
+				cleared: table(run.cleared, flag)
+			});
+			d.endless = cleanEndless(s.endless);
+			const t = obj(s.totals) ? s.totals : {};
+			d.totals = Object.assign(table(t, count), {
+				serves: count(t.serves) || 0,
+				maxes: count(t.maxes) || 0,
+				shifts: count(t.shifts) || 0
+			});
+			const st = obj(s.story) ? s.story : {};
+			d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, (v) => v === true || v === 1 ? v : null) });
+			return d;
+		}
+		/** What a save text says about itself, or null when it cannot be read. Saves from before epochs have no `epoch` (epoch 1) and call the version `v`. */
+		function peek(text) {
+			try {
+				const s = JSON.parse(text);
+				if (!obj(s)) return null;
+				const epoch = s.epoch === void 0 ? 1 : s.epoch, version = s.version === void 0 ? s.v : s.version;
+				return {
+					s,
+					epoch: Number.isInteger(epoch) && epoch >= 1 ? epoch : null,
+					version: Number.isInteger(version) && version >= 1 ? version : null
+				};
+			} catch (e) {
+				return null;
+			}
+		}
+		const rank = (p) => p && p.epoch && p.version ? p.epoch * 1e6 + p.version : 0;
+		/**
+		* The whole load decision, with no storage involved. text is what was stored (null = nothing).
+		* Returns {data, status, ...}: status 'new' | 'ok' | 'migrated' | 'reset' (reason 'unreadable' | 'epoch' | 'newer' | 'migration').
+		* A reset keeps the settings and the valid endless scores of the old save.
+		*/
+		function evaluate(text, o) {
+			o = Object.assign({
+				version: VERSION,
+				epoch: EPOCH,
+				migrate: MIGRATE
+			}, o);
+			if (text === null || text === void 0) return {
+				data: defaults(o.version, o.epoch),
+				status: "new"
+			};
+			const p = peek(text);
+			const reset = (reason) => {
+				const d = defaults(o.version, o.epoch);
+				if (p) {
+					d.settings = cleanSettings(p.s.settings, d.settings);
+					d.endless = cleanEndless(p.s.endless);
+				}
+				return {
+					data: d,
+					status: "reset",
+					reason
+				};
+			};
+			if (!p || !p.epoch || !p.version) return reset("unreadable");
+			if (p.epoch !== o.epoch) return reset("epoch");
+			if (p.version > o.version) return reset("newer");
+			let s = p.s;
+			try {
+				for (let v = p.version; v < o.version; v++) {
+					if (typeof o.migrate[v] !== "function") return reset("migration");
+					s = o.migrate[v](JSON.parse(JSON.stringify(s)));
+					if (!obj(s)) return reset("migration");
+				}
+			} catch (e) {
+				return reset("migration");
+			}
+			return {
+				data: clean(s, o.version, o.epoch),
+				status: p.version < o.version ? "migrated" : "ok"
+			};
+		}
+		/**
+		* One save store over a storage. `storage()` may throw (blocked storage). Options are for tests: another version, epoch or migrations
+		* stand in for another build of the game.
+		*/
+		function makeSave(storage, o) {
+			o = Object.assign({
+				version: VERSION,
+				epoch: EPOCH,
+				migrate: MIGRATE
+			}, o);
+			let locked = false;
+			const get = (k) => {
+				try {
+					return storage().getItem(k);
+				} catch (e) {
+					return null;
+				}
+			};
+			const put = (k, v) => {
+				try {
+					storage().setItem(k, v);
+					return true;
+				} catch (e) {
+					return false;
+				}
+			};
+			/** Keeps the best backup: a readable save is never replaced by something of lower rank or by garbage, unless `force`. */
+			function backup(text, force) {
+				if (text === null || text === void 0) return true;
+				const old = get(BACKUP);
+				if (!force && old !== null && old !== text && rank(peek(text)) < rank(peek(old))) return true;
+				return put(BACKUP, text);
+			}
+			let notice = null;
+			function load() {
+				let text = get(KEY);
+				const bak = get(BACKUP), pb = bak === null ? null : peek(bak), pc = text === null ? null : peek(text);
+				if (pb && pb.epoch === o.epoch && pb.version && pb.version <= o.version && rank(pb) > rank(pc)) {
+					if (text !== null) put(BACKUP, text);
+					put(KEY, bak);
+					text = bak;
+				}
+				const r = evaluate(text, o);
+				if (r.status === "reset") {
+					if (!backup(text) && r.reason === "newer") locked = true;
+					notice = NOTICE;
+				} else if (r.status === "migrated") backup(text);
+				if (r.status === "reset" || r.status === "migrated") {
+					if (!locked) put(KEY, JSON.stringify(r.data));
+				}
+				return r.data;
+			}
+			let data = load();
+			const write = () => {
+				if (!MAX.noSave && !locked) put(KEY, JSON.stringify(data));
+			};
+			return {
+				get: (k) => data[k],
+				set(k, v) {
+					data[k] = v;
+					write();
+				},
+				commit: write,
+				/** Erase progress, keep settings. The old save is set aside first. */
+				reset() {
+					if (!locked) backup(get(KEY), true);
+					const s = data.settings;
+					data = defaults(o.version, o.epoch);
+					data.settings = s;
+					write();
+				},
+				VERSION: o.version,
+				EPOCH: o.epoch,
+				KEY,
+				BACKUP,
+				/** The friendly line for the title when this load reset the save; null otherwise. */
+				get notice() {
+					return notice;
+				},
+				ack() {
+					notice = null;
+				},
+				/** The whole save object, for tests and tools. */
+				get data() {
+					return data;
+				}
+			};
+		}
+		const store = MAX.save = makeSave(() => window.localStorage);
+		Object.assign(store, {
+			make: makeSave,
+			evaluate,
+			defaults,
+			MIGRATE,
+			NOTICE
+		});
+		const save = store, data = new Proxy({}, { get: (_, k) => save.data[k] });
+		const key = (w, s) => w + "-" + s;
+		const P = MAX.progress = {
+			stars: (w, s) => data.stars[key(w, s)] || 0,
+			crown: (w, s) => !!data.crowns[key(w, s)],
+			crownCount: () => Object.keys(data.crowns).length,
+			best: (w, s) => data.best[key(w, s)] || 0,
+			total() {
+				let n = 0;
+				for (const k in data.stars) n += data.stars[k];
+				return n;
+			},
+			unlocked(w, s) {
+				return s > 0 ? P.stars(w, s - 1) > 0 : w === 0 || P.stars(w - 1, 2) > 0;
+			},
+			endlessUnlocked: () => P.stars(0, 2) > 0,
+			bossLosses: (w) => data.bossLosses[w] || 0,
+			/** Where "continue" should go: the first open shift without a star. */
+			next() {
+				for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) if (!P.stars(w, s)) return {
+					world: w,
+					shift: s
+				};
+				return {
+					world: 4,
+					shift: 2
+				};
+			},
+			/** Record a finished campaign shift. draft = this clear earns an upgrade. */
+			record(w, s, stars, score, difficulty) {
+				if (stars >= 3 && difficulty === "max") data.crowns[key(w, s)] = 1;
+				const k = key(w, s), newBest = score > P.best(w, s), draft = stars > 0 && !data.run.cleared[k];
+				data.stars[k] = Math.max(P.stars(w, s), stars);
+				if (newBest) data.best[k] = score;
+				if (stars > 0) data.run.cleared[k] = 1;
+				if (s === 2) data.bossLosses[w] = stars > 0 ? 0 : P.bossLosses(w) + 1;
+				data.totals.shifts++;
+				save.commit();
+				return {
+					newBest,
+					draft
+				};
+			},
+			addUpgrade(id) {
+				data.run.upgrades.push(id);
+				save.commit();
+			},
+			newRun() {
+				save.set("run", {
+					upgrades: [],
+					cleared: {}
+				});
+			},
+			hasCooked: (id) => MAX.RECIPES[id].parts.some((k) => /\.(pan|pot|grill|fryer|oven)$/.test(k)),
+			/** Count a serve. Facts need an all-MAX plate (or any serve, for dishes with nothing to cook). Returns {recipe, fact} for new unlocks. */
+			served(recipe, q, allMax) {
+				if (!recipe || !MAX.RECIPES[recipe]) return {};
+				const fact = !data.facts[recipe] && (allMax || !P.hasCooked(recipe));
+				if (fact) data.facts[recipe] = 1;
+				const first = !data.cook[recipe];
+				data.cook[recipe] = (data.cook[recipe] || 0) + 1;
+				data.totals.serves++;
+				if (q === "max") data.totals.maxes++;
+				if (first || fact) save.commit();
+				return {
+					recipe: first,
+					fact
+				};
+			},
+			endlessRank: (score) => {
+				const i = data.endless.findIndex((e) => score > e.score);
+				return i >= 0 ? i : data.endless.length < 10 ? data.endless.length : -1;
+			},
+			addEndless(e) {
+				data.endless.push(e);
+				data.endless.sort((a, b) => b.score - a.score);
+				data.endless.length = Math.min(10, data.endless.length);
+				save.commit();
+			}
+		};
+	})();
 	// src/art/core.js
 	(function() {
 		"use strict";
@@ -25379,6 +25736,44 @@
 			boss_hit: .05
 		};
 		const ready = () => ac && ac.state === "running";
+		let held = false, engineOn = false, armed = false;
+		function build() {
+			if (ac) return true;
+			const K = window.AudioContext || window.webkitAudioContext;
+			if (!K) return false;
+			try {
+				ac = new K({ latencyHint: "interactive" });
+				bus = makeBus(ac);
+				kit = makeKit(ac, bus.sfx);
+				apply(0);
+				loops = {};
+				for (const k in LOOPS) loops[k] = makeLoop(ac, k, bus.sfx);
+			} catch (e) {
+				ac = null;
+				return false;
+			}
+			if (!timer) timer = setInterval(stir, 70);
+			return true;
+		}
+		/** Start the music engine, once the context really runs: the title then starts on a live clock and its downbeat is not skipped by a late first tick. */
+		function engine() {
+			if (engineOn || !ac) return;
+			if (ac.state !== "running") {
+				if (!armed) {
+					armed = true;
+					ac.addEventListener("statechange", () => {
+						if (ac.state === "running" && !held) engine();
+					});
+				}
+				return;
+			}
+			engineOn = true;
+			if (MAX.music && MAX.music.init) try {
+				MAX.music.init(ac, bus.music);
+			} catch (e) {
+				console.error("[music.init]", e);
+			}
+		}
 		const audio = MAX.audio = {
 			/** Subscribe to engine events. Idempotent; main.js calls it once everything is loaded. */
 			init() {
@@ -25386,30 +25781,24 @@
 				inited = true;
 				wire();
 			},
+			/** Build the context, buses and cooker loops without a gesture. The browser keeps the context 'suspended' until a gesture; nothing is heard and no music engine runs yet. The splash calls this at load so a press only has to resume. */
+			prepare() {
+				audio.init();
+				return build();
+			},
+			/** While held (splash waiting for the first press), the music engine is not started, so the song begins on a running clock, on its downbeat. */
+			hold(b) {
+				held = !!b;
+				if (!held && ac) {
+					engine();
+					wake();
+				}
+			},
 			/** Must be reached from a user gesture. Cheap to call on every key press. */
 			unlock() {
 				audio.init();
-				if (!ac) {
-					const K = window.AudioContext || window.webkitAudioContext;
-					if (!K) return;
-					try {
-						ac = new K({ latencyHint: "interactive" });
-						bus = makeBus(ac);
-						kit = makeKit(ac, bus.sfx);
-						apply(0);
-						loops = {};
-						for (const k in LOOPS) loops[k] = makeLoop(ac, k, bus.sfx);
-					} catch (e) {
-						ac = null;
-						return;
-					}
-					if (MAX.music && MAX.music.init) try {
-						MAX.music.init(ac, bus.music);
-					} catch (e) {
-						console.error("[music.init]", e);
-					}
-					if (!timer) timer = setInterval(stir, 70);
-				}
+				if (!build()) return;
+				if (!held) engine();
 				wake();
 			},
 			/** Play a one-shot. o: {x (logical px, pans), n, q, vol...}. Unknown names are ignored. */
@@ -25519,7 +25908,7 @@
 		function stir() {
 			if (!ready()) {
 				const u = navigator.userActivation;
-				if (!document.hidden && performance.now() - triedAt > 1e3 && (!u || u.hasBeenActive)) wake();
+				if (!held && !document.hidden && performance.now() - triedAt > 1e3 && (!u || u.hasBeenActive)) wake();
 				return;
 			}
 			const g = MAX.game, on = g && g.mode === "play" && !g.frozen && Array.isArray(g.stations);
@@ -29852,7 +30241,10 @@
 				if (curName) {
 					const n = curName, o = curOpt;
 					curName = null;
-					api.play(n, o);
+					api.play(n, {
+						...o,
+						soon: true
+					});
 				}
 			},
 			play(track, o) {
@@ -29871,7 +30263,7 @@
 				if (!WORLDS.includes(track) && track !== "boss") maxOn = false;
 				if (!eng) return;
 				const now = nowT();
-				let at = Math.max(now + .06, hold);
+				let at = Math.max(now + (o.soon ? .02 : .06), hold);
 				pend = null;
 				if (S[track] && S[track].rest) smooth = S[track].rest;
 				if (cur) {
@@ -29888,6 +30280,7 @@
 						at
 					};
 				}
+				if (o.soon) pump();
 			},
 			setIntensity(v) {
 				wantIntensity = v == null ? null : clamp(+v || 0, 0, 1);
@@ -30349,8 +30742,7 @@
 			lives: 0,
 			wave: 0,
 			gimmick: null,
-			difficulty: "cook",
-			guide: false,
+			difficulty: "chill",
 			taco: null,
 			tacoTime: 0,
 			bossLosses: 0,
@@ -31412,32 +31804,47 @@
 		const DIFFICULTY = {
 			chill: {
 				patience: 1.7,
-				win: 1.5,
+				win: {
+					good: .7,
+					perfect: .7,
+					max: 4.5
+				},
 				fire: 0,
-				boss: .46,
+				boss: .6,
 				score: 1,
 				spawn: 1.1,
-				help: () => true
+				noLose: true
 			},
 			cook: {
 				patience: 1,
-				win: 1,
+				win: {
+					good: 1,
+					perfect: 1,
+					max: 1
+				},
 				fire: 1,
 				boss: 1,
 				score: 1,
-				spawn: 1,
-				help: (g) => !g.endless && g.world === 0 && g.shift < 2
+				spawn: 1
 			},
 			max: {
 				patience: .8,
-				win: .85,
+				win: {
+					good: .85,
+					perfect: .85,
+					max: .85
+				},
 				fire: 1.6,
 				boss: 1.25,
 				score: 1.5,
-				spawn: .95,
-				help: () => false
+				spawn: .95
 			}
-		};
+		}, EASIEST_FIRST = [
+			"chill",
+			"cook",
+			"max"
+		];
+		const BOSS_CLOCK = 31;
 		const VERB = {
 			pan: "FRY IT",
 			pot: "BOIL IT",
@@ -31690,8 +32097,10 @@
 			}
 			return f;
 		}
+		/** The extinguisher stays on its hook until something burns, so a stray press never hands you one. */
+		const hooked = (st) => st.type === "extinguisher" && !!st.item && !g.stations.some((s) => s.fire > 0);
 		function canTake(st) {
-			if (!st || st.fire > 0) return false;
+			if (!st || st.fire > 0 || hooked(st)) return false;
 			return st.type === "crate" || st.type === "plates" || !!st.item && st.type !== "pass" && st.type !== "trash";
 		}
 		function take(st, chef) {
@@ -31799,7 +32208,7 @@
 			setCombo();
 			const fires = g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
 			let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
-			pts += rec.price * .4 * clamp(who.patience, 0, 1) * m.tipMult;
+			pts += rec.price * .4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult;
 			pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
 			if (allMax) pts *= 1.5;
 			if (dared) pts *= 3;
@@ -31906,7 +32315,7 @@
 			const c0 = Math.floor((ch.x - OX) / T), r0 = Math.floor((ch.y - OY) / T);
 			for (let r = r0 - 2; r <= r0 + 2; r++) for (let c = c0 - 2; c <= c0 + 2; c++) {
 				const st = at(c, r);
-				if (!st || st.type === "belt") continue;
+				if (!st || st.type === "belt" || hooked(st)) continue;
 				const gap = rectGap(st, px, py);
 				if (gap > reach || rectGap(st, ch.x, ch.y) > 52 * g.mods.reach) continue;
 				const usable = ch.item ? !!accepts(st, ch.item) : canTake(st), chop = st.type === "board" && st.fire <= 0 && choppable(st.item);
@@ -32656,7 +33065,7 @@
 			ch.sad = 1.5;
 			ch.vx = kx || 0;
 			ch.vy = ky || 0;
-			if (ch.item) {
+			if (ch.item && !g.diff.noLose) {
 				const p = freeSpot(ch.x + (rnd() * 80 - 40), ch.y + (rnd() * 60 - 30), ch.x, ch.y);
 				launch(ch.item, ch.x, ch.y, p.x, p.y, null, null);
 				ch.item = null;
@@ -32774,7 +33183,7 @@
 				const boost = st.flare > 0 ? 2 : 1, max = g.maxT > 0;
 				if (f.p < 1) f.p = Math.min(1, f.p + dt / base * m.cookSpeed * m.cookSpeedBy[st.type] * (1 + m.fireHeat * burning) * boost * (max ? 3.5 : 1));
 				else {
-					const slow = (g.level.calm || 1) * g.diff.win;
+					const slow = (g.level.calm || 1) * g.diff.win[f.p < WIN.perfect ? "good" : f.p < WIN.max ? "perfect" : "max"];
 					let rate;
 					if (f.p < WIN.perfect) rate = (WIN.perfect - 1) / (DWELL.good * m.winGood);
 					else if (f.p < WIN.max) rate = (WIN.max - WIN.perfect) / (DWELL.perfect * m.winPerfect);
@@ -32923,6 +33332,28 @@
 				dare: c.dare
 			});
 		}
+		const SIGHS = [
+			"*SIGH* SAME AGAIN, PLEASE",
+			"*SIGH* I LIVE HERE NOW",
+			"*SIGH* NO RUSH. I BROUGHT A BOOK",
+			"*SIGH* MY TUMMY IS SINGING"
+		];
+		/** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
+		function reorder(c) {
+			c.sighs = (c.sighs || 0) + 1;
+			c.patienceLeft = c.maxPatience;
+			c.patience = c.mood = 1;
+			g.stats.sighs++;
+			say(SIGHS[(c.slot + c.sighs) % SIGHS.length], c.x, 250, "#ffe9a8");
+			MAX.emit("reorder", {
+				x: c.x,
+				y: 210,
+				recipe: c.recipe,
+				uid: c.uid,
+				boss: !!c.boss,
+				n: c.sighs
+			});
+		}
 		function lose(c) {
 			g.stats.lost++;
 			c.state = "angry";
@@ -32949,8 +33380,11 @@
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
 					if (c.patienceLeft <= 0) {
-						g.customers.splice(g.customers.indexOf(c), 1);
-						MAX.bossSim.missed(g, c);
+						if (g.diff.noLose) reorder(c);
+						else {
+							g.customers.splice(g.customers.indexOf(c), 1);
+							MAX.bossSim.missed(g, c);
+						}
 					}
 					continue;
 				}
@@ -32964,7 +33398,10 @@
 					c.patienceLeft -= dt * (max ? .4 : 1);
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
-					if (c.patienceLeft <= 0) lose(c);
+					if (c.patienceLeft <= 0) {
+						if (g.diff.noLose) reorder(c);
+						else lose(c);
+					}
 					if (g.over) return;
 				} else if (c.state === "eat") {
 					c.eatT += dt;
@@ -32997,9 +33434,10 @@
 			b.shift = opts.shift || 0;
 			b.players = opts.players === 2 ? 2 : 1;
 			b.endless = !!opts.endless;
-			b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : "cook";
+			b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : "chill";
 			b.diff = DIFFICULTY[b.difficulty];
 			b.bossLosses = opts.bossLosses || 0;
+			b.bossHp = opts.bossHp || 1;
 			b.upgrades = (opts.upgrades || []).slice();
 			for (const id of b.upgrades) {
 				const u = MAX.UPGRADES && MAX.UPGRADES[id];
@@ -33046,6 +33484,7 @@
 			g.stats = {
 				served: 0,
 				lost: 0,
+				sighs: 0,
 				wrong: 0,
 				good: 0,
 				perfect: 0,
@@ -33074,7 +33513,6 @@
 			g.taco = null;
 			g.tacoTime = 0;
 			g.tacoAt = tacoDue();
-			g.guide = g.diff.help(g);
 			MAX.gimmicks.init(g);
 			MAX.emit("shiftstart", {
 				world: g.world,
@@ -33094,6 +33532,7 @@
 			let stars = 0;
 			for (const s of g.stars) if (g.score >= s) stars++;
 			if (g.boss) stars = g.boss.hp <= 0 ? Math.max(1, stars) : 0;
+			else if (g.diff.noLose) stars = Math.max(1, stars);
 			if (g.endless) stars = 0;
 			g.mode = "results";
 			MAX.emit("shiftend", {
@@ -33109,6 +33548,24 @@
 				shift: g.shift
 			});
 		}
+		const noClock = () => !!g.boss && !!g.diff.noLose;
+		/** Change difficulty during a shift. Only an easier one is taken at once; a harder one waits for the next shift. Returns true when it was applied. */
+		MAX.setDifficulty = function(id) {
+			const d = DIFFICULTY[id], was = g.diff;
+			if (!d || !was || g.over || EASIEST_FIRST.indexOf(id) >= EASIEST_FIRST.indexOf(g.difficulty)) return false;
+			g.difficulty = id;
+			g.diff = d;
+			for (const c of g.customers) {
+				c.patienceLeft *= d.patience / was.patience;
+				c.maxPatience *= d.patience / was.patience;
+			}
+			if (g.boss) {
+				g.boss.hpMax *= d.boss / was.boss;
+				g.boss.hpLeft *= d.boss / was.boss;
+			}
+			MAX.emit("difficulty", { difficulty: id });
+			return true;
+		};
 		function step(dt) {
 			const players = MAX.input ? MAX.input.sample(g, dt) : [];
 			g.t += dt;
@@ -33130,6 +33587,7 @@
 			stepCustomers(dt);
 			if (g.over) return;
 			if (!(g.boss && (g.boss.state === "enter" || g.boss.state === "defeat"))) g.timeLeft -= dt;
+			if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);
 			const s = Math.ceil(g.timeLeft);
 			if (s !== g.lastTick) {
 				g.lastTick = s;
@@ -33170,158 +33628,6 @@
 				step(STEP);
 				if (++n > 36e3) break;
 			}
-		};
-		function plan(ch, greed) {
-			greed = greed || 1.02;
-			const it = ch.item, S = g.stations, near = (f) => {
-				let b = null, bd = 1e9;
-				for (const s of S) if (f(s)) {
-					const d = hyp(s.x - ch.x, s.y - ch.y) + (s.unreach && s.unreach[ch.id] ? 9999 : 0);
-					if (d < bd) {
-						bd = d;
-						b = s;
-					}
-				}
-				return b;
-			};
-			const go = (st, text, act) => st ? {
-				st,
-				act: act || "grab",
-				text
-			} : null, counter = () => near((s) => s.type === "counter" && !s.item && s.fire <= 0) || near((s) => s.type === "board" && !s.item && s.fire <= 0);
-			const fire = near((s) => s.fire > 0);
-			if (fire) {
-				if (it && it.kind === "ext") return go(fire, "HOLD ACTION", "action");
-				if (!it) {
-					const burning = S.filter((s) => s.fire > 0), ext = near((s) => s.item && s.item.kind === "ext" && s.fire <= 0), l = g.items.find((q) => !q.fly && q.item.kind === "ext");
-					if (burning.length > 1 || fire.fire > .6) {
-						if (l) return {
-							loose: l,
-							act: "grab",
-							text: "GRAB THE EXTINGUISHER"
-						};
-						if (ext) return go(ext, "GRAB THE EXTINGUISHER");
-					}
-					return go(fire, "PUT IT OUT", "action");
-				}
-			}
-			if (it && it.kind === "ext") return go(near((s) => s.type === "extinguisher" && !s.item) || counter(), "PUT IT BACK");
-			if (it && it.burnt) return go(near((s) => s.type === "trash"), "TRASH IT");
-			const orders = g.customers.filter((c) => c.state === "wait" || c.state === "enter").sort((a, b) => a.patienceLeft - b.patienceLeft);
-			if (it && it.dish && orders.some((o) => o.recipe === it.dish)) return go(near((s) => s.type === "pass"), "SERVE IT!", "serve");
-			const ready = S.find((s) => s.item && s.item.dish && s.fire <= 0 && orders.some((o) => o.recipe === s.item.dish));
-			if (!it && ready) return go(ready, "GRAB THE DISH");
-			const rescue = !it && S.find((s) => COOKERS[s.type] && s.item && s.item.burnt && s.fire <= 0);
-			if (rescue) return go(rescue, "CLEAR IT");
-			const others = /* @__PURE__ */ new Set();
-			for (const o of g.chefs) if (o !== ch && o.goal) others.add(o.goal);
-			const order = orders.find((o) => !others.has(o.uid)) || orders[0];
-			ch.goal = order ? order.uid : 0;
-			if (!order) {
-				if (it) return go(counter() || near((s) => s.type === "trash"), "SET IT DOWN");
-				return null;
-			}
-			const R = MAX.RECIPES[order.recipe].parts, sub = (p) => p.parts.every((f) => R.indexOf(key(f)) >= 0);
-			let wp = it && it.kind === "plate" ? sub(it) ? it : null : null, wpSt = null;
-			if (!wp) {
-				for (const s of S) if (s.item && s.item.kind === "plate" && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length)) {
-					wp = s.item;
-					wpSt = s;
-				}
-			}
-			const missing = R.filter((k) => !wp || !wp.parts.some((f) => key(f) === k));
-			const doneKey = (s) => s.item && s.item.kind === "food" && !s.item.burnt && s.fire <= 0 && !(s.item.cooker && s.item.p < 1) ? key(s.item) : null;
-			const split = (k) => {
-				const i = k.indexOf(".");
-				return {
-					ing: k.slice(0, i),
-					steps: k.slice(i + 1) === "raw" ? [] : k.slice(i + 1).split(".")
-				};
-			};
-			const cooking = (k) => S.find((s) => COOKERS[s.type] && s.item && s.item.cooker && !s.item.burnt && s.item.ing + "." + (s.item.q ? s.item.state : after(s.item, s.type)) === k && !(s.item.p >= 1 && s.fire > 0));
-			const name = (ing) => (MAX.INGREDIENTS[ing].name || ing).toUpperCase();
-			if (it && it.kind === "plate") {
-				if (!wp) return go(counter(), "SET IT DOWN");
-				let wait = null;
-				for (const k of missing) {
-					const c = cooking(k);
-					if (c) {
-						if (c.item.p >= greed) return go(c, "PULL IT!");
-						if (c.item.p > .6) wait = wait || {
-							st: c,
-							act: "wait",
-							text: "WAIT FOR IT..."
-						};
-						continue;
-					}
-					const s = near((q) => doneKey(q) === k && !COOKERS[q.type]);
-					if (s) return go(s, "ADD " + name(s.item.ing));
-					const w = split(k);
-					if (!w.steps.length) return go(near((q) => q.type === "crate" && q.ing === w.ing), "ADD " + name(w.ing));
-				}
-				return wait || go(counter(), "SET IT DOWN");
-			}
-			if (it) {
-				if (missing.indexOf(key(it)) >= 0 && !(it.cooker && it.p < 1)) return wpSt ? go(wpSt, "ADD TO PLATE") : go(near((s) => s.type === "plates"), "PLATE IT");
-				for (const k of missing) {
-					const w = split(k);
-					if (w.ing !== it.ing) continue;
-					const done = it.state === "raw" ? 0 : it.state.split(".").length, nx = w.steps[done];
-					if (!nx || w.steps.slice(0, done).join(".") !== (it.state === "raw" ? "" : it.state)) continue;
-					if (nx === "chopped") return go(near((s) => s.type === "board" && !s.item && s.fire <= 0) || counter(), VERB.chopped);
-					const c = near((s) => s.type === nx && !s.item && s.fire <= 0);
-					if (c) return go(c, VERB[nx]);
-					return go(counter(), "SET IT DOWN");
-				}
-				return go(counter() || near((s) => s.type === "trash"), "SET IT DOWN");
-			}
-			const todo = missing.filter((k) => !cooking(k)).sort((a, b) => split(b).steps.length - split(a).steps.length);
-			for (const k of todo) {
-				const w = split(k);
-				if (S.some((s) => doneKey(s) === k) || !w.steps.length && (missing.length > 1 || wp)) continue;
-				const b = near((s) => s.type === "board" && choppable(s.item) && s.item.ing === w.ing && w.steps[0] === "chopped" && s.fire <= 0);
-				if (b) return go(b, "CHOP! CHOP!", "action");
-				const nx = w.steps[w.steps.length - 1];
-				if (COOKERS[nx]) {
-					if (!S.some((s) => s.type === nx && !s.item && s.fire <= 0)) {
-						const j = S.find((s) => s.type === nx && s.item && s.item.p >= 1 && s.fire <= 0 && !orders.some((o) => MAX.RECIPES[o.recipe].parts.indexOf(key(s.item)) >= 0));
-						if (j) return go(j, "CLEAR IT");
-						continue;
-					}
-					if (w.steps.length > 1) {
-						const c = near((s) => s.item && s.item.kind === "food" && !COOKERS[s.type] && key(s.item) === w.ing + "." + w.steps.slice(0, -1).join("."));
-						if (c) return go(c, "GRAB IT");
-					}
-				}
-				const l = g.items.find((q) => !q.fly && q.item.kind === "food" && q.item.ing === w.ing && !q.item.burnt);
-				if (l) return {
-					loose: l,
-					act: "grab",
-					text: "PICK IT UP"
-				};
-				const raw = near((s) => s.type === "counter" && s.item && s.item.kind === "food" && s.item.ing === w.ing && s.item.state === "raw" && !s.item.burnt);
-				if (raw) return go(raw, "GRAB IT");
-				return go(near((s) => s.type === "crate" && s.ing === w.ing), "GRAB " + name(w.ing));
-			}
-			return wpSt ? go(wpSt, "GRAB THE PLATE") : go(near((s) => s.type === "plates"), "GRAB A PLATE");
-		}
-		/** Guidance for the UI's arrow: what chef i should do next, from what they carry and the most urgent order. */
-		MAX.nextStep = function(i) {
-			const ch = g.chefs[i || 0];
-			if (!ch || g.over || !g.level) return null;
-			const goal = ch.goal, p = plan(ch, 1.02);
-			ch.goal = goal;
-			if (!p) return null;
-			const o = p.st || p.loose;
-			const verb = p.act === "action" ? o.fire > 0 ? "extinguish" : "chop" : p.act === "serve" ? "serve" : p.act === "wait" ? "wait" : ch.item ? p.st && p.st.type === "trash" ? "trash" : "place" : "grab";
-			return {
-				x: o.x,
-				y: o.y,
-				verb,
-				label: p.text,
-				station: p.st || null,
-				loose: p.loose || null
-			};
 		};
 		function tacoDue() {
 			return g.boss || g.level.boss || !g.endless && g.world === 0 && g.shift === 0 ? 1e400 : g.endless ? g.t + 45 + rnd() * 50 : Math.min(g.duration - 23, g.duration * (.25 + rnd() * .5));
@@ -33399,7 +33705,8 @@
 			newFood,
 			newPlate,
 			addToPlate,
-			plan,
+			after,
+			VERB,
 			stunChef,
 			launch,
 			toFloor,
@@ -33410,6 +33717,7 @@
 			endShift,
 			patienceFor,
 			nextOrder,
+			noClock,
 			push,
 			say,
 			slotX,
@@ -33419,6 +33727,331 @@
 			clamp,
 			approach
 		};
+	})();
+	// src/sim/guide.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, S = MAX.sim, { T, OX, OY, COLS, ROWS, COOKERS, VERB, WIN, key, after, choppable, isSolid, clamp } = S, g = MAX.game, hyp = Math.hypot;
+		const SIDES = [
+			[1, 0],
+			[-1, 0],
+			[0, 1],
+			[0, -1]
+		], tileOf = (x, y) => clamp(Math.floor((y - OY) / T), 0, ROWS - 1) * COLS + clamp(Math.floor((x - OX) / T), 0, COLS - 1);
+		const FAR = 1e6;
+		/** Steps from x,y to every floor tile. Returns {steps (-1: cannot get there), order: tiles, nearest first}. */
+		function walkFrom(x, y) {
+			const steps = new Int16Array(COLS * ROWS).fill(-1), order = [tileOf(x, y)];
+			steps[order[0]] = 0;
+			for (let i = 0; i < order.length; i++) {
+				const c = order[i] % COLS, r = order[i] / COLS | 0;
+				for (const [dc, dr] of SIDES) {
+					const k = (r + dr) * COLS + c + dc;
+					if (!isSolid(c + dc, r + dr) && steps[k] < 0) {
+						steps[k] = steps[order[i]] + 1;
+						order.push(k);
+					}
+				}
+			}
+			return {
+				steps,
+				order
+			};
+		}
+		/** How far a chef has to walk to use a station: FAR if no side of it touches floor (some counters only meet the floor at a corner). */
+		function walkTo(way, ch, s) {
+			let n = FAR;
+			for (const [dc, dr] of SIDES) {
+				const c = s.col + dc, r = s.row + dr;
+				if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
+				const k = way.steps[r * COLS + c];
+				if (k >= 0 && k < n) n = k;
+			}
+			return n === FAR ? FAR : n * T + .25 * hyp(s.x - ch.x, s.y - ch.y);
+		}
+		const split = (k) => {
+			const i = k.indexOf(".");
+			return {
+				ing: k.slice(0, i),
+				steps: k.slice(i + 1) === "raw" ? [] : k.slice(i + 1).split(".")
+			};
+		};
+		const name = (ing) => (MAX.INGREDIENTS[ing].name || ing).toUpperCase();
+		/**
+		* The next job for a chef: {st | loose, act: 'grab'|'action'|'wait'|'serve', text, want} or null. `greed` is the p at which to pull food.
+		* `help` is for people following the arrows, not for bots: {mine: the order they are on, mates: [{uid, want, item}]}. With it the plan sticks to one order,
+		* waits beside the stove instead of walking off, saves food before it burns, and shares the work when two chefs cook for the same customer.
+		*/
+		function plan(ch, greed, help) {
+			greed = greed || 1.02;
+			const it = ch.item, way = walkFrom(ch.x, ch.y), dist = /* @__PURE__ */ new Map(), far = (s) => {
+				let d = dist.get(s);
+				if (d == null) dist.set(s, d = walkTo(way, ch, s));
+				return d;
+			};
+			const all = g.stations.filter((s) => s.type !== "belt" && far(s) < FAR), near = (f) => {
+				let b = null, bd = FAR;
+				for (const s of all) if (far(s) < bd && f(s)) {
+					bd = far(s);
+					b = s;
+				}
+				return b;
+			};
+			const lying = (f) => {
+				let b = null, bd = FAR;
+				for (const l of g.items) if (!l.fly && f(l.item)) {
+					const d = way.steps[tileOf(l.x, l.y)];
+					if (d >= 0 && d * T + hyp(l.x - ch.x, l.y - ch.y) < bd) {
+						bd = d * T + hyp(l.x - ch.x, l.y - ch.y);
+						b = l;
+					}
+				}
+				return b;
+			};
+			const go = (st, text, act, want) => st ? {
+				st,
+				act: act || "grab",
+				text,
+				want
+			} : null, free = (type) => (s) => s.type === type && !s.item && s.fire <= 0, trash = () => near((s) => s.type === "trash");
+			const counter = () => near(free("counter")) || near(free("board")), setDown = () => go(counter() || (it.kind === "plate" && !it.parts.length ? near((s) => s.type === "plates") : null) || (help || it.kind !== "plate" ? trash() : null), "SET IT DOWN");
+			const fire = near((s) => s.fire > 0);
+			if (fire) {
+				if (it && it.kind === "ext") return go(fire, "HOLD ACTION", "action");
+				if (!it) {
+					const ext = near((s) => s.item && s.item.kind === "ext" && s.fire <= 0), l = lying((q) => q.kind === "ext");
+					if ((all.filter((s) => s.fire > 0).length > 1 || fire.fire > .6) && !(help && g.diff.noLose)) {
+						if (l) return {
+							loose: l,
+							act: "grab",
+							text: "GRAB THE EXTINGUISHER"
+						};
+						if (ext) return go(ext, "GRAB THE EXTINGUISHER");
+					}
+					return go(fire, "PUT IT OUT", "action");
+				}
+			}
+			if (it && it.kind === "ext") return go(near((s) => s.type === "extinguisher" && !s.item) || counter(), "PUT IT BACK");
+			if (it && it.burnt) return go(trash(), "TRASH IT");
+			const orders = g.customers.filter((c) => c.state === "wait" || c.state === "enter").sort((a, b) => a.patienceLeft - b.patienceLeft);
+			if (it && it.dish && orders.some((o) => o.recipe === it.dish)) return go(near((s) => s.type === "pass"), "SERVE IT!", "serve");
+			const mates = help ? help.mates : [], hot = help && !it && near((s) => COOKERS[s.type] && s.item && !s.item.burnt && s.fire <= 0 && s.item.p >= greed + .06 && !mates.some((m) => m.want === "s" + s.id));
+			if (hot) return go(hot, "SAVE IT", "grab", "s" + hot.id);
+			const ready = !it && near((s) => s.item && s.item.dish && s.fire <= 0 && orders.some((o) => o.recipe === s.item.dish) && !mates.some((m) => m.want === "s" + s.id));
+			if (ready) return go(ready, "GRAB THE DISH", "grab", "s" + ready.id);
+			const fell = help && !it && lying((q) => q.kind === "plate" && q.dish && orders.some((o) => o.recipe === q.dish));
+			if (fell) return {
+				loose: fell,
+				act: "grab",
+				text: "PICK IT UP"
+			};
+			const rescue = !it && near((s) => COOKERS[s.type] && s.item && s.item.burnt && s.fire <= 0);
+			if (rescue) return go(rescue, "CLEAR IT");
+			const others = /* @__PURE__ */ new Set();
+			for (const o of g.chefs) if (o !== ch && o.goal) others.add(o.goal);
+			const fits = (p, o) => p.parts.every((f) => MAX.RECIPES[o.recipe].parts.indexOf(key(f)) >= 0), open = orders.filter((o) => !others.has(o.uid));
+			const shared = help && help.mates.some((m) => m.uid && m.uid === help.mine);
+			const order = help && (shared && !it && open[0] || orders.find((o) => o.uid === help.mine) || it && it.kind === "plate" && it.parts.length && open.find((o) => fits(it, o))) || open[0] || orders[0];
+			ch.goal = order ? order.uid : 0;
+			if (!order) return it ? setDown() : null;
+			const R = MAX.RECIPES[order.recipe].parts, sub = (p) => fits(p, order), team = mates.filter((m) => m.uid === order.uid), theirs = team.find((m) => m.item && m.item.kind === "plate" && m.item.parts.length && sub(m.item));
+			let wp = it && it.kind === "plate" ? sub(it) ? it : null : null, wpSt = null, wpL = null;
+			if (!wp) {
+				wp = theirs ? theirs.item : null;
+				if (!wp) {
+					for (const s of all) if (s.item && s.item.kind === "plate" && s.fire <= 0 && sub(s.item) && (!wp || s.item.parts.length > wp.parts.length)) {
+						wp = s.item;
+						wpSt = s;
+					}
+				}
+				const l = help && !theirs && lying((q) => q.kind === "plate" && q.parts.length && sub(q) && (!wp || q.parts.length > wp.parts.length));
+				if (l) {
+					wp = l.item;
+					wpSt = null;
+					wpL = l;
+				}
+			}
+			const missing = R.filter((k) => !wp || !wp.parts.some((f) => key(f) === k)), taken = (k) => team.some((m) => m.want === k || m.item && m.item.kind === "food" && !m.item.burnt && m.item.ing === split(k).ing);
+			const doneKey = (s) => s.item && s.item.kind === "food" && !s.item.burnt && s.fire <= 0 && !(s.item.cooker && s.item.p < 1) ? key(s.item) : null;
+			const cooking = (k) => near((s) => COOKERS[s.type] && s.item && s.item.cooker && !s.item.burnt && s.item.ing + "." + (s.item.q ? s.item.state : after(s.item, s.type)) === k && !(s.item.p >= 1 && s.fire > 0));
+			if (it && it.kind === "plate") {
+				if (!wp || wp !== it) return setDown();
+				let wait = null, idle = false, mate = null;
+				for (const k of missing) {
+					const c = cooking(k);
+					if (c) {
+						if (c.item.p >= greed) return go(c, "PULL IT!");
+						if (c.item.p > .6 || help) wait = wait || {
+							st: c,
+							act: "wait",
+							text: "WAIT FOR IT..."
+						};
+						continue;
+					}
+					const s = near((q) => doneKey(q) === k && !COOKERS[q.type]);
+					if (s) return go(s, "ADD " + name(s.item.ing), "grab", k);
+					const w = split(k);
+					if (!w.steps.length) return go(near((q) => q.type === "crate" && q.ing === w.ing), "ADD " + name(w.ing), "grab", k);
+					if (taken(k)) mate = mate || near((q) => q.type === (w.steps[w.steps.length - 1] === "chopped" ? "board" : w.steps[w.steps.length - 1]));
+					else idle = true;
+				}
+				if (help && idle && !(wait && wait.st.item.p > .85)) return setDown();
+				return wait || (mate ? {
+					st: mate,
+					act: "wait",
+					text: "WAIT FOR YOUR FRIEND"
+				} : setDown());
+			}
+			if (it) {
+				if (missing.indexOf(key(it)) >= 0 && !(it.cooker && it.p < 1)) return theirs && wp === theirs.item || wpL ? setDown() : wpSt ? go(wpSt, "ADD TO PLATE") : go(near((s) => s.type === "plates"), "PLATE IT");
+				for (const k of missing) {
+					const w = split(k);
+					if (w.ing !== it.ing) continue;
+					const done = it.state === "raw" ? 0 : it.state.split(".").length, nx = w.steps[done];
+					if (!nx || w.steps.slice(0, done).join(".") !== (it.state === "raw" ? "" : it.state)) continue;
+					if (nx === "chopped") return go(near(free("board")) || counter(), VERB.chopped, "grab", k);
+					const c = near(free(nx));
+					if (c) return go(c, VERB[nx], "grab", k);
+					return setDown();
+				}
+				return setDown();
+			}
+			const todo = missing.filter((k) => !cooking(k) && !taken(k)).sort((a, b) => split(b).steps.length - split(a).steps.length);
+			for (const k of todo) {
+				const w = split(k);
+				if (all.some((s) => doneKey(s) === k) || !w.steps.length && (missing.length > 1 || wp)) continue;
+				const b = near((s) => s.type === "board" && choppable(s.item) && s.item.ing === w.ing && w.steps[0] === "chopped" && s.fire <= 0);
+				if (b) return go(b, "CHOP! CHOP!", "action", k);
+				const nx = w.steps[w.steps.length - 1];
+				if (COOKERS[nx]) {
+					if (!all.some(free(nx))) {
+						const j = near((s) => s.type === nx && s.item && s.item.p >= 1 && s.fire <= 0 && !orders.some((o) => MAX.RECIPES[o.recipe].parts.indexOf(key(s.item)) >= 0));
+						if (j) return go(j, "CLEAR IT");
+						continue;
+					}
+					if (w.steps.length > 1) {
+						const c = near((s) => s.item && s.item.kind === "food" && !s.item.burnt && s.fire <= 0 && !COOKERS[s.type] && key(s.item) === w.ing + "." + w.steps.slice(0, -1).join("."));
+						if (c) return go(c, "GRAB IT", "grab", k);
+					}
+				}
+				const l = lying((q) => q.kind === "food" && q.ing === w.ing && !q.burnt);
+				if (l) return {
+					loose: l,
+					act: "grab",
+					text: "PICK IT UP",
+					want: k
+				};
+				const raw = near((s) => s.type === "counter" && s.item && s.item.kind === "food" && s.item.ing === w.ing && s.item.state === "raw" && !s.item.burnt);
+				if (raw) return go(raw, "GRAB IT", "grab", k);
+				return go(near((s) => s.type === "crate" && s.ing === w.ing), "GRAB " + name(w.ing), "grab", k);
+			}
+			if (theirs || team.some((m) => m.want === "plate" || m.item && m.item.kind === "plate")) return null;
+			if (wpL) return {
+				loose: wpL,
+				act: "grab",
+				text: "PICK IT UP",
+				want: "plate"
+			};
+			return wpSt ? go(wpSt, "GRAB THE PLATE", "grab", "plate") : go(near((s) => s.type === "plates"), "GRAB A PLATE", "grab", "plate");
+		}
+		const PUT = {
+			pan: "PUT IT IN THE PAN",
+			pot: "PUT IT IN THE POT",
+			grill: "PUT IT ON THE GRILL",
+			fryer: "PUT IT IN THE FRYER",
+			oven: "PUT IT IN THE OVEN",
+			board: "PUT IT ON THE BOARD",
+			trash: "PUT IT IN THE TRASH",
+			plates: "PUT IT ON A PLATE"
+		};
+		const what = (it) => it.kind === "plate" ? it.dish ? "DISH" : "PLATE" : it.kind === "ext" ? "EXTINGUISHER" : name(it.ing);
+		/** The arrow's words: plain, short, and true for this very spot. */
+		function words(p, ch, greed) {
+			const s = p.st, at = s && s.item;
+			if (p.act === "wait") return !at || !at.cooker ? p.text : at.p < 1 ? "WAIT... COOKING" : greed >= WIN.max ? "WAIT... MAX!" : "WAIT... PERFECT!";
+			if (p.act === "action") return s.fire > 0 ? "PUT THE FIRE OUT" : g.t - (s.chopBy == null ? -9 : s.chopBy) < .5 ? "KEEP CHOPPING!" : "CHOP IT!";
+			if (p.act === "serve") return "SERVE IT!";
+			if (p.loose) return "PICK UP THE " + what(p.loose.item);
+			if (p.text === "PULL IT!" || p.text === "SAVE IT") return "GRAB IT NOW!";
+			if (p.text === "ADD TO PLATE") return "PUT IT ON THE PLATE";
+			if (ch.item && ch.item.kind === "ext") return "PUT IT BACK";
+			if (ch.item && !/^ADD /.test(p.text)) return PUT[s.type] || "PUT IT DOWN HERE";
+			if (p.text === "GRAB IT") return "GRAB THE " + what(at);
+			return p.text === "CLEAR IT" ? at.burnt ? "TAKE THE BURNT ONE OFF" : "TAKE IT OFF" : p.text;
+		}
+		/** About to be hit? Then the next thing to do is move: the nearest floor tile that is out of the way. */
+		function wayOut(ch) {
+			const hits = (h, x, y, pad) => h.puddle || h.soft || h.shape === "all" || h.shape === "ring" ? false : h.shape === "circle" ? hyp(x - h.x, (y - h.y) * 1.15) < h.r * (h.track ? 2.2 : 1) + pad : Math.abs(h.axis === "row" ? y - h.y : x - h.x) < Math.max(h.w, 48) + pad;
+			if (ch.stun > 0 || !g.hazards.some((h) => hits(h, ch.x, ch.y, 4))) return null;
+			for (const k of walkFrom(ch.x, ch.y).order) {
+				const x = OX + (k % COLS + .5) * T, y = OY + ((k / COLS | 0) + .5) * T;
+				if (!g.hazards.some((h) => hits(h, x, y, 12))) return {
+					x,
+					y
+				};
+			}
+			return null;
+		}
+		const memo = [{}, {}];
+		MAX.on("shiftstart", () => {
+			memo[0] = {};
+			memo[1] = {};
+		});
+		/**
+		* The arrow for chef i: the one next thing to do. {x, y, verb, label, station, loose}, or null when the shift is over.
+		* Each chef gets an order of their own. Only reads the game; what it remembers (which order each chef is on) lives here.
+		*/
+		MAX.nextStep = function(i) {
+			const ch = g.chefs[i || 0];
+			if (!ch || g.over || !g.level) return null;
+			const run = wayOut(ch);
+			if (run) return {
+				x: run.x,
+				y: run.y,
+				verb: "run",
+				label: "RUN HERE!",
+				station: null,
+				loose: null
+			};
+			const greed = g.diff.noLose ? WIN.max : WIN.perfect, goals = g.chefs.map((c) => c.goal);
+			for (const c of g.chefs) c.goal = memo[c.id].uid;
+			const p = plan(ch, greed, {
+				mine: memo[ch.id].uid,
+				mates: g.chefs.filter((c) => c !== ch).map((c) => ({
+					uid: memo[c.id].uid,
+					want: memo[c.id].want,
+					item: c.item
+				}))
+			});
+			memo[ch.id] = {
+				uid: ch.goal,
+				want: p ? p.want : null
+			};
+			g.chefs.forEach((c, k) => {
+				c.goal = goals[k];
+			});
+			if (!p) {
+				const s = g.stations.filter((q) => q.type === "pass").sort((a, b) => Math.abs(a.x - g.passX) - Math.abs(b.x - g.passX))[0];
+				return s ? {
+					x: s.x,
+					y: s.y,
+					verb: "wait",
+					label: g.customers.length && g.chefs.length > 1 ? "WAIT FOR YOUR FRIEND" : "WAIT... NEXT ORDER!",
+					station: s,
+					loose: null
+				} : null;
+			}
+			const o = p.st || p.loose, verb = p.act === "action" ? o.fire > 0 ? "extinguish" : "chop" : p.act === "serve" ? "serve" : p.act === "wait" ? "wait" : ch.item ? p.st && p.st.type === "trash" ? "trash" : "place" : "grab";
+			return {
+				x: o.x,
+				y: o.y,
+				verb,
+				label: words(p, ch, greed),
+				station: p.st || null,
+				loose: p.loose || null
+			};
+		};
+		S.plan = plan;
 	})();
 	// src/sim/boss.js
 	(function() {
@@ -33791,6 +34424,10 @@
 			good: .8,
 			perfect: 1.15,
 			max: 1.7
+		}, HUNGRY = {
+			from: 60,
+			every: 25,
+			bite: .25
 		};
 		MAX.bossSim = {
 			ATTACKS,
@@ -33805,6 +34442,7 @@
 					hpLeft: hpMax,
 					state: "enter",
 					t: 0,
+					hunger: 0,
 					attack: 0,
 					hurt: 0,
 					eat: 0,
@@ -33817,6 +34455,10 @@
 					last: -1,
 					legend: false
 				};
+				if (g.bossHp < 1) {
+					g.boss.hp = Math.max(.05, g.bossHp);
+					g.boss.hpLeft = hpMax * g.boss.hp;
+				}
 				MAX.emit("boss_in", {
 					x: 800,
 					y: 200,
@@ -33890,6 +34532,15 @@
 						boss: true
 					});
 				}
+				if (S.noClock() && b.t > HUNGRY.from + b.hunger * HUNGRY.every) {
+					b.hunger++;
+					MAX.emit("boss_hungry", {
+						x: 800,
+						y: 190,
+						n: b.hunger,
+						world: b.world
+					});
+				}
 				b.atkT -= dt;
 				if (b.atkT <= 0 && !g.hazards.length && g.timeLeft > 5) this.attack(g);
 			},
@@ -33908,7 +34559,7 @@
 			hit(g, rec, q, trick, burnt) {
 				const b = g.boss;
 				if (b.state === "defeat") return;
-				const dmg = rec.price / 10 * DMG[q] * (trick ? 1.25 : 1) * (1 + .06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? .5 : 1) * g.mods.bossDmg;
+				const dmg = rec.price / 10 * DMG[q] * (trick ? 1.25 : 1) * (1 + .06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? .5 : 1) * g.mods.bossDmg * (S.noClock() ? 1 + HUNGRY.bite * b.hunger : 1);
 				b.hpLeft = Math.max(0, b.hpLeft - dmg);
 				b.hp = b.hpLeft / b.hpMax;
 				b.hurt = 1;
@@ -35912,6 +36563,20 @@
 				fx.shake(.3);
 				fx.flash("#ff2030", .2);
 			},
+			reorder(d) {
+				if (XY(d)) burst("steam", d.x, d.y - 60, { n: 8 });
+			},
+			boss_hungry(d) {
+				fx.shake(.45);
+				text("HUNGRIER!", 800, 330, {
+					size: 60,
+					color: "#ff8a3d",
+					life: 1.4,
+					rise: 20,
+					screen: true
+				});
+				if (XY(d)) burst("steam", d.x, d.y, { n: 14 });
+			},
 			combo(d) {
 				const n = d && d.n || 0;
 				if (n === 5 || n === 10 || n === 15 || n >= 20 && n % 10 === 0) {
@@ -36255,169 +36920,6 @@
 	(function() {
 		"use strict";
 		const MAX = window.MAX = window.MAX || {};
-		const KEY = "max-cooking-save", VERSION = 1;
-		const fresh = () => ({
-			v: VERSION,
-			settings: {
-				music: .7,
-				sfx: .9,
-				mute: false,
-				reduced: null,
-				shake: 1
-			},
-			stars: {},
-			best: {},
-			crowns: {},
-			difficulty: "cook",
-			players: 1,
-			cook: {},
-			facts: {},
-			run: {
-				upgrades: [],
-				cleared: {}
-			},
-			bossLosses: {},
-			endless: [],
-			learned: {},
-			totals: {
-				serves: 0,
-				maxes: 0,
-				shifts: 0
-			}
-		});
-		const MIGRATE = {};
-		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-		function load() {
-			const d = fresh();
-			try {
-				let s = JSON.parse(localStorage.getItem(KEY) || "null");
-				if (!obj(s) || !(s.v <= VERSION)) return d;
-				while (s.v < VERSION) {
-					if (!MIGRATE[s.v]) return d;
-					s = MIGRATE[s.v](s);
-				}
-				for (const k in d) if (Array.isArray(d[k])) {
-					if (Array.isArray(s[k])) d[k] = s[k];
-				} else if (obj(d[k])) {
-					if (obj(s[k])) Object.assign(d[k], s[k]);
-				} else if (typeof s[k] === typeof d[k]) d[k] = s[k];
-				for (const k of [
-					"stars",
-					"best",
-					"cook",
-					"bossLosses",
-					"totals"
-				]) for (const q in d[k]) if (typeof d[k][q] !== "number" || !(d[k][q] >= 0) || !isFinite(d[k][q])) d[k][q] = 0;
-				if (!Array.isArray(d.run.upgrades)) d.run.upgrades = [];
-				if (!obj(d.run.cleared)) d.run.cleared = {};
-				if (!/^(chill|cook|max)$/.test(d.difficulty)) d.difficulty = "cook";
-				if (d.players !== 2) d.players = 1;
-				d.v = VERSION;
-				d.endless = d.endless.filter((e) => obj(e) && isFinite(e.score)).slice(0, 10);
-			} catch (e) {}
-			return d;
-		}
-		let data = load();
-		const write = () => {
-			if (!MAX.noSave) try {
-				localStorage.setItem(KEY, JSON.stringify(data));
-			} catch (e) {}
-		};
-		MAX.save = {
-			get: (k) => data[k],
-			set(k, v) {
-				data[k] = v;
-				write();
-			},
-			commit: write,
-			reset() {
-				const s = data.settings;
-				data = fresh();
-				data.settings = s;
-				write();
-			},
-			VERSION
-		};
-		const key = (w, s) => w + "-" + s;
-		const P = MAX.progress = {
-			stars: (w, s) => data.stars[key(w, s)] || 0,
-			crown: (w, s) => !!data.crowns[key(w, s)],
-			crownCount: () => Object.keys(data.crowns).length,
-			best: (w, s) => data.best[key(w, s)] || 0,
-			total() {
-				let n = 0;
-				for (const k in data.stars) n += data.stars[k];
-				return n;
-			},
-			unlocked(w, s) {
-				return s > 0 ? P.stars(w, s - 1) > 0 : w === 0 || P.stars(w - 1, 2) > 0;
-			},
-			endlessUnlocked: () => P.stars(0, 2) > 0,
-			bossLosses: (w) => data.bossLosses[w] || 0,
-			/** Where "continue" should go: the first open shift without a star. */
-			next() {
-				for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) if (!P.stars(w, s)) return {
-					world: w,
-					shift: s
-				};
-				return {
-					world: 4,
-					shift: 2
-				};
-			},
-			/** Record a finished campaign shift. draft = this clear earns an upgrade. */
-			record(w, s, stars, score, difficulty) {
-				if (stars >= 3 && difficulty === "max") data.crowns[key(w, s)] = 1;
-				const k = key(w, s), newBest = score > P.best(w, s), draft = stars > 0 && !data.run.cleared[k];
-				data.stars[k] = Math.max(P.stars(w, s), stars);
-				if (newBest) data.best[k] = score;
-				if (stars > 0) data.run.cleared[k] = 1;
-				if (s === 2) data.bossLosses[w] = stars > 0 ? 0 : P.bossLosses(w) + 1;
-				data.totals.shifts++;
-				write();
-				return {
-					newBest,
-					draft
-				};
-			},
-			addUpgrade(id) {
-				data.run.upgrades.push(id);
-				write();
-			},
-			newRun() {
-				data.run = {
-					upgrades: [],
-					cleared: {}
-				};
-				write();
-			},
-			hasCooked: (id) => MAX.RECIPES[id].parts.some((k) => /\.(pan|pot|grill|fryer|oven)$/.test(k)),
-			/** Count a serve. Facts need an all-MAX plate (or any serve, for dishes with nothing to cook). Returns {recipe, fact} for new unlocks. */
-			served(recipe, q, allMax) {
-				if (!recipe || !MAX.RECIPES[recipe]) return {};
-				const fact = !data.facts[recipe] && (allMax || !P.hasCooked(recipe));
-				if (fact) data.facts[recipe] = 1;
-				const first = !data.cook[recipe];
-				data.cook[recipe] = (data.cook[recipe] || 0) + 1;
-				data.totals.serves++;
-				if (q === "max") data.totals.maxes++;
-				if (first || fact) write();
-				return {
-					recipe: first,
-					fact
-				};
-			},
-			endlessRank: (score) => {
-				const i = data.endless.findIndex((e) => score > e.score);
-				return i >= 0 ? i : data.endless.length < 10 ? data.endless.length : -1;
-			},
-			addEndless(e) {
-				data.endless.push(e);
-				data.endless.sort((a, b) => b.score - a.score);
-				data.endless.length = Math.min(10, data.endless.length);
-				write();
-			}
-		};
 		const U = MAX.UPGRADES = {};
 		const add = (id, name, tag, rarity, max, icon, desc, apply) => {
 			U[id] = {
@@ -36622,14 +37124,14 @@
 				id: "chill",
 				name: "CHILL",
 				tag: "Just vibes",
-				desc: "Patient customers, gentle fires, arrows to follow.",
+				desc: "Nobody walks out. Bosses wait for you. All of the glory.",
 				col: "#22b8a0"
 			},
 			{
 				id: "cook",
 				name: "COOK",
 				tag: "The real deal",
-				desc: "The kitchen as intended. Hot, fast, fair.",
+				desc: "Customers can walk out. Hot, fast, fair.",
 				col: "#ff8a1f"
 			},
 			{
@@ -37021,6 +37523,7 @@
 				mouseDown = null;
 				idle = 0;
 				if (name === "title") ui.back = [];
+				else if (MAX.save.notice) MAX.save.ack();
 				const m = under() ? null : TRACK[name];
 				if (m && MAX.audio && MAX.audio.music) try {
 					MAX.audio.music(m);
@@ -37082,12 +37585,14 @@
 			} else go("title");
 			sfx("ui_back");
 		}
-		function play(cfg) {
+		/** o.quick: straight back in, without the title card. */
+		function play(cfg, o) {
 			const run = MAX.save.get("run");
 			go(null, null, () => {
 				ui.back = [];
 				ui.demo = false;
 				ui.show(null);
+				ui.quick = !!(o && o.quick);
 				MAX.startShift(Object.assign({
 					players: ui.players,
 					difficulty: MAX.save.get("difficulty"),
@@ -37097,12 +37602,28 @@
 				ui.last = cfg;
 			});
 		}
-		const diff = () => DIFFS.find((d) => d.id === MAX.save.get("difficulty")) || DIFFS[1];
+		const diff = () => DIFFS.find((d) => d.id === MAX.save.get("difficulty")) || DIFFS[0];
 		const setDiff = (id) => {
 			MAX.save.set("difficulty", id);
 		};
 		const cycleDiff = (k) => setDiff(DIFFS[(DIFFS.indexOf(diff()) + k + 3) % 3].id);
+		/** The same difficulty button on every screen: shows the choice in its colour, and a press (or left/right) changes it. */
+		function diffButton(c, x, y, w, h, o) {
+			const d = diff();
+			button(c, "diff", d.name, x, y, w, h, d.col, Object.assign({
+				sub: "Difficulty - press to change",
+				adj: cycleDiff,
+				fn: () => cycleDiff(1)
+			}, o));
+		}
+		const arrowsOn = () => MAX.save.get("settings").arrows !== false, setArrows = (v) => {
+			MAX.save.get("settings").arrows = v;
+			MAX.save.commit();
+		};
+		const chatterOn = () => MAX.save.get("settings").barks !== false;
+		/** Back to the kitchen. An easier difficulty picked in the pause menu starts now; a harder one starts with the next shift. */
 		function resume() {
+			if (MAX.setDifficulty && !ui.demo && MAX.setDifficulty(diff().id)) toast(diff().name + " IT IS!", "Starting right now");
 			ui.back = [];
 			ui.show(null);
 			if (MAX.resume) MAX.resume();
@@ -37154,6 +37675,16 @@
 			} catch (e) {}
 		}
 		ui.applySettings = applySettings;
+		ui.kit = {
+			logo,
+			txt,
+			rays,
+			food,
+			at,
+			star,
+			C,
+			backOut
+		};
 		const bot = () => ui.demo || MAX.bot && MAX.bot.active;
 		function wire() {
 			if (wire.done || !MAX.on) return;
@@ -37176,7 +37707,8 @@
 				};
 				endT = null;
 				if (!ui.demo) {
-					ui.countdown = g.level && g.boss ? 5.2 : 3.6;
+					ui.countdown = ui.quick ? 2.15 : g.level && g.boss ? 5.2 : 3.6;
+					ui.quick = false;
 					g.frozen = true;
 					ui.lastBeat = 9;
 				}
@@ -37193,7 +37725,7 @@
 					d
 				};
 				banner = {
-					s: MAX.game.endless ? "GAME OVER" : MAX.game.boss && d.stars ? "SERVED!" : "TIME'S UP!",
+					s: MAX.game.endless ? "KITCHEN CLOSED!" : MAX.game.boss && d.stars ? "SERVED!" : "TIME'S UP!",
 					t: 0,
 					life: 1.8
 				};
@@ -37210,6 +37742,12 @@
 			});
 			on("boss_attack", () => taunt());
 			on("boss_in", () => taunt());
+			on("boss_hungry", (d) => {
+				if (chatterOn()) bossLine = {
+					s: HUNGRY[(d.n - 1) % HUNGRY.length],
+					t: -1
+				};
+			});
 			on("boss_defeat", () => {
 				const b = bossInfo(MAX.game);
 				if (b && b.defeat) bossLine = {
@@ -37239,6 +37777,16 @@
 			if (/[?&]scene=demo\b/.test(location.search)) ui.scene(DEMO);
 		}
 		let endT = null;
+		const HUNGRY = [
+			"I could eat a table. I am LOOKING at a table.",
+			"My tummy has started a petition.",
+			"Is that a chair, or a very big breadstick?",
+			"I have named my napkin Kevin. I may have to eat Kevin.",
+			"I licked the menu. Four stars.",
+			"I am now mostly echo. Echo... echo...",
+			"Goodbye, Kevin. You were delicious.",
+			"One bite and I will sing for you. Two, and I will stop."
+		];
 		const toast = (a, b, dishId) => {
 			toasts.push({
 				a,
@@ -37248,6 +37796,7 @@
 			});
 		};
 		function taunt() {
+			if (!chatterOn()) return;
 			const g = MAX.game, b = bossInfo(g);
 			if (b && b.taunts && b.taunts.length) bossLine = {
 				s: pick(b.taunts),
@@ -37262,6 +37811,7 @@
 				const r = bot() ? -1 : MAX.progress.endlessRank(g.score);
 				go("results", {
 					endless: true,
+					difficulty: g.difficulty,
 					score: g.score,
 					stats: d.stats || g.stats || {},
 					wave: d.wave || g.wave,
@@ -37295,6 +37845,7 @@
 				head: headline(F.newspaper, d, g),
 				rankName: rankName(F.ranks, d, g),
 				boss: !!g.boss,
+				bossHp: g.boss ? g.boss.hp : 1,
 				mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0
 			});
 		}
@@ -37504,6 +38055,7 @@
 		function update(dt) {
 			dt = Math.min(dt, .05);
 			ui.t += dt;
+			if (MAX.splash && MAX.splash.blocking) return;
 			ui.age += dt;
 			pollPads();
 			if (!wire.done) wire();
@@ -38104,7 +38656,10 @@
 					r: 20,
 					drop: 5
 				});
-				txt(c, Math.floor(left / 60) + ":" + String(Math.floor(left % 60)).padStart(2, "0"), 0, g.endless ? -14 : 2, 46, { max: 124 });
+				if (g.boss && MAX.sim.noClock()) {
+					txt(c, "NO", 0, -18, 40, { max: 124 });
+					txt(c, "RUSH", 0, 20, 34, { max: 124 });
+				} else txt(c, Math.floor(left / 60) + ":" + String(Math.floor(left % 60)).padStart(2, "0"), 0, g.endless ? -14 : 2, 46, { max: 124 });
 				if (g.endless) txt(c, "WAVE " + (g.wave || 1), 0, 28, 20, {
 					fill: C.yellow,
 					max: 120
@@ -38116,7 +38671,11 @@
 					drop: 5
 				});
 				txt(c, Math.round(shown.score).toLocaleString(), 0, -16, 42, { max: 132 });
-				if (g.endless) for (let i = 0; i < Math.max(g.lives, 3); i++) icon(c, "heart", -34 + i * 34, 27, i < g.lives ? 30 : 14);
+				if (g.endless && g.diff.noLose) txt(c, "OPEN LATE", 0, 27, 22, {
+					max: 126,
+					fill: C.yellow
+				});
+				else if (g.endless) for (let i = 0; i < Math.max(g.lives, 3); i++) icon(c, "heart", -34 + i * 34, 27, i < g.lives ? 30 : 14);
 				else {
 					const s = g.stars || [];
 					for (let i = 0; i < 3; i++) star(c, -40 + i * 40, 20, 14, g.score >= s[i] && s[i] ? C.yellow : "#7c3157", 5);
@@ -38382,11 +38941,6 @@
 				c.globalAlpha = 1;
 			}
 		}
-		function helpLevel(g) {
-			if (!g.guide) return 0;
-			return g.difficulty === "cook" && g.world === 0 && g.shift === 1 ? clamp(1 - (g.stats && g.stats.served || 0) / 5, 0, 1) : 1;
-		}
-		const PERFECT_AT = 1.35;
 		const VERB_KEY = {
 			grab: 0,
 			place: 0,
@@ -38395,19 +38949,22 @@
 			chop: 1,
 			extinguish: 1
 		}, KEYS_BY = [["SPACE", "E"], ["ENTER", "/"]];
+		const fresh = [];
+		function hintFor(g, ch, i) {
+			const f = fresh[i];
+			if (f && f.g === g.seed && f.item === ch.item && g.t >= f.t && g.t - f.t < .1) return f.n;
+			const n = MAX.nextStep(i);
+			fresh[i] = {
+				g: g.seed,
+				t: g.t,
+				item: ch.item,
+				n
+			};
+			return n;
+		}
 		function hints(c, g) {
-			if (ui.countdown > 0 || g.mode !== "play" || ui.screen || endT || bot()) return;
-			const a = helpLevel(g);
-			if (a <= .02) return;
-			const two = g.players > 1, all = g.chefs.map((ch, i) => {
-				const n = MAX.nextStep ? MAX.nextStep(i) : null;
-				if (n && n.label === "PULL IT!" && n.station && n.station.item && n.station.item.p < PERFECT_AT) {
-					n.verb = "wait";
-					n.label = "WAIT FOR PERFECT";
-				}
-				return n && n.label && !(n.verb === "chop" && g.t - n.station.chopBy < .6) ? n : null;
-			});
-			c.globalAlpha = a;
+			if (!arrowsOn() || ui.countdown > 0 || g.mode !== "play" || ui.screen || endT || bot()) return;
+			const two = g.players > 1, all = g.chefs.map((ch, i) => hintFor(g, ch, i));
 			const L = all.map((n, i) => {
 				if (!n) return null;
 				const o = all[1 - i];
@@ -38417,14 +38974,13 @@
 			const push = L.map((q) => !q || q.up || q.by > 344 || q.bx + q.w / 2 < p0 || q.bx - q.w / 2 > p1 ? 0 : q.x < (p0 + p1) / 2 ? p0 - q.bx - q.w / 2 : p1 - q.bx + q.w / 2);
 			const both = L[0] && L[1] && L[0].split ? Math.abs(push[0]) > Math.abs(push[1]) ? push[0] : push[1] : null;
 			L.forEach((q, i) => {
-				if (q) stepArrow(c, q, two ? [C.yellow, C.cyan][i] : C.yellow, both == null ? push[i] : both);
+				if (q) stepArrow(c, q, all[i].verb === "run" ? "#ff8fc0" : two ? [C.yellow, C.cyan][i] : C.yellow, both == null ? push[i] : both);
 			});
-			c.globalAlpha = 1;
 		}
 		/** Where the pointer (x, ty) and the label pill (centre bx, top by) go. split -1/1 moves the pill aside when both chefs are sent to neighbouring spots. */
 		function layArrow(c, h, i, split) {
 			const bob = reduced() ? 0 : beat() * 8, verb = String(h.verb || "").toLowerCase(), s = String(h.label).toUpperCase(), kI = VERB_KEY[verb], k = kI == null ? null : KEYS_BY[i][kI], kw = k ? k.length > 1 ? 92 : 48 : 0, w = Math.min(400, measure(c, s, "900 22px " + LOUD) + 44 + kw), bh = 54;
-			const up = h.y < 345, gauge = verb === "chop" || verb === "wait" || h.station && h.station.item && h.station.item.cooker, x = h.x + split * 14, ty = up ? h.y + 50 + bob : h.y - (verb === "chop" ? 112 : gauge ? 136 : 66) - bob;
+			const up = h.y < 345 || verb === "run", gauge = verb === "chop" || verb === "wait" || h.station && h.station.item && h.station.item.cooker, x = h.x + split * 14, ty = up ? h.y + 50 + bob : h.y - (verb === "chop" ? 112 : gauge ? 136 : 66) - bob;
 			return {
 				s,
 				k,
@@ -38712,9 +39268,18 @@
 				delay: .43,
 				fn: () => push("settings")
 			});
+			diffButton(c, 575, 826, 400, 92, {
+				rot: .01,
+				delay: .5
+			});
 			star(c, 1268, 782, 24, C.yellow);
 			txt(c, n + " / 45", 1302, 782, 34, { align: "left" });
 			txt(c, "Arrows + Enter, mouse, or gamepad", x, 846, 22, { max: 420 });
+			if (MAX.save.notice) txt(c, MAX.save.notice, 575, 30, 30, {
+				max: 860,
+				fill: C.yellow,
+				lw: 8
+			});
 		};
 		SCREENS.players = (c) => {
 			rays(c, "#ff8a1f", "#ffa13a", 800, 460);
@@ -38852,14 +39417,7 @@
 			};
 			rays(c, WORLDS[d.sel.w].a, WORLDS[d.sel.w].b, 800, 420);
 			heading(c, "PICK A KITCHEN");
-			{
-				const df = diff();
-				button(c, "diff", df.name, 190, 74, 280, 92, df.col, {
-					sub: df.tag + " - change",
-					adj: cycleDiff,
-					fn: () => cycleDiff(1)
-				});
-			}
+			diffButton(c, 190, 74, 320, 96);
 			const cr = P.crownCount();
 			if (cr) {
 				icon(c, "crown", 1270, 70, 52);
@@ -39001,7 +39559,10 @@
 					fill: C.pink
 				});
 				txt(c, "wave " + (e.wave || 1), 420, y, 22, { body: true });
-				txt(c, (e.players || 1) + "P", 520, y, 22, { body: true });
+				txt(c, (e.players || 1) + "P" + (e.difficulty ? " " + e.difficulty : ""), 528, y, 22, {
+					body: true,
+					max: 100
+				});
 				txt(c, e.score.toLocaleString(), 728, y, 30, {
 					align: "right",
 					max: 170
@@ -39024,7 +39585,7 @@
 			};
 			button(c, "wl", "<", 896, 514, 70, 64, C.yellow, { fn: () => mv(-1) });
 			button(c, "wr", ">", 1464, 514, 70, 64, C.yellow, { fn: () => mv(1) });
-			para(c, "Three hearts. It only gets busier. Last until the kitchen wins.", 1180, 616, 26, 640, {
+			para(c, diff().id === "chill" ? "It only gets busier, and nobody walks out. Close up when you like: pause, then CLOSE UP." : "Three hearts. It only gets busier. Last until the kitchen wins.", 1180, 604, 26, 640, {
 				fill: "#fff",
 				lines: 2
 			});
@@ -39434,7 +39995,7 @@
 			}
 			if (d.picked != null && ui.age - d.at > 1) go("map");
 		};
-		const tallyEnd = () => ui.data.endless ? 1.6 : 3.6;
+		const tallyEnd = () => ui.data.endless ? 1.6 : ui.data.starsN ? 3.6 : 1.1;
 		SCREENS.results = (c) => {
 			const d = ui.data, t = ui.age, w = WORLDS[d.world || 0];
 			rays(c, w.a, w.b, 800, 450);
@@ -39442,13 +40003,13 @@
 				endlessResults(c, d, t);
 				return;
 			}
-			const win = d.starsN > 0, goal = Math.round(d.score * easeOut((t - .5) / 1.5));
+			const win = d.starsN > 0, goal = Math.round(d.score * easeOut((t - (win ? .5 : .1)) / (win ? 1.5 : .8)));
 			if (t > .5 && t < 2 && Math.floor(t * 16) !== d.ct) {
 				d.ct = Math.floor(t * 16);
 				sfx("count");
 			}
 			const k = easeOut(t / .55);
-			at(c, 440, 470, -.04 + (reduced() ? 0 : (1 - k) * -7), Math.max(.01, k), () => {
+			at(c, 440, 430, -.04 + (reduced() ? 0 : (1 - k) * -7), Math.max(.01, k), () => {
 				rr(c, -334, -356, 688, 740, 4, "rgba(30,8,36,.45)");
 				rr(c, -344, -370, 688, 740, 4, "#f6eeda", 5);
 				txt(c, "THE DAILY GRILL", 0, -318, 54, {
@@ -39503,13 +40064,13 @@
 				r: 34,
 				drop: 14
 			});
-			txt(c, !win ? d.boss ? "STILL HUNGRY!" : "SHIFT FAILED" : d.boss ? "BOSS FED!" : [
+			txt(c, !win ? d.boss ? "STILL HUNGRY!" : "SO CLOSE!" : d.boss ? "BOSS FED!" : [
 				"",
 				"SHIFT CLEARED",
 				"GREAT SHIFT!",
 				"MAX SHIFT!!!"
 			][d.starsN], 1200, 118, 52, {
-				fill: win ? C.lime : C.red,
+				fill: win ? C.lime : C.orange,
 				max: d.crown ? 480 : 640
 			});
 			for (let i = 0; i < 3; i++) {
@@ -39546,10 +40107,10 @@
 				icon(c, "crown", -282, 8, 70);
 				icon(c, "crown", 282, 8, 70);
 			});
-			statRows(c, d.stats, 900, 496, t - 2.2);
-			if (d.mercy && t > 2.6) {
+			statRows(c, d.stats, 900, 496, t - (win ? 2.2 : .3));
+			if (d.mercy && t > .9) {
 				const n = (MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[w.id] || {}).name || "The boss";
-				at(c, 1200, 714, -.015, backOut((t - 2.6) / .3), () => {
+				at(c, 1200, 714, -.015, backOut((t - .9) / .3), () => {
 					rr(c, -330, -25, 660, 50, 14, C.lime, 5);
 					txt(c, n + " is filling up! Appetite -" + d.mercy + "% next time", 0, 1, 23, {
 						body: true,
@@ -39564,21 +40125,41 @@
 				world: d.world + 1,
 				shift: 0
 			} : null;
-			if (ready) {
-				if (win) button(c, "next", d.draft ? "PICK UPGRADE" : next ? "NEXT SHIFT" : "MAP", 1384, 806, 350, 100, C.pink, {
+			if (ready && win) {
+				button(c, "next", d.draft ? "PICK UPGRADE" : next ? "NEXT SHIFT" : "MAP", 1384, 806, 350, 100, C.pink, {
 					first: true,
 					delay: tallyEnd() - .3,
 					fn: () => d.draft ? go("draft") : next ? play(next) : go("map")
 				});
-				button(c, "retry", "RETRY", win ? 1082 : 1330, 806, win ? 190 : 340, win ? 84 : 100, C.orange, {
-					first: !win,
+				button(c, "retry", "RETRY", 1082, 806, 190, 84, C.orange, { fn: () => play({
+					world: d.world,
+					shift: d.shift
+				}) });
+				button(c, "map", "MAP", 900, 806, 130, 84, C.purple, { fn: () => go("map") });
+			}
+			if (ready && !win) {
+				button(c, "retry", "RETRY", 1002, 806, 296, 112, C.orange, {
+					first: true,
+					sub: "Same again, right now",
 					fn: () => play({
 						world: d.world,
 						shift: d.shift
-					})
+					}, { quick: true })
 				});
-				button(c, "map", "MAP", win ? 900 : 1020, 806, win ? 130 : 200, 84, C.purple, { fn: () => go("map") });
+				button(c, "chill", "TAKE IT EASIER", 1368, 806, 364, 112, DIFFS[0].col, {
+					sub: d.boss ? "CHILL: the boss stays this full" : "CHILL: nobody walks out",
+					fn: () => {
+						setDiff("chill");
+						play({
+							world: d.world,
+							shift: d.shift,
+							bossHp: d.boss ? d.bossHp : 1
+						}, { quick: true });
+					}
+				});
+				button(c, "map", "MAP", 740, 856, 140, 62, C.purple, { fn: () => go("map") });
 			}
+			if (ready) diffButton(c, win ? 440 : 400, 850, win ? 380 : 340, 80);
 		};
 		const STAT = [
 			["served", "Served"],
@@ -39650,7 +40231,8 @@
 						name: d.name.join(""),
 						score: d.score,
 						wave: d.wave || 1,
-						players: ui.players
+						players: ui.players,
+						difficulty: d.difficulty
 					});
 					d.saved = true;
 					go("endless", { w: d.world });
@@ -39666,6 +40248,7 @@
 					})
 				});
 				button(c, "done", "SCORES", 620, 780, 260, 84, C.purple, { fn: () => go("endless", { w: d.world }) });
+				diffButton(c, 1390, 780, 320, 92);
 			}
 		}
 		SCREENS.pause = (c) => {
@@ -39698,11 +40281,30 @@
 				rot: .01,
 				fn: () => push("settings")
 			});
-			button(c, "quit", g.endless ? "GIVE UP" : "QUIT TO MAP", x, 696, 380, 84, C.red, {
+			button(c, "quit", g.endless ? "CLOSE UP" : "QUIT TO MAP", x, 696, 380, 84, C.red, {
 				rot: -.01,
-				fn: () => leave(g.endless ? "endless" : "map")
+				fn: () => {
+					if (!g.endless) {
+						leave("map");
+						return;
+					}
+					ui.back = [];
+					ui.show(null);
+					MAX.sim.endShift();
+				}
 			});
-			panel(c, 850, 190, 620, 560, C.cream, { r: 30 });
+			const harder = MAX.DIFFICULTY && DIFFS.indexOf(diff()) > DIFFS.findIndex((q) => q.id === g.difficulty), same = diff().id === g.difficulty;
+			diffButton(c, 1010, 806, 320, 92);
+			button(c, "arr", arrowsOn() ? "ARROWS ON" : "ARROWS OFF", 1335, 806, 270, 92, arrowsOn() ? "#4fb52f" : C.grey, {
+				sub: "press to switch",
+				adj: () => setArrows(!arrowsOn()),
+				fn: () => setArrows(!arrowsOn())
+			});
+			txt(c, same ? "You are playing " + diff().name + ". Change it any time." : harder ? diff().name + " starts with your next shift" : diff().name + " starts the moment you resume", 1160, 874, 22, {
+				max: 640,
+				fill: same ? "#fff" : C.yellow
+			});
+			panel(c, 850, 190, 620, 540, C.cream, { r: 30 });
 			txt(c, "YOUR BUILD", 1160, 238, 40, { fill: C.yellow });
 			const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]);
 			if (!ids.length) para(c, "Nothing yet. Clear a shift to pick your first upgrade.", 1160, 460, 28, 480, { middle: true });
@@ -39727,7 +40329,7 @@
 			if (!under()) rays(c, "#5a2b9c", "#6a38b0", 800, 460);
 			heading(c, "SETTINGS");
 			const s = MAX.save.get("settings"), d = ui.data;
-			panel(c, 330, 150, 940, 590, C.cream, {
+			panel(c, 330, 150, 940, 606, C.cream, {
 				r: 34,
 				drop: 14
 			});
@@ -39738,12 +40340,12 @@
 				const x0 = 700, w = 420, v = s[key], set = (n) => {
 					s[key] = clamp(Math.round(n * 20) / 20, 0, 1);
 					commit();
-				}, sp = hit(id, 360, y - 40, 880, 80, {
+				}, sp = hit(id, 360, y - 27, 880, 54, {
 					first,
 					adj: (k) => set(s[key] + k * .1),
 					drag: (x) => set((x - x0) / w)
 				});
-				if (focus === id) rr(c, 352, y - 40, 896, 80, 20, "#ffe08a");
+				if (focus === id) rr(c, 352, y - 27, 896, 54, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
@@ -39761,7 +40363,7 @@
 				txt(c, Math.round(v * 100), 1194, y, 26, { body: true });
 			};
 			const toggle = (id, label, y, get, set) => {
-				const sp = hit(id, 360, y - 40, 880, 80, {
+				const sp = hit(id, 360, y - 27, 880, 54, {
 					fn: () => {
 						set(!get());
 						commit();
@@ -39771,7 +40373,7 @@
 						commit();
 					}
 				}), v = get();
-				if (focus === id) rr(c, 352, y - 40, 896, 80, 20, "#ffe08a");
+				if (focus === id) rr(c, 352, y - 27, 896, 54, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
@@ -39785,13 +40387,21 @@
 				c.stroke();
 				txt(c, v ? "ON" : "OFF", 1194, y, 26, { body: true });
 			};
-			slider("mus", "Music", 212, "music", true);
-			slider("sfx", "Sound effects", 302, "sfx");
-			slider("shk", "Screen shake", 392, "shake");
-			toggle("mut", "Mute everything", 482, () => !!s.mute, (v) => s.mute = v);
-			toggle("red", "Reduced motion and flashes", 572, () => reduced(), (v) => s.reduced = v);
+			slider("mus", "Music", 188, "music", true);
+			slider("sfx", "Sound effects", 245, "sfx");
+			slider("shk", "Screen shake", 302, "shake");
+			toggle("mut", "Mute everything", 359, () => !!s.mute, (v) => s.mute = v);
+			toggle("red", "Reduced motion and flashes", 416, () => reduced(), (v) => s.reduced = v);
+			toggle("arr", "Help arrows", 473, arrowsOn, setArrows);
+			toggle("brk", "Boss chatter", 530, chatterOn, (v) => s.barks = v);
+			txt(c, "Difficulty", 384, 614, 30, {
+				body: true,
+				align: "left",
+				max: 290
+			});
+			diffButton(c, 990, 614, 400, 78, under() ? { sub: "see the pause menu for when it starts" } : null);
 			if (focus !== "reset") d.sure = 0;
-			button(c, "reset", d.sure ? "REALLY ERASE EVERYTHING?" : "RESET SAVE", 800, 668, d.sure ? 600 : 340, 76, d.sure ? C.red : C.orange, {
+			button(c, "reset", d.sure ? "REALLY ERASE PROGRESS?" : "RESET PROGRESS", 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, {
 				disabled: under(),
 				fn: () => {
 					if (!d.sure) {
@@ -39800,13 +40410,206 @@
 					}
 					d.sure = 0;
 					MAX.save.reset();
-					toast("SAVE ERASED", "Fresh apron, fresh start");
+					toast("PROGRESS ERASED", "Fresh apron, fresh start. Settings kept");
 				}
 			});
 			button(c, "back", "DONE", 800, 822, 280, 84, C.pink, { fn: pop });
 		};
 		if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", wire);
 		else wire();
+	})();
+	// src/ui/splash.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const W = 1600, H = 900, TAU = Math.PI * 2, OUT_TIME = .5;
+		const FLOATERS = [
+			"beef.grill",
+			"cheese.raw",
+			"lobster.pot",
+			"tomato.raw",
+			"egg.pan",
+			"shrimp.fryer",
+			"avocado.raw",
+			"chili.raw",
+			"strawberry.raw",
+			"pineapple.raw",
+			"beef.grill",
+			"cheese.raw"
+		];
+		let state = "off", T = 0, out = 0, stamped = false, pads = {};
+		const reduced = () => !!(MAX.fx && MAX.fx.reduced && MAX.fx.reduced());
+		const ease = (t) => t * t * t;
+		function press(how) {
+			if (state !== "wait") return false;
+			state = "out";
+			out = 0;
+			stamped = false;
+			splash.how = how;
+			const A = MAX.audio;
+			try {
+				if (A && A.hold) A.hold(false);
+			} catch (e) {}
+			if (MAX.ui && MAX.ui.show) MAX.ui.show("title");
+			return true;
+		}
+		const splash = MAX.splash = {
+			/** True while the splash waits for the press: the menus below must not see any input. */
+			get blocking() {
+				return state === "wait";
+			},
+			get active() {
+				return state === "wait" || state === "out";
+			},
+			get state() {
+				return state;
+			},
+			how: null,
+			/** Called once by boot.js, after the title is shown. Does nothing when there is no sound to wait for. */
+			start() {
+				if (state !== "off") return;
+				const A = MAX.audio, loc = typeof location !== "undefined" ? location.search : "";
+				if (/[?&](splash=0|bot=1)\b/.test(loc) || !A || !A.prepare || !(window.AudioContext || window.webkitAudioContext)) return;
+				A.hold(true);
+				if (!A.prepare() || !A.context) {
+					A.hold(false);
+					return;
+				}
+				const ac = A.context;
+				if (ac.state === "running") {
+					A.hold(false);
+					return;
+				}
+				state = "wait";
+				T = 0;
+				for (const p of (navigator.getGamepads ? navigator.getGamepads() : []) || []) if (p) pads[p.index] = p.buttons.some((b) => b && b.pressed);
+				ac.addEventListener("statechange", () => {
+					if (ac.state === "running") press("allowed");
+				});
+			},
+			/** For tools and tests: no splash, start the title as if it had been pressed. */
+			skip() {
+				if (state === "wait") {
+					press("skip");
+					state = "off";
+				}
+			},
+			/** Keyboard. Returns true when the splash took the event. Browser shortcuts and bare modifiers pass through. */
+			key(e) {
+				if (state !== "wait") return false;
+				if (e.metaKey || e.ctrlKey || e.altKey || /^(Meta|Control|Alt|Shift|CapsLock|Escape|OS|Fn|ContextMenu)$/.test(e.key) || e.code === "Escape") return false;
+				if (e.repeat) return true;
+				press("key");
+				return true;
+			},
+			/** Mouse, touch, pen. A mouse press counts at once; a finger counts when it lifts, which is when browsers allow sound. */
+			pointer(type, e) {
+				if (state !== "wait") return false;
+				const touch = e && e.pointerType && e.pointerType !== "mouse";
+				if (type === "down" && !touch || type === "up" && touch) press(touch ? "tap" : "click");
+				return true;
+			},
+			/** touchend and click as a fallback for browsers that send no pointer events. */
+			tap(how) {
+				return press(how || "tap");
+			},
+			press,
+			update(dt) {
+				if (state === "off" || state === "done") return;
+				T += dt;
+				if (state === "wait") {
+					for (const p of (navigator.getGamepads ? navigator.getGamepads() : []) || []) {
+						if (!p) continue;
+						const down = p.buttons.some((b) => b && b.pressed);
+						if (down && !pads[p.index]) {
+							pads[p.index] = true;
+							press("pad");
+							break;
+						}
+						pads[p.index] = down;
+					}
+					return;
+				}
+				out += dt;
+				if (!stamped && out > .1) {
+					stamped = true;
+					try {
+						if (MAX.audio && MAX.audio.sfx) MAX.audio.sfx("stamp");
+					} catch (e) {}
+				}
+				if (out >= OUT_TIME) state = "done";
+			},
+			draw(c) {
+				if (state !== "wait" && state !== "out") return;
+				const K = MAX.ui && MAX.ui.kit;
+				if (!K) return;
+				const calm = reduced();
+				if (state === "wait") {
+					body(c, K, calm);
+					return;
+				}
+				const p = Math.min(1, out / OUT_TIME);
+				if (calm) {
+					c.save();
+					c.globalAlpha = 1 - p;
+					body(c, K, true);
+					c.restore();
+					return;
+				}
+				const q = ease(Math.max(0, (p - .12) / .88)), squash = p < .12 ? 1 + .06 * Math.sin(p / .12 * Math.PI) : 1;
+				c.save();
+				c.translate(W / 2, H / 2);
+				c.rotate(-.35 * q);
+				c.scale(squash * (1 + .25 * q), squash * (1 + .25 * q));
+				c.translate(-800 + q * -300, -450 - q * 1200);
+				body(c, K, false);
+				c.restore();
+				if (p < .2) {
+					c.save();
+					c.globalAlpha = .85 * (1 - p / .2);
+					c.fillStyle = "#fff";
+					c.fillRect(0, 0, W, H);
+					c.restore();
+				}
+			}
+		};
+		/** One frame of the splash; everything moves from the first frame on. */
+		function body(c, K, calm) {
+			const t = calm ? 0 : T, ph = T * 2 % 1, pulse = calm ? 0 : Math.pow(1 - ph, 3), { C, txt, at } = K;
+			K.rays(c, "#ff4f6d", "#ff6f5a", 800, 430);
+			FLOATERS.forEach((f, i) => {
+				const a = i / FLOATERS.length * TAU + t * .22, x = 800 + Math.cos(a) * 690, y = 450 + Math.sin(a) * 372;
+				at(c, x, y, Math.sin(t * 1.3 + i) * .35, 1, () => K.food(c, f, 0, 0, 118));
+			});
+			for (const [x, id] of [[150, 0], [1450, 1]]) at(c, x, 888, 0, 1.55, () => MAX.drawChef(c, id, {
+				t: T + id,
+				id,
+				dir: "down",
+				walk: 0,
+				act: 0,
+				max: id === 1
+			}));
+			const land = calm ? 1 : .9 + .1 * Math.min(1, K.backOut(Math.min(1, T / .45)));
+			K.logo(c, 800, 335, .84 * land * (1 + pulse * .02));
+			at(c, 800, 668, calm ? 0 : Math.sin(T * 3) * .012, 1 + pulse * .07 + (calm ? 0 : Math.sin(T * 6) * .015), () => {
+				txt(c, "PRESS ANYTHING TO COOK", 0, 7, 74, {
+					fill: "#2b1030",
+					lw: 30,
+					max: 1180
+				});
+				txt(c, "PRESS ANYTHING TO COOK", 0, 0, 74, {
+					fill: C.yellow,
+					lw: 20,
+					max: 1180
+				});
+			});
+			txt(c, "key, click, tap or pad button", 800, 756, 28, {
+				body: true,
+				fill: "#fff",
+				lw: 0,
+				max: 700
+			});
+		}
 	})();
 	// src/app/bot.js
 	(function() {
@@ -40302,6 +41105,10 @@
 			"Quote"
 		]);
 		addEventListener("keydown", (e) => {
+			if (MAX.splash && MAX.splash.key(e)) {
+				if (SWALLOW.has(e.code)) e.preventDefault();
+				return;
+			}
 			if (e.metaKey || e.key === "Meta") {
 				MAX.input.lift();
 				return;
@@ -40335,6 +41142,7 @@
 			if (document.hidden && !MAX.input.override) MAX.pause();
 		});
 		const pt = (type) => (e) => {
+			if (MAX.splash && MAX.splash.pointer(type, e)) return;
 			const r = cv.getBoundingClientRect();
 			if (type === "down") unlock();
 			call("ui", "onPointer", type, (e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
@@ -40342,8 +41150,14 @@
 		addEventListener("pointermove", pt("move"));
 		addEventListener("pointerdown", pt("down"));
 		addEventListener("pointerup", pt("up"));
-		addEventListener("click", unlock);
-		addEventListener("touchend", unlock);
+		addEventListener("click", () => {
+			unlock();
+			if (MAX.splash) MAX.splash.tap("click");
+		});
+		addEventListener("touchend", () => {
+			unlock();
+			if (MAX.splash) MAX.splash.tap("tap");
+		});
 		addEventListener("contextmenu", (e) => e.preventDefault());
 		let last = performance.now();
 		MAX.draw = function() {
@@ -40357,12 +41171,15 @@
 			}
 			ctx.setTransform(scale, 0, 0, scale, 0, 0);
 			call("ui", "draw", ctx);
+			ctx.setTransform(scale, 0, 0, scale, 0, 0);
+			call("splash", "draw", ctx);
 		};
 		function frame(now) {
 			const dt = Math.min(.1, Math.max(0, (now - last) / 1e3));
 			last = now;
 			requestAnimationFrame(frame);
 			if (MAX.manual) return;
+			call("splash", "update", dt);
 			call("fx", "update", dt);
 			call("ui", "update", dt);
 			if (!hasUiKeys() && MAX.input.startPressed()) {
@@ -40384,6 +41201,7 @@
 			shift: 0,
 			players: 1
 		});
+		call("splash", "start");
 		requestAnimationFrame(frame);
 	})();
 	// src/app/build-tag.js

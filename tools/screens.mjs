@@ -6,7 +6,7 @@ const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/ma
 const [out, ...r] = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; }, root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), w = +opt('w', 1600), h = +opt('h', 900);
 fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] }), pg = await b.newPage({ viewport: { width: w, height: h } });
 const bad = new Set(); pg.on('console', (m) => m.type() === 'error' && bad.add('CONSOLE ' + m.text().slice(0, 300))); pg.on('pageerror', (e) => bad.add('PAGE ' + (e.stack || '').slice(0, 400)));
-await wideFont(pg, +opt('wide', 1)); await pg.goto(pathToFileURL(await ensureBuilt()).href); await pg.waitForTimeout(600);
+await wideFont(pg, +opt('wide', 1)); await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForTimeout(600);
 const SEED = `(()=>{const S=MAX.save;MAX.noSave=true;S.set('stars',{'0-0':3,'0-1':2,'0-2':1,'1-0':2});S.set('best',{'0-0':1840});const c={},f={};for(const id of ['smash','cheesefries','lucy','hotchicken','onigiri','soba','dragonramen','skyscraper'])c[id]=3;f.lucy=1;f.dragonramen=1;S.set('cook',c);S.set('facts',f);S.set('run',{upgrades:['pyro','backdraft','zen','zen','cannon'],cleared:{}});S.set('endless',[{name:'MAX',score:12840,wave:9,players:1},{name:'ZOE',score:9120,wave:7,players:2},{name:'CHF',score:4410,wave:4,players:1}]);})()`;
 const st = `{served:14,bestCombo:9,dish_max:5,dish_perfect:6,lost:1,burnt:2,tricks:3,crits:21}`;
 const LIST = {

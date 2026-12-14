@@ -14,7 +14,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
 const timeline = +arg('timeline', 0); // seconds between screenshots during the first hand-play (also plays the full first 60 s); needs --shot
-const URL_ = pathToFileURL(await ensureBuilt()).href;
+const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
 
@@ -221,7 +221,7 @@ await step('quit to map from pause (mouse), then BACK to title (mouse)', async (
 });
 await step('settings by mouse: change music slider, SFX slider, reduced motion', async () => {
   await pg.waitForTimeout(900); await click(pg, 1330, 676); await waitFor(pg, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await pg.waitForTimeout(600);
-  await click(pg, 700 + 420 * 0.25, 196); await click(pg, 700 + 420 * 0.5, 264); await click(pg, 1065, 468); await snap(pg, '12-settings');
+  await click(pg, 700 + 420 * 0.25, 188); await click(pg, 700 + 420 * 0.5, 245); await click(pg, 1065, 416); await snap(pg, '12-settings');
   const s = await pg.evaluate(() => MAX.save.get('settings')); must(Math.abs(s.music - 0.25) < 0.06 && Math.abs(s.sfx - 0.5) < 0.06 && s.reduced === true, JSON.stringify(s));
   await click(pg, 800, 822); await waitFor(pg, () => MAX.ui.screen === 'title', null, 3000, 'back from settings');
 });
@@ -282,6 +282,70 @@ await step('gamepad: Start again resumes the shift (B also resumes)', async () =
   catch (e) { await padTap(1); await waitFor(padPg, () => MAX.game.mode === 'play', null, 1500, 'B resumes'); throw new Error('Start does NOT resume (B does): ' + e.message); }
 });
 if (padPg) await padPg.close();
+
+// =============== DIFFICULTY, HELP ARROWS AND BOSS CHATTER, with real clicks ===============
+// Set up by hand: some stars, so that the first boss is open, and a boss loss that is brought forward. Everything else is a real click.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await newSession({ ctx });
+  const saved = () => p.evaluate(() => MAX.save.get('difficulty')), setting = (k) => p.evaluate((k) => MAX.save.get('settings')[k], k);
+  const cycle = async (where, x, y) => { // chill -> cook -> max -> chill
+    for (const want of ['cook', 'max', 'chill']) { await click(p, x, y); must((await saved()) === want, `${where}: wanted ${want}, got ${await saved()}`); }
+  };
+  /** How often the HUD asks for the next step: only while it draws arrows. */
+  const asks = () => p.evaluate(async () => { const real = MAX.nextStep; let n = 0; MAX.nextStep = (i) => (n++, real(i)); await new Promise((r) => setTimeout(r, 700)); MAX.nextStep = real; return n; });
+  /** Does a taunt appear on the screen when the boss attacks? */
+  const speaks = () => p.evaluate(async () => {
+    const C = CanvasRenderingContext2D.prototype, real = C.fillText, drawn = new Set(); C.fillText = function (t, ...r) { drawn.add(String(t)); return real.call(this, t, ...r); };
+    MAX.emit('boss_attack', { x: 800, y: 600 }); await new Promise((r) => setTimeout(r, 900)); C.fillText = real; const all = [...drawn];
+    return MAX.FLAVOR.bosses.diner.taunts.some((t) => all.some((d) => d.length > 5 && t.toLowerCase().includes(d.toLowerCase())));
+  });
+
+  await step('a fresh save starts on CHILL with arrows and chatter on', async () => {
+    must((await saved()) === 'chill' && (await setting('arrows')) === true && (await setting('barks')) === true, JSON.stringify(await p.evaluate(() => MAX.save.data.settings)));
+  });
+  await step('difficulty: the title button', async () => { await cycle('title', 575, 826); });
+  await step('settings: difficulty, help arrows and boss chatter switches', async () => {
+    await click(p, 1330, 676); await waitFor(p, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await p.waitForTimeout(600); await snap(p, '16-settings');
+    await cycle('settings', 990, 614);
+    for (const [k, y] of [['arrows', 473], ['barks', 530]]) { await click(p, 1065, y); must((await setting(k)) === false, k + ' did not switch off'); }
+    const kept = await p.evaluate(() => JSON.parse(localStorage.getItem(MAX.save.KEY)).settings); must(kept.arrows === false && kept.barks === false, 'not saved ' + JSON.stringify(kept));
+    await click(p, 1065, 473); must((await setting('arrows')) === true, 'arrows did not switch on again');
+    await click(p, 800, 822); await waitFor(p, () => MAX.ui.screen === 'title', null, 3000, 'title'); await p.waitForTimeout(900);
+  });
+  await step('difficulty: the three cards on the players screen and the map button', async () => {
+    await click(p, 1330, 200); await waitFor(p, () => MAX.ui.screen === 'players', null, 4000, 'players'); await p.waitForTimeout(700);
+    for (const [i, want] of ['chill', 'cook', 'max', 'chill'].entries()) { await click(p, 400 + (i % 3) * 400, 695); must((await saved()) === want, 'card ' + want + ' gave ' + (await saved())); }
+    await click(p, 470, 370); await waitFor(p, () => MAX.ui.screen === 'map', null, 4000, 'map'); await p.waitForTimeout(900); await cycle('map', 190, 74);
+  });
+  await step('arrows: on in a shift, off and on again from the pause menu', async () => {
+    await click(p, 80, 420); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start'); await waitGo(p); await p.waitForTimeout(300);
+    must((await asks()) > 0, 'no arrows although they are on'); await snap(p, '17-arrows-on');
+    const flip = async () => { await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 1335, 806); await snap(p, '18-pause'); await click(p, 520, 258); await waitFor(p, () => MAX.game.mode === 'play' && !MAX.ui.screen, null, 2000, 'resume'); await p.waitForTimeout(200); };
+    await flip(); must((await setting('arrows')) === false && (await asks()) === 0, 'arrows still drawn after ARROWS OFF'); await snap(p, '19-arrows-off');
+    await flip(); must((await setting('arrows')) === true && (await asks()) > 0, 'arrows did not come back');
+  });
+  await step('difficulty in the pause menu: harder waits for the next shift, easier starts now', async () => {
+    const pause = async () => { await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); }, go = async () => { await click(p, 520, 258); await waitFor(p, () => MAX.game.mode === 'play' && !MAX.ui.screen, null, 2000, 'resume'); }, now = () => p.evaluate(() => MAX.game.difficulty);
+    await pause(); await click(p, 1010, 806); must((await saved()) === 'cook', 'cook not saved'); await go(); must((await now()) === 'chill', 'a harder mode started at once');
+    await pause(); await click(p, 520, 378); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.difficulty === 'cook', null, 6000, 'RESTART on cook'); await waitGo(p);
+    await pause(); await click(p, 1010, 806); await click(p, 1010, 806); must((await saved()) === 'chill', 'chill not saved'); await go(); must((await now()) === 'chill', 'the easier mode did not start');
+    await pause(); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map');
+  });
+  await step('boss lost on COOK: TAKE IT EASIER goes on in CHILL with the boss as full as it was', async () => {
+    await p.evaluate(() => { MAX.progress.record(0, 0, 1, 10, 'cook'); MAX.progress.record(0, 1, 1, 10, 'cook'); }); await p.waitForTimeout(900);
+    await click(p, 190, 74); must((await saved()) === 'cook', 'cook on the map');
+    await click(p, 256, 420); await waitFor(p, () => !MAX.ui.screen && MAX.game.boss && MAX.game.mode === 'play', null, 6000, 'boss shift');
+    await waitGo(p); must(!(await speaks()), 'the boss talks although chatter is off');
+    await p.evaluate(() => (MAX.save.get('settings').barks = true)); must(await speaks(), 'the boss is silent although chatter is on');
+    await p.evaluate(() => { const b = MAX.game.boss; b.hpLeft = b.hpMax * 0.6; b.hp = 0.6; MAX.game.timeLeft = 0.5; });
+    await waitFor(p, () => MAX.ui.screen === 'results' && MAX.ui.data.starsN === 0, null, 12000, 'lost results'); await p.waitForTimeout(2200); await snap(p, '20-lost');
+    for (const want of ['max', 'chill', 'cook']) { await click(p, 400, 850); must((await saved()) === want, `results: wanted ${want}, got ${await saved()}`); }
+    await click(p, 1368, 806); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.boss, null, 6000, 'boss again');
+    const s = await p.evaluate(() => ({ d: MAX.game.difficulty, hp: MAX.game.boss.hp, shift: MAX.game.shift })); must(s.d === 'chill' && s.shift === 2 && Math.abs(s.hp - 0.6) < 0.02 && (await saved()) === 'chill', JSON.stringify(s));
+    await waitGo(p); await p.waitForTimeout(500); await snap(p, '21-easier'); return 'boss at ' + Math.round(s.hp * 100) + '%';
+  });
+  await ctx.close();
+}
 
 await browser.close();
 console.log('\n=== SUMMARY ===');

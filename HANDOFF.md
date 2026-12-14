@@ -10,8 +10,6 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 
 | Work | Branch | Next step |
 |---|---|---|
-| Arrows for ever, CHILL cannot be lost (MAX-090, 091) | `worktree-agent-a49da542bdd974693` 0f38669 | Ready: merge first |
-| Save versions, splash with instant music (MAX-092, 093) | `worktree-agent-a8bf5571950c44228` | Ready: merge second. Then connect `settings.arrows` and `settings.barks` to their switches |
 | Story as a visual novel (MAX-094) | `worktree-agent-a108cf50ee41becc8` 0b9d7e7 | Playable. Whole-campaign test, e2e, checks; notes in `docs/handoff/story.md` there |
 | Final Encora (MAX-095) | `worktree-agent-a25e97094ca7f052d` | First version works; notes in `docs/pitches/final/NOTES.md` there. Then the duel and MAX-089 |
 | Music lab (MAX-096) | `worktree-agent-a253c72a3889c9854` 95effa2 | Three listening models failed calibration. Network access is approved: try Audiobox Aesthetics and LAION-CLAP once, else compose by craft; notes in `docs/music-lab.md` there |
@@ -22,6 +20,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work at the moment, and the client approved all network requests.
 
 ## Status log (newest first)
+- 2026-12-13 (night): Merged arrows that never vanish and CHILL that cannot be lost (MAX-090, 091; also MAX-053, 066), versioned saves and the press-to-cook splash (MAX-092, 093). Settings has switches for help arrows and boss chatter. `npm run check` all pass, `tools/e2e.mjs` 31 of 31 with new real-click steps. Found: Chromium sometimes forgets saves of a double-clicked `file://` page, with or without our code (MAX-107); the website looks safe.
 - 2026-12-13 (evening): Client: arrows vanished and they lost; wants story, easy fun, instant music, safe saves, no babysitting. Fuel gauge built. Arrows, easy mode, saves and splash finished; story and final Encora playable on branches.
 - 2026-12-13: Merged step 1 of the code move (MAX-034): `js/` is now `src/`, `index.html` is built by `node tools/build.mjs --release` (integrator only), and the title screen shows the build time and id. Quick golden comparison identical, `npm run check` all pass. Steps 2 to 4 paused. MAX-028, 049, 050, 056, 062, 084 and 086 folded into MAX-091, 092 and 094.
 - 2026-12-13: Tests, goddess band scripts and remixed music merged. Client rejected the portrait style; three animated Encora pitches started, A and C playable. Code move started. Pushed to GitHub.

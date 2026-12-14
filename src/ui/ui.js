@@ -122,7 +122,7 @@
     get opaque() { return !!ui.screen && ui.screen !== 'pause' && !(under() && ui.screen !== 'title'); },
     show(name, data) {
       ui.screen = name || null; ui.data = data || {}; ui.age = 0; focus = null; widgets = []; prev = []; mouseDown = null; idle = 0;
-      if (name === 'title') ui.back = [];
+      if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
     update, draw, onPointer, onKey, go,
@@ -148,6 +148,7 @@
   /** The same difficulty button on every screen: shows the choice in its colour, and a press (or left/right) changes it. */
   function diffButton(c, x, y, w, h, o) { const d = diff(); button(c, 'diff', d.name, x, y, w, h, d.col, Object.assign({ sub: 'Difficulty - press to change', adj: cycleDiff, fn: () => cycleDiff(1) }, o)); }
   const arrowsOn = () => MAX.save.get('settings').arrows !== false, setArrows = (v) => { MAX.save.get('settings').arrows = v; MAX.save.commit(); };
+  const chatterOn = () => MAX.save.get('settings').barks !== false;
   /** Back to the kitchen. An easier difficulty picked in the pause menu starts now; a harder one starts with the next shift. */
   function resume() { if (MAX.setDifficulty && !ui.demo && MAX.setDifficulty(diff().id)) toast(diff().name + ' IT IS!', 'Starting right now'); ui.back = []; ui.show(null); if (MAX.resume) MAX.resume(); else MAX.game.mode = 'play'; }
   function pause() { if (MAX.pause) MAX.pause(); else MAX.game.mode = 'pause'; ui.back = []; ui.show('pause'); sfx('ui_ok'); }
@@ -158,6 +159,7 @@
   }
   function applySettings() { const s = MAX.save.get('settings'), a = MAX.audio; if (!a) return; try { if (a.volume) { a.volume('music', s.music); a.volume('sfx', s.sfx); } if (a.mute) a.mute(!!s.mute); } catch (e) { /* optional */ } }
   ui.applySettings = applySettings;
+  ui.kit = { logo, txt, rays, food, at, star, C, backOut }; // drawing helpers for src/ui/splash.js
 
   // ================= EVENTS =================
   const bot = () => ui.demo || (MAX.bot && MAX.bot.active);
@@ -175,7 +177,7 @@
     on('combo', () => { shown.comboPop = 1; });
     on('boss_attack', () => taunt());
     on('boss_in', () => taunt());
-    on('boss_hungry', (d) => { bossLine = { s: HUNGRY[(d.n - 1) % HUNGRY.length], t: -1 }; });
+    on('boss_hungry', (d) => { if (chatterOn()) bossLine = { s: HUNGRY[(d.n - 1) % HUNGRY.length], t: -1 }; });
     on('boss_defeat', () => { const b = bossInfo(MAX.game); if (b && b.defeat) bossLine = { s: b.defeat, t: 0 }; });
     on('wave', (d) => { banner = { s: 'WAVE ' + d.n, t: 0, life: 1.4 }; });
     on('taco_in', () => { banner = { s: 'GOLDEN TACO!', t: 0, life: 1.1, size: 84, y: 420 }; sfx('trick'); });
@@ -186,7 +188,7 @@
   // A boss without a clock just gets hungrier, and says so.
   const HUNGRY = ['I could eat a table. I am LOOKING at a table.', 'My tummy has started a petition.', 'Is that a chair, or a very big breadstick?', 'I have named my napkin Kevin. I may have to eat Kevin.', 'I licked the menu. Four stars.', 'I am now mostly echo. Echo... echo...', 'Goodbye, Kevin. You were delicious.', 'One bite and I will sing for you. Two, and I will stop.'];
   const toast = (a, b, dishId) => { toasts.push({ a, b, dish: dishId, t: 0 }); };
-  function taunt() { const g = MAX.game, b = bossInfo(g); if (b && b.taunts && b.taunts.length) bossLine = { s: pick(b.taunts), t: 0 }; }
+  function taunt() { if (!chatterOn()) return; const g = MAX.game, b = bossInfo(g); if (b && b.taunts && b.taunts.length) bossLine = { s: pick(b.taunts), t: 0 }; }
   const bossInfo = (g) => (g && MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[g.world || 0].id]) || null;
   function finish() {
     const g = MAX.game, d = endT.d; endT = null;
@@ -261,7 +263,8 @@
     results: () => { if (!ui.data.name || ui.data.saved) go(ui.data.endless ? 'endless' : 'map', null, null); }, draft() {},
   };
   function update(dt) {
-    dt = Math.min(dt, 0.05); ui.t += dt; ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
+    dt = Math.min(dt, 0.05); ui.t += dt; if (MAX.splash && MAX.splash.blocking) return; // the splash owns the input until the first press
+    ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
     const g = MAX.game;
     for (const [id, s] of springs) { const to = focus === id ? 1 : 0; s.v += (to - s.f) * 420 * dt; s.v *= Math.max(0, 1 - 20 * dt); s.f += s.v * dt; s.p = Math.max(0, s.p - dt * 6); if (ui.t - (s.seen || 0) > 2) springs.delete(id); }
     if (!focus && prev.length && ui.age > 0.05 && !usedMouse) { const f = prev.find((w) => w.o.first) || prev.find((w) => !w.o.disabled); if (f) focus = f.id; }
@@ -572,6 +575,7 @@
     diffButton(c, 575, 826, 400, 92, { rot: 0.01, delay: 0.5 });
     star(c, x - 62, 782, 24, C.yellow); txt(c, n + ' / 45', x - 28, 782, 34, { align: 'left' });
     txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
+    if (MAX.save.notice) txt(c, MAX.save.notice, 575, 30, 30, { max: 860, fill: C.yellow, lw: 8 }); // save was reset (src/core/save.js)
   };
   SCREENS.players = (c) => {
     rays(c, '#ff8a1f', '#ffa13a', 800, 460); heading(c, "WHO'S COOKING?");
@@ -726,11 +730,11 @@
   };
   SCREENS.settings = (c) => {
     if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 606, C.cream, { r: 34, drop: 14 });
-    const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 32, 880, 64, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 32, 896, 64, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
-    const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 32, 880, 64, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 32, 896, 64, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
-    slider('mus', 'Music', 196, 'music', true); slider('sfx', 'Sound effects', 264, 'sfx'); slider('shk', 'Screen shake', 332, 'shake'); toggle('mut', 'Mute everything', 400, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 468, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 536, arrowsOn, setArrows);
+    const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
+    const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
+    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsOn, setArrows); toggle('brk', 'Boss chatter', 530, chatterOn, (v) => (s.barks = v));
     txt(c, 'Difficulty', 384, 614, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 614, 400, 78, under() ? { sub: 'see the pause menu for when it starts' } : null);
-    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE EVERYTHING?' : 'RESET SAVE', 800, 698, d.sure ? 600 : 300, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('SAVE ERASED', 'Fresh apron, fresh start'); } });
+    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
