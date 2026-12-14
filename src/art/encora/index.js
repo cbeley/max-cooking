@@ -9,25 +9,27 @@ import { makeRig, step, snap, act, event, hit, afterimage } from './rig.js';
 import { figure, halo } from './figure.js';
 import { headAt } from './body.js';
 import { FACES, MOODS, EXTRAS, COLOURS } from './faces.js';
-import { begin } from './ink.js';
+import { begin, layer, density } from './ink.js';
 
 export const BUST = 172;
 export function create(o) {
-  const S = makeRig(o), her = {
+  const S = makeRig(o), haze = {}, plate = {}, her = {
     S,
     update(dt, i = {}) { dt = Math.min(0.25, Math.max(0, dt)); if (i.event) event(S, i.event); const n = Math.ceil(dt * 60 - 0.01); for (let k = 0; k < n; k++) step(S, dt / n, i); return her; },
     /** Straight to a face with no acting in between, for stills. */
     settle(mood, i = {}) { S.look = i.look || ''; S.sauce = S.sauceT = i.sauce || 0; S.t = i.t || 0; S.D.grabs = []; S.D.ripples = []; S.drag = null; S.then = null; snap(S, FACES[mood] ? mood : 'neutral'); if (i.talk) { S.v.mo = Math.max(S.v.mo * 0.45, 0.08) + i.talk * 0.62; S.v.mw *= 1 - i.talk * 0.16; } return her; },
     act: (face, i) => act(S, face, i), event: (e) => event(S, e), hit: (x, y) => hit(S, x, y), head: () => headAt(S.v),
     draw(c, i = {}) {
-      const z = i.scale || 1, lw = i.lw || 1.2; c.save(); c.translate(i.x || 0, i.y || 0); c.scale(z, z);
+      /* when she opens up, the truth is inside her and the afterimage steps aside */ const z = i.scale || 1, lw = i.lw || 1.2; c.save(); c.translate(i.x || 0, i.y || 0); c.scale(z, z);
       if (i.crop === 'bust') { c.beginPath(); c.rect(-900, -1400, 1800, 1400 + BUST); c.clip(); }
       if (i.halo) figureHalo(c, lw);
-      if (i.ghost !== false && i.part !== 'front') { const a = i.ghost === undefined ? 1 : +i.ghost, k = i.ghostX == null ? 66 + S.sauce * 12 + S.peek * 130 : i.ghostX; if (a > 0) { c.save(); c.globalAlpha *= 0.88 * a; c.translate(-k, -14); c.rotate(-0.1 * S.peek); figure(c, afterimage(S), { lw: 0, coarse: true, veiled: k < 90, floor: i.floor }); c.restore(); } }
+      if (i.ghost !== false && i.part !== 'front') { const a = (i.ghost === undefined ? 1 : +i.ghost) * (1 - Math.min(1, S.open)), k = i.ghostX == null ? 66 + S.sauce * 12 + S.peek * 130 : i.ghostX; if (a > 0.02) { c.save(); c.globalAlpha *= 0.88 * a; c.translate(-k, -14); c.rotate(-0.1 * S.peek); ghostly(c, k < 90, i.floor); c.restore(); } }
       figure(c, S, { lw, deform: S.D, floor: i.floor, part: i.part }); c.restore();
     },
   };
-  const figureHalo = (c, lw) => { begin(c, { ink: S.p.ink, lw, boilAmt: 0 }); halo(c, S); };
+  const figureHalo = (c, lw) => { begin(c, { ink: S.p.ink, lw, boilAmt: 0 }); halo(c, S, 292, plate, lw); };
+  // The afterimage is a soft print: under half the sharpness and 20 pictures a second are plenty.
+  const ghostly = (c, veiled, floor) => { const w = S.sauce > 2.1 || S.v.lean > 0.5 ? 500 : 340, o = { lw: 0, coarse: true, veiled, floor }, f = floor == null ? 400 : floor, age = S.t - (haze.t ?? -9); if (age >= 0.048 || age < 0 || S.cut !== haze.cut) { haze.t = S.t; haze.cut = S.cut; haze.n = (haze.n || 0) + 1; } if (!layer(haze, c, [-w, -610, w * 2, 615 + f], Math.ceil(density(c) * 10) / 25, haze.n + '/' + veiled, { ink: S.gp.ink, lw: 0 }, (q) => figure(q, afterimage(S), o))) figure(c, afterimage(S), o); };
   return her;
 }
 

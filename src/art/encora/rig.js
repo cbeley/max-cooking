@@ -19,7 +19,7 @@ const IDLE = { neutral: ['wink', 'smug', 'tempt', 'suspicious', 'kiss'], happy: 
 const node = () => ({ x: 0, y: 0, vx: 0, vy: 0, o: 0, vo: 0 });
 const snapshot = () => ({ v: { ...BASE }, locks: LOCKS.map((L) => { const a = L.pts.map(node); a.on = 1; return a; }), ear: [{ a: 0, v: 0 }, { a: 0, v: 0 }], b1: node(), b2: node(), hv: [0, 0] });
 export function makeRig(o = {}) {
-  const S = { ...snapshot(), t: 0, d: {}, tgt: FACES.neutral, acts: null, actT: 0, second: 0, face: 'neutral', mood: 'neutral', look: '', colour: 'lounge', sauce: 0, sauceT: 0, talk: 0, beat: 0, phase: 0, blinkT: 1.7, blink: 0, dbl: 0, idleT: 4, hold: 0, gaze: [0, 0], open: 0, spare: 0, peek: 0, peekT: 2.5, first: true, seed: o.seed || 7, idle: o.idle !== false, D: { grabs: [], ripples: [], wav: 0, t: 0 }, hist: Array.from({ length: LATE }, snapshot), hi: 0, ht: 0, truth: { ...FACES.longing } };
+  const S = { ...snapshot(), t: 0, d: {}, tgt: FACES.neutral, acts: null, actT: 0, second: 0, face: 'neutral', mood: 'neutral', look: '', colour: 'lounge', sauce: 0, sauceT: 0, talk: 0, beat: 0, phase: 0, blinkT: 1.7, blink: 0, dbl: 0, idleT: 4, hold: 0, gaze: [0, 0], open: 0, spare: 0, peek: 0, peekT: 2.5, first: true, seed: o.seed || 7, idle: o.idle !== false, D: { grabs: [], ripples: [], wav: 0, t: 0 }, hist: Array.from({ length: LATE }, snapshot), hi: 0, ht: 0, truth: { ...FACES.longing }, keep: [{}, {}, {}, {}] };
   for (const k of KEYS) S.d[k] = 0; recolour(S, true); S.ghost = { ...snapshot(), ear: S.ear, D: { grabs: [], ripples: [], wav: 0, t: 0 } }; snap(S, 'neutral'); return S;
 }
 export function rnd(S) { S.seed = (S.seed * 16807) % 2147483647; return (S.seed & 0xfffff) / 0x100000; }
@@ -30,7 +30,7 @@ function recolour(S, now) {
 }
 /** Straight to a face, hair settled: for stills. */
 export function snap(S, name) {
-  S.face = name; if (MOODS.includes(name)) S.mood = name; S.acts = null; S.second = 0; S.tgt = FACES[name] || FACES.neutral; S.v = { ...S.tgt }; for (const k of KEYS) S.d[k] = 0; S.colour = COLOURS[name] || 'lounge'; recolour(S, true); S.ph = null; S.first = true; for (const q of [S.b1, S.b2]) q.x = q.y = q.vx = q.vy = 0; physics(S, 1 / 60); S.hv[0] = S.hv[1] = 0;
+  S.cut = (S.cut || 0) + 1; S.face = name; if (MOODS.includes(name)) S.mood = name; S.acts = null; S.second = 0; S.tgt = FACES[name] || FACES.neutral; S.v = { ...S.tgt }; for (const k of KEYS) S.d[k] = 0; S.colour = COLOURS[name] || 'lounge'; recolour(S, true); S.ph = null; S.first = true; for (const q of [S.b1, S.b2]) q.x = q.y = q.vx = q.vy = 0; physics(S, 1 / 60); S.hv[0] = S.hv[1] = 0;
   S.truth = { ...FACES[TRUTH[name] || name] }; for (const h of S.hist) keep(S, h); S.blink = 0; S.hold = 0; S.idleT = 4; S.blinkT = 1.7; S.peek = 0; S.peekT = 2.5;
 }
 /** Acted, not cut: wind up, go too far, settle, and then do it again a little, because everything of hers happens twice. */

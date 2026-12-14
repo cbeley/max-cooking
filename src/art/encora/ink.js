@@ -6,7 +6,7 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const ease = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
 export const backOut = (k) => { k = clamp(k) - 1; return 1 + 2.7 * k * k * k + 1.7 * k * k; };
 
-let c = null, M = [1, 0, 0, 1, 0, 0], stack = [], base = null, local = null, ink = '#2b1030', LW = 1, coarse = false, boil = 0, boilAmt = 0.5;
+let c = null, M = [1, 0, 0, 1, 0, 0], stack = [], base = null, local = null, ink = '#2b1030', LW = 1, coarse = false, boil = 0, boilAmt = 0.5, lod = 1;
 let D = { grabs: [], ripples: [], wav: 0, t: 0 };
 const O = [0, 0];
 
@@ -16,8 +16,25 @@ let ri = 0;
 const next = () => { ri = (ri + 1) & 7; ring[ri].n = 0; return ring[ri]; };
 const tmp = new Float64Array(6000), side = new Float64Array(3000);
 
-export function begin(ctx, o) { c = ctx; M = [1, 0, 0, 1, 0, 0]; stack.length = 0; base = local = null; ink = o.ink; LW = o.lw == null ? 1 : o.lw; coarse = !!o.coarse; boil = o.boil || 0; boilAmt = o.boilAmt == null ? 0.5 : o.boilAmt; D = o.deform || { grabs: [], ripples: [], wav: 0, t: 0 }; }
+export function begin(ctx, o) { c = ctx; M = [1, 0, 0, 1, 0, 0]; stack.length = 0; base = local = null; ink = o.ink; LW = o.lw == null ? 1 : o.lw; coarse = !!o.coarse; boil = o.boil || 0; boilAmt = o.boilAmt == null ? 0.5 : o.boilAmt; lod = ctx.getTransform ? clamp(0.5 + density(ctx) * 0.5, 0.6, 1) : 1; D = o.deform || { grabs: [], ripples: [], wav: 0, t: 0 }; }
 export const ctx = () => c;
+/**
+ * A part drawn into its own small canvas and kept until `key` changes, because clipping and big soft shapes are slow. L is any object that holds
+ * the canvas; box = [x, y, w, h] in the current part's space, res = pixels per unit. fn draws with the ink as usual. Without a browser it returns false.
+ */
+export function layer(L, target, box, res, key, o, fn, m) {
+  if (typeof document === 'undefined' || !document.createElement) return false; const [x, y, w, h] = box, W = Math.ceil(w * res), H = Math.ceil(h * res);
+  if (!L.cv) { L.cv = document.createElement('canvas'); const at = target.getContextAttributes && target.getContextAttributes(); L.c = L.cv.getContext('2d', { willReadFrequently: !!(at && at.willReadFrequently) }); /* same kind as the target, or every copy is slow */ if (!L.c || !target.drawImage) return false; }
+  if (L.cv.width !== W || L.cv.height !== H) { L.cv.width = W; L.cv.height = H; L.key = null; }
+  if (L.key !== key) { L.key = key; const was = [c, M, stack, base, local, ink, LW, coarse, boil, boilAmt, D, lod]; stack = []; L.c.setTransform(1, 0, 0, 1, 0, 0); L.c.globalAlpha = 1; L.c.clearRect(0, 0, W, H); L.c.setTransform(res, 0, 0, res, -x * res, -y * res); begin(L.c, o); fn(L.c); [c, M, stack, base, local, ink, LW, coarse, boil, boilAmt, D, lod] = was; }
+  if (m) { target.save(); target.transform(m[0], m[1], m[2], m[3], m[4], m[5]); } target.drawImage(L.cv, x, y, W / res, H / res); if (m) target.restore(); return true;
+}
+/** Where the current part is, as one matrix, without its bends. */
+export const place = () => (base ? mul(base, M) : M);
+export const bent = () => D.grabs.length > 0 || D.ripples.length > 0;
+/** Device pixels per unit of whatever canvas this is. */
+export const density = (ctx) => { if (!ctx.getTransform) return 1; const m = ctx.getTransform(); return m ? Math.min(4, Math.hypot(m.a, m.b)) || 1 : 1; };
+export const pen = () => ({ ink, lw: LW, boil, boilAmt });
 export const setInk = (col) => { const o = ink; ink = col; return o; };
 export function mul(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
 export function mat(x, y, r, sx, sy) { const C = Math.cos(r), S = Math.sin(r); return [C * sx, S * sx, -S * sy, C * sy, x, y]; }
@@ -81,9 +98,10 @@ function paint(r, fill, lw) {
   if (fill) { trace(r); c.fillStyle = fill; c.fill(); }
   return r;
 }
+const min2 = (seg) => (seg < 4 ? seg : 4); // small on screen needs fewer points
 /** Closed smooth shape. A third number on a point makes it a sharp corner. */
 export function loop(p, fill, lw, seg) {
-  seg = seg || (p.length < 9 ? 9 : 7); if (coarse) seg = Math.max(3, seg >> 1);
+  seg = seg || (p.length < 9 ? 9 : 7); seg = coarse ? Math.max(3, seg >> 1) : Math.max(min2(seg), Math.round(seg * lod));
   const n = spline(p, true, seg, false), r = next(); for (let i = 0; i < n; i += 2) { const o = pt(tmp[i], tmp[i + 1]); r.a[i] = o[0]; r.a[i + 1] = o[1]; } r.n = n;
   return paint(r, fill, lw ? lw * scale() : 0);
 }
@@ -93,7 +111,7 @@ export function clip(r) { c.save(); trace(r); c.clip(); }
 export function unclip() { c.restore(); }
 /** Tapered limb through [x, y, half width]. */
 export function tube(p, fill, lw, seg = 7) {
-  if (coarse) seg = Math.max(3, seg >> 1);
+  seg = coarse ? Math.max(3, seg >> 1) : Math.max(min2(seg), Math.round(seg * lod));
   const k = spline(p, false, seg, true), s = scale(), r = next(), L = r.a, n = k / 3; let o = 0, q = 0;
   for (let i = 0; i < k; i += 3) { const w = pt(tmp[i], tmp[i + 1]); tmp[i] = w[0]; tmp[i + 1] = w[1]; tmp[i + 2] *= s; }
   for (let i = 0; i < n; i++) {

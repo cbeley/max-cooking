@@ -54,7 +54,9 @@ export function loose(c, g, mouthAt) {
 export function splats(g) {
   const { p } = g.her.S; for (const s of g.splat) { const k = clamp(s.age * 9), P = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = s.r * k * (i % 2 ? 0.62 : 1 + 0.3 * sin(i * 5 + s.s)); P.push([s.x + cos(a) * r, s.y + sin(a) * r + (cos(a - 1.57) > 0.8 ? s.age * 50 : 0)]); } fade(clamp(4 - s.age), () => { loop(P, p.hairM, 5); tube([[s.x, s.y, s.r * 0.3], [s.x + 4, s.y + s.r + s.age * 60, s.r * 0.13], [s.x + 4, s.y + s.r + s.age * 85, s.r * 0.2]], p.hairM, 0); brush([[s.x - s.r * 0.4, s.y - s.r * 0.1], [s.x - s.r * 0.1, s.y - s.r * 0.4]], s.r * 0.16, p.hairH); }); }
 }
-export function edges(c, g) { // the room closes in as the fire comes
-  const d = g.danger; if (d < 0.02) return; c.globalAlpha = d * 0.45; const q = c.createRadialGradient(800, 450, 400, 800, 450, 980); q.addColorStop(0, 'rgba(255,61,46,0)'); q.addColorStop(1, '#ff3d2e'); c.fillStyle = q; c.fillRect(-80, -80, W + 160, H + 160); c.globalAlpha = 1;
-  if (d > 0.5 && g.mode === 'cook') gather(g.her.S.p.ink, 0, () => { for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + ((floor(g.t * 9) * 1.7 + i * i * 0.13) % 0.2), r = (560 + (i * 97 + floor(g.t * 9) * 61) % 160) * 1.2; brush([[800 + cos(a) * 1150, 450 + sin(a) * 900], [800 + cos(a) * r, 450 + sin(a) * r * 0.64]], 30 * (d - 0.5), 0, 1, 0, 1); } });
+export function edges(c, g) { // the room closes in as the fire comes: one flat ring of flame licking in from the frame, in her own ink and colours
+  const d = g.danger; if (d < 0.02) return; const n = floor(g.t * 9), ring = (deep, col) => {
+    c.fillStyle = col; c.beginPath(); c.rect(-80, -80, W + 160, H + 160); const P = [], side = (x0, y0, x1, y1, nx, ny, k) => { for (let i = 0; i < k * 2; i++) { const u = i / (k * 2), h = i % 2 ? deep * (0.55 + 0.45 * sin(i * 12.9 + n * 1.7 + deep)) : 4; P.push([x0 + (x1 - x0) * u + nx * h, y0 + (y1 - y0) * u + ny * h]); } };
+    side(0, 0, 0, H, 1, 0, 9); side(0, H, W, H, 0, -1, 14); side(W, H, W, 0, -1, 0, 9); side(W, 0, 0, 0, 0, 1, 14); P.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], q[1])); c.closePath(); c.fill('evenodd');
+  }; ring(30 + d * 110, g.her.S.p.ink); ring(14 + d * 88, '#ff3d2e'); if (d > 0.4) ring(d * 46, '#ffbe38');
 }
