@@ -31,7 +31,7 @@ describe('events', () => {
           seen.add(name);
           for (const f of ['x', 'y']) if (f in d && !(Math.abs(d[f] - 800) < 1000)) wrong.add(`${name}.${f} = ${d[f]}`);
         });
-        const g = MAX.startShift({ world, shift, players: 2, seed: 7 });
+        const g = MAX.startShift({ world, shift, players: 2, seed: 7, difficulty: 'cook' });
         MAX.input.override = makePlayer(MAX);
         for (let i = 0; i < 12000 && g.mode === 'play'; i++) MAX.step(1 / 60);
       }
@@ -98,7 +98,7 @@ describe('screens', () => {
   test.each([0, 1, 2, 3, 4])('a whole shift in world %i draws, with effects and results, without errors', (world) => {
     const MAX = loadGame({ reactions: true });
     MAX.ui.show(null);
-    MAX.startShift({ world, shift: 2, players: 2, seed: 3 });
+    MAX.startShift({ world, shift: 2, players: 2, seed: 3, difficulty: 'cook' });
     MAX.input.override = makePlayer(MAX);
     let t = 0;
     while (!MAX.game.over && t < 400) {

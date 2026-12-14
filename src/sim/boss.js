@@ -97,12 +97,13 @@
   const rage = (g) => g.boss && g.boss.hp < 0.5;
 
   // ---- The boss itself ---------------------------------------------------------------------------------------
-  const DMG = { good: 0.8, perfect: 1.15, max: 1.7 };
+  const DMG = { good: 0.8, perfect: 1.15, max: 1.7 }, HUNGRY = { from: 60, every: 25, bite: 0.25 }; // seconds, and extra damage each time
   MAX.bossSim = {
     ATTACKS, hazard, rattle,
     init(g) {
       const hpMax = g.level.boss.hp[g.players - 1] * g.diff.boss * (1 - 0.1 * clamp(g.bossLosses || 0, 0, 3)); // fail forward: losing streaks shrink the appetite
-      g.boss = { world: g.worldId, hp: 1, hpMax, hpLeft: hpMax, state: 'enter', t: 0, attack: 0, hurt: 0, eat: 0, x: 800, y: 256, rise: 0, kind: null, atkT: 9, orderT: 0, last: -1, legend: false };
+      g.boss = { world: g.worldId, hp: 1, hpMax, hpLeft: hpMax, state: 'enter', t: 0, hunger: 0, attack: 0, hurt: 0, eat: 0, x: 800, y: 256, rise: 0, kind: null, atkT: 9, orderT: 0, last: -1, legend: false };
+      if (g.bossHp < 1) { g.boss.hp = Math.max(0.05, g.bossHp); g.boss.hpLeft = hpMax * g.boss.hp; } // carrying on after a loss: what was eaten stays eaten
       MAX.emit('boss_in', { x: 800, y: 200, world: g.worldId });
     },
     step(g, dt) {
@@ -121,6 +122,8 @@
         const c = { uid: S.uid(), type: 'boss', recipe: id, slot, x: S.slotX(slot), y: 254, tx: S.slotX(slot), state: 'wait', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: 0, walk: 0, boss: true }; g.customers.push(c);
         MAX.emit('customer_in', { x: c.x, y: 200, recipe: id, uid: c.uid, boss: true });
       }
+      // no clock on this boss? Then it only gets hungrier: every bite counts for more, until it is fed
+      if (S.noClock() && b.t > HUNGRY.from + b.hunger * HUNGRY.every) { b.hunger++; MAX.emit('boss_hungry', { x: 800, y: 190, n: b.hunger, world: b.world }); }
       // attacks
       b.atkT -= dt; if (b.atkT <= 0 && !g.hazards.length && g.timeLeft > 5) this.attack(g);
     },
@@ -130,7 +133,7 @@
     },
     hit(g, rec, q, trick, burnt) {
       const b = g.boss; if (b.state === 'defeat') return;
-      const dmg = (rec.price / 10) * DMG[q] * (trick ? 1.25 : 1) * (1 + 0.06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? 0.5 : 1) * g.mods.bossDmg;
+      const dmg = (rec.price / 10) * DMG[q] * (trick ? 1.25 : 1) * (1 + 0.06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? 0.5 : 1) * g.mods.bossDmg * (S.noClock() ? 1 + HUNGRY.bite * b.hunger : 1);
       b.hpLeft = Math.max(0, b.hpLeft - dmg); b.hp = b.hpLeft / b.hpMax; b.hurt = 1; b.eat = 1; b.orderT = Math.max(b.orderT, 0.7);
       MAX.emit('boss_hit', { x: 800, y: 190, dmg: Math.round(dmg), hp: b.hp, q });
       if (b.hp <= 0) { b.state = 'defeat'; b.defT = 0; g.hazards.length = 0; g.customers = g.customers.filter((c) => !c.boss); const bonus = Math.round(g.timeLeft) * 10; g.score += bonus; b.bonus = bonus; MAX.emit('boss_defeat', { x: 800, y: 190, world: b.world, bonus }); }
