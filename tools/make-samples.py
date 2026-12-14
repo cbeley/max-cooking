@@ -133,7 +133,7 @@ def main():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp + '.wav', '-codec:a', 'libmp3lame', '-q:a', arg('--q', '5'), '-map_metadata', '-1', '-write_xing', '0', tmp + '.mp3'], check=True)
     b = open(tmp + '.mp3', 'rb').read(); b64 = base64.b64encode(b).decode(); click_at = 200 / SR
     with open(os.path.join(ROOT, 'src/audio/samples.js'), 'w') as o:
-        o.write('// Recorded instruments, all CC0 (docs/CREDITS.md). Built by tools/make-samples.py; do not edit.\n(function () { const M = window.MAX = window.MAX || {}; M.samples = ' + json.dumps({'click': round(click_at, 6), **idx}, separators=(',', ':')) + ';\nM.samples.mp3 = "' + b64 + '"; })();\n')
+        o.write('// Recorded instruments, all CC0 (docs/CREDITS.md). Built by tools/make-samples.py; do not edit.\n(function () { const M = window.MAX = window.MAX || {}; M.samples = ' + json.dumps({'click': round(click_at, 6), **idx}, separators=(',', ':')) + ';\nM.samples.mp3 = `\n' + '\n'.join(b64[i:i + 160] for i in range(0, len(b64), 160)) + '`; })();\n')  # short lines: the build's safety check is slow on one long line
     print(f'{pos / SR:.1f} s, mp3 {len(b) / 1e6:.2f} MB, in the build {len(b64) / 1e6:.2f} MB')
 
 
