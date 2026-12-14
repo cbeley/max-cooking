@@ -498,8 +498,8 @@
     logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5)));
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
-    button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: true, rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
-    button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });
+    button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: ui.data.from !== 'oms', rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
+    button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { first: ui.data.from === 'oms', rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });
     button(c, 'endless', 'ENDLESS', x, 456, 360, 88, C.orange, { rot: 0.02, delay: 0.22, disabled: !eu, sub: eu ? null : 'Beat the first boss to unlock', fn: () => go('players', { next: 'endless' }) });
     button(c, 'book', 'COOKBOOK', x - 112, 566, 212, 82, '#22a7d8', { rot: -0.015, size: 29, delay: 0.29, fn: () => push('cookbook') });
     button(c, 'how', 'HOW TO PLAY', x + 112, 566, 212, 82, '#4fb52f', { rot: 0.015, size: 29, delay: 0.36, fn: () => push('howto') });

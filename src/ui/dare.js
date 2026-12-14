@@ -14,7 +14,7 @@ function launch(o, back) {
     MAX.modes.running = duel;
   });
 }
-const open = () => launch({}, () => ui.show('title'));
+const open = () => launch({}, () => ui.show('title', { from: 'oms' })); // the button she was opened with stays chosen
 SCREENS.duel = (c) => { c.fillStyle = OUT; c.fillRect(0, 0, 1600, 900); }; // what is under the duel's own canvas
 
 /** Her face in a round frame, for the button on the title. Drawn once per mood. */
