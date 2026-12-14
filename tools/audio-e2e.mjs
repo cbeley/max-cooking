@@ -2,6 +2,8 @@
 // title, map, shift, MAX MODE, TACO TIME, last seconds, results, pause, mute, sound taken away by the browser, boss, boss defeat, results. Then the jukebox page.
 // usage: node tools/audio-e2e.mjs [--rates 44100,48000,96000] [--no-jukebox] [--press-only: just time first press to title music, one rate at a time is the fair way] ; exit 1 on a wrong track, silence, a gap, clipping, NaN or any console error.
 import { open, tap, take, rms, peak, gap, loud } from './music-tap.mjs';
+// A sound server left running in the container (PulseAudio with a null sink) delays the start of sound by about 300 ms: measure without it (MAX-111).
+if (process.platform === 'linux') process.env.PULSE_SERVER = 'unix:/nonexistent';
 const i = process.argv.indexOf('--rates'), rates = (i > 0 ? process.argv[i + 1] : '44100,48000,96000').split(',').map(Number);
 async function game(rate) {
   const out = [], bad = [], say = (s) => out.push(s), fail = (s) => { bad.push(s); say('  FAIL ' + s); };
