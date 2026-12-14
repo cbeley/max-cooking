@@ -9,20 +9,20 @@ export const LOCKS = lockSet([{ pts: FALL, w: [34, 38, 38, 35, 29, 18] }, { pts:
 /** Curls that hang: each knot of the chain is a ball of curl, and they melt into one mane. */
 export function falls(s, list) {
   const { p } = s, k = s.hs, each = (f) => list.forEach((i) => { const N = s.locks[i], L = LOCKS[i]; for (let j = 0; j < N.length; j++) f(N[j].x + (j % 2 ? 5 : -5) * k, N[j].y, L.w[j] * k, i % 2 ? -1 : 1, j); });
-  gather(p.hair, 1, () => each((x, y, r) => dot(x, y, r, r * 0.98, 0, 5.4))); each((x, y, r, d, j) => { const a = j % 2 ? -0.5 : 3.4; curl(x, y, r * 0.78, d > 0 ? a : Math.PI - a, d * (j % 2 ? 1 : -1), r * 0.27, p.hairM, 0.85); curl(x, y, r * 0.52, d > 0 ? a : Math.PI - a, d * (j % 2 ? 1 : -1), r * 0.13, p.hairH, 0.8); });
+  gather(p.hair, 1, () => each((x, y, r) => dot(x, y, r, r * 0.98, 0, 5.4))); for (const [col, k2, w, n] of [[p.hairM, 0.78, 0.27, 0.85], [p.hairH, 0.52, 0.13, 0.8]]) gather(col, 0, () => each((x, y, r, d, j) => { const a = j % 2 ? -0.5 : 3.4; curl(x, y, r * k2, d > 0 ? a : Math.PI - a, d * (j % 2 ? 1 : -1), r * w, null, n); }));
 }
 // [x, y, radius, lag]: the cloud behind her head, fuller on the far side
 const CLOUD = [[-142, 22, 44, 1], [-166, -30, 46, 1], [-158, -88, 46, .9], [-122, -140, 48, .7], [-66, -172, 48, .6], [0, -184, 50, .5], [66, -178, 50, .6], [124, -150, 50, .7], [164, -100, 48, .9], [176, -42, 48, 1], [156, 18, 46, 1], [-70, -90, 80, .3], [60, -90, 90, .3], [0, 0, 120, .1], [-128, 64, 34, 1.1], [142, 62, 36, 1.1]];
 export function cloud(s) {
   const { v, p, t, b1, b2 } = s, e = v.hair, each = (f) => CLOUD.forEach(([x, y, r, l], i) => { const h = 1 + e * (0.22 + 0.1 * sin(i * 5 + t * 13)), w = sin(t * 1.4 + i * 1.7) * 1.6; f(x * h + (b1.x * 0.35 + b2.x * 0.3) * l + w, (y + 40) * h - 40 + (b1.y * 0.35 + b2.y * 0.3) * l, r, i); });
   gather(p.hair, 1, () => each((x, y, r) => loop(Array.from({ length: 8 }, (_, j) => { const a = j / 8 * TAU; return [x + cos(a) * r, y + sin(a) * r * 0.96]; }), 0, 6, 4)));
-  each((x, y, r, i) => { if (i > 10 && i < 14) return; const d = x < 0 ? -1 : 1, a = Math.atan2(y + 40, x); curl(x, y, r * 0.78, a - d * 1.9, d, 11, p.hairM); curl(x + 2, y, r * 0.5, a - d * 2.1, d, 5, i < 8 || i === 14 ? p.hairH : p.hairM); });
+  const in2 = (i) => i > 9, ang = (x, y) => Math.atan2(y + 40, x), dir = (x) => (x < 0 ? -1 : 1); gather(p.hairM, 0, () => each((x, y, r, i) => { if (!in2(i)) curl(x, y, r * 0.78, ang(x, y) - dir(x) * 1.9, dir(x), 11); })); gather(p.hairH, 0, () => each((x, y, r, i) => { if (i > 0 && i < 8) curl(x + 2, y, r * 0.5, ang(x, y) - dir(x) * 2.1, dir(x), 5); }));
 }
 // Curls that fall over the forehead from a parting on the near side
 const FRINGE = [[-92, -116, 34, -1], [-120, -76, 26, -1], [-50, -146, 36, -1], [2, -150, 40, 1], [56, -140, 42, 1], [100, -112, 36, 1], [124, -70, 26, 1]];
 export function fringe(s) {
   const { v, p, t, b1 } = s, each = (f) => FRINGE.forEach(([x, y, r, d], i) => f(x * v.fw + b1.x * 0.1 - v.turn * 6 + sin(t * 1.6 + i) * 1, y + b1.y * 0.1 - v.hair * 14, r, d, i));
-  gather(p.hair, 1, () => each((x, y, r) => dot(x, y, r, r * 0.92, 0, 4.8))); each((x, y, r, d, i) => { curl(x, y, r * 0.76, -2.2 + (d < 0 ? 1.2 : 0), d, 10, p.hairM); curl(x, y, r * 0.5, -2 + (d < 0 ? 1.1 : 0), d, 4.6, p.hairH); });
+  gather(p.hair, 1, () => each((x, y, r) => dot(x, y, r, r * 0.92, 0, 4.8))); gather(p.hairM, 0, () => each((x, y, r, d) => curl(x, y, r * 0.76, -2.2 + (d < 0 ? 1.2 : 0), d, 10))); gather(p.hairH, 0, () => each((x, y, r, d) => curl(x, y, r * 0.5, -2 + (d < 0 ? 1.1 : 0), d, 4.6)));
 }
 /** The flower over her ear. It has been to more finals than most people. */
 export function flower(s, x, y, k) {
