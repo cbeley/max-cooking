@@ -10,6 +10,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 
 | Work | Branch | Next step |
 |---|---|---|
+| 0. GitHub's check is red (MAX-111) | main | One audio test fails only on GitHub. See the issue |
 | 1. Final Encora and the duel (MAX-095) | `worktree-agent-ad9dbf7b095c4d788` ab02c77 | In review: the integrator merges it next |
 | 2. Story as a visual novel (MAX-094) | `worktree-agent-a5aad2f9f59758d75` | Merge after Encora, once it is in review. Then run `tools/e2e.mjs`, which was not run on the music merge |
 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in the final Encora's style |
