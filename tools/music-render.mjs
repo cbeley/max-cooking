@@ -9,7 +9,7 @@ const out = path.resolve(opt('out', '.')), sec = +opt('sec', 60), tag = opt('tag
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] }), pg = await b.newPage(); let bad = 0;
 pg.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', e.stack); }); pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.text()); });
-await pg.goto('about:blank'); await pg.addScriptTag({ content: fs.readFileSync(src, 'utf8') }); if (opt('patch')) await pg.addScriptTag({ content: '(()=>{const S=MAX.music._.S;' + fs.readFileSync(opt('patch'), 'utf8') + '})()' });
+await pg.goto('about:blank'); for (const f of [path.join(path.dirname(src), 'samples.js'), src]) if (fs.existsSync(f)) await pg.addScriptTag({ content: fs.readFileSync(f, 'utf8') }); if (opt('patch')) await pg.addScriptTag({ content: '(()=>{const S=MAX.music._.S;' + fs.readFileSync(opt('patch'), 'utf8') + '})()' });
 for (const t of opt('only', 'title,diner').split(',')) {
   const [name, world] = t.split(':'), o = { intensity: +opt('intensity', .75), from: +opt('from', 0), world, max: has('max'), taco: has('taco') };
   const r = await pg.evaluate(async ([n, s, o]) => {
