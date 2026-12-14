@@ -33,11 +33,11 @@ function recolour(S, dt) {
 /** Straight to a face, hair settled: for stills. */
 export function snap(S, name) {
   S.cut = (S.cut || 0) + 1; S.face = name; if (MOODS.includes(name)) S.mood = name; S.acts = S.then = null; S.tgt = S.D.faces[name] || S.D.faces.neutral; S.v = { ...S.tgt }; for (const k of S.keys) S.d[k] = 0; S.colour = S.D.tint[name] || 'base'; recolour(S);
-  S.ph = null; S.first = true; for (const q of [S.b1, S.b2]) q.x = q.y = q.vx = q.vy = 0; physics(S, 1 / 60); S.hv[0] = S.hv[1] = 0; S.blink = S.hold = 0; S.bit = null; S.idleT = 2.6; S.blinkT = 1.7; S.quiet = 0;
+  S.ph = null; S.first = true; for (const q of [S.b1, S.b2]) q.x = q.y = q.vx = q.vy = 0; physics(S, 1 / 60); S.hv[0] = S.hv[1] = 0; S.blink = S.hold = 0; S.bit = null; S.idleT = 2.6; S.blinkT = 1.7; S.quiet = 0; S.warm = S.colour === 'love' ? 1 : 0;
 }
 /** Acted, not cut: wind up, go too far, settle. */
 export function act(S, name, o = {}) {
-  const f = S.D.faces[name] || S.D.faces.neutral, B = { ...f }, v = S.v, m = S.m; S.face = name; S.colour = o.colour || S.D.tint[name] || 'base'; S.actT = 0; S.quiet = 0; if (o.soft || !m.over) { B.speed = o.speed || 1; S.acts = [[0, B]]; return; }
+  const f = S.D.faces[name] || S.D.faces.neutral, B = { ...f }, v = S.v, m = S.m; S.face = name; S.colour = o.colour || S.D.tint[name] || 'base'; S.actT = 0; S.quiet = 0; if (o.soft || !m.over) { B.speed = o.speed || f.speed || 1; S.acts = [[0, B]]; return; }
   const A = { ...B }, X = { ...B }; for (const k of S.acted) { const d = B[k] - v[k]; A[k] = v[k] - d * m.wind; X[k] = B[k] + d * m.over; } if (m.shut) A.eoL = A.eoR = 0.02;
   A.sq -= m.squash; A.bsq -= m.squash * 0.66; X.sq += m.squash * 0.7; X.bsq += m.squash * 0.5; A.speed = 2; X.speed = 1.8; B.speed = 1; const a = o.antic == null ? m.antic : o.antic; S.acts = [[0, A], [a, X], [a + 0.14, B]];
 }
@@ -52,7 +52,7 @@ const turn = (S, q) => (typeof q === 'function' ? q(S) : q === '.' ? (S.hold = 0
 function direct(S, dt) {
   if (S.then && (S.then[0] -= dt) <= 0) { const m = S.then[1]; S.then = null; act(S, m); } if (S.hold > 0 && (S.hold -= dt) <= 0) { S.hold = 0; act(S, S.mood); S.idleT = S.m.idle[0] + rnd(S) * (S.m.idle[1] - S.m.idle[0]); }
   if (S.bit && S.talk > 0.05) { S.bit = null; S.hold = 0.05; } if (S.bit) { S.bit.t += dt; while (S.bit && S.bit.q.length && S.bit.t >= S.bit.q[0][0]) turn(S, S.bit.q.shift()[1]); if (S.bit && !S.bit.q.length) S.bit = null; }
-  const I = S.D.idles && S.D.idles[S.mood]; if (S.idle && I && !S.then && !S.hold && S.talk < 0.05 && !S.drag) { S.idleT -= dt; if (S.idleT <= 0) { const n = deal(S, S.mood, I); if (n[0] === '!') bit(S, n.slice(1)); else { act(S, n, { colour: S.D.tint[S.mood] }); S.hold = 1 + rnd(S) * 0.9; } } } else if (S.talk > 0.05) S.idleT = max(S.idleT, 1.6);
+  const I = S.D.idles && S.D.idles[S.mood]; if (S.idle && I && !S.then && !S.hold && S.talk < 0.05 && !S.drag) { S.idleT -= dt; if (S.idleT <= 0) { const n = deal(S, S.mood, I); if (n[0] === '!') bit(S, n.slice(1)); else { act(S, n, { colour: S.D.tint[S.mood] }); S.hold = S.D.faces[n].hold || 1 + rnd(S) * 0.9; } } } else if (S.talk > 0.05) S.idleT = max(S.idleT, 1.6);
   if (S.acts) { S.actT += dt; while (S.acts.length && S.actT >= S.acts[0][0]) S.tgt = S.acts.shift()[1]; if (!S.acts.length) S.acts = null; }
 }
 export function step(S, dt, o = {}) {
