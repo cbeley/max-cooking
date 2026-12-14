@@ -460,11 +460,36 @@ const BOSSKIT = {
     R: 'Cm|Cm|Cm|Cm|Ab|Ab|C#|G7', H: 'Cm|Ab|Fm|G7|Cm|Ab|G7|Cm',
     riff: '1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3d#4! 3d4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g#4! 3g4! 4d#4|1g#3! 1. 1g#3 1. 1g#3 1. 3d#4! 3c4! 4g#3|1g#3! 1. 1g#3 1. 1g#3 1. 3f4! 3d#4! 4c4|1c#4! 1. 1c#4 1. 1c#4 1. 3g#4! 3f4! 4c#4|1g3! 1. 1g3 1. 1g3 1. 3b3! 3d4! 4f4!' },
 };
+// Bosses written out by hand. The generator below still serves the worlds that are not in this list.
+const CHASE = '3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1e3 6.|3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1a3 3a#3! 3b3!|3a3! 2. 1c4 3d4! 2d#4! 1d4|3c4! 2. 1a3 6.|3c4! 2. 1e4 3g4! 2a#4! 1g4|3b3! 3d#4! 3f#4! 3a4!_';
+const BOSS = {
+  diner: { // big band car chase. The happy call of the diner song stays note for note in minor, and its sweet answer turns into a wrong, grinning blue note
+    bpm: 184, key: 'E', scale: 'min', blue5: 1, blues: 1, spb: 12, swing: 0, gain: 1.22, feel: { back: .004, bass: .002, lead: .005 }, form: ['R', 'H', 'V', 'R2', 'H2', 'K', 'H3+1'], loop: 0, max: 'H2', hook: 'H',
+    secs: { R: { ch: 'Em|Em|Em|Em|Am|Am|C7|B7' }, H: { ch: 'Em|C7|F#m7b5|B7|Em|E7|Am|F7|Em C7|F#m7b5 B7|Em|B7' }, V: { ch: 'Em|Em|Am|Am|Em|Em|F7|B7' }, K: { ch: 'Em|Em|C7|C7|F#m7b5|F#m7b5|B7|B7', stop: 1 } },
+    parts: [
+      { d: 'kickA', v: .95, on: { '*': 'X..x..X..x.x', V: 'X...........|X.....x.x...', K: 'X.....X.....' } }, { d: 'snareB', v: 1, on: { '*': '...X.-...X.o|...X.o...X.-', V: '...X.....X..', K: '............|............|............|............|x..x..x..x..|x..x..x..x..|xoxxoxxoxxox|xxxxxxXXXXXX' } },
+      { d: 'tom', v: .55, on: { R: 'X.xo.xX.xo.x', H: null, V: null, K: 'X.xo.xX.xo.x' } }, { d: 'ride', v: .9, on: { '*': null, H: 'x..x.ox..x.o' } }, { d: 'hat', lo: .2, v: .8, on: { '*': '...x.....x..' } }, { d: 'snap', v: 1.5, on: { '*': null, V: '...X.....X..' } },
+      { d: 'tamb', lo: .5, v: .8, on: { '*': 'o.oX.oo.oX.o', V: null, K: null } }, { d: 'clap', lo: .45, v: .8, on: { '*': null, H2: '...X.....X..', H3: '...X.....X..' } }, { d: 'rattle', lo: .2, v: 1, on: { '*': null, R: '............|......X.....|............|............|............|......X.....|............|............', V: '............|............|............|......X.....|............|............|............|............' } },
+      { d: 'revc', v: 1, on: { '*': null, K: '............|............|............|............|............|............|............|.X..........' } }, { d: 'hey', lo: .5, v: .42, on: { '*': null, H2: '............|......X.....|............|......X.....|............|......X.....|............|............|............|............|............|............', H3: '............|......X.....|............|......X.....|............|......X.....|............|............|............|............|............|............' } },
+      { i: 'uprL', v: .95, on: { '*': '3r! 3t 3f 3w|3o! 3w 3f 3n', R: '3r! 2. 1r 3o! 2f 1r', V: '3r! 9.|3r! 2. 1r 3f! 3n', K: '2r! 1r 2r 1r 2r! 1r 2r 1r' } },
+      { i: 'timp', lo: .1, v: .95, on: { '*': null, R: '3e3! 9.|9. 3b2!|3e3! 9.|6. 3b2! 3b2!|12.|12.|12.|3b2! 3b2! 3b2! 3b2!', K: '3e3! 3. 3b2! 3.|3e3! 3. 3b2! 3.|3e3! 3. 3e3! 3.|3e3! 3. 3e3! 3.|3e3! 3. 3e3! 3.|3e3! 3. 3e3! 3.|12b2*|12b2*' } },
+      { i: 'chug', lo: .18, v: 1, c: 59, on: { '*': '3. 2x! 1. 3. 2x! 1x', V: null, K: null } }, { i: 'piano', lo: .3, v: .8, c: 64, on: { '*': null, H: '2. 1x 3. 2. 1x! 3.', V: '3x! 9.' } }, { i: 'organ', lo: .45, v: .7, c: 67, on: { '*': null, H2: '12x', H3: '12x', K: '12x' } },
+      { i: 'growl', lead: 1, lo: .12, v: 1.25, by: { H: 'horns', V: 'saxA', K: 'horns' }, on: {
+        R: CHASE, H: '2b4! 1c5 3e5! 2. 1c5 3e5|6a#5!^ 6.|2a4! 1c5 3e5! 2. 1c5 3e5|6b5!^ 6.|2b4! 1c5 3e5! 2. 1c5 3e5|6d6!^ 6.|3c6! 2a5 1e5 3f#5 3a5|3c6! 2a5 1f5 3d#5 3a5|2b5! 1g5 3e5 2a#5! 1g5 3e5|2a5 1f#5 3e5 2d#5 1f#5 3a5|2g5! 1f#5 3e5! 2. 1g5 3e5!|3b5! 3a5! 3f#5! 3d#5!_',
+        V: '3. 1b4 2d5! 1e5 2g5 3a#5!^|2a5 1g5 3e5! 6.|3. 1e5 2g5! 1a5 2c6 3d#6!^|2d6 1c6 3a5! 6.|3. 1b4 2d5! 1e5 2g5 3a#5!^|2a5 1g5 2e5 1d5 2b4 1d5 3e5!|2f5! 1a5 3c6! 2d#6! 1c6 3a5|2b5! 1a5 2f#5 1d#5 3b4!_ 3.',
+        K: '4b4! 2c5 6e5!|4. 2c5 6e5!|12a#5!^|12.|4a4! 2c5 6e5!|4. 2c5 6e5!|12b5!^|3b4! 3d#5! 3f#5! 3a5!' } },
+      { i: 'trpA', lo: .12, v: 1, on: { '*': null, R: '12.|6. 3a#5!^ 3g5!_|12.|12.|12.|6. 3d#6!^ 3c6!_|12.|12.', H: '12.|6. 2e5 1g5 3a#5!_|12.|6. 2d#5 1f#5 3a5!_|12.|6. 2e5 1g#5 3b5!_|12.|12.|12.|12.|12.|12.' } },
+      { i: 'twang', lo: .2, v: .58, on: { '*': null, H: '12e4*|12g4*|12e4*|12d#4*|12e4*|12g#4*|12a4*|12a4*|6e4* 6g4*|6e4* 6d#4*|12e4*|12d#4*', K: '12e4*|12e4*|12g4*|12a#4*|12a4*|12c5*|12b4*|3b4* 3d#5* 3f#5* 3a5*' } },
+      { i: 'trpA', lo: .5, v: .8, c: 70, on: { '*': null, R2: '3x! 9.|12.|3x! 9.|12.|3x! 9.|12.|3x! 3. 3x! 3.|3x! 3x! 3x! 3x!', V: '3x! 9.|12.|3x! 9.|12.|3x! 9.|12.|3x! 3. 3x! 3.|3x! 9.' } }, { i: 'hornsH', lo: .4, v: .95, on: { '*': null, R2: oct(CHASE, 1) } },
+      { i: 'saxA', lo: .5, v: .8, harm: 1, on: { '*': null, H2: 1, H3: 1, K: 1 } }, { i: 'choir', lo: .4, v: .32, c: 64, on: { '*': null, R: '12x', K: '12x', H3: '12x' } },
+    ],
+  },
+};
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const bosses = {};
 function bossSong(world) {
   if (!S[world] || world === 'boss') world = 'inferno';
-  if (bosses[world]) return bosses[world];
+  if (bosses[world]) return bosses[world]; if (BOSS[world]) return bosses[world] = { name: 'boss', ...BOSS[world] };
   const W = S[world], K = BOSSKIT[world], spb = W.spb, r = pcOf(W.key), t16 = spb === 16, N = (d, q) => NAMES[(r + d) % 12] + q;
   const up = r > 5 ? r - 12 : r, move = (str) => str.split('|').map((c) => c.replace(/^[A-G][#b]?/, (m) => NAMES[(pcOf(m) + r) % 12])).join('|');
   const ch = { R: move(K.R), H: move(K.H), K: [N(8, ''), N(10, ''), N(0, 'm'), N(0, 'm'), N(5, 'm'), N(1, ''), N(7, '7'), N(7, '7')].join('|') };
