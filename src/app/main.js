@@ -17,6 +17,7 @@ import '../art/encora/index.js'; // after portraits.js: adds the live Encora to 
 import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same way
 import '../art/cast/max/index.js';
 import '../art/cast/minnie/index.js';
+import '../art/cast/colette/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
