@@ -28,7 +28,7 @@ Both songs share one idea: the call never changes, and the answer leaps higher e
 | AudioCLIP full | GitHub releases, AndreyGuzhov/AudioCLIP | MIT | text against sound |
 - `w/passt20.pt` (PaSST, Apache-2.0) is downloaded but not wired in. Licences are those of the repositories; terms of the training data were not reviewed.
 - Python 3.14 venv with torch 2.10.0, torchaudio 2.10.0, torchvision 0.25.0, installed with `--no-deps`: newer ARM builds on PyPI need GPU libraries. `AudioCLIP/utils/__init__.py` was emptied (it imports unused dataset code).
-- Blocked: huggingface.co, download.pytorch.org, dl.fbaipublicfiles.com, zenodo.org, tfhub.dev, archive.org, incompetech.com, freemusicarchive.org, opengameart.org. Message: `Approval required for huggingface.co:443. Review and respond with: sbx policy approval ls` (HTTP 403). So the two tools made for this job, Audiobox Aesthetics and LAION-CLAP, could not be tried.
+- At the time of this first calibration most model hosts were blocked. Since then huggingface.co pages and dl.fbaipublicfiles.com opened; the Hugging Face download host (us.aws.cdn.hf.co) has not.
 
 ## Tools
 - `node tools/music-render.mjs --out DIR --only title,diner --sec 60 [--src other-music.js] [--patch file.js]` renders WAV files.
