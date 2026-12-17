@@ -38,7 +38,7 @@ const word = (g, s, col, size, life) => g.words.push({ s, col, size: size || 150
 export const kindness = (g) => (g.lost >= 2 ? 4 : g.learned ? 0 : g.rounds <= 1 ? 3 : g.rounds <= 3 ? 2 : 0);
 export function newRound(g) {
   Object.assign(g, { mode: 'intro', mt: 0, heat: 0, clock: 0, burnt: false, fire: 0, eggDrop: 520, eggV: 0, eggSq: 0, yolk: [{ in: true }, { in: true }], fly: [], hold: null, stage: 0, script: [], cheats: 0, why: '', gag: null, tell: 0 }); g.rounds++;
-  const kind = (g.kind = kindness(g)); g.base = kind ? 8.4 + rnd(g) : 9 + rnd(g) * 3.5; g.herHolds = kind === 4 ? 99 : kind === 3 ? 3 : kind ? 2 : rnd(g) < 0.3 ? 2 : 1; g.lead = HOLD * min(3, g.herHolds) + 0.22; // the tell starts this long before the fire
+  const kind = (g.kind = kindness(g)); g.base = kind ? 8.4 + rnd(g) : 9 + rnd(g) * 3.5; g.herHolds = kind === 4 ? 99 : kind === 3 ? 3 : kind ? 2 : rnd(g) < 0.3 ? 2 : 1; g.lead = HOLD * min(3, g.herHolds) + (g.holdMode ? -0.05 : 0.22); // hold mode: once they are tiny, letting go always wins // the tell starts this long before the fire
   g.fireAt = g.base * 0.75 + (kind > 2 ? 2.6 + rnd(g) * 0.9 : kind ? 2.3 + rnd(g) * 2.2 : 0.9 + rnd(g) * 4.2); const c = rnd(g);
   g.herPull = kind ? g.fireAt - 1.6 - rnd(g) * 0.5 : c < 0.3 ? 999 : c < 0.6 ? g.fireAt - 1.9 - rnd(g) : g.fireAt - 0.15 - rnd(g) * 0.6; // she is kind, or a fool, or a chicken, or cruel g.next = 2.2 + rnd(g); face(g, 'hunger'); say(g, kind === 4 ? 'cockyIntro' : 'intro');
 }

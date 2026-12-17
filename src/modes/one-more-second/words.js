@@ -48,7 +48,7 @@ export function countdown(c, g) {
 /** Her pupils as a meter: big and calm while it is safe, tiny and red when it is time to let go. Also used by the kitchen dare. */
 export function eyeMeter(c, x, y, tell, t, o = {}) {
   const w = o.w || 430, h = o.h || 104, hot = tell >= 0.5, flash = hot && Math.floor(t * 8) % 2, ink = '#2b1030'; c.save(); c.translate(x, y);
-  c.fillStyle = ink; c.beginPath(); c.roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 26); c.fill(); c.fillStyle = hot ? (flash ? '#ff3d2e' : '#d11f3a') : '#2fb98a'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 22); c.fill();
+  c.fillStyle = ink; c.beginPath(); c.roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 26); c.fill(); c.fillStyle = o.col || (hot ? (flash ? '#ff3d2e' : '#d11f3a') : '#2fb98a'); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 22); c.fill();
   const ex = -w / 2 + 70, r = 26 - 19 * clamp(tell); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(ex, 0, 54, 36, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.strokeStyle = ink; c.stroke();
   c.fillStyle = hot ? '#d11f3a' : '#17897f'; c.beginPath(); c.arc(ex, 0, Math.max(r + 9, 15), 0, Math.PI * 2); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(ex, 0, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - 8, -9, 5, 0, Math.PI * 2); c.fill();
   const tx = ex + 70 + (w - 140 - 10) / 2, room = w - 160, fit = (s, z) => { c.font = '900 ' + z + 'px ' + HEAVY; const m = c.measureText(s).width; return m > room ? z * room / m : z; };
@@ -69,7 +69,7 @@ function holdHud(c, g) {
     big(c, { s: 'ONE MORE', col: 'gold', life: 1e9 }, 286, 640, fitted(c, 'ONE MORE', 112), max(0.001, g.t - 0.2), p, t); big(c, { s: 'SECOND', col: 'spot', life: 1e9 }, 1318, 640, fitted(c, 'SECOND', 126), max(0.001, g.t - 0.6), p, t);
     eyeMeter(c, 800, 76, (sin(t * 1.6) + 1) / 2 > 0.55 ? 1 : 0, t, { top: 'BIG PUPILS = HOLD', bot: 'TINY PUPILS = LET GO' }); keyCap(c, g, 1318, 744); pill(c, 'HOLD SPACE (OR THE MOUSE) TO COOK.  LET GO TO PULL.  LAST ONE OUT WINS, IF IT DOES NOT BURN', 866, p); return;
   }
-  if (cooking || m === 'hold') eyeMeter(c, 800, 76, g.tell, t, mine ? { top: 'SHE PULLED!', bot: 'KEEP HOLDING!' } : m === 'hold' ? { top: 'YOU PULLED', bot: g.tell >= 0.5 ? 'SHE WILL BURN!' : 'SHE IS HOLDING' } : !g.down && cooking ? { top: 'YOUR YOLK IS OUT', bot: 'HOLD TO COOK' } : undefined);
+  if (cooking || m === 'hold') eyeMeter(c, 800, 76, g.tell, t, mine ? { top: 'SHE PULLED!', bot: 'KEEP HOLDING!', col: '#e9a317' } : m === 'hold' ? { top: 'YOU PULLED', bot: g.tell >= 0.5 ? 'SHE WILL BURN!' : 'SHE IS HOLDING' } : !g.down && cooking ? { top: 'YOUR YOLK IS OUT', bot: 'HOLD TO COOK' } : undefined);
   if (cooking || mine) keyCap(c, g, 1318, 740);
   if (mine) { const k = 1 - clamp(h.t / HOLD), s = (k * HOLD).toFixed(1); text(c, 'HOLD ' + s, 1318, 600, 80, '#ffe14d', { edge: p.ink, rot: sin(t * 20) * 0.03 }); }
   const say = m === 'cook' ? (!g.down ? 'HOLD SPACE OR THE MOUSE BUTTON TO COOK YOUR YOLK' : g.tell >= 0.5 ? 'HER PUPILS ARE TINY: LET GO NOW!' : 'COOKING...  LET GO WHEN HER PUPILS GO TINY') : mine ? (h.n > 1 ? 'SHE GAVE YOU A SECOND SECOND! KEEP HOLDING' : 'SHE PULLED! KEEP HOLDING ONE MORE SECOND TO WIN') : m === 'hold' ? 'YOU PULLED. NOW SHE MUST LAST ONE MORE SECOND WITHOUT BURNING' : m === 'result' && g.why && g.mt > 0.7 ? g.why : m === 'over' && g.mt > 1.5 ? (g.once ? 'PRESS ANYTHING TO GO ON' : g.leave ? 'SPACE FOR SECONDS. ESC TO LEAVE' : 'SPACE FOR SECONDS') : '';
