@@ -1,0 +1,9 @@
+// Test bench for the live cast. ?who=rosa &f=moods,extras,smug &look= &z= &w= &h= &cols= &run=seconds(live before the picture) &from=mood(act from it) &bit= &talk=
+import { create as encora } from '/src/art/encora/index.js';
+const q = new URLSearchParams(location.search), n = (k, d) => (q.has(k) ? +q.get(k) : d), cv = document.getElementById('c'), c = cv.getContext('2d'), whos = (q.get('who') || 'rosa').split(','), C = { encora: { create: encora, BUST: 172, FOOT: 0, SCALE: 0.68 } };
+for (const w of whos) if (w !== 'encora') C[w] = (await import('/src/art/cast/' + w + '/index.js'))[w];
+const f1 = (q.get('f') || 'neutral').split(',').flatMap((f) => (f === 'moods' ? C[whos[0]].MOODS : f === 'extras' ? C[whos[0]].EXTRAS : [f])), list = whos.flatMap((w) => f1.map((f) => [w, f])), W = n('w', 440), H = n('h', 560), cols = n('cols', 4), z = n('z', 1);
+cv.width = W * Math.min(cols, list.length); cv.height = H * Math.ceil(list.length / cols); window.C = C;
+list.forEach(([w, f], i) => { const K = C[w], her = K.create({ seed: 3 + i }), k = z * K.SCALE, look = q.get('look') || ''; her.settle(q.get('from') || f, { look, t: n('t', 2.4), talk: n('talk', 0) }); if (q.get('bit')) her.event({ type: 'bit', name: q.get('bit') }); for (let j = 0; j < n('run', 0) * 60; j++) her.update(1 / 60, { mood: q.get('from') ? f : undefined, look, talk: n('talk', 0) });
+  const X = W * (i % cols), Y = H * Math.floor(i / cols); c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip(); c.fillStyle = her.S.p.bg; c.fillRect(X, Y, W, H); her.draw(c, { x: X + W / 2 + n('x', 0), y: Y + H - K.BUST * k + K.FOOT * z + n('y', 0), scale: k, lw: n('lw', 1.4), floor: K.BUST }); c.restore(); if (!q.has('bare')) { c.font = 'bold 20px sans-serif'; c.fillStyle = '#fff'; c.fillText(f, X + 10, Y + H - 12); } });
+window.ready = true;

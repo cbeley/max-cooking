@@ -1,0 +1,8 @@
+// What a frame of each portrait costs at 1280x720 in a software canvas, pixels included. node docs/pitches/cast/perf.mjs rosa max ...
+import { open } from '../final/shot.mjs';
+const L = await open('docs/pitches/cast/index.html', 1280, 720), who = process.argv.slice(2); await L.p.goto(L.url('who=' + who.join(',') + ',encora')); await L.p.waitForFunction('window.ready');
+console.log(JSON.stringify(await L.p.evaluate(async (who) => {
+  const E = (await import('/src/art/encora/index.js')).portrait, cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; const c = cv.getContext('2d', { alpha: false, willReadFrequently: true }), res = {}; let t = 0;
+  const time = (name, f, o) => { const T = []; for (let i = 0; i < 480; i++) { t += 1 / 60; c.setTransform(0.8, 0, 0, 0.8, 0, 0); c.fillStyle = '#128078'; c.fillRect(0, 0, 1600, 900); const a = performance.now(); c.save(); c.translate(800, 880); f(c, { t, mood: 'neutral', ...o(i) }); c.restore(); c.getImageData(5, 5, 1, 1); if (i > 30) T.push(performance.now() - a); } T.sort((a, b) => a - b); res[name] = `median ${T[T.length >> 1].toFixed(1)}  95% ${T[Math.floor(T.length * 0.95)].toFixed(1)}  mean ${(T.reduce((a, b) => a + b) / T.length).toFixed(1)}`; }, MO = ['neutral', 'happy', 'angry', 'sad', 'shocked', 'smug', 'love'];
+  for (const w of who) { const f = C[w].portrait; time(w + ' talking, all moods', f, (i) => ({ mood: MO[(i / 60 | 0) % 7], talk: 0.1 + (i % 20) / 22 })); time(w + ' listening', f, () => ({ talk: 0 })); } time('encora talking', E, (i) => ({ mood: MO[(i / 60 | 0) % 7], talk: 0.1 + (i % 20) / 22 })); return res;
+}, who), null, 1)); await L.close();

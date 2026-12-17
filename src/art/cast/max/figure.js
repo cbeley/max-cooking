@@ -1,0 +1,45 @@
+// MAX, PUT TOGETHER: a coat hanger in an apron. Hat, hair and egg all run late on their own springs.
+import { clamp, lerp, loop, tube, brush, dot, push, pop, frame, unframe, gather } from '../../encora/ink.js';
+import { start, headMatrix, bender, headAt, chestAt, armOf, armLine, hand, mirror } from '../kit/parts.js';
+import { ear, faceShape, features, brow } from './head.js';
+
+const { sin, cos, abs, max, min } = Math;
+// Spikes: [root x, y, tip x, y, half width]. Behind the ears first, then the ones that fall out of the hat.
+const BACK = [[-84, 34, -150, 70, 20], [-92, 2, -176, 20, 22], [-94, -32, -182, -36, 24], [-84, -64, -158, -88, 22], [84, 34, 148, 66, 20], [92, 2, 178, 14, 22], [94, -32, 184, -42, 24], [84, -64, 156, -94, 22]], FRONT = [[-78, -90, -126, -18, 18], [-60, -104, -92, -42, 20], [-34, -116, -50, -36, 22], [-2, -122, 6, -42, 25], [34, -118, 60, -50, 24], [66, -108, 104, -44, 20], [84, -92, 126, -34, 15]];
+function spikes(s, L, lift) {
+  const { p, v, t, b1, b2 } = s, e = v.hair, each = (f) => L.forEach(([x, y, X, Y, w], i) => { const d = X < 0 ? -1 : 1, q = sin(t * 5 + i * 2) * 3 * s.m.sway; X += b1.x * 0.5 + b2.x * 0.3 + q; Y += b1.y * 0.4 + q * 0.6; if (lift) { Y -= e * 30; X += d * e * 14; } else { X += d * e * 26; Y -= e * (40 + i % 4 * 12); } f(x, y, X, Y, w, i); });
+  const sp = (x, y, X, Y, w, k) => { const dx = X - x, dy = Y - y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w * k, ny = dx / l * w * k, mx = x + dx * 0.5, my = y + dy * 0.5; loop([[x + nx, y + ny], [mx + nx * 0.8, my + ny * 0.8 + 3], [X, Y, 1], [mx - nx * 0.66, my - ny * 0.66 + 3], [x - nx, y - ny]], 0, k > 0.9 ? 5.2 : 0, 4); };
+  gather(p.hair, 1, () => { each((x, y, X, Y, w) => sp(x, y, X, Y, w, 1)); if (lift) loop([[-96, -66], [-72, -122], [0, -146], [72, -126], [96, -66], [44, -88], [-40, -86]], 0, 5.2); else dot(0, -30, 104, 92, 0, 5.2); });
+  gather(p.hairD, 0, () => each((x, y, X, Y, w) => sp(x + 2, y + 7, lerp(x, X, 0.86), lerp(y, Y, 0.86) + 4, w, 0.42))); gather(p.hairH, 0, () => each((x, y, X, Y, w) => brush([[lerp(x, X, 0.14), lerp(y, Y, 0.14) - w * 0.5], [lerp(x, X, 0.5), lerp(y, Y, 0.5) - w * 0.34], [lerp(x, X, 0.85), lerp(y, Y, 0.85) - 1]], 7, null, 0.2, 0.05, 4)));
+}
+/** The hat. It has been in two fires and will tell you about neither. */
+function hat(s) {
+  const { p, v, b1, b2, t } = s, h = v.hat, x = b2.x * 0.5, y = b2.y * 0.7 - max(0, h) * 34, f = max(0, -h); push(12 + b1.x * 0.12, -106 + b1.y * 0.15 - max(0, h) * 15, 0.15 + b1.x * 0.002 + h * 0.03, 0.92);
+  const P = [[-86, -20], [-120, -62 + f * 20], [-122 + x * 0.6, -116 + y * 0.6 + f * 50], [-74 + x, -152 + y + f * 60], [-30 + x, -150 + y + f * 50], [8 + x * 1.1, -176 + y + f * 60], [70 + x * 1.1, -168 + y + f * 66], [116 + x, -128 + y * 0.8 + f * 50], [122 + x * 0.5, -72 + f * 34], [86, -20]]; loop(P, p.trim, 6.2);
+  loop([[92, -26], [116 + x * 0.5, -72 + f * 34], [110 + x, -124 + y * 0.8 + f * 50], [74 + x, -158 + y + f * 66], [86 + x, -110 + y * 0.7 + f * 40], [62, -66], [40, -24]], p.trimS, 0); brush([[-48, -30], [-52 + x * 0.3, -80 + f * 20], [-64 + x * 0.6, -112 + y * 0.5 + f * 44]], 7, p.trimS, 0.8, 0.1); brush([[6, -30], [8 + x * 0.3, -80 + f * 20], [2 + x * 0.7, -128 + y * 0.5 + f * 50]], 7, p.trimS, 0.8, 0.1); brush([[-104, -70 + f * 20], [-106 + x * 0.6, -110 + y * 0.6 + f * 50], [-72 + x, -138 + y + f * 60]], 8, '#ffffff');
+  push(56 + x * 0.9, -128 + y * 0.8 + f * 50, 0.3); loop([[-22, 2], [-12, -16], [4, -12], [18, -19], [24, 2], [12, 16], [-6, 12], [-16, 17]], '#b07a3c', 0); loop([[-13, 1], [-6, -9], [5, -7], [13, -10], [15, 2], [6, 9], [-6, 8]], p.ink, 0); brush([[2, -16], [6 + sin(t * 3) * 5, -34], [sin(t * 3 + 1) * 8, -52]], 6, p.trimS, 0.3, 0.1); pop(); // a scorch, still thinking about it
+  loop([[-94, -38], [0, -50], [94, -38], [98, -2], [94, 18], [0, 4], [-94, 18], [-98, -2]], p.cloth, 5.6); loop([[40, -46], [93, -37], [96, 0], [92, 15], [46, 6]], p.clothS, 0); brush([[-84, -28], [-40, -37], [4, -39]], 6, p.clothH); pop();
+}
+function torso(s) {
+  const { v, p, t } = s, ch = chestAt(s), h = headAt(s), sh = v.sh, br = sin(t * 3) * 1.6; push(ch.x, ch.y, ch.a, ch.s * (1 - v.bsq * 0.6), ch.s * (1 + v.bsq)); loop(mirror([[26, -92 - sh], [62, -82 - sh], [104, -66 - sh], [122, -36 - sh], [112, 10], [98, 80], [94, 160], [104, 240], [112, 360]]), p.trim, 6);
+  loop([[98, -66 - sh, 1], [118, -34 - sh], [108, 10], [94, 80], [90, 160], [100, 240], [108, 360, 1], [40, 360, 1], [46, 160], [60, 40]], p.trimS, 0); for (const q of [-1, 1]) brush([[q * 88, 40], [q * 80, 76], [q * 86, 112]], 5, p.trimS);
+  for (const q of [-1, 1]) { tube([[q * 60, -88 - sh, 10], [q * 64, -30 - sh, 10], [q * 60, 30, 10]], p.cloth, 5); brush([[q * 60 - 4, -70 - sh], [q * 64 - 4, -24 - sh], [q * 60 - 4, 14]], 4, p.clothH); } loop([[-70, 12 + br, 1], [0, 20 + br], [70, 12 + br, 1], [78, 80], [100, 130], [104, 240], [110, 380], [-110, 380], [-104, 240], [-100, 130], [-78, 80]], p.cloth, 5.6); loop([[36, 20 + br], [67, 16 + br, 1], [75, 82], [97, 132], [101, 240], [106, 380], [56, 380], [50, 160]], p.clothS, 0); brush([[-62, 22 + br], [-20, 28 + br], [24, 27 + br]], 5, p.clothH);
+  loop([[-48, 92], [0, 98], [48, 92], [46, 146], [34, 160], [-34, 160], [-46, 146]], p.cloth, 4.6); brush([[-40, 104], [0, 110], [40, 104]], 4, p.clothS); push(26, 92, 0.12); tube([[0, 24, 5], [0, -22, 4]], p.steel, 4, 2); loop([[-11, -20], [-11, -46], [11, -46], [11, -20], [0, -13]], p.steel, 4); for (const q of [-3.6, 3.6]) brush([[q, -46], [q, -30]], 3.4, p.ink, 0.9, 0.9, 2); pop(); // a fork for emergencies
+  starShape2(p, -34, 56); pop(); const c = ch, nx = h.x - sin(h.a) * 100 * h.s, ny = h.y + 100 * h.s; tube([[c.x + sin(c.a) * 60, c.y - 60 * c.s - sh, 31 * c.s], [lerp(c.x, h.x, 0.5), (c.y - 78 * c.s + ny) / 2, 26], [nx, ny, 28 * h.s]], p.skin, 5.5); loop([[nx - 29 * h.s, ny - 8], [nx + 29 * h.s, ny - 8], [nx + 28 * h.s, ny + 70 * h.s], [nx + 6, ny + 72 * h.s], [nx - 28 * h.s, ny + 50 * h.s]], p.skinS, 0);
+  push(ch.x, ch.y - sh, ch.a, ch.s); loop([[-8, -38, 1], [-34, 10], [-26, 34, 1], [2, 4], [16, 40, 1], [34, 14], [12, -36, 1]], p.cloth, 5); brush([[4, -26], [16, 2], [18, 24]], 8, p.clothS); tube([[-60, -78, 12], [-30, -56, 16], [0, -50, 17], [30, -56, 16], [60, -78, 12]], p.cloth, 5); brush([[-52, -78], [-26, -62], [4, -57]], 5, p.clothH); dot(2, -42, 13, 12, p.cloth, 4.6); pop();
+}
+const starShape2 = (p, x, y) => { push(x, y, -0.14); loop([[-24, -15], [24, -15], [26, 13], [-25, 15]], p.gold, 4.4, 3); brush([[-15, -5], [14, -5]], 5, p.ink, 0.9, 0.7, 2); brush([[-15, 5], [2, 5]], 5, p.ink, 0.9, 0.7, 2); pop(); };
+function arm(s, A, part) {
+  const { p } = s, { at, off, z } = armLine(A), sd = A.side; if (part !== 2) { tube([at(0.2, 21), at(0.45, 19), at(0.6, 20), at(0.8, 17), at(1, 13)], p.skin, 5.4); brush([off(0.3, 13 * sd), off(0.6, 13 * sd), off(0.94, 8 * sd)], 9, p.skinS); tube([at(-0.05, 25), at(0.1, 33), at(0.26, 31), at(0.36, 30)], p.trim, 5.6); brush([off(0.06, 20 * sd), off(0.2, 20 * sd), off(0.34, 18 * sd)], 12, p.trimS); tube([off(0.36, -29), off(0.37, 0), off(0.36, 29)].map((q) => [q[0], q[1], 8 * z]), p.trim, 4.8, 4); }
+  if (part === 1) return; if (part === 2) tube([at(0.6, 20), at(0.8, 17), at(1, 13)], p.skin, 5.4); if (A.L) { const q = off(0.68, 0); push(q[0], q[1], 0.7); tube([[-15, 0, 7], [15, 0, 7]], '#ffe2b0', 3.8, 2); pop(); } else tube([off(0.9, -17), off(0.91, 0), off(0.9, 17)].map((q) => [q[0], q[1], 6]), p.gold, 4.2, 4);
+}
+/** The spatula, and an egg with a life of its own. */
+function spatula(s) {
+  const { p, b2, t, v } = s; tube([[0, 58, 8], [0, -30, 7]], p.cloth, 5, 2); brush([[-3, 50], [-3, -20]], 4, p.clothH, 0.8, 0.8, 2); tube([[0, -34, 4], [0, -82, 4]], p.steel, 4.6, 2); loop([[-30, -80, 1], [-36, -146], [-28, -158, 1], [28, -158, 1], [36, -146], [30, -80, 1], [0, -74]], p.steel, 5.4); loop([[10, -78], [28, -84, 1], [33, -146], [26, -155, 1], [12, -155]], p.steelS, 0); for (const x of [-15, 0, 15]) tube([[x, -142, 3.4], [x, -98, 3.4]], p.ink, 0, 2);
+  const w = b2.x * 0.5 + sin(t * 8) * 4, y = b2.y * 0.8 + v.shake * sin(t * 30) * 6; loop([[-40, -152 + y * 0.2], [-46 - w * 0.4, -172 + y], [-18, -184 + y], [14, -180 + y], [44 - w * 0.4, -174 + y], [42, -154], [50 + w * 0.6, -130 - y], [36 + w * 0.5, -122 - y], [30, -146], [-4, -144], [-26, -140]], '#fffdf4', 5); dot(-2 - w * 0.2, -167 + y, 17, 14, '#ffb514', 4); dot(-7 - w * 0.2, -171 + y, 5, 4, '#fff3a8');
+}
+export function figure(c, s, o) {
+  start(c, s, o); const m = headMatrix(s), b = bender(s), AL = armOf(s, -1), AR = armOf(s, 1), { p, v } = s, H = { col: p.skin, shade: p.skinS, nail: null, fat: 1.16 }, held = v.prop > 0.5 ? () => spatula(s) : null;
+  frame(m, b); spikes(s, BACK); unframe(); torso(s); for (const A of [AL, AR]) { if (A.over) { if (v.lean < 0.8 || !A.front) arm(s, A, 1); } else { arm(s, A); hand(s, A, { ...H, held: A.L ? null : held }); } }
+  frame(m, b); ear(s, -1); ear(s, 1); faceShape(s); features(s); spikes(s, FRONT, 1); hat(s); brow(s, -1); brow(s, 1); unframe(); for (const A of [AL, AR]) if (A.over) { arm(s, A, 2); hand(s, A, { ...H, held: A.L ? null : held }); }
+}
