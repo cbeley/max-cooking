@@ -5,7 +5,7 @@ const box = { MAX: loadGame() };
 const { cast = {}, scenes = {}, barks = {}, finale = [] } = box.MAX.STORY || {};
 const errors = [], ok = (c, m) => { if (!c) errors.push(m); }, str = (v) => typeof v === 'string' && v.trim().length > 0;
 const MOODS = ['neutral', 'happy', 'angry', 'sad', 'shocked', 'smug', 'tipsy', 'love'], WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
-const LINE = 90, BARK = 45, DERIVED = ['max', 'trick', 'hurry', 'win', 'lose'];
+const LINE = 90, BARK = 45, DERIVED = ['max', 'trick', 'hurry', 'win', 'lose', 'dare', 'dare_won', 'dare_burnt', 'dare_safe', 'ignored', 'sauced']; // the last six: Encora in the kitchen (src/ui/encora)
 const clean = (t, at) => { ok(/^[\x20-\x7e]*$/.test(t), `${at}: plain ASCII only`); ok(t === t.trim() && !/ {2}/.test(t), `${at}: stray spaces`); };
 
 // cast

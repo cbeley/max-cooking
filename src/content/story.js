@@ -479,6 +479,13 @@
       taco_in: ['Is that a taco, or am I sauced?'],
       taco_catch: ['I only asked for ONE taco!', 'TACO! The old gods are smiling!'],
       taco_miss: ['There were two. You missed both.'],
+      // Her kitchen dare (MAX-089, src/ui/encora): she whispers at MAX, and answers what you did with it.
+      dare: ['One more second...', 'Leave it. One more second.', 'Wait for my tiny pupils. Then grab.', 'Hold your nerve, darling. Just one more.'],
+      dare_won: ['ONE more second! Double, darling!', 'You waited! I could kiss you twice!', 'THAT is how seconds are done!'],
+      dare_burnt: ['That was two seconds. My fault.', 'Too long! It always comes out twice.', 'Ah. One second too greedy.'],
+      dare_safe: ['Coward. Gorgeous coward.', 'Safe. How dull. I adore you anyway.', 'Next time. One more second.'],
+      ignored: ['Hello? Goddess over here?', 'I am being ignored. Twice.', 'Nobody ever looks at the corner.'],
+      sauced: ['Another gravy! For luck!', 'Whoo! Who moved the kitchen?', 'I am fine. We are BOTH fine.'],
       maxready: ['Psst. I left you a miracle. Use it.'],
       maxstart: ['Divine intervention! Mind the hem!'],
       boss_warn: ['Duck! Not the geese! YOU! Duck!'],

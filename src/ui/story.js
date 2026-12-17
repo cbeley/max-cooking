@@ -128,6 +128,7 @@
   function bark(ev) {
     const r = REACT[ev]; if (!r || !wanted()) return; if (MAX.game.frozen || ui.countdown > 0) { waiting = ev; return; } pal.mood = r.mood; pal.t = 0; // the face always reacts, even when there is nothing to say
     if (hush > 0 && ev !== 'boss_warn') return; if (say ? r.rank <= say.rank : quiet < r.gap) return; if (Math.random() > r.how) return; const b = choose(ev); if (!b) return;
+    if (b.who === 'encora' && MAX.encora && MAX.encora.live()) { MAX.encora.say(b.text, r.mood); quiet = 0; return; } // she is in the kitchen and says it herself (MAX-089)
     pal = { who: b.who, mood: r.mood, t: 0, swap: pal.who === b.who ? 1 : 0 }; say = { text: b.text, t: 0, rank: r.rank, life: Math.max(2.4, b.text.length * 0.075) }; quiet = 0;
   }
   /** Nobody is standing, ordering or shouting where the words would go. */
@@ -144,11 +145,13 @@
     at(c, bx - 14, by, 0, a, () => { c.translate(14, 0); const tail = () => { c.beginPath(); c.moveTo(4, -10); c.lineTo(-18, 6); c.lineTo(4, 14); c.closePath(); }; tail(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = OUT; c.stroke(); rr(c, 0, -bh / 2, bw, bh, 18, '#fff', 5); tail(); c.fillStyle = '#fff'; c.fill(); ln.forEach((s, i) => txt(c, s, bw / 2, (i - (ln.length - 1) / 2) * z * 1.14 + 1, z, { body: true })); });
   }
   const hear = (ev, when) => MAX.on(ev, (d) => { if (!when || when(d || {})) bark(ev); });
-  MAX.on('shiftstart', () => { say = null; waiting = null; quiet = 9; hush = bossTalk = 0; const who = around('encora') ? 'encora' : 'rosa'; pal = { who, mood: 'neutral', t: 0 }; bark('shiftstart'); });
+  MAX.on('shiftstart', () => { say = null; waiting = null; quiet = 9; hush = bossTalk = 0; const who = around('encora') && !(MAX.encora && MAX.encora.wanted()) ? 'encora' : 'rosa'; pal = { who, mood: 'neutral', t: 0 }; bark('shiftstart'); });
   MAX.on('serve', (d) => { if (d.trick) bark('trick'); else if (d.q === 'max') bark('max'); }); MAX.on('tick', (d) => { if (d.left === 10) bark('hurry'); }); MAX.on('shiftend', (d) => { if (d.stars > 0) { say = null; bark('win'); } });
   MAX.on('boss_attack', () => { bossTalk = 3.6; }); MAX.on('boss_in', () => { bossTalk = 3.6; }); MAX.on('boss_warn', () => { hush = 1.5; bark('boss_warn'); });
   hear('combo', (d) => d.n > 0 && d.n % 5 === 0); hear('combobreak', (d) => d.n >= 4); hear('extinguish', (d) => d.done); hear('catch', (d) => d.hand !== false);
   for (const ev of ['burnt', 'fire', 'customer_lost', 'wrong', 'bump', 'maxready', 'maxstart', 'taco_in', 'taco_catch', 'taco_miss', 'boss_hit', 'gimmick']) hear(ev);
 
-  MAX.story = { begin, before, down, after, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
+  /** One of who's lines for ev, not one of the last ten said. */
+  const lineOf = (who, ev) => { const all = (S.barks[who] || {})[ev]; if (!all) return null; const fresh = all.filter((s) => !recent.includes(s)), text = K.pick(fresh.length ? fresh : all); recent.push(text); if (recent.length > 10) recent.shift(); return text; };
+  MAX.story = { around, lineOf, begin, before, down, after, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
 })();
