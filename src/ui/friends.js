@@ -47,28 +47,29 @@
     if (full > 0) { c.save(); heartPath(c, x, y, s); c.clip(); const top = y + s * 0.95 - full * s * 1.9; c.fillStyle = o.fill || C.pink; c.fillRect(x - s * 1.5, top, s * 3, s * 3); c.fillStyle = 'rgba(255,255,255,.45)'; if (full < 1) c.fillRect(x - s * 1.5, top, s * 3, Math.max(2, s * 0.12)); c.restore(); }
     if (o.shine !== false) { c.beginPath(); c.arc(x - s * 0.45, y - s * 0.3, s * 0.18, 0, TAU); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
   }
-  const SEAT = { x: 1522, y: 198, gap: 104, r: 36 };
+  const SEAT = { x: 1464, y: 160, gap: 50, r: 22 }; // a row under the score, clear of the combo badge and the upgrade icons
+  const seatAt = (i) => ({ x: SEAT.x + i * SEAT.gap, y: SEAT.y });
   function update(dt) {
     if (!ses && !last) return; if (ses) { ses.t += dt; ses.hint -= dt; }
     for (const who in fx) { const f = fx[who], want = progress(who); f.bump = Math.max(0, f.bump - dt * 3); f.shown += (want - f.shown) * Math.min(1, dt * 5); if (want < f.shown - 0.5) f.shown = want; for (const a of f.adds) a.t += dt; f.adds = f.adds.filter((a) => a.t < 1.3);
-      if (f.pop) { if (f.pop < 0.02) { sfx('star'); if (MAX.fx) MAX.fx.burst('stars', SEAT.x, SEAT.y + ses_i(who) * SEAT.gap, {}); } f.pop += dt; if (f.pop > 2.6) f.pop = 0; } }
+      if (f.pop) { if (f.pop < 0.02) { sfx('star'); if (MAX.fx) MAX.fx.burst('stars', seatAt(ses_i(who)).x, SEAT.y, {}); } f.pop += dt; if (f.pop > 2.6) f.pop = 0; } }
   }
   const ses_i = (who) => Math.max(0, (last ? last.seats : []).indexOf(who));
   /** The counter in the right margin: three faces, a heart each that fills as plates go out. */
   function drawSeats(c) {
     const g = MAX.game; if (!last || !g || !g.level || ui.screen || g.mode !== 'play' && g.mode !== 'play:scene') return;
     last.seats.forEach((who, i) => {
-      const x = SEAT.x, y = SEAT.y + i * SEAT.gap; if (!who) { c.beginPath(); c.arc(x, y, SEAT.r, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); return; }
+      const { x, y } = seatAt(i); if (!who) { c.beginPath(); c.arc(x, y, SEAT.r, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); return; }
       const f = seatFx(who), b = f.bump, pop = f.pop;
       at(c, x, y, 0, 1 + b * 0.16, () => vn.face(c, who, 0, 0, SEAT.r, { mood: pop ? 'love' : b > 0.3 ? 'happy' : 'neutral', look: lookOf(who) }));
-      if (i === 0) { rr(c, x - 34, y - SEAT.r - 16, 68, 20, 9, C.yellow, 3); txt(c, 'SAVED', x, y - SEAT.r - 6, 13, { fill: OUT, lw: 0 }); }
-      const hs = 15 * (1 + (pop ? Math.max(0, 1 - pop * 1.2) * 1.2 : 0) + b * 0.12); heartMeter(c, x + 30, y + 28, hs, pop ? 1 : f.shown);
-      for (const a of f.adds) { const k = a.t / 1.3; c.globalAlpha = 1 - k * k; txt(c, '+' + a.n, x - 52, y - 8 - k * 46, a.found ? 30 : 24, { fill: a.found ? C.yellow : C.pink }); c.globalAlpha = 1; }
-      if (pop && pop < 2.6) { const k = backOut(pop / 0.3) * clamp((2.6 - pop) / 0.25, 0, 1); at(c, x - 200, y, -0.04, Math.max(0.01, k), () => { panel(c, -150, -36, 300, 72, C.pink, { r: 22, drop: 6 }); txt(c, 'HEART FILLED!', 0, -10, 26, { fill: C.yellow, max: 270 }); txt(c, nameOf(who) + ' wants a word', 0, 18, 18, { body: true, fill: '#fff', max: 270 }); }); }
+      if (i === 0) { rr(c, x - 24, y + SEAT.r - 2, 48, 16, 7, C.yellow, 2.5); txt(c, 'SAVED', x, y + SEAT.r + 6, 11, { fill: OUT, lw: 0 }); }
+      const hs = 10 * (1 + (pop ? Math.max(0, 1 - pop * 1.2) * 1.6 : 0) + b * 0.15); heartMeter(c, x + 17, y + 15, hs, pop ? 1 : f.shown);
+      for (const a of f.adds) { const k = a.t / 1.3; c.globalAlpha = 1 - k * k; txt(c, '+' + a.n, x, y + 40 + k * 40, a.found ? 30 : 24, { fill: a.found ? C.yellow : C.pink }); c.globalAlpha = 1; }
+      if (pop && pop < 2.6) { const k = backOut(pop / 0.3) * clamp((2.6 - pop) / 0.25, 0, 1); at(c, 1440, 238, -0.04, Math.max(0.01, k), () => { panel(c, -150, -36, 300, 72, C.pink, { r: 22, drop: 6 }); txt(c, 'HEART FILLED!', 0, -10, 26, { fill: C.yellow, max: 270 }); txt(c, nameOf(who) + ' wants a word', 0, 18, 18, { body: true, fill: '#fff', max: 270 }); }); }
     });
     // The saved friend's hint, for a few seconds at the start
     const who = last.seats[0]; if (ses && who && ses.hint > 0 && !st().found[who] && !ui.countdown) {
-      const k = clamp(ses.hint / 0.3, 0, 1) * backOut((6.5 - ses.hint) / 0.3); at(c, SEAT.x - 60, SEAT.y + 2, 0, Math.max(0.01, k), () => {
+      const k = clamp(ses.hint / 0.3, 0, 1) * backOut((6.5 - ses.hint) / 0.3); at(c, SEAT.x - 34, SEAT.y + 2, 0, Math.max(0.01, k), () => {
         const w = 380; rr(c, -w, -44, w, 88, 20, '#fff', 5); c.beginPath(); c.moveTo(-6, -12); c.lineTo(16, 0); c.lineTo(-6, 12); c.fillStyle = '#fff'; c.fill();
         txt(c, 'FAVOURITE?', -w / 2, -26, 17, { fill: C.pink, lw: 0 }); para(c, B[who].hint, -w / 2, 6, 19, w - 30, { fill: OUT, lines: 2, middle: true });
       });
@@ -150,11 +151,11 @@
   // ================= RESULTS: the three bars =================
   S.on('results', (c) => {
     const d = ui.data; if (!last || ui.age < 0.8) return; const seats = last.seats, k = easeOut((ui.age - 0.8) / 0.5);
-    const box = d.endless ? { x: 30, y: 200, w: 300, h: 420, col: true } : { x: 112, y: 632, w: 656, h: 112 };
+    const box = d.endless ? { x: 30, y: 200, w: 300, h: 420, col: true } : { x: 112, y: 626, w: 656, h: 88 };
     c.save(); c.globalAlpha = clamp((ui.age - 0.8) / 0.3, 0, 1); panel(c, box.x, box.y, box.w, box.h, '#4a1c5c', { r: 22, drop: 6 });
     seats.forEach((who, i) => {
       const x = box.col ? box.x + 70 : box.x + 72 + i * 210, y = box.col ? box.y + 80 + i * 130 : box.y + box.h / 2; if (!who) { txt(c, '-', x, y, 30); return; }
-      vn.face(c, who, x, y, 38, { mood: last.gain[who] ? 'happy' : 'neutral', look: lookOf(who) });
+      vn.face(c, who, x, y, box.col ? 38 : 32, { mood: last.gain[who] ? 'happy' : 'neutral', look: lookOf(who) });
       const p = progress(who), full = last.filled.includes(who), bx = x + 48, bw = 110; rr(c, bx, y + 2, bw, 16, 8, '#2b1030', 3); if (p > 0) rr(c, bx, y + 2, Math.max(16, bw * p * k), 16, 8, full ? C.yellow : C.pink);
       txt(c, '+' + (last.gain[who] || 0), bx + bw / 2, y - 18, 28, { fill: C.yellow, max: bw });
       if (full && ui.age > 1.4) at(c, bx + bw + 8, y + 10, 0, backOut((ui.age - 1.4) / 0.3) * (reduced() ? 1 : 1 + Math.sin(ui.t * 6) * 0.08), () => heartMeter(c, 0, 0, 14, 1, { fill: C.yellow }));
