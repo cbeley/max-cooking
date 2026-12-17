@@ -4,6 +4,7 @@
 //        --res passes ?res= to the game (src/app/view.js): a fixed backing scale, or auto to run the frame governor, which is off under automation
 //        node tools/perf.mjs --mem [--minutes 20]       memory over a long endless run (Chromium only; drives the sim faster than real time)
 //        node tools/perf.mjs --cold                     first-seen-sprite hitches: frames right after the sprite cache is emptied
+//        node tools/perf.mjs --start [--kbps 1600]       start-up: from file://, then over gzip HTTP throttled to --kbps: bytes, page loaded, first frame, title ready
 //        node tools/perf.mjs --ablate [--frames 90]     full cost of a frame (drawing plus the canvas finishing its raster), then the same with one part
 //                                                       switched off at a time: the difference is what that part costs. Frames are driven by hand, so it is precise
 // CAUTION: this container renders in software. Compare numbers between runs here, do not read them as Mac numbers.
@@ -23,6 +24,9 @@ async function launch() {
   const o = engine === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--js-flags=--expose-gc', '--enable-precise-memory-info'] } : {};
   const b = await pw[engine].launch(o), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr }), pg = await ctx.newPage(), errs = [];
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', (e) => errs.push(e.message));
+  // Canvas bitmaps live outside the JS heap: keep a weak list of every canvas the game makes, to add up their pixels later
+  await pg.addInitScript(() => { const all = (window.__canvases = []), make = document.createElement.bind(document); document.createElement = (t, o) => { const e = make(t, o); if (String(t).toLowerCase() === 'canvas') all.push(new WeakRef(e)); return e; };
+    window.__canvasMB = () => { let px = 0, n = 0; for (const r of all) { const c = r.deref(); if (c && c.width * c.height > 0) { px += c.width * c.height; n++; } } const g = document.getElementById('game'); return { n, MB: +((px * 4) / 1048576).toFixed(1), screenMB: +((g.width * g.height * 4) / 1048576).toFixed(1) }; }; });
   await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0' + (arg('res') ? '&res=' + arg('res') : '')); await pg.waitForTimeout(600);
   return { b, pg, errs };
 }
@@ -60,11 +64,30 @@ if (has('mem')) {
     const count = () => ({ items: g.items.length, customers: g.customers.length, chefs: g.chefs.length, hazards: (g.hazards || []).length });
     for (let m = 0; m <= minutes; m++) {
       if (m) for (let i = 0; i < 3600; i++) { g.frozen = false; if (g.mode !== 'play') { g.mode = 'play'; } g.timeLeft = Math.max(g.timeLeft || 0, 60); if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
-      gc(); await new Promise((r) => setTimeout(r, 50)); gc(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), wave: g.wave, score: g.score, mode: g.mode, ...count() });
+      gc(); await new Promise((r) => setTimeout(r, 50)); gc(); const cv = __canvasMB(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), canvases: cv.n, canvasMB: cv.MB, wave: g.wave, score: g.score, mode: g.mode, ...count() });
     } return rows;
   }, [minutes]);
   for (const r of out) console.log(JSON.stringify(r)); const d = out[out.length - 1].heapMB - out[Math.min(3, out.length - 1)].heapMB;
   console.log(`JS heap change from minute 3 to ${minutes}: ${d >= 0 ? '+' : ''}${d.toFixed(1)} MB (note: canvas/sprite bitmaps are not in the JS heap)`); if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(errs.length ? 1 : 0);
+}
+if (has('start')) {
+  const http = await import('node:http'), zlib = await import('node:zlib'), fs = await import('node:fs');
+  const file = await ensureBuilt(), raw = fs.readFileSync(file), gz = zlib.gzipSync(raw, { level: 9 }), kbps = +arg('kbps', 1600);
+  const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' }); r.end(gz); }).listen(0);
+  const port = srv.address().port, b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] });
+  console.log(`page ${(raw.length / 1024).toFixed(0)} KB, gzip ${(gz.length / 1024).toFixed(0)} KB`);
+  for (const [label, url, throttle] of [['file://', pathToFileURL(file).href, 0], ['http gzip, unthrottled', `http://127.0.0.1:${port}/`, 0], [`http gzip at ${kbps} kbit/s, 150 ms`, `http://127.0.0.1:${port}/`, kbps]]) {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }), pg = await ctx.newPage();
+    if (throttle) { const cdp = await ctx.newCDPSession(pg); await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (throttle * 1000) / 8, uploadThroughput: 100000 }); }
+    await pg.addInitScript(() => { window.__t = { frames: [] }; const raf = window.requestAnimationFrame.bind(window); let n = 0; const tick = (t) => { if (n++ < 3 || window.__t.frames.length < 3) window.__t.frames.push(performance.now()); if (n < 400) raf(tick); }; raf(tick);
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) (window.__t.long ||= []).push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); });
+    await pg.goto(url + '?splash=0', { waitUntil: 'load', timeout: 120000 });
+    const r = await pg.evaluate(async () => { const t0 = performance.now(); while (!(window.MAX && MAX.ui && MAX.ui.screen === 'title') && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 20)); await new Promise((r) => setTimeout(r, 3000));
+      const nav = performance.getEntriesByType('navigation')[0]; return { response: Math.round(nav.responseEnd), dom: Math.round(nav.domContentLoadedEventEnd), load: Math.round(nav.loadEventEnd), firstFrame: Math.round(window.__t.frames.find((f) => f > nav.domContentLoadedEventStart) || 0), long: window.__t.long || [], heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null }; });
+    console.log(`${label.padEnd(34)} bytes in ${String(r.response).padStart(6)} ms | script run, page ready ${String(r.dom).padStart(6)} ms | first frame ${String(r.firstFrame).padStart(6)} ms | JS heap ${r.heapMB} MB | long tasks (start ms, length ms): ${r.long.slice(0, 8).map((x) => x.join('+')).join(' ')}`);
+    await ctx.close();
+  }
+  srv.close(); await b.close(); process.exit(0);
 }
 if (has('ablate')) {
   // Parts that can be switched off from outside. Each entry: label and a function body run in the page that returns an undo function.
