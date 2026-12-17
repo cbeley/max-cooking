@@ -62,6 +62,7 @@ const shapeOf = (v, path = '', out = []) => {
 };
 const SHAPES = {
   1: 'version:number|epoch:number|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|best:object|crowns:object|difficulty:string|players:number|cook:object|facts:object|run.cleared:object|run.upgrades:array|bossLosses:object|endless:array|learned:object|totals.maxes:number|totals.serves:number|totals.shifts:number|story.met:object|story.seen:object',
+  2: 'best:object|bonds.found:object|bonds.looks:object|bonds.opened:object|bonds.pts:object|bonds.seat:string|bonds.title:string|bossLosses:object|cook:object|crowns:object|difficulty:string|endless:array|epoch:number|facts:object|learned:object|players:number|run.cleared:object|run.upgrades:array|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|story.met:object|story.seen:object|totals.maxes:number|totals.serves:number|totals.shifts:number|version:number', // MAX-082: the Regulars
 };
 const norm = (t) => t.split('|').map((x) => x.replace(/^\./, '')).sort().join('|');
 describe('the shape of the save is versioned (docs/SAVES.md)', () => {
@@ -172,7 +173,7 @@ describe('resets: a new epoch, an unreadable save, a save from a newer build', (
   });
   test('MAX-049: opening an older build never destroys a newer save, and the newer build gets it back', () => {
     const storage = makeStorage(),
-      next = { version: 2, migrate: { 1: (s) => ({ ...s, version: 2, coins: 3 }) } };
+      next = { version: VERSION + 1, migrate: { ...MIGRATE, [VERSION]: (s) => ({ ...s, version: VERSION + 1, coins: 3 }) } };
     const b2 = build(storage, next);
     b2.set('stars', { '0-0': 3 }); b2.set('coins', 40); b2.set('settings', { ...b2.get('settings'), music: 0.4 });
     const newerText = storage.getItem(KEY);

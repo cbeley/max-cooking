@@ -32,6 +32,7 @@ import '../sim/boss.js';
 import '../render/render.js';
 import '../render/fx.js';
 import '../content/upgrades.js';
+import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';
 import '../ui/splash.js';
 import '../ui/vn.js';
