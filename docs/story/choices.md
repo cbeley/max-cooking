@@ -736,3 +736,143 @@ minnie shocked: Mr Dobbs? You kept your swan. ...No. It was me. I wanted too muc
 ```
 ...then C24, then the router. In `boss-4-in`, Encora's line goes to Rosa when `plate=none`: `rosa angry [if:plate=none]: Then we give him a better dinner! Max! Make it count!` Encora is `away` (barks, seat, MAX-082) from `4-0-post` until the ending when there is no plate.
 With `plate=two`, `4-1-post` adds: `max neutral [if:plate=two]: The other plate is for Minnie. For when she is ready.`
+
+---
+
+## 8. For the engine
+### 8.1 The data, extending `story.js` (MUST)
+Nothing already in `MAX.STORY` changes meaning. Every addition is optional, so today's file is already a valid "no choices" script, and the director plays it exactly as now.
+
+**Lines get two new stage directions.** The bracket parser already splits `[k:v k2]`, so they need no new syntax:
+```js
+'max sad [if:biscuit=ate]: I had one too. It is like eating a waiting room.',   // shown only when the condition holds
+'colette smug [pick if:cook.colette=more]: ...',                                  // in a run of pick lines, only the first that fits is shown
+'colette smug [pick]: ...',                                                       // a pick with no condition is the fallback
+```
+**Conditions** are tiny on purpose, with no brackets, colons or spaces, so they fit in a stage direction:
+```
+cond  := all ('|' all)*                  OR
+all   := term ('+' term)*                AND
+term  := '!'? name (op value)?           op: = != >= <= > <     no op: the flag is set and not 0
+name  := a flag or choice id             trust  warmth  geese  biscuit  brenda ...
+       | cook.<fact>                     cook.colette  cook.minnie  cook.edge3  cook.fires3
+       | duel.<boss>                     win | lose | skip
+       | seen.<scene key> | ending.<id>  from the save
+```
+**A choice is a node in the scene's list**, made by two helpers next to `scene()`:
+```js
+// choice(id, kind, ask, ...options)   kind: say | tag | do | big | timed:<seconds>. ask: a few words over the rail ("A free biscuit")
+// opt(id, label, effects, ...lines)   label: the ticket, at most 40 characters. lines: the ticket line and up to 3 more
+//   effects: { add: { trust: 1 }, times: { geese: 2 }, set: { brenda: 'rival' }, bond: { brenda: 3 }, duel: 'brenda', toast: '...', timeout: true }
+scene('0-1-pre',
+  'minnie neutral: Good morning, dear. Half a glass of water, please. Not too wet.',
+  /* ... */
+  'minnie happy [show:biscuit]: Have a free Just Enough biscuit. You will never want anything again.',
+  choice('biscuit', 'do', 'A free biscuit',
+    opt('pocket', 'SAVE IT FOR LATER', { add: { warmth: 1 }, toast: 'Minnie Mum noticed. She notices everything.' },
+      'max happy: Thanks! I will save it for later!',
+      'minnie happy: Later. How sensible. Most people say "now", dear.'),
+    opt('ate', 'EAT IT', { add: { warmth: 1 }, toast: 'You feel... fine. Just fine.' },
+      'max neutral: Crunch. ...That will do.', /* ... */),
+    opt('no', 'No thanks! I want EVERYTHING.', { add: { trust: 1 }, toast: 'Encora will remember that. From inside the flour.' },
+      'max happy: No thanks! I want EVERYTHING. Twice!', /* ... */)),
+  'bandit shocked: I stole one. I have put it BACK. Ask me how often I do that.',
+  /* ... */);
+// The node it makes:  { choice: 'biscuit', kind: 'do', ask, options: [{ id, label, who /* first line's speaker, for TAG tickets */, add, times, set, bond, duel, toast, timeout, lines }] }
+```
+**Everything else is a new top-level table:**
+```js
+S.flags = {                         // every flag a condition may read, besides choice ids (which are flags by themselves)
+  trust:  { count: true, start: 0, max: 8 },   warmth: { count: true, start: 0, max: 8 },   geese: { count: true, start: 2, max: 16 },
+  brenda: { values: ['ally', 'rival'], start: 'ally' },   /* dj, scorchard, nonna, glorbulon the same */
+};
+S.when = { '4-1-post~gone': 'plate=none', '4-2-post~gone': 'plate=none' };   // variants: 'key~name' replaces 'key' when its condition holds
+S.endings = [                       // the router: first match wins; the last has when '' so it always matches
+  { id: 'mums',     secret: true, when: 'plate=two+biscuit=ate+swan=fold+warmth>=5', scenes: ['4-2-post', 'ending-second', 'ending-regulars', 'ending~mums'], title: "Mum's Kitchen", hint: 'A sign across the road, left wing down.' },
+  { id: 'royale',   secret: true, when: 'brenda=rival+dj=rival+scorchard=rival+nonna=rival+glorbulon=rival+plate!=none', scenes: [/* ... */ 'ending~royale'], title: 'Rival Royale', hint: 'Five rematches at once.' },
+  { id: 'seconds',  when: 'plate!=none+warmth>=3', scenes: ['4-2-post', 'ending-second', 'ending-regulars', 'ending'], title: 'Who Wants Seconds?', hint: 'Everybody at one table.' },
+  { id: 'oneplate', when: 'plate!=none', scenes: ['4-2-post', 'ending-second~oneplate', 'ending-regulars', 'ending~oneplate'], title: 'One Plate Too Many', hint: 'A plate by the door.' },
+  { id: 'late',     when: 'trust>=4', scenes: ['4-2-post', 'ending~crash', 'ending-second', 'ending-regulars', 'ending~late'], title: 'Fashionably Late', hint: 'She came back with nobody asking.' },
+  { id: 'lukewarm', when: '', scenes: ['4-2-post', 'ending~click', 'ending~lukewarm'], title: 'Lukewarm', hint: 'One little click.' },
+];                                  // ('4-2-post' resolves to '4-2-post~gone' by S.when, so the lists stay short)
+S.finale = S.endings.find((e) => e.id === 'seconds').scenes;  // kept, so older code keeps working
+S.stingers = [{ id: 'honk', when: 'geese>=8', scene: 'stinger-honk', title: 'Honk', hint: 'How many geese is too many?' }];
+S.duels = { brenda: { win: 'brenda shocked: ...', lose: '...', skip: '...' }, /* dj, scorchard, nonna, glorbulon */ };
+S.cameos = [{ shift: '0-1', who: 'minnie', recipe: '<smallest diner dish>', ticket: 'Not too much, dear.', fact: 'minnie' },
+            { shift: '1-1', who: 'colette', recipe: '<a tier-1 neon dish>', ticket: 'Feed me. I may leave a word.', fact: 'colette' },
+            { from: '1-0', who: 'gerald', when: 'ethel=baron', recipe: 'fries', ticket: 'Ethel is at the hairdresser.' } /* ... */];
+// barks may start with a condition: '[if:till=window] My window. My rules. Wipe your feet.'
+```
+**Derived, not stored.** Counters, keepsakes and boss stances are worked out from the picks every time: start from `S.flags`, walk the choices in campaign order, apply each picked option. A choice in a scene the save has **seen but never picked** counts as option 1, which is how old saves get the canon story. A choice not yet reached is unset, so `biscuit=ate` is false and `!biscuit` is true.
+
+### 8.2 The save (MUST)
+Raise `VERSION` to 2 (docs/SAVES.md): the fresh `story` object gains fields.
+```js
+story: {
+  seen: {}, met: {},        // as now
+  picks: {},                // choiceId -> optionId: the road this save is on now
+  found: {},                // 'choiceId.optionId' -> 1, 'scene~variant' -> 1: everything ever found, for the STORY screen. Never removed
+  endings: {},              // endingId -> 1 (stingers too)
+  cook: {},                 // facts from the kitchen: { minnie: 1, colette: 'more', edge0: 'bold', fires3: 0 }
+  duels: {},                // boss -> 'win' | 'lose' | 'skip'
+}
+```
+- `MIGRATE[1]` adds the five empty objects. An old save in the middle of the campaign keeps going on the canon road (8.1).
+- `clean()`: a pick must name a known choice and one of its options, or it is dropped (and so counts as option 1 if seen). `cook` and `duels` keep known keys and known values only. `found` and `endings` keep known ids.
+- **Friendship points from a choice are paid once**, the first time that option goes into `found`. Replays never pay twice and never take back (MAX-082: points never go down).
+
+### 8.3 The choice on screen (MUST)
+- On the VN stage the text box stays up and 2 or 3 **order tickets** clip onto the rail above it, swinging in. TAG tickets carry the speaker's face; BIG tickets are gold and land with a stamp; a TIMED choice has a lit fuse along the rail, and its timeout ticket reads like the others so nobody feels cheated.
+- Keys 1, 2, 3; arrows or stick and GRAB; mouse or touch; gamepad A. Either player can pick in two-player. Nothing is pre-selected, and the first press after the tickets land is ignored for 0.25 s so a held key never picks by accident.
+- **Holding Esc skips lines but stops at every choice.** Skipping never chooses for you.
+- After a pick: the chosen ticket gets "ORDER UP!", the others slide away, the toast appears for 2.5 s, top right. Reduced motion: no swing, no slide.
+- Bots, the attract mode and headless runs never see a choice. Story QA tools set `MAX.story.autopick = (choice) => optionId`.
+- Plain ASCII, readable with the sound off. Labels at most 40 characters, toasts at most 45.
+
+### 8.4 The other screens (MUST for the shelf and chapter replay, SHOULD for the rest)
+- **STORY screen:** each scene card shows dots for the choices in it (found options filled). A shelf of eight plates for the endings, with hints (5.9). A goose counter. Per world, a "REPLAY THIS CHAPTER" button once the ending has been seen.
+- **Results screen:** Colette's word stamp; a rival's duel trophy.
+- **Map:** a boss's mini-game appears at its world once it has joined, in its ally or rival skin.
+- **Rival perks** (heart 3 of a rival boss, same size as the ally perks, made from existing mods; not balanced yet):
+| Rival | Perk | Effect |
+|---|---|---|
+| Brenda | Pedal Down | score +8%, shift 6 s shorter |
+| DJ | The Drop | combos of 5+ pay 10% more, combo break costs one extra step |
+| Scorchard | One Fall | MAX window x1.1, burn window x0.9 |
+| Nonna | Needs Salt | PERFECT x1.1, patience x0.95 |
+| Glorbulon | Rival Host | tips x1.2, customers arrive 8% faster |
+
+### 8.5 Chapter replay (MUST)
+After the first ending, any world can be replayed from its first scene. Picks of that world and later are cleared (they stay in `found`), then the director plays the world's scenes in order. Before each shift a card offers **COOK IT** or **JUST THE STORY**; JUST THE STORY goes straight to the scenes after the shift and counts guests as served at PERFECT. A rival pick still offers its duel. The chapter runs on to the router and an ending. Stars, scores, unlocks and friendship points are never touched. Leaving halfway keeps the picks made so far.
+
+### 8.6 Test plan (MUST)
+1. **Validator** (`tools/validate-story.mjs`, in `npm run check`). Every condition parses and names a declared flag, a choice id, or a known `cook`, `duel`, `seen` or `ending` key, with a value that exists. Choices: 2 or 3 options, unique ids, labels at most 40, toasts at most 45, at most 4 lines an option. A scene with a choice has 4 to 10 visible lines on every path, other scenes 4 to 8. Every `key~variant` has a base and a `when`. Every ending's scenes exist; only the last has an empty `when`. **Canon guard:** the script with option 1 everywhere and no flags equals today's script (saved once as `tests/fixtures/story-canon.json` before any writing starts), plus at most one added line per choice.
+2. **Walker** (`tools/story-walk.mjs`, pure data, no game, run by a unit test in `npm test`). It plays the campaign order and the router as a player who picks by a policy: option 1 everywhere; each option of each choice forced once with the rest canon; the last option everywhere; 5,000 seeded random walks; the routes in 5.9. Each policy runs twice: kitchen facts all empty, and all best. It fails if any ending is never reached, any route misses its ending, any option is never picked, any `if` line is never shown *or never hidden*, any variant never plays, any walk ends in no ending or two, any scene breaks its line limits, or **the endings reached differ between empty and best kitchen facts** (rule 4). It prints a coverage table.
+3. **The real game** (`tools/story-campaign.mjs --route <ending> [--shot DIR]`, before each release, not in `npm run check`): a new save on STORY difficulty, the novice bot cooks, `autopick` follows the route, all fifteen shifts. It checks that the ending's scenes played in order, `story.endings` has it, nothing errored. Run all four main endings; secret ones once built; plus one CHILL run with the average bot and random picks. Look at the screenshots of every choice.
+4. **Chapter replay**, in the real game: finish one ending, replay world 5 with JUST THE STORY, reach a different ending, check stars and friendship points are unchanged.
+5. **Save tests:** migration 1 to 2; an old mid-campaign save reaches the canon ending; damaged picks are dropped; friendship points from choices are paid once only.
+6. **Lost player** (like `arrows.test.js`): presses whatever comes, 1.5 s late, and always reaches an ending. Holding Esc through the whole campaign stops at every choice.
+
+### 8.7 Build plan: a small crew, four sessions
+| Session | Who | What | Done when |
+|---|---|---|---|
+| 1 | story engineer | Save v2, conditions, the choice node and tickets on the VN stage, `if` and `pick` lines, variants, the router (with only `seconds` in it), toasts, validator and walker with the canon guard | Today's campaign plays unchanged; walker green |
+| 2 | writer | All 24 choices, every callback, the duel lines, `4-1-post~gone`, `4-2-post~gone`, the four main endings and their router entries, the routes file | Validator and walker green, four endings reachable |
+| 3 | UI + QA | STORY shelf and chapter replay, conditional barks, guests (one `cameos` list passed to `startShift`), `story-campaign.mjs --route`, screenshots | Four routes pass in the real game on STORY |
+| 4 | everyone, COULD | Rival duels (MAX-132), mini-game skins (MAX-125), MUM'S KITCHEN, HONK, RIVAL ROYALE, blessings, the halo and Minnie's colour, keepsakes, rival perks | Each behind its own issue |
+
+**Art asks:** a small Minnie Mum customer sprite for her guest order (until then, any customer body with her name plate); the halo straightening on Encora's portrait; Minnie's colour steps; ticket and stamp art for the rail.
+
+### 8.8 Later: the overworld (MAX-126)
+A chat with somebody on the overworld is a scene like any other, so it can carry a choice node and conditions with no new format. Guests and rivals found there can use the same `cameos` table.
+
+---
+
+## 9. House rules for writing choices
+- Every option must be the one *somebody* would pick. If one is plainly "the good answer", rewrite the others until they are tempting.
+- Each option is funny on its own. Nobody should feel they missed the joke by choosing.
+- The ticket is in the speaker's voice: Max is all gas, Baron is velvet, Bandit denies things. Read the three tickets aloud: you should hear three people, or one person three ways.
+- No option is cruel, and nobody is mocked for being kind, hungry, old, small or sauced.
+- A callback knows, it does not explain. "You sat with me and a goose" beats "Remember when you chose to follow me?"
+- Flirting: between grown-ups, teen rating, never aimed at Max. Encora and Sir Loin, Brenda and Baron, Rosa and Scorchard.
+- Plain ASCII, at most 90 characters a line (aim for 60), barks 45, labels 40. Run the validator.
