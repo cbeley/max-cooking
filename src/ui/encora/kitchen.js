@@ -11,14 +11,14 @@ import { eyeMeter } from '../../modes/one-more-second/words.js';
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { OUT, C, BODY, clamp, backOut, reduced, txt, wrap, measure, rr, at, icon } = K;
 /** Her card, in 1600x900 units. The combo badge ends at y 450; the pause button starts at y 846. */
 export const CARD = { x: 1446, y: 456, w: 150, h: 386 };
-const SHELF = 44, ZOOM = 0.4, FPS = 30, GAP = 24; // her size in the card; pictures of her a second; seconds between dares
+const SHELF = 44, ZOOM = 0.4, FPS = 15, GAP = 24; // her size in the card; pictures of her a second (limited animation: a full picture costs up to 3 ms); seconds between dares
 
 const on = () => MAX.save.get('settings').encora !== false;
 const wanted = () => on() && !MAX.headless && !!MAX.story && (K.bot() || ui.demo || MAX.story.around('encora'));
 const live = () => { const g = MAX.game; return wanted() && !!g && !!g.level && (g.mode === 'play' || g.mode === 'pause') && !ui.screen; };
 const daresOk = () => !K.bot() && !ui.demo || !!MAX.encora.botDares; // MAX.encora.botDares: QA only
 
-let cam = 0, S = null, say = null, dare = null, cool = 0, last = -1, pic = null, picT = -1, picZ = 0, dares = 0;
+let skip = 0, cam = 0, S = null, say = null, dare = null, cool = 0, last = -1, pic = null, picT = -1, picZ = 0, dares = 0;
 const her = () => S || (S = makeKitchen({ seed: 9 }));
 function talk(text, mood, o = {}) { if (!text) return; say = { text, t: 0, life: Math.max(2.6, text.length * 0.08), whisper: !!o.whisper }; if (mood) her().her.event({ type: 'face', face: mood, hold: 1.2 }); }
 const line = (ev) => (MAX.save.get('settings').barks !== false && MAX.story ? MAX.story.lineOf('encora', ev) : null);
@@ -60,7 +60,7 @@ function picture(z) {
   const clip = () => { c.beginPath(); c.roundRect(5, 5, CARD.w - 10, ih - 10, 16); }; c.save(); clip(); c.clip(); c.fillStyle = p.bg; c.fillRect(0, 0, CARD.w, CARD.h);
   c.fillStyle = p.bg2; c.beginPath(); const cx = CARD.w / 2, cy = 150; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + (reduced() ? 0 : s.t * 0.15), r = 420; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.lineTo(cx + Math.cos(a + 0.26) * r, cy + Math.sin(a + 0.26) * r); } c.fill();
   // A camera that keeps her face in the middle of the card, below the speech bubble, whatever she does with the rest of her.
-  const lean = s.lean, k = 1 + s.hop * 0.04 + lean * 0.14, hd = s.her.head(), face = ih + 6 + k * ZOOM * (hd.y - 172), want = ih * 0.6 - face; cam += clamp(want - cam, -9, 9);
+  const lean = s.lean, k = 1 + s.hop * 0.04 + lean * 0.14, hd = s.her.head(), face = ih + 6 + k * ZOOM * (hd.y - 172), want = ih * 0.6 - face; cam += clamp(want - cam, -16, 16);
   c.translate(CARD.w / 2 + 6 - lean * 8 - hd.x * ZOOM * k, ih + 6 + cam); c.rotate(-lean * 0.05); c.scale(k, k); s.her.draw(c, { x: 0, y: -172 * ZOOM, scale: ZOOM, lw: 1.5, floor: 172, ghost: 0 }); c.restore();
   for (let i = 0; i < 5; i++) { const on = s.sauce > i, x = 18 + i * 15, y = 22; c.beginPath(); c.moveTo(x, y - 10); c.quadraticCurveTo(x + 7, y - 1, x + 6, y + 4); c.arc(x, y + 4, 6, 0, Math.PI); c.quadraticCurveTo(x - 7, y - 1, x, y - 10); c.fillStyle = on ? p.hairM : 'rgba(255,243,226,.45)'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = OUT; c.stroke(); } // her sauce
   c.lineWidth = 6; c.strokeStyle = OUT; clip(); c.stroke(); c.lineWidth = 3; c.strokeStyle = p.gold; c.beginPath(); c.roundRect(9, 9, CARD.w - 18, ih - 18, 13); c.stroke();
@@ -78,7 +78,7 @@ function dareSign(c) {
 }
 function draw(c, g) {
   if (!live()) { last = -1; return; } const dt = last < 0 ? 0 : clamp(ui.t - last, 0, 0.1); last = ui.t; if (g.mode === 'play' && !g.frozen) update(dt, g);
-  const m = c.getTransform(), z = Math.min(3, Math.hypot(m.a, m.b) || 1); if (picT < 0 || ui.t - picT >= 1 / FPS || ui.t < picT || z !== picZ) { picture(z); picT = ui.t; picZ = z; }
+  const m = c.getTransform(), z = Math.min(2, Math.hypot(m.a, m.b) || 1); skip++; if (picT < 0 || (ui.t - picT >= 1 / FPS && skip > 1) || ui.t < picT || z !== picZ) { picture(z); picT = ui.t; picZ = z; skip = 0; } // never two frames running
   c.drawImage(pic, CARD.x, CARD.y, CARD.w, CARD.h); dareSign(c); bubble(c);
 }
 /** The owned upgrades, on a shelf under her. True when she drew them (so ui.js does not). */
