@@ -19,7 +19,7 @@ export function bigWords(c, g) { const { p } = g.her.S; for (const w of g.words)
 export function hint(c, g) {
   if (g.mode !== 'cook' || g.learned || g.rounds > 2) return; const tiny = g.tell > 0.5; if (g.rounds === 2 && !tiny) return; const { p } = g.her.S, t = g.t, r = (tiny ? 62 : 70) + 5 * sin(t * (tiny ? 22 : 5)), col = tiny ? '#ff3d2e' : p.gold;
   for (const i of [0, 1]) { const q = g.spot('eyes', i); for (const [w, k] of [[13, p.ink], [7, col]]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); c.ellipse(q.x, q.y, r, r * 0.86, 0, 0, Math.PI * 2); c.stroke(); } }
-  const q = g.spot('eyes', 0), x = 262, y = 418 + sin(t * 3) * 5, lines = tiny ? ['TINY!', 'PULL NOW!'] : ['BIG PUPILS?', 'WAIT...'], k = tiny ? 1.12 + 0.06 * sin(t * 24) : 1; brush([[x + 150, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 10, q.y + 12]], 17, p.ink, 0.9, 0.5); brush([[x + 152, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 14, q.y + 12]], 8, col, 0.9, 0.5);
+  const q = g.spot('eyes', 0), x = 262, y = 418 + sin(t * 3) * 5, lines = tiny ? ['TINY!', g.holdMode ? 'LET GO NOW!' : 'PULL NOW!'] : ['BIG PUPILS?', g.holdMode ? 'KEEP HOLDING' : 'WAIT...'], k = tiny ? 1.12 + 0.06 * sin(t * 24) : 1; brush([[x + 150, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 10, q.y + 12]], 17, p.ink, 0.9, 0.5); brush([[x + 152, y - 10], [(x + q.x) / 2 + 70, y - 34], [q.x - r - 14, q.y + 12]], 8, col, 0.9, 0.5);
   push(x, y, -0.04, k); loop([[-172, -56], [0, -62], [172, -54], [180, 0], [170, 56], [0, 62], [-170, 56], [-180, 0]], tiny ? '#ff3d2e' : '#fff3e2', 7); pop(); lines.forEach((s, i) => text(c, s, x, y + (i ? 25 : -24) * k, (i ? 46 : 48) * k, tiny ? '#ffffff' : p.ink, { rot: -0.04 }));
 }
 export function bubble(c, b, p, t) {
@@ -36,9 +36,42 @@ export function hud(c, g) {
   if (g.leave) { c.fillStyle = p.ink; c.beginPath(); c.roundRect(LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 14); c.fill(); text(c, 'LEAVE', LEAVE.x, LEAVE.y + 1, 27, '#fff3e2'); }
   for (let i = 0; i < g.top; i++) { const on = g.sauce > i || (g.mode === 'over' && g.won); push(76 + i * 46, 116, on ? sin(t * 4 + i) * 0.08 : 0, g.sauce === i + 1 ? hop(g.sauceAge) : 1); loop([[0, -30, 1], [17, 0], [11, 19], [-11, 19], [-17, 0]], on ? p.hairM : 'rgba(255,243,226,.4)', 5); if (on) brush([[-8, -2], [-6, 9]], 6, p.hairH, 0.9, 0.5, 2); pop(); }
   for (let i = 0; i < g.nerve0; i++) { const on = g.nerve > i; push(1520 - i * 52, 116, on ? sin(t * 3 + i) * 0.06 : 0.5, g.nerve === i ? hop(g.nerveAge) : 1); if (on) { loop([[0, -24], [20, -12], [24, 8], [8, 20], [-14, 20], [-24, 2], [-16, -16]], '#fffaf0', 5); dot(1, -1, 10, 10, '#ffbe38', 3.5); } else loop([[-20, 4], [-12, -8], [-3, 2, 1], [6, -8, 1], [14, 0, 1], [20, 4], [10, 20], [-10, 20]], 'rgba(255,243,226,.45)', 4); pop(); }
+  if (g.holdMode) { holdHud(c, g); return; }
   if (g.mode === 'attract') { const start = g.leave ? 'BIG PUPILS: WAIT. TINY PUPILS: PULL!   CLICK, SPACE OR PAD A TO START' : 'BIG PUPILS: WAIT. TINY PUPILS: PULL!   CLICK, SPACE OR ANY PAD BUTTON TO START'; big(c, { s: 'ONE MORE', col: 'gold', life: 1e9 }, 286, 690, fitted(c, 'ONE MORE', 112), max(0.001, g.t - 0.2), p, t); big(c, { s: 'SECOND', col: 'spot', life: 1e9 }, 1318, 690, fitted(c, 'SECOND', 126), max(0.001, g.t - 0.6), p, t); pill(c, start, 866, p); } else if (g.mode === 'cook' && g.rounds < 4 && !g.learned) pill(c, 'PULL WHEN HER PUPILS GO TINY. CLICK THE PAN OR PRESS SPACE. HER MOUTH LIES', 866, p); else if (g.mode === 'hold') { const h = g.hold; pill(c, h.who ? (h.n > 1 ? 'SHE GAVE YOU A SECOND SECOND' : 'YOU ARE HOLDING. ONE MORE SECOND') : h.n > 1 ? 'SHE WANTS ANOTHER SECOND' : 'SHE IS HOLDING. ONE MORE SECOND', 866, p); } else if (g.mode === 'result' && g.why && g.mt > 0.7 && g.rounds < 6) pill(c, g.why, 866, p); else if (g.mode === 'over' && g.mt > 1.5) pill(c, g.once ? 'PRESS ANYTHING TO GO ON' : g.leave ? 'SPACE FOR SECONDS. ESC TO LEAVE' : 'SPACE FOR SECONDS', 866, p);
 }
 /** The one more second itself, counted down over the yolk that is still in the pan. */
 export function countdown(c, g) {
   if (!g.hold || g.mode !== 'hold') return; const { p } = g.her.S, h = g.hold, k = 1 - clamp(h.t / HOLD), x = 800 + (h.who ? 68 : -68), y = 712; dot(x, y, 70, 70, p.ink); c.lineWidth = 20; c.strokeStyle = h.n > 1 ? p.gold : '#ff3d2e'; c.beginPath(); c.arc(x, y, 54, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); dot(x, y, 42, 42, '#fffaf0'); text(c, String(h.n), x, y + 3, 62, p.ink, { rot: sin(g.t * 30) * 0.08 });
+}
+
+// ---------------------------------------------------------------- HOLD MODE (MAX-118): the rules on the screen, readable in five seconds
+/** Her pupils as a meter: big and calm while it is safe, tiny and red when it is time to let go. Also used by the kitchen dare. */
+export function eyeMeter(c, x, y, tell, t, o = {}) {
+  const w = o.w || 430, h = o.h || 104, hot = tell >= 0.5, flash = hot && Math.floor(t * 8) % 2, ink = '#2b1030'; c.save(); c.translate(x, y);
+  c.fillStyle = ink; c.beginPath(); c.roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 26); c.fill(); c.fillStyle = hot ? (flash ? '#ff3d2e' : '#d11f3a') : '#2fb98a'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 22); c.fill();
+  const ex = -w / 2 + 70, r = 26 - 19 * clamp(tell); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(ex, 0, 54, 36, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.strokeStyle = ink; c.stroke();
+  c.fillStyle = hot ? '#d11f3a' : '#17897f'; c.beginPath(); c.arc(ex, 0, Math.max(r + 9, 15), 0, Math.PI * 2); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(ex, 0, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - 8, -9, 5, 0, Math.PI * 2); c.fill();
+  const tx = ex + 70 + (w - 140 - 10) / 2, room = w - 160, fit = (s, z) => { c.font = '900 ' + z + 'px ' + HEAVY; const m = c.measureText(s).width; return m > room ? z * room / m : z; };
+  const top = o.top || (hot ? 'TINY PUPILS!' : 'BIG PUPILS'), bot = o.bot || (hot ? 'LET GO NOW!' : 'KEEP HOLDING'); text(c, top, tx, -21, fit(top, 34), '#fff3e2', { edge: ink }); text(c, bot, tx, 22, fit(bot, hot ? 44 : 38), hot ? '#ffe14d' : '#fff3e2', { edge: ink }); c.restore();
+}
+/** The button you are holding, pressed in while you hold it. */
+function keyCap(c, g, x, y) {
+  const d = g.down ? 7 : 0, ink = '#2b1030'; c.save(); c.translate(x, y); c.fillStyle = ink; c.beginPath(); c.roundRect(-118, -38, 236, 86, 18); c.fill(); c.fillStyle = g.down ? '#ffbe38' : '#fff3e2'; c.beginPath(); c.roundRect(-110, -34 + d, 220, 68 - d, 14); c.fill();
+  text(c, 'SPACE', 0, 2 + d / 2, 40, ink); text(c, g.down ? 'HOLDING' : 'HOLD ME', 0, 76, 30, '#fff3e2', { edge: ink }); c.restore();
+}
+function holdHud(c, g) {
+  const { p } = g.her.S, t = g.t, hop = (k) => 1 + 0.5 * exp(-k * 6) * cos(k * 22); text(c, 'HER SAUCE', 56, 62, 36, '#fff3e2', { align: 'left', edge: p.ink }); text(c, 'YOUR NERVE', 1544, 62, 36, '#fff3e2', { align: 'right', edge: p.ink });
+  if (g.leave) { c.fillStyle = p.ink; c.beginPath(); c.roundRect(LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 14); c.fill(); text(c, 'LEAVE', LEAVE.x, LEAVE.y + 1, 27, '#fff3e2'); }
+  for (let i = 0; i < g.top; i++) { const on = g.sauce > i || (g.mode === 'over' && g.won); push(76 + i * 46, 116, on ? sin(t * 4 + i) * 0.08 : 0, g.sauce === i + 1 ? hop(g.sauceAge) : 1); loop([[0, -30, 1], [17, 0], [11, 19], [-11, 19], [-17, 0]], on ? p.hairM : 'rgba(255,243,226,.4)', 5); pop(); }
+  for (let i = 0; i < g.nerve0; i++) { const on = g.nerve > i; push(1520 - i * 52, 116, on ? sin(t * 3 + i) * 0.06 : 0.5, g.nerve === i ? hop(g.nerveAge) : 1); if (on) { loop([[0, -24], [20, -12], [24, 8], [8, 20], [-14, 20], [-24, 2], [-16, -16]], '#fffaf0', 5); dot(1, -1, 10, 10, '#ffbe38', 3.5); } else loop([[-20, 4], [-12, -8], [-3, 2, 1], [6, -8, 1], [14, 0, 1], [20, 4], [10, 20], [-10, 20]], 'rgba(255,243,226,.45)', 4); pop(); }
+  const m = g.mode, h = g.hold, mine = m === 'hold' && h && h.who === 1, cooking = m === 'cook' || m === 'intro';
+  if (m === 'attract') {
+    big(c, { s: 'ONE MORE', col: 'gold', life: 1e9 }, 286, 640, fitted(c, 'ONE MORE', 112), max(0.001, g.t - 0.2), p, t); big(c, { s: 'SECOND', col: 'spot', life: 1e9 }, 1318, 640, fitted(c, 'SECOND', 126), max(0.001, g.t - 0.6), p, t);
+    eyeMeter(c, 800, 76, (sin(t * 1.6) + 1) / 2 > 0.55 ? 1 : 0, t, { top: 'BIG PUPILS = HOLD', bot: 'TINY PUPILS = LET GO' }); keyCap(c, g, 1318, 744); pill(c, 'HOLD SPACE (OR THE MOUSE) TO COOK.  LET GO TO PULL.  LAST ONE OUT WINS, IF IT DOES NOT BURN', 866, p); return;
+  }
+  if (cooking || m === 'hold') eyeMeter(c, 800, 76, g.tell, t, mine ? { top: 'SHE PULLED!', bot: 'KEEP HOLDING!' } : m === 'hold' ? { top: 'YOU PULLED', bot: g.tell >= 0.5 ? 'SHE WILL BURN!' : 'SHE IS HOLDING' } : !g.down && cooking ? { top: 'YOUR YOLK IS OUT', bot: 'HOLD TO COOK' } : undefined);
+  if (cooking || mine) keyCap(c, g, 1318, 740);
+  if (mine) { const k = 1 - clamp(h.t / HOLD), s = (k * HOLD).toFixed(1); text(c, 'HOLD ' + s, 1318, 600, 80, '#ffe14d', { edge: p.ink, rot: sin(t * 20) * 0.03 }); }
+  const say = m === 'cook' ? (!g.down ? 'HOLD SPACE OR THE MOUSE BUTTON TO COOK YOUR YOLK' : g.tell >= 0.5 ? 'HER PUPILS ARE TINY: LET GO NOW!' : 'COOKING...  LET GO WHEN HER PUPILS GO TINY') : mine ? (h.n > 1 ? 'SHE GAVE YOU A SECOND SECOND! KEEP HOLDING' : 'SHE PULLED! KEEP HOLDING ONE MORE SECOND TO WIN') : m === 'hold' ? 'YOU PULLED. NOW SHE MUST LAST ONE MORE SECOND WITHOUT BURNING' : m === 'result' && g.why && g.mt > 0.7 ? g.why : m === 'over' && g.mt > 1.5 ? (g.once ? 'PRESS ANYTHING TO GO ON' : g.leave ? 'SPACE FOR SECONDS. ESC TO LEAVE' : 'SPACE FOR SECONDS') : '';
+  if (say) pill(c, say, 866, p);
 }

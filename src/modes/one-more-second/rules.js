@@ -19,7 +19,7 @@ export const HER = { x: 800, y: 634, z: 1 };
 export const GAGS = ['eat', 'specs', 'geese'];
 
 export function newDuel(o = {}) {
-  const her = create({ seed: o.seed || 11, idle: false }), g = { her, t: 0, beat: 0, mode: 'attract', mt: 0, sauce: o.sauce || 0, sauceV: o.sauce || 0, sauceAge: 9, nerve: o.nerve || 5, nerve0: o.nerve || 5, nerveAge: 9, heat: 0, clock: 0, base: 12, fireAt: 99, danger: 0, fire: 0, burnt: false, eggDrop: 0, eggSq: 0, eggV: 0, panJ: 0, panV: 0, yolk: [{ in: true }, { in: true }], fly: [], script: [], words: [], bub: null, bub2: null, shake: 0, flash: 0, zoom: 1, zoomV: 0, zoomT: 1, mouse: { x: 800, y: 400, idle: 0 }, stage: 0, hold: null, pokes: 0, pokeT: 0, drag: null, splat: [], next: 3, rounds: 0, seed: 1 + ((o.seed || 11) * 7919 + 104729) % 2147483000, hands: {}, wins: 0, lost: 0, learned: !!o.sauce, why: '', gag: null, top: o.top || 5, once: !!o.once, quit: false, band: !o.music, done: o.done || null };
+  const her = create({ seed: o.seed || 11, idle: false }), g = { her, t: 0, beat: 0, mode: 'attract', mt: 0, sauce: o.sauce || 0, sauceV: o.sauce || 0, sauceAge: 9, nerve: o.nerve || 5, nerve0: o.nerve || 5, nerveAge: 9, heat: 0, clock: 0, base: 12, fireAt: 99, danger: 0, fire: 0, burnt: false, eggDrop: 0, eggSq: 0, eggV: 0, panJ: 0, panV: 0, yolk: [{ in: true }, { in: true }], fly: [], script: [], words: [], bub: null, bub2: null, shake: 0, flash: 0, zoom: 1, zoomV: 0, zoomT: 1, mouse: { x: 800, y: 400, idle: 0 }, stage: 0, hold: null, pokes: 0, pokeT: 0, drag: null, splat: [], next: 3, rounds: 0, seed: 1 + ((o.seed || 11) * 7919 + 104729) % 2147483000, hands: {}, wins: 0, lost: 0, learned: !!o.sauce, why: '', gag: null, top: o.top || 5, once: !!o.once, quit: false, holdMode: !!o.hold, down: false, band: !o.music, done: o.done || null };
   her.settle('neutral', { sauce: g.sauce, t: 2 });
   /** Where things are on the screen: her 'eyes' (0 left, 1 right) or the two 'geese' on her head. */
   g.spot = (what, i) => { const h = her.head(), q = i ? 1 : -1, X = (what === 'eyes' ? q * 57 : q * 32) + her.S.v.turn * 18, Y = what === 'eyes' ? 0 : -300, c = Math.cos(h.a), s = sin(h.a); return { x: HER.x + (h.x + (X * c - Y * s) * h.s) * HER.z, y: HER.y + (h.y + (X * s + Y * c) * h.s) * HER.z }; };
@@ -96,7 +96,7 @@ export function tick(g, dt) {
   const S = g.her.S, bpm = 104 + g.sauceV * 9 + (g.mode === 'cook' && g.heat > 0.75 ? 24 : 0), ob = floor(g.beat * 2); g.t += dt; g.mt += dt; g.beat += dt * bpm / 60; if (floor(g.beat * 2) !== ob) sound.beat(floor(g.beat * 2), g); g.sauceV += clamp(g.sauce - g.sauceV, -dt * 1.6, dt * 1.6); g.sauceAge += dt; g.nerveAge += dt; g.mouse.idle += dt; g.pokeT -= dt; if (g.pokeT < -3) g.pokes = 0;
   for (let i = 0; i < g.script.length; i++) if (g.t >= g.script[i].t) { const f = g.script.splice(i, 1)[0].fn; f(); i = -1; } idle(g, dt); if (g.mode === 'intro' && g.mt > 0.8) { g.mode = 'cook'; g.mt = 0; }
   if (g.mode === 'cook' || g.mode === 'hold') {
-    g.clock += dt * (g.kind === 4 && g.hold && g.hold.who === 0 ? 2 : 1); g.heat = g.clock / g.base; const left = g.fireAt - g.clock, st = g.heat > 0.75 ? 3 : g.heat > 0.55 ? 2 : g.heat > 0.3 ? 1 : 0; g.tell = left < g.lead ? clamp((g.lead - left) * 5, 0, 1) : 0; g.danger = left < g.lead ? 0.35 + 0.65 * clamp(1 - left / g.lead, 0, 1) : 0; if (g.tell > 0 && !g.told) { g.told = true; sound.tell(); } else if (!g.tell) g.told = false;
+    if (!g.holdMode || g.down || (g.mode === 'hold' && g.hold.who === 0)) g.clock += dt * (g.kind === 4 && g.hold && g.hold.who === 0 ? 2 : 1); g.heat = g.clock / g.base; const left = g.fireAt - g.clock, st = g.heat > 0.75 ? 3 : g.heat > 0.55 ? 2 : g.heat > 0.3 ? 1 : 0; g.tell = left < g.lead ? clamp((g.lead - left) * 5, 0, 1) : 0; g.danger = left < g.lead ? 0.35 + 0.65 * clamp(1 - left / g.lead, 0, 1) : 0; if (g.tell > 0 && !g.told) { g.told = true; sound.tell(); } else if (!g.tell) g.told = false;
     if (st > g.stage) { g.stage = st; if (g.mode === 'cook') { word(g, STAGES[st], ['', 'lidH', 'gold', 'spot'][st], [0, 120, 150, 230][st], 1.1); sound.stage(st); if (st === 3) { kick(g, 16); face(g, 'dare'); say(g, 'max'); g.next = 2.2; } else if (st === 2) { face(g, 'hunger'); g.next = 1.8; } } }
     if (left <= 0) ignite(g); else if (g.mode === 'cook' && g.clock > g.herPull) { face(g, 'reach', { antic: 0.02 }); pull(g, 0); } else if (g.mode === 'hold') { const h = g.hold; h.t += dt; if (h.t >= HOLD) { if (h.who === 0 && h.n < g.herHolds) { h.n++; h.t = 0; h.f = 0; say(g, g.kind === 4 ? 'cocky' : 'herSecond', { life: 1.3, alone: true }); face(g, h.n > 2 ? 'feral' : 'dare'); sound.ding(); } else if (h.who === 1 && h.n === 1 && g.sauce > 0 && left > HOLD + 0.2 && rnd(g) < 0.5) { h.n = 2; h.t = 0; say(g, 'cheatSecond', { life: 1.3, alone: true }); face(g, 'feral'); sound.ding(); } else survive(g); } else if (h.t > 0.5 && !h.f) { h.f = 1; face(g, h.who === 0 ? (left < 1.4 ? 'flinch' : 'dare') : 'hunger'); } }
   } else { g.danger *= 1 - min(1, dt * 6); g.tell = 0; } if (g.specs) g.specs = max(0, g.specs - dt);
@@ -114,17 +114,29 @@ const toHer = (g, x, y) => ({ x: (x - HER.x) / HER.z, y: (y - HER.y) / HER.z });
 export function press(g, x, y) {
   sound.start(); g.mouse.idle = 0; if (g.mode === 'over') { if (g.mt > 1.5) again(g); return; } const p = toHer(g, x, y), z = y < 776 && g.her.hit(p.x, p.y);
   if (!z) { // anywhere that is not her is the pan
+    if (g.holdMode) { hold(g); return; }
     if (g.mode === 'attract') newRound(g); else pull(g, 1); return; } g.drag = { x, y, z, on: false };
 }
 export function move(g, x, y) {
   g.mouse.x = x; g.mouse.y = y; g.mouse.idle = 0; g.bored = 0; const d = g.drag; if (!d) return; const dx = x - d.x, dy = y - d.y; d.len = Math.hypot(dx, dy);
   if (!d.on && d.len > 14) { d.on = true; const p = toHer(g, d.x, d.y); g.her.event({ type: 'grab', x: p.x, y: p.y }); g.her.S.hold = 0; sound.stretch(); } if (d.on) g.her.event({ type: 'drag', dx: dx / HER.z, dy: dy / HER.z });
 }
-export function release(g) { const d = g.drag; if (!d) return; g.drag = null; if (d.on) { g.her.event('release'); g.her.S.hold = 0; kick(g, min(16, d.len * 0.07)); sound.twang(); g.next = 2.4; if (g.mode !== 'result') say(g, 'stretch'); } else poke(g, d.x, d.y, d.z); }
+export function release(g) { const d = g.drag; if (!d) { if (g.holdMode) letGo(g); return; } g.drag = null; if (d.on) { g.her.event('release'); g.her.S.hold = 0; kick(g, min(16, d.len * 0.07)); sound.twang(); g.next = 2.4; if (g.mode !== 'result') say(g, 'stretch'); } else poke(g, d.x, d.y, d.z); }
 function poke(g, x, y, z) {
   const p = toHer(g, x, y), n = ++g.pokes; g.pokeT = 1.4; sound.boing(n); const was = g.face; g.her.event({ type: 'poke', x: p.x, y: p.y }); g.her.S.hold = 0; g.next = max(g.next, 2); if (g.mode === 'result' || g.mode === 'over') { face(g, was || 'neutral', { antic: 0.03 }); return; }
   if (n >= 8) { face(g, 'rage'); if (n === 8) say(g, 'angry'); kick(g, 6 + n); if (n > 11) { g.pokes = 0; face(g, 'glass'); } } else if (n === 5 || n === 6) face(g, n === 5 ? 'deadpan' : 'suspicious'); else say(g, z, { life: 1.8 }); if (z === 'crown') sound.honk();
 }
 export function again(g) { if (g.once) { g.quit = true; return; } g.learned = true; Object.assign(g, { nerve: g.nerve0, sauce: 0, rounds: 0, words: [], splat: [] }); newRound(g); }
+/** HOLD MODE (MAX-118): the egg cooks only while you hold. Letting go pulls your yolk; letting go during your one more second gives the pot away. */
+export function hold(g) { sound.start(); g.mouse.idle = 0; g.down = true; if (g.mode === 'attract') newRound(g); else if (g.mode === 'over' && g.mt > 1.5) again(g); }
+export function letGo(g) {
+  if (!g.down) return; g.down = false; if (g.mode === 'cook') { if (g.heat >= 0.3) pull(g, 1); else if (!(g.rawT > g.t) && g.clock > 0.2) { g.rawT = g.t + 1.5; say(g, 'raw', { life: 1.5, alone: true }); } return; }
+  if (g.mode === 'hold' && g.hold.who === 1) early(g);
+}
+/** You let go inside your one more second: your yolk comes out, her yolk is already out, and she counts it as hers. */
+function early(g) {
+  g.mode = 'result'; g.mt = 0; g.zoomT = 1; g.script = []; g.yolk[1].in = false; g.danger = 0; g.lost++; g.soon = false; g.why = 'YOU LET GO TOO SOON! KEEP HOLDING UNTIL THE COUNT RUNS OUT'; sound.boing(2); word(g, 'TOO SOON', 'spot', 150, 1);
+  g.fly.push({ who: 1, t: 0, x0: 868, y0: 820, x1: 1160, y1: 760 }); face(g, 'laugh'); at(g, 0.6, () => { g.fly.forEach((f, i) => { f.eat = 0; f.d = i * 0.16; f.sx = f.x1; f.sy = f.y1; }); }); at(g, 1.05, () => { face(g, 'bliss'); g.fly = []; sound.chomp(); }); at(g, 1.5, () => say(g, 'sheWins')); hurtYou(g, 2.2, true); end(g, 4);
+}
 /** Space or a pad button. */
 export function button(g) { sound.start(); g.mouse.idle = 0; if (g.mode === 'cook') pull(g, 1); else if (g.mode === 'attract') newRound(g); else if (g.mode === 'over' && g.mt > 1.5) again(g); }
