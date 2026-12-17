@@ -149,3 +149,168 @@ On the map at the start of each world, Encora offers one blessing of three for t
 
 ### 4.8 Keepsakes (SHOULD, cosmetic)
 Small things on the STORY screen's fridge door, each from a choice: the beige biscuit (kept), the Law Apron (signed by the Mayor), the window latch or the key, goose goggles, Velvet's CB radio, Colette's word stamp, one trophy per rival duel. Keepsakes are derived from choices, never stored. One is a joke perk: the Law Apron (customers' patience +3%, "it is the law").
+
+---
+
+## 5. The endings
+**The truth never changes** (bible): thirty years ago Encora gave young Minnie two seconds instead of one, Mum's Kitchen burned, Minnie blamed her own greed, Baron blamed his nap, and Encora told nobody. **In every ending Encora confesses, Minnie learns it was never her greed, and Baron learns it was never his nap.** What changes is *who is there when the truth comes out, whether Minnie can take her seconds, and what the world looks like afterwards.*
+
+### 5.1 The router (MUST)
+Two choices and two running totals decide it. Rules are checked top to bottom; the first that fits wins; the last always fits, so there is no dead end.
+
+```mermaid
+flowchart TD
+  start{{After 4-2-post<br/>or 4-2-post~gone}} --> m{plate = two<br/>and ate the biscuit<br/>and folded a swan<br/>and warmth 5+}
+  m -- yes --> MUMS[[SECRET: MUM'S KITCHEN]]
+  m -- no --> r{all five bosses rivals<br/>and a plate was set}
+  r -- yes --> ROYALE[[SECRET: RIVAL ROYALE]]
+  r -- no --> p{was a plate set?}
+  p -- yes --> w{Minnie's warmth 3+}
+  w -- yes --> SECONDS[WHO WANTS SECONDS?<br/>canon]
+  w -- no --> ONE[ONE PLATE TOO MANY]
+  p -- no --> t{Encora's trust 4+}
+  t -- yes --> LATE[FASHIONABLY LATE]
+  t -- no --> LUKE[LUKEWARM]
+  SECONDS & ONE & LATE & LUKE & MUMS & ROYALE --> g{geese 8+}
+  g -- yes --> HONK[[STINGER: HONK]]
+```
+
+| Ending | Kind | When | Scenes in order |
+|---|---|---|---|
+| **WHO WANTS SECONDS?** | main, canon | plate set, warmth 3+ | `4-2-post`, `ending-second`, `ending-regulars`, `ending` (all exist) |
+| **ONE PLATE TOO MANY** | main | plate set, warmth 0 to 2 | `4-2-post`, `ending-second~oneplate`, `ending-regulars`, `ending~oneplate` |
+| **FASHIONABLY LATE** | main | no plate, trust 4+ | `4-2-post~gone`, `ending~crash`, `ending-second`, `ending-regulars`, `ending~late` |
+| **LUKEWARM** | main | no plate, trust 0 to 3 | `4-2-post~gone`, `ending~click`, `ending~lukewarm` |
+| **MUM'S KITCHEN** | secret | plate = two, biscuit eaten, swan folded, warmth 5+ | `4-2-post`, `ending-second`, `ending-regulars`, `ending~mums` |
+| **RIVAL ROYALE** | secret | all five rivals, plate set | `4-2-post`, `ending-second`, `ending-regulars`, `ending~royale` |
+| **HONK** | secret stinger | 8 geese or more, after any ending | `stinger-honk` |
+| **THE ENCORE** | secret epilogue | all six goddesses met (pantheon.md, part 3) | the reunion and concert, already designed |
+
+MUST: the router and the four main endings. SHOULD: MUM'S KITCHEN and HONK. COULD: RIVAL ROYALE (it wants the five rival scenes first).
+
+### 5.2 WHO WANTS SECONDS? (canon)
+Exactly the finale in `story.js` today: Encora confesses at the Stove, Baron confesses, Minnie pulls her toast at MAX and asks for seconds, the regulars wrap up, the first plate goes to the goddess who always comes second. Callbacks from section 7 decorate it; no line is lost.
+
+### 5.3 ONE PLATE TOO MANY
+*You chose the crew over Minnie, kindly, many times. She hears the truth and believes it, but she cannot be hungry yet.* Encora confesses in `4-2-post` as in canon. Then:
+```
+minnie sad: I believe you, Encora. I do. I simply cannot be hungry yet.
+minnie neutral [show:knobs]: Five knobs. Back where they belong. Goodnight, dears.
+max neutral: Rosa. One more plate. By the door.
+rosa neutral: For who?
+max love: For whoever is outside in the cold, pretending they are fine.
+encora sad [close]: ...I know that one. I did it for thirty years.
+```
+`ending~oneplate` is the canon table scene, first plate to Encora, until the very end:
+```
+baron neutral: There is somebody at the window. Small. Beige. Pretending to read the menu.
+minnie sad: Is that plate for anyone, dear?
+max love: It is getting cold, love.
+minnie love [close]: ...Might I have seconds? I never had firsts.
+```
+("It is getting cold, love" is what Gran said to Encora at the bins, in Encora's fifth heart. If you saw it, it lands twice. If not, it still lands.)
+
+### 5.4 FASHIONABLY LATE
+*You set no plate. She came back anyway, because you had chosen her before.* `4-2-post~gone` (section 7, C22 notes) has Minnie at the dial with nobody to stop her. Then `ending~crash`:
+```
+minnie neutral [show:knobs]: One little click, dears. Nobody is ever burned again.
+encora shocked [look:apron close]: WAIT! Do not click! Sorry! Parking!
+brenda smug: Doris goes ANYWHERE. Even through a ceiling.
+max shocked: You came back! We did not even set you a plate!
+encora love [pick if:covered]: You lied for me on the radio. Badly. I owed you one.
+encora love [pick if:sat]: You sat with me and a goose. Nobody sits with me and a goose.
+encora love [pick if:asked]: You asked if I was okay. I have been thinking about it for weeks.
+encora love [pick]: You kept choosing me, darling. Somebody had to choose you back.
+encora sad: Minnie. It was never your second that burned it. It was mine. I gave you two.
+```
+(`pick` lines: only the first that fits is shown.) Then the canon `ending-second` and `ending-regulars`. `ending~late` is the table scene with one change at the plate:
+```
+encora happy: Last plate! I come second, and today I came LAST. A personal best.
+max love [show:plate close]: Tomorrow, first plate. I am setting it now. Chipped blue rim.
+```
+
+### 5.5 LUKEWARM
+*No plate, and Encora was not sure enough of you to come back by herself. Minnie clicks. It is not a game over: it is the funniest, beigest ending, and the warmest last line.* `ending~click`:
+```
+minnie neutral [show:stove close]: Click.
+glorbulon sad: THE SUN IS LUKEWARM. IT IS LIKE A BATH SOMEBODY ELSE HAS USED.
+mayor neutral: My soup is beige. I said "that will do". I meant it. That is the scary part.
+encora sad [look:apron]: I am late. I am always second. This time I came last.
+encora sad: Minnie. Before you go. The fire was mine. I gave you two seconds.
+minnie shocked: Thirty years I turned the world down. For a second that was not even MINE?
+baron sad: And I thought it was my nap, miss. All this time.
+```
+`ending~lukewarm`:
+```
+minnie sad [show:stove]: Then one notch back up. Just the one. I counted.
+max neutral: Medium. ...Okay. I can work with medium.
+rosa love: Sit. Eat. Tomorrow we turn it up one more.
+minnie love: Might I have... medium seconds?
+max love [close]: Medium seconds for EVERYBODY!
+```
+After the card: *"Somebody was missing from the table. Replay any chapter from the STORY screen."*
+
+### 5.6 MUM'S KITCHEN (secret)
+*You ate her biscuit and knew what it felt like, folded a swan with Baron, set two plates and gave Minnie warmth at every turn.* The canon finale, then `ending~mums`:
+```
+max love [show:plate]: Two plates. Chipped blue rims, both. Two firsts.
+encora love: Everything I do comes out twice. Finally, it is the right thing.
+minnie love: Mr Dobbs. Would you wait tables for me again? Across the road?
+baron love: Miss Minnie. I kept the swans folded for thirty years. Left wing down.
+nonna love: Forty-one chefs. And the best one opens at last.
+minnie happy [show:toast]: Cheese on toast. Opening night. ...One more second?
+encora love [close]: One, darling. Just the one. I will be at the window with a plate.
+```
+COULD: unlocks Mum's Kitchen as an Endless kitchen.
+
+### 5.7 RIVAL ROYALE (secret)
+*Five rivals refuse to let anybody else serve the first plate.* The canon finale, then `ending~royale` (COULD: a five-way plating rush first):
+```
+brenda smug: Hold it, buddy. First plate? We are RACING for it.
+scorchard angry: ONE FALL! FOR THE PLATE!
+glorbulon happy: I HAVE COOKED A MOON. IT IS STILL A LITTLE FROZEN IN THE MIDDLE.
+nonna angry: Needs salt. ALL of it needs salt.
+minnie neutral: I shall judge. "That will do" is a one. "Might I have seconds" is a ten.
+minnie love: ...Tens. Seconds for everybody. It is a tie, dears. Now eat.
+encora smug: And the first plate?
+minnie happy [close]: Goes to the goddess who comes second. Judge's ruling.
+```
+
+### 5.8 HONK (stinger)
+After the credits of any ending, if the geese reached 8:
+```
+bandit shocked: Guys. The geese have opened a restaurant.
+encora tipsy: I blessed them. They came out twice. Then twice again.
+max shocked: It is called HONK. There is a QUEUE.
+rosa neutral: ...Is it good?
+bandit sad [close]: It is SO good.
+```
+
+### 5.9 Every ending on STORY difficulty, with no cooking at all (MUST)
+Endings read only scene choices and the two totals, which scene choices alone can fill. Cooking adds to them but is never needed. Tested routes (the walker in section 8 runs each; everything not listed is option 1):
+| Ending | Route |
+|---|---|
+| WHO WANTS SECONDS? | option 1 everywhere |
+| ONE PLATE TOO MANY | C03 "No thanks!", C20 "She tried to turn off the SUN!", C24 "Hand over the knobs" |
+| FASHIONABLY LATE | C03 "No thanks!", C04 "Are you okay?", C11 "WRONG NUMBER!", C15 follow her, C22 no plate |
+| LUKEWARM | C22 no plate |
+| MUM'S KITCHEN | C03 eat it, C11 invite her, C16 fold a swan, C17 "Sit down, Minnie", C22 two plates |
+| RIVAL ROYALE | the rival option at C05, C10, C14, C19, C23 |
+| HONK | C01 "Could I get two?", C06 "Bless the geese" |
+
+**Helping people find them (SHOULD):** after the first ending, the STORY screen shows eight plates on a shelf, found ones full, the rest with a one-line hint: *Everybody at one table. / A plate by the door. / She came back with nobody asking. / One little click. / A sign across the road, left wing down. / Five rematches at once. / How many geese is too many? / Six on a poster made for five.* Any chapter can be replayed from there (section 8.5).
+
+---
+
+## 6. How the cooking feeds the story
+Cooking is the other half of the choice system. Everything here is stored as plain facts after a shift and read by conditions, but **no ending needs any of it** (rule 4).
+| What | Stored | Changes | MUST/SHOULD |
+|---|---|---|---|
+| **K-Minnie**: served Minnie's water order in 1-2 | `cook.minnie` 1 | warmth +1 | SHOULD |
+| **K08**: Colette's dish in 2-2, by quality | `cook.colette`: more (MAX), correct (PERFECT), fine (GOOD), brave (burnt), absent (never served, only possible on COOK or MAX) | Her word stamps the results screen. Her finale review quotes it | SHOULD |
+| **The edge**: per world, MAX serves are half or more of all serves | `cook.edge[w]` bold or careful | Minnie's last line in `4-2-post` ("You always waited for the edge, dear. I watched." / "You pulled them early, dear. I noticed.") and one Scorchard bark | COULD |
+| **Fires**: none during the world 4 boss | `cook.fires[w]` | Baron in `3-2-post`: "Not one fire in a VOLCANO. I stayed awake for every second." | COULD |
+| **DUEL** on a rival option, and the dare (MAX-106) | `duels.<boss>` win, lose or skip; the dare as now | One line straight after (section 7), and the rival's next drop-in ticket | SHOULD |
+| **Bosses beaten without a hit on CHILL or harder** | nothing new: stars already say it | Nothing. Never punish or reward difficulty in the story | rule |
+
+Chapter replays that skip the cooking count K-Minnie as served and Colette as "correct".
