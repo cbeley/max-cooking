@@ -3,7 +3,7 @@
 The later you pull it, the more you score. Everything is loud, juicy, fast, funny. Solo or 2P local co-op.
 
 ## Hard rules
-- Must run by double-clicking `index.html` (file://) on a Mac, offline. So the built `index.html` is **one file with one classic script: no fetch(), no CDN, no separate asset files.** Source files in `src/` are ES modules. All art is procedural Canvas 2D; audio is WebAudio synthesis plus a small pack of CC0 instrument recordings embedded as text (`src/audio/samples.js`, under 1.5 MB, see `docs/CREDITS.md`).
+- Must run by double-clicking `index.html` (file://) on a Mac, offline. So the built `index.html` is **one file with one classic script: no fetch(), no CDN, no separate asset files.** Source files in `src/` are ES modules. All art is procedural Canvas 2D; audio is WebAudio synthesis plus a small pack of CC0 instrument recordings embedded as text (`src/audio/samples.js`, under 2 MB for now, see `docs/CREDITS.md`; MAX-131 and MAX-130 make them load later and cost less).
 - One global: `window.MAX`. Every file is an IIFE in strict mode attaching to it. Load order is in `src/app/main.js`; `index.html` is built from it.
 - **Only edit files you own.** Need a change elsewhere? Message the owner/manager (SendMessage). Never `git commit`.
 - 60fps on a laptop. No per-frame allocation storms, no `shadowBlur`/`filter` in per-frame drawing (fine inside cached sprites).
