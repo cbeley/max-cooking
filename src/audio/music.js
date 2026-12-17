@@ -173,7 +173,7 @@ const INS = {
   twang: { bank: 'twang', loop: 0, g: .62, pan: .1, rev: .26, dly: .16, a: .001, d: 9, s: 1, r: .07, hp: 130, pri: 1, vib: .002 },
   chug: { bank: 'twang', loop: 0, g: .34, pan: -.36, rev: .14, a: .001, d: .12, s: .25, r: .03, hp: 190, strum: .006 },
   scratch: { bank: 'scratch', loop: 0, g: .44, pan: .42, rev: .07, a: .001, d: 9, s: 1, r: .015, hp: 340, strum: .005 },
-  mando: { bank: 'mand', loop: 0, g: .55, pan: -.14, rev: .18, dly: .05, a: .001, d: 9, s: 1, r: .06, hp: 210, strum: .007, pri: 1 },
+  mando: { bank: 'mand', loop: 0, g: .36, pan: -.14, rev: .18, dly: .05, a: .001, d: 9, s: 1, r: .06, hp: 210, strum: .007, pri: 1 },
   koto: { bank: 'koto', loop: 0, g: .46, pan: .32, rev: .24, dly: .2, a: .001, d: 9, s: 1, r: .1, hp: 190 },
   nylon: { bank: 'nylon', loop: 0, g: .55, pan: .22, rev: .2, dly: .12, a: .001, d: 9, s: 1, r: .08, hp: 140, strum: .009 },
   subb: { bank: 'sub', g: .5, pan: 0, rev: 0, a: .006, d: .3, s: .7, r: .035, pump: 1, pri: 2, hp: 28 },
@@ -407,19 +407,29 @@ S.inferno = { // cumbia at a street party next to a volcano-hot grill: the accor
     { i: 'acc', lo: .35, v: .6, c: 64, on: { '*': null, C: '16x' } }, { i: 'trpA', lo: .5, v: .8, harm: 3, on: { A2: 1, B: 1 } }, { i: 'trpA', lo: .5, v: .75, harm: 3, on: { A3: 1 } }, { i: 'tbnA', lo: .45, v: .8, c: 55, on: { '*': null, B: '6x! 2. 6x 2.' } }, { i: 'choir', lo: .55, v: .25, c: 67, on: { '*': null, B: '16x' } },
   ],
 };
-S.volcano = {
-  bpm: 158, key: 'A', scale: 'min', spb: 12, swing: 0, gain: 1.2, form: ['A', 'A2', 'B', 'E', 'A2+1', 'B+1', 'Z'], loop: 0, max: 'A2', hook: 'A',
-  secs: { A: { ch: 'Am|E7|E7|Am|Dm|Am|E7|Am' }, B: { ch: 'C|G7|G7|C|F|C|E7|Am' }, E: { ch: 'F|F|G|G|G#dim|G#dim|E7|F7' }, Z: { ch: 'A#m|F|E7|E7' } },
+const LAVA = '1a4! 1b4 1c5 1b4! 1c5 1d5 1c5! 1d5 1e5 1d5! 1e5 1f5|9g#5*! 3e5|1b5! 1g#5 1e5 1d5 1b4 1g#4 1e4 1g#4 1b4 3d5|3c5! 3b4 3a4! 3.|1d5! 1e5 1f5 1e5! 1f5 1g5 6a5*!|1c6! 1a5 1e5 1c5 1a4 1e4 1a4 1c5 1e5 3a5!|1g#4! 1a4 1b4 6e5*! 1d5 1b4 1g#4|';
+S.volcano = { // a tarantella that runs away: the mandolin climbs two steps up and one back until the top blows in a trembling note and lava runs down. Every section is faster than the last, the eruption stops the band dead, then everything goes off at once
+  bpm: 150, key: 'A', scale: 'hm', spb: 12, swing: 0, gain: 1.62, feel: { back: .003, bass: .002, lead: .004 }, form: ['I', 'A', 'A2', 'B', 'E', 'A3', 'Z'], loop: 0, max: 'A3', hook: 'A',
+  secs: { I: { ch: 'Am|Am|E7|E7', stop: 1, tempo: .93 }, A: { ch: 'Am|E7|E7|Am|Dm|Am|E7|Am' }, A2: { ch: 'Am|E7|E7|Am|Dm|Am|E7|Am', tempo: 1.04 }, B: { ch: 'Dm|Am|E7|Am|F|C|E7|E7', tempo: 1.07 },
+    E: { ch: 'E7|Dm|D7|C|E7|F|E7|E7', stop: 1, tempo: 1.08 }, A3: { ch: 'Am|E7|E7|Am|Dm|Am|E7|Am', tempo: 1.12 }, Z: { ch: 'Am|Dm|E7|Am', stop: 1, tempo: 1.15 } },
   parts: [
-    { d: 'kick', v: .95, on: { '*': 'X.....X.....', E: 'X..X..X..X..' } }, { d: 'snareB', v: .8, on: { '*': '...X.....X..', A2: '...X.o...X.o', E: 'x-ox-ox-ox-o', Z: 'x.ox.oxxxXXX' } }, { d: 'tamb', v: 1, on: { '*': 'XooXooXooXoo' } },
-    { d: 'hat', lo: .3, v: .8, on: { '*': 'x-ox-ox-ox-o' } }, { d: 'tom', lo: .25, v: .95, on: { '*': null, E: 'X..x..X..xxx', Z: 'X.xX.xX.xXXX' } }, { d: 'clap', lo: .5, v: .7, on: { '*': '...X.....X..' } }, { d: 'block', lo: .7, v: .8, on: { '*': 'x.xx.xx.xx.x' } },
-    { i: 'upr', v: 1, on: { '*': '2r! 1. 2f 1. 2o! 1. 2f 1n', E: '2r! 1r 2r 1r 2o! 1r 2r 1r' } }, { i: 'nylon', lo: .15, v: .95, c: 62, on: { '*': '2. 1x 1x! 1. 1x 2. 1x 1x! 1. 1x' } }, { i: 'reed', lo: .25, v: .7, c: 66, on: { '*': '3. 2x! 1. 3. 2x! 1.', B: '6x 6x', E: '12x' } },
-    { i: 'mando', lead: 1, lo: .12, v: 1.2, on: {
-      A: '1a4! 1c5 1e5 1f5! 1e5 1a5 2e5! 1c5 3a4|1g#4! 1b4 1e5 1f5! 1e5 1g#5 2e5! 1d5 3b4|1g#4! 1b4 1d5 1e5! 1d5 1g#5 2b5! 1g#5 3e5|1a5! 1g#5 1a5 1b5! 1a5 1g#5 3a5! 3e5|1d5! 1f5 1a5 1a#5! 1a5 1d6 2a5! 1f5 3d5|1c5! 1e5 1a5 1b5! 1a5 1c6 2a5! 1e5 3c5|1b5! 1a5 1g#5 1f5! 1e5 1d5 1c5! 1b4 1a4 1g#4! 1b4 1e5|3a4! 3a5! 3a4! 3.',
-      B: '2e5! 1g5 2c6! 1g5 2e5! 1g5 3c6!|2d5! 1g5 2b5! 1g5 2d5! 1g5 3b5!|2f5! 1g5 2b5! 1d6 2b5! 1g5 2f5 1d5|1e5! 1f5 1g5 1a5! 1g5 1c6 3g5! 3e5|1f5! 1a5 1c6 1d6! 1c6 1f6 2c6! 1a5 3f5|1e5! 1g5 1c6 1d6! 1c6 1e6 2c6! 1g5 3e5|1g#5! 1b5 1d6 1e6! 1d6 1b5 2g#5! 1e5 3b5|3a5! 3e5! 3a5! 3.',
-      E: '12a4*|6c5* 6f5*|12b4*|6d5* 6g5*|12b4*|6d5* 6g#5*|3e5* 3g#5* 3b5* 3d6*|3f5* 3a5* 3c6* 3d#6*', Z: '1a#4! 1c#5 1f5 1f#5! 1f5 1a#5 3f5! 3c#5|1a4! 1c5 1f5 1g5! 1f5 1a5 3c6! 3a5|1g#4! 1b4 1e5 1f5! 1e5 1g#5 3b5! 3g#5|3e5* 3g#5* 3b5* 3d6*' } },
-    { i: 'reed', lo: .55, v: .95, harm: 1, on: { '*': 1 } }, { i: 'brass', lo: .62, v: .85, on: { A: null, A2: '6a4! 6e4|6g#4! 6b4|12e4!|6a4! 3c5 3e5|6d5! 6a4|6c5! 6a4|12b4!|3a4! 3a4! 3a4! 3.', B: null, E: null } }, { i: 'brass', lo: .6, v: .8, c: 65, on: { '*': null, B: '3x! 9.|3x! 6. 3x!', E: '3x! 3x! 3x! 3x!', Z: '3x! 3x! 3x! 3x!' } },
-    { i: 'organ', lo: .75, v: .75, c: 72, on: { '*': '2. 1x 2. 1x 2. 1x 2. 1x' } },
+    { d: 'kick', v: .6, on: { '*': 'X.....X.....', I: 'X...........|X...........|X.....X.....|X.....X.....', E: 'X...........', Z: 'X.....X.....|X.....X.....|X..X..X..X..|X..X..X.....' } },
+    { d: 'snareB', v: .8, on: { '*': '...X.....X..', I: null, A2: '...X.o...X.o', A3: '...X.o...X.o', E: '............|............|............|............|............|............|X.xX.xX.xX.x|XxxXxxXXXXXX', Z: '...X.....X..|...X.....X..|...X.o...X.o|X..X..X.....' } },
+    { d: 'cast', v: .7, on: { I: 'X.xX.xX.xX.x|X.xX.xX.xX.x|X.xX.xX.xX.x|X.xX.xxxxxxX', '*': 'X.xX.xX.xX.x', A: 'X.xX.xX.xX.x|xxxxxxxxxX.x|X.xX.xX.xX.x|X.xX.xX..X..|X.xX.xX.xX.x|X.xX.xxxxxxX|X.x...xxxxxx|X..X..X.....', E: 'x.......xxxx|x.....xxxxxx|x..xxxxxxxxx|xxxxxxxxxxxx|X.xX.xX.xX.x|X.xX.xX.xX.x|xxxxxxxxxxxx|XXXXXXXXX...' } },
+    { d: 'tamb', lo: .2, v: .9, on: { '*': 'XooXooXooXoo', I: '............|............|XooXooXooXoo|XooXooXooXoo', E: null } }, { d: 'clap', lo: .45, v: .7, on: { '*': null, A2: '...X.....X..', A3: '...X.....X..', Z: '...X.....X..' } },
+    { d: 'boom', v: .55, on: { '*': null, E: 'X...........|............|X...........|............|X...........|............|X...........|............' } }, { d: 'tom', lo: .3, v: .9, on: { '*': null, E: '............|............|............|............|............|............|X..X..X.xX.x|X.xX.xXxxXXX' } },
+    { d: 'revc', v: 1, on: { '*': null, B: '............|............|............|............|............|............|............|.X..........' } },
+    { i: 'upr', v: .8, on: { '*': '2r! 1. 2q 1. 2r! 1. 2f 1n', I: '2r! 1. 2q 1. 2r! 1. 2q 1.', E: '3e2! 9.', Z: '2r! 1. 2q 1. 2r! 1. 2f 1n|2r! 1. 2q 1. 2r! 1. 2f 1n|2r! 1. 2q 1. 2r! 1. 2f 1n|3a1! 3a1! 3a1! 3.' } },
+    { i: 'reed', lo: .08, v: .75, c: 64, on: { '*': '3. 2x! 1. 3. 2x! 1.', I: '3. 2x! 1x 3. 2x! 1x', B: null, E: '3x! 9.', Z: '3. 2x! 1. 3. 2x! 1.|3. 2x! 1. 3. 2x! 1.|3. 2x! 1. 3. 2x! 1.|3x! 3x! 3x! 3.' } },
+    { i: 'mando', lead: 1, lo: .12, v: 1.3, by: { B: 'accL' }, on: {
+      I: '12.|12.|12.|6. 1e4 1g#4 1b4 1d5 1e5 1g#5', A: LAVA + '3a4! 3e5! 3a5! 3.', A2: LAVA + '3a4! 3e5! 1a5 1b5 1c6 3a5!',
+      A3: LAVA.replace('1g#4! 1a4 1b4 6e5*!', '1g#4! 1a4 1b4 6b5*!') + '3a5! 3e5! 3a4! 3.',
+      B: '2f5! 1f5 2f5! 1f5 2a5! 1g5 3f5|2e5! 1e5 2e5! 1e5 2c5! 1d5 3e5|12.|12.|2a5! 1a5 2a5! 1a5 2c6! 1b5 3a5|2g5! 1g5 2g5! 1g5 2e5! 1f5 3g5|12.|12.',
+      E: '12e5*|12f5*|12f#5*|12g5*|12g#5*|12a5*|12b5*|3e6! 9.', Z: '1a5! 1g#5 1a5 1b5 1c6 1b5 1a5 1g#5 1a5 1e5 1c5 1a4|1d5! 1e5 1f5 1a5 1d6 1a5 1f5 1e5 1d5 1f5 1a5 1d6|1e6! 1d6 1b5 1g#5 1e5 1d5 1b4 1g#4 1e4 1g#4 1b4 1d5|3a5! 3a4! 3a5! 3.' } },
+    { i: 'mando', lo: .12, v: 1.1, on: { '*': null, B: '12.|12.|1b4! 1c5 1d5 1c5! 1d5 1e5 6g#5*!|1a5! 1g#5 1a5 1e5 1c5 1a4 3e5! 3.|12.|12.|1e5! 1f5 1g#5 1f5! 1g#5 1a5 6b5*!|1d6! 1b5 1g#5 1e5 1d5 1b4 1g#4 1b4 1d5 3e5!' } }, // the mandolin answers the accordion's stamping with the hook's climb
+    { i: 'acc', lo: .12, v: 1, on: { '*': null, A: '12.|12.|12.|9. 1e5 1d5 1c5|12.|12.|12.|9. 1e4 1g#4 1b4', A2: '12.|12.|12.|9. 1e5 1d5 1c5|12.|12.|12.|12.' } },
+    { i: 'acc', lo: .4, v: .8, harm: 3, on: { '*': null, A2: 1, A3: 1, Z: 1 } }, { i: 'brass', lo: .6, v: .8, c: 65, on: { '*': null, A3: '3x! 9.|12.|12.|3x! 3x! 3x! 3.|3x! 9.|12.|12.|3x! 3x! 3x! 3.', E: '12.|12.|12.|12.|12.|12.|12.|3x! 9.' } },
+    { i: 'nylon', lo: .35, v: .8, c: 62, on: { '*': '2. 1x 1x! 1. 1x 2. 1x 1x! 1. 1x', I: '12.|12.|2. 1x 1x! 1. 1x 2. 1x 1x! 1. 1x', E: null, Z: null } }, { i: 'choir', lo: .55, v: .3, c: 66, on: { '*': null, E: '12x', A3: '12x' } },
   ],
 };
 S.orbit = {
