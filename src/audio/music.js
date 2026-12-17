@@ -64,7 +64,7 @@ const DRUM = {
   cast: () => drumHit(.08, .8, 107, (w) => { const n = svf(2900, 2.2); return (t) => n(w(), 1) * (E(-t / .006) + (t > .0045 ? .6 * E(-(t - .0045) / .006) : 0)); }),
   noise: () => drumHit(2, .7, 89, (w) => () => w()),
 };
-const drum = (n, v) => { const q = REC.d[n]; if (!q) return cache['d:' + n] || (cache['d:' + n] = DRUM[n] ? DRUM[n]() : DRUM.rim()); const p = LAYERS[n]; if (!p) return q[rr++ % q.length]; let i = 0; while (i < p.length && v > p[i]) i++; return i < p.length ? q[i] : q[p.length + rr++ % (q.length - p.length)]; };
+const drum = (n, v, live) => { const q = REC.d[n]; if (!q) return cache['d:' + n] || (live ? (stats.late++, make('d:' + n)) : make('d:' + n)); const p = LAYERS[n]; if (!p) return q[rr++ % q.length]; let i = 0; while (i < p.length && v > p[i]) i++; return i < p.length ? q[i] : q[p.length + rr++ % (q.length - p.length)]; };
 // Recorded drums and instruments: one MP3 decoded once, then cut up. LAYERS: up to which strength each softer recording is used; the rest take turns.
 const REC = { d: {}, i: {} }, LAYERS = { cast: [.6], snare: [.36, .6], snareB: [.36, .8], kickA: [.7], hat: [.3], ride: [.6], conga: [.5] }; let rr = 0;
 const HOLD = { trp: [.45, 1.15], sax: [.45, 1.15], tbn: [.4, .95], oca: [.45, 1.15], reed: [.45, 1.15], mut: [.45, 1.15], vln: [.5, 1.15] }; // seconds: the part that repeats under a long note
@@ -80,13 +80,25 @@ function unpack(all) {
     const d = b.getChannelData(0), a = Math.floor(H[0] * SR), e = Math.floor(H[1] * SR), w = Math.floor(.16 * SR); for (let i = 0; i < w; i++) { const t = i / w; d[e - w + i] = d[e - w + i] * Math.sqrt(1 - t) + d[a - w + i] * Math.sqrt(t); }
     z.ls = a / SR; z.le = e / SR; return z;
   });
-  di.snareB = di.snare.slice(0, 3); di.revc = [revBuf(di.crash[0], 1.5)]; REC.i = ii; REC.d = di;
+  di.snareB = di.snare.slice(0, 3); di.revc = [revBuf(di.crash[0], 1.5)]; staged = { i: ii, d: di };
 }
-const ready = (() => { try {
+// The recordings may arrive after this file: in the built page they are a second script after the game, so the title draws first (MAX-131).
+// Until they are decoded the synthesised instruments play; a playing song switches to the band on its next bar line (commit, called by Player.next).
+let staged = null, arrived;
+const ready = new Promise((ok) => { arrived = ok; });
+function decode() { try {
   if (!MAX.samples || typeof OfflineAudioContext === 'undefined') return Promise.resolve(false);
   const s = atob(MAX.samples.mp3), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); MAX.samples.mp3 = '';
   return new Promise((ok, no) => { const p = new OfflineAudioContext(1, 1, SR).decodeAudioData(u.buffer, ok, no); if (p && p.then) p.then(ok, no); }).then((b) => { unpack(b); return true; }).catch((e) => { console.info('music: recorded instruments unavailable, synthesising', e); return false; });
-} catch (e) { return Promise.resolve(false); } })();
+} catch (e) { return Promise.resolve(false); } }
+if (MAX.samples || typeof document === 'undefined' || document.readyState === 'complete') arrived(decode());
+else { // catch the moment samples.js assigns MAX.samples; a page that never sends them (tools/sheet.html, Node tests) gives up at load
+  let got = false; Object.defineProperty(MAX, 'samples', { configurable: true, enumerable: true, get: () => undefined, set(v) { got = true; Object.defineProperty(MAX, 'samples', { value: v, writable: true, configurable: true, enumerable: true }); setTimeout(() => arrived(decode())); } }); // samples.js adds the MP3 text after the index: decode once it has finished
+  addEventListener('load', () => { if (!got) arrived(false); });
+}
+ready.then(() => { if (!eng || !eng.players.some((p) => p.alive)) commit(); });
+/** The band takes over from the synthesisers. Called on a bar line, or at once when nothing is playing. */
+function commit(at) { if (!staged) return; REC.i = staged.i; REC.d = staged.d; staged = null; stats.bandAt = at == null ? null : +at.toFixed(3); replan(); }
 
 // Detuned ensembles as seamless 2 s loops: one source node gives a full stereo stack.
 function ens(m, spec, det, wide) {
@@ -145,10 +157,21 @@ const BANK = { // [lo, hi, step, make]
   ep: [40, 90, 5, (m) => fm(m, 2, [[1, 1, 1.5, .5, .85, 1], [1, 14, .5, .05, .16, .35], [2, 2, .4, .3, .4, .12]])],
   bell: [54, 98, 5, (m) => fm(m, 2, [[1, 3.5, 1.9, .35, .55, 1], [2.005, 7, .7, .12, .22, .35], [1, 1, .2, .5, .9, .3]])],
 };
-function sample(bank, midi) {
+const keyOf = (bank, midi) => { const [lo, hi, st] = BANK[bank]; return bank + clamp(lo + Math.round((midi - lo) / st) * st, lo, hi); };
+const stats = { built: 0, buildMs: 0, late: 0, lateMs: 0, borrowed: 0, freed: 0 };
+function make(k) { // build one synthesised sound now. Called by the idle jobs; from a playing song only when nothing near it exists yet (counted as late)
+  const t = typeof performance !== 'undefined' ? performance.now() : 0, d = k.startsWith('d:') ? k.slice(2) : null;
+  const v = d ? (DRUM[d] ? DRUM[d]() : DRUM.rim()) : BANK[k.replace(/\d+$/, '')][3](+k.match(/\d+$/)[0]);
+  stats.built++; stats.buildMs += (typeof performance !== 'undefined' ? performance.now() : 0) - t; return cache[k] = v;
+}
+function sample(bank, midi, live) {
   const z = REC.i[bank]; if (z) { const f = hz(midi); let b = z[0], m = 9; for (const q of z) { const d = Math.abs(Math.log2(f / q.f)) * (f < q.f ? 1 : 1.15); if (d < m) { m = d; b = q; } } return b; }
-  const [lo, hi, st, make] = BANK[bank], a = clamp(lo + Math.round((midi - lo) / st) * st, lo, hi), k = bank + a;
-  return cache[k] || (cache[k] = make(a));
+  const k = keyOf(bank, midi); if (cache[k]) return cache[k];
+  if (live) { // a song asked for a sound the plan did not foresee: borrow the nearest one of the same bank (played at another speed) and build the right one soon
+    const st = BANK[bank][2]; for (let j = 1; j <= 3; j++) for (const s of [-1, 1]) { const q = cache[keyOf(bank, midi + s * j * st)]; if (q) { stats.borrowed++; soon(k); return q; } }
+    const t = performance.now(), v = make(k); stats.late++; stats.lateMs += performance.now() - t; return v;
+  }
+  return make(k);
 }
 // Instrument = bank + strip (g gain, pan, rev/dly sends, hp clean-up, pump) + envelope (a,d,s,r) + filter [base, env amount, decay, Q, attack]
 const INS = {
@@ -750,7 +773,7 @@ const VOICE_CAP = 72, NOFEEL = {};
 
 class Engine {
   constructor(ctx, dest) {
-    this.ctx = ctx; this.r = rng(4242); this.ends = []; this.peakVoices = 0; this.dropped = 0; this.players = []; this.tempoMul = 1;
+    this.ctx = ctx; this.live = typeof OfflineAudioContext === 'undefined' || !(ctx instanceof OfflineAudioContext); this.r = rng(4242); this.ends = []; this.peakVoices = 0; this.dropped = 0; this.players = []; this.tempoMul = 1;
     const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     this.G = G; this.out = G(1, dest);
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.Q.value = .5; this.lp.connect(this.out);
@@ -778,7 +801,7 @@ class Engine {
     e.push(end); if (n + 1 > this.peakVoices) this.peakVoices = n + 1; return true;
   }
   drum(P, name, t, v, rate) {
-    const b = drum(name, v), K = KIT[name]; if (!this.claim(t, t + Math.min(.35, b.duration), 1)) return;
+    const b = drum(name, v, this.live), K = KIT[name]; if (!this.claim(t, t + Math.min(.35, b.duration), 1)) return;
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = v; s.connect(g); g.connect(this.strip(P, 'd:' + name, K[0], K[1], K[2])); s.start(t);
     if (/^kick/.test(name) && P.pumpIt) P.pumpIt(t, v);
   }
@@ -791,7 +814,7 @@ class Engine {
     if (I.f) { const [lo, amt, dec, Q, atk] = I.f, f = c.createBiquadFilter(), F = f.frequency, top = Math.min(16000, lo + amt * (.35 + .65 * vel)); f.type = 'lowpass'; f.Q.value = Q; F.value = lo; F.setValueAtTime(atk ? lo : top, t); if (atk) F.linearRampToValueAtTime(top, t + atk); F.setTargetAtTime(lo, t + (atk || .002), dec); f.connect(a); dst = f; }
     a.connect(this.strip(P, name, I.g, I.pan, I.rev, I.dly, I.hp, I.pump));
     notes.forEach((m, i) => {
-      const S0 = sample(bank, m), s = c.createBufferSource(), rate = hz(m) / S0.f, at = t + (I.strum ? i * I.strum : 0); s.buffer = S0.b; s.playbackRate.value = rate;
+      const S0 = sample(bank, m, this.live), s = c.createBufferSource(), rate = hz(m) / S0.f, at = t + (I.strum ? i * I.strum : 0); s.buffer = S0.b; s.playbackRate.value = rate;
       if (from && I.glide) { s.playbackRate.setValueAtTime(hz(from) / S0.f, at); s.playbackRate.setTargetAtTime(rate, at, I.glide * .5); }
       if (art && dur > .07) { // bends, as a player would make them
         const q = s.playbackRate; if (art.includes('^')) { q.setValueAtTime(rate * .915, at); q.linearRampToValueAtTime(rate, at + Math.min(.1, dur * .45)); } if (art.includes('&')) { q.setValueAtTime(rate * .891, at); q.setValueAtTime(rate, at + Math.min(.055, dur * .4)); }
@@ -802,7 +825,7 @@ class Engine {
     });
   }
   riser(t0, t1) {
-    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), L = t1 - t0; s.buffer = drum('noise'); s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(500, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), L = t1 - t0; s.buffer = drum('noise', 1, this.live); s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(500, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.4, t1 - .02); g.gain.linearRampToValueAtTime(0, t1); s.connect(f); f.connect(g); g.connect(this.stingOut); g.connect(this.stingRev); s.start(t0); s.stop(t1 + .02);
     const n = Math.max(3, Math.round(L / .075)); for (let i = 0; i < n; i++) this.drum(this.stingP, 'snare', t0 + L * i / n, .15 + .5 * i / n, 1 + i / n * .5);
   }
@@ -839,6 +862,7 @@ class Player {
     const S1 = this.song, spb = S1.spb, tpb = spb / 4, E = this.E;
     if (this.tick % tpb === 0 && this.reqs.length) { const due = this.reqs.filter((r) => this.t >= r.at - .004 && (r.k !== 'untaco' || this.tick === 0)); if (due.length) { this.reqs = this.reqs.filter((r) => !due.includes(r)); for (const r of due) this.apply(r); } }
     if (this.tick === 0) {
+      if (staged && E.live) commit(this.t); // the recordings came in while this song played on stand-ins: the band takes over on this bar line
       const st = this.st; st.I = this.softFrom ? Math.min(this.I, .72 - .1 * this.softFrom) : this.I; if (this.softFrom) this.softFrom--; st.max = this.max; st.tr = this.tr; st.first = this.first; st.thin = this.thin > 0; st.ten = this.ten; if (this.thin) this.thin--;
       const T = this.taco; if (T) { st.I = 1; st.thin = false; st.first = this.tfirst; this.tfirst = false; }
       this.cur = T ? buildBar(T, 'T', this.tbar, { ...st, lay: {} }) : buildBar(S1, this.max ? S1.max : S1.form[this.fi], this.bar, st); this.by = []; for (const e of this.cur.ev) (this.by[e.k] || (this.by[e.k] = [])).push(e); this.first = false;
@@ -887,6 +911,44 @@ function sting(E, P, name, t, o) {
   }
 }
 
+/* ───────────────────────── 5b. Plan: build only the synthesised sounds the next songs can ask for (MAX-130) ───────────────────────── */
+// Every bank over its whole range is about 90 MB of 2 s loops. A song uses a few dozen of them: walk every bar it can play (all layers on, MAX MODE,
+// last seconds, TACO TIME, both transpositions) and every stinger that can sound over it, in each of its chords, and keep only those keys.
+// Stingers come from the kitchen (and the stars on the results screen), so the title and the map need none.
+const STINGS = ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'];
+const used = new WeakMap();
+const STUNG = { title: [], map: [], results: ['star'] };
+function uses(song) {
+  if (!song) return []; if (used.has(song)) return used.get(song); const out = new Set(), stings = STUNG[song.name] || STINGS;
+  const note = (name, notes) => { const I = INS[name]; if (!I) return; if (I.layers) { for (const [l, , o] of I.layers) note(l, o ? notes.map((n) => n + o) : notes); return; } for (const b of [I.bank, I.short]) if (b) for (const m of notes) out.add(keyOf(b, m)); };
+  const hit = (n) => out.add('d:' + n), taco = tacoSong(song), trs = new Set();
+  const walk = (S1, secs, st) => { for (const sec of secs) { const q = sec.split('+')[0], sd = S1.secs[q] || S1.secs[base(q)], nb = chordsOf(sd.ch, S1.spb).length;
+    for (let bar = 0; bar < nb; bar++) { const b = buildBar(S1, sec, bar, { lay: {}, r: rng(1), I: 1, first: true, thin: false, ten: 0, ...st }); trs.add(b.tr); for (const e of b.ev) if (e.dr) hit(e.dr); else note(e.i, e.n); } } };
+  const form = [...new Set(song.form)];
+  for (const ten of [0, 1]) { walk(song, form, { tr: 0, ten }); walk(song, [song.max], { tr: 2, ten, max: true }); for (const tr of [0, 2]) walk(taco, ['T'], { tr, ten }); }
+  ['boom', 'crash', 'noise', 'snare'].forEach(hit); // MAX MODE entrance and its riser
+  const E = { stingP: {}, note: (P, i, t, n) => note(i, n), drum: (P, n) => hit(n), duck() {} }, chords = new Set([chordOf(song.key + (song.scale === 'maj' ? '' : 'm'))]);
+  for (const S1 of [song, taco]) for (const k in S1.secs) for (const bar of chordsOf(S1.secs[k].ch, S1.spb)) for (const h of bar) chords.add(h.c);
+  for (const P of [null, ...[...chords].flatMap((c) => [...trs].map((tr) => ({ song, at: () => ({ c, tr }) })))]) for (const name of stings) for (let n = 1; n <= (/combo|star|tick/.test(name) ? 15 : 1); n++) sting(E, P, name, 0, { n }); // null: between songs
+  const list = [...out]; used.set(song, list); return list;
+}
+const covered = (k) => (k.startsWith('d:') ? !!REC.d[k.slice(2)] : !!REC.i[k.replace(/\d+$/, '')]); // the band plays it, no stand-in needed
+let planned = [], queue = [], busy = false;
+/** Keep the sounds of these songs (first song first) and free everything else. A sound still playing keeps its buffer until its note ends. */
+function plan(songs) { planned = songs.filter(Boolean); replan(); }
+function replan() {
+  const want = new Set(); for (const s of planned) for (const k of uses(s)) if (!covered(k)) want.add(k);
+  for (const k in cache) if (!want.has(k)) { delete cache[k]; stats.freed++; }
+  queue = [...want].filter((k) => !cache[k]); kick();
+}
+function soon(k) { if (!queue.includes(k)) queue.unshift(k); kick(); }
+function kick() { if (busy || !queue.length || typeof setTimeout === 'undefined' || typeof AudioBuffer === 'undefined') return; busy = true; setTimeout(work, 30); }
+function work() { // 5 ms slices, so the screen keeps its frame rate
+  const t = performance.now(); if (!irBuf) ir();
+  while (queue.length && performance.now() - t < 5) { const k = queue.shift(); if (!cache[k] && !covered(k)) try { make(k); } catch (e) { console.warn('music: could not build', k, e); } }
+  if (queue.length) setTimeout(work, 12); else busy = false;
+}
+
 /* ───────────────────────── 6. Live API, scheduler, director ───────────────────────── */
 let eng = null, cur = null, idleBeat = { b: 0, t: 0, bpm: 120 }, curName = null, curOpt = {}, wantIntensity = null, wantTension = null, smooth = .35, maxOn = false, tacoOn = false, tacoIdle = 0, hold = 0, timer = null, worker = null, paused = false, pend = null, acc = 0, lastDir = 0, stingLast = {};
 const nowT = () => eng.ctx.currentTime;
@@ -913,7 +975,7 @@ function begin(name, o, t) {
 const level = () => clamp(wantIntensity != null ? wantIntensity : smooth, 0, 1);
 const api = MAX.music = {
   tracks: ['title', 'map', 'diner', 'neon', 'inferno', 'volcano', 'orbit', 'boss', 'results'], worlds: WORLDS,
-  stingers: ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'],
+  stingers: STINGS,
   init(ctx, dest) { if (eng || !ctx) return; eng = new Engine(ctx, dest || ctx.destination); api._engine = eng; startTimer(); subscribe(); if (curName) { const n = curName, o = curOpt; curName = null; api.play(n, { ...o, soon: true }); } }, // the first song after the engine starts has waited long enough (splash): no look-ahead, scheduled at once
   play(track, o) { // quantised to the next beat of whatever is playing
     track = track || null; o = o || {}; if (track === 'boss' && o.world == null && MAX.game) o = { ...o, world: worldId() };
@@ -946,7 +1008,7 @@ const api = MAX.music = {
   },
   get bpm() { return cur ? cur.song.bpm * cur.mul : 120; }, get track() { return curName; }, get intensity() { return level(); }, get section() { return cur && cur.cur ? cur.cur.sec : ''; }, get isMax() { return !!(cur && cur.max); }, get isTaco() { return !!(cur && cur.taco); },
   async renderOffline(track, seconds, o) { // o: {intensity, max, maxAt, maxEnd, tacoAt, tacoEnd, world, sampleRate, tension, stingers:[[t,name,opt]], from:formIndex}
-    await ready; rr = 0; o = o || {}; const sr = o.sampleRate || 44100, ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr), en = new Engine(ctx, ctx.destination), p = new Player(en, songFor(track, o), .02, { I: o.intensity == null ? .7 : o.intensity, log: o.log });
+    await ready; commit(); rr = 0; o = o || {}; const sr = o.sampleRate || 44100, ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr), en = new Engine(ctx, ctx.destination), p = new Player(en, songFor(track, o), .02, { I: o.intensity == null ? .7 : o.intensity, log: o.log });
     if (o.from) p.fi = o.from; if (o.max) { p.max = true; p.tr = 2; } if (o.taco) p.ask({ k: 'taco', at: 0 }); if (o.tension) { p.ten = o.tension; en.tempoMul = 1.06; } en.players.push(p);
     const ev = (o.stingers || []).slice(), Q = .25; let m1 = o.maxAt, m2 = o.maxEnd, c1 = o.tacoAt, c2 = o.tacoEnd;
     const chunk = (t) => { if (m1 != null && t >= m1) { const at = p.timeTo(t + .42); p.ask({ k: 'max', at }); p.roll = true; en.riser(t + .02, at); m1 = null; } if (m2 != null && t >= m2) { p.ask({ k: 'calm', at: p.timeTo(t + .1) }); m2 = null; } if (c1 != null && t >= c1) { p.ask({ k: 'taco', at: p.timeTo(t + .06) }); c1 = null; } if (c2 != null && t >= c2) { p.ask({ k: 'untaco', at: t }); c2 = null; } while (ev.length && ev[0][0] < t + Q) { const [a, n, x] = ev.shift(); en.update(a); sting(en, p, n, Math.max(a, t), x); } en.update(Math.min(seconds, t + Q + .1)); };
@@ -954,7 +1016,7 @@ const api = MAX.music = {
     const b = await ctx.startRendering(); b.stats = { voices: en.peakVoices, dropped: en.dropped }; return b;
   },
   ready, get recorded() { return !!REC.d.kick; },
-  _: { REC, unpack, S, songFor, tacoSong, buildBar, parse, chordsOf, SCALE, pcOf, chordAt, rng, KIT, INS, MOTIF, cache, sample, drum },
+  _: { REC, unpack, S, songFor, uses, plan, stats, queue: () => queue.length, keyOf, tacoSong, buildBar, parse, chordsOf, SCALE, pcOf, chordAt, rng, KIT, INS, MOTIF, cache, sample, drum },
 };
 const worldId = (w) => { if (w == null) w = MAX.game && MAX.game.world; if (w && typeof w === 'object') w = w.id; return typeof w === 'number' ? WORLDS[w] || 'diner' : WORLDS.includes(w) ? w : 'diner'; };
 
@@ -980,6 +1042,18 @@ function director(now) {
   if (wantTension != null) ten = wantTension; eng.tempoMul = 1 + ten * .09;
   if (!tacoOn || !g || g.mode !== 'play' || g.tacoTime == null || g.tacoTime > 0) tacoIdle = 0; else if ((tacoIdle += dt) > .6) api.setTaco(false); // never strand the band if taco_end got lost
   if (cur) { cur.I = level(); cur.ten = ten; }
+  foresee();
+}
+// Which songs can start next, nearest first: what plays now, then where this screen leads. Re-planned whenever the answer changes.
+let planKey = '';
+function foresee() {
+  if (!curName && planKey) return; // between songs (a shift just ended): keep what is planned until the next song is chosen
+  const ui = MAX.ui || {}, g = MAX.game || {}, P = MAX.progress, t = curName || 'title'; let w = worldId(t === 'boss' ? curOpt.world : undefined), boss = g.shift === 2;
+  const nx = () => { try { const n = P && P.next && P.next(); if (n) { w = WORLDS[n.world] || w; boss = n.shift === 2; } } catch (e) { /* progress is optional */ } };
+  if (ui.screen === 'map' && ui.data && ui.data.sel) { w = WORLDS[ui.data.sel.w] || w; boss = ui.data.sel.s === 2; } else if (t === 'title' || t === 'results') nx();
+  const shift = boss ? 'boss' : w, next = { title: ['map', shift], map: [shift, 'title'], results: ['map', shift], boss: ['results', 'map'] }[t] || ['results', 'map'];
+  const names = [t === 'boss' ? 'boss' : t, ...next], key = names.join() + w; if (key === planKey) return; planKey = key;
+  plan(names.map((n) => (n === 'boss' ? bossSong(w) : S[n])));
 }
 function subscribe() {
   if (subbed || typeof MAX.on !== 'function') return; subbed = true;
@@ -996,9 +1070,5 @@ function subscribe() {
   on('star', (d) => st('star', { n: d.n || d.i || 1 }));
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', subscribe);
-if (typeof AudioBuffer !== 'undefined' && typeof document !== 'undefined') { // compute the sample banks in small slices while the title screen idles
-  const jobs = Object.keys(DRUM).map((n) => () => drum(n)); jobs.push(ir);
-  for (const n of ['slap', 'bassR', 'bassS', 'upr', 'ep', 'bell', 'vox', 'brass', 'scratch', 'ssaw', 'organ', 'puls', 'nylon', 'ther', 'twang', 'reed', 'mando', 'koto', 'choir']) for (let m = BANK[n][0]; m <= BANK[n][1]; m += BANK[n][2]) jobs.push(() => sample(n, m));
-  const go = () => { const t = performance.now(); while (jobs.length && performance.now() - t < 5) try { jobs.shift()(); } catch (e) { } if (jobs.length) setTimeout(go, 12); }; setTimeout(go, 30);
-}
+plan([S.title]); // the title song first; the director plans the rest as screens and worlds change
 })();

@@ -27,7 +27,6 @@ import '../art/cast/nonna/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
-import '../audio/samples.js';
 import '../audio/music.js';
 import '../sim/mods.js';
 import '../sim/levels.js';
