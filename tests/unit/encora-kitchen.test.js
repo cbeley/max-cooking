@@ -33,6 +33,12 @@ describe('the dare, in the kitchen rules', () => {
       expect(k.count('fire'), difficulty).toBe(fire);
     }
   });
+  test('the same MAX dish pays exactly double when its cooked part was a dare taken', () => {
+    const pay = (dared) => { const k = openKitchen(), g = k.g, before = g.score; k.customer('smash', {}); k.standAt('pass'); k.chef.item = k.dish('smash', 'max'); for (const f of k.chef.item.parts) if (f.cooker) f.dared = dared; k.tap('grab'); return [g.score - before, k.events('serve')[0].seconds]; };
+    const [plain, a] = pay(false), [twice, b] = pay(true);
+    expect([a, b]).toEqual([false, true]);
+    expect(twice / plain).toBeGreaterThan(1.97); expect(twice / plain).toBeLessThan(2.03);
+  });
   test('food nobody dared burns as before', () => {
     const k = openKitchen({ difficulty: 'chill' }), s = k.standAt('grill');
     s.item = k.food('beef'); Object.assign(s.item, { cooker: 'grill', p: 1.779, q: 'max' }); s.stage = 'max'; k.run(1);
