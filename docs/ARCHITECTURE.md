@@ -46,8 +46,8 @@ All numbers come from Chromium in the container, which has **no GPU**: canvas ra
 
 ### Bytes and start-up
 - The built page is 3.3 MB, **1.69 MB gzipped**. 71% of the gzipped bytes are the recorded instruments (`src/audio/samples.js`: one 64 kbit/s MP3 as base64, 1.66 MB; already over the 1.5 MB in `DESIGN.md`). Compressed audio does not shrink further: a separate binary file would save about 5% over gzip.
-- From `file://` or a fast connection the first frame appears after **about 150 ms**. At 1.6 Mbit/s with 150 ms latency the screen stays **blank for 8.8 s**, because one file must arrive whole before its script runs.
-- Memory: JS heap 132 MB at the title, of which 91 MB are synthesised instrument loops built for every instrument whether a song uses them or not (**MAX-130**). Canvas bitmaps about 140 MB at 3200x1800, bounded. A 15-minute endless run shows no leak (heap flat at 105 MB from minute 5).
+- From `file://` or a fast connection the first frame appears after **about 150 ms**. At 1.6 Mbit/s with 150 ms latency the screen stayed **blank for 8.8 s**; since MAX-131 the samples are a second inline script after the game, so the title is drawn after **2.7 s** there, the title song starts on synthesised stand-ins (matched in loudness) and the recorded band takes over on a bar line when it arrives (`node tools/audio-slow-start.mjs`).
+- Memory: JS heap 132 MB at the title, of which 91 MB were synthesised instrument loops built for every instrument whether a song used them or not. Since MAX-130 only the sounds the current and next songs can ask for are built: 22 MB at the title before the first press, 32 MB playing, at most 40 MB anywhere; heap after GC 104 -> 66-69 MB. Canvas bitmaps about 140 MB at 3200x1800, bounded. A 15-minute endless run shows no leak (heap flat at 105 MB from minute 5).
 
 ### Decision: one file stays the way to play
 **The single `index.html` stays the main build, for double click and for GitHub Pages alike. No split web build now.** At 1.7 MB it loads in under 2 s on any ordinary connection, and splitting would add a second build and a second thing to test for a gain that only very slow connections feel. Do these instead:
@@ -58,7 +58,7 @@ All numbers come from Chromium in the container, which has **no GPU**: canvas ra
 | When | What |
 |---|---|
 | Page load | all code and data (about 1.6 MB raw), the samples as text |
-| Right after | samples decoded in the background; instrument loops built in 5 ms slices while the title idles (MAX-130: only the next songs' instruments) |
+| Right after | samples arrive (second script) and are decoded; synthesised loops for the title, then the map and the next world, built in 5 ms slices. Moving the map cursor re-plans |
 | A screen or world is first shown | its backdrop layers (2 worlds kept), floor, and the sprites it draws; one hitch of about 50 ms here |
 | A mode starts | it builds its own state and canvas; nothing is preloaded for it |
 
@@ -75,7 +75,7 @@ Measured with `node tools/perf.mjs --ablate --dpr 2 --w 1728 --h 1117` (MacBook 
 | Bytes: whole page, gzipped | 2.5 MB | 1.69 |
 | Bytes: one live character's code | 40 KB raw (Encora, the star: 120) | 19-32 KB; Encora 111 |
 | Bytes: one world (packs, art, songs) | 250 KB raw | not yet split by world |
-| JS heap at the title | 60 MB after MAX-130 | 132 |
+| JS heap at the title | 60 MB after MAX-130 | 66-69 after GC (recordings 26, synth 22-32) |
 | Canvas memory | 200 MB | 140 |
 
 On a Mac the target is simpler: **the governor never steps in during MAX MODE at full screen**, checked with `?perf=1`.
