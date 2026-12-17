@@ -1,4 +1,5 @@
 # Architecture: how MAX COOKING grows
+Performance, loading and budgets: see "Performance and loading" below (2026-12-17).
 Status: **steps 0 and 1 of MAX-034 are done (2026-12-13): `js/` is now `src/` and `index.html` is built. Steps 2 to 4 (formatting, splitting) are paused, because the client wants features now; new code goes into new, small modules.** Until the move is finished `DESIGN.md` is the contract.
 
 ## The decision
@@ -18,6 +19,72 @@ Browsers refuse to load module files from `file://` (checked in our Chromium: bl
 - The build is not minified during the migration, so error reports and diffs stay readable.
 
 A small trial proved the mechanism: modules plus automatically found packs, bundled by Vite into one inline classic script, running from `file://`; the same modules also loaded in Node without a browser.
+
+## Performance and loading (MAX-117, MAX-127, 2026-12-17)
+All numbers come from Chromium in the container, which has **no GPU**: canvas raster runs in software, where covered area and stretched images cost far more than on a Mac. Use them to compare runs and to rank costs, not as Mac milliseconds. Tools: `node tools/perf.mjs` (frame times), `--ablate` (what each part costs, raster included), `--start` (bytes and start-up), `--mem` (heap and canvas memory over a long run), `--cold` (sprite cache hitches). On a real machine, open the game with `?perf=1` for a live readout.
+
+### What was slow, and what changed
+| Measure | Before | After |
+|---|---|---|
+| Canvas in a 2560x1600 window at pixel ratio 2 (5K full screen) | 5120x2880, 14.7 MP | 3200x1800, 5.8 MP |
+| Same window, busy MAX MODE (boss, 2 players, 4 fires, Taco Time), time between frames | 133-150 ms | 33 ms, 16.7 ms with the governor |
+| MacBook full screen (1728x1117 at 2), busy MAX MODE, whole frame | 53 ms (3456x1944) | 23.4 ms at 3200x1800; 15.4 ms at 2240x1260, where the governor settles here |
+| MAX MODE screen overlay | 15.8 ms | 7.7 ms |
+
+- **The cause was pixels, not drawing by code.** The canvas followed the window, and every cached picture (backdrop layers up to 2.25x, floors 2x, sprites up to 512 px) was stretched every frame above that. Live characters cost under 1 ms each (chefs 0.7, the boss 2.4 at 3200x1800); the cost was full-screen layers, the MAX MODE overlay, particles and glows, all proportional to area.
+- **`src/app/view.js`** caps the backing scale at 2x the logical 1600x900 and runs a **governor**: when frames miss for 2 s it first draws every second frame on 120 Hz screens, then lowers the resolution in steps (x0.85, 0.72, 0.6, never below 1x); after 30 smooth seconds it tries one step back once. It is off under automation, so tools see a fixed size. `?res=N` fixes the scale, `?res=auto` forces the governor. **Every canvas the game makes takes its size from `MAX.view.scale(css)`**; the duel does now too.
+- What is left in a busy MAX MODE frame at 3200x1800 here: overlay 7.7 ms (of which the overlay blend is 3.5), particles 5.9, fire and MAX glows 2.7, HUD 3.5, backdrop 2.4, boss 2.4, stations 2.3. Each scales with area, so only fewer pixels cut it without changing the look, and the governor does that.
+- Not measured: a real Mac, the 120 Hz half-rate path, Safari and Firefox. The client's `?perf=1` readout in MAX MODE settles whether the governor ever steps in there.
+
+### Art drawn by code: decision per kind
+| Kind | Today | Decision |
+|---|---|---|
+| Food, dishes, icons, station bodies, floors, backdrops | drawn once into a cache at the screen's resolution, then copied | keep. First use of a screen costs one hitch of about 50 ms here (`--cold`), then nothing |
+| Characters, bosses, portraits in scenes | drawn live every frame, under 1 to 2.5 ms each here | keep live: the stretch and squash is the joke. Pre-render still parts only if a character is measured over 2 ms |
+| Effects (particles, glows, MAX overlay) | live, area-bound | live, but stay inside the budget below. No image is stretched more than 2x with smoothing |
+| Build-time sprite atlases | none | **no**: they add megabytes to the file, lose sharpness on big screens and save nothing measurable, since the caches already fill in one frame |
+
+### Bytes and start-up
+- The built page is 3.3 MB, **1.69 MB gzipped**. 71% of the gzipped bytes are the recorded instruments (`src/audio/samples.js`: one 64 kbit/s MP3 as base64, 1.66 MB; already over the 1.5 MB in `DESIGN.md`). Compressed audio does not shrink further: a separate binary file would save about 5% over gzip.
+- From `file://` or a fast connection the first frame appears after **about 150 ms**. At 1.6 Mbit/s with 150 ms latency the screen stays **blank for 8.8 s**, because one file must arrive whole before its script runs.
+- Memory: JS heap 132 MB at the title, of which 91 MB are synthesised instrument loops built for every instrument whether a song uses them or not (**MAX-130**). Canvas bitmaps about 140 MB at 3200x1800, bounded. A 15-minute endless run shows no leak (heap flat at 105 MB from minute 5).
+
+### Decision: one file stays the way to play
+**The single `index.html` stays the main build, for double click and for GitHub Pages alike. No split web build now.** At 1.7 MB it loads in under 2 s on any ordinary connection, and splitting would add a second build and a second thing to test for a gain that only very slow connections feel. Do these instead:
+1. **Code first, instruments after** (MAX-131): put the samples in a second inline script *after* the game's script, so the title appears once the code has arrived (about 0.5 MB gzipped, 2.6 s instead of 8.8 s at 1.6 Mbit/s), and the synthesised instruments play until the recordings arrive. That fallback exists already. Needs `music.js` to accept samples that arrive late, and one change in the build.
+2. **Revisit the split** when the page passes **4 MB gzipped** or the embedded audio passes 3 MB. Then: a web build that loads each world's music and art as separate files on demand, and this one file kept as the download.
+
+### What loads when
+| When | What |
+|---|---|
+| Page load | all code and data (about 1.6 MB raw), the samples as text |
+| Right after | samples decoded in the background; instrument loops built in 5 ms slices while the title idles (MAX-130: only the next songs' instruments) |
+| A screen or world is first shown | its backdrop layers (2 worlds kept), floor, and the sprites it draws; one hitch of about 50 ms here |
+| A mode starts | it builds its own state and canvas; nothing is preloaded for it |
+
+### Budgets
+Measured with `node tools/perf.mjs --ablate --dpr 2 --w 1728 --h 1117` (MacBook full screen, 3200x1800, busy MAX MODE) in this container. A change that breaks a budget needs a reason in its commit.
+| Part | Budget here | Today |
+|---|---|---|
+| Whole busy frame | 25 ms | 23.4 |
+| MAX overlay, flashes, combo heat | 8 ms | 7.7 |
+| Particles | 6 ms | 5.9 |
+| One live character, boss or portrait | 2.5 ms | up to 2.4 |
+| HUD | 4 ms | about 3.5 |
+| Backdrop plus floor | 4 ms | 3.4 |
+| Bytes: whole page, gzipped | 2.5 MB | 1.69 |
+| Bytes: one live character's code | 40 KB raw (Encora, the star: 120) | 19-32 KB; Encora 111 |
+| Bytes: one world (packs, art, songs) | 250 KB raw | not yet split by world |
+| JS heap at the title | 60 MB after MAX-130 | 132 |
+| Canvas memory | 200 MB | 140 |
+
+On a Mac the target is simpler: **the governor never steps in during MAX MODE at full screen**, checked with `?perf=1`.
+
+### How new things plug in without touching the engine
+- **Mini-games and other modes** follow the duel (`src/modes/one-more-second/`): a folder under `src/modes/<name>/`, an `index.js` that registers `MAX.modes.<name> = { start(options) }`; `start` makes its own canvas sized with `MAX.view.scale`, runs its own loop, and calls `done(result)` and `leave()`; one import line in `src/app/main.js`. Rules in a file that needs no browser, so they can be tested in Node. A mode never reaches into `MAX.game`; it gets what it needs in `options` and gives back a result.
+- **An overworld** is a mode of the same kind: it reads progress from the save and starts shifts, the story or other modes through the same calls the menus use.
+- **Branching story** is content: scenes as data under `src/content/` (see `src/content/story.js`) played by the one scene player (`src/ui/vn.js`). A choice is a step that names the next scene; the save records the flags. No scene needs code.
+- **More cast**: one folder per character under `src/art/cast/<name>/` registering a live drawing, as the twelve do today, inside the per-character budget. A new character costs bytes, not frame time, until it is on screen.
 
 ## Layers
 ```
