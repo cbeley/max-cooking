@@ -590,6 +590,26 @@ BOSS.volcano = { // the mountain god in a heavy 12/8 shuffle: a riff whose middl
     { i: 'organ', lo: .3, v: .7, c: 60, on: { '*': null, H2: '12x', H3: '12x', K: '12x' } }, { i: 'choir', lo: .4, v: .4, c: 62, on: { '*': null, K: '12x', H3: '12x' } }, { i: 'saxA', lo: .55, v: .7, harm: 1, on: { '*': null, H2: 1, H3: 1 } },
   ],
 };
+const tp = (str, d) => str.replace(/([a-g][#b]?)(\d)/g, (_, n, o) => { const m = pcOf(n) + 12 * (+o + 1) + d; return ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'][m % 12] + (Math.floor(m / 12) - 1); }); // the same tune d semitones away
+const BEAM = tp(LIFTOFF + '4d6! 4a5 8d6!_', -10);
+BOSS.orbit = { // the mothership: a theremin-like lead sings orbit's lift-off chorus an octave down so that it lands on C sharp minor and never gets home, over a sequencer that does not stop; in the last chorus the world's violins come back above it
+  bpm: 132, key: 'C#', scale: 'min', spb: 16, swing: 0, gain: 1.05, feel: { back: .004, bass: .001, lead: .01 }, form: ['I', 'R', 'H', 'R2', 'H2', 'K', 'H3'], loop: 1, max: 'H2', hook: 'H',
+  secs: { I: { ch: 'C#m|C#m|A|G#7', stop: 1 }, R: { ch: 'C#m|C#m|A|B|C#m|C#m|F#m|G#7' }, H: { ch: 'A|B|G#m7|C#m|A|B|F#m7 G#7|C#m' }, K: { ch: 'A|A|F#m|F#m|D|D|G#7|G#7', stop: 1 } },
+  parts: [
+    { d: 'kickE', v: .85, on: { '*': 'X..x..x.X..x....', I: null, H: 'X...X...X...X...', K: 'X...............|X...............|X...............|X...............|X...............|X...............|X...X...X...X...|X.X.X.X.XXXXXXXX' } },
+    { d: 'snareG', v: 1, on: { '*': '....X.......X...', I: null, K: '........X.......|........X.......|........X.......|........X.......|........X.......|........X.......|....X.......X...|X.x.X.x.XxXxXXXX' } },
+    { d: 'clap', lo: .3, v: .8, on: { '*': null, H: '....X.......X...', H3: '....X..x....X..x' } }, { d: 'hat', v: .8, on: { '*': 'xoxoxoxoxoxoxoxo', I: null, K: '..x...x...x...x.' } }, { d: 'ohat', lo: .35, v: .8, on: { '*': null, H: '..X...X...X...X.' } },
+    { d: 'zap', lo: .3, v: .9, on: { '*': '......x.......x.', I: '................|......x.........|................|......x.......x.', K: '................|..............x.' } }, { d: 'shaker', lo: .6, v: .8, on: { '*': 'x-x-x-x-x-x-x-x-', I: null, K: null } },
+    { d: 'revc', v: 1, on: { '*': null, I: '................|................|................|....X...........', R2: '................|................|................|................|................|................|................|....X...........' } },
+    { i: 'bassS', v: 1, on: { '*': '1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', I: '16.|16.|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', K: '8r! 8.', H: '2r! 1o 1r 2r 1o 1r 2r! 1o 1r 2o 2n' } },
+    { i: 'arp2', v: 1.1, arp: [0, 1, 2, 3, 2, 1, 0, 2], every: 1, c: 66, on: { '*': 1, K: null } }, { i: 'pad', lo: .2, v: .7, c: 62, on: { '*': '16x' } },
+    { i: 'stab', lo: .25, v: .8, c: 64, on: { '*': null, R: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.', R2: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.', H: '2. 2x! 2. 2x 2. 2x! 2. 2x' } },
+    { i: 'ther', lead: 1, lo: .12, v: .85, on: {
+      I: '16.|8c#5 8g#5~|16a5~|8g#5 8c5~', R: '8c#5 8g#5~|16c#6~|8b5 8a5~|16f#5~|8c#5 8g#5~|8e6~ 8c#6~|8a5 8f#5~|8g#5 8c5~', R2: '8c#5 8g#5~|16c#6~|8b5 8a5~|16f#5~|8c#5 8g#5~|8e6~ 8c#6~|8a5 8f#5~|4g#5 4b5~ 4d#6~ 4f#6~',
+      H: BEAM, H2: BEAM, H3: BEAM, K: '16e5~|16c#5~|16a4~|16c#5~|16f#5~|16a5~|8c6~ 8g#5~|16g#4~' } },
+    { i: 'vln', lo: .3, v: .9, dbl: 12, on: { '*': null, H3: 1 } }, { i: 'choir', lo: .4, v: .45, c: 64, on: { '*': null, K: '16x', H3: '16x' } }, { i: 'bell', lo: .5, v: .5, dbl: 12, on: { '*': null, H2: 1 } },
+  ],
+};
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const bosses = {};
 function bossSong(world) {
