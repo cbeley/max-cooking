@@ -2,24 +2,24 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "116",
+   "value": "121",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "273",
+   "value": "289",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "330",
+   "value": "343",
    "label": "story points done",
-   "small": "of 620 on the board"
+   "small": "of 632 on the board"
   },
   {
-   "value": "71",
+   "value": "73",
    "label": "issues closed",
-   "small": "56 still open"
+   "small": "58 still open"
   },
   {
    "value": "9",
@@ -422,6 +422,12 @@ window.MAKING_OF = {
    "title": "The Phantom Knife",
    "client": "HOLY PHANTOM KNIFE! I start chopping some potatos, leave them, and the knife animation keeps going! IS THERE A GHOST IN MY KITCHEN! OMG! I\"M SCARED!!!!",
    "studio": "Filed as a top-priority bug. Gerald, the only ghost in the cast, denies everything.",
+   "tag": "legend"
+  },
+  {
+   "when": "2026-12-17 00:00",
+   "title": "The raccoon counter",
+   "studio": "The making-of page counts the word 'raccoon' in the source code. A comment in Bandit the fox's file said 'never a raccoon', which would have broken the streak. It now says 'never the other one'. The counter reads 0.",
    "tag": "legend"
   }
  ]
