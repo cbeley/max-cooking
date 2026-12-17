@@ -7,11 +7,12 @@
   const seen = new Set(), report = (k, e) => { if (!seen.has(k + e.message)) { seen.add(k + e.message); console.error('[' + k + ']', e); } };
   let scale = 1;
   function resize() {
-    const s = Math.min(innerWidth / W, innerHeight / H) || 1, dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(W * s), h = Math.round(H * s);
-    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = cv.width / W;
+    const s = Math.min(innerWidth / W, innerHeight / H) || 1, w = Math.round(W * s), h = Math.round(H * s), r = MAX.view.scale(s); // capped and governed: src/app/view.js
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r); scale = cv.width / W;
+    Object.assign(MAX.view.stats, { w: cv.width, h: cv.height, scale });
     if (MAX.pixelRatio !== scale) { MAX.pixelRatio = scale; if (MAX.clearSprites) MAX.clearSprites(); }
   }
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize); MAX.view.onChange = resize; resize();
 
   MAX.pause = () => { if (MAX.game.mode === 'play') { MAX.game.mode = 'pause'; MAX.input.clear(); MAX.emit('pause', {}); call('ui', 'show', 'pause'); } };
   MAX.resume = () => { if (MAX.game.mode === 'pause') { MAX.game.mode = 'play'; MAX.input.clear(); MAX.input.regrip(); MAX.emit('resume', {}); } };
@@ -40,9 +41,11 @@
 
   // ---- Loop -----------------------------------------------------------------------------------------
   let last = performance.now();
-  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); };
+  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); MAX.view.draw(ctx); };
   function frame(now) {
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; requestAnimationFrame(frame); if (MAX.manual) return; // tests set MAX.manual to drive time themselves
+    requestAnimationFrame(frame); if (MAX.manual) { last = now; return; } // tests set MAX.manual to drive time themselves
+    if (!MAX.view.tick(now)) return; // half rate on a fast screen that cannot keep up: src/app/view.js
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
     call('splash', 'update', dt); call('fx', 'update', dt); call('ui', 'update', dt);
     if (!hasUiKeys() && MAX.input.startPressed()) { if (MAX.game.mode === 'play') MAX.pause(); else MAX.resume(); } // with the UI loaded, ui.js owns Start
     const ts = MAX.fx && typeof MAX.fx.timeScale === 'number' ? MAX.fx.timeScale : 1;

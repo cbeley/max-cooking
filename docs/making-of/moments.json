@@ -223,6 +223,26 @@
       "studio": "The goddess came out of the fridge. The whole story now plays between shifts as a visual novel, Encora is final, Rosa puts on her red dress to say hello to her old tag partner, and the duel ONE MORE SECOND sits on the title menu.",
       "sticker": "rosa-happy",
       "tag": "milestone"
+    },
+    {
+      "when": "2026-12-16 19:10",
+      "title": "Hardware budget",
+      "client": "Notice things geting slugish when I started DISH MAXING! I'm on a beefy macbook and dario won't allow me to buy more RAM.",
+      "studio": "Filed as a top-priority bug. No RAM was purchased.",
+      "tag": "funny"
+    },
+    {
+      "when": "2026-12-16 19:20",
+      "title": "The Phantom Knife",
+      "client": "HOLY PHANTOM KNIFE! I start chopping some potatos, leave them, and the knife animation keeps going! IS THERE A GHOST IN MY KITCHEN! OMG! I\"M SCARED!!!!",
+      "studio": "Filed as a top-priority bug. Gerald, the only ghost in the cast, denies everything.",
+      "tag": "legend"
+    },
+    {
+      "when": "2026-12-17 00:00",
+      "title": "The raccoon counter",
+      "studio": "The making-of page counts the word 'raccoon' in the source code. A comment in Bandit the fox's file said 'never a raccoon', which would have broken the streak. It now says 'never the other one'. The counter reads 0.",
+      "tag": "legend"
     }
   ]
 }

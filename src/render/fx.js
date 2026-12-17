@@ -176,15 +176,21 @@
     },
     drawScreenText(c) { for (const q of texts) if (q.screen) drawText(c, q); },
   });
-  const edges = new Map();
+  // Screen-edge glow (MAX MODE, combo heat). Stretching a small image over the whole canvas with smoothing cost ~10 ms a frame
+  // in software raster at 3200x1800 (MAX-117). So: a half-resolution copy, nearest-neighbour (a soft gradient shows no blocks
+  // at 2x), and the fully transparent middle is skipped. ~3 ms there; the same picture to the eye.
+  const edges = new Map(), STRIPS = [[0, 0, 1600, 241], [0, 659, 1600, 241], [0, 241, 429, 418], [1171, 241, 429, 418]]; // outside the inner ellipse's box
   function edge(c, col, a) {
-    let v = edges.get(col);
+    const pr = Math.min(2, MAX.pixelRatio || 1), key = col + '@' + pr; let v = edges.get(key);
     if (!v) {
-      v = document.createElement('canvas'); v.width = 320; v.height = 180; const g = v.getContext('2d');
-      g.setTransform(1, 0, 0, 180 / 320, 0, 0); const r = g.createRadialGradient(160, 160, 105, 160, 160, 215);
-      r.addColorStop(0, col + '00'); r.addColorStop(1, col); g.fillStyle = r; g.fillRect(0, 0, 320, 320); edges.set(col, v);
+      for (const k of edges.keys()) if (k.startsWith(col + '@')) edges.delete(k);
+      v = document.createElement('canvas'); v.width = Math.round(800 * pr); v.height = Math.round(450 * pr); const g = v.getContext('2d');
+      g.setTransform(v.width / 320, 0, 0, v.height / 320, 0, 0); const r = g.createRadialGradient(160, 160, 105, 160, 160, 215);
+      r.addColorStop(0, col + '00'); r.addColorStop(1, col); g.fillStyle = r; g.fillRect(0, 0, 320, 320); edges.set(key, v);
     }
-    c.globalAlpha = clamp(a, 0, 1); c.drawImage(v, 0, 0, W, H); c.globalAlpha = 1;
+    const k = v.width / W; c.globalAlpha = clamp(a, 0, 1); c.imageSmoothingEnabled = false;
+    for (const [x, y, w, h] of STRIPS) c.drawImage(v, x * k, y * k, w * k, h * k, x, y, w, h);
+    c.imageSmoothingEnabled = true; c.globalAlpha = 1;
   }
   function drawMax(c) {
     const red = reduced(), pulse = red ? 0.5 : 0.5 + 0.5 * Math.sin(time * 11);

@@ -87,12 +87,23 @@ DR = {
     'bell': lambda: [perc('cowbell', 'Cowbell1_Normal_v3_rr2', .28, hp=200)],
     'clap': lambda: [clap(0), clap(2)], 'snap': lambda: [simple(get('body', f'Samples/body/{SNAP[i]}'), .2, 400) for i in (0, 1)],
     'guiro': lambda: [vc('Guiro/Guiro_Med_rr1_Mid.wav', .42)], 'guiroS': lambda: [vc('Guiro/Guiro_Fast_rr1_Mid.wav', .2), vc('Guiro/Guiro_Hit_rr2_Mid.wav', .16)], 'rattle': lambda: [vc('Vibraslap/Legacy/vibraslap_rr2.wav', 1.1, fade=.5)],
+    'cast': lambda: [castanet('Claves1_Hit_v1_rr1_Mid.wav'), castanet('Claves1_Hit_v3_rr1_Mid.wav')],
 }
 
 SNAP = ('snap_l_rr1.wav', 'snap_r_rr2.wav')
 
 
 def vc(f, sec, **k): return simple(get('vcsl', 'Idiophones/Struck Idiophones/' + f), sec, hp=300, **k)
+
+
+def castanet(f):  # castanets out of claves (both are hard wood): only the first crack, bright, and the second shell a moment later
+    y = get('vcsl', 'Idiophones/Struck Idiophones/Claves/' + f); y = norm(filt(y[onset(y):], 'hp', 1400)); t = np.arange(len(y)) / SR; y = y * np.exp(-t / .011)
+    out = np.zeros(int(.09 * SR)); k = len(out); out += y[:k]; d = int(.0045 * SR); out[d:] += .6 * y[:k - d]; return cut(norm(filt(out, 'pk', 3000, 1, 4)), .08, .04, 0)
+
+
+def mandolin(y):  # a mandolin out of an acoustic guitar: an octave up (a smaller body, a shorter ring), two strings per course a little apart, bright
+    n = np.arange(len(y) // 2); up = np.interp(n * 2., np.arange(len(y)), filt(y, 'hp', 110)); m = np.arange(len(up)); t = m / SR
+    two = up + .8 * np.interp(m * 1.0035, m, up, right=0); return norm(filt(filt(two * np.exp(-t / .45), 'hs', 3500, .7, 5), 'pk', 700, 1, -3))
 
 
 def clap(o):  # six hands at slightly different moments
@@ -128,9 +139,12 @@ SETS = {  # bank: (repo, file pattern, notes as the library writes them, lowest 
     'mut': ('orch', 'Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_{}_v3_rr1.wav', 'C3 D#3 G#3 A#3 D4 F4', 150, 1200, 1.25, norm),
     'mar': ('vcsl', 'Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_{}_med_01.wav', 'G2 B2 F3 C4 G4 B4 F5', 60, 2200, .7, norm),
     'nylon': ('emily', 'notes/{}_mf_rr1.wav', 'e2 a2 eb3 gb3 a3 c4 eb4 gb4 a4 c5 eb5', 60, 1300, 1.3, lambda y: norm(filt(y, 'hp', 70))),
+    'mand': ('emily', 'notes/{}_mf_rr1.wav', 'gb3 a3 c4 eb4 gb4 a4 c5', 150, 600, .7, mandolin),
+    'vln': ('orch', 'Strings/Violin Section/susVib/VlnEns_susVib_{}_v2.wav', 'G2 D3 A3 E4 B4 D5', 180, 2400, 1.25, lambda y: norm(filt(filt(y, 'hp', 160), 'hs', 4000, .7, 2))),
     'timp': ('vcsl', 'Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani{}_Hit_v3_rr1_Sum.wav', '2 4', 55, 260, 1.1, lambda y: np.tanh(1.4 * norm(y))),
 }
 
+UP = {'mand': 2}  # banks whose treatment moves the pitch: by how much
 FIX = {('timp', '2'): 122.3, ('timp', '4'): 168.9}  # a kettledrum's lowest strong partial, which the pitch finder misses
 
 
@@ -143,7 +157,7 @@ def main():
     for k, (r, p, ns, lo, hi, sec, fx) in SETS.items():
         rows = []
         for n in ns.split():
-            y = get(r, p.format(n)); s = onset(y, .12 if r in ('sax', 'orch', 'vcsl') else .05); y = y[s:s + int((sec + .5) * SR)]; f = 440 * 2 ** ((named(n) - 69) / 12) if k == 'scratch' else FIX.get((k, n)) or f0(y, lo, hi); m = midi(f); y = fx(y); rows.append([*put(cut(y, sec, .25 if sec > .5 else .08, 0)), round(f, 2)]); print(k, n, round(m, 2), end=' | ')
+            y = get(r, p.format(n)); s = onset(y, .12 if r in ('sax', 'orch', 'vcsl') else .05); y = y[s:s + int((sec + .5) * SR)]; f = 440 * 2 ** ((named(n) - 69) / 12) if k == 'scratch' else FIX.get((k, n)) or f0(y, lo, hi); y = fx(y); f *= UP.get(k, 1); m = midi(f); rows.append([*put(cut(y, sec, .25 if sec > .5 else .08, 0)), round(f, 2)]); print(k, n, round(m, 2), end=' | ')
         idx['i'][k] = sorted(rows, key=lambda q: q[2]); print(round(pos / SR, 1))
     y = np.concatenate(parts); tmp = os.path.join(CACHE, 'pack'); sf.write(tmp + '.wav', y, SR)
     if '--wav' in sys.argv: sf.write(arg('--wav', ''), y, SR)
