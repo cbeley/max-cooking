@@ -40,4 +40,5 @@ import '../ui/dare.js';
 import './bot.js';
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
+import '../modes/encora-corner/index.js'; // only with ?encora=1
 import './build-tag.js';
