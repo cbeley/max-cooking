@@ -5,7 +5,7 @@
 //        node tools/perf.mjs --mem [--minutes 20]       memory over a long endless run (Chromium only; drives the sim faster than real time)
 //        node tools/perf.mjs --cold                     first-seen-sprite hitches: frames right after the sprite cache is emptied
 //        node tools/perf.mjs --start [--kbps 1600]       start-up: from file://, then over gzip HTTP throttled to --kbps: bytes, page loaded, first frame, title ready
-//        node tools/perf.mjs --ablate [--frames 90]     full cost of a frame (drawing plus the canvas finishing its raster), then the same with one part
+//        node tools/perf.mjs --ablate [--frames 90] [--whole]     full cost of a frame (drawing plus the canvas finishing its raster), then the same with one part
 //                                                       switched off at a time: the difference is what that part costs. Frames are driven by hand, so it is precise
 // CAUTION: this container renders in software. Compare numbers between runs here, do not read them as Mac numbers.
 import { createRequire } from 'module';
@@ -115,12 +115,12 @@ if (has('ablate')) {
     }, [n, body]);
     // Other processes share the machine: every part is measured against a baseline taken right next to it, in several rounds.
     const rounds = +arg('rounds', 3), med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], base = [], rows = [];
-    for (const [label, body] of Object.entries(PARTS)) {
+    for (const [label, body] of Object.entries(has('whole') ? {} : PARTS)) { // --whole: only the whole frame
       const on = [], off = [];
       for (let i = 0; i < rounds; i++) { on.push((await measure('return () => {};')).med); off.push((await measure(body)).med); }
       base.push(...on); rows.push([label, med(on) - med(off), med(off)]);
     }
-    const all = await measure('return () => {};');
+    const all = await measure('return () => {};'); if (!base.length) for (let i = 0; i < rounds; i++) base.push((await measure('return () => {};')).med);
     console.log(`${NAMES[w].padEnd(8)} canvas ${all.canvas}  whole frame median ${f1(med(base))} ms (p95 of one run ${f1(all.p95)} ms)`);
     for (const [label, d, r] of rows) console.log(`         ${label.padEnd(24)} costs ${f1(d).padStart(6)} ms   (${f1(r)} ms without it)`);
     await pg.evaluate(() => clearInterval(window.__busy));
