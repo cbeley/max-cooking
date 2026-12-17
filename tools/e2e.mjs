@@ -263,7 +263,7 @@ await step('quit to map from pause (mouse), then BACK to title (mouse)', async (
 });
 await step('settings by mouse: change music slider, SFX slider, reduced motion', async () => {
   await pg.waitForTimeout(900); await click(pg, 1330, 676); await waitFor(pg, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await pg.waitForTimeout(600);
-  await click(pg, 700 + 420 * 0.25, 188); await click(pg, 700 + 420 * 0.5, 245); await click(pg, 1065, 416); await snap(pg, '12-settings');
+  await click(pg, 700 + 420 * 0.25, 182); await click(pg, 700 + 420 * 0.5, 234); await click(pg, 1065, 390); await snap(pg, '12-settings');
   const s = await pg.evaluate(() => MAX.save.get('settings')); must(Math.abs(s.music - 0.25) < 0.06 && Math.abs(s.sfx - 0.5) < 0.06 && s.reduced === true, JSON.stringify(s));
   await click(pg, 800, 822); await waitFor(pg, () => MAX.ui.screen === 'title', null, 3000, 'back from settings');
 });
@@ -348,10 +348,10 @@ if (padPg) await padPg.close();
   await step('difficulty: the title button', async () => { await cycle('title', 575, 826); });
   await step('settings: difficulty, help arrows and boss chatter switches', async () => {
     await click(p, 1330, 676); await waitFor(p, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await p.waitForTimeout(600); await snap(p, '16-settings');
-    await cycle('settings', 990, 614);
-    for (const [k, y] of [['arrows', 473], ['barks', 530]]) { await click(p, 1065, y); must((await setting(k)) === false, k + ' did not switch off'); }
+    await cycle('settings', 990, 620);
+    for (const [k, y] of [['arrows', 442], ['barks', 494]]) { await click(p, 1065, y); must((await setting(k)) === false, k + ' did not switch off'); }
     const kept = await p.evaluate(() => JSON.parse(localStorage.getItem(MAX.save.KEY)).settings); must(kept.arrows === false && kept.barks === false, 'not saved ' + JSON.stringify(kept));
-    await click(p, 1065, 473); must((await setting('arrows')) === true, 'arrows did not switch on again');
+    await click(p, 1065, 442); must((await setting('arrows')) === true, 'arrows did not switch on again');
     await click(p, 800, 822); await waitFor(p, () => MAX.ui.screen === 'title', null, 3000, 'title'); await p.waitForTimeout(900);
   });
   await step('difficulty: the four cards on the players screen and the map button', async () => {
@@ -406,12 +406,16 @@ if (padPg) await padPg.close();
 }
 
 // =============== ONE MORE SECOND ===============
-/** Plays the duel to its end with the space bar like a person who watches her pupils. Returns true for a win. */
+/** Plays the duel to its end with the space bar like a person who watches her pupils: hold to cook, let go once they are tiny (MAX-118). Returns true for a win. */
 async function duel(pg) {
-  await waitFor(pg, () => MAX.modes.running, null, 5000, 'the duel'); await pg.waitForTimeout(800); await press(pg, 'Space'); let won = null;
+  await waitFor(pg, () => MAX.modes.running, null, 5000, 'the duel'); await pg.waitForTimeout(800); let won = null, held = false;
   for (let k = 0; k < 4000; k++) {
-    const g = await pg.evaluate(() => { const r = MAX.modes.running; return r && { mode: r.g.mode, tell: r.g.tell, mt: r.g.mt, won: r.g.won }; }); if (!g) return won;
-    if (g.mode === 'over' && g.mt > 1.7) { won = !!g.won; await press(pg, 'Space'); } else if (g.mode === 'cook' && g.tell > 0.6) { await pg.waitForTimeout(250); await press(pg, 'Space'); } await pg.waitForTimeout(50);
+    const g = await pg.evaluate(() => { const r = MAX.modes.running; return r && { mode: r.g.mode, tell: r.g.tell, mt: r.g.mt, won: r.g.won, mine: r.g.mode === 'hold' && r.g.hold.who === 1 }; }); if (!g) { if (held) await pg.keyboard.up('Space'); return won; }
+    if (g.mode === 'over' && g.mt > 1.7) { won = !!g.won; if (held) { await pg.keyboard.up('Space'); held = false; } await press(pg, 'Space'); }
+    else if ((g.mode === 'attract' || g.mode === 'cook' || g.mode === 'intro') && !held && !(g.mode === 'cook' && g.tell > 0.6)) { await pg.keyboard.down('Space'); held = true; }
+    else if (g.mode === 'cook' && g.tell > 0.6 && held) { await pg.waitForTimeout(250); await pg.keyboard.up('Space'); held = false; }
+    else if (g.mode === 'result' && held) { await pg.keyboard.up('Space'); held = false; }
+    await pg.waitForTimeout(50);
   } throw new Error('the duel never ended');
 }
 await step('one more second: from the title and back, by mouse, keys and gamepad, with music', async () => {

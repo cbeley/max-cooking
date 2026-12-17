@@ -126,7 +126,7 @@
   }
   function pullFrom(st, chef) {
     const f = st.item; st.item = null; st.p = 0; st.stage = null;
-    if (f.p >= 1 && !f.burnt) { g.stats[f.q]++; MAX.emit('pull', { x: st.x, y: st.y, q: f.q, ing: f.ing, id: chef ? chef.id : -1 }); if (f.q === 'max') addMeter(0.03); }
+    if (f.p >= 1 && !f.burnt) { if (f.dare) f.dared = f.q === 'max' && f.p >= DARE_P; g.stats[f.q]++; MAX.emit('pull', { x: st.x, y: st.y, q: f.q, ing: f.ing, id: chef ? chef.id : -1, dare: !!f.dare, dared: !!f.dared }); if (f.q === 'max') addMeter(0.03); }
     return f;
   }
   /** The extinguisher stays on its hook until something burns, so a stray press never hands you one. */
@@ -180,11 +180,11 @@
     let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
     pts += rec.price * 0.4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult; // no speed tip from somebody who had to sigh
     pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
-    if (allMax) pts *= 1.5; if (dared) pts *= 3;
+    if (allMax) pts *= 1.5; if (dared) pts *= 3; const seconds = plate.parts.some((f) => f.dared); if (seconds) pts *= 2; // Encora's ONE MORE SECOND, taken (MAX-089)
     pts = Math.round(pts / 5) * 5; g.score += pts;
     const s = g.stats; s.served++; s['dish_' + q]++; if (trick) s.tricks++; if (allMax) s.allMax++; s.bestCombo = Math.max(s.bestCombo, g.streak); if (chef) s.byChef[chef.id]++;
     if (m.serveTime) for (const c of g.customers) if (c !== who && c.state === 'wait') c.patienceLeft = Math.min(c.maxPatience, c.patienceLeft + m.serveTime);
-    MAX.emit('serve', { x: who.boss ? x : who.x, y: who.boss ? y : y - 30, q, score: pts, combo: g.combo, streak: g.streak, trick: !!trick, recipe: plate.dish, id: chef ? chef.id : -1, boss: !!who.boss, allMax, dare: !!who.dare, dared: !!dared });
+    MAX.emit('serve', { x: who.boss ? x : who.x, y: who.boss ? y : y - 30, q, score: pts, combo: g.combo, streak: g.streak, trick: !!trick, recipe: plate.dish, id: chef ? chef.id : -1, boss: !!who.boss, allMax, dare: !!who.dare, dared: !!dared, seconds });
     if (dared) s.dares++;
     MAX.emit('combo', { n: g.streak, mult: g.combo });
     addMeter({ good: 0.12, perfect: 0.19, max: 0.28 }[q] + (trick ? 0.08 : 0));
@@ -493,8 +493,11 @@
     if (!s || s === st.stage) return;
     if (f.state !== f.done) { if (!f.q) f.state = after(f, f.cooker); f.done = f.state; }
     st.stage = s;
-    if (s === 'burnt') { f.burnt = true; f.q = 'good'; g.stats.burnt++; MAX.emit('burnt', { x: st.x, y: st.y, ing: f.ing }); ignite(st); } else { f.q = s; MAX.emit('cookstage', { stage: s, x: st.x, y: st.y, ing: f.ing }); }
+    if (s === 'burnt') { f.burnt = true; f.q = 'good'; g.stats.burnt++; MAX.emit('burnt', { x: st.x, y: st.y, ing: f.ing, dare: !!f.dare }); if (!(f.dare && g.diff.noLose)) ignite(st); } /* a dare lost on chill only chars the food */ else { f.q = s; MAX.emit('cookstage', { stage: s, x: st.x, y: st.y, ing: f.ing }); }
   }
+  /** Encora's kitchen dare (MAX-089, decided by src/ui/encora): she dares the player to leave food at MAX until p >= DARE_P, which doubles its dish. on=false calls it off. */
+  const DARE_P = 1.7; // above MAX MODE's cap of 1.69, so MAX MODE can never take a dare for you
+  function dare(st, on = true) { const f = st && st.item; if (!f || f.kind !== 'food' || f.burnt || !f.cooker || !(f.p >= WIN.max) || g.maxT > 0 && on) return false; f.dare = on ? 1 : 0; return true; }
   function ignite(st) { if (st.fire > 0) return; st.fire = 0.3; st.fireAge = 0; st.spread = 0; g.stats.fires++; MAX.emit('fire', { x: st.x, y: st.y }); }
   function stepStations(dt) {
     const m = g.mods; let burning = 0; for (const s of g.stations) if (s.fire > 0) burning++;
@@ -677,5 +680,5 @@
   }
 
   MAX.DIFFICULTY = DIFFICULTY;
-  MAX.sim = { T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
+  MAX.sim = { dare, DARE_P, T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
 })();

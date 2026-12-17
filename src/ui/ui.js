@@ -383,7 +383,7 @@
       else if (g.endless) { for (let i = 0; i < Math.max(g.lives, 3); i++) icon(c, 'heart', -34 + i * 34, 27, i < g.lives ? 30 : 14); }
       else { const s = g.stars || []; for (let i = 0; i < 3; i++) star(c, -40 + i * 40, 20, 14, g.score >= s[i] && s[i] ? C.yellow : '#7c3157', 5); const i = s.findIndex((v) => g.score < v); if (i >= 0 && s[i]) { const lo = i ? s[i - 1] : 0; rr(c, -58, 37, 116, 8, 4, '#7c3157'); rr(c, -58, 37, Math.max(6, 116 * clamp((g.score - lo) / (s[i] - lo), 0, 1)), 8, 4, C.yellow); } }
     });
-    meterTube(c, g); comboBadge(c, g); ownedIcons(c, g); if (g.boss) bossBar(c, g);
+    meterTube(c, g); comboBadge(c, g); ownedIcons(c, g); if (MAX.encora) MAX.encora.draw(c, g); if (g.boss) bossBar(c, g);
     if (!ui.demo) { hints(c, g); drawTip(c); }
     tacoBar(c, g);
     rr(c, 1516, 846, 66, 42, 12, 'rgba(43,16,48,.7)'); c.fillStyle = '#fff'; c.fillRect(1538, 856, 8, 22); c.fillRect(1552, 856, 8, 22);
@@ -405,7 +405,7 @@
     at(c, x, 360, 0.07, 1 + shown.comboPop * 0.35 + hot * 0.08, () => { if (hot > 0.4) { c.save(); c.rotate(reduced() ? 0 : ui.t * 0.8); MAX.fx.starPath(c, 66, 12, 0.8); c.fillStyle = hot > 0.9 ? C.orange : C.pink; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); c.restore(); } txt(c, 'x' + (Number.isInteger(n) ? n : n.toFixed(1)), 0, 0, 58, { fill: hot > 0.4 ? C.yellow : '#fff', max: 100 }); });
     txt(c, (g.streak || 0) + ' IN A ROW', x, 440, 19, { max: 136 });
   }
-  function ownedIcons(c, g) { const ids = [...new Set(g.upgrades || [])]; ids.slice(0, 12).forEach((id, i) => { const u = MAX.UPGRADES[id]; if (!u) return; const x = 1480 + (i % 2) * 56, y = 520 + ((i / 2) | 0) * 52, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, x, y, 42); if (n > 1) txt(c, 'x' + n, x + 17, y + 15, 17); }); }
+  function ownedIcons(c, g) { if (MAX.encora && MAX.encora.shelf(c, g)) return; const ids = [...new Set(g.upgrades || [])]; ids.slice(0, 12).forEach((id, i) => { const u = MAX.UPGRADES[id]; if (!u) return; const x = 1480 + (i % 2) * 56, y = 520 + ((i / 2) | 0) * 52, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, x, y, 42); if (n > 1) txt(c, 'x' + n, x + 17, y + 15, 17); }); }
   // The boss art is up to 336 tall but the dining side has 250 above the pass: fit it, or every hat is cut off by the screen edge.
   const BOSS_FIT = { diner: 0.74, neon: 0.755, inferno: 0.775, volcano: 0.715, orbit: 0.76 }, rawBoss = MAX.drawBoss;
   MAX.drawBoss = (c, id, o) => { const s = BOSS_FIT[id] || 0.715; c.save(); c.translate(0, id === 'volcano' ? -24 : -7); c.scale(s, s); rawBoss(c, id, o); c.restore(); };
@@ -480,6 +480,7 @@
     ['burnt', (g) => g.chefs.some((h) => h.item && h.item.burnt), 'Burnt to a crisp. Drop it in the trash and start again.', null],
     ['maxready', (g) => g.meter >= 1, 'MAX meter full! Instant chops, fast cookers, no burning, double score.', 'Q'],
     ['dare', (g) => g.customers.some((u) => u.dare), 'DOUBLE DARE ticket: every cooked part at MAX pays triple.', null],
+    ['encoradare', () => !!(MAX.encora && MAX.encora.daring()), 'ENCORA DARES YOU: leave it until her pupils go tiny, then grab it for x2. Or grab it now: no harm done.', null],
     ['greed', (g) => cooking(g, 1), 'It is GOOD already. Wait for PERFECT or MAX to score more. Wait too long and it burns!', null],
     ['chop', (g) => g.chefs.some((h) => h.chopping), 'Hold to chop, or tap in rhythm for crits.', 'E'],
     ['dash', (g) => g.stats.served >= 1, 'Dash to cross the kitchen faster.', 'SHIFT'],
@@ -679,8 +680,8 @@
     if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 606, C.cream, { r: 34, drop: 14 });
     const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
-    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsSaved, setArrows); toggle('brk', 'Friends and bosses talk', 530, chatterOn, (v) => (s.barks = v));
-    txt(c, 'Difficulty', 384, 614, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 614, 400, 78, under() ? { sub: 'see the pause menu for when it starts' } : null);
+    slider('mus', 'Music', 182, 'music', true); slider('sfx', 'Sound effects', 234, 'sfx'); slider('shk', 'Screen shake', 286, 'shake'); toggle('mut', 'Mute everything', 338, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 390, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 442, arrowsSaved, setArrows); toggle('brk', 'Friends and bosses talk', 494, chatterOn, (v) => (s.barks = v)); toggle('enc', 'Encora in the kitchen', 546, () => s.encora !== false, (v) => (s.encora = v));
+    txt(c, 'Difficulty', 384, 620, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 620, 400, 72, under() ? { sub: 'see the pause menu for when it starts' } : null);
     if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };

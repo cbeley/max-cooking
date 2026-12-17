@@ -4,7 +4,7 @@
 // done({ won, nerve, sauce, rounds }) is called at the end of every duel, and the player may then go again. leave() is called once, when the mode closes
 // (Esc, the LEAVE button, B or Start on a pad, or duel.stop()). Without a browser, drive it by hand: newDuel, tick, press, button and draw all work on plain objects.
 // src/ui/dare.js opens it from the title and the story. For tests: ?mode=oms. Also &sauce=0..5 &seed=1.
-import { newDuel, tick, press, move, release, button, HER } from './rules.js';
+import { newDuel, tick, press, move, release, button, hold, letGo, HER } from './rules.js';
 import { W, H, start as ink, poster, clock, blaze, counter, pan, loose, splats, edges, labels } from './stage.js';
 import { bigWords, hint, bubble, hud, countdown, text, LEAVE } from './words.js';
 import { sound } from './sound.js';
@@ -18,20 +18,21 @@ export function draw(c, g) {
 }
 const STEP = 1 / 60;
 export function start(o = {}) {
-  const MAX = window.MAX || {}, g = newDuel(o), cv = document.createElement('canvas'), c = cv.getContext('2d', { alpha: false }), was = MAX.manual; let last = performance.now(), acc = 0, raf = 0, stopped = false, z = 1; g.leave = !!o.leave; MAX.manual = true; // the game below stands still
+  const MAX = window.MAX || {}, g = newDuel(Object.assign({ hold: true }, o)), cv = document.createElement('canvas'), c = cv.getContext('2d', { alpha: false }), was = MAX.manual; let last = performance.now(), acc = 0, raf = 0, stopped = false, z = 1; g.leave = !!o.leave; MAX.manual = true; // the game below stands still
   cv.style.cssText = 'position:fixed;inset:0;margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer'; document.body.appendChild(cv);
   const size = () => { const s = Math.min(innerWidth / W, innerHeight / H) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r); z = cv.width / W; } // capped like the game's canvas: src/app/view.js;
   const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, inLeave = (x, y) => g.leave && Math.abs(x - LEAVE.x) < LEAVE.w / 2 + 8 && Math.abs(y - LEAVE.y) < LEAVE.h / 2 + 8;
   const down = (e) => { e.stopPropagation(); if (inLeave(...at(e))) { duel.stop(); return; } try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic event */ } move(g, ...at(e)); press(g, ...at(e)); }, mv = (e) => { e.stopPropagation(); move(g, ...at(e)); }, up = (e) => { e.stopPropagation(); release(g); };
-  const key = (e) => { if (e.metaKey || e.ctrlKey) return; e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); button(g); } if (e.code === 'Escape' && o.leave) duel.stop(); if (e.code === 'KeyM' && MAX.save) { const s = MAX.save.get('settings'); s.mute = !s.mute; MAX.save.commit(); if (MAX.ui && MAX.ui.applySettings) MAX.ui.applySettings(); sound.level(); } };
+  const key = (e) => { if (e.metaKey || e.ctrlKey) return; e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (g.holdMode) hold(g); else button(g); } if (e.code === 'Escape' && o.leave) duel.stop(); if (e.code === 'KeyM' && MAX.save) { const s = MAX.save.get('settings'); s.mute = !s.mute; MAX.save.commit(); if (MAX.ui && MAX.ui.applySettings) MAX.ui.applySettings(); sound.level(); } };
+  const keyUp = (e) => { if (e.code === 'Space' || e.code === 'Enter') { e.stopImmediatePropagation(); letGo(g); } };
   // A, X and Y play; B and Start leave. Leaving waits until everything is let go, so that the menu behind does not take the same press.
-  let held = false, going = false; const pad = () => { const P = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null, b = (i) => !!(P && P.buttons[i] && P.buttons[i].pressed), out = g.leave && (b(1) || b(9)), on = b(0) || b(2) || b(3) || (!g.leave && b(1)); if (out) going = true; if (on && !held) button(g); held = on; if ((going || g.quit) && !on && !out) duel.stop(); };
+  let held = false, going = false; const pad = () => { const P = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null, b = (i) => !!(P && P.buttons[i] && P.buttons[i].pressed), out = g.leave && (b(1) || b(9)), on = b(0) || b(2) || b(3) || (!g.leave && b(1)); if (out) going = true; if (on && !held) { if (g.holdMode) hold(g); else button(g); } if (!on && held && g.holdMode) letGo(g); held = on; if ((going || g.quit) && !on && !out) duel.stop(); };
   const paint = () => { c.setTransform(z, 0, 0, z, 0, 0); draw(c, g); }, run = (s) => { for (let i = Math.round(s / STEP); i > 0; i--) tick(g, STEP); };
   const frame = (now) => { if (stopped) return; raf = requestAnimationFrame(frame); if (duel.manual) return; pad(); if (stopped) return; acc += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; while (acc >= STEP) { tick(g, STEP); acc -= STEP; } paint(); };
-  const duel = { g, canvas: cv, run, paint, manual: false, stop() { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cv.remove(); removeEventListener('resize', size); removeEventListener('keydown', key, true); MAX.manual = was; sound.stop(); if (o.leave) o.leave(); } };
-  cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); addEventListener('resize', size); addEventListener('keydown', key, true); size(); raf = requestAnimationFrame(frame); return duel;
+  const duel = { g, canvas: cv, run, paint, manual: false, stop() { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cv.remove(); removeEventListener('resize', size); removeEventListener('keydown', key, true); removeEventListener('keyup', keyUp, true); MAX.manual = was; sound.stop(); if (o.leave) o.leave(); } };
+  cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); addEventListener('resize', size); addEventListener('keydown', key, true); addEventListener('keyup', keyUp, true); size(); raf = requestAnimationFrame(frame); return duel;
 }
-export const oneMoreSecond = { start, newDuel, tick, press, move, release, button, draw };
+export const oneMoreSecond = { start, newDuel, tick, press, move, release, button, hold, letGo, draw };
 if (typeof window !== 'undefined' && window.MAX) {
   (window.MAX.modes = window.MAX.modes || {}).oneMoreSecond = oneMoreSecond; let q = null; try { q = new URLSearchParams(window.location.search); } catch (e) { /* no address in tests */ }
   if (q && q.get('mode') === 'oms' && typeof document !== 'undefined' && document.body) window.MAX.modes.running = start({ sauce: +(q.get('sauce') || 0), seed: +(q.get('seed') || 0) || 1 + Math.floor(Date.now() % 1e6) });

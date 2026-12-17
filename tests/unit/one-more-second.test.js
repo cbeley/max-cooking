@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { EXTRAS, FACES, MOODS } from '../../src/art/encora/faces.js';
 import { BITS, deal } from '../../src/art/encora/rig.js';
 import { LINES } from '../../src/modes/one-more-second/lines.js';
-import { again, button, GAGS, HOLD, newDuel, newRound, press, tick } from '../../src/modes/one-more-second/rules.js';
+import { again, button, GAGS, hold, HOLD, letGo, newDuel, newRound, press, tick } from '../../src/modes/one-more-second/rules.js';
 
 const DT = 1 / 60,
   run = (g, until, limit = 60) => {
@@ -216,5 +216,56 @@ describe('the short duel of the story', () => {
       expect(end).not.toBeNull();
       expect(rounds.length).toBeLessThanOrEqual(7);
     }
+  });
+});
+
+// MAX-118: hold to cook, let go to pull. The rules a stranger reads off the screen in five seconds.
+describe('hold mode', () => {
+  const play = (seed, letGoWhen, o = {}, most = 6) => {
+    let end = null;
+    const g = newDuel({ seed, hold: true, done: (r) => (end = r), ...o }), rounds = [];
+    let seen = 0;
+    hold(g);
+    for (let i = 0; i < 60 * 900 && !end && rounds.length < most; i++) {
+      tick(g, DT);
+      const mine = g.mode === 'hold' && g.hold.who === 1;
+      if (g.down && g.mode === 'cook' && letGoWhen(g)) letGo(g);
+      if (!g.down && (g.mode === 'cook' || g.mode === 'over') && !mine) hold(g);
+      if (g.mode === 'result' && seen !== g.rounds) { seen = g.rounds; rounds.push(g.lost === 0); }
+    }
+    return { g, end, rounds };
+  };
+  test('the egg only cooks while you hold, and letting go of a raw egg pulls nothing', () => {
+    const g = newDuel({ seed: 3, hold: true });
+    hold(g); letGo(g);
+    run(g, () => g.mode === 'cook');
+    run(g, () => false, 2);
+    expect(g.clock).toBe(0);
+    hold(g); run(g, () => g.heat > 0.1); letGo(g);
+    expect(g.mode).toBe('cook');
+    hold(g); run(g, () => g.heat > 0.35); letGo(g);
+    expect([g.mode, g.hold.who]).toEqual(['hold', 0]);
+  });
+  test('she pulls first: keep holding through the count and you win; let go inside it and she does', () => {
+    for (const keep of [true, false]) {
+      const g = newDuel({ seed: 3, hold: true });
+      hold(g); run(g, () => g.mode === 'cook' && g.heat > 0.5);
+      g.fireAt = g.clock + 5; g.herPull = g.clock + 0.1;
+      run(g, () => g.mode === 'hold');
+      expect(g.hold.who).toBe(1);
+      if (!keep) { run(g, () => g.hold.t > 0.3); letGo(g); }
+      run(g, () => g.mode === 'result');
+      expect([g.burnt, g.lost === 0]).toEqual([false, keep]);
+    }
+  });
+  test('somebody who lets go when the pupils go tiny wins nearly every round', () => {
+    for (const late of [0, 0.4]) {
+      const all = seeds.slice(0, 5).flatMap((s) => play(s, after((g) => g.tell > 0.6, late)).rounds);
+      expect(all.filter(Boolean).length / all.length, 'late ' + late).toBeGreaterThan(0.85);
+    }
+  });
+  test('somebody who never lets go burns, loses a nerve, and the duel still ends', () => {
+    const r = play(2, () => false, { nerve: 2 }, 9);
+    expect(r.end).toMatchObject({ won: false, nerve: 0 });
   });
 });

@@ -42,6 +42,7 @@ import '../ui/ui.js';
 import '../ui/splash.js';
 import '../ui/vn.js';
 import '../ui/story.js';
+import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/dare.js';
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
