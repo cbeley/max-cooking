@@ -215,6 +215,35 @@ describe('chopping', () => {
     k.run(3);
     expect(b.item.chop).toBe(done);
   });
+  test('THE PHANTOM KNIFE (MAX-121): the knife stops when the chef walks away, and the half-chopped food waits', () => {
+    const k = openKitchen(),
+      b = k.standAt('board');
+    b.item = k.food('potato');
+    expect(k.S.boardBusy(b), 'food alone on a board is not chopping').toBe(false);
+    k.hold('action').run(0.5);
+    expect(k.S.boardBusy(b), 'chopping').toBe(true);
+    k.hold('action', false);
+    k.standFree();
+    k.run(0.4);
+    const chops = k.count('chop'),
+      done = b.item.chop;
+    expect(k.S.boardBusy(b), 'nobody is there').toBe(false);
+    k.run(2);
+    expect([k.count('chop'), b.item.chop], 'no chop sound, no progress').toEqual([chops, done]);
+    expect(done).toBeGreaterThan(0);
+    // chopped food, plates and empty boards never move the knife either
+    b.item.state = 'chopped';
+    expect(k.S.boardBusy(b)).toBe(false);
+  });
+  test('a Robo-Chop board moves its knife because it really is chopping', () => {
+    const k = openKitchen(),
+      b = k.station('board');
+    b.item = k.food('potato');
+    k.g.mods.autoChop = 0.15;
+    k.run(0.5);
+    expect(k.S.boardBusy(b)).toBe(true);
+    expect(b.item.chop).toBeGreaterThan(0);
+  });
   test('food that needs no chopping is left alone', () => {
     const k = openKitchen(),
       b = k.standAt('board');

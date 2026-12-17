@@ -24,7 +24,7 @@
     settings: { music: 0.7, sfx: 0.9, mute: false, reduced: null, shake: 1, arrows: true, barks: true }, // reduced null = follow the OS
     stars: {}, best: {},            // keyed 'world-shift'
     crowns: {},                     // 'world-shift' -> 1 for a 3-star clear on MAX difficulty
-    difficulty: 'chill', players: 1, // last choices
+    difficulty: 'story', players: 1, // last choices; a new save is offered STORY first (MAX-116)
     cook: {},                       // recipeId -> times served
     facts: {},                      // recipeId -> 1 once its fact is earned
     run: { upgrades: [], cleared: {} }, // the current loadout; cleared shifts don't hand out a second draft
@@ -61,7 +61,7 @@
     d.stars = table(s.stars, (v) => int(v, 0, 3)); d.best = table(s.best, (v) => (num(v) && v >= 0 ? v : null));
     d.crowns = table(s.crowns, flag); d.cook = table(s.cook, count); d.facts = table(s.facts, flag); d.bossLosses = table(s.bossLosses, count);
     d.learned = table(s.learned, yes);
-    d.difficulty = /^(chill|cook|max)$/.test(s.difficulty) ? s.difficulty : d.difficulty; d.players = s.players === 2 ? 2 : 1;
+    d.difficulty = /^(story|chill|cook|max)$/.test(s.difficulty) ? s.difficulty : d.difficulty; d.players = s.players === 2 ? 2 : 1;
     const run = obj(s.run) ? s.run : {};
     d.run = Object.assign({}, own(run).reduce((o, k) => ((o[k] = run[k]), o), {}), { upgrades: Array.isArray(run.upgrades) ? run.upgrades.filter((id) => typeof id === 'string').slice(0, 200) : [], cleared: table(run.cleared, flag) });
     d.endless = cleanEndless(s.endless);

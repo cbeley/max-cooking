@@ -1,7 +1,8 @@
 // The campaign's story: which scene plays when, what the player is trying to do, the STORY screen, and the friends who react during shifts.
 // Owner: story engineer. The words are src/content/story.js, the stage is src/ui/vn.js, the reasons are docs/story/bible.md.
 //
-// ui.js calls: begin (PLAY pressed), before (a shift is about to start), down (a boss is full), after (leaving the results of a cleared shift).
+// ui.js calls: begin (PLAY pressed), before (a shift is about to start), after (leaving the results of a cleared shift: the boss's last word, the scene
+// after the shift and the one before the next, all before the upgrade draft; MAX-120). down (a boss is full, before its results) is no longer used by ui.js.
 // Each plays its scene only once, marks it in the save under `story.seen`, and is silent for bots, for the attract mode and after a lost shift.
 // Everything this file adds to other screens is drawn on top of them from here (see SCREENS below), so ui.js does not have to know about it.
 (function () {
@@ -49,7 +50,8 @@
   /** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
   function run(keys, fn) {
     const [key, ...rest] = keys, had = Object.assign({}, book().met); // whoever is new in this scene gets a name card
-    vn.play(S.scenes[key], Object.assign(stage(key), { hold: true, goal: cardFor(key), met: (who) => !had[who] && (had[who] = 1) }), () => { mark(key); if (rest.length) run(rest, fn); else fn(); });
+    const card = cardFor(key), then = rest.length && cardFor(rest[0]), same = then && card && (card.text === then.text || /down$/.test(key)); // a card the next scene repeats, or tops, is left out
+    vn.play(S.scenes[key], Object.assign(stage(key), { hold: true, goal: same ? null : card, met: (who) => !had[who] && (had[who] = 1) }), () => { mark(key); if (rest.length) run(rest, fn); else fn(); });
   }
   const open = (keys, fn) => { K.go(null, null, () => { ui.show('scene'); run(keys, fn); }); return true; };
 
@@ -63,10 +65,18 @@
   }
   /** A boss shift has ended. True = the boss has something to say before the results; ask again when it is over. */
   function down(d) { const g = MAX.game, key = `boss-${g.world}-down`; if (g.endless || g.shift !== 2 || !(d.stars > 0) || !due(key)) return false; try { MAX.audio.music('results'); } catch (e) { /* audio is optional */ } return open([key], () => {}); }
-  /** Leaving the results screen. Scenes belong to cleared shifts only. */
-  function after(d, fn) {
-    if (d.endless || !(d.starsN > 0)) return fn(); const key = `${d.world}-${d.shift}-post`, list = (key === S.finale[0] ? S.finale : [key]).filter(due); return list.length ? open(list, fn) : fn();
+  const preOf = (cfg) => (cfg.shift === 2 ? `boss-${cfg.world}-in` : cfg.world || cfg.shift ? `${cfg.world}-${cfg.shift}-pre` : 'intro');
+  /** Leaving the results screen (MAX-120): all the story there is, in one go, before the upgrade draft. Scenes belong to cleared shifts only.
+   *  A boss has its last word first; `next` (the shift the player goes on to) adds the scene that leads into it, so nothing interrupts the draft or the shift card.
+   *  Friendship scenes (MAX-082) belong in this same slot. */
+  function after(d, fn, next) {
+    if (d.endless || !(d.starsN > 0)) return fn(); const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === S.finale[0] ? S.finale : [key]);
+    if (next && !next.endless) list.push(preOf(next)); const keys = list.filter((k, i) => list.indexOf(k) === i && due(k));
+    if (keys.length && d.shift === 2) try { MAX.audio.music('results'); } catch (e) { /* audio is optional */ }
+    return keys.length ? open(keys, fn) : fn();
   }
+  /** Something on the map has to come before the next shift (the dare): then leaving the results goes to the map. */
+  const mapFirst = [], toMap = (d) => mapFirst.some((f) => f(d));
   function replay(key) { K.go(null, null, () => vn.play(S.scenes[key], stage(key))); }
 
   // ================= WHAT THIS FILE ADDS TO THE SCREENS =================
@@ -128,7 +138,7 @@
   function bark(ev) {
     const r = REACT[ev]; if (!r || !wanted()) return; if (MAX.game.frozen || ui.countdown > 0) { waiting = ev; return; } pal.mood = r.mood; pal.t = 0; // the face always reacts, even when there is nothing to say
     if (hush > 0 && ev !== 'boss_warn') return; if (say ? r.rank <= say.rank : quiet < r.gap) return; if (Math.random() > r.how) return; const b = choose(ev); if (!b) return;
-    pal = { who: b.who, mood: r.mood, t: 0, swap: pal.who === b.who ? 1 : 0 }; say = { text: b.text, t: 0, rank: r.rank, life: Math.max(2.4, b.text.length * 0.075) }; quiet = 0;
+    pal = { who: b.who, mood: r.mood, t: 0, swap: pal.who === b.who ? 1 : 0 }; say = { text: b.text, t: 0, rank: r.rank, life: Math.max(2.4, b.text.length * 0.075, b.text.split(/\s+/).length / 4 + 1) }; quiet = 0;
   }
   /** Nobody is standing, ordering or shouting where the words would go. */
   const roomToTalk = () => { const g = MAX.game, n = (g.customers || []).filter((u) => u.state === 'wait' || u.state === 'enter'); return !n.some((u) => u.slot === 0) && !(g.boss && bossTalk > 0 && n.length > 2); };
@@ -150,5 +160,5 @@
   hear('combo', (d) => d.n > 0 && d.n % 5 === 0); hear('combobreak', (d) => d.n >= 4); hear('extinguish', (d) => d.done); hear('catch', (d) => d.hand !== false);
   for (const ev of ['burnt', 'fire', 'customer_lost', 'wrong', 'bump', 'maxready', 'maxstart', 'taco_in', 'taco_catch', 'taco_miss', 'boss_hit', 'gimmick']) hear(ev);
 
-  MAX.story = { begin, before, down, after, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
+  MAX.story = { begin, before, down, after, mapFirst, toMap, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
 })();

@@ -14,7 +14,7 @@ await pg.goto(pathToFileURL(await ensureBuilt()).href); const t0 = Date.now(), n
 while (now() < secs && !ended) {
   const s = await pg.evaluate(() => {
     const g = MAX.game, l = MAX.vn.line, play = !MAX.ui.screen && g.mode === 'play' && !MAX.vn.active;
-    return { splash: MAX.splash.state, screen: MAX.ui.screen, scene: MAX.vn.scene || '', line: l && l.i, done: l && l.done, goal: l && l.goal, active: MAX.vn.active, play, count: MAX.ui.countdown, left: g.timeLeft, score: g.score, music: MAX.audio.context && MAX.audio.context.state };
+    return { splash: MAX.splash.state, screen: MAX.ui.screen, scene: MAX.vn.scene || '', line: l && l.i, done: l && l.done, goal: l && l.goal, active: MAX.vn.active, play, card: MAX.ui.cardWaits, count: MAX.ui.countdown, left: g.timeLeft, score: g.score, music: MAX.audio.context && MAX.audio.context.state };
   }), name = [s.splash === 'wait' ? 'SPLASH' : s.active ? `${s.scene} line ${s.line}${s.goal ? ' GOAL' : ''}` : s.play ? 'SHIFT' : s.screen].join(' ');
   if (name !== last) { console.log(now().toFixed(1).padStart(6), name, s.play ? '' : s.music || ''); last = name; doneAt = null; if (s.active && s.line === 0) scenes++; }
   if (now() > shot) { await pg.screenshot({ path: path.join(dir, String(shot).padStart(3, '0') + '.png') }); shot++; }
@@ -22,6 +22,7 @@ while (now() < secs && !ended) {
   else if (s.active) { if (s.goal ? (doneAt = doneAt || now()) && now() - doneAt > 3 : s.done && (doneAt = doneAt || now()) && now() - doneAt > wait) { await pg.keyboard.press('Space'); doneAt = null; } }
   else if (s.screen === 'title') { if ((doneAt = doneAt || now()) && now() - doneAt > 1.5) { await pg.keyboard.press('Enter'); doneAt = now() + 5; } }
   else if (s.screen === 'results') { if (!resAt) resAt = now(); if (now() - resAt > 6) { await pg.keyboard.press('Enter'); resAt = now(); } }
+  else if (s.card) { if ((doneAt = doneAt || now()) && now() - doneAt > 3) { await pg.keyboard.press('Space'); doneAt = null; } } // the shift card waits for a press (MAX-119)
   else if (s.screen === 'draft') { await pg.waitForTimeout(1500); await pg.screenshot({ path: path.join(dir, 'zz-draft.png') }); ended = true; }
   else if (s.play) { // ask the bot what it would press, then press it
     if (!down.started) { down.started = true; await pg.evaluate(() => { const o = MAX.input.override; MAX.bot.start('average'); window.__ask = MAX.input.override; MAX.input.override = o; MAX.bot.active = false; }); }

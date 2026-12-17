@@ -6,8 +6,14 @@ const on = (difficulty, o) => openKitchen({ difficulty, ...o }),
   others = ['chill', 'max'];
 
 describe('difficulty', () => {
-  test('there are three: chill is kinder than cook, and max is harsher, in every way', () => {
-    expect(Object.keys(TABLE)).toEqual(['chill', 'cook', 'max']);
+  test('there are four: story below chill, chill is kinder than cook, and max is harsher, in every way', () => {
+    expect(Object.keys(TABLE)).toEqual(['story', 'chill', 'cook', 'max']);
+    const { story } = TABLE;
+    expect(story.noLose).toBe(true);
+    expect(story.patience).toBeGreaterThan(TABLE.chill.patience);
+    expect(story.win.max).toBeGreaterThan(TABLE.chill.win.max);
+    expect(story.boss).toBeLessThan(TABLE.chill.boss);
+    expect(story.fire).toBe(0);
     const { chill, cook, max } = TABLE;
     for (const key of ['patience', 'spawn']) {
       expect(chill[key], key).toBeGreaterThan(cook[key]);
@@ -189,5 +195,49 @@ describe('changing difficulty during a shift', () => {
     const k = on('chill', { shift: 2, bossHp: 0.3 });
     expect(k.g.boss.hp).toBeCloseTo(0.3, 5);
     expect(k.g.boss.hpLeft / k.g.boss.hpMax).toBeCloseTo(0.3, 5);
+  });
+});
+
+// MAX-116: for a player who is here for the story. The proof that it is about a minute is in arrows.test.js.
+describe('STORY', () => {
+  test('a shift lasts a minute, bosses keep theirs, and there are never more than two orders', () => {
+    const k = on('story', { customers: true });
+    expect(k.g.duration).toBe(60);
+    expect(on('story', { shift: 2 }).g.duration).toBeGreaterThan(60);
+    let most = 0;
+    for (let i = 0; i < 55; i++) {
+      k.run(1);
+      most = Math.max(most, k.g.customers.filter((c) => c.state === 'wait' || c.state === 'enter').length);
+    }
+    expect(most).toBe(2);
+  });
+  test('only the simple dishes are ordered, and the menu opens in the shorter time', () => {
+    const k = on('story', { world: 0, shift: 2 - 1, customers: true }),
+      seen = new Set();
+    k.MAX.on('customer_in', (d) => seen.add(d.recipe));
+    k.run(58);
+    for (const id of seen) expect(k.MAX.RECIPES[id].tier, id).toBeLessThanOrEqual(2);
+    expect(seen.size).toBeGreaterThan(1);
+  });
+  test('a full meter goes off by itself: every shift gets its MAX MODE', () => {
+    const k = on('story');
+    k.g.meter = 1;
+    k.run(2);
+    expect(k.count('maxstart')).toBe(1);
+    const c = on('chill');
+    c.g.meter = 1;
+    c.run(2);
+    expect(c.count('maxstart'), 'only in STORY').toBe(0);
+  });
+  test('the boss has no legendary dish to wait for', () => {
+    const k = on('story', { shift: 2 });
+    k.g.boss.hpLeft = k.g.boss.hpMax * 0.3;
+    k.g.boss.hp = 0.3;
+    k.run(20);
+    expect(k.count('boss_legend')).toBe(0);
+  });
+  test('any mode can step down to STORY mid-shift, and nothing steps down from it', () => {
+    expect(on('chill').MAX.setDifficulty('story')).toBe(true);
+    expect(on('story').MAX.setDifficulty('chill')).toBe(false);
   });
 });

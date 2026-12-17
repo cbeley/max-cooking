@@ -16,7 +16,7 @@ await pg.evaluate(() => { MAX.save.set('difficulty', 'cook'); window.log = []; /
 const press = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(60); }, until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 40 });
 /** Reads whatever scenes are on until something else is on the screen. */
 async function read(target, shot) { let n = 0; for (let t = 0; t < 900; t++) { const s = await pg.evaluate(() => ({ on: MAX.vn.active, line: MAX.vn.line, screen: MAX.ui.screen, wipe: MAX.ui.kit.wiping(), mode: MAX.game.mode })); if (!s.on && !s.wipe && (s.screen || 'shift') === target) return; if (s.on && !s.wipe) { if (s.line.goal) { await pg.waitForTimeout(1300); if (shot) await snap(shot + '-goal-' + n++); } await press('Space'); } await pg.waitForTimeout(60); } throw new Error('never reached ' + target); }
-const shift = () => until(() => !MAX.ui.screen && MAX.game.mode === 'play' && !MAX.game.frozen && MAX.ui.countdown <= 0);
+const shift = async () => { await until(() => MAX.ui.cardWaits || (!MAX.ui.screen && !MAX.ui.kit.wiping() && MAX.game.mode === 'play' && !MAX.game.frozen && MAX.ui.countdown <= 0)); if (await pg.evaluate(() => MAX.ui.cardWaits)) { await until(() => !MAX.ui.cardWaits || MAX.ui.cardT > 1.2); await press('Space'); } await until(() => !MAX.ui.screen && MAX.game.mode === 'play' && !MAX.game.frozen && MAX.ui.countdown <= 0); }; // the shift card waits for a press (MAX-119)
 /** The bot cooks, as fast as the simulation goes. It gives its result to the normal game flow. */
 const cook = () => pg.evaluate(() => { const g = MAX.game; MAX.bot.start('expert'); MAX.bot.active = false; for (let n = 0; n < 60 * 600 && g.mode === 'play'; n++) MAX.update(1 / 60); MAX.input.override = null; return { over: g.over, score: g.score, hp: g.boss && g.boss.hp }; });
 
@@ -30,13 +30,16 @@ for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
     await shift(); const r = await cook(); await until(() => MAX.ui.screen === 'results' || MAX.vn.active); await read('results', 'down-' + at); const stars = await pg.evaluate(() => MAX.ui.data.starsN); if (stars > 0) { console.log(`${at}: ${stars} stars, ${Math.round(r.score)}`); break; }
     redo++; if (go > 6) throw new Error('the bot cannot clear ' + at); await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(700);
   }
-  await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('draft', 'post-' + at); await pg.waitForTimeout(1500); await press('Digit2'); await until(() => MAX.ui.screen === 'map'); await pg.waitForTimeout(700); await snap('map-' + at);
+  await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('draft', 'post-' + at); await pg.waitForTimeout(1500); await press('Digit2'); await until(() => (MAX.ui.screen === 'map' || (!MAX.ui.screen && MAX.game.mode === 'play')) && !MAX.ui.kit.wiping()); const onMap = await pg.evaluate(() => MAX.ui.screen === 'map'); // MAX-120: straight on to the next shift, except where the map has something (the dare, the end)
+  if (onMap) { await pg.waitForTimeout(700); await snap('map-' + at);
   if (at === '1-2') { await until(() => MAX.ui.screen === 'dare'); await pg.waitForTimeout(2000); await snap('dare'); await press('Enter'); await until(() => MAX.modes.running); await pg.waitForTimeout(500); await press('Escape'); await until(() => MAX.ui.screen === 'dare' && MAX.ui.data.say === 'later' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(700); await press('Enter'); await until(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(1500); if ((await pg.evaluate(() => MAX.ui.screen)) !== 'map') fail('she dared twice'); } // Encora's one dare, accepted and left early
   if (w * 3 + s < 14) { await press('Enter'); await pg.waitForTimeout(700); await read('shift'); }
+  }
 }
 // endless: its scene comes the first time it is opened after the ending, and only then
 for (let k = 0; k < 2; k++) { await pg.evaluate(() => MAX.ui.go('endless')); await pg.waitForTimeout(1600); await read('endless', 'endless'); await pg.waitForTimeout(900); }
 const { log, order, left } = await pg.evaluate(() => ({ log, order: MAX.STORY.order, left: MAX.STORY.order.filter((k) => !MAX.save.get('story').seen[k]) })), got = log.filter((k) => /^[^@|]/.test(k));
 if (got.join() !== order.join()) fail('order\n  got    ' + got.join(' ') + '\n  wanted ' + order.join(' ')); if (left.length) fail('never seen: ' + left);
-const flow = log.filter((k) => k !== '|' && k !== '@scene'); flow.forEach((k, j) => { if (j && k[0] !== '@' && flow[j - 1][0] !== '@' && !/^ending/.test(k)) fail('two scenes in a row: ' + flow[j - 1] + ', ' + k); });
+const flow = log.filter((k) => k !== '|' && k !== '@scene'); // MAX-120 (replaces 'never two scenes in a row'): between shifts the story comes in one block after the results and before the draft.
+let mark = null; flow.forEach((k, j) => { if (k[0] === '@') { mark = k; return; } if (mark === '@shift') fail('a scene interrupted a shift or came before its results: ' + k); if (mark === '@draft') fail('a scene after the upgrade draft: ' + k); });
 await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); await b.close(); console.log(bad ? `${bad} problems` : `story campaign OK: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot`); process.exit(bad ? 1 : 0);

@@ -102,6 +102,7 @@ describe('screens', () => {
     MAX.input.override = makePlayer(MAX);
     let t = 0;
     while (!MAX.game.over && t < 400) {
+      if (MAX.ui.cardWaits) MAX.ui.onKey('Space'); // the shift card waits for the player (MAX-119)
       MAX.ui.update(1 / 20);
       MAX.fx.update(1 / 20);
       MAX.update(1 / 20);
