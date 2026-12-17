@@ -51,14 +51,34 @@ const press = async (pg, key, ms = 60) => { await pg.keyboard.down(key); await p
 const screen = (pg) => pg.evaluate(() => MAX.ui.screen);
 
 // ---- title -> players -> map -> shift, by mouse only ----
+const talking = (pg) => pg.evaluate(() => MAX.ui.inScene);
+/** Reads a scene the way a player does: Space finishes a line, Space again goes on, also through the goal card. Returns how many lines there were. */
+async function readScene(pg, { by = 'key', shot = null } = {}) {
+  await waitFor(pg, () => MAX.vn.line && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const of = (await pg.evaluate(() => MAX.vn.line)).of;
+  for (let i = 0; i < of; i++) {
+    await waitFor(pg, (i) => MAX.vn.line && MAX.vn.line.i === i, i, 4000, 'line ' + i); await pg.waitForTimeout(260); if (shot && i === (of >> 1)) await snap(pg, shot);
+    for (let k = 0; k < 4 && (await pg.evaluate((i) => !!MAX.vn.line && MAX.vn.line.i === i && !MAX.vn.line.goal, i)); k++) { if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); await pg.waitForTimeout(130); }
+  }
+  for (let k = 0; k < 8 && (await talking(pg)); k++) { await pg.waitForTimeout(450); if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
+  must(!(await talking(pg)), 'the scene did not end'); return of;
+}
+/** Skips a scene by holding Escape, if one is playing or about to. */
+async function skipScene(pg, ms = 1600) {
+  try { await pg.waitForFunction(() => MAX.vn.active && !MAX.ui.kit.wiping(), null, { timeout: ms, polling: 50 }); } catch (e) { return false; }
+  await pg.waitForTimeout(300); await press(pg, 'Escape', 850); await waitFor(pg, () => !MAX.vn.active, null, 9000, 'the scene to be skipped'); return true;
+}
 async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0 } = {}) {
+  if (await pg.evaluate(() => !MAX.story.seen('intro'))) { // a fresh save goes from PLAY through the opening into 1-1; leave by the pause menu to reach the menus
+    await click(pg, 1330, 200); must(await skipScene(pg, 4000), 'PLAY on a fresh save did not start the opening'); await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await click(pg, 520, 696);
+    await waitFor(pg, () => MAX.ui.screen === 'map', null, 5000, 'map after quitting the first shift'); await pg.waitForTimeout(900); await press(pg, 'Escape'); await waitFor(pg, () => MAX.ui.screen === 'title', null, 5000, 'title'); await pg.waitForTimeout(900);
+  }
   await click(pg, 1330, 200); await waitFor(pg, () => MAX.ui.screen === 'players', null, 4000, 'players screen');
   await pg.waitForTimeout(700); // entrance animation
   await click(pg, 400 + ['chill', 'cook', 'max'].indexOf(diff) * 400, 695);
   await click(pg, players === 1 ? 470 : 1130, 370); await waitFor(pg, () => MAX.ui.screen === 'map', null, 4000, 'map screen');
   await pg.waitForTimeout(900);
   await click(pg, 168 + world * 316 - 88 + shift * 88, (world % 2 ? 420 : 350) + 70);
-  await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start');
+  await skipScene(pg); await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start');
 }
 async function waitGo(pg) { await waitFor(pg, () => MAX.ui.countdown <= 0 && !MAX.game.frozen && MAX.game.mode === 'play', null, 12000, 'countdown to finish'); }
 
@@ -193,7 +213,7 @@ await step('results: tally can be skipped with the mouse, then PICK UPGRADE (mou
   const d = await pg.evaluate(() => ({ stars: MAX.ui.data.starsN, draft: MAX.ui.data.draft, win: MAX.ui.data.starsN > 0 }));
   starsAfter = await pg.evaluate(() => MAX.progress.total());
   must(d.draft, 'no upgrade draft offered after clearing 1-1 (stars=' + d.stars + ')');
-  await click(pg, 1384, 806); await waitFor(pg, () => MAX.ui.screen === 'draft', null, 4000, 'draft screen');
+  await click(pg, 1384, 806); must(await skipScene(pg, 4000), 'no scene after clearing 1-1'); await waitFor(pg, () => MAX.ui.screen === 'draft', null, 4000, 'draft screen');
 });
 await step('upgrade draft: pick a card with the mouse', async () => {
   await pg.waitForTimeout(2200); await snap(pg, '09-draft'); const n0 = await pg.evaluate(() => MAX.save.get('run').upgrades.length);
@@ -203,7 +223,7 @@ await step('upgrade draft: pick a card with the mouse', async () => {
 await step('after draft: map or next shift reachable, start shift 1-2 with mouse', async () => {
   let sc = await screen(pg); await snap(pg, '10-after-draft');
   if (sc === 'results') { await waitFor(pg, () => MAX.ui.screen === 'results', null, 2000); await pg.waitForTimeout(1200); await click(pg, 1384, 806); await pg.waitForTimeout(1500); sc = await screen(pg); }
-  if (sc === 'map') { await pg.waitForTimeout(800); await click(pg, 168, 420); }
+  if (sc === 'map') { await pg.waitForTimeout(800); await click(pg, 168, 420); await skipScene(pg, 3000); }
   await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 1, null, 8000, 'shift 1-2 to start (screen=' + sc + ')'); await waitGo(pg);
   must(await pg.evaluate(() => MAX.game.upgrades.length >= 1), 'drafted upgrade not active in next shift');
 });
@@ -266,7 +286,7 @@ await step('2 players: WASD moves chef 1 only, arrows move chef 2 only, both at 
 // =============== GAMEPAD (stubbed navigator.getGamepads) ===============
 let padPg = null, padTap = null;
 await step('gamepad: A navigates menus to a shift, stick and D-pad move the chef', async () => {
-  const p = (padPg = await newSession({ pad: true })); const tap = (padTap = async (b, ms = 120) => { await p.evaluate((b) => window.__pad.pressed.add(b), b); await p.waitForTimeout(ms); await p.evaluate((b) => window.__pad.pressed.delete(b), b); await p.waitForTimeout(180); });
+  const p = (padPg = await newSession({ pad: true })); await mouseToShift(p); await press(p, 'Escape'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 5000, 'title'); await p.waitForTimeout(900); const tap = (padTap = async (b, ms = 120) => { await p.evaluate((b) => window.__pad.pressed.add(b), b); await p.waitForTimeout(ms); await p.evaluate((b) => window.__pad.pressed.delete(b), b); await p.waitForTimeout(180); });
   await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(300);
   await tap(0); await waitFor(p, () => MAX.ui.screen === 'players', null, 3000, 'players via pad A'); await p.waitForTimeout(700);
   await tap(0); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'map via pad A'); await p.waitForTimeout(900);
@@ -286,7 +306,7 @@ if (padPg) await padPg.close();
 // =============== DIFFICULTY, HELP ARROWS AND BOSS CHATTER, with real clicks ===============
 // Set up by hand: some stars, so that the first boss is open, and a boss loss that is brought forward. Everything else is a real click.
 {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await newSession({ ctx });
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await newSession({ ctx }); await p.evaluate(() => { const s = MAX.save.get('story').seen; for (const k of [...MAX.STORY.order, 'dare']) s[k] = 1; MAX.save.commit(); }); // the story has its own step below
   const saved = () => p.evaluate(() => MAX.save.get('difficulty')), setting = (k) => p.evaluate((k) => MAX.save.get('settings')[k], k);
   const cycle = async (where, x, y) => { // chill -> cook -> max -> chill
     for (const want of ['cook', 'max', 'chill']) { await click(p, x, y); must((await saved()) === want, `${where}: wanted ${want}, got ${await saved()}`); }
@@ -346,6 +366,44 @@ if (padPg) await padPg.close();
   });
   await ctx.close();
 }
+
+// =============== ONE MORE SECOND ===============
+/** Plays the duel to its end with the space bar like a person who watches her pupils. Returns true for a win. */
+async function duel(pg) {
+  await waitFor(pg, () => MAX.modes.running, null, 5000, 'the duel'); await pg.waitForTimeout(800); await press(pg, 'Space'); let won = null;
+  for (let k = 0; k < 4000; k++) {
+    const g = await pg.evaluate(() => { const r = MAX.modes.running; return r && { mode: r.g.mode, tell: r.g.tell, mt: r.g.mt, won: r.g.won }; }); if (!g) return won;
+    if (g.mode === 'over' && g.mt > 1.7) { won = !!g.won; await press(pg, 'Space'); } else if (g.mode === 'cook' && g.tell > 0.6) { await pg.waitForTimeout(250); await press(pg, 'Space'); } await pg.waitForTimeout(50);
+  } throw new Error('the duel never ended');
+}
+await step('one more second: from the title and back, by mouse, keys and gamepad, with music', async () => {
+  const p = await newSession({ pad: true }), heard = () => p.evaluate(() => MAX.music.track), inDuel = () => waitFor(p, () => MAX.modes.running, null, 4000, 'the duel'), home = async (how) => { await waitFor(p, () => !MAX.modes.running && MAX.ui.screen === 'title' && !MAX.ui.kit.wiping(), null, 4000, 'title after ' + how); await p.waitForTimeout(900); must((await screen(p)) === 'title', how + ' also pressed something on the title'); must((await heard()) === 'title', 'title music after ' + how); };
+  const pad = async (i) => { await p.evaluate((i) => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set([i]) }; }, i); await p.waitForTimeout(150); await p.evaluate(() => window.__pad.pressed.clear()); await p.waitForTimeout(150); };
+  await click(p, 1330, 338); await inDuel(); await p.waitForTimeout(700); must((await heard()) === 'map', 'duel music: ' + (await heard())); await snap(p, 'oms-1'); await click(p, 800, 820); await waitFor(p, () => MAX.modes.running.g.mode === 'cook', null, 4000, 'a round by mouse'); await click(p, 118, 178); await home('LEAVE');
+  const at = () => p.evaluate(() => MAX.ui.kit.focus()); await press(p, 'ArrowUp'); await press(p, 'ArrowUp'); must((await at()) === 'play', 'ArrowUp goes to ' + (await at())); await press(p, 'ArrowDown'); must((await at()) === 'oms', 'ArrowDown from PLAY goes to ' + (await at())); await press(p, 'Enter'); await inDuel(); await p.waitForTimeout(400); await press(p, 'Escape'); await home('Escape');
+  await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(200); await pad(0); await inDuel(); await p.waitForTimeout(400); await pad(0); await waitFor(p, () => MAX.modes.running.g.mode !== 'attract', null, 3000, 'a round by pad'); await pad(1); await home('pad B'); await p.close();
+});
+
+// =============== THE STORY, from a fresh save, with real keys ===============
+await step('story: PLAY -> opening -> shift 1-1 with no menu, and the first three shifts with their scenes', async () => {
+  const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
+  await p.evaluate(() => { window.__screens = []; window.__scenes = 0; MAX.on('scene_start', () => window.__scenes++); setInterval(() => { const s = MAX.ui.screen || 'shift'; if (window.__screens.at(-1) !== s) window.__screens.push(s); }, 20); }); // observer only
+  const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
+  const way = await p.evaluate(() => window.__screens); must(way.join(' ') === 'title scene shift', 'menus between PLAY and the first shift: ' + way.join(' ')); let losses = 0;
+  const want = [['intro', '0-0-post'], ['0-1-pre', '0-1-post', 'dare'], ['boss-0-in', 'boss-0-down', '0-2-post']];
+  for (let s = 0; s < 3; s++) {
+    for (let go = 0; ; go++) {
+      must(go < 5, 'could not clear shift 1-' + (s + 1) + ' in 5 tries'); await waitGo(p); await play(p, { maxMs: 200000 }); await waitFor(p, () => MAX.ui.screen === 'results' || MAX.vn.active, null, 30000, 'the end of the shift'); if (await talking(p)) { await readScene(p, { shot: 's3-down' }); await waitFor(p, () => MAX.ui.screen === 'results', null, 6000, 'results after the boss'); }
+      const r = await p.evaluate(() => ({ stars: MAX.ui.data.starsN, n: window.__scenes })); await p.waitForTimeout(4200); if (r.stars > 0) break;
+      losses++; await snap(p, 's-lost-' + s); await press(p, 'Enter'); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'retry'); must((await p.evaluate(() => window.__scenes)) === r.n, 'a scene played after a lost shift');
+    }
+    await press(p, 'Enter'); await readScene(p, { by: s === 1 ? 'mouse' : 'key', shot: 's' + (s + 1) + '-post' }); await waitFor(p, () => MAX.ui.screen === 'draft', null, 6000, 'draft'); await p.waitForTimeout(1600); await press(p, 'Digit2'); await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'map'); await p.waitForTimeout(1000); await snap(p, 's' + (s + 1) + '-map');
+     if (s === 1) { await waitFor(p, () => MAX.ui.screen === 'dare', null, 6000, 'the dare'); await p.waitForTimeout(1800); await snap(p, 's2-dare'); await press(p, 'Enter'); const won = await duel(p); await waitFor(p, () => MAX.ui.screen === 'dare' && ['win', 'lose'].includes(MAX.ui.data.say), null, 5000, 'her last word'); must((await p.evaluate(() => MAX.ui.data.say)) === (won ? 'win' : 'lose'), 'wrong last word'); await p.waitForTimeout(1500); await snap(p, 's2-dare-after'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map after the dare'); await p.waitForTimeout(1800); must((await screen(p)) === 'map', 'she dared twice'); }
+    const got = await seen(), need = want.slice(0, s + 1).flat(); must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));
+    if (s < 2) { await press(p, 'Enter'); await readScene(p); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'next shift'); }
+  }
+  must((await p.evaluate(() => window.__scenes)) === 7, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 8, 'the story did not survive a reload'); await p.close(); return `goal known after ${sec} s, 7 scenes, ${losses} lost shifts`;
+});
 
 await browser.close();
 console.log('\n=== SUMMARY ===');

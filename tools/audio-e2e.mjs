@@ -42,6 +42,7 @@ async function game(rate) {
   await hear('title', 2.5, { track: 'title' });
   await ev(() => MAX.ui.go('map')); await until('map music', () => MAX.music.track === 'map'); await zz(600); await hear('map', 3, { track: 'map' });
   // Into a shift by pressing Enter like a player.
+  await ev(() => { const b = MAX.save.get('story'); for (const k of MAX.STORY.order) b.seen[k] = 1; MAX.save.commit(); }); // somebody who has seen the story: this test is about sound, tools/e2e.mjs plays the scenes
   for (let k = 0; k < 8 && !(await ev(() => MAX.game.mode === 'play' && !MAX.ui.screen)); k++) { await pg.keyboard.press('Enter'); await zz(900); }
   if (!(await until('shift started from the map', () => MAX.game.mode === 'play' && !MAX.ui.screen, 3000))) await ev(() => { MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1 }); });
   await ev(() => MAX.bot.start()); await until('countdown over', () => !MAX.game.frozen); await hear('shift', 5, { track: 'diner', max: false, taco: false });

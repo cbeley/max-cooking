@@ -98,8 +98,8 @@
     o = o || {}; const s = hit(id, x - w / 2, y - h / 2, w, h, o), on = focus === id, enter = o.delay == null ? 1 : backOut((ui.age - o.delay) / 0.35);
     at(c, x, y, (o.rot || 0) + s.f * -0.02, enter * (1 + s.f * 0.07 - s.p * 0.06), () => {
       panel(c, -w / 2, -h / 2, w, h, o.disabled ? C.grey : on ? C.yellow : col, { r: Math.min(26, h / 2.4) });
-      const ix = o.icon ? h * 0.62 : 0; if (o.icon) icon(c, o.icon, -w / 2 + h * 0.55, 0, h * 0.62);
-      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, 0, h * 0.24, h * 0.23, { body: true, fill: '#fff', max: w - 50 });
+      const ix = o.face ? h * 1.1 : o.icon ? h * 0.62 : 0; if (o.face) MAX.duel.face(c, -w / 2 + h * 0.52, -4, h * 0.56, on); if (o.icon) icon(c, o.icon, -w / 2 + h * 0.55, 0, h * 0.62);
+      txt(c, label, ix / 2, o.sub ? -h * 0.13 : 0, o.size || h * (o.sub ? 0.36 : 0.44), { max: w - 40 - ix }); if (o.sub) txt(c, o.sub, o.face ? ix / 2 : 0, h * 0.24, h * 0.23, { body: true, fill: on && !o.disabled ? OUT : '#fff', max: w - 50 - (o.face ? ix : 0) });
     });
   }
   function moveFocus(dx, dy) {
@@ -121,7 +121,7 @@
     /** True when a menu fully covers the world, so the engine may skip rendering it. */
     get opaque() { return !!ui.screen && ui.screen !== 'pause' && !(under() && ui.screen !== 'title'); },
     show(name, data) {
-      ui.screen = name || null; ui.data = data || {}; ui.age = 0; focus = null; widgets = []; prev = []; mouseDown = null; idle = 0;
+      if (MAX.vn) MAX.vn.close(); ui.screen = name || null; ui.data = data || {}; ui.age = 0; focus = null; widgets = []; prev = []; mouseDown = null; idle = 0;
       if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
@@ -139,6 +139,7 @@
   function pop() { const b = ui.back.pop(); if (b) { const keep = ui.back; ui.show(b); ui.back = keep; } else go('title'); sfx('ui_back'); }
   /** o.quick: straight back in, without the title card. */
   function play(cfg, o) {
+    if (MAX.story && MAX.story.before(cfg, () => play(cfg, o))) return;
     const run = MAX.save.get('run');
     go(null, null, () => { ui.back = []; ui.demo = false; ui.show(null); ui.quick = !!(o && o.quick); MAX.startShift(Object.assign({ players: ui.players, difficulty: MAX.save.get('difficulty'), upgrades: cfg.endless ? [] : run.upgrades.slice(), bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0 }, cfg)); ui.last = cfg; });
   }
@@ -159,7 +160,6 @@
   }
   function applySettings() { const s = MAX.save.get('settings'), a = MAX.audio; if (!a) return; try { if (a.volume) { a.volume('music', s.music); a.volume('sfx', s.sfx); } if (a.mute) a.mute(!!s.mute); } catch (e) { /* optional */ } }
   ui.applySettings = applySettings;
-  ui.kit = { logo, txt, rays, food, at, star, C, backOut }; // drawing helpers for src/ui/splash.js
 
   // ================= EVENTS =================
   const bot = () => ui.demo || (MAX.bot && MAX.bot.active);
@@ -182,7 +182,6 @@
     on('wave', (d) => { banner = { s: 'WAVE ' + d.n, t: 0, life: 1.4 }; });
     on('taco_in', () => { banner = { s: 'GOLDEN TACO!', t: 0, life: 1.1, size: 84, y: 420 }; sfx('trick'); });
     ui.players = MAX.save.get('players'); applySettings();
-    if (/[?&]scene=demo\b/.test(location.search)) ui.scene(DEMO); // see the dialogue overlay without playing: index.html?scene=demo
   }
   let endT = null;
   // A boss without a clock just gets hungrier, and says so.
@@ -191,7 +190,7 @@
   function taunt() { if (!chatterOn()) return; const g = MAX.game, b = bossInfo(g); if (b && b.taunts && b.taunts.length) bossLine = { s: pick(b.taunts), t: 0 }; }
   const bossInfo = (g) => (g && MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[g.world || 0].id]) || null;
   function finish() {
-    const g = MAX.game, d = endT.d; endT = null;
+    const g = MAX.game, d = endT.d; if (MAX.story && MAX.story.down(d)) return; endT = null;
     if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
@@ -216,7 +215,7 @@
     for (const p of pads) {
       if (!p) continue; const b = (i) => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0, st = (padPrev[p.index] = padPrev[p.index] || {});
       const now = { Left: b(14) || ax < -0.6, Right: b(15) || ax > 0.6, Up: b(12) || ay < -0.6, Down: b(13) || ay > 0.6, ok: b(0), back: b(1), start: b(9) };
-      const any = p.buttons.some((q) => q && q.pressed), hold = now.back || now.start; if (scene && !wipe) { if (hold !== !!st.hold) holdSkip(hold); else if (any && !st.any && !hold) sceneNext(); Object.assign(st, now, { any, hold }); continue; } st.any = any; st.hold = hold;
+      if (talking()) { if (!wipe) MAX.vn.pad(now, st, b(3)); Object.assign(st, now); continue; }
       for (const k in now) { if (now[k] && !st[k]) padPress(k); st[k] = now[k]; }
     }
   }
@@ -229,7 +228,7 @@
   /** Returns true when the UI used the key. */
   function onKey(code) {
     idle = 0; if (MAX.audio && MAX.audio.unlock) MAX.audio.unlock(); if (wipe) return true;
-    if (scene && code !== 'KeyM') { if (code === 'Escape') holdSkip(true); else sceneNext(); return true; }
+    if (talking() && code !== 'KeyM') { MAX.vn.key(code); return true; }
     if (code === 'KeyM' && !(ui.screen === 'results' && ui.data.name)) { const s = MAX.save.get('settings'); s.mute = !s.mute; MAX.save.commit(); applySettings(); toast(s.mute ? 'MUTED' : 'SOUND ON', 'Press M to switch'); return true; }
     if (!ui.screen) {
       if (ui.demo) { leave('title'); return true; }
@@ -251,7 +250,7 @@
   }
   function onPointer(type, x, y) {
     idle = 0; mouse.x = x; mouse.y = y; if (type === 'down' && MAX.audio && MAX.audio.unlock) MAX.audio.unlock(); if (wipe) return;
-    if (scene) { if (type === 'down') { if (sceneOn(x, y)) sceneSkip(); else sceneNext(); } return; }
+    if (talking()) { MAX.vn.pointer(type, x, y); return; }
     if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (x > 1480 && y > 832 && MAX.game.mode === 'play' && !endT) pause(); } return; }
     const w = findAt(x, y); usedMouse = true;
     if (type === 'move') { if (mouseDown && mouseDown.o.drag) mouseDown.o.drag(x); else if (w && !w.o.disabled) setFocus(w.id); }
@@ -260,18 +259,18 @@
   }
   const BACK = {
     title() {}, players: () => go('title'), map: () => go('title'), endless: () => go('title'), howto: pop, cookbook: pop, settings: pop, pause: resume,
-    results: () => { if (!ui.data.name || ui.data.saved) go(ui.data.endless ? 'endless' : 'map', null, null); }, draft() {},
+    results: () => { if (!ui.data.name || ui.data.saved) onward(ui.data, () => go(ui.data.endless ? 'endless' : 'map', null, null))(); }, draft() {},
   };
   function update(dt) {
     dt = Math.min(dt, 0.05); ui.t += dt; if (MAX.splash && MAX.splash.blocking) return; // the splash owns the input until the first press
-    ui.age += dt; pollPads(); if (!wire.done) wire(); if (scene) stepScene(dt);
+    ui.age += dt; pollPads(); if (!wire.done) wire(); if (MAX.vn) { if (talking()) idle = 0; MAX.vn.update(dt, !!wipe); MAX.story.update(dt); }
     const g = MAX.game;
     for (const [id, s] of springs) { const to = focus === id ? 1 : 0; s.v += (to - s.f) * 420 * dt; s.v *= Math.max(0, 1 - 20 * dt); s.f += s.v * dt; s.p = Math.max(0, s.p - dt * 6); if (ui.t - (s.seen || 0) > 2) springs.delete(id); }
     if (!focus && prev.length && ui.age > 0.05 && !usedMouse) { const f = prev.find((w) => w.o.first) || prev.find((w) => !w.o.disabled); if (f) focus = f.id; }
     if (wipe) { wipe.t += dt / 0.62; if (wipe.t >= 0.5 && !wipe.done) { wipe.done = true; wipe.fn(); } if (wipe.t >= 1) wipe = null; }
-    if (ui.screen === 'title' && !scene) { if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
+    if (ui.screen === 'title' && !talking()) { if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
     if (!ui.screen && g && g.mode !== 'pause') {
-      if (ui.countdown > 0 && !wipe && !scene) {
+      if (ui.countdown > 0 && !wipe && !talking()) {
         ui.countdown -= dt; const b = Math.ceil(ui.countdown / 0.8 - 0.75);
         if (b !== ui.lastBeat && ui.countdown < 2.2) { ui.lastBeat = b; sfx(b <= 0 ? 'go' : 'ready'); if (b <= 0) { g.frozen = false; MAX.fx.shake(0.4); MAX.fx.burst('confetti', 800, 420, { n: 40 }); } }
         if (ui.countdown <= 0) { ui.countdown = 0; g.frozen = false; }
@@ -280,7 +279,7 @@
       shown.meter += ((g.meter || 0) - shown.meter) * Math.min(1, dt * 8); shown.comboPop = Math.max(0, shown.comboPop - dt * 3);
       updateTickets(g, dt); updateTips(g, dt);
     }
-    if (endT && !scene && (endT.t += dt) > 1.9 && !wipe) finish();
+    if (endT && !talking() && (endT.t += dt) > 1.9 && !wipe) finish();
     if (banner && (banner.t += dt) > banner.life) banner = null;
     if (bossLine && (bossLine.t += dt) > 3.6) bossLine = null;
     if (toasts[0] && (toasts[0].t += dt) > 2.8) toasts.shift();
@@ -289,10 +288,10 @@
   // ================= DRAW =================
   function draw(c) {
     widgets = []; c.save();
-    const s = ui.screen;
+    const s = MAX.vn && MAX.vn.covers ? 'scene' : ui.screen;
     if (!s || under()) { if (MAX.fx) MAX.fx.drawScreen(c); hud(c); if (MAX.fx) MAX.fx.drawScreenText(c); }
     if (s && SCREENS[s]) { if (s !== 'pause' && under()) { c.fillStyle = 'rgba(30,8,36,.6)'; c.fillRect(0, 0, W, H); } SCREENS[s](c); if (MAX.fx && !under()) MAX.fx.drawOver(c); }
-    drawToasts(c); if (scene) drawScene(c); if (wipe) drawWipe(c); c.restore(); prev = widgets;
+    drawToasts(c); if (MAX.vn) { MAX.story.draw(c); MAX.vn.draw(c); } if (wipe) drawWipe(c); c.restore(); prev = widgets;
   }
   function drawWipe(c) {
     const cols = [C.pink, C.yellow, C.cyan], t = wipe.t; if (reduced()) { c.globalAlpha = 1 - Math.abs(t - 0.5) * 2; c.fillStyle = OUT; c.fillRect(0, 0, W, H); c.globalAlpha = 1; return; }
@@ -301,81 +300,13 @@
       c.beginPath(); c.moveTo(x0 + 200, 0); c.lineTo(x1 + 200, 0); c.lineTo(x1 - 200, H); c.lineTo(x0 - 200, H); c.closePath(); c.fillStyle = cols[i]; c.fill(); c.lineWidth = 12; c.strokeStyle = OUT; c.stroke();
     }
   }
-  // ================= STORY SCENES =================
-  // MAX.ui.scene(lines, done): lines [{who, mood, text, side?}], done({skipped}) is called once. Works over any screen and pauses a running shift.
-  // Looks: MAX.STORY.cast[who] = {name, color, art?, side?, noFlip?} and MAX.art.portrait[who](ctx, {t, mood, talk}).
-  // A portrait is drawn with its bottom centre at 0,0, about 420 wide and 520 tall, facing right; it is mirrored on the right side unless cast.noFlip. talk is 0..1, the open mouth.
-  const CPS = 46, SKIP_HOLD = 0.6, SKIP = { x: 1280, y: 26, w: 290, h: 62 }; let scene = null; const sceneQueue = [];
-  ui.scene = (lines, done) => {
-    lines = (lines || []).filter((l) => l && l.text); if (!lines.length) { if (done) done({ skipped: false }); return; }
-    if (scene) { sceneQueue.push([lines, done]); return; }
-    const g = MAX.game, was = g && g.mode === 'play'; if (was) { g.mode = 'play:scene'; if (MAX.input) MAX.input.clear(); } // the sim only steps in 'play'
-    scene = { lines, done, i: -1, t: 0, age: 0, n: 0, out: 0, hold: null, was, skipped: false, side: {}, last: [null, null] }; MAX.emit('scene_start', { n: lines.length }); sceneLine(0);
-  };
-  Object.defineProperty(ui, 'inScene', { get: () => !!scene });
-  const castOf = (who) => { const k = (MAX.STORY && MAX.STORY.cast && MAX.STORY.cast[who]) || {}, b = MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[who], w = WORLDS.find((q) => q.id === who); return { name: k.name || (b && b.name) || String(who || '').replace(/[_-]+/g, ' '), color: k.color || k.colour || (w && w.a) || C.purple, side: k.side, noFlip: k.noFlip, art: k.art }; };
-  function sceneLine(i) {
-    const q = scene, l = q.lines[i]; q.i = i; q.t = 0; q.n = 0; q.talk = 0;
-    if (l.who) { // the first speaker stands left, the next one right; a newcomer replaces whoever is not talking
-      const want = l.side || castOf(l.who).side; let s = want === 'left' ? 0 : want === 'right' ? 1 : q.last.findIndex((p) => p && p.who === l.who); if (s < 0) s = q.last[0] ? (q.last[1] ? 1 - q.on : 1) : 0;
-      const o = q.last[1 - s]; if (o && o.who === l.who) q.last[1 - s] = null; if (!q.last[s] || q.last[s].who !== l.who) q.last[s] = { who: l.who, in: 0 }; q.last[s].mood = l.mood; q.on = s;
-    } else q.on = -1;
-    MAX.emit('scene_line', { i, who: l.who, mood: l.mood });
-  }
-  function sceneNext() { const q = scene; if (!q || q.out || wipe || q.age < 0.2) return; if (q.n < q.lines[q.i].text.length) { q.n = q.lines[q.i].text.length; return; } if (q.t < 0.12) return; sfx('ui_move'); if (q.i + 1 < q.lines.length) sceneLine(q.i + 1); else q.out = 0.001; }
-  function sceneSkip() { if (!scene || scene.out) return; scene.skipped = true; scene.hold = null; scene.out = 0.001; sfx('ui_back'); }
-  function sceneEnd() {
-    const q = scene; scene = null; if (q.was && MAX.game.mode === 'play:scene') { MAX.game.mode = 'play'; MAX.input.clear(); } ui.age = Math.max(ui.age, 0); idle = 0;
-    MAX.emit('scene_end', { skipped: q.skipped }); if (q.done) q.done({ skipped: q.skipped }); if (!scene && sceneQueue.length) ui.scene(...sceneQueue.shift());
-  }
-  function stepScene(dt) {
-    const q = scene; idle = 0; if (wipe) return; q.age += dt; q.t += dt; for (const p of q.last) if (p) p.in += dt;
-    if (q.out) { if ((q.out += dt) > 0.24) sceneEnd(); return; }
-    if (q.hold != null && (q.hold += dt) >= SKIP_HOLD) { sceneSkip(); return; }
-    const s = q.lines[q.i].text, had = q.n | 0; if (q.age > 0.25 && q.n < s.length) { const ch = s[had - 1], rest = /[.!?]/.test(ch) && s[had] === ' ' ? 0.12 : ch === ',' ? 0.35 : 1; q.n = Math.min(s.length, q.n + dt * CPS * rest); if ((q.n | 0) !== had && (q.n | 0) % 3 === 0 && /\w/.test(s[(q.n | 0) - 1])) sfx('count'); }
-    const open = q.n < s.length ? 0.5 + 0.5 * Math.sin(q.t * 26) : 0; q.talk += (open - q.talk) * Math.min(1, dt * 24);
-  }
-  function drawPortrait(c, p, x, y, right, active, talk) {
-    const q = castOf(p.who), k = reduced() ? 1 : easeOut(p.in / 0.28), f = art.portrait && art.portrait[p.who], o = { t: ui.t, mood: p.mood, talk: active ? talk : 0 };
-    c.save(); c.globalAlpha *= clamp(p.in / 0.15, 0, 1); c.translate(x + (right ? 1 : -1) * (1 - k) * 240, y + (active ? 0 : 26)); const s = active ? 1 : 0.9; c.scale(s, s);
-    if (f) { if (right && !q.noFlip) c.scale(-1, 1); f(c, o); } else standIn(c, p.who, o, q.art); c.restore();
-  }
-  /** No portrait yet: use the in-game art, big. spec is cast.art ('chef:0', 'boss:diner', 'customer:ghost'); without one, who may be 'max', 'chef0'..'chef3', a world id or a customer id. */
-  function standIn(c, who, o, spec) {
-    const sp = /^(chef|boss|customer):(\w+)$/.exec(spec || ''); if (sp) who = sp[1] === 'chef' ? 'chef' + sp[2] : sp[2];
-    const m = String(o.mood || ''), sad = /sad|worr|cry|tired|hurt/.test(m), mad = /angry|mad|rage|evil/.test(m), hype = /hype|max|wow|joy|love/.test(m), sq = o.talk * 0.02, ch = who === 'max' ? 0 : /^chef[0-3]$/.test(who) ? +who[4] : -1; c.scale(1 - sq, 1 + sq);
-    if (ch >= 0) { c.translate(0, 70); c.scale(4.5, 4.5); MAX.drawChef(c, ch, { t: o.t, id: ch, dir: 'down', walk: 0, act: 0, sad, max: hype }); }
-    else if (art.boss[who]) { c.translate(0, -14); c.scale(1.55, 1.55); rawBoss(c, who, { t: o.t, hp: sad ? 0.2 : 1, attack: mad ? 0.8 : o.talk * 0.5, hurt: sad ? 0.5 : 0, eat: hype ? 1 : 0 }); }
-    else if (art.customer[who]) { c.translate(0, 70); c.scale(4.3, 4.3); MAX.drawCustomer(c, who, { t: o.t, mood: mad ? 0 : sad ? 0.3 : 1, eat: 0, angry: mad }); }
-    else { c.beginPath(); c.arc(0, -330, 120, 0, TAU); c.moveTo(-190, 40); c.quadraticCurveTo(-190, -200, 0, -200); c.quadraticCurveTo(190, -200, 190, 40); c.closePath(); c.lineWidth = 16; c.strokeStyle = OUT; c.stroke(); c.fillStyle = '#6d5a7c'; c.fill(); txt(c, '?', 0, -325, 150); }
-  }
-  // Whoever is listening is drawn on a spare canvas first, so it can be darkened as one flat picture.
-  let dimCv = null; function dimLayer() { const pr = Math.min(2, MAX.pixelRatio || 1), w = Math.ceil(840 * pr), h = Math.ceil(720 * pr); if (!dimCv) dimCv = document.createElement('canvas'); if (dimCv.width !== w) { dimCv.width = w; dimCv.height = h; } const b = dimCv.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, w, h); b.scale(pr, pr); return b; }
-  function drawScene(c) {
-    const q = scene, l = q.lines[q.i], a = Math.min(clamp(q.age / 0.2, 0, 1), q.out ? 1 - q.out / 0.24 : 1), k = reduced() ? 1 : easeOut(Math.min(q.age / 0.35, 1)), who = l.who ? castOf(l.who) : null;
-    c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(30,8,36,.62)'; c.fillRect(0, 0, W, H);
-    for (const s of q.on === 0 ? [1, 0] : [0, 1]) { const p = q.last[s]; if (!p) continue; const on = q.on === s; if (on) { drawPortrait(c, p, s ? 1260 : 340, 664, !!s, true, q.talk); continue; } const b = dimLayer(); drawPortrait(b, p, 420, 700, !!s, false, 0); b.save(); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(43,16,48,.55)'; b.fillRect(0, 0, 840, 720); b.restore(); c.drawImage(dimCv, (s ? 1260 : 340) - 420, -36, 840, 720); } c.globalAlpha = a;
-    c.translate(0, (1 - k) * 260); panel(c, 70, 640, 1460, 224, C.cream, { r: 32, drop: 12 });
-    if (who) { const nw = clamp(measure(c, who.name.toUpperCase(), '900 38px ' + LOUD) + 80, 220, 620), nx = q.on ? 1480 - nw : 120; at(c, nx + nw / 2, 634, q.on ? 0.02 : -0.02, 1, () => { panel(c, -nw / 2, -37, nw, 74, who.color, { r: 20, drop: 6 }); txt(c, who.name.toUpperCase(), 0, 1, 38, { max: nw - 50 }); }); }
-    // Wrap the whole line first, then reveal it, so words never jump to the next row while typing.
-    let z = 40, ln = wrap(c, l.text, z, 1290, true); while (ln.length > 3 && z > 24) { z -= 2; ln = wrap(c, l.text, z, 1290, true); }
-    let left = q.n | 0; const lh = z * 1.26, y0 = 762 - ((ln.length - 1) * lh) / 2; ln.forEach((s, i) => { if (left > 0) txt(c, s.slice(0, left), 130, y0 + i * lh, z, { body: true, align: 'left' }); left -= s.length + 1; });
-    if (q.n >= l.text.length && !q.out) { const b = reduced() ? 0 : Math.sin(ui.t * 6) * 5, x = 1478, y = 822 + b; c.beginPath(); c.moveTo(x - 17, y - 11); c.lineTo(x + 17, y - 11); c.lineTo(x, y + 13); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = OUT; c.stroke(); c.fillStyle = C.pink; c.fill(); }
-    c.translate(0, -(1 - k) * 260); const over = mouse.x > SKIP.x && mouse.x < SKIP.x + SKIP.w && mouse.y > SKIP.y && mouse.y < SKIP.y + SKIP.h;
-    panel(c, SKIP.x, SKIP.y, SKIP.w, SKIP.h, over ? C.orange : C.purple, { r: 20, drop: 5 }); if (q.hold != null) { c.save(); c.beginPath(); c.roundRect(SKIP.x + 7, SKIP.y + 7, SKIP.w - 14, SKIP.h - 14, 13); c.clip(); c.fillStyle = C.pink; c.fillRect(SKIP.x, SKIP.y, SKIP.w * clamp(q.hold / SKIP_HOLD, 0, 1), SKIP.h); c.restore(); } txt(c, 'SKIP', SKIP.x + 66, SKIP.y + 32, 28, { max: 96 }); keycap(c, 'HOLD ESC', SKIP.x + 198, SKIP.y + 31, 36); c.restore();
-  }
-  const sceneOn = (x, y) => x > SKIP.x - 8 && x < SKIP.x + SKIP.w + 8 && y > SKIP.y - 8 && y < SKIP.y + SKIP.h + 8;
-  /** Holding Esc (or B / Start on a pad) skips; a short tap only moves on, like every other key. */
-  function holdSkip(down) { const q = scene; if (!q || q.out) return; if (down) { if (q.hold == null) q.hold = 0; } else if (q.hold != null) { q.hold = null; sceneNext(); } }
-  window.addEventListener('keyup', (e) => { if (e.code === 'Escape') holdSkip(false); }); window.addEventListener('blur', () => { if (scene) scene.hold = null; });
-  const DEMO = [
-    { who: 'max', mood: 'happy', text: 'Placeholder line one. I run the kitchen, I talk on the left, and my text types itself out.' },
-    { who: 'diner', mood: 'angry', text: 'And I am the hungry one on the right. Feed me, or I start on the furniture!' },
-    { who: 'max', mood: 'hype', text: 'Press any key, click, or tap a gamepad button to move on.' },
-    { who: 'grandma', mood: 'happy', text: 'A third speaker takes the seat of whoever is not talking, dear.' },
-    { who: 'mystery', text: 'Nobody has drawn me yet. I get a silhouette.' },
-    { text: 'And a line with no speaker is narration. Hold Esc to skip the whole scene.' },
-  ];
+  // ================= STORY =================
+  // Dialogue lives in vn.js (the stage) and story.js (which scene plays when). These are the only places where this file knows about them.
+  const talking = () => !!(MAX.vn && MAX.vn.active);
+  /** Runs fn, after the scene that belongs to a cleared shift if there is one. */
+  const onward = (d, fn) => () => (MAX.story ? MAX.story.after(d, fn) : fn());
+  ui.scene = (lines, done) => MAX.vn.play(lines, {}, done);
+  Object.defineProperty(ui, 'inScene', { get: talking });
 
   function drawToasts(c) {
     const q = toasts[0]; if (!q) return; const k = backOut(q.t / 0.3) * (q.t > 2.5 ? 1 - (q.t - 2.5) / 0.3 : 1);
@@ -567,13 +498,14 @@
     logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5)));
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
-    button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: true, rot: -0.03, delay: 0.15, size: 58, fn: () => go('players', { next: 'map' }) });
-    button(c, 'endless', 'ENDLESS', x, 340, 360, 88, C.orange, { rot: 0.02, delay: 0.22, disabled: !eu, sub: eu ? null : 'Beat the first boss to unlock', fn: () => go('players', { next: 'endless' }) });
-    button(c, 'book', 'COOKBOOK', x, 452, 360, 88, '#22a7d8', { rot: -0.015, delay: 0.29, fn: () => push('cookbook') });
-    button(c, 'how', 'HOW TO PLAY', x, 564, 360, 88, '#4fb52f', { rot: 0.02, delay: 0.36, fn: () => push('howto') });
+    button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: ui.data.from !== 'oms', rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
+    button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { first: ui.data.from === 'oms', rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });
+    button(c, 'endless', 'ENDLESS', x, 456, 360, 88, C.orange, { rot: 0.02, delay: 0.22, disabled: !eu, sub: eu ? null : 'Beat the first boss to unlock', fn: () => go('players', { next: 'endless' }) });
+    button(c, 'book', 'COOKBOOK', x - 112, 566, 212, 82, '#22a7d8', { rot: -0.015, size: 29, delay: 0.29, fn: () => push('cookbook') });
+    button(c, 'how', 'HOW TO PLAY', x + 112, 566, 212, 82, '#4fb52f', { rot: 0.015, size: 29, delay: 0.36, fn: () => push('howto') });
     button(c, 'set', 'SETTINGS', x, 676, 360, 88, C.purple, { rot: -0.02, delay: 0.43, fn: () => push('settings') });
     diffButton(c, 575, 826, 400, 92, { rot: 0.01, delay: 0.5 });
-    star(c, x - 62, 782, 24, C.yellow); txt(c, n + ' / 45', x - 28, 782, 34, { align: 'left' });
+    const sx = MAX.story && MAX.story.seen('intro') ? x - 172 : x - 62; star(c, sx, 782, 24, C.yellow); txt(c, n + ' / 45', sx + 34, 782, 34, { align: 'left', max: 130 });
     txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
     if (MAX.save.notice) txt(c, MAX.save.notice, 575, 30, 30, { max: 860, fill: C.yellow, lw: 8 }); // save was reset (src/core/save.js)
   };
@@ -703,11 +635,11 @@
     statRows(c, d.stats, 900, 496, t - (win ? 2.2 : 0.3));
     if (d.mercy && t > 0.9) { const n = ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[w.id]) || {}).name || 'The boss'; at(c, 1200, 714, -0.015, backOut((t - 0.9) / 0.3), () => { rr(c, -330, -25, 660, 50, 14, C.lime, 5); txt(c, n + ' is filling up! Appetite -' + d.mercy + '% next time', 0, 1, 23, { body: true, max: 630 }); }); }
     const ready = t > tallyEnd() - 0.3, next = d.shift < 2 ? { world: d.world, shift: d.shift + 1 } : d.world < 4 ? { world: d.world + 1, shift: 0 } : null;
-    if (ready && win) { button(c, 'next', d.draft ? 'PICK UPGRADE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: () => (d.draft ? go('draft') : next ? play(next) : go('map')) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: () => play({ world: d.world, shift: d.shift }) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: () => go('map') }); }
+    if (ready && win) { button(c, 'next', d.draft ? 'PICK UPGRADE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (d.draft ? go('draft') : next ? play(next) : go('map'))) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({ world: d.world, shift: d.shift })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
     if (ready && !win) { // two big ways straight back in; CHILL carries on with what the boss has already eaten
-      button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, right now', fn: () => play({ world: d.world, shift: d.shift }, { quick: true }) });
-      button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[0].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); } });
-      button(c, 'map', 'MAP', 740, 856, 140, 62, C.purple, { fn: () => go('map') });
+      button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, right now', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) });
+      button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[0].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: onward(d, () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); }) });
+      button(c, 'map', 'MAP', 740, 856, 140, 62, C.purple, { fn: onward(d, () => go('map')) });
     }
     if (ready) diffButton(c, win ? 440 : 400, 850, win ? 380 : 340, 80);
   };
@@ -732,10 +664,12 @@
     if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 606, C.cream, { r: 34, drop: 14 });
     const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
-    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsOn, setArrows); toggle('brk', 'Boss chatter', 530, chatterOn, (v) => (s.barks = v));
+    slider('mus', 'Music', 188, 'music', true); slider('sfx', 'Sound effects', 245, 'sfx'); slider('shk', 'Screen shake', 302, 'shake'); toggle('mut', 'Mute everything', 359, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 416, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 473, arrowsOn, setArrows); toggle('brk', 'Friends and bosses talk', 530, chatterOn, (v) => (s.barks = v));
     txt(c, 'Difficulty', 384, 614, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 614, 400, 78, under() ? { sub: 'see the pause menu for when it starts' } : null);
     if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
+  /** What splash.js, vn.js and story.js draw with. */
+  ui.kit = { logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();

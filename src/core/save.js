@@ -32,13 +32,13 @@
     endless: [],                    // [{name, score, wave, players}] best first, 10 max
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
-    story: { seen: {} },            // scenes already played
+    story: { seen: {}, met: {} },   // scenes already played and people already introduced (src/ui/story.js)
   });
 
   // ---- Checking values. Every value is checked; whatever does not fit falls back to its default. Unknown keys are kept. ----
   /** A map whose values must pass `ok(v)` -> cleaned value or null. Bad entries are dropped. */
   const table = (src, ok) => { const out = {}; if (obj(src)) for (const k of own(src)) { const v = ok(src[k]); if (v !== null) out[k] = v; } return out; };
-  const count = (v) => int(v, 0, 1e12), flag = (v) => (v ? 1 : null);
+  const count = (v) => int(v, 0, 1e12), flag = (v) => (v ? 1 : null), yes = (v) => (v === true || v === 1 ? v : null);
   function cleanSettings(src, d) {
     const s = Object.assign({}, d); if (!obj(src)) return s;
     for (const k of own(src)) if (!(k in d)) s[k] = src[k]; // another module's setting
@@ -60,13 +60,13 @@
     d.settings = cleanSettings(s.settings, d.settings);
     d.stars = table(s.stars, (v) => int(v, 0, 3)); d.best = table(s.best, (v) => (num(v) && v >= 0 ? v : null));
     d.crowns = table(s.crowns, flag); d.cook = table(s.cook, count); d.facts = table(s.facts, flag); d.bossLosses = table(s.bossLosses, count);
-    d.learned = table(s.learned, (v) => (v === true || v === 1 ? v : null));
+    d.learned = table(s.learned, yes);
     d.difficulty = /^(chill|cook|max)$/.test(s.difficulty) ? s.difficulty : d.difficulty; d.players = s.players === 2 ? 2 : 1;
     const run = obj(s.run) ? s.run : {};
     d.run = Object.assign({}, own(run).reduce((o, k) => ((o[k] = run[k]), o), {}), { upgrades: Array.isArray(run.upgrades) ? run.upgrades.filter((id) => typeof id === 'string').slice(0, 200) : [], cleared: table(run.cleared, flag) });
     d.endless = cleanEndless(s.endless);
     const t = obj(s.totals) ? s.totals : {}; d.totals = Object.assign(table(t, count), { serves: count(t.serves) || 0, maxes: count(t.maxes) || 0, shifts: count(t.shifts) || 0 });
-    const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, (v) => (v === true || v === 1 ? v : null)) });
+    const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes) });
     return d;
   }
 
