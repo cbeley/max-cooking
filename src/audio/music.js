@@ -486,16 +486,26 @@ S.orbit = { // space disco: strings play short licks in the verse, the pre-choru
     { i: 'puls', lo: .7, v: .7, arp: [3, 2, 1, 0, 2, 1], every: 1, c: 80, on: { '*': null, C: 1, C2: 1 } },
   ],
 };
-S.results = {
-  bpm: 118, key: 'C', scale: 'maj', spb: 16, swing: .14, gain: 1.04, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A', rest: .8,
-  secs: { A: { ch: 'C|Am7|F|G7s4|C|E7|F Fm6|G7s4 C' }, B: { ch: 'Am7|D7|F|C/E|Dm7|G7|C|G7s4' } },
+const LAP = '3a4! 3c#5 2e5! 2f#5 2e5 4a5!'; // the MAX motif (do mi sol la sol DO) on the title's 3+3+2 call
+S.results = { // a victory lap, a tone above the title: the MAX motif is the call, and every answer jumps higher (B, C sharp, then the top E sharp) before the band strolls home (MAX MODE lifts it a step, as everywhere)
+  bpm: 124, key: 'A', scale: 'maj', spb: 16, swing: .14, gain: 1.22, feel: { back: .006, bass: .003, lead: .007 }, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A2', hook: 'A', rest: .8,
+  secs: { A: { ch: 'A|E/G#|F#m7|D E7|A|C#7|D Dm6|E7 A' }, B: { ch: 'D|E|C#m7|F#m7|Bm7|E7|A|E7s4' } },
   parts: [
-    { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x...x...x.' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-' } }, { d: 'clap', lo: .3, v: .8, on: { '*': '....X.......X...' } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'tamb', lo: .4, v: .9, on: { '*': 'o.x.o.x.o.x.o.x.' } }, { d: 'conga', lo: .7, v: .8, on: { '*': '...o..x....o..xx' } },
-    { i: 'bassR', v: 1.05, on: { '*': '3r! 1. 1r 1. 2o 2. 1f 1s 2o 2n|3r! 3r 2o! 2. 2f 2r 2n' } }, { i: 'organ', lo: .15, v: 1, c: 66, on: { A: '3x! 3x 2x 2. 2x 4x', B: '8x 8x' } }, { i: 'scratch', lo: .4, v: .8, c: 68, on: { '*': '2. 1x 1x 2. 2x! 2. 1x 1x 2. 2x!' } },
-    { i: 'brass', lead: 1, lo: .12, v: 1.15, on: {
-      A: '3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2c6 2a5 2g5 3e5 3g5 2a5|3f5! 3a5 2c6 2d6 2c6 4a5|2. 2g5 2a5 2c6 4d6 4.|3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2b5 2g#5 2b5 4d6 4b5|4c6! 4a5 4g#5 4f5|2g5 2c5 2d5 2g5 4c6! 4.',
-      B: '4c5! 4e5 6a5 2g5|4f#5! 4d5 8a5|4a5! 2g5 2f5 4c5 4f5|6e5! 2g5 8c6|2d5 2f5 2a5 2c6 4a5 4f5|3g5! 3b5 2d6 2e6 2d6 4b5|12c6! 4.|2. 2d5 2g5 2c6 8d6' } },
-    { i: 'brass', lo: .45, v: .7, harm: 1, on: { '*': 1 } }, { i: 'vox', lo: .6, v: .7, dbl: -12, on: { A2: 1, B: 1 } }, { i: 'choir', lo: .5, v: .8, c: 67, on: { '*': '16x' } }, { i: 'bell', lo: .7, v: .6, arp: [0, 1, 2, 3], every: 2, c: 80, on: { '*': 1 } },
+    { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x.X.......', B: 'X...X...X...X...' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-', B: '....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X...X.x.XxXX' } },
+    { d: 'clap', lo: .3, v: .9, on: { '*': '....X.......X...', A: null } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'ohat', lo: .3, v: .75, on: { '*': '..............x.', B: '..X...X...X...X.' } },
+    { d: 'tamb', lo: .45, v: .85, on: { '*': '....X.......X...', B: 'x.x.x.x.x.x.x.x.' } }, { d: 'shaker', lo: .5, v: .9, on: { '*': 'o-x-o-x-o-x-o-x-' } },
+    { d: 'hey', lo: .4, v: .45, on: { '*': null, A2: '................|................|................|................|................|................|................|........X...X...' } },
+    { d: 'revc', v: 1, on: { '*': null, B: '................|................|................|................|................|................|................|....X...........' } },
+    { i: 'slapL', v: 1.3, on: { '*': '3r! 3r 2t 2. 2f 2o 2n', B: '2r! 2. 2r 2o 2r 2f 2o 2n' } },
+    { i: 'scratch', lo: .18, v: .8, c: 67, on: { '*': '2. 1x 1. 2. 2x! 1. 1x 2x 2. 2x', B: null } },
+    { i: 'ep', lo: .15, v: .58, c: 60, on: { '*': '6x 4x 6x', B: '8x 8x' } }, { i: 'piano', lo: .3, v: .9, c: 67, on: { '*': '2. 2x! 1. 1x 2. 2. 2x! 1. 1x 2.', A: null } },
+    { i: 'organ', lo: .55, v: .7, c: 72, on: { '*': null, A2: '16x', B: '8x 8x' } }, { i: 'choir', lo: .5, v: .22, c: 67, on: { '*': null, B: '16x' } },
+    { i: 'horns', lead: 1, lo: .12, v: 1, by: { B: 'saxA' }, on: {
+      A: `${LAP}|2. 2a5 2g#5 2e5 4b5!^ 4.|${LAP}|2. 2a5 2b5 2a5 4c#6!^ 4.|${LAP}|2. 2g#5 2b5 2c#6 4f6!^ 4.|4f#5! 4a5 4f5! 4d5|2e5! 2g#5 2b5 2d6 6c#6!_ 2.`,
+      B: '4f#5! 4a5 6d6 2c#6|4b5! 4g#5 8e5|4e5! 4g#5 6c#6 2b5|4a5! 4c#6 8f#5|2d5 2f#5 2a5 2d6 4c#6 4a5|3b5! 3d6 2e6 2d6 2b5 4g#5|12a5! 4.|2. 2e5 2a5 2b5 8d6' } },
+    { i: 'twang', lo: .12, v: .95, on: { '*': '16.|12. 2e5 2a5&|16.|12. 2f#5 2a5&|16.|12. 2f5 2g#5&|16.|16.', B: null } }, // the guitar answers the answer
+    { i: 'saxA', lo: .45, v: 1, harm: 1, on: { '*': null, A2: 1 } }, { i: 'trpA', lo: .4, v: 1.2, c: 67, on: { '*': null, B: '16.|16.|16.|16.|16.|16.|8. 2x! 2x! 4x!|2x! 2. 2x! 10.' } },
+    { i: 'puls', lo: .78, v: .7, arp: [0, 1, 2, 3, 2, 1], every: 1, c: 76, on: { '*': null, A2: 1 } },
   ],
 };
 
