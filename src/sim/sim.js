@@ -28,7 +28,7 @@
   let g = MAX.game;
   const rnd = () => g.rng();
   const pick = (a) => a[(rnd() * a.length) | 0];
-  const say = (text, x, y, color) => { if (MAX.fx && MAX.fx.text) MAX.fx.text(text, x, y, { size: 24, color: color || '#ffffff', life: 0.9 }); };
+  const say = (text, x, y, color) => { if (MAX.fx && MAX.fx.text) MAX.fx.text(text, x, y, { size: 24, color: color || '#ffffff', life: Math.max(0.9, text.split(' ').length / 4 + 0.4) }); }; // readable at 4 words a second (MAX-119)
   const makeRng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 
   // ---- Food and plates ---------------------------------------------------------------------------

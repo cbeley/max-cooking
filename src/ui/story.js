@@ -138,7 +138,7 @@
   function bark(ev) {
     const r = REACT[ev]; if (!r || !wanted()) return; if (MAX.game.frozen || ui.countdown > 0) { waiting = ev; return; } pal.mood = r.mood; pal.t = 0; // the face always reacts, even when there is nothing to say
     if (hush > 0 && ev !== 'boss_warn') return; if (say ? r.rank <= say.rank : quiet < r.gap) return; if (Math.random() > r.how) return; const b = choose(ev); if (!b) return;
-    pal = { who: b.who, mood: r.mood, t: 0, swap: pal.who === b.who ? 1 : 0 }; say = { text: b.text, t: 0, rank: r.rank, life: Math.max(2.4, b.text.length * 0.075) }; quiet = 0;
+    pal = { who: b.who, mood: r.mood, t: 0, swap: pal.who === b.who ? 1 : 0 }; say = { text: b.text, t: 0, rank: r.rank, life: Math.max(2.4, b.text.length * 0.075, b.text.split(/\s+/).length / 4 + 1) }; quiet = 0;
   }
   /** Nobody is standing, ordering or shouting where the words would go. */
   const roomToTalk = () => { const g = MAX.game, n = (g.customers || []).filter((u) => u.state === 'wait' || u.state === 'enter'); return !n.some((u) => u.slot === 0) && !(g.boss && bossTalk > 0 && n.length > 2); };

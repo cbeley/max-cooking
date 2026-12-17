@@ -279,7 +279,8 @@
     if (ui.screen === 'title' && !talking()) { if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
     if (!ui.screen && g && g.mode !== 'pause') {
       if (ui.countdown > 0 && !wipe && !talking()) {
-        if (ui.countdown > 2.15 && !ui.cardGo && !bot()) { ui.cardT += dt; ui.countdown = Math.max(CARD_HOLD, ui.countdown - dt); } else ui.countdown -= dt; // MAX-119: the shift card waits for a press const b = Math.ceil(ui.countdown / 0.8 - 0.75);
+        if (ui.countdown > 2.15 && !ui.cardGo && !bot()) { ui.cardT += dt; ui.countdown = Math.max(CARD_HOLD, ui.countdown - dt); } else ui.countdown -= dt; // MAX-119: the shift card waits for a press
+        const b = Math.ceil(ui.countdown / 0.8 - 0.75);
         if (b !== ui.lastBeat && ui.countdown < 2.2) { ui.lastBeat = b; sfx(b <= 0 ? 'go' : 'ready'); if (b <= 0) { g.frozen = false; MAX.fx.shake(0.4); MAX.fx.burst('confetti', 800, 420, { n: 40 }); } }
         if (ui.countdown <= 0) { ui.countdown = 0; g.frozen = false; }
       }
