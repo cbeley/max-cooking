@@ -21,9 +21,11 @@ for (const rate of rates) {
   pg.on('console', (m) => m.type() === 'error' && fail('console: ' + m.text())); pg.on('pageerror', (e) => fail('page: ' + e.message));
   const cdp = await ctx.newCDPSession(pg); await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (kbps * 1000) / 8, uploadThroughput: 100000 });
   await pg.addInitScript((r) => { const N = window.AudioContext; window.AudioContext = class extends N { constructor(o) { super({ ...(o || {}), sampleRate: r }); window.__ac = this; } }; }, rate);
+  await pg.addInitScript(() => { const look = () => { if (window.MAX && MAX.ui && MAX.ui.screen === 'title' && MAX.splash && MAX.splash.state === 'wait' && MAX.audio.musicBus) console.log('max:title-waits'); else requestAnimationFrame(look); }; requestAnimationFrame(look); });
+  const titled = new Promise((ok) => pg.on('console', (m) => m.text() === 'max:title-waits' && ok()));
   const t0 = Date.now(); pg.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'commit' }).catch(() => {});
-  // TODO(MAX-131): polling with evaluate while the page is still loading never sees the title; a fixed 6 s wait works at 1600 kbit/s
-  await pg.waitForTimeout(6000);
+  // Every page.evaluate counts as a user gesture and would let the sound start by itself: the page reports the waiting splash on the console instead.
+  await Promise.race([titled, new Promise((_, no) => setTimeout(() => no(new Error('the title never came')), 60000))]);
   const drawn = Date.now() - t0; await pg.waitForTimeout(150);
   await tap(pg); await pg.evaluate(() => { window.__press = null; addEventListener('keydown', (e) => { window.__press = window.__press || { stamp: e.timeStamp, now: performance.now() }; }, true); });
   const early = await pg.evaluate(() => !MAX.music.recorded); await pg.keyboard.press('Space'); await pg.waitForTimeout(1500);

@@ -98,7 +98,11 @@ else { // catch the moment samples.js assigns MAX.samples; a page that never sen
 }
 ready.then(() => { if (!eng || !eng.players.some((p) => p.alive)) commit(); });
 /** The band takes over from the synthesisers. Called on a bar line, or at once when nothing is playing. */
-function commit(at) { if (!staged) return; REC.i = staged.i; REC.d = staged.d; staged = null; stats.bandAt = at == null ? null : +at.toFixed(3); replan(); }
+function commit(at) {
+  if (!staged) return; REC.i = staged.i; REC.d = staged.d; staged = null; stats.bandAt = at == null ? null : +at.toFixed(3); replan();
+  if (eng) eng.mix.gain.setValueAtTime(.74, at == null ? 0 : at); // the stand-ins played quieter to match the band
+}
+const STANDIN = .56; // the synthesised stand-ins measure 2.2 LU louder than the band in the title song; the bus compressor takes back about half of a trim (tools/audio-slow-start.mjs)
 
 // Detuned ensembles as seamless 2 s loops: one source node gives a full stereo stack.
 function ens(m, spec, det, wide) {
@@ -780,7 +784,7 @@ class Engine {
     this.clip = ctx.createWaveShaper(); this.clip.curve = clipCurve(); this.clip.connect(this.lp);
     this.half = G(.5, this.clip); // shaper input range is doubled so it bends instead of hard clipping
     this.comp = ctx.createDynamicsCompressor(); const c = this.comp; c.threshold.value = -15; c.knee.value = 10; c.ratio.value = 2.6; c.attack.value = .012; c.release.value = .16; this.glue = G(.72, this.half); c.connect(this.glue);
-    this.duckG = G(1, c); this.mix = G(.74, this.duckG);
+    this.duckG = G(1, c); this.mix = G(.74 * (REC.d.kick ? 1 : STANDIN), this.duckG);
     this.rev = ctx.createConvolver(); this.rev.normalize = false; try { this.rev.buffer = irFor(ctx.sampleRate); } catch (e) { console.warn('music: no reverb', e); } // dry music beats no music
     this.revOut = G(.38, this.mix); this.rev.connect(this.revOut);
     this.stingOut = G(.62, c); this.stingRev = G(1, this.rev);
