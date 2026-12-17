@@ -386,6 +386,22 @@ if (padPg) await padPg.close();
     const s = await p.evaluate(() => ({ d: MAX.game.difficulty, hp: MAX.game.boss.hp, shift: MAX.game.shift })); must(s.d === 'chill' && s.shift === 2 && Math.abs(s.hp - 0.6) < 0.02 && (await saved()) === 'chill', JSON.stringify(s));
     await waitGo(p); await p.waitForTimeout(500); await snap(p, '21-easier'); return 'boss at ' + Math.round(s.hp * 100) + '%';
   });
+  await step('between shifts (MAX-120): a lost shift and an endless kitchen go straight on, with no scene and no draft', async () => {
+    const watch = () => p.evaluate(() => { window.__w = []; window.__sc = 0; MAX.on('scene_start', () => window.__sc++); clearInterval(window.__wi); window.__wi = setInterval(() => { const s = MAX.ui.screen || 'shift'; if (window.__w.at(-1) !== s) window.__w.push(s); }, 20); });
+    const seen = () => p.evaluate(() => [window.__w.join(' '), window.__sc]);
+    await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 1010, 806); await click(p, 520, 258); // chill -> COOK, for the next shift
+    await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900);
+    must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'cook', 'not on cook'); await click(p, 168, 420); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 0, null, 6000, '1-1'); await waitGo(p); await watch();
+    await p.evaluate(() => { MAX.game.score = 0; MAX.game.timeLeft = 0.3; }); await waitFor(p, () => MAX.ui.screen === 'results' && MAX.ui.data.starsN === 0, null, 12000, 'lost results'); await p.waitForTimeout(1800);
+    await press(p, 'Enter'); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 0, null, 6000, 'RETRY'); let [w, n] = await seen(); must(w === 'shift results shift' && n === 0, 'lost: ' + w + ', ' + n + ' scenes');
+    await waitGo(p); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map');
+    await p.evaluate(() => MAX.ui.kit.play({ world: 0, shift: 1, endless: true })); await waitGo(p); await watch(); // the endless door needs a finished campaign; the rest is real input
+    await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); // CLOSE UP
+    await waitFor(p, () => MAX.ui.screen === 'results' && MAX.ui.data.endless, null, 8000, 'endless results'); await p.waitForTimeout(1800); await snap(p, '22-endless-results');
+    if (await p.evaluate(() => !!MAX.ui.data.name)) { await press(p, 'KeyA'); await press(p, 'KeyB'); await press(p, 'KeyC'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'endless', null, 6000, 'the wall'); }
+    else { await press(p, 'Enter'); await waitFor(p, () => !MAX.ui.screen && MAX.game.endless && MAX.game.mode === 'play', null, 6000, 'AGAIN'); }
+    [w, n] = await seen(); must(n === 0 && !/draft|scene/.test(w), 'endless: ' + w + ', ' + n + ' scenes'); return w;
+  });
   await ctx.close();
 }
 
@@ -415,7 +431,7 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
   must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [];
   // what the player sees from the end of each shift to the start of the next one, and the scenes on the way
-  const want = [['0-0-post', '0-1-pre'], ['0-1-post'], ['boss-0-down', '0-2-post', '1-0-pre']], order = ['shift results scene draft shift', 'shift results scene draft map dare map scene shift', 'shift results scene draft shift'];
+  const want = [['0-0-post', '0-1-pre'], ['0-1-post'], ['boss-0-down', '0-2-post', '1-0-pre']], order = ['shift results scene draft shift', 'shift results scene draft map dare duel dare map scene shift', 'shift results scene draft shift'];
   for (let s = 0; s < 3; s++) {
     await waitFor(p, () => MAX.ui.cardWaits, null, 8000, 'the shift card to wait'); await p.waitForTimeout(2500); must(await p.evaluate(() => MAX.ui.cardWaits), 'the shift card went by itself'); await snap(p, 's' + (s + 1) + '-card');
     await waitGo(p); const g0 = Date.now(); await way();
