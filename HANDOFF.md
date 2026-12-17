@@ -5,15 +5,15 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
-## Where we stopped (2026-12-14, about 02:30; the client expects new tokens on Wednesday 16 December)
-Live on https://cbeley.github.io/max-cooking/ : help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
+## Where we stopped (2026-12-16, evening: the story is live)
+Live on https://cbeley.github.io/max-cooking/ since 2026-12-16: the story as a visual novel from the first second, final Encora, ONE MORE SECOND on the title menu, Rosa, Max, Minnie and Colette redrawn. Before that: help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
 
 Branches below live only in local worktrees under `.claude/worktrees/`. Never `cd` into them.
 
 | Order | Work | Branch | Next step |
 |---|---|---|---|
-| 1 | **Story, final Encora, duel in the menu** (MAX-094, 095, 105, 106). The client is HYPED for this | `worktree-agent-a56baa04395aaf770` f3ca127 | Campaign test passes. `npm run check` and one full `node tools/e2e.mjs` must pass, then merge and ship. See the status log for the result of the run started at wrap-up |
-| 2 | Rosa, Max, Minnie and Colette redrawn (MAX-100) | `worktree-agent-a0915e033b5a2dc2a` 6356d4c | Ready. Merge after the story; pass the looks `evening` and `blouse`; Rosa is slightly over 3 ms a frame. Bandit and Baron are left |
+| 1 | Bandit and Baron in the new ink style (MAX-114); Rosa slightly over 3 ms a frame | start from main | Not started |
+| 2 | Duel polish: slow frames (MAX-103), human playtest, sound, real pad, Mac (MAX-104) | start from main | Not started |
 | 3 | Seven more songs (MAX-108): neon boss, volcano, inferno boss, orbit, volcano boss, orbit boss, results | start from main | Ask whether the client liked the last four |
 | 4 | Encora in the corner of the kitchen (MAX-089) | `max-089-encora-corner-wip` | Review, then switch on |
 | 5 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in Encora's style |
@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-16: Shipped the story, final Encora, the duel and the world 1 dare (MAX-094, 095, 105, 106) and the redrawn cast (MAX-100). The story now asks for Rosa's `evening` (Scorchard, final dinner) and Colette's `blouse` (last review). `npm run check` all pass, `tools/e2e.mjs` 33 of 33; opening, Rosa, Colette and the duel checked by eye. Bandit and Baron left (MAX-114).
 - 2026-12-14 (night): Music approved ("DAT MUSIC SLAPS") and shipped, four more songs, making-of page live, GitHub checks green again (MAX-111). Story, Encora and duel on one branch, not merged. Client out of tokens until about Wednesday.
 - 2026-12-13 (night): Merged the music (MAX-096): new title song and diner track, played by recorded CC0 instruments inside the one file (now 2.1 MB), checked offline. `npm run check` all pass; `tools/e2e.mjs` not run on this merge, fuel RED.
 - 2026-12-13 (night): Merged arrows that never vanish and CHILL that cannot be lost (MAX-090, 091; also MAX-053, 066), versioned saves and the press-to-cook splash (MAX-092, 093). Settings has switches for help arrows and boss chatter. `npm run check` all pass, `tools/e2e.mjs` 31 of 31 with new real-click steps. Found: Chromium sometimes forgets saves of a double-clicked `file://` page, with or without our code (MAX-107); the website looks safe.
