@@ -20,6 +20,7 @@ import '../art/cast/minnie/index.js';
 import '../art/cast/colette/index.js';
 import '../art/cast/bandit/index.js';
 import '../art/cast/baron/index.js';
+import '../art/cast/brenda/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
