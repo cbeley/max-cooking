@@ -12,9 +12,9 @@ Shift numbers are as the player sees them (1-1 to 5-3). Scene keys count from 0,
 ## 1. The rules that keep it fun and finishable
 1. **Same road, different company.** The five worlds and fifteen shifts never change: you always chase five knobs, feed five bosses and reach the Great Stove. Choices change *who is beside you, who is against you, who orders what, what is said about you, and how it ends.* That keeps the cooking game whole and the writing finishable.
 2. **Choices give, they never take.** No option lowers anything. A "wrong" answer just gives to somebody else (Encora instead of Minnie, Bandit instead of Rosa). Nobody is scolded for a choice, ever.
-3. **The first option is the canon line.** Option 1 of every choice is what the script says today. A save that never chooses (old saves, bots, the attract mode) plays the current campaign word for word and reaches the canon ending.
+3. **The first option is the canon road.** Option 1 of every choice keeps every line the script has today; it may add one (usually Max saying the ticket). A save that never chooses (old saves, bots, the attract mode) plays today's campaign and reaches the canon ending.
 4. **Every ending is reachable on STORY difficulty with no cooking skill.** Endings depend on scene choices. Cooking results add colour and can open a *second* way to something, never the only way (section 6).
-5. **Fast.** A choice costs about three seconds. At most one choice per scene (two in the finale). A branch is one to three lines, then the scene folds back. No timers, except where a timer is the joke.
+5. **Fast.** A choice costs about three seconds. At most one choice per scene (two in the finale). A branch is the ticket line and at most three more, then the scene folds back. No timers, except where a timer is the joke.
 6. **Every ending ends at a table.** Even the strangest one. Somebody always asks for seconds.
 7. **Max never flirts and is never flirted with.** He is 19 and busy. Flirting is between the grown-ups, at about a teen rating, and Max's choices can *seat them together*.
 
@@ -76,9 +76,9 @@ Inside a scene, a branch always looks like this, and the validator enforces it:
 ```mermaid
 flowchart LR
   a[shared lines] --> c{choice<br/>2 or 3 tickets}
-  c -->|option 1 = canon| o1[1 to 3 lines]
-  c --> o2[1 to 3 lines]
-  c --> o3[1 to 3 lines]
+  c -->|option 1 = canon| o1[ticket line<br/>+ up to 3]
+  c --> o2[ticket line<br/>+ up to 3]
+  c --> o3[ticket line<br/>+ up to 3]
   o1 --> f[shared lines,<br/>some with if:flag]
   o2 --> f
   o3 --> f
@@ -217,9 +217,9 @@ minnie neutral [show:knobs]: One little click, dears. Nobody is ever burned agai
 encora shocked [look:apron close]: WAIT! Do not click! Sorry! Parking!
 brenda smug: Doris goes ANYWHERE. Even through a ceiling.
 max shocked: You came back! We did not even set you a plate!
-encora love [pick if:covered]: You lied for me on the radio. Badly. I owed you one.
-encora love [pick if:sat]: You sat with me and a goose. Nobody sits with me and a goose.
-encora love [pick if:asked]: You asked if I was okay. I have been thinking about it for weeks.
+encora love [pick if:radio=cover]: You lied for me on the radio. Badly. I owed you one.
+encora love [pick if:stay=sit]: You sat with me and a goose. Nobody sits with me and a goose.
+encora love [pick if:windowseat=okay]: You asked if I was okay. I have been thinking about it for weeks.
 encora love [pick]: You kept choosing me, darling. Somebody had to choose you back.
 encora sad: Minnie. It was never your second that burned it. It was mine. I gave you two.
 ```
@@ -314,3 +314,425 @@ Cooking is the other half of the choice system. Everything here is stored as pla
 | **Bosses beaten without a hit on CHILL or harder** | nothing new: stars already say it | Nothing. Never punish or reward difficulty in the story | rule |
 
 Chapter replays that skip the cooking count K-Minnie as served and Colette as "correct".
+
+---
+
+## 7. The choices, written
+Format: lines are written exactly as in `story.js` (`who mood [directions]: text`). **Shared** lines play for everybody; each **ticket** shows its label on the rail, then its lines; then the scene folds back. `[if:x]` shows a line only when `x` is true; `[pick ...]` lines in a row show only the first that fits. Each choice's id is also a flag whose value is the option picked (`biscuit=ate`). Effects never subtract. "Toast" is the corner note. **All fifteen below are MUST.**
+
+### C01 How many geese? (`intro`, SAY, flavour) id `goose`
+Replaces the last two lines of `intro`. The very first choice of the game, three seconds long, and it teaches the rule: whatever you pick, there are more geese than you asked for.
+```
+encora happy: FEED everybody! Win back my knobs! And for luck, a blessing. Geese?
+```
+**1. "One goose, please."** (canon) `geese` stays 2. Toast: *The geese will remember that.*
+```
+max happy: One goose, please?
+encora happy [show:geese]: ONE perfect goose!
+bandit shocked: That is two geese.
+```
+**2. "Could I get two?"** `geese` 4. Toast: *The geese will remember that. All four of them.*
+```
+max happy: Could I get two?
+encora happy [show:geese]: TWO perfect geese!
+bandit shocked: That is four geese. Why is it always geese?
+```
+**3. "No geese. Thank you."** `geese` stays 2. Toast: *Encora heard that twice.*
+```
+max neutral: No geese. Thank you.
+encora smug [show:geese]: Modest! I love it. One tiny goose.
+bandit shocked: That is two geese.
+```
+**Callbacks.** `0-2-post`, after "Why do I have two steering wheels?": `brenda shocked [if:geese>=4]: And why are there FOUR geese in my cab?` · The HONK stinger.
+
+### C02 Who answers Ethel? (`0-0-post`, TAG) id `ethel`
+```
+ethel happy: Two burgers, dear. One for me, one for my Gerald.
+max neutral: Is Gerald running late?
+ethel neutral: Three years now. He never could read a clock.
+```
+**1. Rosa: "...Extra fries."** (canon) Bond Rosa +2, Ethel +2. Toast: *Rosa will remember that. She remembers everything.*
+```
+rosa sad: ...Extra fries for Gerald. On the house.
+```
+**2. Baron: "Madam. Allow me."** Bond Baron +2, Ethel +2. Toast: *Gerald felt that. A warm little draught.*
+```
+baron neutral: Then we shall keep his seat warm, madam. Sir, your chair.
+ethel happy: Oh, he will like you. He likes a man who does chairs.
+```
+**3. Bandit: "Two burgers. One wallet."** Bond Bandit +2, Ethel +2. Toast: *Bandit has opened a case file.*
+```
+bandit neutral: Two burgers, one wallet, one invisible husband. Classic.
+ethel happy: He is not invisible, dear. Just shy.
+```
+**Shared, after:**
+```
+gerald happy: Oh, lovely! Thank you!
+baron shocked: Did anyone else feel a grateful breeze?
+```
+**Callbacks** in `3-0-post`, after Gerald asks Max to tell Ethel he is there:
+```
+gerald love [pick if:ethel=baron]: In the chair Baron pulled out for me. On the very first day.
+bandit smug [pick if:ethel=bandit]: Knew it. I have been on this case since the DINER.
+gerald happy [pick]: Rosa still gives me fries. I cannot eat them. I hold them.
+```
+**Guest:** with `ethel=baron`, Gerald orders his own fries from 2-1 on. Ticket: "Ethel is at the hairdresser."
+
+### C03 The free biscuit (`0-1-pre`, DO) id `biscuit`
+After Minnie offers the biscuit ("You will never want anything again.").
+**1. SAVE IT FOR LATER** (canon) Warmth +1. Toast: *Minnie Mum noticed. She notices everything.*
+```
+max happy: Thanks! I will save it for later!
+minnie happy: Later. How sensible. Most people say "now", dear.
+```
+**2. EAT IT** Warmth +1. Toast: *You feel... fine. Just fine.*
+```
+max neutral: Crunch. ...That will do.
+rosa shocked: Max has never said "that will do" in his LIFE.
+minnie happy: There. Is that not restful?
+```
+**3. "No thanks! I want EVERYTHING."** Trust +1. Toast: *Encora will remember that. From inside the flour.*
+```
+max happy: No thanks! I want EVERYTHING. Twice!
+minnie sad: Of course you do, dear. They always do.
+encora tipsy: (from inside the flour) Ooh. I LIKE him.
+```
+**Shared, after:** the three canon lines (Bandit put his stolen biscuit back; the goddess in the flour; "I am breaded").
+**Callbacks.**
+- Shift 1-2 with `biscuit=ate`: Max's barks go flat for that one shift: *That will do. / Food has occurred. / I feel nothing. It is restful.* (SHOULD)
+- `0-1-post`, first line: `max happy [if:biscuit=ate]: Rosa made me eat nine fries. I am HUNGRY again!`
+- `boss-0-in`, after Brenda's "Now nothing fills me up": `max sad [if:biscuit=ate]: I had one too. It is like eating a waiting room.`
+- `4-2-post`, before Max's question: `max neutral [if:biscuit=pocket show:biscuit]: I kept your biscuit. I never ate it. I wanted to keep wanting.`
+- MUM'S KITCHEN needs `biscuit=ate`: Max knows what the bosses felt.
+
+### C04 Are you okay? (`0-1-post`, SAY) id `windowseat`
+```
+encora sad: Right. Confession. The small beige lady with the biscuit? THAT was Minnie Mum.
+```
+**1. "I gave her the WINDOW SEAT!"** (canon)
+```
+max shocked: I gave her the WINDOW SEAT!
+```
+**2. "You hid in the flour. From HER?"** Toast: *Encora pretends she did not hear that.*
+```
+max neutral: You hid in the flour. From HER?
+encora sad: From her handbag, darling. The clasp is like a little guillotine.
+```
+**3. "Hey. Are you okay?"** Trust +1. Toast: *Encora will remember that. Twice.*
+```
+max neutral: Hey. Are you okay?
+encora shocked: ...Nobody asks the goddess that.
+encora tipsy: Ask me again in a thousand years. Or Thursday.
+```
+**Shared, after:** canon, from "She wants the Great Stove."
+**Callbacks.** `4-0-post` (one of a `pick` group with C11 and C15): `encora sad [pick if:windowseat=okay]: You asked me if I was okay. In the diner. I was not.` · FASHIONABLY LATE.
+
+### C05 Brenda is full (`boss-0-down`, BIG) id `stool`
+```
+brenda love: Well, butter my axle. I am full.
+max happy: When did you last eat with somebody?
+brenda sad: I was nine. Me and Dad, two stools. Since then it has been table for one.
+```
+**1. Rosa: "A second stool."** (canon) `brenda=ally`, Bond Brenda +3. Toast: *Brenda will remember that. Ten-four.*
+```
+rosa neutral: Bandit. Get the lady a second stool.
+bandit shocked: I am SITTING on the... fine. FINE. Here.
+```
+**2. Baron: "Madam. Allow me."** `brenda=ally`, Bond Brenda +3, Baron +2. Toast: *Brenda has put Baron on her CB radio.*
+```
+baron neutral: Madam. A stool. And may I say, a magnificent moustache.
+brenda love: Well, Velvet. Nobody ever noticed the moustache.
+baron shocked: ...Velvet?
+```
+**3. Max: "Rematch! Breakfast race!"** `brenda=rival`, Bond Brenda +3, then the DUEL. Toast: *Brenda has started a rivalry. She is thrilled.*
+```
+max happy: You ate my parking lot. Rematch! Breakfast race! Loser buys!
+brenda happy: Oh, it is ON, little buddy. Pedal to the metal.
+```
+Duel: win `brenda shocked: Beat by a short-order kid! I LOVE it! Rematch, next world!` · lose `brenda smug: Eat my dust, buddy. Then eat my hash browns.` · skip `brenda happy: Chicken! Ha! Next world, then. Ten-four.`
+**Shared, after:** `brenda love: Do not look at me. The moustache is leaking.`
+**Callbacks.**
+- `0-2-post`, after "Meet Doris": `brenda smug [if:brenda=rival]: And she gets there FIRST. Just saying.`
+- `3-0-pre`, after Doris is parked in a tree: `brenda smug [if:brenda=rival]: I got here first, by the way. Again. I am keeping score.`
+- `ending`, at the table: `brenda love [if:stool=velvet]: Two stools, Velvet. You brought your own cushion.` and `baron love [if:stool=velvet]: Madam. A gentleman is always prepared.`
+- Brenda's rival drop-ins: ticket "BEAT MY TIME, BUDDY".
+
+### C06 Bless the truck (`0-2-post`, SAY) id `blessing`
+Shared: canon down to `encora tipsy: Road trip! I shall bless the engine!`
+**1. "Bless it, Encora!"** (canon) Trust +1. Toast: *Encora will remember that. Twice.*
+```
+max happy: Bless it, Encora! Bless it GOOD!
+brenda shocked: Why do I have two steering wheels?
+encora tipsy: Everything I do comes out twice. It is a condition. Or a gift. Or gravy.
+```
+**2. "Just one. Count it out loud."** Trust +1. Toast: *Encora counted. Nearly.*
+```
+max neutral: Just one blessing. Count it out loud.
+encora neutral: One... and... ONE.
+brenda shocked: One steering wheel! And a horn that honks twice!
+encora love: Everything I do comes out twice. That was nearly ONCE!
+```
+**3. "Bless the geese instead!"** `geese` doubles. Toast: *The geese will remember that. All of them.*
+```
+max happy: Bless the geese instead!
+encora happy: Finally, somebody with priorities!
+bandit shocked: Twice the geese. And they are wearing tiny goggles.
+encora tipsy: Everything I do comes out twice. Goggles included.
+```
+**Callbacks.**
+- `ending-second`: the canon line gets `[if:blessing!=count]`, and beside it: `encora love [close if:blessing=count]: One, darling. Just the one. I counted. Somebody taught me.`
+- Encora's blessings (4.7) offer COUNTED from now on.
+- Keepsake: goose goggles.
+
+### C07 Dennis orders soup (`1-0-post`, SAY) id `dennis`
+```
+dennis neutral: One soup, please. I am Dennis. I cannot eat.
+```
+**1. "Then why order soup?"** (canon) Bond Dennis +2.
+```
+max shocked: Then why order soup?
+dennis neutral: At 12:04 you asked me, "What can I get you?" Nobody had asked before.
+dennis happy: I would like to be asked again tomorrow.
+```
+**2. "What would you LIKE, Dennis?"** Bond Dennis +3. Toast: *Dennis saved that. To a folder called HEART.*
+```
+max happy: Forget the menu. What would you LIKE, Dennis?
+dennis shocked: Two questions in one day. I need to sit down. I am sitting down.
+dennis happy: I would like... to be asked again tomorrow.
+```
+**3. "I will eat it FOR you!"** Bond Dennis +2. Toast: *Dennis will watch you eat. Lovingly.*
+```
+max happy: Order it, and I will eat it FOR you! Teamwork!
+dennis happy: Then I will watch. I have checked. That is almost the same.
+```
+**Shared, after:** canon (`Corner stool is yours, Dennis.` and the fan).
+**Callbacks.** `ending-regulars`, before his last line: `dennis neutral [if:dennis=watch]: Max, you may stop eating my soup now. I am doing it myself.` · Guest: Dennis orders soup in every world after this. With `dennis=asked` his ticket says "You asked."
+
+### K08 Colette's word (shift 2-2, COOK) id `colette`
+`1-1-pre` gains one line before Encora's last: `colette neutral: Feed me. I may leave you a word. Possibly.`
+In the shift, Colette's gold ticket orders one tier-1 dish. **How you serve it is the choice.** Her word stamps the results screen and is stored as `cook.colette`:
+| Served at | Word |
+|---|---|
+| MAX | "More." |
+| PERFECT | "Correct." |
+| GOOD | "Fine." |
+| burnt | "Brave." |
+| never (only possible on COOK or MAX) | "Absent." |
+**Callback** in `ending-regulars`, before her canon review:
+```
+colette smug [pick if:cook.colette=more]: Long ago I gave you one word. "More." I meant it.
+colette smug [pick if:cook.colette=correct]: I once called your food "Correct". I have never been so moved.
+colette smug [pick if:cook.colette=fine]: I once called your food "Fine". I lied. I went home and cried.
+colette smug [pick if:cook.colette=brave]: I once called your food "Brave". It was on fire. I respected that.
+colette smug [pick if:cook.colette=absent]: I once called you "Absent". I have been waiting ever since.
+```
+
+### C09 Bandit's window (`1-1-post`, TAG and SAY) id `till`
+Shared: canon down to `bandit sad: You people left a window open for me. Nobody leaves ME a window open.`
+**1. Rosa: "Get him a key."** (canon) Bond Bandit +2. Toast: *Bandit will deny this ever happened.*
+```
+rosa love: Max. Get him a key.
+bandit love: ...A key? But then how will I break in?
+```
+**2. Max: "Keep the window."** Bond Bandit +3. Toast: *Bandit will deny this ever happened. Loudly.*
+```
+max love: Keep the window, Bandit. It is yours. We will never lock it.
+bandit love: ...Nobody ever gave a fox a window before.
+rosa neutral: Fine. But wipe your feet on the sill.
+```
+**3. Max: "How much have you put IN?"** Bond Bandit +2, Rosa +1. Toast: *Rosa is doing the sums. Lovingly.*
+```
+max shocked: Wait. How much have you put IN, in total?
+bandit smug: Four thousand two hundred. And a goose. Do not look for the goose.
+rosa love: Get him a key. And give him back his goose.
+```
+**Callbacks.** Bandit's `shiftstart` bark becomes `[if:till=window] My window. My rules. Wipe your feet.` (conditional barks, SHOULD) · Keepsake: the key, or the window latch.
+
+### C10 The last song (`boss-1-down`, BIG) id `lastsong`
+```
+dj love: whoa. so that is what quiet feels like. it is nice. it has soup in it.
+max happy: That was the best show I have ever nearly died at!
+dj sad: you stayed? everybody always leaves before my last song.
+```
+**1. Encora: "Play it again."** (canon) `dj=ally`, Bond DJ +3. Toast: *DJ Slurpquake will remember that. quietly.*
+```
+encora love [look:stage close]: Darling. I am the goddess of encores. Play it again.
+dj shocked: like... the whole song? it is nine hours long.
+encora tipsy: ...Play the second half.
+```
+**2. Max: "We will stay. Every song."** `dj=ally`, Bond DJ +4. Toast: *DJ Slurpquake will remember that. quietly.*
+```
+max happy: We will stay. Every song. Even the nine-hour one.
+baron neutral: I shall fetch a pillow. For the first eight hours.
+dj love: nobody ever stayed. i am crying into the mixer. it is fine. it is waterproof.
+```
+**3. Max: "Battle of the bands!"** `dj=rival`, Bond DJ +3, then the DUEL. Toast: *DJ Slurpquake has put you on the bill. In big letters.*
+```
+max happy: Battle of the bands! Our kitchen versus your speakers!
+dj shocked: like... a rematch? with an AUDIENCE? ...okay. OKAY. LET'S GO!
+```
+Duel: win `dj happy: you dropped the beat. on purpose. respect.` · lose `dj smug: and THAT is why they call it the drop.` · skip `dj sad: soundcheck tomorrow, then. it is a date. a band date.`
+**Callbacks.** `1-2-post`, after his first line: `dj happy [if:dj=rival]: SLURP FM, home of the REMATCH! The score is one all!` · his rival drop-in ticket: "REQUEST: FASTER".
+
+### C11 Minnie on the radio (`1-2-post`, SAY, the first dilemma) id `radio`
+Shared: canon down to `minnie neutral: Hello, dears. So loud. Encora, have you told them why I left the table?`
+*Minnie or Encora: you can be kind to one of them here, not both.*
+**1. (Let Encora answer.)** (canon)
+```
+encora shocked [close]: Wrong number!
+rosa neutral: That was a radio.
+encora sad: Then it was a VERY wrong number. Where is my gravy?
+```
+**2. "Minnie! Come to dinner!"** Warmth +1. Toast: *Minnie Mum went quiet. She is thinking about it.*
+```
+max happy: Minnie! Come to dinner! We will set you a place!
+minnie sad: How kind. I do not eat after six, dear. Or before.
+encora sad: ...Where is my gravy?
+```
+**3. Grab the mic: "WRONG NUMBER!"** Trust +1. Toast: *Encora will remember that. Badly. Beautifully.*
+```
+max angry: WRONG NUMBER! This is a... SHOE SHOP! Goodbye!
+rosa neutral: That was a radio. Live. To the whole world.
+encora love: You lied for me, darling. Badly. Beautifully.
+```
+**Callbacks.**
+- `3-1-pre`, after Minnie's first line: `minnie neutral [if:radio=invite]: You asked me to dinner, dear. On the radio. I nearly came.`
+- `4-0-post` (pick group): `encora sad [pick if:radio=cover]: You lied for me on the radio. I let you. That was wrong too.`
+- FASHIONABLY LATE.
+
+### C12 The Sacred Gravy Boat (`2-0-post`, TAG) id `boat`
+Shared: canon down to `loin smug [show:boat]: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!`
+**1. Encora: "Doesn't ring a bell."** (canon)
+```
+encora neutral [close]: No. Doesn't ring a bell.
+max shocked: Encora, you are drinking from--
+encora happy: Hush, darling, the man is questing. More gravy, Sir Loin?
+```
+**2. Max: "It is RIGHT THERE."** Toast: *Sir Loin did not hear that. Heroically.*
+```
+max shocked: Sir Loin. Look. It is RIGHT THERE. In her HAND.
+loin happy: That? A mere jug! The Sacred Boat is HOLY. That one has lipstick on it!
+encora smug: It is very holy lipstick.
+```
+**3. Encora: "Ooh. A man in tin."** Bond Encora +2. Toast: *Sir Loin has walked into the fridge. Gallantly.*
+```
+encora smug: Sir Loin. Is it hot in that armour, or is it you?
+loin shocked: MADAM! It is BOTH! I must... quest... elsewhere! Briefly!
+baron neutral: He has walked into the fridge. Gallantly.
+```
+**Shared, after:** `loin happy: You are too kind! What a handsome jug! ONWARD!`
+**Callbacks** in `ending-regulars`: after his "HAS IT BEEN THERE THE WHOLE TIME?": `max neutral [if:boat=tell]: I TOLD you. In the desert. I POINTED.` · after Encora's "I find I have my hands full": `loin love [if:boat=tin]: Then I shall quest for a free hand, madam. Thursdays?` · Guest: with `boat=tell` he orders anything with gravy from 4-1 on, "For the QUEST".
+
+### C13 The Mayor's pen (`2-1-post`, TIMED, 5 seconds) id `pen`
+```
+mayor smug: Citizens! I have signed the Turn It Down Act. All stoves to LOW, for safety!
+mayor happy: And I still have the pen! I will sign ANYTHING! Quick! Somebody!
+```
+A fuse burns along the rail. Running out is option 3.
+**1. "Did you READ it?"** (canon)
+```
+max angry: Did you READ it?
+mayor shocked: It came with string.
+```
+**2. "Mr Mayor. Look. String."** Toast: *It is the law now.*
+```
+max neutral: Mr Mayor. Look. More string. Sign THIS.
+mayor happy: Gladly! ...What did I sign?
+baron neutral: My lunchbox, sir. It is now a protected building.
+```
+**3. (The fuse runs out.)** Keepsake: the Law Apron. Toast: *Your apron is the law now.*
+```
+mayor happy: No objections? Then I shall sign this too!
+rosa shocked: That is Max's APRON.
+mayor smug: It is the law now. Wear it with pride.
+```
+**Shared, after:** canon, from Ethel's grey soup.
+**Callbacks** in `ending-regulars`, after his canon line: `mayor smug [pick if:pen=apron]: Max, your apron is still the law. I checked. I READ it.` · `baron neutral [pick if:pen=string]: My lunchbox is still a protected building. I eat inside it now.`
+
+### C14 Tag (`boss-2-down`, BIG) id `tag`
+```
+scorchard love: I taste it! It HURTS! Oh, how I have missed you, PAIN!
+rosa sad: My mama died that night. I had a boy to go home to. I should have told you.
+scorchard sad: I stood in that ring for two hours with my hand out. For the tag.
+```
+**1. Max: "Rosa. Tag him."** (canon) `scorchard=ally`, Bond Scorchard +3, Rosa +2. Toast: *Scorchard will remember that. In capitals.*
+```
+max neutral: Rosa. Tag him.
+rosa love: I know. I am late.
+scorchard love: ...Tag.
+```
+**2. Max: "You left the ring... for ME?"** `scorchard=ally`, Bond Rosa +3. Toast: *Rosa will never mention this again. She will think about it daily.*
+```
+max sad: Wait. You walked out of a title match... for ME?
+rosa love: Every time, kid. Every single time.
+scorchard love: Then the boy owes me a tag. ...Tag.
+```
+**3. Max: "Finish that match!"** `scorchard=rival`, Bond Scorchard +3, then the DUEL. Toast: *Scorchard has booked the ring. Every Thursday.*
+```
+max happy: You two never finished that match. FINISH IT!
+scorchard angry: CUCHARA! ONE FALL! FOR THE BELT AND MY HONOUR!
+rosa smug [look:evening]: Same time next week, Scorchy. Wear the cape.
+```
+Duel (Max in Rosa's corner): win `scorchard love: THE BOY PINNED ME. WITH A SPATULA. I AM SO PROUD.` · lose `scorchard smug: STILL CHAMPION! ...Of this kitchen. Of this one kitchen.` · skip `scorchard happy: SAVE IT FOR THURSDAY!`
+**Shared, after:** `bandit sad: I am not crying. I am leaking evidence.`
+**Callbacks.**
+- `2-2-post`, first line: the canon line gets `[if:tag!=me]`, and beside it: `max neutral [if:tag=me]: She walked out of a title match for a six-year-old. For me.`
+- `ending`, at the table: `scorchard happy [if:scorchard=rival]: After dinner, Cuchara. One fall.` then `rosa smug [if:scorchard=rival]: After DESSERT.`
+
+### C15 Check on the geese (`2-2-post`, SAY) id `stay`
+Shared: canon to the end, `encora sad: I... need to check on the geese.`
+**1. (Let her go.)** (canon)
+```
+baron neutral: Let her go, Max. People come back. Usually for their shoes.
+```
+**2. "Encora. Stay. Please."** Trust +1. Toast: *Encora will remember that. She nearly stayed.*
+```
+max neutral: Encora. Stay. Please.
+encora sad: ...Not tonight, darling. Ask me in the volcano. I promise.
+```
+**3. FOLLOW HER** Trust +2. Toast: *The goose will remember that. So will she.*
+```
+bandit neutral: She is in my van, crying on a goose. The goose is allowing it.
+max neutral: Shove up, goose.
+encora sad [close]: Your gran sang to the geese, you know. Terribly. They adored her.
+```
+**Callbacks.**
+- `3-1-pre`, before Encora's "Old friend! Lovely woman!": `max neutral [if:stay=stay]: We are in the volcano, Encora. You promised.` (She dodges anyway. It is funnier.)
+- `4-0-post` (pick group): `encora sad [pick if:stay=sit]: You sat with me and a goose. I nearly told you then.`
+- `4-1-post`, after "I only came back for my other sandal": `encora love [if:stay=sit]: And the goose. And... fine. Mostly you lot.`
+- Baron's option 1 line pays off in `4-1-post` ("I only came back for my other sandal"). It is canon, so everybody gets it.
+
+### C16 to C24: the rest of the campaign (MUST, to be written in full in the build session)
+Labels, effects and the key line of each. The endings in section 5 rely on these effects exactly.
+| # | Scene | id | Option 1 (canon) | Option 2 | Option 3 |
+|---|---|---|---|---|---|
+| C16 | `3-0-pre`, Baron and the napkin swans | `swan` | "Who was the girl?" (`ask`): *A girl who wanted a restaurant. She folded two hundred swans.* | FOLD ONE WITH HIM (`fold`), Baron +3: *Left wing down, sir. So it looks like it is waving.* | "Napkins. Riveting." (`skip`): *Of course, sir. Forgive an old... napkin enthusiast.* |
+| C17 | `3-1-pre`, Minnie warns Encora | `warning` | "Encora? What was that?" (`what`) | "She is with us, Mrs Mum." (`with`), trust +1: *I know, dear. That is what worries me.* | "Sit down, Minnie. Eat something." (`sit`), warmth +1: *Not today, dear. But you said it as if you meant it.* |
+| C18 | `3-1-post`, Baron's confession | `dobbs` | Bandit: "One eye shut" (`bandit`) | Max: "Nap here. We will smell the smoke for you." (`max`), Baron +3 | Rosa: "Staff get forgiven. Thursdays and always." (`rosa`), Baron +2, Rosa +1 |
+| C19 | `boss-3-down`, "It needed salt." | `salt` | (Wait for it.) (`wait`), `nonna=ally` | "Teach me." (`teach`), `nonna=ally`, unlocks the dumpling lesson first: *Finally! Somebody ASKS!* | "It did NOT need salt." (`argue`), `nonna=rival`, DUEL: *He ARGUES! With NONNA! ...I love him. Taste-off.* |
+| C20 | `3-2-post`, "Bring my girl home." | `girl` | "We will, Nonna. Promise." (`will`), warmth +1 | "What was she like?" (`like`), warmth +1: *Bossy. Tidy. Burned nothing, ever. Until the one night.* | "She tried to turn off the SUN!" (`sun`): *So she is sulking. She always sulked BIG.* |
+| C21 | `4-0-post`, Encora confesses | `confess` | "You let us think she was just MEAN?" (`mean`) | "Thank you for telling us." (`thanks`), trust +1: *Do not thank me, darling. It makes leaving harder.* | "Two seconds. Like the geese." (`geese`), trust +1: *One mistake, darling. And it came out twice.* |
+| C22 | `4-1-pre`, the plate (BIG) | `plate` | "Set it out. The good plate. By the door." (`one`) | "Set two. One for Encora, one for Minnie." (`two`), warmth +1: *Gran would have set three.* | "No. We finish this ourselves." (`none`): *Okay, kid. Your kitchen.* Encora stays away until the end |
+| C23 | `boss-4-down`, "Shall I bring a moon?" (BIG) | `guest` | Rosa: "Just yourself." (`yourself`), `glorbulon=ally` | "Bring the moon. We will grill it." (`moon`), `glorbulon=ally`: *I WILL BRING TWO. ONE FOR SECONDS.* | "Next time, YOU cook for US." (`host`), `glorbulon=rival`, DUEL: *A RIVAL HOST! THERE WILL BE NAPKINS!* |
+| C24 | `4-2-post` or `~gone`, what Max says to Minnie | `toast` | "Minnie, what was the dish?" (`dish`), warmth +1 | "You were not greedy. You were HUNGRY." (`hungry`), warmth +1 | "Hand over the knobs, Minnie." (`knobs`): *Of course, dear. I only wanted one cheese on toast that did not burn.* |
+
+All three options of C24 end with Minnie naming her cheese on toast, because `ending-second` needs it.
+
+**New scenes that C22 needs (MUST):**
+`4-1-post~gone` (no plate):
+```
+rosa neutral: No goddess tonight. We cook anyway.
+bandit neutral: Her sandal is still under the fryer. I checked. Twice.
+baron sad: The kitchen is very quiet without somebody singing badly.
+max neutral: Then I will sing badly. ONE MORE SECOND!
+dennis neutral: That was very bad. Thank you.
+rosa love: Wash your hands. All of you.
+```
+`4-2-post~gone` (no plate; Encora is not there for the canon confession):
+```
+minnie sad [show:knobs]: All five, dears. One little click, and nobody is ever burned again.
+baron sad: Miss Minnie. The fire was my fault. I was asleep in the coats.
+minnie shocked: Mr Dobbs? You kept your swan. ...No. It was me. I wanted too much.
+```
+...then C24, then the router. In `boss-4-in`, Encora's line goes to Rosa when `plate=none`: `rosa angry [if:plate=none]: Then we give him a better dinner! Max! Make it count!` Encora is `away` (barks, seat, MAX-082) from `4-0-post` until the ending when there is no plate.
+With `plate=two`, `4-1-post` adds: `max neutral [if:plate=two]: The other plate is for Minnie. For when she is ready.`
