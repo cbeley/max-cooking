@@ -44,6 +44,7 @@ import '../ui/vn.js';
 import '../ui/story.js';
 import '../ui/dare.js';
 import './bot.js';
+import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
 import './build-tag.js';

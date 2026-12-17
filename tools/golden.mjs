@@ -239,7 +239,8 @@ async function look(browser, file, full) {
       const st = window.setTimeout;
       window.setTimeout = (f, ms) => (ms > 20 ? 0 : st(f, ms));
     }, clock);
-    await page.goto(pathToFileURL(file).href);
+    // no splash: newer Chromium refuses sound without a press, and the splash would wait for one forever. Builds without a splash ignore it
+    await page.goto(pathToFileURL(file).href + '?splash=0');
     Object.assign(
       pictures,
       await page.evaluate(
