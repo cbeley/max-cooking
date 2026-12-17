@@ -2,24 +2,24 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "115",
+   "value": "116",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "250",
+   "value": "273",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "325",
+   "value": "330",
    "label": "story points done",
-   "small": "of 542 on the board"
+   "small": "of 620 on the board"
   },
   {
-   "value": "70",
+   "value": "71",
    "label": "issues closed",
-   "small": "44 still open"
+   "small": "56 still open"
   },
   {
    "value": "9",
@@ -409,6 +409,20 @@ window.MAKING_OF = {
     ]
    },
    "tag": "milestone"
+  },
+  {
+   "when": "2026-12-16 19:10",
+   "title": "Hardware budget",
+   "client": "Notice things geting slugish when I started DISH MAXING! I'm on a beefy macbook and dario won't allow me to buy more RAM.",
+   "studio": "Filed as a top-priority bug. No RAM was purchased.",
+   "tag": "funny"
+  },
+  {
+   "when": "2026-12-16 19:20",
+   "title": "The Phantom Knife",
+   "client": "HOLY PHANTOM KNIFE! I start chopping some potatos, leave them, and the knife animation keeps going! IS THERE A GHOST IN MY KITCHEN! OMG! I\"M SCARED!!!!",
+   "studio": "Filed as a top-priority bug. Gerald, the only ghost in the cast, denies everything.",
+   "tag": "legend"
   }
  ]
 };

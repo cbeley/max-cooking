@@ -18,6 +18,12 @@ import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same w
 import '../art/cast/max/index.js';
 import '../art/cast/minnie/index.js';
 import '../art/cast/colette/index.js';
+import '../art/cast/bandit/index.js';
+import '../art/cast/baron/index.js';
+import '../art/cast/brenda/index.js';
+import '../art/cast/dj/index.js';
+import '../art/cast/scorchard/index.js';
+import '../art/cast/nonna/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
