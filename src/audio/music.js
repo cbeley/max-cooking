@@ -191,6 +191,7 @@ const INS = {
   accL: { bank: 'reed', g: .76, pan: .04, rev: .16, dly: .05, a: .006, d: .2, s: .92, r: .035, f: [3000, 4600, .4, .6], hp: 170, pri: 1 },
   timp: { bank: 'timp', loop: 0, g: .6, pan: .12, rev: .24, a: .001, d: 9, s: 1, r: .2, hp: 50 },
   growl: { layers: [['tbnA', 1.1, 0], ['gtrL', .8, 0]] }, gtrL: { bank: 'twang', loop: 0, g: .5, pan: .2, rev: .14, a: .001, d: 9, s: 1, r: .05, hp: 80 },
+  pianoM: { bank: 'piano', loop: 0, g: .46, pan: -.08, rev: .14, dly: .04, a: .001, d: 9, s: 1, r: .07, hp: 120, pri: 1 }, pianoL: { layers: [['pianoM', 1, 0], ['pianoM', .6, 12]] },
   piano: { bank: 'piano', loop: 0, g: .5, pan: -.2, rev: .12, a: .001, d: 9, s: 1, r: .09, hp: 110, strum: .003 },
   gtr: { bank: 'twang', loop: 0, g: .42, pan: -.34, rev: .12, a: .001, d: .35, s: .5, r: .04, hp: 180, strum: .006 },
   ep: { bank: 'ep', loop: 0, g: .36, pan: -.18, rev: .2, dly: .06, a: .001, d: 9, s: 1, r: .09, hp: 170, pump: 1 },
@@ -534,6 +535,29 @@ BOSS.neon = { // film noir on a wet street: a muted trumpet slinks the rain tune
     { i: 'brassS', lo: .12, v: 1, on: { '*': null, H: '16.|2. 2bb4! 2c5 2eb5 6f5!^ 2eb5|16.|2. 2ab4! 2bb4 2c5 8eb5!^|16.|16.|16.|16.' } }, // the band answers each falling phrase by climbing back
     { i: 'saxA', lo: .5, v: .75, harm: 1, on: { '*': null, H2: 1, H3: 1 } }, { i: 'bell', lo: .2, v: .5, on: { '*': null, D: '2. 2c6 2ab5 2eb5 8.|2. 2c6 2g5 2eb5 8.|2. 2ab5 2f5 2c5 8.|2. 2g5 2eb5 2c5 8.|2. 2f5 2db5 2ab4 8.|2. 2f5 2db5 2bb4 8.|2. 2db6 2bb5 2f5 8.|2. 2c6 2bb5 2g5 2e5 2c5 2bb4 2g4' } },
     { i: 'choir', lo: .45, v: .3, c: 65, on: { '*': null, D: '16x', H3: '16x' } }, { i: 'puls', lo: .6, v: .6, arp: [0, 2, 1, 3], every: 2, c: 72, on: { '*': null, R2: 1, H3: 1 } },
+  ],
+};
+const MONTUNO = '1c5! 1. 1g4 1c5 1. 1eb5 1. 1c5 1d5! 1. 1eb5 1. 1g5! 1. 1f5 1eb5|1d5! 1. 1c5 1d5 1. 1eb5 1. 1d5 1c5! 1. 1g4 1. 1c5! 3.|1c5! 1. 1ab4 1c5 1. 1eb5 1. 1c5 1gb5! 1. 1eb5 1. 1c5! 1. 1eb5 1gb5|1f5! 1. 1d5 1b4 1. 1ab4 1. 1b4 1d5! 1. 1f5 1. 1ab5! 1g5 1f5 1d5';
+const SHOUT = '2eb5! 2d5 2eb5 4g5! 2. 2g5 2f5|2eb5 2d5 4c5! 2. 1c6! 1. 2c6! 2.|2d5! 2c5 2d5 4f5! 2. 2f5 2eb5|2d5 2c5 4b4! 2. 1b5! 1. 2b5! 2.|2ab5! 2g5 2ab5 4c6! 2. 2c6 2bb5|2g5 2f5 4eb5! 2. 1c6! 1. 2c6! 2.|2d5! 2f5 2ab5 4g5! 2f5 2d5 2b4|2c5! 2. 2c5! 2. 4c5!_ 4.';
+BOSS.inferno = { // a mambo at the grill, in C minor, a step below the world: the piano montuno is the fuse, the brass shouts the world's neighbour-note tune with stabs in its rests, the timbales take a solo while a trombone growls the tune down low
+  bpm: 112, key: 'C', scale: 'hm', spb: 16, swing: .04, gain: 1.55, tone: [-1, 3.5], feel: { back: .004, bass: .003, lead: .004 }, form: ['I', 'R', 'H', 'R2', 'H2', 'K', 'H3'], loop: 1, max: 'H2', hook: 'H',
+  secs: { I: { ch: 'Cm|Cm|Ab7|G7b9', stop: 1 }, R: { ch: 'Cm|Cm|Ab7|G7b9|Cm|Cm|Ab7|G7b9' }, H: { ch: 'Cm|Cm|G7|G7|Fm|Cm|G7b9|Cm' }, K: { ch: 'Cm|Cm|Ab7|Ab7|Fm|Fm|G7b9|G7b9', stop: 1 } },
+  parts: [
+    { d: 'block', v: .9, on: { '*': 'X..X..X...X.X...', H: null, H2: null } }, { d: 'bell', lo: .1, v: 1.1, on: { '*': 'X.x.X.xxX.x.X.xx', I: '................|................|X.x.X.x.X.x.X.x.|X.x.X.x.X.x.X.xx', K: 'X.x.X.x.X.x.X.x.' } },
+    { d: 'kickA', v: .9, on: { '*': 'X..x....X..x....', I: null, H: 'X..x..x.X..x..x.' } }, { d: 'conga', lo: .1, v: 1, on: { '*': '..x.o.xX..x.o.xX', I: null } }, { d: 'slapc', lo: .2, v: .8, on: { '*': '....x.......x...', I: null } },
+    { d: 'timb', lo: .15, v: .9, on: { '*': '....x.......x...', I: null, R: '....x.......x...|....x.......x...|....x.......x...|....x.....x.xxXX', H: '....X.......X..x', K: 'X.xxX.x.XxX.x.xx|x.X.xxX.x.X.XxXx|X.xxX.x.XxX.x.xx|XxXxX.x.xxX.XxXx|X.xxX.x.XxX.x.xx|x.X.xxX.x.X.XxXx|X.x.X.x.XxXxXxXx|XXXXXXXXXXXXXXXX' } },
+    { d: 'shaker', lo: .2, v: 1, on: { '*': 'x-o-x-o-x-o-x-o-', I: null, K: null } }, { d: 'clap', lo: .5, v: .7, on: { '*': null, H2: '....X.......X...', H3: '....X.......X...' } },
+    { d: 'revc', v: 1, on: { '*': null, I: '................|................|................|....X...........', R2: '................|................|................|................|................|................|................|....X...........' } },
+    { i: 'uprL', v: 1, on: { '*': '3. 3f! 2r 3. 3o! 2n', I: null, K: '3. 3f! 2r 3. 3r! 2n' } },
+    { i: 'piano', lo: .1, v: .7, c: 63, on: { '*': null, H: '1. 1x 1. 1x! 2. 1x 1. 2x 1. 1x 2. 2x!', H2: '1. 1x 1. 1x! 2. 1x 1. 2x 1. 1x 2. 2x!', K: '2x! 6. 2x! 6.' } },
+    { i: 'pianoL', lead: 1, lo: .12, v: 1, by: { H: 'brass', H2: 'brass', H3: 'brass', K: 'tbnL' }, on: {
+      I: MONTUNO, R: MONTUNO + '|' + MONTUNO.replace(/\|[^|]*$/, '|1f5! 1. 1d5 1b4 1. 1ab4 1. 1b4 1g4! 1. 1b4 1d5 1f5! 1ab5 1b5 1d6'), H: SHOUT, H2: SHOUT, H3: SHOUT,
+      K: '2eb4! 2d4 2eb4 4g4! 6.|16.|2eb4! 2d4 2eb4 4gb4! 6.|16.|2ab4! 2g4 2ab4 4c5! 6.|16.|2b4! 2c5 2d5 4f5! 2ab5 2g5 2f5|2d5! 2b4 2g4 2f4 8d4!_' } },
+    { i: 'tbnA', lo: .3, v: .8, harm: 1, on: { '*': null, H: 1, H2: 1, H3: 1 } },
+    { i: 'trpA', lo: .2, v: 1, c: 69, on: { '*': null, R: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.', R2: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.' } },
+    { i: 'saxA', lo: .3, v: .9, on: { '*': null, R2: '3c5! 3. 2g4 3bb4! 3. 2c5|3eb5! 3. 2d5 4c5! 4.|3c5! 3. 2ab4 3c5! 3. 2eb5|3d5! 3. 2b4 4g4! 4.' } }, // a counter-riff under the montuno
+    { i: 'pianoM', lo: .4, v: .7, on: { '*': null, H3: oct(MONTUNO, 1).split('|').slice(0, 2).join('|') + '|16.|16.|16.|16.|16.|16.' } }, // the fuse comes back over the last shout
+    { i: 'choir', lo: .5, v: .3, c: 64, on: { '*': null, K: '16x', H3: '16x' } },
   ],
 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
