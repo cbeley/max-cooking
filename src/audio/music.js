@@ -164,6 +164,7 @@ const INS = {
   trp: { bank: 'trp', short: 'trps', g: .52, pan: -.2, rev: .2, dly: .05, a: .012, d: .12, s: .8, r: .05, f: [1500, 6500, .3, 1.1, .02], vib: .008, hp: 220, pri: 1 },
   trp2: { bank: 'trp', short: 'trps', g: .46, pan: .26, rev: .2, dly: .05, a: .014, d: .12, s: .8, r: .05, f: [1300, 5600, .3, 1.1, .024], vib: .007, hp: 220 },
   reed: { bank: 'reed', g: .34, pan: .2, rev: .16, dly: .05, a: .022, d: .2, s: .85, r: .045, f: [2400, 1500, .2, .7], vib: .003, hp: 190 },
+  organL: { bank: 'organ', g: .52, pan: .04, rev: .2, dly: .06, a: .005, d: .06, s: .9, r: .04, vib: .007, hp: 150, pri: 1 },
   organ: { bank: 'organ', g: .34, pan: -.24, rev: .14, a: .004, d: .05, s: .85, r: .03, hp: 170 },
   vox: { bank: 'vox', g: .55, pan: 0, rev: .2, dly: .16, a: .022, d: .2, s: .85, r: .06, f: [1300, 4500, .3, .7, .05], vib: .006, hp: 200, pri: 1 },
   choir: { bank: 'choir', g: .4, pan: 0, rev: .5, a: .12, d: .5, s: .9, r: .3, hp: 200, pump: 1 },
@@ -566,6 +567,27 @@ BOSS.inferno = { // a mambo at the grill, in C minor, a step below the world: th
     { i: 'saxA', lo: .3, v: .9, on: { '*': null, R2: '3c5! 3. 2g4 3bb4! 3. 2c5|3eb5! 3. 2d5 4c5! 4.|3c5! 3. 2ab4 3c5! 3. 2eb5|3d5! 3. 2b4 4g4! 4.' } }, // a counter-riff under the montuno
     { i: 'pianoM', lo: .4, v: .7, on: { '*': null, H3: oct(MONTUNO, 1).split('|').slice(0, 2).join('|') + '|16.|16.|16.|16.|16.|16.' } }, // the fuse comes back over the last shout
     { i: 'choir', lo: .5, v: .3, c: 64, on: { '*': null, K: '16x', H3: '16x' } },
+  ],
+};
+const MAGMA = '2g3! 1g3 2bb3! 1g3 2c4! 1db4 3d4!|2f4! 1d4 2c4 1bb3 2g3! 1f3 3g3!|2eb3! 1eb3 2g3! 1eb3 2bb3! 1b3 3c4!|2d4! 1c4 2a3 1f#3 3d3! 3.|2g3! 1g3 2bb3! 1g3 2c4! 1db4 3d4!|2f4! 1d4 2c4 1bb3 2g3! 1f3 3g3!|2ab3! 1ab3 2c4! 1ab3 2eb4! 1e4 3f4!|2f#4! 1d4 2c4 1a3 2f#3! 1a3 3d4!';
+const ERUPT = '1g4! 1a4 1bb4 1a4! 1bb4 1c5 1bb4! 1c5 1d5 1c5! 1d5 1eb5|9f#5!^ 3d5|1a5! 1f#5 1d5 1c5 1a4 1f#4 1d4 1f#4 1a4 3c5|3bb4! 3a4 3g4! 3.|1c5! 1d5 1eb5 1d5! 1eb5 1f5 6g5!^|1bb5! 1g5 1d5 1bb4 1g4 1d4 1g4 1bb4 1d5 3g5!|1f#4! 1g4 1a4 6d5! 1c5 1a4 1f#4|3g4! 3d5! 3g5! 3.';
+BOSS.volcano = { // the mountain god in a heavy 12/8 shuffle: a riff whose middle creeps up like magma, then a rock organ plays the volcano's climb a whole step lower while the brass stamps in the rests; in the dark the world's mandolin trembles the climb alone, and the last chorus runs away like the world song
+  bpm: 132, key: 'G', scale: 'hm', spb: 12, swing: 0, gain: 1.25, tone: [-1, 3], feel: { back: .008, bass: .003, lead: .006 }, form: ['R', 'H', 'R2', 'H2', 'K', 'H3'], loop: 0, max: 'H2', hook: 'H',
+  secs: { R: { ch: 'Gm|Gm|Eb|D7|Gm|Gm|Ab|D7' }, H: { ch: 'Gm|D7|D7|Gm|Cm|Gm|D7|Gm' }, K: { ch: 'Eb|Eb|Cm|Cm|Ab|Ab|D7|D7', stop: 1 }, H3: { ch: 'Gm|D7|D7|Gm|Cm|Gm|D7|Gm', tempo: 1.07 } },
+  parts: [
+    { d: 'kick', v: .9, on: { '*': 'X.....X..x..', H: 'X..X..X..X..', K: 'X...........|............|X...........|............|X...........|............|X.....X.....|X..X..X..X..' } },
+    { d: 'snare', v: 1, on: { '*': '......X.....', H: '...X.....X..', K: '............|............|............|............|............|............|......X.....|X.xX.xX.xXXX' } },
+    { d: 'hat', v: .85, on: { '*': 'x.ox.ox.ox.o', K: null } }, { d: 'ride', lo: .3, v: .8, on: { '*': null, H: 'x..x..x..x..' } }, { d: 'crash', lo: .5, v: .5, on: { '*': null, R2: 'X...........|............|............|............|X...........|............|............|............' } },
+    { d: 'tom', lo: .25, v: .9, on: { '*': null, R: '............|............|............|.........xxx', R2: '............|............|............|.........xxx' } }, { d: 'tamb', lo: .45, v: .8, on: { '*': null, H: 'XooXooXooXoo' } },
+    { d: 'boom', v: .6, on: { '*': null, K: 'X...........|............|X...........|............|X...........|............|............|............' } },
+    { d: 'revc', v: 1, on: { '*': null, H2: '............|............|............|............|............|............|............|.X..........' } },
+    { i: 'slapL', v: 1, on: { '*': '2r! 1r 2r 1o 2r! 1r 2f 1n', R: oct(MAGMA, -1), R2: oct(MAGMA, -1), K: '12r!|12r|12r!|12r|12r!|12r|6r! 6r|2r! 1r 2r 1r 2r! 1r 2r 1r' } },
+    { i: 'gtrL', lo: .15, v: .9, on: { '*': null, R: MAGMA, R2: MAGMA } }, { i: 'chug', lo: .2, v: 1, c: 57, on: { '*': null, H: '2x! 1x 2x 1. 2x! 1x 2x 1.' } },
+    { i: 'organL', lead: 1, lo: .12, v: 1, by: { R: 'organ', K: 'mando' }, on: {
+      R: oct(MAGMA, 1), R2: oct(MAGMA, 1), H: ERUPT, H2: ERUPT, H3: ERUPT.replace('3g4! 3d5! 3g5! 3.', '3g5! 3d5! 3g4! 3.'),
+      K: '1g4! 1a4 1bb4 1a4! 1bb4 1c5 6eb5*|12.|1eb4! 1f4 1g4 1f4! 1g4 1ab4 6c5*|12.|1c5! 1d5 1eb5 1d5! 1eb5 1f5 6ab5*|12.|1f#4! 1g4 1a4 1c5! 1d5 1eb5 6f#5*|12f#5*' } },
+    { i: 'brass', lo: .3, v: .85, c: 64, on: { '*': null, H: '12.|12.|12.|9. 3x!|12.|12.|12.|9. 3x!', H3: '12.|12.|12.|9. 3x!|12.|12.|12.|3x! 3x! 3x! 3.' } }, // the stamp in the rest
+    { i: 'organ', lo: .3, v: .7, c: 60, on: { '*': null, H2: '12x', H3: '12x', K: '12x' } }, { i: 'choir', lo: .4, v: .4, c: 62, on: { '*': null, K: '12x', H3: '12x' } }, { i: 'saxA', lo: .55, v: .7, harm: 1, on: { '*': null, H2: 1, H3: 1 } },
   ],
 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
