@@ -1,6 +1,7 @@
 // Real frame times of the REAL game loop (requestAnimationFrame) at a chosen device pixel ratio, per world, in the busiest case:
 // boss shift, 2 players, stations on fire, MAX MODE and TACO TIME held on together, bot playing.
-// usage: node tools/perf.mjs [--engine chromium|firefox|webkit] [--dpr 2] [--w 1440 --h 900] [--secs 8] [--worlds 0,1,2,3,4] [--runs 1] [--calm]
+// usage: node tools/perf.mjs [--engine chromium|firefox|webkit] [--dpr 2] [--w 1440 --h 900] [--secs 8] [--worlds 0,1,2,3,4] [--runs 1] [--calm] [--res N|auto]
+//        --res passes ?res= to the game (src/app/view.js): a fixed backing scale, or auto to run the frame governor, which is off under automation
 //        node tools/perf.mjs --mem [--minutes 20]       memory over a long endless run (Chromium only; drives the sim faster than real time)
 //        node tools/perf.mjs --cold                     first-seen-sprite hitches: frames right after the sprite cache is emptied
 //        node tools/perf.mjs --ablate [--frames 90]     full cost of a frame (drawing plus the canvas finishing its raster), then the same with one part
@@ -22,7 +23,7 @@ async function launch() {
   const o = engine === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--js-flags=--expose-gc', '--enable-precise-memory-info'] } : {};
   const b = await pw[engine].launch(o), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr }), pg = await ctx.newPage(), errs = [];
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0'); await pg.waitForTimeout(600);
+  await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0' + (arg('res') ? '&res=' + arg('res') : '')); await pg.waitForTimeout(600);
   return { b, pg, errs };
 }
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
@@ -44,7 +45,7 @@ async function frames(pg, w, calm, warm) {
   await pg.waitForTimeout(warm); // sprite caches fill, shift intro passes
   await pg.evaluate(() => { for (const k of ['raf', 'upd', 'ren', 'ui', 'fxu']) __perf[k].length = 0; __perf.on = true; });
   await pg.waitForTimeout(secs * 1000);
-  const r = await pg.evaluate(() => { __perf.on = false; clearInterval(window.__busy); const g = MAX.game; return { ...__perf, state: { mode: g.mode, maxT: g.maxT, taco: g.tacoTime, boss: !!g.boss, fires: g.stations.filter((s) => s.fire > 0).length, chefs: g.chefs.length, customers: g.customers.length, items: g.items.length } }; });
+  const r = await pg.evaluate(() => { __perf.on = false; clearInterval(window.__busy); const g = MAX.game; return { ...__perf, view: { ...MAX.view.stats, level: MAX.view.level, skip: MAX.view.skip }, state: { mode: g.mode, maxT: g.maxT, taco: g.tacoTime, boss: !!g.boss, fires: g.stations.filter((s) => s.fire > 0).length, chefs: g.chefs.length, customers: g.customers.length, items: g.items.length } }; });
   return r;
 }
 function row(label, r) {
@@ -114,8 +115,9 @@ if (has('cold')) {
   }
   if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(0);
 }
-console.log(`engine=${engine} dpr=${dpr} viewport=${W}x${H} (canvas ${Math.round(Math.min(W / 1600, H / 900) * 1600 * Math.min(2, dpr))}px wide) ${secs}s per world, ${has('calm') ? 'calm shift' : 'boss + 2P + fires + MAX MODE + TACO TIME'}, ${runs} run(s)`);
+console.log(`engine=${engine} dpr=${dpr} viewport=${W}x${H} ${secs}s per world, ${has('calm') ? 'calm shift' : 'boss + 2P + fires + MAX MODE + TACO TIME'}, ${runs} run(s)`);
 const { b, pg, errs } = await launch(); await pg.evaluate(INSTRUMENT);
-for (const w of worlds) for (let i = 0; i < runs; i++) { const r = await frames(pg, w, has('calm'), 2500); console.log(row(NAMES[w] + (runs > 1 ? '#' + (i + 1) : ''), r), has('v') ? JSON.stringify(r.state) : ''); }
+console.log('canvas', await pg.evaluate(() => { const c = document.getElementById('game'); return c.width + 'x' + c.height; }));
+for (const w of worlds) for (let i = 0; i < runs; i++) { const r = await frames(pg, w, has('calm'), 2500); console.log(row(NAMES[w] + (runs > 1 ? '#' + (i + 1) : ''), r), `canvas ${r.view.w}x${r.view.h}${r.view.level || r.view.skip ? ` governor L${r.view.level}${r.view.skip ? ' half-rate' : ''}` : ''}`, has('v') ? JSON.stringify(r.state) : ''); }
 if (errs.length) { console.log('ERRORS', errs.slice(0, 5)); }
 await b.close(); process.exit(errs.length ? 1 : 0);
