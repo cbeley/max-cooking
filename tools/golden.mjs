@@ -175,8 +175,7 @@ async function compareInBrowser(ref) {
     system = process.env.CHROME || '/usr/bin/chromium',
     browser = await chromium.launch({
       ...(fs.existsSync(system) ? { executablePath: system } : {}),
-      // without this, newer Chromium refuses sound without a press, the splash waits for one and the shift never starts
-      args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
+      args: ['--no-sandbox'],
     });
   try {
     const [was, is] = [await look(browser, before, has('full')), await look(browser, await ensureBuilt(), has('full'))];
@@ -240,7 +239,8 @@ async function look(browser, file, full) {
       const st = window.setTimeout;
       window.setTimeout = (f, ms) => (ms > 20 ? 0 : st(f, ms));
     }, clock);
-    await page.goto(pathToFileURL(file).href);
+    // no splash: newer Chromium refuses sound without a press, and the splash would wait for one forever. Builds without a splash ignore it
+    await page.goto(pathToFileURL(file).href + '?splash=0');
     Object.assign(
       pictures,
       await page.evaluate(
