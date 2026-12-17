@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "289",
+   "value": "314",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "343",
+   "value": "376",
    "label": "story points done",
-   "small": "of 632 on the board"
+   "small": "of 643 on the board"
   },
   {
-   "value": "73",
+   "value": "79",
    "label": "issues closed",
-   "small": "58 still open"
+   "small": "55 still open"
   },
   {
    "value": "9",
