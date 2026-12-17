@@ -509,32 +509,8 @@ S.results = { // a victory lap, a tone above the title: the MAX motif is the cal
   ],
 };
 
-// Bosses: one shape (riff, hook, riff, hook, breakdown, hook a semitone up), but every boss has its own riff, chords and quoted tune, in its world's meter and timbre.
-// riff and chords are written in C minor and moved to the world's key. quote: [instrument, section] of the world's song that turns into the battle hymn.
 const WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
-const BOSSKIT = {
-  diner: { // surf guitar chase with blue notes
-    bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr', quote: ['twang', 'A'], gain: 1.02,
-    R: 'Cm|Cm|Cm|Cm|Fm|Fm|Ab|G7', H: 'Cm|Cm|Fm|Fm|Cm|Ab|G7|Cm',
-    riff: '3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 3c4! 3.|3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 2f4 1f#4 3g4!|3f4! 2f4 1f4 2g#4 1a#4 1b4! 1a#4 1g#4|2. 1d#4 2f4 1g#4 3f4! 3.|3g#4! 2g#4 1c5 3d#5! 3c5|3b4! 2g4 1b4 2d5 1f5 3g5!' },
-  neon: { // synthwave pursuit: straight eighths with the accents walking over the beat
-    bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS', quote: ['saxA', 'B'], gain: 0.95,
-    R: 'Cm|Cm|Ab|Bb|Cm|Cm|Fm|G7', H: 'Ab|Bb|Gm|Cm|Fm|G7|Cm|G7',
-    riff: '2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2g#3! 2g#3 2d#4! 2g#3 2c5! 2g#3 2a#4 2g#4|2a#3! 2a#3 2f4! 2a#3 2d5! 2a#3 2c5 2a#4|2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2f3! 2f3 2c4! 2f3 2g#4! 2f3 2g4 2f4|2g3! 2b3 2d4 2f4 2g4! 2b4 2d5 2f5' },
-  inferno: { // a devil's tango: habanera rhythm, rocking between the root and the half step above it
-    bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS', quote: ['accL', 'B'], gain: 1.22,
-    R: 'Cm|C#|Cm|C#|Cm|Ab|Fm|G7', H: 'Ab|Bb|Cm|Cm|Ab|Bb|G7|G7',
-    riff: '3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3d#4! 1c#4 4g#3|3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3g#4! 1f4 4c#4|3c4! 1c4 2. 2d#4 3g4! 1d#4 4c4|3g#3! 1g#3 2. 2c4 3a#3! 1g#3 4d#4|3f3! 1f3 2. 2g#3 3g3! 1f3 4c4|3g3! 3b3! 2d4! 3f4! 3g4! 2b4!' },
-  volcano: { // tarantella in a rage: chromatic triplets that snap into three stamps
-    bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr', quote: ['mando', 'A'], gain: 1.22,
-    R: 'Cm|Cm|G7|G7|Cm|Cm|Ab|G7', H: 'Cm|C#|G7|Cm|Fm|Cm|G7|Cm',
-    riff: '1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3g4! 3d#4! 3c4! 3.|1b3! 1a#3 1b3 1d4! 1c#4 1d4 1f4! 1e4 1f4 3g4!|3f4! 3d4! 3b3! 3.|1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3d#5! 3c5! 3g4! 3.|1g#3! 1g3 1g#3 1c4! 1b3 1c4 1d#4! 1d4 1d#4 3g#4!|3g4! 3b4! 3d5! 3f5!' },
-  orbit: { // the friendly radio signal from the world's song comes back as a threat
-    bpm: 146, lead: 'ther', low: 'ssaw', stab: 'stab', perc: ['zap', '..x...x....x..x.'], sn: 'snareG', bass: 'bassS', quote: ['vln', 'C'], gain: 1,
-    R: 'Cm|Cm|Cm|Cm|Ab|Ab|C#|G7', H: 'Cm|Ab|Fm|G7|Cm|Ab|G7|Cm',
-    riff: '1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3d#4! 3d4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g#4! 3g4! 4d#4|1g#3! 1. 1g#3 1. 1g#3 1. 3d#4! 3c4! 4g#3|1g#3! 1. 1g#3 1. 1g#3 1. 3f4! 3d#4! 4c4|1c#4! 1. 1c#4 1. 1c#4 1. 3g#4! 3f4! 4c#4|1g3! 1. 1g3 1. 1g3 1. 3b3! 3d4! 4f4!' },
-};
-// Bosses written out by hand. The generator below still serves the worlds that are not in this list.
+// Bosses, written out by hand: each quotes its world's song as a battle hymn, in that world's meter and timbre.
 const CHASE = '3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1e3 6.|3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1a3 3a#3! 3b3!|3a3! 2. 1c4 3d4! 2d#4! 1d4|3c4! 2. 1a3 6.|3c4! 2. 1e4 3g4! 2a#4! 1g4|3b3! 3d#4! 3f#4! 3a4!_';
 const BOSS = {
   diner: { // big band car chase. The happy call of the diner song stays note for note in minor, and its sweet answer turns into a wrong, grinning blue note
@@ -651,36 +627,7 @@ const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const bosses = {};
 function bossSong(world) {
   if (!S[world] || world === 'boss') world = 'inferno';
-  if (bosses[world]) return bosses[world]; if (BOSS[world]) return bosses[world] = { name: 'boss', ...BOSS[world] };
-  const W = S[world], K = BOSSKIT[world], spb = W.spb, r = pcOf(W.key), t16 = spb === 16, N = (d, q) => NAMES[(r + d) % 12] + q;
-  const up = r > 5 ? r - 12 : r, move = (str) => str.split('|').map((c) => c.replace(/^[A-G][#b]?/, (m) => NAMES[(pcOf(m) + r) % 12])).join('|');
-  const ch = { R: move(K.R), H: move(K.H), K: [N(8, ''), N(10, ''), N(0, 'm'), N(0, 'm'), N(5, 'm'), N(1, ''), N(7, '7'), N(7, '7')].join('|') };
-  const tune = W.parts.find((p) => p.i === K.quote[0] && p.on && /\d[a-g]/.test(p.on[K.quote[1]])).on[K.quote[1]], src = parse(tune, spb).slice(0, 8), hb = chordsOf(ch.H, spb), sc = SCALE[W.scale];
-  const fit = (bars, harm, up) => bars.map((b, bi) => b.filter((e) => e.n != null).map((e) => { // keep rhythm and contour, re-harmonise pitches
-    const c = chordAt(harm[bi], e.k), rel = e.n - r, oc = Math.floor(rel / 12), pc = ((rel % 12) + 12) % 12; let dg = 0, bd = 99;
-    sc.forEach((x, i) => { if (Math.abs(x - pc) < bd) { bd = Math.abs(x - pc); dg = i; } });
-    const scale = c.iv.some((x) => (c.root + x - r + 24) % 12 === 11) ? SCALE.hm : SCALE.min; let n = r + oc * 12 + scale[dg] + up;
-    if (e.d * 4 >= spb || e.k % (spb / 2) === 0 || e.a) { for (const j of [0, -1, 1, -2, 2]) if (c.iv.some((x) => (c.root + x) % 12 === (n + j) % 12)) { n += j; break; } }
-    return { k: e.k, d: e.d, w: 'n', n, a: e.a, g: e.g, tr: e.tr };
-  }));
-  const hook = fit(src, hb, 0), riffAt = (o) => parse(K.riff, spb).map((b) => b.map((e) => ({ ...e, w: 'n', n: e.n + up + o }))), riff = riffAt(0);
-  const rh = t16 ? [[0, 3], [3, 3], [6, 2], [8, 2], [10, 2], [12, 4]] : [[0, 3], [3, 2], [5, 1], [6, 2], [8, 1], [9, 3]];
-  const cell = (o) => rh.map(([k, d], i) => ({ k, d, w: 'n', n: r + o + SCALE.min[MOTIF[i] % 7] + (MOTIF[i] > 6 ? 12 : 0), a: !i || i === 5, g: false, tr: false }));
-  const aug = []; for (let i = 0; i < 4; i++) { const c = cell(60), h = spb / 2; aug.push(c.slice(0, 3).map((e) => ({ ...e, k: e.k * 2, d: e.d * 2 }))); aug.push(c.slice(3).map((e) => ({ ...e, k: (e.k - h) * 2, d: e.d * 2 }))); }
-  const dk = chordsOf(ch.K, spb), slow = aug.map((b, i) => fit([b.map((e) => ({ ...e, a: true }))], [dk[i]], 0)[0]);
-  const P = (a, b) => t16 ? a : b;
-  return bosses[world] = {
-    name: 'boss', bpm: K.bpm, key: W.key, scale: 'min', hmin: 1, spb, swing: W.swing, gain: K.gain, tone: [-3.5, 3], blue5: 1, form: ['R', 'H', 'R2', 'H2', 'K', 'H2+1'], loop: 0, max: 'H2', hook: 'H',
-    secs: { R: { ch: ch.R }, H: { ch: ch.H }, K: { ch: ch.K } },
-    parts: [
-      { d: 'kickE', v: .82, on: { '*': P('X..x..x.X..x..x.', 'X..X..X..X..'), H: P('X...X...X...X...', 'X..X..X..X..'), K: P('X.........x.....', 'X.......x...') } }, { d: K.sn, v: 1, on: { '*': P('....X.......X..o', '...X.....X.o'), K: P('........X.......', '......X.....') } },
-      { d: 'hat', v: .9, on: { '*': P('x-o-x-o-x-o-x-o-', 'x-ox-ox-ox-o') } }, { d: K.perc[0], lo: .25, v: .9, on: { '*': K.perc[1] } }, { d: 'ohat', lo: .45, v: .9, on: { H: P('..X...X...X...X.', '..X..X..X..X') } }, { d: 'crash', lo: .6, v: .5, on: { H: P('X...............|................', 'X...........|............') } }, { d: 'shaker', lo: .7, v: 1, on: { '*': P('x-x-x-x-x-x-x-x-', 'xoxxoxxoxxox') } },
-      { i: K.bass, v: .85, on: { '*': P('1r! 1. 1r 1r 1o! 1. 1r 1r 1r! 1. 1r 1r 1o! 1r 2n', '1r! 1r 1r 1o! 1r 1r 1r! 1r 1r 1o! 1r 1n'), K: P('4r! 2. 2r 4. 2f 2n', '6r! 3. 3n') } },
-      { i: K.stab, lo: .18, v: .85, c: 60, on: { '*': P('2x! 4. 2x! 2. 2x! 4.', '2x! 4. 1x! 2. 2x! 1.'), K: null } }, { i: 'choir', lo: .22, v: 1, c: 62, on: { '*': spb + 'x' } }, { i: K.low, lo: .1, v: .95, on: { R: riff, H: null, K: null } }, { i: 'brass', lo: .55, v: .8, on: { R: riff, H: null, K: slow } },
-      { i: K.lead, lead: 1, lo: .12, v: 1.15, on: { R: null, R2: riffAt(up > 2 ? 0 : 12), H: hook, K: slow } },
-      { i: 'brass', lo: .5, v: .8, harm: 1, on: { H: 1 } }, { i: 'ssaw', lo: .62, v: .6, dbl: 0, on: { H2: 1 } }, { i: 'arp2', lo: .66, v: 1.1, arp: [0, 1, 2, 1], every: 1, c: 72, on: { '*': 1 } },
-    ],
-  };
+  return bosses[world] || (bosses[world] = { name: 'boss', ...BOSS[world] });
 }
 // TACO TIME: a mariachi band barges into whatever is playing: same key centre (major), same tempo and meter.
 const tacos = {};
