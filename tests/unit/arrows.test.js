@@ -37,6 +37,38 @@ describe('a lost player who only ever does what the arrow says, slowly', () => {
     },
     120000,
   );
+  test.each([
+    ['1.5 s behind', { react: 1.5, rest: 2 }],
+    ['0.7 s behind', { react: 0.7, rest: 1 }],
+  ])(
+    'STORY (MAX-116), %s: every shift is cleared in about a minute, bosses included',
+    (_, slow) => {
+      const MAX = loadGame(),
+        g = MAX.game,
+        took = [];
+      for (let n = 0; n < 15; n++) {
+        const world = (n / 3) | 0,
+          shift = n % 3,
+          name = `${world + 1}-${shift + 1}`;
+        MAX.startShift({ world, shift, players: 1, seed: 900 + n, difficulty: 'story' });
+        MAX.input.override = makeLostPlayer(MAX, slow);
+        let end = null;
+        const off = MAX.on('shiftend', (d) => (end = d));
+        for (let i = 0; i < 240 * 60 && g.mode === 'play'; i++) MAX.step(1 / 60);
+        off();
+        expect(end, `${name} never ended`).toBeTruthy();
+        expect(end.stars, name).toBeGreaterThanOrEqual(1);
+        expect(end.stats.served, `${name}: dishes served`).toBeGreaterThanOrEqual(1);
+        expect(end.stats.burnt, `${name}: burnt`).toBe(0);
+        if (shift === 2) expect(end.boss, `${name}: boss fed`).toBe(true);
+        took.push(g.t);
+      }
+      for (let n = 0; n < 15; n++) expect(took[n], `${(n / 3 + 1) | 0}-${(n % 3) + 1} took ${Math.round(took[n])} s`).toBeLessThan(n % 3 === 2 ? 95 : 61);
+      const bosses = took.filter((_, n) => n % 3 === 2);
+      expect(bosses.reduce((a, b) => a + b) / 5, 'bosses take about a minute on average').toBeLessThan(75);
+    },
+    120000,
+  );
   test.each(['cook', 'max'])('on %s the arrows are right too: dishes go out in every kitchen, and endless', (difficulty) => {
     for (let world = 0; world < 5; world++)
       for (let shift = 0; shift < 4; shift++) {

@@ -12,11 +12,14 @@
   // patience / win (seconds in each doneness stage) / fire (spread) / boss (appetite) / score are multipliers.
   // noLose (chill): customers sigh and order again instead of leaving, a finished shift is always worth a star, and bosses have no clock.
   // Chill reaches MAX sooner and holds it far longer, so waiting for MAX is exciting and safe.
+  // story (MAX-116): for reading the story. One-minute shifts, at most two simple orders at once, food that takes ages to burn,
+  // bosses fed in about a minute, and MAX MODE that fires by itself when the meter is full so every shift has its big moment.
   const DIFFICULTY = {
+    story: { patience: 2.6, win: { good: 0.7, perfect: 0.7, max: 9 }, fire: 0, boss: 0.45, score: 1, spawn: 0.8, noLose: true, story: { duration: 60, orders: 2, tier: 2, meter: 2, autoMax: 1.2, hungry: { from: 25, every: 10, bite: 0.35 } } },
     chill: { patience: 1.7, win: { good: 0.7, perfect: 0.7, max: 4.5 }, fire: 0, boss: 0.6, score: 1, spawn: 1.1, noLose: true },
     cook: { patience: 1, win: { good: 1, perfect: 1, max: 1 }, fire: 1, boss: 1, score: 1, spawn: 1 },
     max: { patience: 0.8, win: { good: 0.85, perfect: 0.85, max: 0.85 }, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95 },
-  }, EASIEST_FIRST = ['chill', 'cook', 'max'];
+  }, EASIEST_FIRST = ['story', 'chill', 'cook', 'max'];
   const BOSS_CLOCK = 31; // with noLose the boss clock stops here: above every last-seconds alarm, so nothing ever says hurry
   const VERB = { pan: 'FRY IT', pot: 'BOIL IT', grill: 'GRILL IT', fryer: 'DEEP-FRY IT', oven: 'BAKE IT', chopped: 'CHOP IT' };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), hyp = Math.hypot;
@@ -147,7 +150,7 @@
   // ---- Scoring -----------------------------------------------------------------------------------
   function addMeter(n) {
     if (g.maxT > 0 || g.over) return;
-    const was = g.meter; g.meter = clamp(g.meter + n * g.mods.meterGain, 0, 1);
+    const was = g.meter; g.meter = clamp(g.meter + n * g.mods.meterGain * (g.diff.story ? g.diff.story.meter : 1), 0, 1);
     if (was < 1 && g.meter >= 1) MAX.emit('maxready', {});
   }
   const setCombo = () => { g.combo = Math.min(g.mods.comboCap, 1 + Math.floor((g.streak * g.mods.comboStep) / 2)); };
@@ -478,6 +481,8 @@
   // ---- MAX MODE ------------------------------------------------------------------------------------
   function startMax(ch) { g.maxT = g.maxDur = g.mods.maxTime; g.meter = 0; g.stats.maxModes++; MAX.emit('maxstart', { x: ch.x, y: ch.y, id: ch.id }); }
   function stepMax(dt) {
+    const auto = g.diff.story && g.diff.story.autoMax; // STORY: a full meter goes off by itself, a beat after MAX READY
+    if (auto && g.maxT <= 0 && g.meter >= 1 && !g.over && g.chefs.length) { if ((g.autoMaxT = (g.autoMaxT || 0) + dt) >= auto) { g.autoMaxT = 0; startMax(g.chefs[0]); } }
     if (g.maxT <= 0) return; g.maxT -= dt; g.meter = 0;
     if (g.maxT <= 0) { g.maxT = 0; for (const s of g.stations) if (s.item && COOKERS[s.type] && s.item.p > WIN.max) s.item.p = WIN.max; MAX.emit('maxend', {}); }
   }
@@ -553,7 +558,11 @@
   // ---- Customers --------------------------------------------------------------------------------------
   const SLOTS = 6, slotX = (i) => OX + ((i + 0.5) * COLS * T) / SLOTS;
   const FALLBACK_FOLK = ['a', 'b', 'c', 'd'];
-  function unlocked() { return g.level.recipes.filter((id, i) => !MAX.RECIPES[id].legendary && (g.endless ? g.wave >= g.level.unlock[i] : g.t >= g.level.unlock[i])); }
+  function unlocked() {
+    const st = g.diff.story, k = st && !g.endless && g.level.duration ? st.duration / g.level.duration : 1; // STORY: the menu opens up just as far, in a shorter shift
+    const open = g.level.recipes.filter((id, i) => !MAX.RECIPES[id].legendary && (g.endless ? g.wave >= g.level.unlock[i] : g.t >= g.level.unlock[i] * k));
+    if (!st) return open; const easy = open.filter((id) => MAX.RECIPES[id].tier <= st.tier); return easy.length ? easy : open;
+  }
   function nextOrder() {
     const open = unlocked(); for (const id of open) if (g.menu.indexOf(id) < 0) { g.menu.push(id); g.bag.push(id, id); if (g.t > 1) MAX.emit('newrecipe', { recipe: id }); }
     if (!g.bag.length) g.bag = open.slice();
@@ -591,8 +600,8 @@
       else { const out = c.tx < 800 ? -90 : 1690; c.x = approach(c.x, out, (c.state === 'angry' ? 380 : 300) * dt); c.walk += dt * 10; if (c.x === out) g.customers.splice(g.customers.indexOf(c), 1); }
     }
     if (g.boss) return;
-    const L = g.level, solo = g.players === 1, k = g.endless ? 0 : g.t / g.duration, cap = Math.min(SLOTS, (solo ? L.maxSolo : L.maxDuo) + (g.endless ? Math.floor(g.wave / 4) : 0));
-    g.spawnT -= (dt * g.mods.spawnRate * (active === 1 && g.difficulty !== 'chill' ? 1.5 : 1)) / g.diff.spawn; // fast cooks are never left idle
+    const L = g.level, solo = g.players === 1, k = g.endless ? 0 : g.t / g.duration, base0 = Math.min(SLOTS, (solo ? L.maxSolo : L.maxDuo) + (g.endless ? Math.floor(g.wave / 4) : 0)), cap = g.diff.story ? Math.min(g.diff.story.orders, base0) : base0;
+    g.spawnT -= (dt * g.mods.spawnRate * (active === 1 && !g.diff.noLose ? 1.5 : 1)) / g.diff.spawn; // fast cooks are never left idle
     if (active === 0) g.spawnT = Math.min(g.spawnT, 0.6);
     if (g.spawnT <= 0 && active < cap && (g.endless || g.timeLeft > 12)) {
       const base = solo ? L.spawnSolo : L.spawnDuo; g.spawnT = g.endless ? Math.max(solo ? 6.5 : 3.6, base * Math.pow(0.94, g.wave - 1)) : base * (1.15 - 0.3 * k);
@@ -608,8 +617,8 @@
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
     g.stations = lv.stations; g.grid = lv.grid; { const ps = lv.stations.filter((s) => s.type === 'pass'); g.passX = ps.reduce((a, s) => a + s.x, 0) / (ps.length || 1); } for (const s of g.stations) if (s.type === 'extinguisher') s.item = { uid: uid++, kind: 'ext' };
     g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y));
-    g.duration = g.timeLeft = g.endless ? 30 : lv.duration + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
-    g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.mode = 'play'; acc = 0; g.served0 = 0;
+    g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
+    g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
     setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
     if (g.meter >= 1) MAX.emit('maxready', {});

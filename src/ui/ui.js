@@ -11,6 +11,7 @@
   ];
   const RARITY = { common: '#2fb8e6', rare: '#b04dff', epic: '#ff8a1f' };
   const DIFFS = [
+    { id: 'story', name: 'STORY', tag: 'Here for the story', desc: 'One-minute shifts, two orders at a time. Arrows always on.', col: '#9b5de5' },
     { id: 'chill', name: 'CHILL', tag: 'Just vibes', desc: 'Nobody walks out. Bosses wait for you. All of the glory.', col: '#22b8a0' },
     { id: 'cook', name: 'COOK', tag: 'The real deal', desc: 'Customers can walk out. Hot, fast, fair.', col: '#ff8a1f' },
     { id: 'max', name: 'MAX', tag: 'Bring pain', desc: 'Scores x1.5. Three stars here earn a crown.', col: '#e02a5a' },
@@ -145,10 +146,11 @@
   }
   const diff = () => DIFFS.find((d) => d.id === MAX.save.get('difficulty')) || DIFFS[0];
   const setDiff = (id) => { MAX.save.set('difficulty', id); };
-  const cycleDiff = (k) => setDiff(DIFFS[(DIFFS.indexOf(diff()) + k + 3) % 3].id);
+  const cycleDiff = (k) => setDiff(DIFFS[(DIFFS.indexOf(diff()) + k + DIFFS.length) % DIFFS.length].id);
   /** The same difficulty button on every screen: shows the choice in its colour, and a press (or left/right) changes it. */
   function diffButton(c, x, y, w, h, o) { const d = diff(); button(c, 'diff', d.name, x, y, w, h, d.col, Object.assign({ sub: 'Difficulty - press to change', adj: cycleDiff, fn: () => cycleDiff(1) }, o)); }
-  const arrowsOn = () => MAX.save.get('settings').arrows !== false, setArrows = (v) => { MAX.save.get('settings').arrows = v; MAX.save.commit(); };
+  const storyMode = () => (MAX.game && MAX.game.level && !ui.demo ? MAX.game.difficulty : diff().id) === 'story'; // STORY keeps the arrows on, whatever the switch says
+  const arrowsOn = () => storyMode() || MAX.save.get('settings').arrows !== false, setArrows = (v) => { MAX.save.get('settings').arrows = v; MAX.save.commit(); };
   const chatterOn = () => MAX.save.get('settings').barks !== false;
   /** Back to the kitchen. An easier difficulty picked in the pause menu starts now; a harder one starts with the next shift. */
   function resume() { if (MAX.setDifficulty && !ui.demo && MAX.setDifficulty(diff().id)) toast(diff().name + ' IT IS!', 'Starting right now'); ui.back = []; ui.show(null); if (MAX.resume) MAX.resume(); else MAX.game.mode = 'play'; }
@@ -520,12 +522,12 @@
         else { keyRow(c, ['W', 'A', 'S', 'D'], null, null, -120, 110); keyRow(c, ['↑', '←', '↓', '→'], null, null, 120, 110); txt(c, 'Same kitchen. Blame available.', 0, 160, 24, { body: true, max: 470 }); }
       });
     });
-    const cur = diff(); DIFFS.forEach((d, i) => {
-      const x = 340 + i * 460, id = 'd_' + d.id, on = cur === d, s = hit(id, x - 215, 566, 430, 196, { fn: () => setDiff(d.id) });
+    const cur = diff(); DIFFS.forEach((d, i) => { // STORY first, then easiest to hardest
+      const x = 215 + i * 390, id = 'd_' + d.id, on = cur === d, s = hit(id, x - 185, 566, 370, 196, { fn: () => setDiff(d.id) });
       at(c, x, 664, 0, backOut((ui.age - 0.25 - i * 0.06) / 0.3) * (1 + s.f * 0.03) * (on ? 1 : 0.96), () => {
-        if (focus === id) rr(c, -226, -109, 452, 218, 34, C.yellow); panel(c, -215, -98, 430, 196, on ? d.col : '#77648a', { r: 28 });
-        txt(c, d.name, 0, -56, 44, { max: 300 }); txt(c, d.tag, 0, -12, 28, { body: true, fill: on ? '#fff' : '#ffe9a8', max: 380 }); para(c, d.desc, 0, 43, 25, 384, { fill: '#fff', lines: 2, middle: true });
-        if (on) { c.beginPath(); c.arc(184, -76, 24, 0, TAU); c.fillStyle = C.lime; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(173, -76); c.lineTo(182, -67); c.lineTo(196, -86); c.stroke(); }
+        if (focus === id) rr(c, -196, -109, 392, 218, 34, C.yellow); panel(c, -185, -98, 370, 196, on ? d.col : '#77648a', { r: 28 });
+        txt(c, d.name, 0, -56, 44, { max: 260 }); txt(c, d.tag, 0, -12, 26, { body: true, fill: on ? '#fff' : '#ffe9a8', max: 340 }); para(c, d.desc, 0, 43, 23, 336, { fill: '#fff', lines: 2, middle: true });
+        if (on) { c.save(); c.translate(-30, 0); c.beginPath(); c.arc(184, -76, 24, 0, TAU); c.fillStyle = C.lime; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(173, -76); c.lineTo(182, -67); c.lineTo(196, -86); c.stroke(); c.restore(); }
       });
     });
     button(c, 'back', 'BACK', 800, 836, 220, 68, C.purple, { fn: BACK.players });
@@ -569,7 +571,7 @@
     panel(c, 830, 160, 700, 400, WORLDS[d.w].a, { r: 30 }); c.save(); c.translate(860, 190); thumb(c, d.w, 640, 280); c.restore(); txt(c, wname(d.w), 1180, 514, 42, { max: 450 });
     const open = [0, 1, 2, 3, 4].filter((i) => MAX.progress.unlocked(i, 0)), mv = (k) => { d.w = open[(open.indexOf(d.w) + k + open.length) % open.length]; };
     button(c, 'wl', '<', 896, 514, 70, 64, C.yellow, { fn: () => mv(-1) }); button(c, 'wr', '>', 1464, 514, 70, 64, C.yellow, { fn: () => mv(1) });
-    para(c, diff().id === 'chill' ? 'It only gets busier, and nobody walks out. Close up when you like: pause, then CLOSE UP.' : 'Three hearts. It only gets busier. Last until the kitchen wins.', 1180, 604, 26, 640, { fill: '#fff', lines: 2 });
+    para(c, diff().id === 'chill' || diff().id === 'story' ? 'It only gets busier, and nobody walks out. Close up when you like: pause, then CLOSE UP.' : 'Three hearts. It only gets busier. Last until the kitchen wins.', 1180, 604, 26, 640, { fill: '#fff', lines: 2 });
     button(c, 'start', 'START', 1260, 742, 420, 110, C.pink, { first: true, size: 54, fn: () => play({ world: d.w, shift: 1, endless: true }) }); button(c, 'back', 'BACK', 930, 742, 180, 76, C.purple, { fn: BACK.endless });
   };
   // Shared by how-to and settings: P1, P2 and pad bindings as the engine reads them.
@@ -638,7 +640,7 @@
     if (ready && win) { button(c, 'next', d.draft ? 'PICK UPGRADE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (d.draft ? go('draft') : next ? play(next) : go('map'))) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({ world: d.world, shift: d.shift })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
     if (ready && !win) { // two big ways straight back in; CHILL carries on with what the boss has already eaten
       button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, right now', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) });
-      button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[0].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: onward(d, () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); }) });
+      button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[1].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: onward(d, () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); }) });
       button(c, 'map', 'MAP', 740, 856, 140, 62, C.purple, { fn: onward(d, () => go('map')) });
     }
     if (ready) diffButton(c, win ? 440 : 400, 850, win ? 380 : 340, 80);
@@ -655,7 +657,7 @@
     button(c, 'res', 'RESUME', x, 258, 420, 100, C.pink, { first: true, rot: -0.015, fn: resume }); button(c, 're', 'RESTART', x, 378, 380, 84, C.orange, { rot: 0.015, fn: () => play(ui.last || { world: g.world, shift: g.shift, endless: g.endless }) });
     button(c, 'how', 'HOW TO PLAY', x, 484, 380, 84, '#4fb52f', { rot: -0.01, fn: () => push('howto') }); button(c, 'set', 'SETTINGS', x, 590, 380, 84, C.purple, { rot: 0.01, fn: () => push('settings') }); button(c, 'quit', g.endless ? 'CLOSE UP' : 'QUIT TO MAP', x, 696, 380, 84, C.red, { rot: -0.01, fn: () => { if (!g.endless) { leave('map'); return; } ui.back = []; ui.show(null); MAX.sim.endShift(); } }); // closing an endless kitchen keeps the score
     const harder = MAX.DIFFICULTY && DIFFS.indexOf(diff()) > DIFFS.findIndex((q) => q.id === g.difficulty), same = diff().id === g.difficulty;
-    diffButton(c, 1010, 806, 320, 92); button(c, 'arr', arrowsOn() ? 'ARROWS ON' : 'ARROWS OFF', 1335, 806, 270, 92, arrowsOn() ? '#4fb52f' : C.grey, { sub: 'press to switch', adj: () => setArrows(!arrowsOn()), fn: () => setArrows(!arrowsOn()) });
+    diffButton(c, 1010, 806, 320, 92); button(c, 'arr', arrowsOn() ? 'ARROWS ON' : 'ARROWS OFF', 1335, 806, 270, 92, arrowsOn() ? '#4fb52f' : C.grey, { sub: storyMode() ? 'always on in STORY' : 'press to switch', adj: () => setArrows(!arrowsOn()), fn: () => setArrows(!arrowsOn()) });
     txt(c, same ? 'You are playing ' + diff().name + '. Change it any time.' : harder ? diff().name + ' starts with your next shift' : diff().name + ' starts the moment you resume', 1160, 874, 22, { max: 640, fill: same ? '#fff' : C.yellow });
     panel(c, 850, 190, 620, 540, C.cream, { r: 30 }); txt(c, 'YOUR BUILD', 1160, 238, 40, { fill: C.yellow }); const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]); if (!ids.length) para(c, 'Nothing yet. Clear a shift to pick your first upgrade.', 1160, 460, 28, 480, { middle: true });
     const two = ids.length > 7, rh = two ? 62 : 66; ids.slice(0, 14).forEach((id, i) => { const u = MAX.UPGRADES[id], col = two ? (i / 7) | 0 : 0, y = 298 + (i % 7) * rh, px = 876 + col * 295, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, px + 28, y, 46); txt(c, u.name + (n > 1 ? ' x' + n : ''), px + 60, two ? y : y - 13, 24, { body: true, align: 'left', max: two ? 220 : 480 }); if (!two) txt(c, u.desc, px + 60, y + 15, 20, { body: true, align: 'left', max: 490, fill: '#7a6284' }); });

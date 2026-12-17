@@ -31,7 +31,7 @@ describe('saving', () => {
   test('a fresh game has the new defaults', () => {
     const { MAX } = withSave();
     expect(MAX.save.notice).toBe(null);
-    expect(MAX.save.get('difficulty')).toBe('chill');
+    expect(MAX.save.get('difficulty')).toBe('story');
     expect(MAX.save.get('settings')).toMatchObject({ arrows: true, barks: true, mute: false });
     expect(MAX.save.get('story')).toEqual({ seen: {}, met: {} });
     expect(EPOCH).toBe(2);
@@ -132,7 +132,7 @@ describe('resets: a new epoch, an unreadable save, a save from a newer build', (
   test('a save from before epochs starts clean, keeps settings and valid endless scores, and says so', () => {
     const { MAX, backup, stored } = withSave(OLD);
     expect(MAX.progress.total()).toBe(0);
-    expect(MAX.save.get('difficulty')).toBe('chill');
+    expect(MAX.save.get('difficulty')).toBe('story');
     expect(MAX.save.get('settings')).toMatchObject({ music: 0.25, sfx: 0.5, mute: true, reduced: true, shake: 0.5, arrows: true, barks: true });
     expect(MAX.save.get('endless').map((e) => e.name)).toEqual(['ZED', 'LOW']);
     expect(MAX.save.notice).toBe(NOTICE);
@@ -244,7 +244,7 @@ describe('every value is checked on load', () => {
   });
   test('difficulty and players', () => {
     expect(load({ difficulty: 'max', players: 2 }).get('difficulty')).toBe('max');
-    expect(load({ difficulty: 'impossible', players: 7 }).get('difficulty')).toBe('chill');
+    expect(load({ difficulty: 'impossible', players: 7 }).get('difficulty')).toBe('story');
     expect(load({ players: '2' }).get('players')).toBe(1);
   });
   test('endless scores: valid ones stay, sorted, at most ten', () => {
@@ -275,7 +275,7 @@ describe('damaged, missing or blocked saves never stop the game', () => {
   const works = (MAX) => {
     expect(MAX.progress.total()).toBe(0);
     expect(MAX.progress.unlocked(0, 0)).toBe(true);
-    expect(MAX.save.get('difficulty')).toBe('chill');
+    expect(MAX.save.get('difficulty')).toBe('story');
     MAX.progress.record(0, 0, 1, 10, 'cook');
     expect(MAX.progress.total()).toBe(1);
     expect(

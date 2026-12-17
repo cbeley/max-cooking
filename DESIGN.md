@@ -97,16 +97,17 @@ MAX.bot  // src/app/bot.js: plays via MAX.input.override; attract mode on title 
 - Visuals may read `MAX.music.beat` so things bob in time; guard for absence.
 
 ## For everyone: difficulty (client: "people amazing at games, people terrible at games, they gotta enjoy this HARD")
-`startShift({difficulty:'chill'|'cook'|'max'})`, default `chill`, mirrored at `MAX.game.difficulty`. Shown and changeable on the title, the map, the pause menu, the settings and the results; stars and unlocks are shared by all modes. Never called easy, never shaming.
-| | chill "Just vibes" | cook "The real deal" | max "Bring pain" |
-|---|---|---|---|
-| losing | **impossible**: a finished shift is worth at least 1 star, customers sigh and order again, bosses have no clock and endless closes when you close it | possible | possible |
-| patience | x1.7 | x1 | x0.8 |
-| seconds at GOOD / PERFECT / MAX | x0.7 / x0.7 / x4.5: MAX comes sooner and waits for you | x1 | x0.85 |
-| fire | never spreads, dies out by itself | normal | spreads faster |
-| boss appetite | x0.6; from 60 s on it gets hungrier every 25 s and each bite counts 25% more | x1 | x1.25 |
-| being hit | you keep what you carry | you drop it | you drop it |
-| score | x1 | x1 | x1.5, and a 3-star clear earns a crown for that shift |
+`startShift({difficulty:'story'|'chill'|'cook'|'max'})`, default `chill` (a new save offers `story` first), mirrored at `MAX.game.difficulty`. Shown and changeable on the title, the map, the pause menu, the settings and the results; stars and unlocks are shared by all modes. Never called easy, never shaming.
+| | story "Here for the story" (MAX-116) | chill "Just vibes" | cook "The real deal" | max "Bring pain" |
+|---|---|---|---|---|
+| losing | **impossible**, as chill | **impossible**: a finished shift is worth at least 1 star, customers sigh and order again, bosses have no clock and endless closes when you close it | possible | possible |
+| patience | x2.6 | x1.7 | x1 | x0.8 |
+| seconds at GOOD / PERFECT / MAX | x0.7 / x0.7 / x9: very slow burning | x0.7 / x0.7 / x4.5: MAX comes sooner and waits for you | x1 | x0.85 |
+| fire | as chill | never spreads, dies out by itself | normal | spreads faster |
+| boss appetite | x0.45, no legendary dish; hungrier from 25 s on, every 10 s, +35% a bite: fed in about a minute | x0.6; from 60 s on it gets hungrier every 25 s and each bite counts 25% more | x1 | x1.25 |
+| being hit | you keep what you carry | you keep what you carry | you drop it | you drop it |
+| score | x1 | x1 | x1 | x1.5, and a 3-star clear earns a crown for that shift |
+| shift | 60 s (bosses: until fed), at most 2 orders at once, tier 1-2 dishes only, recipes unlock in proportion; meter fills x2 and MAX MODE fires by itself; arrows always on | as the level | as the level | as the level |
 
 These stack with upgrades. `MAX.setDifficulty(id)` changes a running shift, but only to an easier mode; a harder one waits for the next shift (so a crown cannot be had by switching late). Losing on cook or max offers RETRY and TAKE IT EASIER (chill at once; a boss stays as full as it was).
 
