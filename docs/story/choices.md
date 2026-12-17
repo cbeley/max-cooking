@@ -96,7 +96,7 @@ How often you chose her: asked how she was, covered for her, sat with her. Start
 - **Decides:** whether she comes back by herself in the finale if you set no plate (section 5).
 
 ### 4.2 Minnie's warmth (MUST)
-How often you treated Minnie Mum as a person and not a villain: kept her biscuit politely, invited her to dinner, gave her a seat, asked about her dish. Canon play gives 3, a most of 8.
+How often you treated Minnie Mum as a person and not a villain: kept her biscuit politely, invited her to dinner, gave her a seat, asked about her dish. Canon play gives 3 (4 if you serve her water order), a most of 7.
 - **Feels like:** colour arrives in her a little at a time: buttons first (warmth 2), then a pink cardigan trim (4), cheeks only at `love`. (SHOULD, art.) Her lines in world 4 and 5 remember your invitations.
 - **Decides:** whether she can take her seconds at the end.
 
@@ -213,7 +213,7 @@ minnie love [close]: ...Might I have seconds? I never had firsts.
 ### 5.4 FASHIONABLY LATE
 *You set no plate. She came back anyway, because you had chosen her before.* `4-2-post~gone` (section 7, C22 notes) has Minnie at the dial with nobody to stop her. Then `ending~crash`:
 ```
-minnie neutral [show:knobs]: One little click, dears. Nobody is ever burned again.
+minnie neutral [show:stove]: Three. Two. One...
 encora shocked [look:apron close]: WAIT! Do not click! Sorry! Parking!
 brenda smug: Doris goes ANYWHERE. Even through a ceiling.
 max shocked: You came back! We did not even set you a plate!
@@ -221,7 +221,7 @@ encora love [pick if:radio=cover]: You lied for me on the radio. Badly. I owed y
 encora love [pick if:stay=sit]: You sat with me and a goose. Nobody sits with me and a goose.
 encora love [pick if:windowseat=okay]: You asked if I was okay. I have been thinking about it for weeks.
 encora love [pick]: You kept choosing me, darling. Somebody had to choose you back.
-encora sad: Minnie. It was never your second that burned it. It was mine. I gave you two.
+encora sad: Minnie, listen. The fire was never your second. It was mine. I gave you two.
 ```
 (`pick` lines: only the first that fits is shown.) Then the canon `ending-second` and `ending-regulars`. `ending~late` is the table scene with one change at the plate:
 ```
@@ -341,7 +341,7 @@ bandit shocked: That is four geese. Why is it always geese?
 ```
 max neutral: No geese. Thank you.
 encora smug [show:geese]: Modest! I love it. One tiny goose.
-bandit shocked: That is two geese.
+bandit shocked: Still two geese.
 ```
 **Callbacks.** `0-2-post`, after "Why do I have two steering wheels?": `brenda shocked [if:geese>=4]: And why are there FOUR geese in my cab?` · The HONK stinger.
 
@@ -846,7 +846,7 @@ story: {
 After the first ending, any world can be replayed from its first scene. Picks of that world and later are cleared (they stay in `found`), then the director plays the world's scenes in order. Before each shift a card offers **COOK IT** or **JUST THE STORY**; JUST THE STORY goes straight to the scenes after the shift and counts guests as served at PERFECT. A rival pick still offers its duel. The chapter runs on to the router and an ending. Stars, scores, unlocks and friendship points are never touched. Leaving halfway keeps the picks made so far.
 
 ### 8.6 Test plan (MUST)
-1. **Validator** (`tools/validate-story.mjs`, in `npm run check`). Every condition parses and names a declared flag, a choice id, or a known `cook`, `duel`, `seen` or `ending` key, with a value that exists. Choices: 2 or 3 options, unique ids, labels at most 40, toasts at most 45, at most 4 lines an option. A scene with a choice has 4 to 10 visible lines on every path, other scenes 4 to 8. Every `key~variant` has a base and a `when`. Every ending's scenes exist; only the last has an empty `when`. **Canon guard:** the script with option 1 everywhere and no flags equals today's script (saved once as `tests/fixtures/story-canon.json` before any writing starts), plus at most one added line per choice.
+1. **Validator** (`tools/validate-story.mjs`, in `npm run check`). Every condition parses and names a declared flag, a choice id, or a known `cook`, `duel`, `seen` or `ending` key, with a value that exists. Choices: 2 or 3 options, unique ids, labels at most 40, toasts at most 45, at most 4 lines an option. A scene with a choice has 4 to 10 visible lines on every path, other scenes 4 to 8. Every `key~variant` has a base and a `when`. Every ending's scenes exist; only the last has an empty `when`. **Canon guard:** the script with option 1 everywhere and no flags equals today's script (saved once as `tests/fixtures/story-canon.json` before any writing starts), except for at most one added line per choice and the rewordings this document lists (C01's blessing line, C13's pen line, K08's line for Colette).
 2. **Walker** (`tools/story-walk.mjs`, pure data, no game, run by a unit test in `npm test`). It plays the campaign order and the router as a player who picks by a policy: option 1 everywhere; each option of each choice forced once with the rest canon; the last option everywhere; 5,000 seeded random walks; the routes in 5.9. Each policy runs twice: kitchen facts all empty, and all best. It fails if any ending is never reached, any route misses its ending, any option is never picked, any `if` line is never shown *or never hidden*, any variant never plays, any walk ends in no ending or two, any scene breaks its line limits, or **the endings reached differ between empty and best kitchen facts** (rule 4). It prints a coverage table.
 3. **The real game** (`tools/story-campaign.mjs --route <ending> [--shot DIR]`, before each release, not in `npm run check`): a new save on STORY difficulty, the novice bot cooks, `autopick` follows the route, all fifteen shifts. It checks that the ending's scenes played in order, `story.endings` has it, nothing errored. Run all four main endings; secret ones once built; plus one CHILL run with the average bot and random picks. Look at the screenshots of every choice.
 4. **Chapter replay**, in the real game: finish one ending, replay world 5 with JUST THE STORY, reach a different ending, check stars and friendship points are unchanged.
