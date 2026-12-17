@@ -175,7 +175,8 @@ async function compareInBrowser(ref) {
     system = process.env.CHROME || '/usr/bin/chromium',
     browser = await chromium.launch({
       ...(fs.existsSync(system) ? { executablePath: system } : {}),
-      args: ['--no-sandbox'],
+      // without this, newer Chromium refuses sound without a press, the splash waits for one and the shift never starts
+      args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
     });
   try {
     const [was, is] = [await look(browser, before, has('full')), await look(browser, await ensureBuilt(), has('full'))];
