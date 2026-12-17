@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, H, TAU, OUT, C, WORLDS, LOUD, BODY, clamp, lerp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, panel, at, keycap, rawBoss } = K, art = MAX.art;
-  const CPS = 62, SKIP_HOLD = 0.6, FAST_AFTER = 0.38, FAST_LINE = 0.13, BASE = 772, SCALE = 1.38, PANEL = { x: 60, y: 694, w: 1480, h: 184 };
+  const CPS = 62, GOAL_MIN = 0.6, GOAL_ASK = 1.1, SKIP_HOLD = 0.6, FAST_AFTER = 0.38, FAST_LINE = 0.13, BASE = 772, SCALE = 1.38, PANEL = { x: 60, y: 694, w: 1480, h: 184 };
   const SKIP = { x: 1318, y: 24, w: 254, h: 58 }, LOG = { x: 1150, y: 24, w: 152, h: 58 };
   let q = null; // the scene being played
   const history = []; // everything said since the game was opened, for the log
@@ -104,13 +104,13 @@
   }
   function next() {
     if (!q || q.out || q.held) return;
-    if (q.goal) { if (q.goal > 0.35) finish(); return; }
+    if (q.goal) { if (q.goal > GOAL_MIN) finish(); return; } // MAX-119: the card waits for the player, but a press already on its way does not throw it away
     if (q.age < 0.2) return; const s = q.lines[q.i].text; if (q.n < s.length) { q.n = s.length; return; }
     if (q.t < 0.1) return; sfx('ui_move'); advance();
   }
   function advance() { if (q.i + 1 < q.lines.length) say(q.i + 1); else ending(); }
   function ending() { if (q.o.goal && !q.goal) { q.goal = 0.001; q.esc = null; q.press = null; q.fast = 0; q.held_keys.clear(); q.log = null; sfx('boss_wind'); } else finish(); }
-  function skip() { if (!q || q.out || q.held) return; sfx('ui_back'); if (q.goal) { finish(); return; } q.skipped = true; ending(); }
+  function skip() { if (!q || q.out || q.held) return; if (q.goal) { if (q.goal > GOAL_MIN) { sfx('ui_back'); finish(); } return; } sfx('ui_back'); q.skipped = true; ending(); }
   function finish() {
     if (q.o.hold) { const r = q; r.held = true; release(r); return; }
     q.out = 0.001;
@@ -128,7 +128,7 @@
     r.leaving = r.leaving.filter((p) => (p.gone += dt) < 0.45); if (r.card && (r.card.t += dt) > 3.2) r.card = null; if (r.poof && (r.poof.t += dt) > 0.7) r.poof = null;
     stepCamera(dt); if (r.held) return;
     if (r.out) { if ((r.out += dt) > 0.24) { q = null; release(r); } return; }
-    if (r.goal) { r.goal += dt; if (r.o.goal.gain != null && !r.stamped && r.goal > 0.75) { r.stamped = true; r.kick = 1; sfx('stamp'); sfx('star', { n: 3 }); if (MAX.fx) MAX.fx.burst('confetti', 800, 380, { n: 60, power: 1.3 }); } if (r.goal > (r.o.goal.time || 3.4)) finish(); return; }
+    if (r.goal) { r.goal += dt; if (r.o.goal.gain != null && !r.stamped && r.goal > 0.75) { r.stamped = true; r.kick = 1; sfx('stamp'); sfx('star', { n: 3 }); if (MAX.fx) MAX.fx.burst('confetti', 800, 380, { n: 60, power: 1.3 }); } return; } // the card stays until a press (MAX-119)
     if (r.log) return;
     if (r.esc != null && (r.esc += dt) >= SKIP_HOLD) { r.esc = null; skip(); return; }
     r.press = r.held_keys.size ? (r.press || 0) + dt : null; const fast = r.press > FAST_AFTER;
@@ -166,7 +166,7 @@
     if (!q || q.held) return;
     if (q.log) { if (code === 'ArrowUp' || code === 'KeyW') scroll(1); else if (code === 'ArrowDown' || code === 'KeyS') scroll(-1); else toggleLog(); return; }
     if (code === 'KeyL' || code === 'ArrowUp' || code === 'KeyW') { toggleLog(); return; }
-    if (code === 'Escape') { if (q.goal) finish(); else if (q.esc == null) q.esc = 0; return; }
+    if (code === 'Escape') { if (q.goal) { if (q.goal > GOAL_MIN) finish(); } else if (q.esc == null) q.esc = 0; return; }
     q.held_keys.add(code); next();
   }
   function keyup(code) { if (!q) return; if (code === 'Escape') { if (q.esc != null && !q.out && !q.goal) { q.esc = null; next(); } } else q.held_keys.delete(code); }
@@ -316,9 +316,16 @@
     at(c, x + bw / 2, cy, dir * -0.035, 1, () => { rr(c, -bw / 2 + 6, -64 + 9, bw, 132, 16, 'rgba(30,8,36,.5)'); rr(c, -bw / 2, -64, bw, 132, 16, '#fff', 10); rr(c, -bw / 2 + 8, -56, bw - 16, 116, 10, k.color); txt(c, name, 0, -20, 64, { max: bw - 60 }); txt(c, k.title, 0, 34, 32, { body: true, fill: '#fff', max: bw - 60 }); });
   }
   /** What to do now. One line, always the last thing a scene says. */
+  /** 'Press to continue', once the card has had a moment on its own. */
+  function goalAsk(c, t, y) {
+    if (t < GOAL_ASK) return; const a = clamp((t - GOAL_ASK) / 0.3, 0, 1) * (reduced() ? 1 : 0.75 + 0.25 * Math.sin(ui.t * 4)); c.save(); c.globalAlpha *= a;
+    txt(c, 'PRESS SPACE, ENTER OR A TO CONTINUE', 800, y, 30, { fill: '#fff', max: 1100 }); c.restore();
+  }
+  ui.cardAsk = goalAsk; // the shift card in ui.js asks the same way
   function goalCard(c) {
     const o = q.o.goal, t = q.goal, k = Math.max(0.01, backOut(t / 0.3)), n = 5; c.save(); c.globalAlpha *= clamp(t / 0.2, 0, 1); c.fillStyle = 'rgba(30,8,36,.6)'; c.fillRect(0, 0, W, H); c.restore();
-    if (o.family) { o.family(c, t); return; }
+    if (o.family) { o.family(c, t); goalAsk(c, t - 3, 186); return; }
+    goalAsk(c, t, 730);
     at(c, 800, 452, -0.02, k, () => {
       panel(c, -600, -224, 1200, 448, C.pink, { r: 40, drop: 16 }); txt(c, o.head || 'YOUR GOAL', 0, -164, 42, { fill: C.yellow, max: 1080 });
       for (let i = 0; i < n; i++) {

@@ -169,7 +169,7 @@
     if (wire.done || !MAX.on) return; wire.done = true; const on = (e, f) => MAX.on(e, (d) => { if (!MAX.headless) f(d || {}); });
     on('shiftstart', () => {
       const g = MAX.game; tickets.clear(); toasts = []; banner = null; bossLine = null; lost = []; shown = { score: 0, meter: 0, comboPop: 0, combo: g.combo || 1, hp: null }; endT = null;
-      if (!ui.demo) { ui.countdown = ui.quick ? 2.15 : g.level && g.boss ? 5.2 : 3.6; ui.quick = false; g.frozen = true; ui.lastBeat = 9; } tip = null; tipGap = 2;
+      if (!ui.demo) { ui.countdown = ui.quick ? 2.15 : g.level && g.boss ? 5.2 : 3.6; ui.quick = false; g.frozen = true; ui.lastBeat = 9; } tip = null; tipGap = 2; ui.cardT = 0; ui.cardGo = false;
     });
     on('shiftend', (d) => {
       if (ui.demo) { leave('title'); return; }
@@ -179,8 +179,8 @@
     on('combo', () => { shown.comboPop = 1; });
     on('boss_attack', () => taunt());
     on('boss_in', () => taunt());
-    on('boss_hungry', (d) => { if (chatterOn()) bossLine = { s: HUNGRY[(d.n - 1) % HUNGRY.length], t: -1 }; });
-    on('boss_defeat', () => { const b = bossInfo(MAX.game); if (b && b.defeat) bossLine = { s: b.defeat, t: 0 }; });
+    on('boss_hungry', (d) => { if (chatterOn()) bossLine = says(HUNGRY[(d.n - 1) % HUNGRY.length], -1); });
+    on('boss_defeat', () => { const b = bossInfo(MAX.game); if (b && b.defeat) bossLine = says(b.defeat); });
     on('wave', (d) => { banner = { s: 'WAVE ' + d.n, t: 0, life: 1.4 }; });
     on('taco_in', () => { banner = { s: 'GOLDEN TACO!', t: 0, life: 1.1, size: 84, y: 420 }; sfx('trick'); });
     ui.players = MAX.save.get('players'); applySettings();
@@ -189,10 +189,12 @@
   // A boss without a clock just gets hungrier, and says so.
   const HUNGRY = ['I could eat a table. I am LOOKING at a table.', 'My tummy has started a petition.', 'Is that a chair, or a very big breadstick?', 'I have named my napkin Kevin. I may have to eat Kevin.', 'I licked the menu. Four stars.', 'I am now mostly echo. Echo... echo...', 'Goodbye, Kevin. You were delicious.', 'One bite and I will sing for you. Two, and I will stop.'];
   const toast = (a, b, dishId) => { toasts.push({ a, b, dish: dishId, t: 0 }); };
-  function taunt() { if (!chatterOn()) return; const g = MAX.game, b = bossInfo(g); if (b && b.taunts && b.taunts.length) bossLine = { s: pick(b.taunts), t: 0 }; }
+  function taunt() { if (!chatterOn()) return; const g = MAX.game, b = bossInfo(g); if (b && b.taunts && b.taunts.length) bossLine = says(pick(b.taunts)); }
+  /** MAX-119: long enough for somebody who reads 4 words a second, plus a moment to look up. */
+  const says = (s, t = 0) => ({ s, t, life: Math.max(3.6, String(s).split(/\s+/).length / 4 + 1.2) });
   const bossInfo = (g) => (g && MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[g.world || 0].id]) || null;
   function finish() {
-    const g = MAX.game, d = endT.d; if (MAX.story && MAX.story.down(d)) return; endT = null;
+    const g = MAX.game, d = endT.d; endT = null; // MAX-120: the results come first, also after a boss; its scene plays when the player leaves them
     if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
@@ -222,10 +224,14 @@
     }
   }
   function padPress(k) {
-    if (!ui.screen) { if (ui.demo) onKey('Enter'); else if (k === 'start') onKey('Escape'); return; }
+    if (!ui.screen) { if (ui.demo) onKey('Enter'); else if (k === 'start') onKey('Escape'); else if (k === 'ok' && ui.countdown > 2.15) cardGo(); return; }
     if (k === 'start') { onKey(ui.screen === 'pause' ? 'Escape' : 'Enter'); return; }
     onKey(k === 'ok' ? 'Enter' : k === 'back' ? 'Escape' : 'Arrow' + k);
   }
+  /** The shift card goes once it has been up a moment and the player presses something (MAX-119). */
+  const CARD_HOLD = 2.3, GO_KEYS = new Set(['Space', 'Enter', 'NumpadEnter', 'KeyE']);
+  function cardGo() { if (ui.cardGo || ui.cardT < 0.6) return; ui.cardGo = true; ui.countdown = Math.min(ui.countdown, CARD_HOLD); sfx('ui_ok'); }
+  Object.defineProperty(ui, 'cardWaits', { get: () => !ui.screen && ui.countdown > 2.15 && !ui.cardGo });
   const NAV = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
   /** Returns true when the UI used the key. */
   function onKey(code) {
@@ -235,7 +241,7 @@
     if (!ui.screen) {
       if (ui.demo) { leave('title'); return true; }
       if ((code === 'Escape' || code === 'KeyP') && MAX.game.mode === 'play' && !endT) { pause(); return true; }
-      if (ui.countdown > 3.4 && (code === 'Enter' || code === 'Space')) ui.countdown = 3.4;
+      if (ui.countdown > 2.15 && GO_KEYS.has(code)) { cardGo(); return true; }
       return false;
     }
     const d = ui.data;
@@ -253,7 +259,7 @@
   function onPointer(type, x, y) {
     idle = 0; mouse.x = x; mouse.y = y; if (type === 'down' && MAX.audio && MAX.audio.unlock) MAX.audio.unlock(); if (wipe) return;
     if (talking()) { MAX.vn.pointer(type, x, y); return; }
-    if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (x > 1480 && y > 832 && MAX.game.mode === 'play' && !endT) pause(); } return; }
+    if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (x > 1480 && y > 832 && MAX.game.mode === 'play' && !endT) pause(); else if (ui.countdown > 2.15) cardGo(); } return; }
     const w = findAt(x, y); usedMouse = true;
     if (type === 'move') { if (mouseDown && mouseDown.o.drag) mouseDown.o.drag(x); else if (w && !w.o.disabled) setFocus(w.id); }
     if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
@@ -273,7 +279,7 @@
     if (ui.screen === 'title' && !talking()) { if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
     if (!ui.screen && g && g.mode !== 'pause') {
       if (ui.countdown > 0 && !wipe && !talking()) {
-        ui.countdown -= dt; const b = Math.ceil(ui.countdown / 0.8 - 0.75);
+        if (ui.countdown > 2.15 && !ui.cardGo && !bot()) { ui.cardT += dt; ui.countdown = Math.max(CARD_HOLD, ui.countdown - dt); } else ui.countdown -= dt; // MAX-119: the shift card waits for a press const b = Math.ceil(ui.countdown / 0.8 - 0.75);
         if (b !== ui.lastBeat && ui.countdown < 2.2) { ui.lastBeat = b; sfx(b <= 0 ? 'go' : 'ready'); if (b <= 0) { g.frozen = false; MAX.fx.shake(0.4); MAX.fx.burst('confetti', 800, 420, { n: 40 }); } }
         if (ui.countdown <= 0) { ui.countdown = 0; g.frozen = false; }
       }
@@ -283,7 +289,7 @@
     }
     if (endT && !talking() && (endT.t += dt) > 1.9 && !wipe) finish();
     if (banner && (banner.t += dt) > banner.life) banner = null;
-    if (bossLine && (bossLine.t += dt) > 3.6) bossLine = null;
+    if (bossLine && (bossLine.t += dt) > bossLine.life) bossLine = null;
     if (toasts[0] && (toasts[0].t += dt) > 2.8) toasts.shift();
   }
 
@@ -305,8 +311,13 @@
   // ================= STORY =================
   // Dialogue lives in vn.js (the stage) and story.js (which scene plays when). These are the only places where this file knows about them.
   const talking = () => !!(MAX.vn && MAX.vn.active);
-  /** Runs fn, after the scene that belongs to a cleared shift if there is one. */
-  const onward = (d, fn) => () => (MAX.story ? MAX.story.after(d, fn) : fn());
+  /** MAX-120, one calm order between shifts, everywhere: results, then the story (the boss's last word, the scene after the shift and, when
+   *  the player goes on, the one before the next), then the upgrade draft, then where the player asked to go. `next`: the shift that comes next. */
+  const onward = (d, fn, next) => () => {
+    if (next && MAX.story && MAX.story.toMap(d)) { next = null; fn = () => go('map'); } // somebody waits on the map (the dare)
+    const draft = () => { if (!d.draft || d.drafted) return fn(); d.drafted = true; go('draft', { then: fn }); };
+    return MAX.story ? MAX.story.after(d, draft, next) : draft();
+  };
   ui.scene = (lines, done) => MAX.vn.play(lines, {}, done);
   Object.defineProperty(ui, 'inScene', { get: talking });
 
@@ -408,7 +419,7 @@
       let lx = 172, rx = 1428; const busy = {}; for (const t of tickets.values()) { if (t.x == null) continue; const e = t.x + t.w * t.sc; if (t.u.x < 800) lx = Math.max(lx, e); else rx = Math.min(rx, t.x); if (t.u.slot != null) busy[t.u.slot] = 1; }
       let right = rx - 985 >= 615 - lx, x0 = right ? 985 : lx + 14, x1 = right ? rx - 14 : 615, w = Math.min(300, x1 - x0), cy = 72;
       if (w < 150) { right = !busy[5] || !!busy[0]; w = busy[right ? 5 : 0] ? 196 : 300; x0 = 1588 - w; x1 = 12 + w; cy = 186; } // four orders fill the strip: speak from the side of the dining room
-      const bxx = right ? x0 : x1 - w, k = backOut(bossLine.t / 0.25) * clamp((3.6 - bossLine.t) / 0.2, 0, 1); let z = 22, ln = wrap(c, bossLine.s, z, w - 24, true); while ((ln.length * z * 1.18 > 104 || ln.some((q) => measure(c, q, 'bold ' + z + 'px ' + BODY) > w - 20)) && z > 13) { z--; ln = wrap(c, bossLine.s, z, w - 24, true); }
+      const bxx = right ? x0 : x1 - w, k = backOut(bossLine.t / 0.25) * clamp((bossLine.life - bossLine.t) / 0.2, 0, 1); let z = 22, ln = wrap(c, bossLine.s, z, w - 24, true); while ((ln.length * z * 1.18 > 104 || ln.some((q) => measure(c, q, 'bold ' + z + 'px ' + BODY) > w - 20)) && z > 13) { z--; ln = wrap(c, bossLine.s, z, w - 24, true); }
       const h = ln.length * z * 1.18 + 22, tip = right ? -1 : 1, ex = right ? bxx : bxx + w;
       at(c, ex, cy, 0, Math.max(0.01, k), () => { c.translate(-ex, -cy); c.beginPath(); c.moveTo(ex - tip * 4, cy - 13); c.lineTo(ex + tip * 26, cy + 10); c.lineTo(ex - tip * 4, cy + 15); c.closePath(); c.lineWidth = 9; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke(); rr(c, bxx, cy - h / 2, w, h, 16, '#fff', 5); c.beginPath(); c.moveTo(ex - tip * 5, cy - 12); c.lineTo(ex + tip * 24, cy + 10); c.lineTo(ex - tip * 5, cy + 14); c.closePath(); c.fillStyle = '#fff'; c.fill(); ln.forEach((q, i) => txt(c, q, bxx + w / 2, cy + (i - (ln.length - 1) / 2) * z * 1.18, z, { body: true })); });
     }
@@ -427,6 +438,7 @@
           const m = (g.menu && g.menu.length ? g.menu : (g.level && g.level.recipes) || []).slice(0, 7); m.forEach((id, i) => dish(c, id, (i - (m.length - 1) / 2) * 104, 112, 88));
         }
       });
+      if (ui.cardAsk && !ui.cardGo) ui.cardAsk(c, ui.cardT, g.boss ? 740 : 722);
     } else { const i = t > 1.4 ? 0 : t > 0.6 ? 1 : 2, st = [2.15, 1.4, 0.6][i], s = ['READY', 'SET', 'COOK!'][i], k = backOut((st - t) / 0.2); c.globalAlpha = i === 2 ? clamp(t / 0.2, 0, 1) : 1; at(c, 800, 470, [-0.05, 0.04, -0.06][i], k * (i === 2 ? 1.25 : 1), () => txt(c, s, 0, 0, 190, { fill: [C.cyan, C.yellow, C.pink][i], lw: 46, max: 1300 })); c.globalAlpha = 1; }
   }
   // ----- next-step arrows: at full strength in every difficulty and every shift, until the player turns them off -----
@@ -616,7 +628,7 @@
       c.restore();
     });
     const ids = [...new Set(own)]; if (ids.length) { txt(c, 'YOUR BUILD', 800, 760, 24); ids.slice(0, 18).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 800 + (i - (Math.min(18, ids.length) - 1) / 2) * 64, 816, 52)); }
-    if (d.picked != null && ui.age - d.at > 1) go('map');
+    if (d.picked != null && ui.age - d.at > 1 && !wipe && !d.left) { d.left = true; if (d.then) d.then(); else go('map'); } // then the next shift (MAX-120)
   };
   const tallyEnd = () => (ui.data.endless ? 1.6 : ui.data.starsN ? 3.6 : 1.1); // nothing to count up? Straight to the buttons
   SCREENS.results = (c) => {
@@ -637,7 +649,7 @@
     statRows(c, d.stats, 900, 496, t - (win ? 2.2 : 0.3));
     if (d.mercy && t > 0.9) { const n = ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[w.id]) || {}).name || 'The boss'; at(c, 1200, 714, -0.015, backOut((t - 0.9) / 0.3), () => { rr(c, -330, -25, 660, 50, 14, C.lime, 5); txt(c, n + ' is filling up! Appetite -' + d.mercy + '% next time', 0, 1, 23, { body: true, max: 630 }); }); }
     const ready = t > tallyEnd() - 0.3, next = d.shift < 2 ? { world: d.world, shift: d.shift + 1 } : d.world < 4 ? { world: d.world + 1, shift: 0 } : null;
-    if (ready && win) { button(c, 'next', d.draft ? 'PICK UPGRADE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (d.draft ? go('draft') : next ? play(next) : go('map'))) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({ world: d.world, shift: d.shift })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
+    if (ready && win) { button(c, 'next', d.draft ? 'CONTINUE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (next ? play(next) : go('map')), next) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({ world: d.world, shift: d.shift })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
     if (ready && !win) { // two big ways straight back in; CHILL carries on with what the boss has already eaten
       button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, right now', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) });
       button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[1].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: onward(d, () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); }) });
