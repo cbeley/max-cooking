@@ -2,24 +2,24 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "51",
+   "value": "115",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "196",
+   "value": "250",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "292",
+   "value": "325",
    "label": "story points done",
-   "small": "of 537 on the board"
+   "small": "of 542 on the board"
   },
   {
-   "value": "65",
+   "value": "70",
    "label": "issues closed",
-   "small": "48 still open"
+   "small": "44 still open"
   },
   {
    "value": "9",
@@ -395,6 +395,20 @@ window.MAKING_OF = {
    "client": "Those are some max numbers! [...] Sadly, we are hitting max tokens!",
    "studio": "The kitchen goes dark until Wednesday, with a goddess waiting in the fridge.",
    "tag": "tokens"
+  },
+  {
+   "when": "2026-12-16 18:41",
+   "title": "The story goes live",
+   "client": "It is FINALLY WEDNESDAY. It has been a painful wait, but Dario has finally blessed us with a token refresh! Let's cook those tokens! I want my story!",
+   "studio": "The goddess came out of the fridge. The whole story now plays between shifts as a visual novel, Encora is final, Rosa puts on her red dress to say hello to her old tag partner, and the duel ONE MORE SECOND sits on the title menu.",
+   "sticker": {
+    "src": "media/stickers/rosa-happy.webp",
+    "size": [
+     334,
+     416
+    ]
+   },
+   "tag": "milestone"
   }
  ]
 };

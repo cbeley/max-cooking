@@ -206,7 +206,7 @@
     'max neutral: You are a pepper.',
     'scorchard angry: I AM A DRAGON!',
     'scorchard sad [show:biscuit]: One beige biscuit, and I taste NOTHING. I ate a candle. I felt only... wax.',
-    'rosa sad: Hello, Scorchy.',
+    'rosa sad [look:evening]: Hello, Scorchy.',
     'scorchard shocked: ...Cuchara? Nobody has called me Scorchy since the night you left me.',
     'rosa neutral: Talk after dinner. Max, use ALL the chilies.');
   scene('boss-2-down',
@@ -350,7 +350,7 @@
     'minnie love: Oh. Oh, that is...',
     'minnie love: Might I have seconds?');
   scene('ending-regulars',
-    'colette love: My review. Ahem. "I finished it, I cried on it, I would like to live in it."',
+    'colette love [look:blouse]: My review. Ahem. "I finished it, I cried on it, I would like to live in it."',
     'mayor happy: I have signed a new law! I even read it! It says DINNER!',
     'bandit smug: Ethel. I went through a ghost\'s trousers for you. Seeing glasses.',
     'ethel love [close]: ...Gerald. You are late.',
@@ -359,7 +359,7 @@
     'encora happy: It has, sweetheart. Keep it. I find I have my hands full.',
     'dennis happy: I have licked the soup. It tastes like being asked.');
   scene('ending',
-    'rosa neutral: Sit, everybody! Glorbulon, not on the moon. Max, who gets the first plate?',
+    'rosa neutral [look:evening]: Sit, everybody! Glorbulon, not on the moon. Max, who gets the first plate?',
     'encora neutral: Oh, skip me, darling. I come second. It is in the job.',
     'max love [show:plate]: First plate. Chipped blue rim. It is yours.',
     'encora shocked: I do not get firsts.',
