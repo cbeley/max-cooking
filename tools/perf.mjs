@@ -3,6 +3,8 @@
 // usage: node tools/perf.mjs [--engine chromium|firefox|webkit] [--dpr 2] [--w 1440 --h 900] [--secs 8] [--worlds 0,1,2,3,4] [--runs 1] [--calm]
 //        node tools/perf.mjs --mem [--minutes 20]       memory over a long endless run (Chromium only; drives the sim faster than real time)
 //        node tools/perf.mjs --cold                     first-seen-sprite hitches: frames right after the sprite cache is emptied
+//        node tools/perf.mjs --ablate [--frames 90]     full cost of a frame (drawing plus the canvas finishing its raster), then the same with one part
+//                                                       switched off at a time: the difference is what that part costs. Frames are driven by hand, so it is precise
 // CAUTION: this container renders in software. Compare numbers between runs here, do not read them as Mac numbers.
 import { createRequire } from 'module';
 import path from 'path';
@@ -62,6 +64,44 @@ if (has('mem')) {
   }, [minutes]);
   for (const r of out) console.log(JSON.stringify(r)); const d = out[out.length - 1].heapMB - out[Math.min(3, out.length - 1)].heapMB;
   console.log(`JS heap change from minute 3 to ${minutes}: ${d >= 0 ? '+' : ''}${d.toFixed(1)} MB (note: canvas/sprite bitmaps are not in the JS heap)`); if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(errs.length ? 1 : 0);
+}
+if (has('ablate')) {
+  // Parts that can be switched off from outside. Each entry: label and a function body run in the page that returns an undo function.
+  const PARTS = {
+    backdrop: "const f = MAX.drawBackdrop; MAX.drawBackdrop = () => {}; return () => (MAX.drawBackdrop = f);",
+    floor: "const f = MAX.drawFloor; MAX.drawFloor = () => {}; return () => (MAX.drawFloor = f);",
+    stations: "const f = MAX.drawStation; MAX.drawStation = () => {}; return () => (MAX.drawStation = f);",
+    chefs: "const f = MAX.drawChef; MAX.drawChef = () => {}; return () => (MAX.drawChef = f);",
+    customers: "const f = MAX.drawCustomer; MAX.drawCustomer = () => {}; return () => (MAX.drawCustomer = f);",
+    boss: "const f = MAX.drawBoss; MAX.drawBoss = () => {}; return () => (MAX.drawBoss = f);",
+    'fx under': "const f = MAX.fx.drawUnder; MAX.fx.drawUnder = () => {}; return () => (MAX.fx.drawUnder = f);",
+    'fx over (particles)': "const f = MAX.fx.drawOver; MAX.fx.drawOver = () => {}; return () => (MAX.fx.drawOver = f);",
+    'fx screen (MAX overlay)': "const f = MAX.fx.drawScreen; MAX.fx.drawScreen = () => {}; return () => (MAX.fx.drawScreen = f);",
+    'hud and menus': "const f = MAX.ui.draw; MAX.ui.draw = () => {}; return () => (MAX.ui.draw = f);",
+    'story scene': "const f = MAX.vn && MAX.vn.draw; if (!f) return () => {}; MAX.vn.draw = () => {}; return () => (MAX.vn.draw = f);",
+  };
+  const n = +arg('frames', 90), { b, pg, errs } = await launch();
+  console.log(`engine=${engine} dpr=${dpr} viewport=${W}x${H}, ${n} frames each, ${has('calm') ? 'calm shift' : 'boss + 2P + fires + MAX MODE + TACO TIME'}; ms per frame including raster`);
+  for (const w of worlds) {
+    await pg.evaluate(([w, calm, f]) => { eval('(' + f + ')')(w, calm); }, [w, has('calm'), BUSY.toString()]); await pg.waitForTimeout(2500);
+    const measure = (body) => pg.evaluate(async ([n, body]) => {
+      MAX.manual = true; const undo = new Function(body)(), cv = document.getElementById('game'), cx = cv.getContext('2d'), out = [];
+      for (let i = 0; i < n + 10; i++) { MAX.fx.update(1 / 60); MAX.ui.update(1 / 60); MAX.update(1 / 60); const t = performance.now(); MAX.draw(); cx.getImageData(0, 0, 1, 1); if (i >= 10) out.push(performance.now() - t); if (i % 15 === 0) await new Promise((r) => setTimeout(r)); }
+      undo(); MAX.manual = false; out.sort((a, b) => a - b); return { med: out[out.length >> 1], p95: out[Math.floor(out.length * 0.95)], canvas: cv.width + 'x' + cv.height };
+    }, [n, body]);
+    // Other processes share the machine: every part is measured against a baseline taken right next to it, in several rounds.
+    const rounds = +arg('rounds', 3), med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], base = [], rows = [];
+    for (const [label, body] of Object.entries(PARTS)) {
+      const on = [], off = [];
+      for (let i = 0; i < rounds; i++) { on.push((await measure('return () => {};')).med); off.push((await measure(body)).med); }
+      base.push(...on); rows.push([label, med(on) - med(off), med(off)]);
+    }
+    const all = await measure('return () => {};');
+    console.log(`${NAMES[w].padEnd(8)} canvas ${all.canvas}  whole frame median ${f1(med(base))} ms (p95 of one run ${f1(all.p95)} ms)`);
+    for (const [label, d, r] of rows) console.log(`         ${label.padEnd(24)} costs ${f1(d).padStart(6)} ms   (${f1(r)} ms without it)`);
+    await pg.evaluate(() => clearInterval(window.__busy));
+  }
+  if (errs.length) console.log('ERRORS', errs.slice(0, 5)); await b.close(); process.exit(errs.length ? 1 : 0);
 }
 if (has('cold')) {
   const { b, pg, errs } = await launch(); await pg.evaluate(INSTRUMENT);
