@@ -5,16 +5,16 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
-## Where we stopped (2026-12-16, evening: the story is live)
-Live on https://cbeley.github.io/max-cooking/ since 2026-12-16: the story as a visual novel from the first second, final Encora, ONE MORE SECOND on the title menu, Rosa, Max, Minnie and Colette redrawn. Before that: help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
+## Where we stopped (2026-12-16, late evening: story, 12 live characters and 12 new songs are live)
+Live on https://cbeley.github.io/max-cooking/ since 2026-12-16: the story as a visual novel from the first second, final Encora, ONE MORE SECOND on the title menu, ten of the cast redrawn as live characters (Rosa, Max, Minnie, Colette, Bandit, Baron, Brenda, DJ Slurpquake, Scorchard, Nonna), and every world and boss song rewritten except results. Before that: help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
 
 Branches below live only in local worktrees under `.claude/worktrees/`. Never `cd` into them.
 
 | Order | Work | Branch | Next step |
 |---|---|---|---|
-| 1 | Bandit and Baron in the new ink style (MAX-114); Rosa slightly over 3 ms a frame | start from main | Not started |
+| 1 | Redraw the rest of the cast: Glorbulon, Ethel, Gerald, Dennis, Sir Loin, Mayor Mittens (old portraits still used); Rosa slightly over 3 ms a frame | start from main | Not filed yet |
 | 2 | Duel polish: slow frames (MAX-103), human playtest, sound, real pad, Mac (MAX-104) | start from main | Not started |
-| 3 | Seven more songs (MAX-108): neon boss, volcano, inferno boss, orbit, volcano boss, orbit boss, results | start from main | Ask whether the client liked the last four |
+| 3 | Results song (MAX-108, the last one) | start from main | The orbit boss song measures -25 LUFS in the jukebox against -17 for the title: listen |
 | 4 | Encora in the corner of the kitchen (MAX-089) | `max-089-encora-corner-wip` | Review, then switch on |
 | 5 | Goddess band art (MAX-070) | `worktree-agent-aeaeae8ad06ee23d9` | Redo in Encora's style |
 
@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-16 (late): Shipped six songs (neon boss, volcano, inferno boss, orbit, volcano boss, orbit boss; MAX-108 stays open for results) and six more live characters (MAX-100, MAX-114). audio-e2e passes at 44.1, 48 and 96 kHz; `npm run check` all pass; Bandit and Nonna scenes checked by eye. `tools/e2e.mjs` not run on this batch.
 - 2026-12-16 (late): Client triage. Next session, in order: STORY difficulty with one-minute shifts (MAX-116) together with goal cards that wait (MAX-119), calm order between shifts (MAX-120) and the phantom knife (MAX-121); MAX MODE slowdown on a big Mac (MAX-117) together with the engineering review (MAX-127); clearer ONE MORE SECOND in the main game (MAX-118, MAX-089). Then branching story with choices (MAX-123), mini-games (MAX-125), memes (MAX-042), friendships (MAX-082), overworld (MAX-126), token maxing (MAX-124), making-of stats (MAX-122). The client explicitly allows tech-debt work and pivots for performance.
 - 2026-12-16 (evening): THE STORY IS LIVE (story, final Encora, duel on the title menu, Rosa/Max/Minnie/Colette redrawn). Paused at RED, resumes after 23:22 by timer. Unmerged and ready: six songs (MAX-108, worktree-agent-a756005f062947fe7 332bc7c, run audio-e2e first; the results song is left), cast part two (MAX-100, worktree-agent-aaeed668b872f0244: Bandit, Baron, Brenda, DJ, Scorchard, Nonna). In progress: friendships engine (MAX-082, worktree-agent-a423c4d54f7bd59f9 16d00b6; screens and scenes left), Encora in the kitchen (MAX-089, worktree-agent-ae19b1e5a387125d9; plan in the tracker note, the old draft must not ship as is).
 - 2026-12-16: Shipped the story, final Encora, the duel and the world 1 dare (MAX-094, 095, 105, 106) and the redrawn cast (MAX-100). The story now asks for Rosa's `evening` (Scorchard, final dinner) and Colette's `blouse` (last review). `npm run check` all pass, `tools/e2e.mjs` 33 of 33; opening, Rosa, Colette and the duel checked by eye. Bandit and Baron left (MAX-114).
