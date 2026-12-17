@@ -23,7 +23,7 @@ Shift numbers are as the player sees them (1-1 to 5-3). Scene keys count from 0,
 |---|---|---|---|
 | **SAY** | Picks what Max says | 2 or 3 order tickets on the rail, in Max's voice | "Hey. Are you okay?" |
 | **TAG** | Picks who answers. Rosa's word: you tag a crew mate in | Tickets with a portrait each | Baron: "Madam. Allow me." |
-| **DO** | Picks an action | Tickets with a verb in capitals | EAT THE BISCUIT |
+| **DO** | Picks an action | Tickets with a verb in capitals | EAT IT (the free biscuit) |
 | **BIG** | A boss becomes an ally or a rival, or the plate is set | Gold tickets, a drum roll, then a stamp | Rematch. Breakfast race. |
 | **TIMED** | Only where the clock is the joke. A fuse burns; running out is an option with its own funny result | A lit fuse on the rail | The Mayor's pen |
 | **COOK** | How you cook a special order decides it | A gold ticket in the shift, with the guest's face | Colette's one-word review |
@@ -85,7 +85,7 @@ flowchart LR
   f --> d[DUEL, only on a<br/>rival option] --> e[next scene, untouched]
 ```
 
-**Why it stays finishable.** Counting today's script (42 scenes, about 290 lines), this design adds about **230 lines**: about 70 inside the 23 choices, 55 callback lines, 25 for the five rival endings to boss fights, 8 for Encora's empty seat in world 5, and about 75 for the endings. That is a good writer session and a half, not a rewrite.
+**Why it stays finishable.** Counting today's script (39 scenes, 261 lines), this design adds about **230 lines**: about 70 inside the 23 choices, 55 callback lines, 25 for the five rival endings to boss fights, 8 for Encora's empty seat in world 5, and about 75 for the endings. That is a good writer session and a half, not a rewrite.
 
 ## 4. What the choices change
 Nothing below is a number on screen. The player feels it through faces, lines, guests and endings.
