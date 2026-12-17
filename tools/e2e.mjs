@@ -38,7 +38,7 @@ async function newSession({ pad = false, ctx = null, w = 1600, h = 900 } = {}) {
   return pg;
 }
 const snap = async (pg, name) => { if (shotDir) await pg.screenshot({ path: path.join(shotDir, name + '.png') }); };
-const state = (pg) => pg.evaluate(() => ({ dbg: [MAX.ui.cardGo, MAX.ui.cardT, MAX.ui.kit.wiping(), MAX.ui.inScene, MAX.game.mode, document.hasFocus()], at: [MAX.game.world, MAX.game.shift, MAX.game.difficulty], vn: MAX.vn.active, screen: MAX.ui.screen, mode: MAX.game && MAX.game.mode, countdown: MAX.ui.countdown, frozen: MAX.game && MAX.game.frozen, over: MAX.game && MAX.game.over }));
+const state = (pg) => pg.evaluate(() => ({ card: [MAX.ui.cardGo, MAX.ui.cardT], wipe: MAX.ui.kit.wiping(), at: [MAX.game.world, MAX.game.shift, MAX.game.difficulty], vn: MAX.vn.active, screen: MAX.ui.screen, mode: MAX.game && MAX.game.mode, countdown: MAX.ui.countdown, frozen: MAX.game && MAX.game.frozen, over: MAX.game && MAX.game.over }));
 async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
   try { await pg.waitForFunction(fn, arg_, { timeout: ms, polling: 50 }); } catch (e) { throw new Error('timeout waiting for ' + what + ' | state=' + JSON.stringify(await state(pg))); }
 }
@@ -391,11 +391,11 @@ if (padPg) await padPg.close();
     const seen = () => p.evaluate(() => [window.__w.join(' '), window.__sc]);
     await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 1010, 806); await click(p, 520, 258); // chill -> COOK, for the next shift
     await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900);
-    must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'cook', 'not on cook'); await click(p, 168, 420); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 0, null, 6000, '1-1'); await waitGo(p); await watch();
+    must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'cook', 'not on cook'); await click(p, 80, 420); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 0, null, 6000, '1-1'); await waitGo(p); await watch();
     await p.evaluate(() => { MAX.game.score = 0; MAX.game.timeLeft = 0.3; }); await waitFor(p, () => MAX.ui.screen === 'results' && MAX.ui.data.starsN === 0, null, 12000, 'lost results'); await p.waitForTimeout(1800);
     await press(p, 'Enter'); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === 0, null, 6000, 'RETRY'); let [w, n] = await seen(); must(w === 'shift results shift' && n === 0, 'lost: ' + w + ', ' + n + ' scenes');
     await waitGo(p); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map');
-    await p.evaluate(() => MAX.ui.kit.play({ world: 0, shift: 1, endless: true })); await waitGo(p); await watch(); // the endless door needs a finished campaign; the rest is real input
+    await waitFor(p, () => !MAX.ui.kit.wiping(), null, 3000, 'the wipe'); await p.waitForTimeout(400); await p.evaluate(() => MAX.ui.kit.play({ world: 0, shift: 1, endless: true })); await waitGo(p); await watch(); // the endless door needs a finished campaign; the rest is real input
     await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 2000, 'pause'); await p.waitForTimeout(500); await click(p, 520, 696); // CLOSE UP
     await waitFor(p, () => MAX.ui.screen === 'results' && MAX.ui.data.endless, null, 8000, 'endless results'); await p.waitForTimeout(1800); await snap(p, '22-endless-results');
     if (await p.evaluate(() => !!MAX.ui.data.name)) { await press(p, 'KeyA'); await press(p, 'KeyB'); await press(p, 'KeyC'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'endless', null, 6000, 'the wall'); }
