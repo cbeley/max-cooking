@@ -38,7 +38,7 @@ async function newSession({ pad = false, ctx = null, w = 1600, h = 900 } = {}) {
   return pg;
 }
 const snap = async (pg, name) => { if (shotDir) await pg.screenshot({ path: path.join(shotDir, name + '.png') }); };
-const state = (pg) => pg.evaluate(() => ({ at: [MAX.game.world, MAX.game.shift, MAX.game.difficulty], vn: MAX.vn.active, screen: MAX.ui.screen, mode: MAX.game && MAX.game.mode, countdown: MAX.ui.countdown, frozen: MAX.game && MAX.game.frozen, over: MAX.game && MAX.game.over }));
+const state = (pg) => pg.evaluate(() => ({ dbg: [MAX.ui.cardGo, MAX.ui.cardT, MAX.ui.kit.wiping(), MAX.ui.inScene, MAX.game.mode, document.hasFocus()], at: [MAX.game.world, MAX.game.shift, MAX.game.difficulty], vn: MAX.vn.active, screen: MAX.ui.screen, mode: MAX.game && MAX.game.mode, countdown: MAX.ui.countdown, frozen: MAX.game && MAX.game.frozen, over: MAX.game && MAX.game.over }));
 async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
   try { await pg.waitForFunction(fn, arg_, { timeout: ms, polling: 50 }); } catch (e) { throw new Error('timeout waiting for ' + what + ' | state=' + JSON.stringify(await state(pg))); }
 }
@@ -83,8 +83,8 @@ async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift 
 }
 /** The shift card waits for a press (MAX-119): read it, press Space, then READY SET COOK. */
 async function waitGo(pg, key = 'Space') {
-  await waitFor(pg, () => MAX.ui.cardWaits || (MAX.ui.countdown <= 0 && !MAX.game.frozen && MAX.game.mode === 'play'), null, 12000, 'the shift card');
-  if (await pg.evaluate(() => MAX.ui.cardWaits)) { await pg.waitForTimeout(700); await press(pg, key); }
+  await waitFor(pg, () => MAX.ui.cardWaits || (!MAX.ui.screen && !MAX.ui.kit.wiping() && !MAX.vn.active && MAX.ui.countdown <= 0 && !MAX.game.frozen && MAX.game.mode === 'play'), null, 12000, 'the shift card'); // not the menu's idle game under a wipe
+  if (await pg.evaluate(() => MAX.ui.cardWaits)) { await waitFor(pg, () => !MAX.ui.cardWaits || MAX.ui.cardT > 1.2, null, 8000, 'the prompt on the shift card'); await press(pg, key); } // a player presses once the prompt shows
   await waitFor(pg, () => MAX.ui.countdown <= 0 && !MAX.game.frozen && MAX.game.mode === 'play', null, 12000, 'countdown to finish');
 }
 /** Reads every scene that is on, one after the other, by pressing Space (or clicking) like a player. Returns the keys it saw. */
