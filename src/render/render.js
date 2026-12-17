@@ -62,7 +62,7 @@
   const so = {}; // reused options object
   function drawStation(c, g, st) {
     const it = st.item, lit = g.chefs.some((h) => h.target === st && h.targetOk && !h.loose); c.save(); c.translate(st.x, st.y);
-    so.t = now + st.id * 0.37; so.world = g.worldId; so.p = it && it.p ? it.p : st.p; so.active = !!(S.COOKERS[st.type] && it && !it.burnt && st.fire <= 0) || (st.type === 'board' && !!it); so.fire = st.fire; so.ing = st.ing; so.dir = st.dir; so.empty = st.type === 'extinguisher' && !it; so.taken = so.empty; so.l = st.joinL; so.r = st.joinR;
+    so.t = now + st.id * 0.37; so.world = g.worldId; so.p = it && it.p ? it.p : st.p; so.active = !!(S.COOKERS[st.type] && it && !it.burnt && st.fire <= 0) || S.boardBusy(st); so.fire = st.fire; so.ing = st.ing; so.dir = st.dir; so.empty = st.type === 'extinguisher' && !it; so.taken = so.empty; so.l = st.joinL; so.r = st.joinR;
     if (st.warn > 0 || st.flare > 0) { c.globalAlpha = 0.4 + 0.3 * Math.sin(now * 16); c.fillStyle = st.flare > 0 ? '#ff6a1f' : '#ffd21f'; c.beginPath(); c.arc(0, -12, 62, 0, TAU); c.fill(); c.globalAlpha = 1; }
     MAX.drawStation(c, st.type, so);
     if (it && st.type !== 'extinguisher' && !(st.type === 'oven' && !it.burnt && st.fire <= 0)) { const k = popScale(st), y = st.type === 'pot' ? -26 : -18; c.save(); c.translate(0, y); c.scale(k, 2 - k); drawItem(c, it, st.type === 'counter' ? 56 : 50); c.restore(); }

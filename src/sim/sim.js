@@ -35,6 +35,8 @@
   const newFood = (ing, state) => ({ uid: uid++, kind: 'food', ing, state: state || 'raw', q: null, p: 0, cooker: null, chop: 0, crits: 0, burnt: false });
   const newPlate = () => ({ uid: uid++, kind: 'plate', parts: [], dish: null });
   const choppable = (f) => !!f && f.kind === 'food' && !f.burnt && f.state === 'raw' && legal(f.ing, 'chopped') && !f.cooker;
+  /** The knife moves only while somebody is really chopping (or a Robo-Chop arm is): no phantom knife (MAX-121). */
+  const boardBusy = (st) => !!st && st.type === 'board' && st.fire <= 0 && choppable(st.item) && ((st.chopBy != null && g.t - st.chopBy < 0.25) || g.mods.autoChop > 0);
   const cookable = (f, type) => f.kind === 'food' && !f.burnt && !!COOKERS[type] && (f.cooker ? f.cooker === type && f.p < 1 : legal(f.ing, after(f, type)));
   function dishFor(keys) {
     for (const id of g.level.recipes) { const parts = MAX.RECIPES[id].parts; if (parts.length === keys.length && parts.every((k) => keys.indexOf(k) >= 0)) return id; }
@@ -666,5 +668,5 @@
   }
 
   MAX.DIFFICULTY = DIFFICULTY;
-  MAX.sim = { T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
+  MAX.sim = { T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
 })();

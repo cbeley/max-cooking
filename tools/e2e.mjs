@@ -174,6 +174,16 @@ await step('hand-play 1-1 with real keys until >= 2 dishes served', async () => 
   must(served >= 2, 'only served ' + served + ' dishes in 90s; score=' + await pg.evaluate(() => MAX.game.score));
   return 'served ' + served;
 });
+await step('the phantom knife (MAX-121): walk away mid-chop and the knife stops, progress waits', async () => {
+  const mid = () => MAX.game.stations.some((s) => s.type === 'board' && s.item && MAX.sim.choppable(s.item) && s.item.chop > 0.15 && s.item.chop < 0.75 && MAX.sim.boardBusy(s));
+  await play(pg, { until: mid, maxMs: 90000 }); must(await pg.evaluate(mid), 'never caught a chop half done');
+  const away = await pg.evaluate(() => { const c = MAX.game.chefs[0]; return Math.abs(c.fx) > Math.abs(c.fy) ? (c.fx > 0 ? 'KeyA' : 'KeyD') : c.fy > 0 ? 'KeyW' : 'KeyS'; });
+  await releaseAll(pg); await pg.keyboard.down(away); await pg.waitForTimeout(500); await pg.keyboard.up(away); await pg.waitForTimeout(350);
+  const look = () => { const b = MAX.game.stations.find((s) => s.type === 'board' && s.item && MAX.sim.choppable(s.item) && s.item.chop > 0); return b ? { busy: MAX.sim.boardBusy(b), chop: b.item.chop, act: MAX.game.chefs[0].chopT } : null; };
+  const a = await pg.evaluate(look); await pg.waitForTimeout(1200); const b = await pg.evaluate(look); await snap(pg, '04b-phantom-knife');
+  must(a && b, 'the half-chopped food went missing'); must(!a.busy && !b.busy, 'the knife is still moving: ' + JSON.stringify(b)); must(a.chop === b.chop && b.act === 0, 'it kept chopping by itself: ' + JSON.stringify([a, b]));
+  return 'left at ' + Math.round(b.chop * 100) + '%';
+});
 await step('pause (Escape) and resume (mouse RESUME button)', async () => {
   await press(pg, 'Escape'); await waitFor(pg, () => MAX.game.mode === 'pause' && MAX.ui.screen === 'pause', null, 2000, 'pause');
   const t0 = await pg.evaluate(() => MAX.game.t); await pg.waitForTimeout(600); const t1 = await pg.evaluate(() => MAX.game.t); must(t1 === t0, 'clock advanced while paused'); await snap(pg, '05-pause');
