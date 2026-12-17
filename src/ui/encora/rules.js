@@ -11,7 +11,7 @@ export const ACTS = {
 };
 /** The engine events she watches. */
 export const EVENTS = ['shiftstart', 'pull', 'burnt', 'fire', 'combo', 'serve', 'taco_in', 'taco_catch', 'customer_lost', 'wrong', 'maxstart', 'shiftend'];
-export const IGNORED = 30; // seconds without a MAX pull or a combo before she sulks
+export const IGNORED = 45; // seconds without a MAX pull, a combo or a PERFECT or MAX plate before she sulks
 
 export function makeKitchen(o = {}) {
   const her = create({ seed: o.seed || 9 }), S = { her, sauce: 0, pulls: 0, busy: 0, rank: 0, act: '', t: 0, hot: 0, hop: 0, lean: 0, sulk: 0, since: 0, mood: 'neutral', said: null };
@@ -27,6 +27,7 @@ export function makeKitchen(o = {}) {
     if (evt === 'pull') { if (d.q === 'max' && !d.dare) { S.since = 0; S.pulls++; const was = S.sauce; S.sauce = Math.min(5, Math.floor(S.pulls / 3)); if (S.sauce > was) { S.react('sauced'); return 'sauced'; } S.react('pullMax'); } else if (d.q === 'perfect') S.react('pullPerfect'); return null; }
     if (evt === 'burnt') { if (!d.dare) S.react('burnt'); return null; } if (evt === 'fire') { S.hot = 6; S.react('fire'); return null; }
     if (evt === 'combo') { if (d.n >= 3 && d.n % 3 === 0) { S.since = 0; S.react('combo'); } return null; }
+    if (evt === 'serve' && (d.q === 'max' || d.q === 'perfect')) S.since = 0;
     const one = { serve: d.q === 'max' ? 'serveMax' : null, taco_in: 'tacoIn', taco_catch: 'taco', customer_lost: 'lost', wrong: 'wrong', maxstart: 'maxstart', shiftend: 'end' }[evt]; if (one) S.react(one); return null;
   };
   /** game is read only: { combo, maxT, chefs }. dare: { tell 0..1 } while a dare is on. Returns 'ignored' when she starts to sulk. */
