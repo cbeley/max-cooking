@@ -243,6 +243,15 @@
       "title": "The raccoon counter",
       "studio": "The making-of page counts the word 'raccoon' in the source code. A comment in Bandit the fox's file said 'never a raccoon', which would have broken the streak. It now says 'never the other one'. The counter reads 0.",
       "tag": "legend"
+    },
+    {
+      "when": "2026-12-17 16:45",
+      "title": "The crew that slept in",
+      "client": "Did you all run away?! Tokens refreshed a while ago!",
+      "studio": "The manager forgot to set the wake-up alarm before the last pause, so the whole crew slept through a full tank. The alarm now comes first, before anyone lies down.",
+      "sticker": "baron-shocked",
+      "stamp": "Our fault",
+      "tag": "tokens"
     }
   ]
 }
