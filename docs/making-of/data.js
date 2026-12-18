@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "356",
+   "value": "368",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "407",
+   "value": "412",
    "label": "story points done",
-   "small": "of 644 on the board"
+   "small": "of 646 on the board"
   },
   {
-   "value": "88",
+   "value": "89",
    "label": "issues closed",
    "small": "47 still open"
   },
@@ -40,12 +40,12 @@ window.MAKING_OF = {
  "tokens": {
   "stats": [
    {
-    "value": "6",
+    "value": "7",
     "label": "active cooking days",
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "5.6",
+    "value": "5.7",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,9 +55,9 @@ window.MAKING_OF = {
     "small": "from Monday 2:20 AM to Wednesday 6:22 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "13",
+    "value": "14",
     "label": "times we ran dry and came back",
-    "small": "14 bursts of cooking, 13 naps in between, 13 glorious comebacks"
+    "small": "15 bursts of cooking, 14 naps in between, 14 glorious comebacks"
    },
    {
     "value": "31 min",
@@ -66,8 +66,8 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 562,
-   "nap": 8038
+   "cook": 612,
+   "nap": 8270
   },
   "log": [
    {
@@ -177,9 +177,17 @@ window.MAKING_OF = {
    {
     "start": "2026-12-17 21:49",
     "startAt": 29959069,
-    "mins": 53,
-    "commits": 7,
-    "last": "Merge token maxing, making-of stats and the duel bubble fix (MAX-122, 124, 134)",
+    "mins": 70,
+    "commits": 11,
+    "last": "Release: token maxing, making-of stats, duel bubble (MAX-122, 124, 134)",
+    "napAfter": 232
+   },
+   {
+    "start": "2026-12-18 02:51",
+    "startAt": 29959371,
+    "mins": 33,
+    "commits": 8,
+    "last": "Contact sheet of the last six live characters beside Encora (MAX-129)",
     "napAfter": null
    }
   ]
