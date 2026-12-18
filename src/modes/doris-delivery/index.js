@@ -7,7 +7,7 @@ import { newGame, tick, act, ready, reach, PLAY, FLIGHT, HATCH, RING, ROAD } fro
 const OUT = '#2b1030', { sin, cos, PI, max, min } = Math;
 const M = () => window.MAX || {};
 let DISHES = null, PEOPLE = null;
-const dishes = () => DISHES || (DISHES = Object.values(M().RECIPES || {}).filter((r) => r.world === 0).map((r) => r.id).concat(['smash']));
+const dishes = () => DISHES || (DISHES = Object.values(M().RECIPES || {}).filter((r) => r.world === 'diner').map((r) => r.id).concat(['smash']));
 const people = () => PEOPLE || (PEOPLE = Object.keys((M().art || {}).customer || {}).filter((id) => !/cat|ghost|minnie|colette/i.test(id)));
 
 function sky(c, g) {

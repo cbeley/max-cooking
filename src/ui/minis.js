@@ -9,13 +9,18 @@ export const MINIS = {
   doris: { mode: 'dorisDelivery', who: 'brenda', title: 'DORIS DELIVERY', how: 'One button. Thirty seconds. No brakes.', world: 1, shift: 0, music: 'diner', col: ['#ff8a1f', '#ffa64d'], rays: C.pink,
     say: { ask: 'BREAKER BREAKER! Doris has a breakfast run and no plate-flinger. Hop in the back, buddy!', rival: 'Rematch on wheels, buddy! I drive, you fling. Fling faster than I talk. Ha!',
       win: 'TEN-FOUR! Best flinger on the CB! Doris honked twice. She never honks twice.', ok: 'Road pancakes are still pancakes, buddy. Doris had a ball. Again sometime!', skip: 'No sweat. Doris will idle right here. Loudly. Ten-four.' } },
+  mangia: { mode: 'mangia', who: 'nonna', title: 'MANGIA', how: 'Left and right. Mouth open. Get ROUND.', world: 3, shift: 2, music: 'volcano', col: ['#ff6a3d', '#ff8a5e'], rays: C.red,
+    say: { ask: 'You go to bring my girl home? On an EMPTY stomach? Sit. No, stand. Open. MANGIA!', rival: 'You said it did not need salt. Fine. Then you eat it ALL, plain. Open!',
+      win: 'Good. NOW you are a person. Go. Bring her home. Take a dumpling for the road.', ok: 'Half on the floor. Is fine. The floor was also looking thin.', skip: 'No time? I pack you eleven dumplings. For the road. Do not argue.' } },
 };
-const RIVAL = { doris: 'brenda' };
+const RIVAL = { doris: 'brenda', mangia: 'nonna' };
 const MOOD = { ask: 'happy', rival: 'smug', win: 'love', ok: 'happy', skip: 'smug' };
-const key = (id) => 'mini-' + id;
+const key = (id) => 'mini-' + id, nextOf = (m) => (m.shift === 2 ? [m.world + 1, 0] : [m.world, m.shift + 1]);
+/** Its shift is cleared and the one after it is not played yet. */
+const between = (m) => MAX.progress.stars(m.world, m.shift) > 0 && MAX.progress.stars(...nextOf(m)) === 0;
 /** Due on the map: right after its shift, before the next one is played, never for bots, once per save. */
-function due(id) { const m = MINIS[id]; return !story.silent() && !story.seen(key(id)) && story.seen(m.world + '-' + m.shift + '-post') && MAX.progress.stars(m.world, m.shift) > 0 && MAX.progress.stars(m.world, m.shift + 1) === 0; }
-for (const id of Object.keys(MINIS)) { const m = MINIS[id]; story.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story.silent() && !story.seen(key(id)) && MAX.progress.stars(m.world, m.shift + 1) === 0); }
+function due(id) { const m = MINIS[id]; return !story.silent() && !story.seen(key(id)) && story.seen(m.world + '-' + m.shift + '-post') && between(m); }
+for (const id of Object.keys(MINIS)) { const m = MINIS[id]; story.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story.silent() && !story.seen(key(id)) && MAX.progress.stars(...nextOf(m)) === 0); }
 story.on('map', () => { if (ui.age < 0.9 || K.wiping() || vn.active) return; for (const id of Object.keys(MINIS)) if (due(id)) { story.book().seen[key(id)] = 1; MAX.save.commit(); K.go('mini', { id, say: 'ask' }); return; } });
 
 /** Opens a mini-game under the wipe, and calls back(result) under the same wipe when it closes. */
