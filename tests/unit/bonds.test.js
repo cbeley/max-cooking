@@ -3,13 +3,16 @@
 import { describe, expect, test } from 'vitest';
 import { loadGame, makeStorage } from '../helpers/load.mjs';
 
-const MAX = loadGame(), { bonds: E, BONDS: B, BOND_RULES: R } = MAX;
+const MAX = loadGame(), { bonds: E, BOND_RULES: R } = MAX, B = E.all; // the cast's MAX.BONDS and the band's (MAX-133)
 /** A pretend campaign: the shifts named have a star. */
 const camp = (...keys) => ({ cleared: (k) => keys.includes(k) });
 const ALL = [];
 for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) ALL.push(w + '-' + s);
 const upTo = (k) => camp(...ALL.slice(0, ALL.indexOf(k) + 1));
 const NONE = camp();
+/** The same campaign, with these band members met (MAX-133). metAll: the whole band. */
+const meet = (ctx, ...who) => Object.assign({}, ctx, { met: (w) => who.includes(w) });
+const metAll = (ctx) => meet(ctx, ...Object.keys(MAX.PANTHEON.cast));
 const likeOf = (who) => B[who].likes[0];
 const other = (...who) => Object.keys(MAX.RECIPES).find((r) => who.every((w) => r !== B[w].favourite && !B[w].likes.includes(r)));
 
@@ -86,7 +89,7 @@ describe('hearts and the campaign', () => {
     for (const who of E.ids) { const st = E.fresh(); st.pts[who] = 999; st.opened[who] = 4; expect(E.heart(st, who, upTo('4-1')).state, who).not.toBe('ready'); }
   });
   test('nobody can be seated before they join', () => {
-    for (const who of E.ids) { const j = B[who].joins; if (!j) { expect(E.joined(who, NONE)).toBe(true); continue; } expect(E.joined(who, upTo(ALL[ALL.indexOf(j) - 1] || 'x'))).toBe(false); expect(E.joined(who, upTo(j))).toBe(true); }
+    for (const who of E.ids) { const j = B[who].joins; if (!j) { expect(E.joined(who, NONE)).toBe(true); continue; } expect(E.joined(who, metAll(upTo(ALL[ALL.indexOf(j) - 1] || 'x')))).toBe(false); expect(E.joined(who, metAll(upTo(j))), who).toBe(true); }
   });
 });
 
@@ -185,5 +188,48 @@ describe('the save', () => {
   test('earned titles and looks are kept', () => {
     const st = Object.assign(E.fresh(), { opened: { rosa: 2, encora: 4 }, title: 'title-tomato', looks: { encora: 'apron' }, seat: 'rosa' });
     expect(E.tidy(st)).toMatchObject({ title: 'title-tomato', looks: { encora: 'apron' }, seat: 'rosa' });
+  });
+});
+
+describe('the band (MAX-133): the Five Courses as friends', () => {
+  const G = MAX.PANTHEON, five = G.friends;
+  test('they come after the cast, in the order the player meets them, and MAX.BONDS stays the cast', () => {
+    expect(E.ids.slice(-five.length)).toEqual(five);
+    expect(five).toEqual(['midnight', 'umami', 'hangry', 'flambe', 'mise']);
+    for (const who of five) { expect(E.band(who)).toBe(true); expect(MAX.BONDS[who]).toBeUndefined(); expect(B[who]).toBe(G.bonds[who]); }
+    expect(E.band('rosa')).toBe(false);
+  });
+  test('each knocks once her shift is cleared, in meeting order, until she has been met', () => {
+    expect(E.due(upTo('0-1'))).toEqual([]);
+    expect(E.due(upTo('0-2'))).toEqual(['midnight']);
+    expect(E.due(upTo('1-2'))).toEqual(['midnight', 'umami']);
+    expect(E.due(meet(upTo('1-2'), 'midnight'))).toEqual(['umami']);
+    expect(E.due(meet(upTo('4-2'), 'midnight', 'umami', 'hangry', 'flambe'))).toEqual(['mise']);
+    expect(E.due(metAll(upTo('4-2')))).toEqual([]);
+  });
+  test('Al is not a friend yet: he never knocks, and nobody waits for him', () => {
+    expect(E.ids).not.toContain('al'); expect(E.due(upTo('4-2'))).not.toContain('al');
+  });
+  test('nobody from the band sits at the counter before she is met', () => {
+    const st = E.fresh(); st.seat = 'midnight';
+    expect(E.seats(st, upTo('4-2'), null).filter((w) => w && E.band(w))).toEqual([]);
+    expect(E.joined('midnight', upTo('4-2'))).toBe(false);
+    expect(E.seats(st, meet(upTo('4-2'), 'midnight'), null)[0]).toBe('midnight');
+  });
+  test('a heart waits while a band member who speaks in it has not been met', () => {
+    const i = B.hangry.hearts.findIndex((h) => h.scene.some((l) => l.who === 'mise')); expect(i).toBeGreaterThan(-1);
+    const st = E.fresh(); st.pts.hangry = 999; st.opened.hangry = i;
+    expect(E.heart(st, 'hangry', meet(upTo('4-2'), 'hangry')).state).toBe('story');
+    expect(E.ready(st, meet(upTo('4-2'), 'hangry'))).not.toContain('hangry');
+    expect(E.heart(st, 'hangry', meet(upTo('4-2'), 'hangry', 'mise')).state).toBe('ready');
+  });
+  test('her own first heart cannot open before her meet scene, even with points', () => {
+    for (const who of five) { const st = E.fresh(); st.pts[who] = 999; expect(E.heart(st, who, upTo('4-2')).state, who).toBe('story'); expect(E.heart(st, who, metAll(upTo('4-2'))).state, who).toBe('ready'); }
+  });
+  test('the saved seat gives her perk once her third heart is open, and the save keeps her', () => {
+    const st = Object.assign(E.fresh(), { seat: 'flambe', pts: { flambe: 40 }, opened: { flambe: 3 } }), ctx = metAll(upTo('4-2'));
+    expect(E.perk(st, ctx)).toBe('perk-flambe');
+    expect(E.perk(st, upTo('4-2'))).toBe(null); // not met: not seated
+    expect(E.tidy(st)).toMatchObject({ seat: 'flambe', pts: { flambe: 40 }, opened: { flambe: 3 } });
   });
 });

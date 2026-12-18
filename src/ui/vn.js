@@ -21,8 +21,11 @@
 
   // ---- Who they are -------------------------------------------------------------------------------------
   // v: pitch of the typing blips. eye: height of the eyes above the bottom of the portrait, to frame the face. s: size next to the others. side: where they like to stand.
+  // y: how far below the line they stand (Midnight's hair is a cloud: standing lower keeps her magnet letters off the LOG button).
   const ACT = {
     max: { v: 430, eye: 255, side: 0 }, rosa: { v: 310, eye: 326, side: 0 }, baron: { v: 170, eye: 240, side: 0 }, bandit: { v: 270, eye: 260, side: 0, s: 0.95 }, encora: { v: 370, eye: 328, side: 1, s: 1.05 }, minnie: { v: 560, eye: 249, side: 1, s: 1.14 }, brenda: { v: 190, eye: 340, side: 1, s: 1.06 }, dj: { v: 500, eye: 270, side: 1, s: 1.04 },
+    // The Five Courses (MAX-133). Hangry is the tallest, Flambe the shortest, Mise sits on her throne of drawers. Below 220 the blips buzz.
+    midnight: { v: 205, eye: 312, side: 1, s: 0.92, y: 34 }, umami: { v: 265, eye: 340, side: 1, s: 1.04 }, hangry: { v: 200, eye: 342, side: 1, s: 1.08 }, flambe: { v: 540, eye: 314, side: 1, s: 0.95 }, mise: { v: 410, eye: 316, side: 1, s: 1.0 },
     scorchard: { v: 150, eye: 284, side: 1, s: 1.04 }, nonna: { v: 230, eye: 257, side: 1, s: 1.04 }, glorbulon: { v: 95, eye: 267, side: 1, s: 1.08 }, ethel: { v: 470, eye: 257, side: 1, s: 0.94 }, gerald: { v: 250, eye: 265, side: 1 }, colette: { v: 340, eye: 322, side: 1 }, dennis: { v: 620, eye: 286, side: 1 }, loin: { v: 180, eye: 260, side: 1 }, mayor: { v: 290, eye: 260, side: 1 },
   };
   const castOf = (who) => {
@@ -258,7 +261,7 @@
     const sway = still ? 0 : p.mood === 'tipsy' ? Math.sin(ui.t * 1.7) * 0.03 : Math.sin(ui.t * 0.9 + a.v) * 0.005, sq = still ? 0 : clamp(-p.vh / 9000, -0.05, 0.05); if (!live) c.rotate(sway + (on ? (right ? -0.012 : 0.012) : 0) + p.lean * (right ? -0.02 : 0.02)); c.scale(s * (1 - sq - breathe), s * (1 + sq + breathe));
   }
   /** Where they stand this frame. */
-  const spot = (p) => ({ x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0), y: BASE - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * 0.6) });
+  const spot = (p) => ({ x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0), y: BASE + (actOf(p.who).y || 0) - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * 0.6) });
   function figure(c, p) {
     const on = q.on === p.seat && p.gone == null, s = SCALE * (actOf(p.who).s || 1); c.scale(facing(p) && !castOf(p.who).noFlip ? -s : s, s);
     person(c, p.who, { t: ui.t, mood: p.mood, talk: on ? q.talk : 0, look: q.looks[p.who], ghost: on ? 1 : 0 });
@@ -291,7 +294,7 @@
   }
   /** Manga marks beside the head. */
   function emote(c, p) {
-    const e = p.emote, d = p.seat ? -1 : 1, s = (actOf(p.who).s || 1), x = p.x + d * 205 * s, y = BASE - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / 0.25), t = reduced() ? 0 : ui.t, line = (col, w) => { c.lineCap = c.lineJoin = 'round'; c.lineWidth = w + 12; c.strokeStyle = OUT; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+    const e = p.emote, d = p.seat ? -1 : 1, s = (actOf(p.who).s || 1), x = p.x + d * 205 * s, y = BASE + (actOf(p.who).y || 0) - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / 0.25), t = reduced() ? 0 : ui.t, line = (col, w) => { c.lineCap = c.lineJoin = 'round'; c.lineWidth = w + 12; c.strokeStyle = OUT; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
     const heart = (hx, hy, r) => at(c, hx, hy, 0, r, () => { c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-18, -3, -9, -16, 0, -6); c.bezierCurveTo(9, -16, 18, -3, 0, 9); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.fillStyle = '#ff4f8e'; c.fill(); });
     at(c, x, y, 0, Math.max(0.01, k), () => {
       if (e.kind === 'bang') at(c, 0, 0, d * 0.16 + Math.sin(t * 24) * 0.04, 1, () => txt(c, '!', 0, 0, 150, { fill: C.yellow, lw: 30 }));
