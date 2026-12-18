@@ -41,6 +41,77 @@ export function readMoments(text = fs.readFileSync(path.join(home, 'moments.json
 const minutes = (when) => Date.parse(when.replace(' ', 'T') + 'Z') / 60000;
 const pacific = (date) => new Date(date).toLocaleString('sv-SE', { timeZone: 'America/Los_Angeles' }).slice(0, 16);
 
+/**
+ * The studio's sleep schedule (MAX-122, MAX-124). The studio runs on a tank of tokens that refills every five hours; it burns
+ * the tank in well under an hour, then waits. How we know when it was awake: every commit, and every client message in
+ * moments.json, is a sign of life. Signs closer together than NAP belong to one burst of cooking; a silence of NAP or more
+ * is a nap. Why not the fuel logs that tools/fuel.py reads? They are Claude Code's own logs on one Mac, outside the
+ * repository, and the website is built on GitHub, where only git exists. Checked on 2026-12-17: the 13 bursts found
+ * here started within minutes of the 13 five-hour windows `python3 tools/fuel.py -v` lists.
+ * The gauge also logged 3 real "you hit your limit" errors; the rest of the time the studio stopped itself at RED
+ * (docs/STUDIO.md), so a nap here means "out of fuel, or saving the last of it", and some nights also "the client is asleep".
+ * signs: [{ when: 'YYYY-MM-DD HH:MM' Pacific, say?: commit subject }]
+ */
+export const NAP = 120;
+export function bursts(signs) {
+  const list = [];
+  for (const s of [...signs].sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0))) {
+    const last = list.at(-1), at = minutes(s.when);
+    if (!last || at - last.endAt >= NAP) list.push({ start: s.when, end: s.when, startAt: at, endAt: at, commits: 0, last: '' });
+    const b = list.at(-1);
+    b.end = s.when;
+    b.endAt = at;
+    if (s.say != null) {
+      b.commits++;
+      b.last = s.say;
+    }
+  }
+  return list.map((b, i) => ({ start: b.start, startAt: b.startAt, mins: b.endAt - b.startAt, commits: b.commits, last: b.last, napAfter: list[i + 1] ? list[i + 1].startAt - b.endAt : null }));
+}
+
+const days = (min) => Math.round(min / 144) / 10;
+const clock = (at) => new Date(at * 60000).toLocaleString('en-US', { timeZone: 'UTC', weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(',', '');
+
+/** The token maxing numbers, the cooking-versus-napping bar and the log, from the bursts. */
+export function tokenMaxing(list) {
+  if (list.length < 2) return null;
+  const cook = list.reduce((n, b) => n + b.mins, 0),
+    naps = list.filter((b) => b.napAfter != null),
+    nap = naps.reduce((n, b) => n + b.napAfter, 0),
+    long = naps.reduce((a, b) => (b.napAfter > a.napAfter ? b : a)),
+    wake = list[list.indexOf(long) + 1],
+    mid = [...list.map((b) => b.mins)].sort((a, b) => a - b)[list.length >> 1],
+    date = (at) => new Date(at * 60000).toISOString().slice(0, 10),
+    on = new Set(list.flatMap((b) => [date(b.startAt), date(b.startAt + b.mins)])),
+    stat = (value, label, small) => ({ value: String(value), label, small });
+  return {
+    stats: [
+      stat(on.size, 'active cooking days', 'days on which the kitchen was open at all, even for twenty minutes'),
+      stat(days(nap), 'days waiting for the sweet sweet token refresh', `every silence of ${NAP / 60} hours or more, added up. Some of it was the client asleep. We cannot tell which part`),
+      stat(Math.round(long.napAfter / 60) + ' h', 'the longest nap', `from ${clock(long.startAt + long.mins)} to ${clock(wake.startAt)}. The kitchen stayed dark the whole time`),
+      stat(naps.length, 'times we ran dry and came back', `${list.length} bursts of cooking, ${naps.length} naps in between, ${naps.length} glorious comebacks`),
+      stat(mid + ' min', 'from wake-up to empty tank', 'the median burst of cooking. Then: nap'),
+    ],
+    bar: { cook, nap },
+    log: list,
+  };
+}
+
+/** Every commit and every client message, as signs of life. Null without the full git history (a zip, a shallow clone). */
+function signsOf(moments) {
+  try {
+    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }).trim();
+    if (git('rev-parse', '--is-shallow-repository') !== 'false') return null;
+    const commits = git('log', '--format=%aI%x09%s').split('\n').map((line) => {
+      const [at, ...say] = line.split('\t');
+      return { when: pacific(at), say: say.join('\t') };
+    });
+    return commits.concat(moments.map((m) => ({ when: m.when })));
+  } catch {
+    return null;
+  }
+}
+
 /** Everything here is counted. What cannot be counted (a zip without git, a shallow clone) is left out. */
 async function countNumbers(moments) {
   const list = [],
@@ -99,7 +170,8 @@ export function sitePage(html, repository) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const moments = readMoments(),
-    data = { numbers: await countNumbers(moments), moments },
+    signs = signsOf(moments),
+    data = { numbers: await countNumbers(moments), tokens: signs && tokenMaxing(bursts(signs)), moments },
     site = process.argv.indexOf('--site');
   fs.writeFileSync(path.join(home, 'data.js'), dataScript(data));
   if (site > 0) {
@@ -109,5 +181,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     fs.cpSync(path.join(home, 'media'), path.join(dir, 'media'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), sitePage(fs.readFileSync(path.join(home, 'index.html'), 'utf8'), process.env.GITHUB_REPOSITORY || 'cbeley/max-cooking'));
   }
-  console.log(`making-of: ${moments.length} moments, ${data.numbers.map((n) => `${n.value} ${n.label}`).join(', ')}`);
+  console.log(`making-of: ${moments.length} moments, ${data.numbers.concat(data.tokens ? data.tokens.stats : []).map((n) => `${n.value} ${n.label}`).join(', ')}`);
 }
