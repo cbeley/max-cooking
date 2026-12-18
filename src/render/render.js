@@ -68,6 +68,7 @@
     if (it && st.type !== 'extinguisher' && !(st.type === 'oven' && !it.burnt && st.fire <= 0)) { const k = popScale(st), y = st.type === 'pot' ? -26 : -18; c.save(); c.translate(0, y); c.scale(k, 2 - k); drawItem(c, it, st.type === 'counter' ? 56 : 50); c.restore(); }
     else if (it && st.type === 'oven') { c.save(); c.translate(0, -24); c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.fillStyle = 'rgba(43,16,48,.55)'; c.fill(); drawItem(c, it, 40); c.restore(); }
     if (st.warn > 0) txt(c, '!', 0, -100 + Math.sin(now * 18) * 5, 44, '#ffd21f'); else if (st.flare > 0) txt(c, 'x2', 34, -70, 20, '#ff9a3d');
+    if (st.cat && MAX.drawRegulars) MAX.drawRegulars.cat(c, g, st); // Counter Cat sits on top of whatever is there
     if (lit) bracket(c, 1); c.restore();
   }
   function bracket(c, a) { const k = 3 + Math.sin(now * 9) * 2, x0 = -38 - k, x1 = 38 + k, y0 = -58 - k, y1 = 18 + k, l = 19; c.beginPath(); c.moveTo(x0, y0 + l); c.lineTo(x0, y0); c.lineTo(x0 + l, y0); c.moveTo(x1 - l, y0); c.lineTo(x1, y0); c.lineTo(x1, y0 + l); c.moveTo(x1, y1 - l); c.lineTo(x1, y1); c.lineTo(x1 - l, y1); c.moveTo(x0 + l, y1); c.lineTo(x0, y1); c.lineTo(x0, y1 - l); c.globalAlpha = a; c.lineCap = c.lineJoin = 'round'; c.lineWidth = 11; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fffbe0'; c.stroke(); c.globalAlpha = 1; }
@@ -103,15 +104,15 @@
     if (o.dare) { star(c, -r * 0.75, -r * 0.8, 17, 8, 0.66, COL.max, 3, now); txt(c, 'x3', -r * 0.75, -r * 0.8, 13, '#fff', 3); } c.restore();
   }
   function drawDining(c, g) {
-    const b = g.boss;
+    const b = g.boss, R = MAX.drawRegulars;
     if (b) {
       c.save(); c.beginPath(); c.rect(0, 0, 1600, 262); c.clip(); const y = b.y + (1 - b.rise) * 270, d = b.state === 'defeat' ? b.defT : 0; c.translate(b.x + (b.hurt > 0 ? Math.sin(now * 50) * 7 * b.hurt : 0), y + (d > 1 ? (d - 1) * 260 : 0));
       MAX.drawBoss(c, b.world, { t: now, hp: b.hp, attack: b.attack, hurt: b.hurt, eat: b.eat }); c.restore();
     }
     for (const o of g.customers) {
-      if (o.boss) continue; c.save(); const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry'; c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0)); if (walking) c.rotate(Math.sin(o.walk) * 0.05);
+      if (o.boss) continue; if (R) R.before(c, g, o); c.save(); const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry'; c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0)); if (walking) c.rotate(Math.sin(o.walk) * 0.05);
       cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; MAX.drawCustomer(c, o.type, cu); c.restore();
-      if (o.state === 'wait') bubble(c, o, o.x + 68, 184, 37);
+      if (o.state === 'wait' && o.recipe) bubble(c, o, o.x + 68, 184, 37);
       else if (o.state === 'eat') { c.save(); c.translate(o.x + 4, 228); MAX.drawDish(c, o.recipe, 60 * (1 - clamp((o.eatT - 0.5) * 1.6, 0, 0.9))); c.restore(); txt(c, o.dishQ === 'max' ? '♥♥♥' : o.dishQ === 'perfect' ? '♥♥' : '♥', o.x, 136 - o.eatT * 10, 26, '#ff5a8a'); }
     }
     if (b) for (const o of g.customers) if (o.boss) bubble(c, o, o.x, 196, MAX.RECIPES[o.recipe].legendary ? 52 : 45);
@@ -179,6 +180,7 @@
     MAX.drawBackdrop(c, g.worldId, now); c.save(); c.translate(160, 260); MAX.drawFloor(c, g.worldId); c.restore();
     for (const st of g.stations) if (st.type === 'belt') { c.save(); c.translate(st.x, st.y); so.t = now; so.world = g.worldId; so.dir = st.dir; so.p = 0; so.active = true; so.fire = 0; so.ing = null; MAX.drawStation(c, 'belt', so); c.restore(); }
     const q = g.gimmick; if (q && q.kind === 'conveyor' && !q.on && Math.sin(now * 16) > 0) { c.fillStyle = 'rgba(255,225,77,.35)'; for (const s of g.stations) if (s.type === 'belt') c.fillRect(s.x - 40, s.y - 40, 80, 80); }
+    if (MAX.drawRegulars) { MAX.drawRegulars.tick(now); MAX.drawRegulars.under(c, g); } // the Tasteburst
     if (MAX.fx && MAX.fx.drawUnder) MAX.fx.drawUnder(c);
     for (const h of g.hazards) hazardFloor(c, g, h);
     drawDining(c, g);
@@ -186,6 +188,7 @@
     order.sort((a, b) => a._y - b._y);
     for (const o of order) { if (o.type) drawStation(c, g, o); else if (o.prev) drawChef(c, g, o); else drawLoose(c, o); }
     for (const h of g.chefs) if (hidden(g, h)) { ghost = true; c.globalAlpha = 0.55; drawChef(c, g, h); c.globalAlpha = 1; ghost = false; } // never lose the player behind an appliance
+    if (MAX.drawRegulars) for (const o of g.customers) if (o.special) MAX.drawRegulars.after(c, g, o); // their pills and lines sit over the pass
     for (const h of g.hazards) hazardAir(c, g, h);
     for (const h of g.chefs) if (h.loose && !h.item) { c.save(); c.translate(h.loose.x, h.loose.y - 8); c.lineWidth = 9; c.strokeStyle = OUT; c.beginPath(); c.arc(0, 0, 31 + Math.sin(now * 9) * 2, 0, TAU); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fffbe0'; c.stroke(); c.restore(); }
     const bo = g.hazards.find((h) => h.kind === 'blackout' && h.phase === 'live'); if (bo) blackout(c, g, clamp(Math.min(bo.lt * 3, (bo.live - bo.lt) * 2), 0, 1));
