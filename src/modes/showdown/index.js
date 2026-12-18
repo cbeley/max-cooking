@@ -27,7 +27,7 @@ function pan(c, g) {
   for (let i = 0; i < 7; i++) { const k = (g.t * 2.2 + i / 7) % 1, fx = x - 150 + i * 50; c.globalAlpha = 1 - k; c.fillStyle = i % 2 ? '#ff8a1f' : '#ffd42e'; c.beginPath(); c.ellipse(fx, y + 100 - k * 60 * roar, 26 * (1 - k * 0.5), 44 * roar * (1 - k * 0.3), 0, 0, PI * 2); c.fill(); } c.globalAlpha = 1;
   c.save(); c.translate(x, y); c.lineWidth = 10; c.strokeStyle = OUT; for (const q of [-1, 1]) rr(c, q * 262 - 34, -22, 68, 30, 14, '#3c3c5a', 7); c.beginPath(); c.ellipse(0, 0, 230, 70, 0, 0, PI * 2); c.fillStyle = '#3c3c5a'; c.fill(); c.stroke(); c.beginPath(); c.ellipse(0, -8, 200, 52, 0, 0, PI * 2); c.fillStyle = '#5a5a7c'; c.fill(); c.restore();
   if (!(g.st === 'full' || (g.fly && g.bite === BITES - 1 && g.fly.t > 0.1))) { const wob = g.st === 'cook' && g.down ? sin(g.t * 30) * 3 * heat : 0; dish(c, g, x + wob, y - 70, 230); if (heat > 0.2) { c.globalAlpha = min(0.45, (heat - 0.2) * 0.6); c.fillStyle = heat >= g.z.fire - 0.02 ? '#2b1030' : '#ff6a00'; c.beginPath(); c.ellipse(x, y - 70, 120, 80, 0, 0, PI * 2); c.fill(); c.globalAlpha = 1; } }
-  if (g.fly && !g.fly.ate) { const k = min(1, g.fly.t / 0.55), fx = x + (MOUTH.x - x) * k, fy = y - 70 + (MOUTH.y - y + 70) * k - sin(k * PI) * 260; dish(c, g, fx, fy, 150 - k * 40); }
+  if (g.fly && !g.fly.ate) { const k = min(1, g.fly.t / 0.55), fx = x + (MOUTH.x - x) * k, fy = y - 70 + (MOUTH.y - y + 70) * k - sin(k * PI) * 150; dish(c, g, fx, fy, 150 - k * 40); }
 }
 /** The heat bar: where the needle is, and where to let go. Big, plain, the only thing to watch. */
 function bar(c, g) {
@@ -54,7 +54,7 @@ function order(c, g) {
 function hud(c, g) {
   timeBar(c, g, PLAY); rr(c, 1290, 10, 290, 92, 24, '#fff6e0', 6); say(c, 'BITES', 1350, 56, 28, { fill: OUT, lw: 0 });
   for (let i = 0; i < BITES; i++) { const q = g.bites[i], x = 1430 + i * 50; c.beginPath(); c.arc(x, 56, 20, 0, PI * 2); c.fillStyle = q ? COL[q === 'crispy' ? 'good' : q === 'burnt' ? 'fire' : q] : '#d9cbe0'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); if (q === 'max') say(c, '!', x, 58, 30, { fill: '#ff3b3b', lw: 5 }); }
-  if (g.says && g.sayT < 2.4) bubble(c, g.says, 1090, 430, 1210, 500, g.sayT, { size: 32, max: 480 });
+  if (g.says && g.sayT < 2.4 && g.phase !== 'intro') bubble(c, g.says, 1090, 430, 1210, 500, g.sayT, { size: 32, max: 480 });
 }
 function intro(c, g) {
   if (g.phase !== 'intro') return; const a = g.introT; c.fillStyle = 'rgba(43,16,48,' + min(0.86, a * 3) + ')'; c.fillRect(0, 0, W, H);
@@ -67,7 +67,7 @@ function intro(c, g) {
 export function draw(c, g) {
   const sh = g.shake; c.save(); if (sh) c.translate(sin(g.t * 83) * sh * 0.5, cos(g.t * 97) * sh * 0.5);
   backdrop(c, g); people(c, g); pan(c, g); bar(c, g); order(c, g); drawBits(c, g); drawPops(c, g);
-  if (g.st === 'full') { shout(c, 'FULL!!!', 800, 470, 190, g.stT - 0.1, '#ffd42e'); }
+  if (g.st === 'full') { shout(c, 'FULL!!!', 600, 560, 170, g.stT - 0.1, '#ffd42e'); }
   c.restore(); if (g.flash > 0) { c.globalAlpha = g.flash * 0.6; c.fillStyle = '#fffaf0'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } hud(c, g); intro(c, g);
   if (g.result) { const r = g.result, q = r.bites.length ? r.bites.map((b) => b.toUpperCase()).join(' + ') : 'no bites'; stamp(c, g, r.rank, (r.maxes ? r.maxes + ' x MAX!!!  ' : '') + q, r.won ? '#2fae4a' : '#ff3b3b'); }
 }

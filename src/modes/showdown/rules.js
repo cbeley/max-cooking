@@ -41,7 +41,7 @@ function pull(g, q) {
   const pts = PTS[q]; g.lastH = g.h; g.bites.push(q); g.score += pts; if (q === 'max') g.maxes++; g.st = 'bite'; g.stT = 0; g.fly = { q, t: 0 }; g.down = false;
   sfx(g, q === 'max' ? 'pull_max' : q === 'perfect' ? 'pull_perfect' : q === 'burnt' ? 'fire' : 'pull_good');
   const B = g.boss.says; if (q === 'max') { talk(g, B.max, 'love'); g.flash = 1; g.shake = 18; } else if (q === 'burnt' || q === 'crispy') { talk(g, B.burnt, 'happy'); g.shake = 10; } else g.mood = 'happy';
-  pop(g, q === 'max' ? 'MAX!!!' : q === 'perfect' ? 'PERFECT!' : q === 'good' ? 'GOOD' : q === 'crispy' ? 'CRISPY! STILL COUNTS' : 'ON FIRE!', 800, 470, q === 'max' ? '#ffd42e' : q === 'perfect' ? '#5ad1ff' : q === 'burnt' ? '#ff3b3b' : '#8ee53f', q === 'max' ? 110 : 76);
+  pop(g, q === 'max' ? 'MAX!!!' : q === 'perfect' ? 'PERFECT!' : q === 'good' ? 'GOOD' : q === 'crispy' ? 'CRISPY! STILL COUNTS' : 'ON FIRE!', 600, 470, q === 'max' ? '#ffd42e' : q === 'perfect' ? '#5ad1ff' : q === 'burnt' ? '#ff3b3b' : '#8ee53f', q === 'max' ? 110 : 76);
 }
 /** The needle's speed at heat h, with the boss's trick in it. */
 function speed(g, dt) {
