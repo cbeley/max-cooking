@@ -87,7 +87,7 @@
     if (g.hush && o.state === 'wait') dots(c, o);
   }
   /** Let It Cook: everybody waiting leans in with a held breath. */
-  function dots(c, o) { for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.sin(now * 5 - i * 0.7)); MAX.art.blob(c, o.x - 14 + i * 14, 120 - k * 6, 5 + k * 1.5, 5 + k * 1.5, '#fffdf4', 2.5); } }
+  function dots(c, o) { for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.sin(now * 5 - i * 0.7)); MAX.art.blob(c, o.x - 58 + i * 14, 150 - k * 6, 5 + k * 1.5, 5 + k * 1.5, '#fffdf4', 2.5); } }
 
   // ---- MAX-043: Mom's call, Let It Cook's banner, the Bread Hat ------------------------------------------------------------------
   function phone(c, g) {
@@ -103,8 +103,8 @@
       if (q.ring > 1) txt(c, 'x' + q.ring, x + 36, y - 46, 18, BAD);
     } else if (q.line) speech(c, { s: q.line, t: q.t, life: 3 }, x - 20, y - 52, { left: true, fill: q.state === 'gone' ? '#e8e8f4' : '#ffe1ec' });
   }
-  function hush(c, g, st) {
-    if (!g.hush) return; c.save(); c.globalAlpha = 0.85; txt(c, 'LET IT COOK...', 800, 236 + Math.sin(now * 3) * 3, 26, '#fff3b0'); c.restore();
+  function hush(c, g) {
+    const st = g.hush && g.ev && g.ev.at; if (!st) return; c.save(); c.translate(st.x, st.y - 186 + Math.sin(now * 3) * 3); pill(c, 0, 0, 176, 32, '#2b1030'); txt(c, 'LET IT COOK...', 0, 1, 17, '#fff3b0', { flat: true }); txt(c, 'ALL ORDERS WAIT', 0, 26, 12, '#fff'); c.restore();
   }
   /** A slice of bread on the head, drawn on the chef (feet at 0,0, head top near -118). */
   function hat(c, h) {

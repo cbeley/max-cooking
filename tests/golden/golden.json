@@ -103,7 +103,20 @@
    "overtime",
    "influencer",
    "tipjar",
-   "heavyfood"
+   "heavyfood",
+   "perk-encora",
+   "perk-rosa",
+   "perk-baron",
+   "perk-bandit",
+   "perk-ethel",
+   "perk-brenda",
+   "perk-dennis",
+   "perk-colette",
+   "perk-dj",
+   "perk-scorchard",
+   "perk-nonna",
+   "perk-glorbulon",
+   "perk-minnie"
   ],
   "customers": [
    "grandma",
@@ -188,15 +201,15 @@
      "50s score 590 8da71c160711",
      "60s score 590 1dce0a328dc5",
      "70s score 860 a1e815384363",
-     "80s score 1350 1bd9d5847860",
-     "90s score 1350 c4af5c215ab7",
-     "100s score 1640 fc0f2d26fc29",
-     "110s score 2415 f7a7598e200e",
-     "120s score 2415 a92c61708122",
-     "130s score 2415 481a882c4fdf",
-     "135s score 2415 5fadc95046f2"
+     "80s score 1350 4fb67d844226",
+     "90s score 1350 52c30c4711ce",
+     "100s score 1640 cf814e77720b",
+     "110s score 2415 e5a492a52147",
+     "120s score 2415 643103109352",
+     "130s score 2415 16afa20f3cc2",
+     "135s score 2415 0f7e4e380adb"
     ],
-    "end": "6bbfab42d27077f4"
+    "end": "9525112ebf5cfa81"
    }
   },
   {
@@ -247,18 +260,20 @@
       4,
       2
      ],
-     "regulars": 1
+     "letCook": 0.5333333333333333,
+     "regulars": 1,
+     "heard": 1
     },
     "checkpoints": [
      "10s score 0 68d645cb48b4",
      "20s score 95 4c0e3f815aa8",
-     "30s score 490 cf6dec3a8bfe",
-     "40s score 845 cb0170856958",
-     "50s score 1155 18d0df0274ac",
-     "60s score 1155 ff561d23b72c",
-     "70s score 10660 26ca1abacb52"
+     "30s score 490 abea1260c178",
+     "40s score 845 b5fcaa72ce83",
+     "50s score 1155 e8a9e5a11d62",
+     "60s score 1155 08e596cef58e",
+     "70s score 10660 28a0e68ab179"
     ],
-    "end": "5a58c8ac7fa658af"
+    "end": "13fc9f2b464eb80f"
    }
   },
   {
@@ -372,6 +387,7 @@
       7
      ],
      "regulars": 3,
+     "heard": 1,
      "catPush": 1
     },
     "checkpoints": [
@@ -379,18 +395,18 @@
      "20s score 165 8e5e75505cb9",
      "30s score 700 835c2b1697c3",
      "40s score 1025 cfc7106d563f",
-     "50s score 1505 cb25bddb50de",
-     "60s score 2295 ba530b8e4c27",
-     "70s score 2295 b552708af0fb",
-     "80s score 4800 e54cc1dca196",
-     "90s score 8510 5a0835bfa72d",
-     "100s score 8510 e1731fd8ed76",
-     "110s score 10630 dc634b068de6",
-     "120s score 12410 6f583b0a9618",
-     "130s score 17530 ccb5a482f2c1",
-     "135s score 17530 6d5b49a46787"
+     "50s score 1505 82213c0a910c",
+     "60s score 2295 3837ea7ff835",
+     "70s score 2295 cc64b8cbe70a",
+     "80s score 4800 4b0ea3b7a8db",
+     "90s score 8510 e1a5f6a950b8",
+     "100s score 8510 7febe632e4dc",
+     "110s score 10630 9fbb1d3d053b",
+     "120s score 12410 fe922d0eeda8",
+     "130s score 17530 492b9ff995ca",
+     "135s score 17530 a27dfb0ce004"
     ],
-    "end": "5c487087dfc3aec2"
+    "end": "1e02a4c2041a626e"
    }
   },
   {
@@ -530,16 +546,16 @@
      "50s score 415 38e683f5dedf",
      "60s score 1345 cea81df1d6e8",
      "70s score 1785 e61867a383da",
-     "80s score 1785 dbcd74e6a0dc",
-     "90s score 2365 bc4e13154c3e",
-     "100s score 2725 2b86508c8f96",
-     "110s score 2725 f9fa41ebe451",
-     "120s score 3165 12a77586a2ee",
-     "130s score 4110 93eb3c29c4d2",
-     "140s score 4110 49a9ca2eae3c",
-     "150s score 4945 3e733f135806"
+     "80s score 1785 52c97688fcea",
+     "90s score 2365 8022bcf191bb",
+     "100s score 2725 94c279733a74",
+     "110s score 2725 55b6467be328",
+     "120s score 3165 87db00bb9ff3",
+     "130s score 4110 19d6b016e00e",
+     "140s score 4110 78cae20a65f1",
+     "150s score 4945 dd337b526a92"
     ],
-    "end": "35089707bf68fb9d"
+    "end": "aa77026feffcd5c0"
    }
   }
  ]

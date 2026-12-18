@@ -47,7 +47,7 @@
       for (const st of g.stations) { const f = st.item; if (!S.COOKERS[st.type] || !f || f.kind !== 'food' || f.burnt || st.fire > 0 || f.cooker !== st.type || f.p < W.max || f.p >= W.burn) continue; if (S.rectGap(st, ch.x, ch.y) < 52) { at = st; break; } }
       if (at) break;
     }
-    const on = !!at && !g.boss && !g.over, was = g.hush; g.hush = on;
+    const on = !!at && !g.boss && !g.over, was = g.hush; g.hush = on; g.ev.at = on ? at : null;
     if (on) { g.ev.hushT += dt; bump('letCook', dt); }
     if (on && !was) MAX.emit('letcook', { on: true, x: at.x, y: at.y });
     else if (!on && was) { MAX.emit('letcook', { on: false, t: g.ev.hushT }); g.ev.hushT = 0; }
