@@ -83,7 +83,7 @@
   const next = () => E.ready(st(), E.ctx).sort((a, b) => (last && last.seats.includes(b) ? 1 : 0) - (last && last.seats.includes(a) ? 1 : 0))[0] || null;
   const after0 = S.after;
   /** After the campaign scene, before the upgrades: one heart scene, if one is ready. Always by a press. */
-  S.after = (d, fn) => after0(d, () => offer(fn));
+  S.after = (d, fn, then) => after0(d, () => offer(fn), then); // then: the shift the player goes on to (MAX-120), so its opening scene comes before the draft
   function offer(fn, who) { who = who || next(); if (!who || silent()) return fn(); K.go('word', { who, then: fn }); }
   function stage(who, n) {
     const w = Math.min(4, P.next().world), h = B[who].hearts[n], later = E.ctx.cleared('4-1');
