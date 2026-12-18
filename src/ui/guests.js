@@ -29,7 +29,7 @@
   MAX.on('serve', (d) => {
     if (!now || now.served || d.uid == null || d.uid !== now.uid) return; now.served = true; const b = St.book();
     if (now.g.fact === 'minnie') b.cook.minnie = 1; else { now.word = d.burnt ? 'brave' : WORDS[d.q] || 'fine'; b.cook.colette = now.word; }
-    MAX.save.commit(); MAX.emit('guest_served', { who: now.g.who, word: now.word });
+    MAX.save.commit();
   });
   MAX.on('shiftend', (d) => {
     if (!now || now.served || !(d.stars > 0) || now.g.fact !== 'colette') return; const diff = MAX.game.difficulty; if (diff !== 'cook' && diff !== 'max') return;
