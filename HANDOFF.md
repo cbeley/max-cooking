@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-18 (fuel RED, wake-up at 12:55): Nothing waits in review. Fuel gauge recalibrated (AMBER 70%, RED 88%, `python3 tools/fuel.py --real N`). Open work, each in its own worktree, none in review yet: mini-games (MAX-125, gameplay engineer), goddess band art (MAX-070, artist), choice tickets covering the speaker on wide 720p (MAX-137, ui engineer), promo layout at 1440x900 (MAX-138, not started).
 - 2026-12-18: Shipped the promo page at /promo/ (MAX-112); built by the Pages workflow with tools/promo.mjs. A layout nit at 1440x900 is filed.
 - 2026-12-18: Shipped choices with consequences (MAX-123): picks, guests, seven endings, the ENDINGS shelf and chapter replay; saves move to version 3 with progress kept. Check, golden, e2e 37/37 and story-campaign pass. Next: the promo page (MAX-112).
 - 2026-12-18: Shipped meme regulars (MAX-042) and meme events (MAX-043); check, golden and e2e 36/36 pass on each. Next: choices (MAX-123), then the promo page (MAX-112).
