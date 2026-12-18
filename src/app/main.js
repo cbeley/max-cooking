@@ -64,4 +64,5 @@ import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
+import '../modes/doris-delivery/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=doris
 import './build-tag.js';
