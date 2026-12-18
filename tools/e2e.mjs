@@ -54,13 +54,15 @@ const screen = (pg) => pg.evaluate(() => MAX.ui.screen);
 const talking = (pg) => pg.evaluate(() => MAX.ui.inScene);
 /** Reads a scene the way a player does: Space finishes a line, Space again goes on, also through the goal card. Returns how many lines there were. */
 async function readScene(pg, { by = 'key', shot = null } = {}) {
-  await waitFor(pg, () => MAX.vn.line && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const of = (await pg.evaluate(() => MAX.vn.line)).of;
-  for (let i = 0; i < of; i++) {
-    await waitFor(pg, (i) => MAX.vn.line && MAX.vn.line.i === i, i, 4000, 'line ' + i); await pg.waitForTimeout(260); if (shot && i === (of >> 1)) await snap(pg, shot);
-    for (let k = 0; k < 4 && (await pg.evaluate((i) => !!MAX.vn.line && MAX.vn.line.i === i && !MAX.vn.line.goal, i)); k++) { if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); await pg.waitForTimeout(130); }
+  await waitFor(pg, () => MAX.vn.line && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const of = (await pg.evaluate(() => MAX.vn.line)).of; let n = 0, last = -1;
+  // Lines can be hidden on this road and a choice can add lines (MAX-123), so follow whatever is on, not a fixed count. A choice gets ticket 1.
+  for (let t = 0; t < 120 && (await talking(pg)); t++) {
+    const s = await pg.evaluate(() => ({ line: MAX.vn.line, choice: MAX.vn.choice, wipe: MAX.ui.kit.wiping() })); if (s.wipe) { await pg.waitForTimeout(150); continue; }
+    if (s.choice) { if (s.choice.ready) { if (by === 'mouse') await click(pg, 800 - (s.choice.n === 3 ? 466 : 305), 520); else await press(pg, 'Digit1'); } await pg.waitForTimeout(300); continue; }
+    if (s.line && s.line.i !== last) { last = s.line.i; n++; await pg.waitForTimeout(260); if (shot && n === 3) await snap(pg, shot); }
+    if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); await pg.waitForTimeout(130);
   }
-  for (let k = 0; k < 8 && (await talking(pg)); k++) { await pg.waitForTimeout(450); if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
-  must(!(await talking(pg)), 'the scene did not end'); return of;
+  must(!(await talking(pg)), 'the scene did not end'); return Math.max(n, of ? 1 : 0);
 }
 /** Skips a scene by holding Escape, if one is playing or about to. */
 async function skipScene(pg, ms = 1600) {
