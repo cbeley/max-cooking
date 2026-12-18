@@ -31,7 +31,7 @@ for (const name of ['opened-once', 'a-few-shifts', 'beaten-campaign']) {
     expect(s.bak).toBe(old);
     expect(s.notice).toBe(NOTICE);
     expect(s.stars).toBe(0);
-    expect(JSON.parse(s.now)).toMatchObject({ version: 1, epoch: 2 });
+    expect(JSON.parse(s.now)).toMatchObject({ version: await page.evaluate(() => MAX.save.VERSION), epoch: 2 }); // the current shape, whatever its number
     const o = JSON.parse(old);
     expect(s.settings).toMatchObject({ music: o.settings.music, sfx: o.settings.sfx, mute: o.settings.mute });
     expect(s.endless).toBe(o.endless.length);

@@ -33,7 +33,7 @@ ok(Array.isArray(RULES.need) && RULES.need.length === 5 && RULES.need.every((n, 
 const engine = sourceOf('sim', { except: ['mods.js'] });
 const icons = new Set(Object.keys(box.MAX.art.icon));
 function perk(r, where) {
-  ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id], `${where}: id is also an upgrade`); if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
+  ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id] || UPGRADES[r.id].friend, `${where}: id is also an upgrade`); // src/sim/bonds.js registers each perk as an undrafted upgrade if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
   const base = defaultMods(), m = defaultMods(); r.apply(m); const hit = Object.keys(m).filter((k) => !same(m[k], base[k]));
   ok(hit.length, `${where}: changes nothing`);
   for (const k of hit) {
