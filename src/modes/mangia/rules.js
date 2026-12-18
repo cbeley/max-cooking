@@ -26,9 +26,9 @@ export const LINES = { start: 'You look THIN. Open. MANGIA!', salad: 'WHO PUT VE
 
 /** Nonna throws one thing so that it reaches mouth height at a spot she picks, in t seconds. */
 function fling(g, kind) {
-  const r = g.rng, last = g.food.length ? g.food[g.food.length - 1].tx : g.x, far = lerp(260, 620, ramp(g)); // the next one lands within reach of the last one: running, not teleporting
+  const r = g.rng, last = g.food.length ? g.food[g.food.length - 1].tx : g.x, far = lerp(260, 620, ramp(g)) * (g.help ? 1 : 1.6); // COOK and MAX throw wider: a slow eye has further to run // the next one lands within reach of the last one: running, not teleporting
   let tx = last + (r() * 2 - 1) * far; tx = Math.max(SIDES[0] + 20, Math.min(SIDES[1] - 20, tx)); if (kind === 'timpano') tx = g.x < 800 ? 1100 : 500;
-  const T = kind === 'timpano' ? 2.6 : lerp(1.7, 1.15, ramp(g)) * (0.9 + r() * 0.2) * (g.help ? 1 : 0.8), x0 = SPOON.x + (r() - 0.5) * 80, y0 = SPOON.y;
+  const T = kind === 'timpano' ? 2.6 : lerp(1.7, 1.15, ramp(g)) * (0.9 + r() * 0.2) * (g.help ? 1 : 0.72), x0 = SPOON.x + (r() - 0.5) * 80, y0 = SPOON.y;
   g.food.push({ kind, x: x0, y: y0, vx: (tx - x0) / T, vy: (MOUTH - y0 - 0.5 * GRAV * T * T) / T, t: 0, T, tx, spin: (r() - 0.5) * 12, id: g.thrown++ }); g.fling = 1;
 }
 function pick(g) { const r = g.rng(); return r < 0.1 ? 'salad' : r < 0.4 ? 'dumpling' : r < 0.65 ? 'meatball' : r < 0.85 ? 'bread' : 'tomato'; }
