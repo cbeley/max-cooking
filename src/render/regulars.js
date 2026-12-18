@@ -36,20 +36,20 @@
     chad(c, o, x) {
       pill(c, x, PY, 108, 34, '#1d1233'); const k = o.tip || 1, up = MAX.regulars.chart(o, o.t) >= MAX.regulars.chart(o, o.t - 0.2);
       c.save(); c.beginPath(); c.rect(x - 48, PY - 15, 52, 30); c.clip(); c.beginPath();
-      for (let i = 0; i <= 26; i++) { const v = MAX.regulars.chart(o, o.t - (26 - i) * 0.2), px = x - 48 + i * 2, py = PY + 12 - (v - 0.3) / 1.4 * 24; if (i) c.lineTo(px, py); else c.moveTo(px, py); }
+      for (let i = 0; i <= 26; i++) { const v = MAX.regulars.chart(o, o.t - (26 - i) * 0.2), px = x - 48 + i * 2, py = PY + 12 - (v - 0.2) / 1.3 * 24; if (i) c.lineTo(px, py); else c.moveTo(px, py); }
       c.lineWidth = 3; c.strokeStyle = up ? GOOD : BAD; c.stroke(); c.restore();
       txt(c, 'x' + k.toFixed(1), x + 28, PY, 17, k >= 1.3 ? GOOD : k <= 0.75 ? BAD : '#fff');
       if (k >= 1.45) { c.globalAlpha = 0.5 + 0.5 * Math.sin(now * 14); txt(c, 'SERVE NOW!', x, PY - 26, 16, GOOD); c.globalAlpha = 1; }
     },
     pam(c, o, x) {
-      pill(c, x, PY, 116, 30, o.notes ? '#ffe36a' : '#fffdf4'); txt(c, o.notes ? (o.notes > 1 ? 'TIP -25%' : 'REMINDED') : 'FAST = +35%', x, PY, 14, o.notes > 1 ? BAD : OUT, { flat: true });
+      pill(c, x, PY, 116, 30, o.notes ? '#ffe36a' : '#fffdf4'); txt(c, o.notes ? (o.notes > 1 ? 'TIP -25%' : 'REMINDED') : 'FAST = +10%', x, PY, 14, o.notes > 1 ? BAD : OUT, { flat: true });
       for (let i = 0; i < (o.notes || 0); i++) { c.save(); c.translate(x - 30 + i * 22, 154 + i * 6); c.rotate(-0.25 + i * 0.4 + Math.sin(now * 3 + i) * 0.04); c.fillStyle = i ? '#ff9ec7' : '#fff07a'; c.fillRect(-11, -11, 22, 22); c.lineWidth = 2.5; c.strokeStyle = OUT; c.strokeRect(-11, -11, 22, 22); txt(c, i ? '!!' : '!', 0, 1, 12, OUT, { flat: true }); c.restore(); }
     },
     wendell: (c, o, x) => stamp(c, x, 'WELL DONE', '#8a4a22', 'MAX'),
     rita: (c, o, x) => stamp(c, x, 'RARE', '#d0306a', 'GOOD'),
     debate(c, o, x) { pill(c, x, PY, 136, 30, '#fffdf4'); txt(c, 'PERFECT = PEACE', x, PY, 13, OUT, { flat: true }); },
-    fred(c, o, x) { const f = o.fires || 0; pill(c, x, PY, 116, 30, f ? '#ff8a3d' : '#fffdf4'); txt(c, f ? 'TIP x' + (1 + 0.3 * Math.min(4, f)).toFixed(1) : 'FIRE = TIPS', x, PY, 14, f ? '#fff' : OUT, { flat: !f }); },
-    blogger(c, o, x) { if (o.story > 0) { pill(c, x, PY, 136, 30, GOLD); txt(c, 'ACTION: SKIP', x, PY, 14, OUT, { flat: true }); } else { pill(c, x, PY, 116, 30, o.skipped ? '#ddd' : '#fff3b0'); txt(c, o.skipped ? 'SKIPPED' : 'LISTENED +30%', x, PY, 13, OUT, { flat: true }); } },
+    fred(c, o, x) { const f = o.fires || 0; pill(c, x, PY, 116, 30, f ? '#ff8a3d' : '#fffdf4'); txt(c, f ? 'TIP x' + (1 + 0.25 * Math.min(4, f)).toFixed(1) : 'FIRE = TIPS', x, PY, 14, f ? '#fff' : OUT, { flat: !f }); },
+    blogger(c, o, x) { if (o.story > 0) { pill(c, x, PY, 136, 30, GOLD); txt(c, 'ACTION: SKIP', x, PY, 14, OUT, { flat: true }); } else { pill(c, x, PY, 116, 30, o.skipped ? '#ddd' : '#fff3b0'); txt(c, o.skipped ? 'SKIPPED' : 'LISTENED +10%', x, PY, 13, OUT, { flat: true }); } },
     annie(c, o, x) {
       const used = (1 - o.patience) * (o.maxPatience || 1), par = (1 - (o.par || 0.5)) * (o.maxPatience || 1), pb = used < par;
       pill(c, x, PY, 96, 28, '#1d1233'); c.fillStyle = pb ? GOOD : BAD; c.fillRect(x - 40, PY + 7, 80 * clamp(used / (par * 2), 0, 1), 4); c.fillStyle = '#fff'; c.fillRect(x - 1, PY + 4, 2, 9);

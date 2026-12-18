@@ -70,6 +70,7 @@
       const first = g.world === 0 && g.shift === 0;
       if (first && (g.t < 30 || reg.n >= 1)) return;                                      // the very first shift: one, late, and only Pam
       if (g.t - reg.last < (g.world <= 1 ? 22 : 14) || g.timeLeft < 20 && !g.endless) return;
+      if (g.t < 12 || !g.stats.served) return;                                             // never the first order of a shift: settle in first
       if (rnd() > (g.world === 0 ? 0.3 : 0.36)) return;
       const fresh = r.filter((k) => !reg.seen[k]), from = fresh.length && rnd() < 0.7 ? fresh : r, here = live().map((q) => q.special);
       const other = from.filter((k) => here.indexOf(k) < 0); id = pick(other.length ? other : from);
@@ -88,7 +89,7 @@
     if (id === 'debate') { c.duo = 'rita'; const o = pick(d.order || [['', '']]); talk(c, o[0]); c.line2 = { s: o[1], t: -0.7, life: 2.6 }; }
     else if (id === 'blogger') { c.order = c.recipe; c.recipe = null; c.story = g.diff.story ? 4 : 6; c.storyLine = pick(d.story); }
     else talk(c, line(id, 'order'));
-    if (id === 'annie') { const k = g.diff.story ? 1 : soft() ? 0.85 : 0.72; c.maxPatience *= k; c.patienceLeft *= k; c.par = 0.5; }
+    if (id === 'annie') { const k = g.diff.story ? 1 : soft() ? 0.85 : 0.72; c.maxPatience *= k; c.patienceLeft *= k; c.par = 0.6; }
     if (id === 'gary') { c.reps = g.diff.story ? 2 : 3; c.rep = 0; }
     if (id === 'chad') { c.ph = rnd() * TAU; c.ph2 = rnd() * TAU; c.tip = chart(c, 0); }
     if (id === 'inspector') { c.strikes = 0; c.look = 2.5; }
@@ -98,8 +99,8 @@
   }
 
   // ---- While they wait ----------------------------------------------------------------------------------------------
-  /** Chad's tip multiplier at time t: a readable wobble, one big swing about every 8 s and a small one on top. x0.3 to x1.7. */
-  function chart(c, t) { const w = 0.68 * Math.sin((TAU * t) / 8 + c.ph) + 0.32 * Math.sin((TAU * t) / 2.9 + c.ph2); return 1 + 0.7 * clamp(w, -1, 1); }
+  /** Chad's tip multiplier at time t: a readable wobble, one big swing about every 8 s and a small one on top. x0.2 to x1.5, centred below 1 because he always orders the priciest dish. */
+  function chart(c, t) { const w = 0.68 * Math.sin((TAU * t) / 8 + c.ph) + 0.32 * Math.sin((TAU * t) / 2.9 + c.ph2); return 0.85 + 0.65 * clamp(w, -1, 1); }
   /** Called every step for a waiting regular. Returns how fast their patience drains (1 = normal). */
   function step(game, c, dt) {
     g = game; if (c.line) { c.line.t += dt; if (c.line.t > c.line.life) c.line = null; } if (c.line2) { c.line2.t += dt; if (c.line2.t > c.line2.life) c.line2 = null; }
@@ -130,18 +131,18 @@
   function serve(game, c, o) {
     g = game; const id = c.special, q = o.q; let k = 1, s = '', big = false;
     switch (id) {
-      case 'pam': k = [1.35, 1, 0.75][c.notes || 0]; s = line('pam', c.notes ? 'late' : 'fast'); break;
-      case 'wendell': k = { good: 0.6, perfect: 1, max: 1.6 }[q]; s = line('wendell', q); big = q === 'max'; break;
-      case 'rita': k = { good: 1.5, perfect: 1, max: 0.65 }[q]; s = line('rita', q); big = q === 'good'; break;
-      case 'debate': k = q === 'perfect' ? 1.5 : 1; s = line('debate', q); big = q === 'perfect'; c.winner = q === 'good' ? 'rita' : q === 'max' ? 'wendell' : 'both'; break;
-      case 'fred': { const f = Math.min(4, fires()); k = 1 + 0.3 * f; s = line('fred', 'happy'); big = f > 0; break; }
-      case 'chad': if (q === 'max') { k = 2; s = line('chad', 'max'); big = true; } else { k = c.tip; s = line('chad', k >= 1.3 ? 'peak' : k <= 0.75 ? 'dip' : 'peak'); big = k >= 1.3; } break;
-      case 'blogger': k = c.skipped ? 0.85 : 1.3; s = line('blogger', q === 'max' ? 'max' : 'happy'); big = !c.skipped; break;
-      case 'annie': { const pb = c.patience >= (c.par || 0.5); k = pb ? 1.8 : 0.8; s = line('annie', pb ? 'pb' : 'slow'); big = pb; break; }
-      case 'gary': k = 1 + 0.15 * (c.rep || 0); break;
-      case 'inspector': k = [1.5, 1.1, 0.85, 0.6][c.strikes || 0]; if (soft()) k = Math.max(0.85, k); s = line('inspector', !c.strikes ? 'clean' : c.strikes < 2 ? 'ok' : 'dirty'); big = !c.strikes; break;
-      case 'purist': k = o.trick ? 0.5 : 1.4; s = line('purist', o.trick ? 'thrown' : q === 'max' ? 'max' : 'hand'); big = !o.trick; break;
-      case 'judge': k = { good: 0.8, perfect: 1.15, max: 2 }[q]; s = line('judge', q === 'max' ? 'burst' : q); big = q === 'max'; if (big) bump('tasteburst'); break;
+      case 'pam': k = [1.1, 0.95, 0.75][c.notes || 0]; s = line('pam', c.notes ? 'late' : 'fast'); break;
+      case 'wendell': k = { good: 0.7, perfect: 1, max: 1.5 }[q]; s = line('wendell', q); big = q === 'max'; break;
+      case 'rita': k = { good: 1.4, perfect: 1, max: 0.7 }[q]; s = line('rita', q); big = q === 'good'; break;
+      case 'debate': k = q === 'perfect' ? 1.3 : 1; s = line('debate', q); big = q === 'perfect'; c.winner = q === 'good' ? 'rita' : q === 'max' ? 'wendell' : 'both'; break;
+      case 'fred': { const f = Math.min(4, fires()); k = 1 + 0.25 * f; s = line('fred', 'happy'); big = f > 0; break; }
+      case 'chad': if (q === 'max') { k = 1.8; s = line('chad', 'max'); big = true; } else { k = c.tip; s = line('chad', k >= 1.3 ? 'peak' : k <= 0.75 ? 'dip' : 'peak'); big = k >= 1.3; } break;
+      case 'blogger': k = c.skipped ? 0.9 : 1.1; s = line('blogger', q === 'max' ? 'max' : 'happy'); big = !c.skipped; break;
+      case 'annie': { const pb = c.patience >= (c.par || 0.5); k = pb ? 1.4 : 0.8; s = line('annie', pb ? 'pb' : 'slow'); big = pb; break; }
+      case 'gary': k = 1 + 0.1 * (c.rep || 0); break;
+      case 'inspector': k = [1.3, 1, 0.8, 0.6][c.strikes || 0]; if (soft()) k = Math.max(0.85, k); s = line('inspector', !c.strikes ? 'clean' : c.strikes < 2 ? 'ok' : 'dirty'); big = !c.strikes; break;
+      case 'purist': k = o.trick ? 0.5 : 1.15; s = line('purist', o.trick ? 'thrown' : q === 'max' ? 'max' : 'hand'); big = !o.trick; break;
+      case 'judge': k = { good: 0.8, perfect: 1, max: 1.6 }[q]; s = line('judge', q === 'max' ? 'burst' : q); big = q === 'max'; if (big) bump('tasteburst'); break;
       default: return 1;
     }
     if (s) talk(c, s);
