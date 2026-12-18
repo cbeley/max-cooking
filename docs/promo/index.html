@@ -70,7 +70,7 @@ h1 span{display:block;color:#fff;font-size:.86em;transform:translate(.35em,-.02e
 .hint{position:absolute;z-index:4;left:6%;bottom:70px;font:800 14px/1.2 var(--body);color:#fff;background:var(--plum);border-radius:999px;padding:6px 12px;transform:rotate(2deg)}
 
 /* THE BUTTON */
-.launch{position:relative;margin:min(34px,3.5vh) 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:30px}
+.launch{position:relative;margin:min(34px,3.5vh) 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:44px} /* room for the button to grow 16% */
 .maxbtn{--c:0;--col:var(--yellow);position:relative;display:inline-block;text-decoration:none;color:var(--plum);transform:scale(calc(1 + var(--c) * .16)) rotate(calc(-2deg + var(--c) * 2deg));transform-origin:30% 50%;
   transition:transform .08s linear;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .maxbtn .face{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--col);border:7px solid var(--plum);border-radius:34px;padding:18px clamp(28px,4vw,56px) 16px;
@@ -90,7 +90,7 @@ h1 span{display:block;color:#fff;font-size:.86em;transform:translate(.35em,-.02e
 .maxbtn[data-s="1"] .stamp{color:var(--good)}.maxbtn[data-s="2"] .stamp{color:var(--perfect)}.maxbtn[data-s="3"] .stamp{color:var(--max)}.maxbtn[data-s="4"] .stamp{color:var(--yellow)}
 .maxbtn[data-s="4"] .face{box-shadow:0 12px 0 var(--plum),0 0 0 7px rgba(255,210,63,.6),0 0 60px 20px rgba(255,90,31,.7)}
 .maxbtn:active .face{transform:translateY(8px);box-shadow:0 4px 0 var(--plum)}
-.fine{font:800 15px/1.35 var(--body);color:#fff;max-width:560px}
+.fine{position:relative;z-index:4;font:800 15px/1.35 var(--body);color:#fff;max-width:560px} /* above the grown button and its fire glow (MAX-138) */
 .fine b{color:var(--yellow)}
 .phone{display:none;font:800 15px/1.35 var(--body);background:#fff;border:4px solid var(--plum);border-radius:14px;padding:9px 13px;max-width:560px;box-shadow:4px 4px 0 var(--plum)}
 .phone button{margin-top:8px;cursor:pointer;font-weight:900;background:var(--yellow);border:3px solid var(--plum);border-radius:999px;padding:6px 14px}
