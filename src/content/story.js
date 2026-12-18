@@ -649,7 +649,7 @@
   scene('ending~oneplate', E[0], E[1], E[2], E[3], E[4], E[5], E[6], E[7],
     'baron neutral: There is somebody at the window. Small. Beige. Pretending to read the menu.',
     'minnie sad: Is that plate for anyone, dear?',
-    'max love: It is getting cold, love.',
+    'max love: Come in. It is getting cold, love.',
     'minnie love [close]: ...Might I have seconds? I never had firsts.');
   scene('ending~crash',
     'minnie neutral [show:stove]: Three. Two. One...',
