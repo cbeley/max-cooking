@@ -93,6 +93,12 @@ async function readAll(pg, by = 'key') {
   for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
   must(!(await talking(pg)), 'the scenes did not end'); return keys;
 }
+/** A friend may want a word after the scene (MAX-082). Says LATER with Escape, the way a player in a hurry would. */
+async function passWord(pg, ms = 2500) {
+  try { await pg.waitForFunction(() => MAX.ui.screen === 'word' && !MAX.ui.kit.wiping(), null, { timeout: ms, polling: 50 }); } catch (e) { return false; }
+  await pg.waitForTimeout(700); await press(pg, 'Escape'); return true;
+}
+async function toDraft(pg) { await passWord(pg); await waitFor(pg, () => MAX.ui.screen === 'draft', null, 6000, 'draft screen'); }
 
 // ---- the human: follow the arrow, press real keys ----
 const DRIVER = () => {
@@ -235,7 +241,7 @@ await step('results: tally can be skipped with the mouse, then CONTINUE (mouse):
   const d = await pg.evaluate(() => ({ stars: MAX.ui.data.starsN, draft: MAX.ui.data.draft, win: MAX.ui.data.starsN > 0 }));
   starsAfter = await pg.evaluate(() => MAX.progress.total());
   must(d.draft, 'no upgrade draft offered after clearing 1-1 (stars=' + d.stars + ')');
-  await click(pg, 1384, 806); must(await skipScene(pg, 4000), 'no scene after clearing 1-1'); await waitFor(pg, () => MAX.ui.screen === 'draft', null, 4000, 'draft screen');
+  await click(pg, 1384, 806); must(await skipScene(pg, 4000), 'no scene after clearing 1-1'); await toDraft(pg);
 });
 await step('upgrade draft: pick a card with the mouse', async () => {
   await pg.waitForTimeout(2200); await snap(pg, '09-draft'); const n0 = await pg.evaluate(() => MAX.save.get('run').upgrades.length);
@@ -430,7 +436,7 @@ await step('one more second: from the title and back, by mouse, keys and gamepad
 await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, next shift: never interleaved (MAX-120), bosses too', async () => {
   const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
   await p.evaluate(() => { window.__screens = []; window.__scenes = 0; MAX.on('scene_start', () => window.__scenes++); setInterval(() => { const s = MAX.vn.active && !MAX.ui.screen ? 'scene' : MAX.ui.screen || 'shift'; if (window.__screens.at(-1) !== s) window.__screens.push(s); }, 20); }); // observer only
-  const way = () => p.evaluate(() => window.__screens.splice(0).join(' '));
+  const way = () => p.evaluate(() => window.__screens.splice(0).filter((x) => x !== 'word').join(' ')); // a friend's word is the Regulars' test
   must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'story', 'a new save is not on STORY');
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
   must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [];
@@ -442,7 +448,7 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
     await play(p, { maxMs: 200000 }); await waitFor(p, () => MAX.ui.screen === 'results' || MAX.vn.active, null, 30000, 'the end of the shift'); times.push(Math.round((Date.now() - g0) / 1000));
     must(!(await talking(p)), 'a scene came before the results of 1-' + (s + 1)); const r = await p.evaluate(() => ({ stars: MAX.ui.data.starsN })); must(r.stars > 0, 'STORY lost a shift'); await p.waitForTimeout(4200); await snap(p, 's' + (s + 1) + '-results');
     await press(p, 'Enter'); const keys = await readAll(p, s === 1 ? 'mouse' : 'key'); must(keys.join() === want[s].join(), 'scenes ' + keys + ', wanted ' + want[s]);
-    await waitFor(p, () => MAX.ui.screen === 'draft', null, 6000, 'draft'); await p.waitForTimeout(1600); await snap(p, 's' + (s + 1) + '-draft'); await press(p, 'Digit2');
+    await toDraft(p); await p.waitForTimeout(1600); await snap(p, 's' + (s + 1) + '-draft'); await press(p, 'Digit2');
     if (s === 1) {
       await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'map'); await waitFor(p, () => MAX.ui.screen === 'dare', null, 6000, 'the dare'); await p.waitForTimeout(1800); await snap(p, 's2-dare'); await press(p, 'Enter'); const won = await duel(p); await waitFor(p, () => MAX.ui.screen === 'dare' && ['win', 'lose'].includes(MAX.ui.data.say), null, 5000, 'her last word'); must((await p.evaluate(() => MAX.ui.data.say)) === (won ? 'win' : 'lose'), 'wrong last word'); await p.waitForTimeout(1500); await snap(p, 's2-dare-after'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map after the dare'); await p.waitForTimeout(1800); must((await screen(p)) === 'map', 'she dared twice');
       await press(p, 'Enter'); must((await readAll(p)).join() === 'boss-0-in', 'the boss scene before the boss');
@@ -454,6 +460,32 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));
   must((await p.evaluate(() => window.__scenes)) === 8, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 9, 'the story did not survive a reload'); await p.close();
   return `goal known after ${sec} s, shifts took ${times.join('/')} s on STORY, 8 scenes, ${losses} lost`;
+});
+
+// =============== THE REGULARS (MAX-082): real keys to the first heart scene, then the FRIENDS book ===============
+await step('friends: cook 1-1 by hand until a heart fills, LISTEN with Enter, read the scene, get the gift, open FRIENDS', async () => {
+  const p = await newSession();
+  await p.evaluate(() => { window.__adds = []; MAX.on('serve', () => setTimeout(() => window.__adds.push(JSON.stringify(MAX.save.get('bonds').pts)))); });
+  await mouseToShift(p, { players: 1, diff: 'chill' }); let tries = 0;
+  for (;;) {
+    must(tries++ < 4, 'no heart after 4 shifts: ' + JSON.stringify(await p.evaluate(() => MAX.save.get('bonds'))));
+    await waitGo(p); if (tries === 1) { await play(p, { until: () => MAX.game.timeLeft < 60, maxMs: 120000 }); await snap(p, 'f1-kitchen-seats'); }
+    await play(p, { maxMs: 200000 }); await waitFor(p, () => MAX.ui.screen === 'results' || MAX.vn.active, null, 30000, 'results');
+    await p.waitForTimeout(4200); await snap(p, 'f2-results-bars'); await press(p, 'Enter'); await skipScene(p, 3000);
+    try { await p.waitForFunction(() => MAX.ui.screen === 'word' && !MAX.ui.kit.wiping(), null, { timeout: 4000, polling: 50 }); break; } catch (e) { /* no heart yet: next shift */ }
+    if (await screen(p) === 'draft') { await p.waitForTimeout(2200); await press(p, 'Enter'); await p.waitForTimeout(1500); }
+    if (await screen(p) === 'results') { await press(p, 'Enter'); await p.waitForTimeout(1500); }
+    await skipScene(p, 3000); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 8000, 'next shift');
+  }
+  await p.waitForTimeout(900); await snap(p, 'f3-wants-a-word'); const who = await p.evaluate(() => MAX.ui.data.who);
+  await press(p, 'Enter'); const lines = await readScene(p, { shot: 'f4-heart-scene' });
+  await waitFor(p, () => MAX.ui.screen === 'word' && MAX.ui.data.gift === 0, null, 6000, 'the gift'); await p.waitForTimeout(1500); await snap(p, 'f5-gift');
+  must((await p.evaluate((w) => MAX.save.get('bonds').opened[w], who)) === 1, 'heart not opened');
+  await press(p, 'Enter'); await waitFor(p, () => ['draft', 'map'].includes(MAX.ui.screen) || !MAX.ui.screen, null, 8000, 'the upgrades after the heart');
+  await p.reload(); await p.waitForTimeout(1200); must((await p.evaluate((w) => MAX.save.get('bonds').opened[w], who)) === 1, 'heart lost on reload');
+  await click(p, 1330, 64); await waitFor(p, () => MAX.ui.screen === 'friends', null, 4000, 'FRIENDS'); await p.waitForTimeout(900); await snap(p, 'f6-friends');
+  await press(p, 'ArrowRight'); await p.waitForTimeout(300); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 4000, 'back to the title');
+  return who + ' heart 1, ' + lines + ' lines, ' + tries + ' shift(s)';
 });
 
 await browser.close();

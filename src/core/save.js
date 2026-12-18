@@ -6,11 +6,14 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 1;
+  const VERSION = 2;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
-  const MIGRATE = {};
+  const MIGRATE = {
+    /** 2: the Regulars (MAX-082). Friendship starts empty; nothing else moves. */
+    1: (s) => Object.assign({}, s, { version: 2, bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' } }),
+  };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
   const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -33,6 +36,7 @@
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
     story: { seen: {}, met: {} },   // scenes already played and people already introduced (src/ui/story.js)
+    bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
   // ---- Checking values. Every value is checked; whatever does not fit falls back to its default. Unknown keys are kept. ----
@@ -53,6 +57,12 @@
     for (const e of src) if (obj(e) && num(e.score) && e.score >= 0) out.push(Object.assign({}, e, { name: typeof e.name === 'string' && e.name ? e.name.slice(0, 8) : 'MAX', score: e.score, wave: int(e.wave, 1, 1e6) || 1, players: e.players === 2 ? 2 : 1 }));
     return out.sort((a, b) => b.score - a.score).slice(0, 10);
   }
+  /** The Regulars. Ids are checked against the cast later, by src/sim/bonds.js, which loads after the content. */
+  const word = (v) => (typeof v === 'string' && /^[\w-]{0,40}$/.test(v) ? v : null);
+  function cleanBonds(src) {
+    const b = obj(src) ? src : {};
+    return { pts: table(b.pts, count), opened: table(b.opened, (v) => int(v, 0, 5)), found: table(b.found, flag), seat: word(b.seat) || '', looks: table(b.looks, (v) => word(v) || null), title: word(b.title) || '' };
+  }
   /** Any parsed save at the right version and epoch -> a complete, safe save object. */
   function clean(s, version, epoch) {
     const d = defaults(version, epoch);
@@ -67,6 +77,7 @@
     d.endless = cleanEndless(s.endless);
     const t = obj(s.totals) ? s.totals : {}; d.totals = Object.assign(table(t, count), { serves: count(t.serves) || 0, maxes: count(t.maxes) || 0, shifts: count(t.shifts) || 0 });
     const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes) });
+    d.bonds = cleanBonds(s.bonds);
     return d;
   }
 
