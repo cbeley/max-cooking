@@ -127,7 +127,7 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 .clips{--a:#0f7f76;--b:#0c6c64}
 .reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
 .clip{background:#fff;border:6px solid var(--plum);border-radius:24px;overflow:hidden;box-shadow:9px 9px 0 var(--plum)}
-.clip:nth-child(1){transform:rotate(-1deg)}.clip:nth-child(2){transform:rotate(1.2deg)}.clip:nth-child(3){transform:rotate(.8deg)}.clip:nth-child(4){transform:rotate(-1.3deg)}
+.clip:nth-child(odd){transform:rotate(-1deg)}.clip:nth-child(even){transform:rotate(1.1deg)}
 .clip video,.clip img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--plum)}
 .clip figcaption{padding:12px 16px 14px;font-size:17px;border-top:6px solid var(--plum)}
 .clip figcaption b{display:block;font:900 clamp(24px,2.6vw,32px)/1 var(--display);margin-bottom:4px}
@@ -329,6 +329,10 @@ footer a{color:var(--yellow)}
         <figcaption><b>TACO TIME!!!</b>Touch the flying golden taco, or hit it with a thrown potato. A mariachi band barges into the song.</figcaption></figure>
       <figure class="clip"><video src="media/boss.mp4" poster="media/boss.webp" muted loop playsinline preload="none" aria-label="A boss fight in space: the chefs feed Glorbulon and the screen shouts ALL MAX"></video>
         <figcaption><b>Feed the boss</b>You do not fight bosses. You feed them. Glorbulon, Devourer of Moons, would like brunch.</figcaption></figure>
+      <figure class="clip"><img src="../media/story.webp" width="1280" height="703" loading="lazy" alt="A story scene: Encora grins and says 'FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!'">
+        <figcaption><b>A story, with a goddess in it</b>Max says "one more second" one time too many and summons Encora. She needs her five stove knobs back. A short scene before and after every shift, skippable with one press.</figcaption></figure>
+      <figure class="clip"><img src="../media/duel.webp" width="1280" height="703" loading="lazy" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU">
+        <figcaption><b>ONE MORE SECOND</b>A one-button duel with Encora over one egg with two yolks. Whoever lets go first loses. Her pupils give her away. Probably.</figcaption></figure>
     </div>
   </div>
 </section>
