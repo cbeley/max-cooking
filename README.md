@@ -6,15 +6,22 @@
 
 <img src="docs/media/gameplay.gif" alt="Gameplay: a chef waits beside a burger until the dial says MAX, serves it, sets off MAX MODE, catches a flying golden taco and feeds a black hole in a top hat" width="640">
 
-## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/) · [LIVE BOARD](https://cbeley.github.io/max-cooking/tracker/)
+## ▶ [PLAY NOW in your browser](https://cbeley.github.io/max-cooking/)
 
-<sub>[The making of](https://cbeley.github.io/max-cooking/making-of/): our EPIC journey, word for word.</sub>
+[**The studio board**](https://cbeley.github.io/max-cooking/tracker/) · [**The making-of**](https://cbeley.github.io/max-cooking/making-of/) · [**Download the zip**](https://github.com/cbeley/max-cooking/archive/refs/heads/main.zip)
 
-No install. No account. No ads. Free, for ever, for everyone.
-
-**Rather keep it?** [Download the zip](https://github.com/cbeley/max-cooking/archive/refs/heads/main.zip), unzip it, double-click `index.html`. It works with the wifi off.
+No install. No account. No ads. No catch.<br>**Free and open source, MIT licensed, for ever.**
 
 </div>
+
+## Fresh out of the oven
+
+- **A story, with a goddess in it.** Max says "one more second" one time too many and summons Encora, Goddess of Seconds. She needs her five stove knobs back. You need to feed five monsters. Big talking portraits, typing text, a skip button that actually skips.
+- **STORY and CHILL: you cannot lose.** Customers never storm out. Fire never spreads. Every finished shift earns a star. Bring your nan. Bring your cat.
+- **Help arrows.** On from the first shift, telling you what to do next. STORY keeps them on whatever you do. Experts can switch them off and pretend they never needed them.
+- **A real band.** Original songs played on recorded trumpet, sax, piano, slap bass, marimba and friends, and the band follows how well you are cooking.
+- **ONE MORE SECOND.** A one-button duel with Encora over one egg with two yolks. Let go first, and she has to hold on for ONE MORE SECOND. Hold too long, and that second is yours. Her pupils give her away. Probably.
+- **Friends.** Thirteen regulars sit at your counter, fill a heart while you cook, and come back with a word, a story and a reward.
 
 ## The whole game in one picture
 
@@ -22,7 +29,7 @@ No install. No account. No ads. Free, for ever, for everyone.
 
 Grab it. Chop it. Cook it. Plate it. Serve it before the customer ages visibly.
 
-The longer you leave it on the heat, the more it scores, right up until your kitchen is a campfire. **Greed is the mechanic.** Everything else is people shouting.
+The longer it cooks, the more it scores, right up until your kitchen is a campfire. **Greed is the mechanic.** Everything else is people shouting.
 
 <table>
 <tr>
@@ -37,6 +44,39 @@ The longer you leave it on the heat, the more it scores, right up until your kit
 
 Also: throw food across the room. Throw finished plates at customers for a **TRICK SHOT** bonus. Serve without mistakes and your combo climbs to x5. Drop the streak and feel things.
 
+## The story
+
+<img src="docs/media/story.webp" alt="A story scene: Encora, Goddess of Seconds, grins and says 'FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!' A starburst behind her shows two geese" width="100%">
+
+Minnie Mum, Founder of Just Enough, has hidden the five knobs of the Great Stove. She wants every flame in the world on LOW.
+
+No flames means no burgers. Max takes this personally.
+
+So: five worlds, five bosses, one goddess with a gravy boat for a crown. A short scene before and after every shift, 39 in all. Each one plays once, can be skipped with one press, and waits for you on the STORY screen if you want it again.
+
+**Coming next: choices.** Pick what Max says, who answers, who sits with whom. The design is written and the building has started. It is not in the game yet.
+
+## ONE MORE SECOND
+
+<img src="docs/media/duel.webp" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU. A sign says BIG PUPILS, KEEP HOLDING. Her speech bubble says 'I can wait. I wai'" width="100%">
+
+Hold the button. Both yolks cook. Whoever lets go first leaves the other one holding for ONE MORE SECOND. Survive it and win the pot. Burn and take the hit.
+
+Watch her eyes. Big pupils: keep holding. Tiny pupils: **let go now**.
+
+Pick it from the title screen any time. Encora also drops in on your shifts and dares you at the worst possible moment. Saying no costs nothing. Saying yes is funnier.
+
+## Pick your pain
+
+| | For | What happens |
+|---|---|---|
+| **STORY** | Here for the story | One-minute shifts, two orders at a time, food that takes ages to burn, MAX MODE goes off by itself. Arrows always on. **Cannot be lost** |
+| **CHILL** | Just vibes | Nobody walks out, bosses wait for you, fires go out by themselves. All of the glory. **Cannot be lost** |
+| **COOK** | The real deal | Customers can walk out. Hot, fast, fair |
+| **MAX** | Bring pain | Everyone is impatient, timing is tighter, bosses are hungrier, fire spreads faster. Scores x1.5, and three stars earn you a crown |
+
+Stars and unlocks are shared. Change your mind between any two shifts. Nobody will say a word.
+
 ## Controls
 
 | | Player 1 | Player 2 | Gamepad |
@@ -50,16 +90,6 @@ Also: throw food across the room. Throw finished plates at customers for a **TRI
 `Esc` or `P` pauses. `M` mutes. Playing solo? Both sets of keys drive your one chef.
 
 **Two players, one keyboard.** Same kitchen, shared score, blame available. Plug in a gamepad and player 2 gets their own side of the sofa.
-
-## Pick your pain
-
-| | For | What happens |
-|---|---|---|
-| **CHILL** | Just vibes | Patient customers, wider timing, smaller boss appetites, fires that go out by themselves, arrows that show you what to do next |
-| **COOK** | The real deal | The kitchen as intended |
-| **MAX** | Bring pain | Everyone is impatient, timing is tighter, bosses are hungrier, fire spreads faster, no help at all. Scores x1.5, and three stars earn you a crown |
-
-Stars and unlocks are shared. Change your mind between any two shifts. Nobody will say a word.
 
 ## Five worlds. Five bosses. No survivors (the food).
 
@@ -82,11 +112,23 @@ Stars and unlocks are shared. Change your mind between any two shifts. Nobody wi
 |---|---|
 | **Big Rig Brenda** | Empress of the All-Day Breakfast |
 | **DJ Slurpquake** | The Bass That Ate Downtown |
-| **Scorchard the Unspiced** | Dragon. Critic. Very Dry Mouth. |
+| **Scorchard** | Dragon. Critic. Very Dry Mouth. |
 | **Nonna Magma** | She Says You Look Thin |
-| **Glorbulon the Peckish** | Devourer of Moons, Lover of Brunch |
+| **Glorbulon** | Devourer of Moons, Lover of Brunch |
 
 Feed the first one and you unlock **ENDLESS**: three hearts, and it only gets busier.
+
+## The crew
+
+| | |
+|---|---|
+| **Max** | Player 1. All gas. Catchphrase, and also last words, daily: "one more second." |
+| **Rosa** | Player 2. The Aunt. Yes, THE Aunt. Love comes out as orders. |
+| **Encora** | Goddess of Seconds. Second helpings, second chances, and the ones on clocks. Lives in the corner of your kitchen and judges your timing. |
+| **Baron** | Nobility, probably. Often just woke up. *In the story, not playable.* |
+| **Bandit** | Allegedly a chef. A fox. Denies things nobody asked about. *In the story, not playable.* |
+
+The regulars include Ethel (table for two), Dennis (a robot named Dennis), Colette Pan (critic, it is in the name) and the five bosses, once they have been fed. Sixteen kinds of customer queue up besides, including a vampire, an octopus, a yeti and a ghost.
 
 ## On the menu
 
@@ -98,52 +140,40 @@ Feed the first one and you unlock **ENDLESS**: three hearts, and it only gets bu
 - **Neon Dragon Roll.** "Eat it before it eats you."
 - **The Max Tower**, a boss-only legend. "Needs planning permission."
 
-Every dish has a fact about real food hidden in the cookbook. Serve it with every cooked part at MAX to read it. Between shifts you pick one of three upgrades, out of 38, such as the **Comically Large Knife**.
-
-## The crew
-
-| | |
-|---|---|
-| **Max** | Player 1. All gas. Last words, daily: "one more second." |
-| **Rosa** | Player 2. The Aunt. Yes, THE Aunt. Love comes out as orders. |
-| **Baron** | Nobility, probably. Often just woke up. *Not playable yet.* |
-| **Bandit** | Allegedly a chef. Talks like a heist film. *Not playable yet.* |
-
-They cook for 16 different customers, including a vampire, an octopus, a yeti and a food critic who does not smile.
-
-And the one winking at the top of this page? That is **Encora, Goddess of Seconds**: second helpings, second chances, and the ones on clocks. She arrives with the story.
+Every dish hides a fact about real food in the cookbook. Serve it with every cooked part at MAX to read it. Between shifts you pick one of three upgrades, out of 38, such as the **Comically Large Knife**.
 
 ## Where things stand
 
 **You can play this today**
-- All 15 shifts in 5 worlds, all 5 boss fights, and Endless
+- The whole campaign: 15 shifts in 5 worlds, 5 boss fights, the story from first scene to last, and Endless
+- STORY, CHILL, COOK and MAX difficulty
+- The ONE MORE SECOND duel, and Encora in the kitchen
+- Thirteen friends with hearts to fill
 - Solo, or two players on one machine; keyboard and gamepad
-- Three difficulties, 38 upgrades, the cookbook, stars, crowns and saved progress
-- Music for every world, and 69 sound effects
+- 38 upgrades, the cookbook, stars, crowns and saved progress
 
 **In the oven, NOT in the game yet**
-- **The story.** 40 scenes are written and the cast has its portraits. The game does not show them yet. No spoilers here.
-- **Friendships.** Thirteen regulars to get to know, with favourite dishes and stories of their own. All written, none of it playable yet
-- **Meme customers.** Twelve are drawn. None of them has been let in yet
+- **Choices in the story**, with different company and different endings. Designed, being built
+- **Meme customers.** Twelve are drawn. Nobody has let them in yet
 - Baron and Bandit as playable chefs: an idea, not a promise
 
 **Straight talk**
-- This is version 0.1. Balance is still being tuned.
+- This is early. Balance is still being tuned.
 - Chrome is where we test most. Firefox and WebKit, the engine inside Safari, start and play in our tests too. Safari itself has only had a quick look on a real Mac, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
 - You need a keyboard or a gamepad. There are no touch controls.
 
-Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/) ([plain text version](tracker/BOARD.md)).
+Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/). How it all happened, the good days and the bad ones, is on the [making-of page](https://cbeley.github.io/max-cooking/making-of/).
 
 ## How it is made
 
-- **Zero runtime dependencies.** No engine, no framework. Plain JavaScript and a canvas.
-- **Zero image files in the game.** Every burger, boss and gravy stain is drawn by code. The pictures on this page are the game, photographed while a bot plays it.
-- **A real band in one file.** The music is composed here and played live while you play, on [recorded CC0 instruments](docs/CREDITS.md) and synths. Every sizzle is synthesised, and the band reacts to how well you are doing.
-- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 2 MB. Save it, email it to your nan.
+- **Plain JavaScript and a canvas.** No engine, no framework, nothing to install to play.
+- **Drawn live.** The characters and kitchens are drawn on the canvas every frame, which is why everything wobbles, bounces and pulls faces at you.
+- **Played by a band.** The songs are original. The instruments are real recordings from free, public-domain sample libraries, listed in the [credits](docs/CREDITS.md). The sizzles are made by the game.
+- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 3.5 MB. Save it, email it to your nan, play it with the wifi off.
 
-It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human client who keeps asking for MAX.
+It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human who keeps asking for MAX.
 
-Nosy? Good: [game design](DESIGN.md) · [architecture](docs/ARCHITECTURE.md) · [how the studio works](docs/STUDIO.md) · [the board](tracker/BOARD.md). The [story bible](docs/story/bible.md) is in there too, and it spoils **everything**.
+Nosy? Good: [game design](DESIGN.md) · [architecture](docs/ARCHITECTURE.md) · [how the studio works](docs/STUDIO.md) · [the board as text](tracker/BOARD.md). The [story bible](docs/story/bible.md) is in there too, and it spoils **everything**.
 
 ## Come cook with us
 
@@ -160,9 +190,9 @@ npm run check      # every test we have
 
 Every push to `main` is built, tested in a browser and published by [GitHub Actions](.github/workflows/pages.yml).
 
-`npm run check` also needs Chromium. On Debian or Ubuntu, `./tools/setup.sh` installs what is missing. `node tools/media.mjs` takes every picture on this page again.
+`npm run check` also needs Chromium. On Debian or Ubuntu, `./tools/setup.sh` installs what is missing. `node tools/media.mjs` takes most pictures on this page again.
 
-Read [DESIGN.md](DESIGN.md) first, look at the [board](tracker/BOARD.md) for something tasty, and keep it original: no real brands, no borrowed characters.
+Read [DESIGN.md](DESIGN.md) first, look at the [board](https://cbeley.github.io/max-cooking/tracker/) for something tasty, and keep it original: no real brands, no borrowed characters.
 
 ## License
 
