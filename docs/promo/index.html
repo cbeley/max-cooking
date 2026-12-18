@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAX COOKING: free, loud, and ready in your browser</title>
+<meta name="description" content="Food goes GOOD. Then PERFECT. Then MAX!!! Then it is ON FIRE. You decide when to pull it. A free arcade cooking game. No ads, no account, MIT.">
+<meta name="theme-color" content="#ff4d6b">
+<link rel="icon" href="../making-of/media/stickers/golden-taco.webp">
+<!-- The promo page (MAX-112). Built for the website by tools/promo.mjs. Encora, the cast and the band are the game's own code (live.js);
+     numbers and moments come from the making-of page's data.js and the board's data.js. Nothing on this page is typed by hand that the studio counts. -->
+<style>
+:root{--plum:#2b1030;--pink:#ff2e88;--yellow:#ffd23f;--orange:#ff8a1f;--red:#e8240f;--teal:#0f7f76;--purple:#7b2cbf;--blue:#2c46cf;--cream:#fff6e6;
+  --good:#63c93c;--perfect:#ffc21f;--max:#ff2f7e;--fire:#ff5a1f;
+  --display:"Arial Black","Arial Bold",Impact,"Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pop:cubic-bezier(.2,1.7,.4,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--plum);background:var(--plum);font:600 18px/1.45 var(--body);overflow-x:clip}
+h1,h2,h3,p,ol,ul,figure,blockquote{margin:0;padding:0}
+ol,ul{list-style:none}
+img,video,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--plum)}
+.skip{position:absolute;left:12px;top:-80px;z-index:50;background:#fff;padding:10px 16px;border:4px solid var(--plum);border-radius:12px;font-weight:800}
+.skip:focus{top:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rays{background:repeating-conic-gradient(from var(--spin,0deg) at var(--at,70% 45%),var(--a) 0 9deg,var(--b) 9deg 18deg)}
+.dots{position:relative;isolation:isolate}
+.dots::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,var(--plum) 0 3px,transparent 3.6px) 0 0/16px 16px;opacity:.14;
+  -webkit-mask-image:linear-gradient(transparent 40%,#000);mask-image:linear-gradient(transparent 40%,#000)}
+.o{text-shadow:3px 3px 0 var(--plum),-2px -2px 0 var(--plum),2px -2px 0 var(--plum),-2px 2px 0 var(--plum),0 4px 0 var(--plum)}
+.chip{display:inline-block;font:900 15px/1 var(--display);background:var(--plum);color:#fff;border-radius:999px;padding:8px 14px;letter-spacing:.02em}
+.g{color:var(--good)}.p{color:var(--perfect)}.x{color:var(--max)}.f{color:var(--fire)}
+.pill{display:inline-flex;align-items:center;gap:.4em;font-weight:800;background:#fff;border:3px solid var(--plum);border-radius:999px;padding:8px 16px;text-decoration:none;box-shadow:3px 3px 0 var(--plum);transition:transform .15s var(--pop)}
+.pill:hover{background:var(--yellow);transform:rotate(-2deg) scale(1.04)}
+
+/* top bar */
+.top{position:relative;z-index:6}
+.top .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;justify-content:space-between;padding-top:14px;padding-bottom:6px;max-width:1440px}
+.mini{font:900 22px/1 var(--display);color:#fff;text-decoration:none;transform:rotate(-2deg);display:inline-block}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{font-weight:800;font-size:15px;color:#fff;text-decoration:none;border:3px solid #fff;border-radius:999px;padding:6px 13px;white-space:nowrap}
+.top nav a:hover{background:#fff;color:var(--plum)}
+
+/* hero */
+.hero{--a:#ff4d6b;--b:#ff7158;position:relative;overflow:hidden;border-bottom:8px solid var(--plum);min-height:min(100svh,980px)}
+.hero.hot{--a:#ff3d3d;--b:#ff8a1f}
+.stage{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0 20px;align-items:center;max-width:1440px;margin:0 auto;padding:0 22px 40px}
+.pitch{position:relative;z-index:3;padding:10px 0 0}
+.kicker{display:inline-block;transform:rotate(-2deg);margin-bottom:10px}
+h1{font:900 clamp(54px,min(9.6vw,15.5vh),150px)/.86 var(--display);letter-spacing:-.045em;color:var(--yellow);-webkit-text-stroke:.075em var(--plum);paint-order:stroke fill;
+  filter:drop-shadow(.03em .04em 0 var(--plum));transform:rotate(-3deg);margin:.06em 0 .12em}
+h1 span{display:block;color:#fff;font-size:.86em;transform:translate(.35em,-.02em) rotate(2deg)}
+.hook{font:900 clamp(21px,min(2.3vw,4.2vh),31px)/1.18 var(--display);color:#fff;max-width:700px;margin:0 0 6px}
+.hook .tail{display:block;font:800 clamp(17px,1.6vw,21px)/1.3 var(--body);margin-top:8px;color:var(--plum);background:#fff;border:4px solid var(--plum);border-radius:16px;padding:8px 14px;display:inline-block;transform:rotate(-1deg);box-shadow:5px 5px 0 var(--plum);text-shadow:none}
+.her{position:relative;z-index:2;height:min(86svh,860px);min-height:480px;align-self:end;margin-bottom:-40px;touch-action:pan-y}
+.her canvas{position:absolute;top:0;bottom:0;left:-40%;width:150%;max-width:none;height:100%;cursor:grab}
+.her canvas:active{cursor:grabbing}
+.her img.still{position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:cover;object-position:88% 100%}
+.say{position:absolute;z-index:4;left:-2%;top:7%;max-width:min(340px,80%);background:#fff;border:5px solid var(--plum);border-radius:26px 26px 26px 4px;padding:14px 18px;
+  font:900 clamp(17px,1.6vw,22px)/1.2 var(--display);box-shadow:6px 6px 0 var(--plum);transform-origin:0 100%;transition:transform .25s var(--pop),opacity .2s;overflow-wrap:break-word}
+.say.off{transform:scale(.2) rotate(-10deg);opacity:0}
+.say small{display:block;font:800 13px/1.2 var(--body);opacity:.7;margin-top:6px}
+.hint{position:absolute;z-index:4;left:6%;bottom:70px;font:800 14px/1.2 var(--body);color:#fff;background:var(--plum);border-radius:999px;padding:6px 12px;transform:rotate(2deg)}
+
+/* THE BUTTON */
+.launch{position:relative;margin:min(34px,3.5vh) 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:30px}
+.maxbtn{--c:0;--col:var(--yellow);position:relative;display:inline-block;text-decoration:none;color:var(--plum);transform:scale(calc(1 + var(--c) * .16)) rotate(calc(-2deg + var(--c) * 2deg));transform-origin:30% 50%;
+  transition:transform .08s linear;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.maxbtn .face{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--col);border:7px solid var(--plum);border-radius:34px;padding:18px clamp(28px,4vw,56px) 16px;
+  box-shadow:0 12px 0 var(--plum),0 12px 0 7px rgba(43,16,48,.25);transition:background .15s}
+.maxbtn .word{display:flex;align-items:center;gap:.22em;font:900 clamp(60px,min(8.4vw,12.5vh),128px)/.9 var(--display);letter-spacing:-.04em;-webkit-text-stroke:.05em var(--plum);paint-order:stroke fill;color:#fff;filter:drop-shadow(.03em .05em 0 var(--plum))}
+.maxbtn .word::before{content:"";width:0;height:0;border:solid transparent;border-width:.36em 0 .36em .58em;border-left-color:var(--plum)}
+.maxbtn .sub{font:900 clamp(14px,1.3vw,18px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;text-align:center}
+.dial{display:grid;grid-template-columns:repeat(4,1fr);width:100%;min-width:260px;height:20px;border:4px solid var(--plum);border-radius:999px;overflow:hidden;position:relative;background:var(--plum)}
+.dial i{display:block;opacity:.35;transition:opacity .1s}
+.dial i:nth-child(1){background:var(--good)}.dial i:nth-child(2){background:var(--perfect)}.dial i:nth-child(3){background:var(--max)}.dial i:nth-child(4){background:var(--fire)}
+.dial b{position:absolute;top:-4px;bottom:-4px;left:calc(var(--c) * 100% - 4px);width:8px;background:#fff;border:2px solid var(--plum);border-radius:4px;transition:left .08s linear}
+.maxbtn[data-s="1"] .dial i:nth-child(-n+1),.maxbtn[data-s="2"] .dial i:nth-child(-n+2),.maxbtn[data-s="3"] .dial i:nth-child(-n+3),.maxbtn[data-s="4"] .dial i{opacity:1}
+.maxbtn .stamp{position:absolute;z-index:3;right:-26px;top:-38px;font:900 clamp(28px,3.4vw,50px)/1 var(--display);color:#fff;-webkit-text-stroke:.1em var(--plum);paint-order:stroke fill;
+  transform:rotate(12deg) scale(0);transition:transform .3s var(--pop);white-space:nowrap;pointer-events:none}
+.maxbtn[data-s="1"] .stamp,.maxbtn[data-s="2"] .stamp,.maxbtn[data-s="3"] .stamp,.maxbtn[data-s="4"] .stamp{transform:rotate(12deg) scale(1)}
+.maxbtn[data-s="1"]{--col:var(--good)}.maxbtn[data-s="2"]{--col:var(--perfect)}.maxbtn[data-s="3"]{--col:var(--max)}.maxbtn[data-s="4"]{--col:var(--fire)}
+.maxbtn[data-s="1"] .stamp{color:var(--good)}.maxbtn[data-s="2"] .stamp{color:var(--perfect)}.maxbtn[data-s="3"] .stamp{color:var(--max)}.maxbtn[data-s="4"] .stamp{color:var(--yellow)}
+.maxbtn[data-s="4"] .face{box-shadow:0 12px 0 var(--plum),0 0 0 7px rgba(255,210,63,.6),0 0 60px 20px rgba(255,90,31,.7)}
+.maxbtn:active .face{transform:translateY(8px);box-shadow:0 4px 0 var(--plum)}
+.fine{font:800 15px/1.35 var(--body);color:#fff;max-width:560px}
+.fine b{color:var(--yellow)}
+.phone{display:none;font:800 15px/1.35 var(--body);background:#fff;border:4px solid var(--plum);border-radius:14px;padding:9px 13px;max-width:560px;box-shadow:4px 4px 0 var(--plum)}
+.phone button{margin-top:8px;cursor:pointer;font-weight:900;background:var(--yellow);border:3px solid var(--plum);border-radius:999px;padding:6px 14px}
+.touch .phone{display:block}
+
+/* the launch flash */
+.flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 20%,var(--col,#ffd23f) 60%,var(--plum));transition:opacity .15s}
+.flash.on{opacity:1}
+.flash p{font:900 clamp(50px,11vw,170px)/.9 var(--display);color:#fff;-webkit-text-stroke:.07em var(--plum);paint-order:stroke fill;text-align:center;transform:rotate(-4deg) scale(.4);transition:transform .45s var(--pop);padding:0 4vw}
+.flash.on p{transform:rotate(-4deg) scale(1)}
+.flash small{display:block;font-size:.32em;letter-spacing:0;margin-top:.3em}
+
+/* free strip */
+.free{background:var(--yellow);border-bottom:8px solid var(--plum);overflow:hidden;white-space:nowrap;padding:14px 0}
+.free div{display:inline-block;font:900 clamp(26px,3.4vw,44px)/1 var(--display);animation:roll 26s linear infinite;padding-left:20px}
+.free span{margin:0 .35em}
+.free span:nth-child(odd){color:var(--pink);-webkit-text-stroke:.05em var(--plum);paint-order:stroke fill}
+@keyframes roll{to{transform:translateX(-50%)}}
+
+/* sections */
+section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum)}
+.head{text-align:center;margin-bottom:36px}
+.head h2{display:inline-block;font:900 clamp(40px,6.6vw,92px)/.92 var(--display);letter-spacing:-.035em;color:#fff;-webkit-text-stroke:.08em var(--plum);paint-order:stroke fill;filter:drop-shadow(.03em .05em 0 var(--plum));transform:rotate(-2deg)}
+.head p{max-width:720px;margin:16px auto 0;font-size:clamp(18px,1.8vw,21px);background:#fff;border:4px solid var(--plum);border-radius:16px;padding:10px 16px;box-shadow:5px 5px 0 var(--plum);transform:rotate(.6deg)}
+
+.greed{--a:#7b2cbf;--b:#6a24b0}
+.greed figure{max-width:1080px;margin:0 auto;border:7px solid var(--plum);border-radius:24px;overflow:hidden;box-shadow:10px 10px 0 var(--plum);background:var(--plum);transform:rotate(-.6deg)}
+.rules{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}
+.rules li{flex:0 1 270px;background:#fff;border:4px solid var(--plum);border-radius:18px;padding:12px 16px;box-shadow:5px 5px 0 var(--plum)}
+.rules li:nth-child(odd){transform:rotate(-1.2deg)}.rules li:nth-child(even){transform:rotate(1deg)}
+.rules b{display:block;font:900 22px/1.05 var(--display);margin-bottom:4px}
+
+.clips{--a:#0f7f76;--b:#0c6c64}
+.reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.clip{background:#fff;border:6px solid var(--plum);border-radius:24px;overflow:hidden;box-shadow:9px 9px 0 var(--plum)}
+.clip:nth-child(1){transform:rotate(-1deg)}.clip:nth-child(2){transform:rotate(1.2deg)}.clip:nth-child(3){transform:rotate(.8deg)}.clip:nth-child(4){transform:rotate(-1.3deg)}
+.clip video,.clip img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--plum)}
+.clip figcaption{padding:12px 16px 14px;font-size:17px;border-top:6px solid var(--plum)}
+.clip figcaption b{display:block;font:900 clamp(24px,2.6vw,32px)/1 var(--display);margin-bottom:4px}
+
+.cast{--a:#ffb21f;--b:#ffa10a}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+.card{position:relative;background:var(--bg,#fff);border:5px solid var(--plum);border-radius:22px;box-shadow:6px 6px 0 var(--plum);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s var(--pop)}
+.card:nth-child(3n+1){transform:rotate(-1.2deg)}.card:nth-child(3n+2){transform:rotate(.9deg)}
+.card:hover{transform:rotate(0) scale(1.04);z-index:2}
+.card .pic{position:relative;height:250px;background:repeating-conic-gradient(from 0deg at 50% 70%,rgba(255,255,255,.22) 0 10deg,transparent 10deg 20deg)}
+.card canvas{position:absolute;inset:0;width:100%;height:100%}
+.card .ph{position:absolute;inset:0;display:grid;place-items:center;font:900 90px/1 var(--display);color:rgba(43,16,48,.3)}
+.card .who{background:#fff;border-top:5px solid var(--plum);padding:10px 14px 12px;flex:1}
+.card h3{font:900 21px/1.05 var(--display)}
+.card .role{display:inline-block;font:900 12px/1 var(--display);text-transform:uppercase;background:var(--plum);color:#fff;border-radius:999px;padding:5px 9px;margin:6px 0 6px}
+.card p{font-size:15px;line-height:1.35}
+.big{grid-column:span 2;grid-row:span 2}
+.big .pic{height:auto;flex:1;min-height:460px}
+.big h3{font-size:30px}
+.big p{font-size:17px}
+.castnote{text-align:center;margin-top:30px;color:var(--plum);font-weight:800}
+
+.band{--a:#2c46cf;--b:#2438b0;color:#fff}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.song{cursor:pointer;text-align:left;background:#fff;color:var(--plum);border:4px solid var(--plum);border-radius:18px;padding:12px 14px 13px;box-shadow:5px 5px 0 var(--plum);transition:transform .15s var(--pop),background .15s;display:flex;flex-direction:column;gap:4px}
+.song:hover{transform:rotate(-1.5deg) scale(1.03)}
+.song b{display:flex;align-items:center;gap:8px;font:900 19px/1.05 var(--display)}
+.song b::before{content:"";flex:none;width:0;height:0;border:solid transparent;border-width:9px 0 9px 14px;border-left-color:var(--pink)}
+.song small{font-size:14px;line-height:1.3;font-weight:700}
+.song i{font:900 12px/1 var(--display);font-style:normal;opacity:.6;text-transform:uppercase}
+.song[aria-pressed=true]{background:var(--yellow);transform:rotate(1deg) scale(1.04)}
+.song[aria-pressed=true] b::before{border:0;width:16px;height:16px;background:linear-gradient(90deg,var(--pink) 0 35%,transparent 35% 65%,var(--pink) 65%)}
+.mixer{position:sticky;top:20px;background:var(--plum);border:5px solid #fff;border-radius:24px;padding:18px;box-shadow:8px 8px 0 rgba(0,0,0,.3)}
+.mixer h3{font:900 24px/1.1 var(--display);color:var(--yellow);margin-bottom:4px}
+.now{font-weight:800;min-height:2.7em;margin-bottom:10px}
+.eq{display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:14px}
+.eq i{flex:1;background:linear-gradient(var(--pink),var(--yellow));border-radius:4px 4px 0 0;height:8%;transition:height .06s}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.knobs button{cursor:pointer;font:900 18px/1 var(--display);border:4px solid #fff;border-radius:16px;padding:14px 8px;background:transparent;color:#fff}
+.knobs button[aria-pressed=true]{background:var(--pink);border-color:var(--yellow);color:#fff;transform:rotate(-2deg)}
+.knobs button.taco[aria-pressed=true]{background:var(--good)}
+.knobs .stop{grid-column:span 2;font-size:15px;padding:10px}
+.knobs button:disabled{opacity:.4;cursor:default}
+.mixer p{font-size:14px;line-height:1.35;margin-top:12px;opacity:.85}
+
+.journey{--a:#ff5a5f;--b:#ff4a50}
+.chat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px}
+.mo{display:flex;flex-direction:column;gap:12px}
+.mo h3{align-self:center;font:900 20px/1.1 var(--display);background:var(--yellow);border:4px solid var(--plum);border-radius:12px;padding:6px 14px;transform:rotate(-1.5deg);box-shadow:4px 4px 0 var(--plum);text-align:center}
+.mo time{display:block;font:800 13px/1 var(--body);opacity:.75;margin-top:3px}
+.q{position:relative;background:#fff;border:5px solid var(--plum);border-radius:24px 24px 24px 4px;padding:16px 18px;box-shadow:6px 6px 0 var(--plum);font:900 clamp(19px,1.9vw,24px)/1.22 var(--display);overflow-wrap:anywhere;transform:rotate(-.8deg)}
+.q::before{content:"THE CLIENT";display:block;font:900 12px/1 var(--display);color:var(--pink);letter-spacing:.06em;margin-bottom:6px}
+.a{position:relative;align-self:flex-end;max-width:92%;background:var(--cream);border:5px solid var(--plum);border-radius:24px 24px 4px 24px;padding:14px 18px 14px;box-shadow:6px 6px 0 var(--plum);font-size:17px;transform:rotate(.6deg)}
+.a::before{content:"THE STUDIO";display:block;font:900 12px/1 var(--display);color:var(--teal);letter-spacing:.06em;margin-bottom:6px}
+.a img{position:absolute;right:-26px;top:-46px;width:86px;height:86px;transform:rotate(10deg);filter:drop-shadow(3px 3px 0 var(--plum))}
+.more{text-align:center;margin-top:44px}
+.more .pill{font-size:20px;padding:12px 22px}
+
+.board{--a:#12a05c;--b:#0f8e51}
+.meter{max-width:980px;margin:0 auto 30px;background:#fff;border:6px solid var(--plum);border-radius:24px;padding:18px 20px;box-shadow:8px 8px 0 var(--plum)}
+.meter h3{font:900 clamp(22px,2.6vw,32px)/1.1 var(--display)}
+.track{height:38px;margin:14px 0 8px;border:5px solid var(--plum);border-radius:999px;background:repeating-linear-gradient(-45deg,#eee 0 12px,#ddd 12px 24px);overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.track .d{background:var(--good)}.track .r{background:var(--perfect)}.track .w{background:var(--max)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;font-weight:800}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border:3px solid var(--plum);border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--k)}
+.cooking{margin-top:14px;font-size:16px}
+.cooking li{margin-top:6px;padding-left:28px;position:relative}
+.cooking li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--max);border:3px solid var(--plum);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:var(--yellow)}}
+.cooking b{font-family:var(--display)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1180px;margin:0 auto}
+.nums li{background:var(--c,#fff);border:4px solid var(--plum);border-radius:18px;padding:12px 14px 14px;box-shadow:5px 5px 0 var(--plum);transform:rotate(var(--r,0deg))}
+.nums b{display:block;font:900 clamp(40px,4.6vw,58px)/1 var(--display);letter-spacing:-.03em}
+.nums span{display:block;font-weight:900;font-size:17px;line-height:1.2;margin:4px 0}
+.nums small{display:block;font-size:14px;line-height:1.3;font-weight:600}
+
+.manifesto{--a:#ff4d6b;--b:#ff7158;text-align:center;border-bottom:0;padding-bottom:110px}
+.manifesto ul{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:1000px;margin:0 auto 46px}
+.manifesto li{font:900 clamp(22px,2.6vw,34px)/1 var(--display);background:#fff;border:5px solid var(--plum);border-radius:18px;padding:12px 18px;box-shadow:6px 6px 0 var(--plum)}
+.manifesto li:nth-child(odd){transform:rotate(-2deg)}.manifesto li:nth-child(even){transform:rotate(1.5deg);background:var(--yellow)}
+.manifesto .launch{align-items:center}
+.manifesto .fine{margin:0 auto;color:var(--plum)}
+.links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:40px}
+footer{background:var(--plum);color:#fff;text-align:center;padding:30px 22px 40px;font-size:15px}
+footer a{color:var(--yellow)}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+
+/* tablets and phones */
+@media (max-width:1100px){
+  .deck{grid-template-columns:1fr}
+  .mixer{position:static}
+}
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;padding-bottom:30px}
+  .her{order:-1;height:min(50svh,460px);min-height:300px;margin:0 -22px -6px}
+  .her canvas{left:0;width:100%}
+  .say{left:12px;top:8px;max-width:58%;font-size:16px;padding:10px 13px}
+  .hint{display:none}
+  .launch{align-items:stretch}
+  .maxbtn{transform-origin:50% 50%;transform:scale(calc(1 + var(--c) * .06)) rotate(calc(-1deg + var(--c) * 1deg))}
+  .maxbtn .stamp{right:6px}
+  .reel,.chat{grid-template-columns:1fr}
+  .big{grid-column:span 1;grid-row:span 1}
+  .big .pic{min-height:320px}
+  section{padding:60px 0 70px}
+}
+@media (max-width:480px){
+  .crew{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .big{grid-column:span 2}
+  .card .pic{height:190px}
+  .card h3{font-size:17px}
+  .card p{font-size:14px}
+  .a img{width:64px;height:64px;right:-8px;top:-40px}
+  .dial{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .free div{animation:none}
+  .maxbtn,.maxbtn .stamp,.card,.song,.say{transition:none}
+  .cooking li::before{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#play">Skip to the PLAY button</a>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="flash" id="flash" aria-hidden="true"><p></p></div>
+
+<header class="hero rays dots" id="top">
+  <div class="top"><div class="wrap">
+    <a class="mini o" href="#top">MAX COOKING</a>
+    <nav aria-label="More">
+      <a href="#cast">The cast</a><a href="#band">The band</a><a href="#journey">The journey</a><a href="#board">The board</a><a href="https://github.com/cbeley/max-cooking">Source</a>
+    </nav>
+  </div></div>
+  <div class="stage">
+    <div class="pitch">
+      <span class="chip kicker">A FREE ARCADE COOKING GAME</span>
+      <h1>MAX <span>COOKING</span></h1>
+      <p class="hook o">Food goes <span class="g">GOOD</span>. Then <span class="p">PERFECT</span>. Then <span class="x">MAX!!!</span> Then it is <span class="f">ON FIRE</span>.
+        <span class="tail">You decide when to pull it. Greed is the mechanic. Everything else is people shouting.</span></p>
+      <div class="launch">
+        <a class="maxbtn" id="play" href="../../index.html" data-s="0" aria-label="PLAY MAX COOKING now, free, in your browser">
+          <span class="stamp" aria-hidden="true"></span>
+          <span class="face"><span class="word" aria-hidden="true">PLAY</span><span class="sub" aria-hidden="true">Free. Right now. In your browser.</span><span class="dial" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span></span>
+        </a>
+        <p class="fine">Hover it. Hold it. Watch it cook. <b>No ads. No account. No install.</b> Keyboard or gamepad; Chrome is where we test most.</p>
+        <p class="phone">Heads up: there are no touch controls yet. The game wants a keyboard or a gamepad, so it is best on a computer. <button type="button" class="later">Send it to my computer</button></p>
+      </div>
+    </div>
+    <div class="her" id="her">
+      <img class="still" src="../media/hero.webp" alt="" hidden>
+      <canvas aria-label="Encora, Goddess of Seconds, drawn live by the game's own code. Poke her, or grab her and pull." role="img"></canvas>
+      <p class="say off" id="say" aria-live="polite"></p>
+      <span class="hint" hidden>Poke her. Grab her. Pull.</span>
+    </div>
+  </div>
+</header>
+
+<div class="free" aria-label="Free and open source: no ads, no account, no install, MIT license">
+  <div aria-hidden="true"><span>MAX FREE</span>★<span>NO ADS</span>★<span>NO ACCOUNT</span>★<span>NO INSTALL</span>★<span>MIT LICENSE</span>★<span>ONE FILE</span>★<span>WORKS OFFLINE</span>★<span>NO RACCOONS</span>★<span>MAX FREE</span>★<span>NO ADS</span>★<span>NO ACCOUNT</span>★<span>NO INSTALL</span>★<span>MIT LICENSE</span>★<span>ONE FILE</span>★<span>WORKS OFFLINE</span>★<span>NO RACCOONS</span>★</div>
+</div>
+
+<main>
+<section class="greed rays dots" id="greed" style="--at:50% 30%">
+  <div class="wrap">
+    <div class="head"><h2>The whole game in one picture</h2>
+      <p>Grab it. Chop it. Cook it. Plate it. Serve it before the customer ages visibly. The longer it cooks, the more it scores, right up until your kitchen is a campfire.</p></div>
+    <figure><img src="../media/greed.webp" width="1800" height="495" loading="lazy" alt="The same burger patty on a grill four times: GOOD scores x1, PERFECT scores x1.5, MAX scores x2.25, and ON FIRE scores oops"></figure>
+    <ul class="rules">
+      <li><b>MAX MODE</b>Fill the meter, hit the button. For 8 seconds nothing burns and your score doubles. The screen does not cope.</li>
+      <li><b>TACO TIME</b>A golden taco flies through your kitchen. Catch it: 10 seconds of double score. It stacks with MAX MODE.</li>
+      <li><b>FIVE WORLDS</b>A diner, a rainy noodle alley, a taqueria, a volcano and a space station. Then the bosses.</li>
+      <li><b>TWO PLAYERS</b>One keyboard, one kitchen, shared score, blame available. Plug in a gamepad for the sofa.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="clips rays dots" id="clips" style="--at:20% 10%">
+  <div class="wrap">
+    <div class="head"><h2>Straight from the kitchen</h2><p>Real clips of the real game, played by our own cooking bot. Nothing staged. The bot is just greedy.</p></div>
+    <div class="reel">
+      <figure class="clip"><video src="media/pull.mp4" poster="media/pull.webp" muted loop playsinline preload="none" aria-label="A burger patty cooks past GOOD and PERFECT to MAX and the chef pulls it"></video>
+        <figcaption><b>Wait for it...</b>GOOD is fine. PERFECT is nice. MAX!!! is x2.25. One more second is a fire.</figcaption></figure>
+      <figure class="clip"><video src="media/max.mp4" poster="media/max.webp" muted loop playsinline preload="none" aria-label="MAX MODE goes off and the whole kitchen glows pink"></video>
+        <figcaption><b>MAX MODE</b>Everything glows. Chops are instant. Score doubles. Encora watches from the corner.</figcaption></figure>
+      <figure class="clip"><video src="media/taco.mp4" poster="media/taco.webp" muted loop playsinline preload="none" aria-label="A golden taco is caught and the screen shouts TACO TIME, double score"></video>
+        <figcaption><b>TACO TIME!!!</b>Touch the flying golden taco, or hit it with a thrown potato. A mariachi band barges into the song.</figcaption></figure>
+      <figure class="clip"><video src="media/boss.mp4" poster="media/boss.webp" muted loop playsinline preload="none" aria-label="A boss fight in space: the chefs feed Glorbulon and the screen shouts ALL MAX"></video>
+        <figcaption><b>Feed the boss</b>You do not fight bosses. You feed them. Glorbulon, Devourer of Moons, would like brunch.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="cast rays dots" id="cast" style="--at:50% 0%">
+  <div class="wrap">
+    <div class="head"><h2>The cast</h2><p>Every one of them is drawn live by the game's own code, right here on this page. Poke them. They react. Somebody will be offended.</p></div>
+    <div class="crew" id="crew"></div>
+    <p class="castnote">Max and Rosa are playable. Everybody else runs the story, sits at your counter or tries to eat your kitchen.</p>
+  </div>
+</section>
+
+<section class="band rays dots" id="band" style="--at:80% 20%">
+  <div class="wrap">
+    <div class="head"><h2>Press play on the band</h2><p>Original songs, played live by the game's own music engine in your browser. Recorded trumpet, sax, slap bass, marimba and friends. The composer cannot hear. It still slaps.</p></div>
+    <div class="deck">
+      <div class="songs" id="songs"></div>
+      <aside class="mixer" aria-label="The mixer">
+        <h3>THE MIXER</h3>
+        <p class="now" id="now" aria-live="polite">Pick a song. The band waits.</p>
+        <div class="eq" id="eq" aria-hidden="true"></div>
+        <div class="knobs">
+          <button type="button" id="mx" aria-pressed="false" disabled>MAX MODE</button>
+          <button type="button" id="tc" class="taco" aria-pressed="false" disabled>TACO TIME</button>
+          <button type="button" id="stop" class="stop" disabled>Stop the band</button>
+        </div>
+        <p>MAX MODE and TACO TIME do here what they do in a shift: the band lifts, and a mariachi band barges in. The first song may start on synthesisers while the recorded band loads.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="journey rays dots" id="journey" style="--at:10% 50%">
+  <div class="wrap">
+    <div class="head"><h2>The journey</h2><p>One very loud client. A crew of AI agents. Every quote below is real, word for word, typos included.</p></div>
+    <div class="chat" id="chat"></div>
+    <p class="more"><a class="pill" href="../making-of/index.html">The whole EPIC journey &rarr;</a></p>
+  </div>
+</section>
+
+<section class="board rays dots" id="board" style="--at:90% 80%">
+  <div class="wrap">
+    <div class="head"><h2>The board, live</h2><p>Every task, bug and argument is public. These numbers are counted from the board and from git every time the site is published.</p></div>
+    <div class="meter" id="meter" hidden>
+      <h3 id="meterh"></h3>
+      <div class="track" id="track"></div>
+      <div class="legend"><span style="--k:var(--good)">Done</span><span style="--k:var(--perfect)">Being checked</span><span style="--k:var(--max)">Cooking now</span><span style="--k:#ddd">Still on the board</span></div>
+      <ul class="cooking" id="cooking"></ul>
+    </div>
+    <ul class="nums" id="nums"></ul>
+    <p class="more"><a class="pill" href="../../tracker/board.html">Open the studio board &rarr;</a></p>
+  </div>
+</section>
+
+<section class="manifesto rays dots" id="free" style="--at:50% 100%">
+  <div class="wrap">
+    <div class="head"><h2>MAX FREE. MAX PROMO.</h2></div>
+    <ul>
+      <li>No ads</li><li>No account</li><li>No install</li><li>No catch</li><li>MIT license</li><li>Works offline</li><li>Zero raccoons</li>
+    </ul>
+    <div class="launch">
+      <a class="maxbtn" href="../../index.html" data-s="0" aria-label="PLAY MAX COOKING now">
+        <span class="stamp" aria-hidden="true"></span>
+        <span class="face"><span class="word" aria-hidden="true">PLAY</span><span class="sub" aria-hidden="true">One more second? Go on.</span><span class="dial" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span></span>
+      </a>
+      <p class="fine">Play it, copy it, change it, sell sandwiches with it.</p>
+    </div>
+    <div class="links">
+      <a class="pill" href="../../index.html" download="max-cooking.html">Download the game: one file</a>
+      <a class="pill" href="https://github.com/cbeley/max-cooking">Source on GitHub</a>
+      <a class="pill" href="../making-of/index.html">The making-of</a>
+      <a class="pill" href="../../tracker/board.html">The studio board</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>MAX COOKING is free and open source under the <a href="https://github.com/cbeley/max-cooking/blob/main/LICENSE">MIT license</a>. Made by a crew of <a href="https://claude.com/claude-code">Claude</a> agents and one human who keeps asking for MAX.</footer>
+
+<script src="../making-of/data.js"></script>
+<script src="../../tracker/data.js" defer></script>
+<script src="live.js" defer></script>
+<script>
+'use strict';
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+if (touch) document.body.classList.add('touch');
+
+// ---------------------------------------------------------------- particles, over everything, never in the way
+const fx = { c: $('#fx'), g: null, list: [] };
+fx.g = fx.c.getContext('2d');
+function fit(c, w, h) { const k = DPR(), W = Math.round(w * k), H = Math.round(h * k); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } return k; }
+function burst(x, y, n, kind) {
+  if (reduce) return;
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, Math.PI * 2), v = kind === 'fire' ? rnd(40, 160) : rnd(180, 620);
+    fx.list.push({ kind, x, y, vx: Math.cos(a) * v * (kind === 'fire' ? 0.4 : 1), vy: kind === 'fire' ? -rnd(90, 260) : Math.sin(a) * v - 200, life: 0, max: rnd(0.5, kind === 'fire' ? 0.9 : 1.4), r: rnd(4, kind === 'fire' ? 14 : 9),
+      col: kind === 'fire' ? pick(['#ffd23f', '#ff8a1f', '#ff5a1f', '#fff1a8']) : pick(['#ffd23f', '#ff2e88', '#63c93c', '#2c46cf', '#ffffff', '#ff8a1f']), rot: rnd(0, 6) });
+  }
+  if (fx.list.length > 500) fx.list.splice(0, fx.list.length - 500);
+}
+function drawFx(dt) {
+  const k = fit(fx.c, innerWidth, innerHeight), g = fx.g;
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  fx.list = fx.list.filter((p) => (p.life += dt) < p.max);
+  for (const p of fx.list) {
+    const t = p.life / p.max; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.kind === 'fire') { p.vx *= 0.96; g.globalAlpha = 1 - t; g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 - t * 0.7), 0, 7); g.fill(); }
+    else { p.vy += 900 * dt; p.vx *= 0.985; g.globalAlpha = Math.min(1, 2 - t * 2); g.save(); g.translate(p.x, p.y); g.rotate(p.rot += dt * 8); g.fillStyle = p.col; g.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); g.restore(); }
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- THE MAX BUTTON: GOOD, PERFECT, MAX!!!, ON FIRE, then the game
+const STAGES = [
+  { at: 0, stamp: '', face: null },
+  { at: 0.2, stamp: 'GOOD', face: 'happy', sting: 'perfect', line: ['Good. Good is fine. Good is for quitters.', 'GOOD! ...you could go higher.'] },
+  { at: 0.45, stamp: 'PERFECT', face: 'thrilled', sting: 'perfect', line: ['PERFECT! But is it MAX?', 'Perfect. Hold it. Hold it...'] },
+  { at: 0.7, stamp: 'MAX!!!', face: 'love', sting: 'max', line: ['MAX!!! PULL IT NOW!', 'MAX!!! This is the one!'] },
+  { at: 1, stamp: 'ON FIRE', face: 'mindblown', sting: 'fire', line: ['IT IS ON FIRE. Click it anyway.', 'Smoke alarm says: PLAY.'] },
+];
+const LAUNCH = ['LET\'S COOK!', 'GOOD!|x1. Brave.', 'PERFECT!|x1.5', 'MAX!!!|x2.25. Respect.', 'ON FIRE!|...close enough.'];
+const stageOf = (c) => { let s = 0; for (let i = 1; i < STAGES.length; i++) if (c >= STAGES[i].at) s = i; return s; };
+const buttons = $$('.maxbtn').map((a) => ({ a, face: $('.face', a), stamp: $('.stamp', a), c: 0, s: 0, hover: false, hold: false, peak: 0 }));
+let hottest = 0, leaving = false;
+for (const b of buttons) {
+  const { a } = b;
+  a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') b.hover = true; });
+  a.addEventListener('pointerleave', () => { b.hover = b.hold = false; if (b.s >= 2) encora.say(pick(['Cold feet? The stove is still warm.', 'You let it go. Brave. Wrong, but brave.', 'Come back. It was nearly MAX.']), 'tempt'); });
+  a.addEventListener('pointerdown', () => { b.hold = true; });
+  a.addEventListener('pointerup', () => { b.hold = false; });
+  a.addEventListener('pointercancel', () => { b.hover = b.hold = false; });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) b.hover = true; });
+  a.addEventListener('blur', () => { b.hover = false; });
+  a.addEventListener('contextmenu', (e) => { if (touch) e.preventDefault(); });
+  a.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || leaving) return;
+    e.preventDefault(); go(b);
+  });
+}
+function go(b) {
+  leaving = true; const s = b.s, r = b.a.getBoundingClientRect(), [big, small] = LAUNCH[s].split('|'), f = $('#flash');
+  burst(r.left + r.width / 2, r.top + r.height / 2, 160, 'confetti');
+  music.sting(s >= 3 ? 'allmax' : 'perfect');
+  encora.say(pick(['GO GO GO!', 'Off you go! Feed everybody!', 'ONE more second... and GO!']), 'thrilled');
+  f.style.setProperty('--col', ['#ffd23f', '#63c93c', '#ffc21f', '#ff2f7e', '#ff5a1f'][s]);
+  const p = $('p', f); p.textContent = big; if (small) p.append(el('small', '', small));
+  f.classList.add('on');
+  setTimeout(() => { location.href = b.a.href; }, reduce ? 120 : 750);
+}
+addEventListener('pageshow', () => { leaving = false; $('#flash').classList.remove('on'); for (const b of buttons) { b.c = 0; b.hold = b.hover = false; } });
+function stepButtons(dt) {
+  hottest = 0;
+  for (const b of buttons) {
+    const on = (b.hover || b.hold) && !leaving;
+    b.c = on ? Math.min(1.15, b.c + dt / (b.hold ? 2.2 : 3.4)) : leaving ? b.c : Math.max(0, b.c - dt * 0.9);
+    const s = stageOf(b.c);
+    if (s !== b.s) {
+      if (s > b.s && on) {
+        const r = b.a.getBoundingClientRect();
+        burst(r.right - 40, r.top + 10, s * 18, 'confetti');
+        if (navigator.vibrate && b.hold) try { navigator.vibrate(s * 12); } catch (e) { /* not allowed */ }
+        if (STAGES[s].line) encora.say(pick(STAGES[s].line), STAGES[s].face);
+        if (STAGES[s].sting) music.sting(STAGES[s].sting);
+      }
+      b.s = s; b.a.dataset.s = s; b.stamp.textContent = STAGES[s].stamp;
+    }
+    b.a.style.setProperty('--c', Math.min(1, b.c).toFixed(3));
+    const shake = reduce ? 0 : s >= 4 ? 7 : s >= 3 ? 3.5 : s >= 2 ? 1 : 0;
+    b.face.style.transform = shake ? `translate(${rnd(-shake, shake).toFixed(1)}px,${rnd(-shake, shake).toFixed(1)}px) rotate(${rnd(-shake, shake) * 0.3}deg)` : '';
+    if (s >= 4 && !reduce) { const r = b.a.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) for (let i = 0; i < 3; i++) burst(rnd(r.left + 20, r.right - 20), r.top + rnd(0, 20), 1, 'fire'); }
+    hottest = Math.max(hottest, s);
+  }
+  $('.hero').classList.toggle('hot', hottest >= 4 && !reduce);
+}
+
+// ---------------------------------------------------------------- Encora, live, at the top. She notices you.
+const encora = (() => {
+  const box = $('#her'), cv = $('canvas', box), g = cv.getContext('2d'), bubble = $('#say');
+  let her = null, mood = 'smug', gaze = [0.3, 0.1], seen = true, sayT = 0, grab = null, lastPoke = 0, place = { x: 0, y: 0, z: 1 }, quiet = 0, scrolledAway = false;
+  function say(text, face) {
+    bubble.textContent = text; bubble.classList.remove('off'); sayT = Math.max(2.8, text.length * 0.07);
+    if (face && her) her.event({ type: 'face', face, hold: 1.4 });
+  }
+  function toHer(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - place.x) / place.z, y: (e.clientY - r.top - place.y) / place.z }; }
+  const POKE = { nose: ['Boop. Rude. Do it again.', 'BOOP accepted.'], eye: ['MY EYE. My beautiful clock eye.', 'The pupils tell the truth. Do not poke the truth.'], mouth: ['I bite. Mostly gravy.', 'Feed me, not poke me.'],
+    hair: ['Not the hair! The geese live there.', 'Two geese live up there. They saw that.'], crown: ['Hands off the gravy boat.', 'That is a CROWN. Of gravy.'], cheek: ['Scandalous!', 'Was that a poke or a pinch?'], body: ['Excuse you. Goddess here.', 'Hey! Personal space, mortal.'] };
+  cv.addEventListener('pointerdown', (e) => {
+    if (!her) return; const p = toHer(e), part = her.hit(p.x, p.y); if (!part) return;
+    cv.setPointerCapture(e.pointerId); grab = { x: p.x, y: p.y, sx: e.clientX, sy: e.clientY, part, moved: false };
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const r = cv.getBoundingClientRect(); gaze = [clamp((e.clientX - r.left - place.x) / (r.width * 0.5), -1, 1), clamp((e.clientY - r.top - place.y + place.z * 330) / (r.height * 0.6), -1, 1)];
+    if (!grab || !her) return; const dx = (e.clientX - grab.sx) / place.z, dy = (e.clientY - grab.sy) / place.z;
+    if (!grab.moved && Math.hypot(dx, dy) > 18) { grab.moved = true; her.event({ type: 'grab', x: grab.x, y: grab.y }); say(pick(['Hey! HEY!', 'Unhand me! ...a little.', 'Where are we going?']), null); }
+    if (grab.moved) her.event({ type: 'drag', dx, dy });
+  });
+  const up = () => {
+    if (!grab || !her) return;
+    if (grab.moved) { her.event({ type: 'release' }); say(pick(['Wheee! Again!', 'Boing. Do not tell the geese.', 'Hair: ruined. Mood: improved.']), null); }
+    else { her.event({ type: 'poke', x: grab.x, y: grab.y }); if (performance.now() - lastPoke > 700) say(pick(POKE[grab.part] || POKE.body)); lastPoke = performance.now(); }
+    grab = null;
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  addEventListener('pointermove', (e) => { if (grab || e.target === cv) return; const r = cv.getBoundingClientRect(); if (!r.width) return; gaze = [clamp((e.clientX - r.left - r.width / 2) / (innerWidth * 0.45), -1, 1), clamp((e.clientY - r.top - r.height * 0.3) / (innerHeight * 0.6), -1, 1)]; quiet = 0; }, { passive: true });
+  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && scrolledAway) say(pick(['Oh, you came back! Did you miss me?', 'Welcome back. I kept the stove warm.', 'Scrolled all the way down and back? Commitment. I like it.']), 'happy'); if (!seen) scrolledAway = true; }, { threshold: 0.15 }).observe(box);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && her) say(pick(['You left me! For ONE more second? It felt like nine.', 'Back from another tab? I saw nothing.']), 'longing'); });
+  const hour = new Date().getHours();
+  const hello = hour < 5 ? 'Cooking at this hour? My kind of mortal.' : hour < 11 ? 'Good morning! Breakfast is a game. This one.' : hour < 17 ? 'Oh, a visitor! Hungry? You look hungry.' : 'Evening, mortal. Fancy ONE more second?';
+  function start() {
+    her = window.PROMO_LIVE.encora.create({ seed: 5 });
+    her.settle('smug'); $('.hint', box).hidden = touch;
+    setTimeout(() => say(hello, 'wink'), reduce ? 0 : 700);
+    setTimeout(() => { if (!grab && sayT <= 0) say(touch ? 'Poke me. Go on. I dare you.' : 'Hover the big button. Do not stop.', 'tempt'); }, 9000);
+  }
+  function fallback() { $('img.still', box).hidden = false; cv.hidden = true; say('Encora could not load here. She is in the game though!'); }
+  function frame(dt) {
+    if (sayT > 0 && (sayT -= dt) <= 0) bubble.classList.add('off');
+    if (!her || !seen) return;
+    const r = cv.getBoundingClientRect(), col = box.getBoundingClientRect(), k = fit(cv, r.width, r.height);
+    // she is about 800 units tall at scale 1, the middle of her chest at 0,0; the bust shows about 760 of them
+    const z = Math.min(col.height / 880, col.width / 600), x = col.left - r.left + col.width * (col.width < 560 ? 0.62 : 0.55), y = r.height - 172 * z;
+    place = { x, y, z };
+    quiet += dt;
+    if (quiet > 6 && !grab) gaze = [Math.sin(performance.now() / 2300) * 0.5, 0.1 + Math.sin(performance.now() / 1700) * 0.15];
+    const want = hottest >= 4 ? 'mindblown' : hottest >= 3 ? 'love' : hottest >= 2 ? 'thrilled' : hottest >= 1 ? 'happy' : music.playing() ? 'happy' : mood;
+    her.update(reduce ? Math.min(dt, 0.05) : dt, { mood: want, gaze, sauce: hottest >= 3 ? 2 : music.playing() ? 1 : 0, bpm: music.playing() ? music.bpm() / 2 : undefined, talk: sayT > 0.4 ? 0.3 + 0.3 * Math.sin(performance.now() / 70) : 0 });
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    her.draw(g, { x, y, scale: z, lw: 1.4, crop: 'bust', floor: 172, halo: true });
+  }
+  return { say, start, fallback, frame, ready: () => !!her };
+})();
+
+// ---------------------------------------------------------------- the cast, live
+const CAST = [
+  ['encora', 'Encora', 'Goddess of Seconds', 'Second helpings, second chances, and the ones on clocks. Two geese live in her gravy-boat crown. Her pupils tell the truth; her mouth does not.', '#ff7fb0', 'big'],
+  ['max', 'Max', 'Player 1', 'Nineteen and all gas. A grin wider than his plans, and a hat that arrives a moment after he does. Says "one more second" daily.', '#ffd23f'],
+  ['rosa', 'Rosa', 'Player 2', 'Max\'s aunt. Once La Cuchara, masked wrestler. Arms like bread ovens and a wooden spoon. Love comes out as orders.', '#ff7a2b'],
+  ['minnie', 'Minnie Mum', 'Founder of Just Enough', 'Small, immaculate, beige, and as kind as a locked door. She wants every flame in the world on LOW.', '#e8dcc6'],
+  ['bandit', 'Bandit', 'A fox. Allegedly a chef', 'Heist-movie whisperer who breaks in every night to put money INTO the till. Denies things nobody asked about.', '#ff9a3c'],
+  ['baron', 'Baron', 'Not a baron', 'A sleepy velvet butler with tea and a moustache, who naps with one eye open.', '#9b6bd6'],
+  ['brenda', 'Big Rig Brenda', 'Boss: Empress of the All-Day Breakfast', 'Has eaten at a table for one since she was nine. Now she drives everybody, everywhere.', '#ffc21f'],
+  ['dj', 'DJ Slurpquake', 'Boss: the Bass That Ate Downtown', 'Told to turn it down, so he ate the stage. Off stage he would like you to stay for the last song.', '#3ad1ff'],
+  ['scorchard', 'Scorchard', 'Boss: dragon, critic, very dry mouth', '"I am a dragon." "You are a pepper." Rosa\'s old tag partner, hungry for any flavour at all.', '#ff5a1f'],
+  ['nonna', 'Nonna Magma', 'Boss: she says you look thin', 'Everybody\'s nonna. Forty chefs trained, none of them call. Every insult is a blanket.', '#63c93c'],
+  ['glorbulon', 'Glorbulon', 'Boss: Devourer of Moons, Lover of Brunch', 'Cosmic doom with perfect manners. Everyone he invites to dinner becomes dinner, and he is so sorry.', '#8f8cff'],
+  ['colette', 'Colette Pan', 'Regular: critic', 'A razor bob, one visible eye, and a pencil held the way other people hold a match.', '#f2f2f2'],
+  ['ethel', 'Ethel', 'Regular: table for two', 'A glamorous grandmother who orders for herself and for Gerald, who is late. She has the wrong glasses on.', '#ffb3c7'],
+  ['gerald', 'Gerald', 'Regular: the late Gerald', '"You are late." "I am the late Gerald." A ghost, and a gentleman.', '#bfe8ff'],
+  ['dennis', 'Dennis', 'Regular: a robot named Dennis', 'Cannot eat. Orders soup because somebody asked what he would like. Accidentally profound.', '#9fe3c9'],
+  ['loin', 'Sir Loin', 'Knight of the Gravy Quest', 'Has sought the Sacred Gravy Boat for nine years. It has been in the diner the whole time.', '#c9a26b'],
+  ['mayor', 'Mayor Mittens', 'Will sign anything', 'An orange tabby in a three-piece suit, with the attention span of a cat.', '#ffd9a0'],
+];
+const castLive = [];
+(function buildCast() {
+  const crew = $('#crew');
+  for (const [id, name, role, line, bg, big] of CAST) {
+    const card = el('article', 'card' + (big ? ' big' : '')); card.style.setProperty('--bg', bg); card.tabIndex = 0; card.setAttribute('aria-label', `${name}, ${role}. ${line}`);
+    const pic = el('div', 'pic'), ph = el('span', 'ph', name[0]), cv = el('canvas'); cv.setAttribute('aria-hidden', 'true'); pic.append(ph, cv);
+    const who = el('div', 'who'); who.append(el('h3', '', name), el('span', 'role', role), el('p', '', line));
+    card.append(pic, who); crew.append(card);
+    const c = { id, card, pic, cv, ph, g: cv.getContext('2d'), her: null, seen: false, hover: false, mood: 'neutral' };
+    castLive.push(c);
+    new IntersectionObserver(([e]) => { c.seen = e.isIntersecting; }, { rootMargin: '100px' }).observe(card);
+    card.addEventListener('pointerenter', () => { c.hover = true; });
+    card.addEventListener('pointerleave', () => { c.hover = false; });
+    const poke = (e) => {
+      if (!c.her) return; const r = c.cv.getBoundingClientRect(), z = c.z || 1;
+      const x = e && e.clientX != null ? (e.clientX - r.left - r.width / 2) / z : 0, y = e && e.clientY != null ? (e.clientY - r.top - c.oy) / z : -300;
+      c.her.event({ type: 'poke', x, y }); burst(e && e.clientX != null ? e.clientX : r.left + r.width / 2, e && e.clientY != null ? e.clientY : r.top + r.height / 2, 14, 'confetti');
+    };
+    card.addEventListener('click', poke);
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+  }
+})();
+function startCast() {
+  const L = window.PROMO_LIVE;
+  for (const c of castLive) {
+    const kit = c.id === 'encora' ? L.encora : L.cast[c.id]; if (!kit) continue;
+    c.kit = kit; c.her = kit.create({ seed: c.id.length * 7 + 3 }); c.her.settle('neutral'); c.ph.hidden = true;
+  }
+}
+function drawCast(dt) {
+  for (const c of castLive) {
+    if (!c.her || !c.seen) continue;
+    const r = c.pic.getBoundingClientRect(); if (!r.width) continue;
+    const k = fit(c.cv, r.width, r.height), K = c.kit.SCALE || 0.68, BUST = c.kit.BUST, FOOT = c.kit.FOOT || 0;
+    // the story portrait: bottom centre, about 520 tall at scale K
+    const z = Math.min(r.height / 540, r.width / 400) * K / 0.68 * 0.98; c.z = z; c.oy = r.height - BUST * z + FOOT * z;
+    c.her.update(dt, { mood: c.hover ? 'happy' : 'neutral', gaze: c.hover ? [0.4, 0.1] : [0.15, 0] });
+    c.g.setTransform(k, 0, 0, k, 0, 0); c.g.clearRect(0, 0, r.width, r.height);
+    c.her.draw(c.g, { x: r.width / 2 + (c.id === 'encora' ? -6 * z : 0), y: c.oy, scale: z, lw: 1.4, crop: 'bust', floor: BUST, halo: c.id === 'encora' });
+  }
+}
+
+// ---------------------------------------------------------------- the band
+const SONGS = [
+  ['title', null, 'Title theme', 'The call never changes; the answer leaps higher every time. Somebody is turning up the heat.'],
+  ['map', null, 'The map', 'Hands in pockets, whistling. An ocarina and a sleepy trombone.'],
+  ['diner', null, 'Max\'s Diner', 'Swing on a ragtime circle of chords, and one sad chord that makes the way home sweet.'],
+  ['neon', null, 'Neon Noodle Alley', 'City pop on a wet street. The tune falls like rain; the sax climbs back up.'],
+  ['inferno', null, 'Taqueria Inferno', 'Cumbia at a street party next to a volcano-hot grill. The güiro never stops.'],
+  ['volcano', null, 'Nonna\'s Volcano', 'A tarantella that runs away. Every section faster than the last, then the top blows.'],
+  ['orbit', null, 'Orbital Bistro', 'Space disco. The band holds its breath for two beats, then lifts off.'],
+  ['boss', 'diner', 'Boss: Big Rig Brenda', 'A big band car chase. The diner tune, note for note, in minor.'],
+  ['boss', 'neon', 'Boss: DJ Slurpquake', 'Film noir in the rain: a muted trumpet slinks the rain tune a semitone lower.'],
+  ['boss', 'inferno', 'Boss: Scorchard', 'A mambo at the grill. The piano montuno is the fuse.'],
+  ['boss', 'volcano', 'Boss: Nonna Magma', 'The mountain god in a heavy 12/8 shuffle, with a rock organ.'],
+  ['boss', 'orbit', 'Boss: Glorbulon', 'The mothership. A theremin-like lead over a sequencer that does not stop.'],
+  ['results', null, 'Victory lap', 'The MAX motif is the call, and every answer jumps higher.'],
+];
+const music = (() => {
+  let ctx = null, m = null, cur = -1, max = false, taco = false, asked = false;
+  const btns = [], eq = $('#eq'), bars = [];
+  for (let i = 0; i < 14; i++) bars.push(eq.appendChild(el('i')));
+  SONGS.forEach(([track, world, name, blurb], i) => {
+    const b = el('button', 'song'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.append(el('b', '', name), el('small', '', blurb)); b.addEventListener('click', () => play(i)); $('#songs').append(b); btns.push(b);
+  });
+  function engine() {
+    if (ctx) return true; const L = window.PROMO_LIVE; if (!L || !L.music) { $('#now').textContent = 'The band is still on its way. Try again in a second.'; return false; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { $('#now').textContent = 'This browser cannot play the band.'; return false; }
+    ctx = new AC(); m = L.music; m.init(ctx, ctx.destination);
+    if (!asked) { asked = true; const s = document.createElement('script'); s.src = '../../src/audio/samples.js'; s.async = true; document.head.append(s); } // the recorded band (1.6 MB), only for people who press play
+    return true;
+  }
+  function play(i) {
+    if (!engine()) return; if (ctx.state === 'suspended') ctx.resume();
+    if (cur === i) return stop();
+    const [track, world, name] = SONGS[i]; cur = i; max = taco = false; m.setMax(false); m.setTaco(false);
+    m.play(track, { world: world || undefined, soon: true });
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    for (const id of ['mx', 'tc', 'stop']) $('#' + id).disabled = false; knobs();
+    $('#now').textContent = 'Now playing: ' + name + '.';
+    if (encora.ready()) encora.say(pick(['Ooh, I love this one.', 'DANCE BREAK!', 'The composer cannot hear this. I can. It slaps.']), 'happy');
+  }
+  function stop() { if (!m) return; m.play(null); cur = -1; btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); for (const id of ['mx', 'tc', 'stop']) $('#' + id).disabled = true; max = taco = false; knobs(); $('#now').textContent = 'The band is having a sandwich. Pick another song.'; }
+  function knobs() { $('#mx').setAttribute('aria-pressed', String(max)); $('#tc').setAttribute('aria-pressed', String(taco)); }
+  $('#mx').addEventListener('click', (e) => { if (!m || cur < 0) return; max = !max; m.setMax(max); knobs(); if (max) { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 50, 'confetti'); } });
+  $('#tc').addEventListener('click', (e) => { if (!m || cur < 0) return; taco = !taco; m.setTaco(taco); knobs(); if (taco) { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 50, 'confetti'); } });
+  $('#stop').addEventListener('click', stop);
+  function frame() {
+    if (!m || cur < 0) { for (const b of bars) b.style.height = '8%'; return; }
+    const beat = m.beat, ph = beat % 1, I = max ? 1 : 0.7;
+    bars.forEach((b, k) => { const v = Math.abs(Math.sin(beat * Math.PI * (1 + (k % 4) * 0.5) + k * 1.7)) * (1 - ph * 0.6) * I; b.style.height = (10 + v * 88).toFixed(0) + '%'; });
+  }
+  return { frame, playing: () => !!m && cur >= 0, bpm: () => (m ? m.bpm : 120), sting: (n) => { if (m && ctx && ctx.state === 'running') try { m.stinger(n); } catch (e) { /* a stinger is never worth an error */ } } };
+})();
+
+// ---------------------------------------------------------------- the journey: real quotes from moments.json
+(function journey() {
+  const D = window.MAKING_OF, box = $('#chat'); if (!D) { $('#journey').hidden = true; return; }
+  const want = ['The big bang', 'Great tunes, dude', 'The Raccoon Incident', 'MAX FREEDOM', 'HOW COULD YOU LET ME LOSE?', 'DAT MUSIC SLAPS', 'The Phantom Knife', 'Marketing strategy'];
+  const list = want.map((t) => D.moments.find((m) => m.title === t)).filter((m) => m && m.client);
+  for (const m of list.length >= 4 ? list : D.moments.filter((m) => m.client).slice(-8)) {
+    const art = el('article', 'mo'), h = el('h3', '', m.title), t = el('time', '', new Date(m.when.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' }));
+    t.dateTime = m.when.slice(0, 10); h.append(t);
+    const q = el('blockquote', 'q', m.client), a = el('p', 'a', m.studio);
+    if (m.sticker && m.sticker.src) { const img = el('img'); img.src = '../making-of/' + m.sticker.src; img.alt = ''; img.loading = 'lazy'; img.width = 86; img.height = 86; a.append(img); }
+    art.append(h, q, a); box.append(art);
+  }
+})();
+
+// ---------------------------------------------------------------- the board: counted, never typed
+const COLS = ['#ffd23f', '#fff', '#ff7fb0', '#9fe3c9', '#bfe8ff', '#ffb35c', '#fff', '#ffd23f'];
+function numbers() {
+  const D = window.MAKING_OF, ul = $('#nums'); if (!D || ul.childElementCount) return;
+  const tok = D.tokens ? D.tokens.stats.filter((s) => /ran dry|wake-up/.test(s.label)) : [];
+  [...D.numbers, ...tok].forEach((n, i) => { const li = el('li'); li.style.setProperty('--c', COLS[i % COLS.length]); li.style.setProperty('--r', (i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.4) + 'deg'); li.append(el('b', '', n.value), el('span', '', n.label), el('small', '', n.small)); ul.append(li); });
+}
+function board() {
+  const T = window.TRACKER; if (!T || !$('#meter').hidden) return;
+  const pts = (l) => l.reduce((n, i) => n + (+i.points || 0), 0), by = (s) => T.issues.filter((i) => i.status === s), all = pts(T.issues);
+  const done = pts(by('done')), rev = pts(by('review')), doing = pts(by('doing'));
+  $('#meterh').textContent = `${done} of ${all} story points done. ${by('doing').length} cooking right now.`;
+  const tr = $('#track'); for (const [cls, v] of [['d', done], ['r', rev], ['w', doing]]) { const i = el('i', cls); i.style.width = (100 * v / all).toFixed(2) + '%'; tr.append(i); }
+  tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', `${Math.round(100 * done / all)} percent of the story points are done`);
+  const ul = $('#cooking'); for (const i of by('doing').slice(0, 5)) { const li = el('li'); li.append(el('b', '', i.id + ' '), i.title); ul.append(li); }
+  const when = new Date(T.updated); if (!isNaN(when)) { const li = el('li', '', 'Board last updated ' + when.toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.'); li.style.listStyle = 'none'; li.className = 'sr'; ul.append(li); }
+  $('#meter').hidden = false;
+}
+numbers();
+
+// ---------------------------------------------------------------- videos play only while seen
+const vids = new IntersectionObserver((es) => { for (const e of es) { const v = e.target; if (e.isIntersecting && !reduce) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }, { threshold: 0.35 });
+$$('video').forEach((v) => { vids.observe(v); if (reduce) v.controls = true; });
+
+// ---------------------------------------------------------------- phones: send the link to a computer
+$('.later').addEventListener('click', async (e) => {
+  const url = location.href.split('#')[0], b = e.currentTarget;
+  try { if (navigator.share) await navigator.share({ title: 'MAX COOKING', text: 'A free cooking game. Play it on a computer:', url }); else { await navigator.clipboard.writeText(url); b.textContent = 'Link copied!'; } }
+  catch (x) { b.textContent = 'Copy this page\'s address'; }
+});
+
+// ---------------------------------------------------------------- one loop for everything
+let last = performance.now(), live = false, gaveUp = false;
+addEventListener('load', () => { board(); if (!window.PROMO_LIVE) { gaveUp = true; encora.fallback(); } });
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!live && window.PROMO_LIVE) { live = true; try { encora.start(); startCast(); } catch (e) { console.warn('promo: live art failed', e); encora.fallback(); } }
+  if (!window.TRACKER || $('#meter').hidden) board();
+  stepButtons(dt); encora.frame(dt); drawCast(dt); music.frame(); drawFx(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
