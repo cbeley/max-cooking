@@ -65,7 +65,7 @@ async function readScene(pg, { by = 'key', shot = null } = {}) {
 /** Skips a scene by holding Escape, if one is playing or about to. */
 async function skipScene(pg, ms = 1600) {
   try { await pg.waitForFunction(() => MAX.vn.active && !MAX.ui.kit.wiping(), null, { timeout: ms, polling: 50 }); } catch (e) { return false; }
-  for (let n = 0; n < 12 && (await pg.evaluate(() => MAX.vn.active)); n++) { await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (await pg.evaluate(() => MAX.vn.line && MAX.vn.line.goal)) { await pg.waitForTimeout(400); await press(pg, 'Escape'); } else await press(pg, 'Escape', 850); }
+  for (let n = 0; n < 16 && (await pg.evaluate(() => MAX.vn.active)); n++) { await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (await pg.evaluate(() => !!MAX.vn.choice)) { await pg.waitForFunction(() => !MAX.vn.choice || MAX.vn.choice.ready, null, { timeout: 3000 }); await press(pg, 'Digit1'); await pg.waitForTimeout(900); continue; } /* holding Esc stops at a choice (MAX-123): pick the first ticket */ if (await pg.evaluate(() => MAX.vn.line && MAX.vn.line.goal)) { await pg.waitForTimeout(400); await press(pg, 'Escape'); } else await press(pg, 'Escape', 850); }
   await waitFor(pg, () => !MAX.vn.active, null, 9000, 'the scene to be skipped'); return true;
 }
 async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0 } = {}) {
