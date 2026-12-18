@@ -3,7 +3,7 @@
   'use strict';
   const MAX = (window.MAX = window.MAX || {}), S = MAX.sim, TAU = Math.PI * 2, OUT = '#2b1030';
   const FONT = '"Arial Black","Helvetica Neue",Impact,sans-serif', clamp = S.clamp;
-  const COL = { raw: '#bfe6ff', good: '#58d64a', perfect: '#ffd21f', max: '#ff3d9e', burn: '#ff3b1f' };
+  const COL = { raw: '#c9b6e0', good: '#63c93c', perfect: '#ffc21f', max: '#ff2f7e', burn: '#ff5a1f' }; // as How To Play shows them
   let now = 0; const anim = new Map(), arrive = new Map(); // anim: station id -> bounce time, so placed things pop; arrive: customer uid -> when they reached the counter (MAX-057)
   MAX.on('drop', (d) => bounce(d)); MAX.on('cookstart', (d) => bounce(d)); MAX.on('plate', (d) => bounce(d)); MAX.on('chop', (d) => bounce(d)); MAX.on('chopdone', (d) => bounce(d));
   MAX.on('shiftstart', () => { anim.clear(); arrive.clear(); });
@@ -30,26 +30,36 @@
   }
   MAX.drawItem = drawItem; MAX.drawPlate = drawPlateBase;
 
-  // ---- Doneness gauge: shape AND colour AND motion change per stage ------------------------------------------
+  // ---- Doneness dial (MAX-060): one ring from the moment food goes on. COOKING, GOOD, PERFECT, MAX in the How To Play colours, ----
+  // a needle sweeping clockwise towards the red fire notch, and the score multiplier of the band it is in: later = more points.
+  const STOP = [[0, 0], [1, 0.34], [1.35, 0.6], [1.6, 0.78], [1.78, 0.95]], QX = { good: 1, perfect: 1.5, max: 2.25 }, stageAt = new Map();
+  function dialFrac(p, W) { const s = STOP, v = [0, 1, W.perfect, W.max, W.burn]; for (let i = 1; i < s.length; i++) if (p <= v[i]) return s[i - 1][1] + ((s[i][1] - s[i - 1][1]) * (p - v[i - 1])) / (v[i] - v[i - 1]); return s[s.length - 1][1]; }
   function gauge(c, g, st, f, t) {
-    const p = f.p, above = g.chefs.some((h) => Math.abs(h.x - st.x) < 62 && h.y < st.y - 30 && h.y > st.y - 130), x = st.x, y = st.y - (above ? 74 : 92), W = S.WIN; c.save(); c.translate(x, y);
-    if (p < 1) {
-      MAX.art.blob(c, 0, 0, 19, 19, 'rgba(43,16,48,.85)', 0); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 14.5, -Math.PI / 2, -Math.PI / 2 + TAU * p); c.closePath(); c.fillStyle = st.flare > 0 ? '#ff9a3d' : COL.raw; c.fill();
-      c.restore(); return;
-    }
-    const stg = p >= W.max ? 'max' : p >= W.perfect ? 'perfect' : 'good', near = p > W.max + (W.burn - W.max) * 0.55;
-    // timeline ring: three bands; the bright part is how far it has gone
-    const bands = [['good', 1, W.perfect], ['perfect', W.perfect, W.max], ['max', W.max, W.burn]], R = 29, a0 = -Math.PI / 2; c.lineCap = 'butt';
-    const beat = stg === 'max' ? 1.14 + 0.14 * Math.sin(t * (near ? 34 : 20)) : stg === 'perfect' ? 1.04 + 0.06 * Math.sin(t * 10) : 1; if (above) c.scale(0.82, 0.82); c.scale(beat, beat); if (near) c.translate(Math.sin(t * 70) * 2.5, 0);
-    c.beginPath(); c.arc(0, 0, R, 0, TAU); c.strokeStyle = OUT; c.lineWidth = 14; c.stroke();
-    bands.forEach(([k, a, b], i) => {
-      const s = a0 + (i * TAU) / 3 + 0.06, e = a0 + ((i + 1) * TAU) / 3 - 0.06, q = clamp((p - a) / (b - a), 0, 1);
-      c.lineWidth = 7; c.globalAlpha = 0.32; c.strokeStyle = COL[k]; c.beginPath(); c.arc(0, 0, R, s, e); c.stroke();
+    const p = f.p, W = S.WIN, above = g.chefs.some((h) => Math.abs(h.x - st.x) < 62 && h.y < st.y - 30 && h.y > st.y - 130), x = st.x, y = st.y - (above ? 74 : 92);
+    const stg = p >= W.max ? 'max' : p >= W.perfect ? 'perfect' : p >= 1 ? 'good' : 'raw', near = p > W.max + (W.burn - W.max) * 0.55, R = 28, a0 = -Math.PI / 2, fr = dialFrac(p, W);
+    let ch = stageAt.get(st.id); if (!ch || ch.s !== stg || ch.f !== f) { if (stageAt.size > 64) stageAt.clear(); ch = { s: stg, f, t: ch && ch.f === f ? now : -9 }; stageAt.set(st.id, ch); } // pops when the needle crosses a line
+    const pop = now - ch.t < 0.3 ? Math.sin(((now - ch.t) / 0.3) * Math.PI) * 0.3 : 0;
+    const beat = stg === 'max' ? 1.1 + 0.1 * Math.sin(t * (near ? 34 : 20)) : stg === 'perfect' ? 1.03 + 0.04 * Math.sin(t * 10) : stg === 'good' ? 1 : 0.86;
+    c.save(); c.translate(x, y); if (above) c.scale(0.82, 0.82); c.scale(beat + pop, beat + pop); if (near) c.translate(Math.sin(t * 70) * 2.5, 0); c.lineCap = 'butt';
+    c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fillStyle = 'rgba(43,16,48,.88)'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 16; c.stroke();
+    const bands = [['raw', 0, 1], ['good', 1, 2], ['perfect', 2, 3], ['max', 3, 4]];
+    for (const [k, i, j] of bands) {
+      const s = a0 + STOP[i][1] * TAU + 0.05, e = a0 + STOP[j][1] * TAU - 0.05, q = clamp((fr - STOP[i][1]) / (STOP[j][1] - STOP[i][1]), 0, 1), col = k === 'raw' && st.flare > 0 ? '#ff9a3d' : COL[k];
+      c.lineWidth = 8; c.globalAlpha = k === 'raw' ? 0.35 : 0.6; c.strokeStyle = col; c.beginPath(); c.arc(0, 0, R, s, e); c.stroke();
       if (q > 0) { c.globalAlpha = 1; c.beginPath(); c.arc(0, 0, R, s, s + (e - s) * q); c.stroke(); }
-    }); c.globalAlpha = 1;
-    if (stg === 'good') { MAX.art.blob(c, 0, 0, 20, 20, COL.good, 3.5); c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 7); c.lineTo(10, -7); c.strokeStyle = OUT; c.lineWidth = 9; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); }
-    else if (stg === 'perfect') star(c, 0, 1, 25, 5, 0.52, COL.perfect, 3.5);
-    else { const hot = near && Math.sin(t * 34) > 0; star(c, 0, 0, 34, 12, 0.74, hot ? '#fff' : near ? COL.burn : COL.max, 4, t * 3); if (near) txt(c, '!', 0, 1, 32, hot ? COL.burn : '#fff'); else txt(c, 'MAX', 0, 1, 16, '#fff', 4); }
+    }
+    c.globalAlpha = 1; const fa = a0 + STOP[4][1] * TAU + 0.02, fe = a0 + TAU - 0.02; c.lineWidth = 8; c.strokeStyle = COL.burn; c.beginPath(); c.arc(0, 0, R, fa, fe); c.stroke(); // the fire notch
+    // needle
+    const na = a0 + fr * TAU, nx = Math.cos(na), ny = Math.sin(na); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(nx * (R + 7), ny * (R + 7)); c.strokeStyle = OUT; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.stroke();
+    if (stg === 'raw') MAX.art.blob(c, 0, 0, 7, 7, '#fff', 3);
+    else if (stg === 'good') { MAX.art.blob(c, 0, 0, 18, 18, COL.good, 3.5); c.beginPath(); c.moveTo(-8, 0); c.lineTo(-2, 6); c.lineTo(9, -6); c.strokeStyle = OUT; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.stroke(); }
+    else if (stg === 'perfect') star(c, 0, 1, 22, 5, 0.52, COL.perfect, 3.5);
+    else { const hot = near && Math.sin(t * 34) > 0; star(c, 0, 0, 30, 12, 0.74, hot ? '#fff' : near ? COL.burn : COL.max, 4, t * 3); if (near) txt(c, '!', 0, 1, 30, hot ? COL.burn : '#fff'); else txt(c, 'MAX', 0, 1, 15, '#fff', 4); }
+    if (stg !== 'raw') { // what pulling it now is worth
+      const m = g.mods || {}, v = QX[stg] * ({ good: m.qGood, perfect: m.qPerfect, max: m.qMax }[stg] || 1), s = 'x' + (Math.round(v * 100) / 100);
+      c.save(); c.translate(0, R + 16); const k = 1 + pop * 1.4; c.scale(k, k); c.fillStyle = OUT; c.beginPath(); c.roundRect(-25, -12, 50, 24, 12); c.fill(); c.fillStyle = COL[stg]; c.beginPath(); c.roundRect(-22, -9, 44, 18, 9); c.fill(); txt(c, s, 0, 1, s.length > 3 ? 13 : 16, '#fff', 4); c.restore();
+    }
     c.restore();
   }
   function beatRing(c, st, f) { // tap when the ring meets the circle
