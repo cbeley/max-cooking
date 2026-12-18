@@ -39,6 +39,9 @@ Worst case, a friend who likes nothing on the menu still gets +2 a shift, so the
 
 People are not bots. Watch real players before trusting the last two hearts.
 
+## The band (MAX-133)
+The Five Courses (Midnight, Umami, Hangry, Flambe, Mise) are friends too, with the same rules, from `MAX.PANTHEON.bonds` (`src/content/pantheon.js`; design in `pantheon.md`, part 4). The difference: each must be **met** first. After her shift is cleared she knocks ("Somebody new"), her meet scene plays, and only then can she sit, drop in or open a heart. A heart also waits while a band member who speaks in it has not been met. Met means `story.met` in the save, so no new save field. 18 friends, 90 scenes. At bot pace (`tools/friends-pace.mjs`, average on cook) 30 open during the campaign and all 90 by sitting 36.
+
 ## With the campaign
 Each friend has `joins` (when they can be seated) and each heart has `after` (a spoiler gate). Both name a shift that must be cleared; `''` means from the start.
 

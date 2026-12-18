@@ -437,7 +437,7 @@
     power: { name: 'Already Done', rule: 'Whatever you are about to need, she has chopped.', misfire: 'She also prepares for things that will not happen. There is soup for a wedding between two bees.' },
     chat: [
       'Breathe in. Good. I have the next one ready.',
-      'Compliments: top drawer. Take one. You look as if you need a blue.',
+      'Compliments: top drawer. Take one. Not the gold ones. Those are for Encora.',
       'I iron my tea towels. I iron my receipts. I am completely fine.',
       'Umbrella: packed. Second umbrella: packed. Rain: late.',
       'You may flirt with me between 4:10 and 4:15. Come prepared.',
