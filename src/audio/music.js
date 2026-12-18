@@ -64,7 +64,7 @@ const DRUM = {
   cast: () => drumHit(.08, .8, 107, (w) => { const n = svf(2900, 2.2); return (t) => n(w(), 1) * (E(-t / .006) + (t > .0045 ? .6 * E(-(t - .0045) / .006) : 0)); }),
   noise: () => drumHit(2, .7, 89, (w) => () => w()),
 };
-const drum = (n, v) => { const q = REC.d[n]; if (!q) return cache['d:' + n] || (cache['d:' + n] = DRUM[n] ? DRUM[n]() : DRUM.rim()); const p = LAYERS[n]; if (!p) return q[rr++ % q.length]; let i = 0; while (i < p.length && v > p[i]) i++; return i < p.length ? q[i] : q[p.length + rr++ % (q.length - p.length)]; };
+const drum = (n, v, live) => { const q = REC.d[n]; if (!q) return cache['d:' + n] || (live ? (stats.late++, make('d:' + n)) : make('d:' + n)); const p = LAYERS[n]; if (!p) return q[rr++ % q.length]; let i = 0; while (i < p.length && v > p[i]) i++; return i < p.length ? q[i] : q[p.length + rr++ % (q.length - p.length)]; };
 // Recorded drums and instruments: one MP3 decoded once, then cut up. LAYERS: up to which strength each softer recording is used; the rest take turns.
 const REC = { d: {}, i: {} }, LAYERS = { cast: [.6], snare: [.36, .6], snareB: [.36, .8], kickA: [.7], hat: [.3], ride: [.6], conga: [.5] }; let rr = 0;
 const HOLD = { trp: [.45, 1.15], sax: [.45, 1.15], tbn: [.4, .95], oca: [.45, 1.15], reed: [.45, 1.15], mut: [.45, 1.15], vln: [.5, 1.15] }; // seconds: the part that repeats under a long note
@@ -80,13 +80,29 @@ function unpack(all) {
     const d = b.getChannelData(0), a = Math.floor(H[0] * SR), e = Math.floor(H[1] * SR), w = Math.floor(.16 * SR); for (let i = 0; i < w; i++) { const t = i / w; d[e - w + i] = d[e - w + i] * Math.sqrt(1 - t) + d[a - w + i] * Math.sqrt(t); }
     z.ls = a / SR; z.le = e / SR; return z;
   });
-  di.snareB = di.snare.slice(0, 3); di.revc = [revBuf(di.crash[0], 1.5)]; REC.i = ii; REC.d = di;
+  di.snareB = di.snare.slice(0, 3); di.revc = [revBuf(di.crash[0], 1.5)]; staged = { i: ii, d: di };
 }
-const ready = (() => { try {
+// The recordings may arrive after this file: in the built page they are a second script after the game, so the title draws first (MAX-131).
+// Until they are decoded the synthesised instruments play; a playing song switches to the band on its next bar line (commit, called by Player.next).
+let staged = null, arrived;
+const ready = new Promise((ok) => { arrived = ok; });
+function decode() { try {
   if (!MAX.samples || typeof OfflineAudioContext === 'undefined') return Promise.resolve(false);
   const s = atob(MAX.samples.mp3), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); MAX.samples.mp3 = '';
   return new Promise((ok, no) => { const p = new OfflineAudioContext(1, 1, SR).decodeAudioData(u.buffer, ok, no); if (p && p.then) p.then(ok, no); }).then((b) => { unpack(b); return true; }).catch((e) => { console.info('music: recorded instruments unavailable, synthesising', e); return false; });
-} catch (e) { return Promise.resolve(false); } })();
+} catch (e) { return Promise.resolve(false); } }
+if (MAX.samples || typeof document === 'undefined' || document.readyState === 'complete') arrived(decode());
+else { // catch the moment samples.js assigns MAX.samples; a page that never sends them (tools/sheet.html, Node tests) gives up at load
+  let got = false; Object.defineProperty(MAX, 'samples', { configurable: true, enumerable: true, get: () => undefined, set(v) { got = true; Object.defineProperty(MAX, 'samples', { value: v, writable: true, configurable: true, enumerable: true }); setTimeout(() => arrived(decode())); } }); // samples.js adds the MP3 text after the index: decode once it has finished
+  addEventListener('load', () => { if (!got) arrived(false); });
+}
+ready.then(() => { if (!eng || !eng.players.some((p) => p.alive)) commit(); });
+/** The band takes over from the synthesisers. Called on a bar line, or at once when nothing is playing. */
+function commit(at) {
+  if (!staged) return; REC.i = staged.i; REC.d = staged.d; staged = null; stats.bandAt = at == null ? null : +at.toFixed(3); replan();
+  if (eng) eng.mix.gain.setValueAtTime(.74, at == null ? 0 : at); // the stand-ins played quieter to match the band
+}
+const STANDIN = .56; // the synthesised stand-ins measure 2.2 LU louder than the band in the title song; the bus compressor takes back about half of a trim (tools/audio-slow-start.mjs)
 
 // Detuned ensembles as seamless 2 s loops: one source node gives a full stereo stack.
 function ens(m, spec, det, wide) {
@@ -145,10 +161,21 @@ const BANK = { // [lo, hi, step, make]
   ep: [40, 90, 5, (m) => fm(m, 2, [[1, 1, 1.5, .5, .85, 1], [1, 14, .5, .05, .16, .35], [2, 2, .4, .3, .4, .12]])],
   bell: [54, 98, 5, (m) => fm(m, 2, [[1, 3.5, 1.9, .35, .55, 1], [2.005, 7, .7, .12, .22, .35], [1, 1, .2, .5, .9, .3]])],
 };
-function sample(bank, midi) {
+const keyOf = (bank, midi) => { const [lo, hi, st] = BANK[bank]; return bank + clamp(lo + Math.round((midi - lo) / st) * st, lo, hi); };
+const stats = { built: 0, buildMs: 0, late: 0, lateMs: 0, borrowed: 0, freed: 0 };
+function make(k) { // build one synthesised sound now. Called by the idle jobs; from a playing song only when nothing near it exists yet (counted as late)
+  const t = typeof performance !== 'undefined' ? performance.now() : 0, d = k.startsWith('d:') ? k.slice(2) : null;
+  const v = d ? (DRUM[d] ? DRUM[d]() : DRUM.rim()) : BANK[k.replace(/\d+$/, '')][3](+k.match(/\d+$/)[0]);
+  stats.built++; stats.buildMs += (typeof performance !== 'undefined' ? performance.now() : 0) - t; return cache[k] = v;
+}
+function sample(bank, midi, live) {
   const z = REC.i[bank]; if (z) { const f = hz(midi); let b = z[0], m = 9; for (const q of z) { const d = Math.abs(Math.log2(f / q.f)) * (f < q.f ? 1 : 1.15); if (d < m) { m = d; b = q; } } return b; }
-  const [lo, hi, st, make] = BANK[bank], a = clamp(lo + Math.round((midi - lo) / st) * st, lo, hi), k = bank + a;
-  return cache[k] || (cache[k] = make(a));
+  const k = keyOf(bank, midi); if (cache[k]) return cache[k];
+  if (live) { // a song asked for a sound the plan did not foresee: borrow the nearest one of the same bank (played at another speed) and build the right one soon
+    const st = BANK[bank][2]; for (let j = 1; j <= 3; j++) for (const s of [-1, 1]) { const q = cache[keyOf(bank, midi + s * j * st)]; if (q) { stats.borrowed++; soon(k); return q; } }
+    const t = performance.now(), v = make(k); stats.late++; stats.lateMs += performance.now() - t; return v;
+  }
+  return make(k);
 }
 // Instrument = bank + strip (g gain, pan, rev/dly sends, hp clean-up, pump) + envelope (a,d,s,r) + filter [base, env amount, decay, Q, attack]
 const INS = {
@@ -459,45 +486,31 @@ S.orbit = { // space disco: strings play short licks in the verse, the pre-choru
     { i: 'puls', lo: .7, v: .7, arp: [3, 2, 1, 0, 2, 1], every: 1, c: 80, on: { '*': null, C: 1, C2: 1 } },
   ],
 };
-S.results = {
-  bpm: 118, key: 'C', scale: 'maj', spb: 16, swing: .14, gain: 1.04, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A', rest: .8,
-  secs: { A: { ch: 'C|Am7|F|G7s4|C|E7|F Fm6|G7s4 C' }, B: { ch: 'Am7|D7|F|C/E|Dm7|G7|C|G7s4' } },
+const LAP = '3a4! 3c#5 2e5! 2f#5 2e5 4a5!'; // the MAX motif (do mi sol la sol DO) on the title's 3+3+2 call
+S.results = { // a victory lap, a tone above the title: the MAX motif is the call, and every answer jumps higher (B, C sharp, then the top E sharp) before the band strolls home (MAX MODE lifts it a step, as everywhere)
+  bpm: 124, key: 'A', scale: 'maj', spb: 16, swing: .14, gain: 1.22, feel: { back: .006, bass: .003, lead: .007 }, form: ['A', 'A2', 'B', 'A2'], loop: 0, max: 'A2', hook: 'A', rest: .8,
+  secs: { A: { ch: 'A|E/G#|F#m7|D E7|A|C#7|D Dm6|E7 A' }, B: { ch: 'D|E|C#m7|F#m7|Bm7|E7|A|E7s4' } },
   parts: [
-    { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x...x...x.' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-' } }, { d: 'clap', lo: .3, v: .8, on: { '*': '....X.......X...' } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'tamb', lo: .4, v: .9, on: { '*': 'o.x.o.x.o.x.o.x.' } }, { d: 'conga', lo: .7, v: .8, on: { '*': '...o..x....o..xx' } },
-    { i: 'bassR', v: 1.05, on: { '*': '3r! 1. 1r 1. 2o 2. 1f 1s 2o 2n|3r! 3r 2o! 2. 2f 2r 2n' } }, { i: 'organ', lo: .15, v: 1, c: 66, on: { A: '3x! 3x 2x 2. 2x 4x', B: '8x 8x' } }, { i: 'scratch', lo: .4, v: .8, c: 68, on: { '*': '2. 1x 1x 2. 2x! 2. 1x 1x 2. 2x!' } },
-    { i: 'brass', lead: 1, lo: .12, v: 1.15, on: {
-      A: '3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2c6 2a5 2g5 3e5 3g5 2a5|3f5! 3a5 2c6 2d6 2c6 4a5|2. 2g5 2a5 2c6 4d6 4.|3c5! 3e5 2g5 2a5 2g5 4c6!|2. 2b5 2g#5 2b5 4d6 4b5|4c6! 4a5 4g#5 4f5|2g5 2c5 2d5 2g5 4c6! 4.',
-      B: '4c5! 4e5 6a5 2g5|4f#5! 4d5 8a5|4a5! 2g5 2f5 4c5 4f5|6e5! 2g5 8c6|2d5 2f5 2a5 2c6 4a5 4f5|3g5! 3b5 2d6 2e6 2d6 4b5|12c6! 4.|2. 2d5 2g5 2c6 8d6' } },
-    { i: 'brass', lo: .45, v: .7, harm: 1, on: { '*': 1 } }, { i: 'vox', lo: .6, v: .7, dbl: -12, on: { A2: 1, B: 1 } }, { i: 'choir', lo: .5, v: .8, c: 67, on: { '*': '16x' } }, { i: 'bell', lo: .7, v: .6, arp: [0, 1, 2, 3], every: 2, c: 80, on: { '*': 1 } },
+    { d: 'kick', v: 1, on: { '*': 'X.....x.X.x.....|X..x..x.X.......', B: 'X...X...X...X...' } }, { d: 'snare', v: 1, on: { '*': '....X..-.-..X..-', B: '....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X.......X...|....X...X.x.XxXX' } },
+    { d: 'clap', lo: .3, v: .9, on: { '*': '....X.......X...', A: null } }, { d: 'hat', v: .9, on: { '*': 'x-o-x-o-x-o-x-o-' } }, { d: 'ohat', lo: .3, v: .75, on: { '*': '..............x.', B: '..X...X...X...X.' } },
+    { d: 'tamb', lo: .45, v: .85, on: { '*': '....X.......X...', B: 'x.x.x.x.x.x.x.x.' } }, { d: 'shaker', lo: .5, v: .9, on: { '*': 'o-x-o-x-o-x-o-x-' } },
+    { d: 'hey', lo: .4, v: .45, on: { '*': null, A2: '................|................|................|................|................|................|................|........X...X...' } },
+    { d: 'revc', v: 1, on: { '*': null, B: '................|................|................|................|................|................|................|....X...........' } },
+    { i: 'slapL', v: 1.3, on: { '*': '3r! 3r 2t 2. 2f 2o 2n', B: '2r! 2. 2r 2o 2r 2f 2o 2n' } },
+    { i: 'scratch', lo: .18, v: .8, c: 67, on: { '*': '2. 1x 1. 2. 2x! 1. 1x 2x 2. 2x', B: null } },
+    { i: 'ep', lo: .15, v: .58, c: 60, on: { '*': '6x 4x 6x', B: '8x 8x' } }, { i: 'piano', lo: .3, v: .9, c: 67, on: { '*': '2. 2x! 1. 1x 2. 2. 2x! 1. 1x 2.', A: null } },
+    { i: 'organ', lo: .55, v: .7, c: 72, on: { '*': null, A2: '16x', B: '8x 8x' } }, { i: 'choir', lo: .5, v: .22, c: 67, on: { '*': null, B: '16x' } },
+    { i: 'horns', lead: 1, lo: .12, v: 1, by: { B: 'saxA' }, on: {
+      A: `${LAP}|2. 2a5 2g#5 2e5 4b5!^ 4.|${LAP}|2. 2a5 2b5 2a5 4c#6!^ 4.|${LAP}|2. 2g#5 2b5 2c#6 4f6!^ 4.|4f#5! 4a5 4f5! 4d5|2e5! 2g#5 2b5 2d6 6c#6!_ 2.`,
+      B: '4f#5! 4a5 6d6 2c#6|4b5! 4g#5 8e5|4e5! 4g#5 6c#6 2b5|4a5! 4c#6 8f#5|2d5 2f#5 2a5 2d6 4c#6 4a5|3b5! 3d6 2e6 2d6 2b5 4g#5|12a5! 4.|2. 2e5 2a5 2b5 8d6' } },
+    { i: 'twang', lo: .12, v: .95, on: { '*': '16.|12. 2e5 2a5&|16.|12. 2f#5 2a5&|16.|12. 2f5 2g#5&|16.|16.', B: null } }, // the guitar answers the answer
+    { i: 'saxA', lo: .45, v: 1, harm: 1, on: { '*': null, A2: 1 } }, { i: 'trpA', lo: .4, v: 1.2, c: 67, on: { '*': null, B: '16.|16.|16.|16.|16.|16.|8. 2x! 2x! 4x!|2x! 2. 2x! 10.' } },
+    { i: 'puls', lo: .78, v: .7, arp: [0, 1, 2, 3, 2, 1], every: 1, c: 76, on: { '*': null, A2: 1 } },
   ],
 };
 
-// Bosses: one shape (riff, hook, riff, hook, breakdown, hook a semitone up), but every boss has its own riff, chords and quoted tune, in its world's meter and timbre.
-// riff and chords are written in C minor and moved to the world's key. quote: [instrument, section] of the world's song that turns into the battle hymn.
 const WORLDS = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
-const BOSSKIT = {
-  diner: { // surf guitar chase with blue notes
-    bpm: 184, lead: 'twang', low: 'brass', stab: 'chug', perc: ['tom', 'X.ox.oX.ox.o'], sn: 'snareB', bass: 'upr', quote: ['twang', 'A'], gain: 1.02,
-    R: 'Cm|Cm|Cm|Cm|Fm|Fm|Ab|G7', H: 'Cm|Cm|Fm|Fm|Cm|Ab|G7|Cm',
-    riff: '3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 3c4! 3.|3c4! 2c4 1c4 2d#4 1f4 1f#4! 1f4 1d#4|2. 1a#3 2c4 1d#4 2f4 1f#4 3g4!|3f4! 2f4 1f4 2g#4 1a#4 1b4! 1a#4 1g#4|2. 1d#4 2f4 1g#4 3f4! 3.|3g#4! 2g#4 1c5 3d#5! 3c5|3b4! 2g4 1b4 2d5 1f5 3g5!' },
-  neon: { // synthwave pursuit: straight eighths with the accents walking over the beat
-    bpm: 140, lead: 'bell', low: 'ssaw', stab: 'stab', perc: ['tom', '......x.......xx'], sn: 'snareG', bass: 'bassS', quote: ['saxA', 'B'], gain: 0.95,
-    R: 'Cm|Cm|Ab|Bb|Cm|Cm|Fm|G7', H: 'Ab|Bb|Gm|Cm|Fm|G7|Cm|G7',
-    riff: '2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2g#3! 2g#3 2d#4! 2g#3 2c5! 2g#3 2a#4 2g#4|2a#3! 2a#3 2f4! 2a#3 2d5! 2a#3 2c5 2a#4|2c4! 2c4 2g4! 2c4 2a#4! 2c4 2g#4 2g4|2c4! 2c4 2g4! 2c4 2d#4! 2d4 4c4|2f3! 2f3 2c4! 2f3 2g#4! 2f3 2g4 2f4|2g3! 2b3 2d4 2f4 2g4! 2b4 2d5 2f5' },
-  inferno: { // a devil's tango: habanera rhythm, rocking between the root and the half step above it
-    bpm: 132, lead: 'brass', low: 'reed', stab: 'reed', perc: ['conga', '..xx..xx..xx..xx'], sn: 'snare', bass: 'bassS', quote: ['accL', 'B'], gain: 1.22,
-    R: 'Cm|C#|Cm|C#|Cm|Ab|Fm|G7', H: 'Ab|Bb|Cm|Cm|Ab|Bb|G7|G7',
-    riff: '3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3d#4! 1c#4 4g#3|3c4! 1c4 2. 2d#4 3d4! 1c4 4g3|3c#4! 1c#4 2. 2f4 3g#4! 1f4 4c#4|3c4! 1c4 2. 2d#4 3g4! 1d#4 4c4|3g#3! 1g#3 2. 2c4 3a#3! 1g#3 4d#4|3f3! 1f3 2. 2g#3 3g3! 1f3 4c4|3g3! 3b3! 2d4! 3f4! 3g4! 2b4!' },
-  volcano: { // tarantella in a rage: chromatic triplets that snap into three stamps
-    bpm: 176, lead: 'mando', low: 'reed', stab: 'reed', perc: ['tamb', 'XooXooXooXoo'], sn: 'snareB', bass: 'upr', quote: ['mando', 'A'], gain: 1.22,
-    R: 'Cm|Cm|G7|G7|Cm|Cm|Ab|G7', H: 'Cm|C#|G7|Cm|Fm|Cm|G7|Cm',
-    riff: '1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3g4! 3d#4! 3c4! 3.|1b3! 1a#3 1b3 1d4! 1c#4 1d4 1f4! 1e4 1f4 3g4!|3f4! 3d4! 3b3! 3.|1c4! 1b3 1c4 1d#4! 1d4 1d#4 1g4! 1f#4 1g4 3c5!|3d#5! 3c5! 3g4! 3.|1g#3! 1g3 1g#3 1c4! 1b3 1c4 1d#4! 1d4 1d#4 3g#4!|3g4! 3b4! 3d5! 3f5!' },
-  orbit: { // the friendly radio signal from the world's song comes back as a threat
-    bpm: 146, lead: 'ther', low: 'ssaw', stab: 'stab', perc: ['zap', '..x...x....x..x.'], sn: 'snareG', bass: 'bassS', quote: ['vln', 'C'], gain: 1,
-    R: 'Cm|Cm|Cm|Cm|Ab|Ab|C#|G7', H: 'Cm|Ab|Fm|G7|Cm|Ab|G7|Cm',
-    riff: '1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3d#4! 3d4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g4! 3f#4! 4c4|1c4! 1. 1c4 1. 1c4 1. 3g#4! 3g4! 4d#4|1g#3! 1. 1g#3 1. 1g#3 1. 3d#4! 3c4! 4g#3|1g#3! 1. 1g#3 1. 1g#3 1. 3f4! 3d#4! 4c4|1c#4! 1. 1c#4 1. 1c#4 1. 3g#4! 3f4! 4c#4|1g3! 1. 1g3 1. 1g3 1. 3b3! 3d4! 4f4!' },
-};
-// Bosses written out by hand. The generator below still serves the worlds that are not in this list.
+// Bosses, written out by hand: each quotes its world's song as a battle hymn, in that world's meter and timbre.
 const CHASE = '3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1e3 6.|3e3! 2. 1g3 3a3! 2a#3! 1a3|3g3! 2. 1a3 3a#3! 3b3!|3a3! 2. 1c4 3d4! 2d#4! 1d4|3c4! 2. 1a3 6.|3c4! 2. 1e4 3g4! 2a#4! 1g4|3b3! 3d#4! 3f#4! 3a4!_';
 const BOSS = {
   diner: { // big band car chase. The happy call of the diner song stays note for note in minor, and its sweet answer turns into a wrong, grinning blue note
@@ -596,12 +609,12 @@ BOSS.orbit = { // the mothership: a theremin-like lead sings orbit's lift-off ch
   bpm: 132, key: 'C#', scale: 'min', spb: 16, swing: 0, gain: 1.05, feel: { back: .004, bass: .001, lead: .01 }, form: ['I', 'R', 'H', 'R2', 'H2', 'K', 'H3'], loop: 1, max: 'H2', hook: 'H',
   secs: { I: { ch: 'C#m|C#m|A|G#7', stop: 1 }, R: { ch: 'C#m|C#m|A|B|C#m|C#m|F#m|G#7' }, H: { ch: 'A|B|G#m7|C#m|A|B|F#m7 G#7|C#m' }, K: { ch: 'A|A|F#m|F#m|D|D|G#7|G#7', stop: 1 } },
   parts: [
-    { d: 'kickE', v: .85, on: { '*': 'X..x..x.X..x....', I: null, H: 'X...X...X...X...', K: 'X...............|X...............|X...............|X...............|X...............|X...............|X...X...X...X...|X.X.X.X.XXXXXXXX' } },
-    { d: 'snareG', v: 1, on: { '*': '....X.......X...', I: null, K: '........X.......|........X.......|........X.......|........X.......|........X.......|........X.......|....X.......X...|X.x.X.x.XxXxXXXX' } },
-    { d: 'clap', lo: .3, v: .8, on: { '*': null, H: '....X.......X...', H3: '....X..x....X..x' } }, { d: 'hat', v: .8, on: { '*': 'xoxoxoxoxoxoxoxo', I: null, K: '..x...x...x...x.' } }, { d: 'ohat', lo: .35, v: .8, on: { '*': null, H: '..X...X...X...X.' } },
+    { d: 'kickE', v: .85, on: { '*': 'X..x..x.X..x....', I: 'X...X...X...X...|X...X...X...X...|X..x..x.X..x....|X..x..x.X..x....', H: 'X...X...X...X...', K: 'X...............|X...............|X...............|X...............|X...............|X...............|X...X...X...X...|X.X.X.X.XXXXXXXX' } },
+    { d: 'snareG', v: 1, on: { '*': '....X.......X...', I: '....o.......o...|....o.......o...|....x.......x...|....X.......X..x', K: '........X.......|........X.......|........X.......|........X.......|........X.......|........X.......|....X.......X...|X.x.X.x.XxXxXXXX' } },
+    { d: 'clap', lo: .3, v: .8, on: { '*': null, H: '....X.......X...', H3: '....X..x....X..x' } }, { d: 'hat', v: .8, on: { '*': 'xoxoxoxoxoxoxoxo', I: 'x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|xoxoxoxoxoxoxoxo|xoxoxoxoxoxoxoxo', K: '..x...x...x...x.' } }, { d: 'ohat', lo: .35, v: .8, on: { '*': null, H: '..X...X...X...X.' } },
     { d: 'zap', lo: .3, v: .9, on: { '*': '......x.......x.', I: '................|......x.........|................|......x.......x.', K: '................|..............x.' } }, { d: 'shaker', lo: .6, v: .8, on: { '*': 'x-x-x-x-x-x-x-x-', I: null, K: null } },
     { d: 'revc', v: 1, on: { '*': null, I: '................|................|................|....X...........', R2: '................|................|................|................|................|................|................|....X...........' } },
-    { i: 'bassS', v: 1, on: { '*': '1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', I: '16.|16.|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', K: '8r! 8.', H: '2r! 1o 1r 2r 1o 1r 2r! 1o 1r 2o 2n' } },
+    { i: 'bassS', v: 1, on: { '*': '1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', I: '4r! 4. 4r! 4.|4r! 4. 4r! 4.|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n|1r! 1o 1. 1r 1. 1r 1o! 1. 1f 1. 1r 1o 1. 1f 1o 1n', K: '8r! 8.', H: '2r! 1o 1r 2r 1o 1r 2r! 1o 1r 2o 2n' } },
     { i: 'arp2', v: 1.1, arp: [0, 1, 2, 3, 2, 1, 0, 2], every: 1, c: 66, on: { '*': 1, K: null } }, { i: 'pad', lo: .2, v: .7, c: 62, on: { '*': '16x' } },
     { i: 'stab', lo: .25, v: .8, c: 64, on: { '*': null, R: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.', R2: '16.|10. 2x! 2x! 2.|16.|10. 1x! 1. 2x! 2.', H: '2. 2x! 2. 2x 2. 2x! 2. 2x' } },
     { i: 'ther', lead: 1, lo: .12, v: .85, on: {
@@ -614,36 +627,7 @@ const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const bosses = {};
 function bossSong(world) {
   if (!S[world] || world === 'boss') world = 'inferno';
-  if (bosses[world]) return bosses[world]; if (BOSS[world]) return bosses[world] = { name: 'boss', ...BOSS[world] };
-  const W = S[world], K = BOSSKIT[world], spb = W.spb, r = pcOf(W.key), t16 = spb === 16, N = (d, q) => NAMES[(r + d) % 12] + q;
-  const up = r > 5 ? r - 12 : r, move = (str) => str.split('|').map((c) => c.replace(/^[A-G][#b]?/, (m) => NAMES[(pcOf(m) + r) % 12])).join('|');
-  const ch = { R: move(K.R), H: move(K.H), K: [N(8, ''), N(10, ''), N(0, 'm'), N(0, 'm'), N(5, 'm'), N(1, ''), N(7, '7'), N(7, '7')].join('|') };
-  const tune = W.parts.find((p) => p.i === K.quote[0] && p.on && /\d[a-g]/.test(p.on[K.quote[1]])).on[K.quote[1]], src = parse(tune, spb).slice(0, 8), hb = chordsOf(ch.H, spb), sc = SCALE[W.scale];
-  const fit = (bars, harm, up) => bars.map((b, bi) => b.filter((e) => e.n != null).map((e) => { // keep rhythm and contour, re-harmonise pitches
-    const c = chordAt(harm[bi], e.k), rel = e.n - r, oc = Math.floor(rel / 12), pc = ((rel % 12) + 12) % 12; let dg = 0, bd = 99;
-    sc.forEach((x, i) => { if (Math.abs(x - pc) < bd) { bd = Math.abs(x - pc); dg = i; } });
-    const scale = c.iv.some((x) => (c.root + x - r + 24) % 12 === 11) ? SCALE.hm : SCALE.min; let n = r + oc * 12 + scale[dg] + up;
-    if (e.d * 4 >= spb || e.k % (spb / 2) === 0 || e.a) { for (const j of [0, -1, 1, -2, 2]) if (c.iv.some((x) => (c.root + x) % 12 === (n + j) % 12)) { n += j; break; } }
-    return { k: e.k, d: e.d, w: 'n', n, a: e.a, g: e.g, tr: e.tr };
-  }));
-  const hook = fit(src, hb, 0), riffAt = (o) => parse(K.riff, spb).map((b) => b.map((e) => ({ ...e, w: 'n', n: e.n + up + o }))), riff = riffAt(0);
-  const rh = t16 ? [[0, 3], [3, 3], [6, 2], [8, 2], [10, 2], [12, 4]] : [[0, 3], [3, 2], [5, 1], [6, 2], [8, 1], [9, 3]];
-  const cell = (o) => rh.map(([k, d], i) => ({ k, d, w: 'n', n: r + o + SCALE.min[MOTIF[i] % 7] + (MOTIF[i] > 6 ? 12 : 0), a: !i || i === 5, g: false, tr: false }));
-  const aug = []; for (let i = 0; i < 4; i++) { const c = cell(60), h = spb / 2; aug.push(c.slice(0, 3).map((e) => ({ ...e, k: e.k * 2, d: e.d * 2 }))); aug.push(c.slice(3).map((e) => ({ ...e, k: (e.k - h) * 2, d: e.d * 2 }))); }
-  const dk = chordsOf(ch.K, spb), slow = aug.map((b, i) => fit([b.map((e) => ({ ...e, a: true }))], [dk[i]], 0)[0]);
-  const P = (a, b) => t16 ? a : b;
-  return bosses[world] = {
-    name: 'boss', bpm: K.bpm, key: W.key, scale: 'min', hmin: 1, spb, swing: W.swing, gain: K.gain, tone: [-3.5, 3], blue5: 1, form: ['R', 'H', 'R2', 'H2', 'K', 'H2+1'], loop: 0, max: 'H2', hook: 'H',
-    secs: { R: { ch: ch.R }, H: { ch: ch.H }, K: { ch: ch.K } },
-    parts: [
-      { d: 'kickE', v: .82, on: { '*': P('X..x..x.X..x..x.', 'X..X..X..X..'), H: P('X...X...X...X...', 'X..X..X..X..'), K: P('X.........x.....', 'X.......x...') } }, { d: K.sn, v: 1, on: { '*': P('....X.......X..o', '...X.....X.o'), K: P('........X.......', '......X.....') } },
-      { d: 'hat', v: .9, on: { '*': P('x-o-x-o-x-o-x-o-', 'x-ox-ox-ox-o') } }, { d: K.perc[0], lo: .25, v: .9, on: { '*': K.perc[1] } }, { d: 'ohat', lo: .45, v: .9, on: { H: P('..X...X...X...X.', '..X..X..X..X') } }, { d: 'crash', lo: .6, v: .5, on: { H: P('X...............|................', 'X...........|............') } }, { d: 'shaker', lo: .7, v: 1, on: { '*': P('x-x-x-x-x-x-x-x-', 'xoxxoxxoxxox') } },
-      { i: K.bass, v: .85, on: { '*': P('1r! 1. 1r 1r 1o! 1. 1r 1r 1r! 1. 1r 1r 1o! 1r 2n', '1r! 1r 1r 1o! 1r 1r 1r! 1r 1r 1o! 1r 1n'), K: P('4r! 2. 2r 4. 2f 2n', '6r! 3. 3n') } },
-      { i: K.stab, lo: .18, v: .85, c: 60, on: { '*': P('2x! 4. 2x! 2. 2x! 4.', '2x! 4. 1x! 2. 2x! 1.'), K: null } }, { i: 'choir', lo: .22, v: 1, c: 62, on: { '*': spb + 'x' } }, { i: K.low, lo: .1, v: .95, on: { R: riff, H: null, K: null } }, { i: 'brass', lo: .55, v: .8, on: { R: riff, H: null, K: slow } },
-      { i: K.lead, lead: 1, lo: .12, v: 1.15, on: { R: null, R2: riffAt(up > 2 ? 0 : 12), H: hook, K: slow } },
-      { i: 'brass', lo: .5, v: .8, harm: 1, on: { H: 1 } }, { i: 'ssaw', lo: .62, v: .6, dbl: 0, on: { H2: 1 } }, { i: 'arp2', lo: .66, v: 1.1, arp: [0, 1, 2, 1], every: 1, c: 72, on: { '*': 1 } },
-    ],
-  };
+  return bosses[world] || (bosses[world] = { name: 'boss', ...BOSS[world] });
 }
 // TACO TIME: a mariachi band barges into whatever is playing: same key centre (major), same tempo and meter.
 const tacos = {};
@@ -750,14 +734,14 @@ const VOICE_CAP = 72, NOFEEL = {};
 
 class Engine {
   constructor(ctx, dest) {
-    this.ctx = ctx; this.r = rng(4242); this.ends = []; this.peakVoices = 0; this.dropped = 0; this.players = []; this.tempoMul = 1;
+    this.ctx = ctx; this.live = typeof OfflineAudioContext === 'undefined' || !(ctx instanceof OfflineAudioContext); this.r = rng(4242); this.ends = []; this.peakVoices = 0; this.dropped = 0; this.players = []; this.tempoMul = 1;
     const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     this.G = G; this.out = G(1, dest);
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.Q.value = .5; this.lp.connect(this.out);
     this.clip = ctx.createWaveShaper(); this.clip.curve = clipCurve(); this.clip.connect(this.lp);
     this.half = G(.5, this.clip); // shaper input range is doubled so it bends instead of hard clipping
     this.comp = ctx.createDynamicsCompressor(); const c = this.comp; c.threshold.value = -15; c.knee.value = 10; c.ratio.value = 2.6; c.attack.value = .012; c.release.value = .16; this.glue = G(.72, this.half); c.connect(this.glue);
-    this.duckG = G(1, c); this.mix = G(.74, this.duckG);
+    this.duckG = G(1, c); this.mix = G(.74 * (REC.d.kick ? 1 : STANDIN), this.duckG);
     this.rev = ctx.createConvolver(); this.rev.normalize = false; try { this.rev.buffer = irFor(ctx.sampleRate); } catch (e) { console.warn('music: no reverb', e); } // dry music beats no music
     this.revOut = G(.38, this.mix); this.rev.connect(this.revOut);
     this.stingOut = G(.62, c); this.stingRev = G(1, this.rev);
@@ -778,7 +762,7 @@ class Engine {
     e.push(end); if (n + 1 > this.peakVoices) this.peakVoices = n + 1; return true;
   }
   drum(P, name, t, v, rate) {
-    const b = drum(name, v), K = KIT[name]; if (!this.claim(t, t + Math.min(.35, b.duration), 1)) return;
+    const b = drum(name, v, this.live), K = KIT[name]; if (!this.claim(t, t + Math.min(.35, b.duration), 1)) return;
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = v; s.connect(g); g.connect(this.strip(P, 'd:' + name, K[0], K[1], K[2])); s.start(t);
     if (/^kick/.test(name) && P.pumpIt) P.pumpIt(t, v);
   }
@@ -791,7 +775,7 @@ class Engine {
     if (I.f) { const [lo, amt, dec, Q, atk] = I.f, f = c.createBiquadFilter(), F = f.frequency, top = Math.min(16000, lo + amt * (.35 + .65 * vel)); f.type = 'lowpass'; f.Q.value = Q; F.value = lo; F.setValueAtTime(atk ? lo : top, t); if (atk) F.linearRampToValueAtTime(top, t + atk); F.setTargetAtTime(lo, t + (atk || .002), dec); f.connect(a); dst = f; }
     a.connect(this.strip(P, name, I.g, I.pan, I.rev, I.dly, I.hp, I.pump));
     notes.forEach((m, i) => {
-      const S0 = sample(bank, m), s = c.createBufferSource(), rate = hz(m) / S0.f, at = t + (I.strum ? i * I.strum : 0); s.buffer = S0.b; s.playbackRate.value = rate;
+      const S0 = sample(bank, m, this.live), s = c.createBufferSource(), rate = hz(m) / S0.f, at = t + (I.strum ? i * I.strum : 0); s.buffer = S0.b; s.playbackRate.value = rate;
       if (from && I.glide) { s.playbackRate.setValueAtTime(hz(from) / S0.f, at); s.playbackRate.setTargetAtTime(rate, at, I.glide * .5); }
       if (art && dur > .07) { // bends, as a player would make them
         const q = s.playbackRate; if (art.includes('^')) { q.setValueAtTime(rate * .915, at); q.linearRampToValueAtTime(rate, at + Math.min(.1, dur * .45)); } if (art.includes('&')) { q.setValueAtTime(rate * .891, at); q.setValueAtTime(rate, at + Math.min(.055, dur * .4)); }
@@ -802,7 +786,7 @@ class Engine {
     });
   }
   riser(t0, t1) {
-    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), L = t1 - t0; s.buffer = drum('noise'); s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(500, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
+    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), L = t1 - t0; s.buffer = drum('noise', 1, this.live); s.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(500, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.4, t1 - .02); g.gain.linearRampToValueAtTime(0, t1); s.connect(f); f.connect(g); g.connect(this.stingOut); g.connect(this.stingRev); s.start(t0); s.stop(t1 + .02);
     const n = Math.max(3, Math.round(L / .075)); for (let i = 0; i < n; i++) this.drum(this.stingP, 'snare', t0 + L * i / n, .15 + .5 * i / n, 1 + i / n * .5);
   }
@@ -839,6 +823,7 @@ class Player {
     const S1 = this.song, spb = S1.spb, tpb = spb / 4, E = this.E;
     if (this.tick % tpb === 0 && this.reqs.length) { const due = this.reqs.filter((r) => this.t >= r.at - .004 && (r.k !== 'untaco' || this.tick === 0)); if (due.length) { this.reqs = this.reqs.filter((r) => !due.includes(r)); for (const r of due) this.apply(r); } }
     if (this.tick === 0) {
+      if (staged && E.live) commit(this.t); // the recordings came in while this song played on stand-ins: the band takes over on this bar line
       const st = this.st; st.I = this.softFrom ? Math.min(this.I, .72 - .1 * this.softFrom) : this.I; if (this.softFrom) this.softFrom--; st.max = this.max; st.tr = this.tr; st.first = this.first; st.thin = this.thin > 0; st.ten = this.ten; if (this.thin) this.thin--;
       const T = this.taco; if (T) { st.I = 1; st.thin = false; st.first = this.tfirst; this.tfirst = false; }
       this.cur = T ? buildBar(T, 'T', this.tbar, { ...st, lay: {} }) : buildBar(S1, this.max ? S1.max : S1.form[this.fi], this.bar, st); this.by = []; for (const e of this.cur.ev) (this.by[e.k] || (this.by[e.k] = [])).push(e); this.first = false;
@@ -887,6 +872,44 @@ function sting(E, P, name, t, o) {
   }
 }
 
+/* ───────────────────────── 5b. Plan: build only the synthesised sounds the next songs can ask for (MAX-130) ───────────────────────── */
+// Every bank over its whole range is about 90 MB of 2 s loops. A song uses a few dozen of them: walk every bar it can play (all layers on, MAX MODE,
+// last seconds, TACO TIME, both transpositions) and every stinger that can sound over it, in each of its chords, and keep only those keys.
+// Stingers come from the kitchen (and the stars on the results screen), so the title and the map need none.
+const STINGS = ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'];
+const used = new WeakMap();
+const STUNG = { title: [], map: [], results: ['star'] };
+function uses(song) {
+  if (!song) return []; if (used.has(song)) return used.get(song); const out = new Set(), stings = STUNG[song.name] || STINGS;
+  const note = (name, notes) => { const I = INS[name]; if (!I) return; if (I.layers) { for (const [l, , o] of I.layers) note(l, o ? notes.map((n) => n + o) : notes); return; } for (const b of [I.bank, I.short]) if (b) for (const m of notes) out.add(keyOf(b, m)); };
+  const hit = (n) => out.add('d:' + n), taco = tacoSong(song), trs = new Set();
+  const walk = (S1, secs, st) => { for (const sec of secs) { const q = sec.split('+')[0], sd = S1.secs[q] || S1.secs[base(q)], nb = chordsOf(sd.ch, S1.spb).length;
+    for (let bar = 0; bar < nb; bar++) { const b = buildBar(S1, sec, bar, { lay: {}, r: rng(1), I: 1, first: true, thin: false, ten: 0, ...st }); trs.add(b.tr); for (const e of b.ev) if (e.dr) hit(e.dr); else note(e.i, e.n); } } };
+  const form = [...new Set(song.form)];
+  for (const ten of [0, 1]) { walk(song, form, { tr: 0, ten }); walk(song, [song.max], { tr: 2, ten, max: true }); for (const tr of [0, 2]) walk(taco, ['T'], { tr, ten }); }
+  ['boom', 'crash', 'noise', 'snare'].forEach(hit); // MAX MODE entrance and its riser
+  const E = { stingP: {}, note: (P, i, t, n) => note(i, n), drum: (P, n) => hit(n), duck() {} }, chords = new Set([chordOf(song.key + (song.scale === 'maj' ? '' : 'm'))]);
+  for (const S1 of [song, taco]) for (const k in S1.secs) for (const bar of chordsOf(S1.secs[k].ch, S1.spb)) for (const h of bar) chords.add(h.c);
+  for (const P of [null, ...[...chords].flatMap((c) => [...trs].map((tr) => ({ song, at: () => ({ c, tr }) })))]) for (const name of stings) for (let n = 1; n <= (/combo|star|tick/.test(name) ? 15 : 1); n++) sting(E, P, name, 0, { n }); // null: between songs
+  const list = [...out]; used.set(song, list); return list;
+}
+const covered = (k) => (k.startsWith('d:') ? !!REC.d[k.slice(2)] : !!REC.i[k.replace(/\d+$/, '')]); // the band plays it, no stand-in needed
+let planned = [], queue = [], busy = false;
+/** Keep the sounds of these songs (first song first) and free everything else. A sound still playing keeps its buffer until its note ends. */
+function plan(songs) { planned = songs.filter(Boolean); replan(); }
+function replan() {
+  const want = new Set(); for (const s of planned) for (const k of uses(s)) if (!covered(k)) want.add(k);
+  for (const k in cache) if (!want.has(k)) { delete cache[k]; stats.freed++; }
+  queue = [...want].filter((k) => !cache[k]); kick();
+}
+function soon(k) { if (!queue.includes(k)) queue.unshift(k); kick(); }
+function kick() { if (busy || !queue.length || typeof setTimeout === 'undefined' || typeof AudioBuffer === 'undefined') return; busy = true; setTimeout(work, 30); }
+function work() { // 5 ms slices, so the screen keeps its frame rate
+  const t = performance.now(); if (!irBuf) ir();
+  while (queue.length && performance.now() - t < 5) { const k = queue.shift(); if (!cache[k] && !covered(k)) try { make(k); } catch (e) { console.warn('music: could not build', k, e); } }
+  if (queue.length) setTimeout(work, 12); else busy = false;
+}
+
 /* ───────────────────────── 6. Live API, scheduler, director ───────────────────────── */
 let eng = null, cur = null, idleBeat = { b: 0, t: 0, bpm: 120 }, curName = null, curOpt = {}, wantIntensity = null, wantTension = null, smooth = .35, maxOn = false, tacoOn = false, tacoIdle = 0, hold = 0, timer = null, worker = null, paused = false, pend = null, acc = 0, lastDir = 0, stingLast = {};
 const nowT = () => eng.ctx.currentTime;
@@ -913,7 +936,7 @@ function begin(name, o, t) {
 const level = () => clamp(wantIntensity != null ? wantIntensity : smooth, 0, 1);
 const api = MAX.music = {
   tracks: ['title', 'map', 'diner', 'neon', 'inferno', 'volcano', 'orbit', 'boss', 'results'], worlds: WORLDS,
-  stingers: ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick'],
+  stingers: STINGS,
   init(ctx, dest) { if (eng || !ctx) return; eng = new Engine(ctx, dest || ctx.destination); api._engine = eng; startTimer(); subscribe(); if (curName) { const n = curName, o = curOpt; curName = null; api.play(n, { ...o, soon: true }); } }, // the first song after the engine starts has waited long enough (splash): no look-ahead, scheduled at once
   play(track, o) { // quantised to the next beat of whatever is playing
     track = track || null; o = o || {}; if (track === 'boss' && o.world == null && MAX.game) o = { ...o, world: worldId() };
@@ -946,7 +969,7 @@ const api = MAX.music = {
   },
   get bpm() { return cur ? cur.song.bpm * cur.mul : 120; }, get track() { return curName; }, get intensity() { return level(); }, get section() { return cur && cur.cur ? cur.cur.sec : ''; }, get isMax() { return !!(cur && cur.max); }, get isTaco() { return !!(cur && cur.taco); },
   async renderOffline(track, seconds, o) { // o: {intensity, max, maxAt, maxEnd, tacoAt, tacoEnd, world, sampleRate, tension, stingers:[[t,name,opt]], from:formIndex}
-    await ready; rr = 0; o = o || {}; const sr = o.sampleRate || 44100, ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr), en = new Engine(ctx, ctx.destination), p = new Player(en, songFor(track, o), .02, { I: o.intensity == null ? .7 : o.intensity, log: o.log });
+    await ready; commit(); rr = 0; o = o || {}; const sr = o.sampleRate || 44100, ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr), en = new Engine(ctx, ctx.destination), p = new Player(en, songFor(track, o), .02, { I: o.intensity == null ? .7 : o.intensity, log: o.log });
     if (o.from) p.fi = o.from; if (o.max) { p.max = true; p.tr = 2; } if (o.taco) p.ask({ k: 'taco', at: 0 }); if (o.tension) { p.ten = o.tension; en.tempoMul = 1.06; } en.players.push(p);
     const ev = (o.stingers || []).slice(), Q = .25; let m1 = o.maxAt, m2 = o.maxEnd, c1 = o.tacoAt, c2 = o.tacoEnd;
     const chunk = (t) => { if (m1 != null && t >= m1) { const at = p.timeTo(t + .42); p.ask({ k: 'max', at }); p.roll = true; en.riser(t + .02, at); m1 = null; } if (m2 != null && t >= m2) { p.ask({ k: 'calm', at: p.timeTo(t + .1) }); m2 = null; } if (c1 != null && t >= c1) { p.ask({ k: 'taco', at: p.timeTo(t + .06) }); c1 = null; } if (c2 != null && t >= c2) { p.ask({ k: 'untaco', at: t }); c2 = null; } while (ev.length && ev[0][0] < t + Q) { const [a, n, x] = ev.shift(); en.update(a); sting(en, p, n, Math.max(a, t), x); } en.update(Math.min(seconds, t + Q + .1)); };
@@ -954,7 +977,7 @@ const api = MAX.music = {
     const b = await ctx.startRendering(); b.stats = { voices: en.peakVoices, dropped: en.dropped }; return b;
   },
   ready, get recorded() { return !!REC.d.kick; },
-  _: { REC, unpack, S, songFor, tacoSong, buildBar, parse, chordsOf, SCALE, pcOf, chordAt, rng, KIT, INS, MOTIF, cache, sample, drum },
+  _: { REC, unpack, S, songFor, uses, plan, stats, queue: () => queue.length, keyOf, tacoSong, buildBar, parse, chordsOf, SCALE, pcOf, chordAt, rng, KIT, INS, MOTIF, cache, sample, drum },
 };
 const worldId = (w) => { if (w == null) w = MAX.game && MAX.game.world; if (w && typeof w === 'object') w = w.id; return typeof w === 'number' ? WORLDS[w] || 'diner' : WORLDS.includes(w) ? w : 'diner'; };
 
@@ -980,6 +1003,18 @@ function director(now) {
   if (wantTension != null) ten = wantTension; eng.tempoMul = 1 + ten * .09;
   if (!tacoOn || !g || g.mode !== 'play' || g.tacoTime == null || g.tacoTime > 0) tacoIdle = 0; else if ((tacoIdle += dt) > .6) api.setTaco(false); // never strand the band if taco_end got lost
   if (cur) { cur.I = level(); cur.ten = ten; }
+  foresee();
+}
+// Which songs can start next, nearest first: what plays now, then where this screen leads. Re-planned whenever the answer changes.
+let planKey = '';
+function foresee() {
+  if (!curName && planKey) return; // between songs (a shift just ended): keep what is planned until the next song is chosen
+  const ui = MAX.ui || {}, g = MAX.game || {}, P = MAX.progress, t = curName || 'title'; let w = worldId(t === 'boss' ? curOpt.world : undefined), boss = g.shift === 2;
+  const nx = () => { try { const n = P && P.next && P.next(); if (n) { w = WORLDS[n.world] || w; boss = n.shift === 2; } } catch (e) { /* progress is optional */ } };
+  if (ui.screen === 'map' && ui.data && ui.data.sel) { w = WORLDS[ui.data.sel.w] || w; boss = ui.data.sel.s === 2; } else if (t === 'title' || t === 'results') nx();
+  const shift = boss ? 'boss' : w, next = { title: ['map', shift], map: [shift, 'title'], results: ['map', shift], boss: ['results', 'map'] }[t] || ['results', 'map'];
+  const names = [t === 'boss' ? 'boss' : t, ...next], key = names.join() + w; if (key === planKey) return; planKey = key;
+  plan(names.map((n) => (n === 'boss' ? bossSong(w) : S[n])));
 }
 function subscribe() {
   if (subbed || typeof MAX.on !== 'function') return; subbed = true;
@@ -996,9 +1031,5 @@ function subscribe() {
   on('star', (d) => st('star', { n: d.n || d.i || 1 }));
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', subscribe);
-if (typeof AudioBuffer !== 'undefined' && typeof document !== 'undefined') { // compute the sample banks in small slices while the title screen idles
-  const jobs = Object.keys(DRUM).map((n) => () => drum(n)); jobs.push(ir);
-  for (const n of ['slap', 'bassR', 'bassS', 'upr', 'ep', 'bell', 'vox', 'brass', 'scratch', 'ssaw', 'organ', 'puls', 'nylon', 'ther', 'twang', 'reed', 'mando', 'koto', 'choir']) for (let m = BANK[n][0]; m <= BANK[n][1]; m += BANK[n][2]) jobs.push(() => sample(n, m));
-  const go = () => { const t = performance.now(); while (jobs.length && performance.now() - t < 5) try { jobs.shift()(); } catch (e) { } if (jobs.length) setTimeout(go, 12); }; setTimeout(go, 30);
-}
+plan([S.title]); // the title song first; the director plans the rest as screens and worlds change
 })();

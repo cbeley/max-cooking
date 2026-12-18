@@ -454,7 +454,7 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
       await press(p, 'Enter'); must((await readAll(p)).join() === 'boss-0-in', 'the boss scene before the boss');
     }
     await waitFor(p, (n) => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.shift === n, (s + 1) % 3, 8000, 'the next shift'); await waitFor(p, () => MAX.ui.cardWaits, null, 8000, 'its card'); await p.waitForTimeout(200);
-    const w = await way(); must(w === order[s], 'after 1-' + (s + 1) + ': ' + w + ', wanted ' + order[s]);
+    const w = (await way()).replace('scene word draft', 'scene draft'); must(w === order[s], 'after 1-' + (s + 1) + ': ' + w + ', wanted ' + order[s]); // a friend's word (MAX-082) may come in the story's slot, after the scenes and before the draft
   }
   const got = await seen(), need = ['intro', ...want[0], ...want[1], 'dare', 'boss-0-in', ...want[2]];
   must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));

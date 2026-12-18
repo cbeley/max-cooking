@@ -19,6 +19,7 @@ Both songs share one idea: the call never changes, and the answer leaps higher e
 | diner | 2 honking one note, then a third up | very rhythmic | tires quickly in a two minute loop |
 | diner | 3 chromatic slide down | comic | funny once |
 | diner | 4 the old climbing arpeggio | no repeated notes, no rest | no room for an answer |
+| results | "Victory lap": the MAX motif A C# E F# E A on the title's 3+3+2, answers leap to B, C#, then E# over C#7 | a tone above the title, the same call-and-growing-answer idea | **chosen** (MAX-108): it is the game's motif, and it reads as the title song taking a bow |
 
 ## What installs and runs (CPU only, all under `~/.cache/max-cooking/ears`)
 | Listener | Source | Licence | What it gives |
