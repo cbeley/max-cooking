@@ -208,6 +208,7 @@
     return String(q).replace(/\{score\}/g, (d.score || 0).toLocaleString()).replace(/\{world\}/g, wname(g.world)).replace(/\{\w+\}/g, '');
   }
   function rankName(list, d, g) {
+    const tm = MAX.FLAVOR && MAX.FLAVOR.tokenMaxxer; if (tm && ((d.stats && d.stats.maxModes) || 0) >= tm.maxModes && (d.stars || 0) >= tm.stars) return tm.name; // MAX-124
     if (!list || !list.length) return ['DISHWASHER', 'LINE COOK', 'SOUS CHEF', 'MAX CHEF'][d.stars || 0];
     const goal = (g.stars && g.stars[2]) || 1, i = clamp(Math.floor(((d.score || 0) / goal) * (list.length - 1) * 0.85), 0, list.length - 1), r = list[i]; return typeof r === 'object' ? r.name || r.title : r;
   }

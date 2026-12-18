@@ -132,7 +132,7 @@ And the one winking at the top of this page? That is **Encora, Goddess of Second
 - Chrome is where we test most. Firefox and WebKit, the engine inside Safari, start and play in our tests too. Safari itself has only had a quick look on a real Mac, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
 - You need a keyboard or a gamepad. There are no touch controls.
 
-Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/) ([plain text version](tracker/BOARD.md)).
+Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/) ([plain text version](tracker/BOARD.md)). Gaps of five hours are not abandonment. **WE ARE MAX COOKING. WE ARE TOKEN MAXING:** the studio burns its whole tank of fuel in about half an hour, then naps until it refills. [The receipts](https://cbeley.github.io/max-cooking/making-of/#token-maxing).
 
 ## How it is made
 

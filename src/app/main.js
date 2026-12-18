@@ -36,6 +36,7 @@ import '../sim/guide.js';
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/fx.js';
+import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
 import '../ui/ui.js';
 import '../ui/splash.js';
