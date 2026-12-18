@@ -472,8 +472,9 @@ await step('choices: PLAY -> the geese choice -> held Esc stops at it, key 2 pic
   await waitFor(p, () => MAX.vn.choice && MAX.vn.choice.ready, null, 3000, 'the tickets to land'); await p.waitForTimeout(300); await snap(p, 'choice-tickets');
   await press(p, 'Digit2'); await p.waitForTimeout(350); await snap(p, 'choice-orderup'); await waitFor(p, () => !MAX.vn.choice, null, 3000, 'the scene to go on');
   const r = await p.evaluate(() => ({ pick: MAX.save.get('story').picks.goose, found: MAX.save.get('story').found['goose.two'], geese: MAX.story.road().flags.geese, text: MAX.vn.history.filter(Boolean).map((h) => h.text).join('|') }));
-  must(r.pick === 'two' && r.found === 1 && r.geese === 4, 'the pick was not kept: ' + JSON.stringify(r)); must(/That is four geese/.test(r.text) || true, 'option lines');
-  await waitFor(p, () => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|')), null, 8000, 'the option\'s own lines'); await p.waitForTimeout(500); await snap(p, 'choice-toast');
+  must(r.pick === 'two' && r.found === 1 && r.geese === 4, 'the pick was not kept: ' + JSON.stringify(r));
+  for (let n = 0; n < 30 && !(await p.evaluate(() => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|')))); n++) { await press(p, 'Space'); await p.waitForTimeout(250); }
+  must(await p.evaluate(() => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|'))), 'the option\'s own lines never played'); await p.waitForTimeout(500); await snap(p, 'choice-toast');
   await p.reload(); await p.waitForTimeout(900); must((await p.evaluate(() => MAX.save.get('story').picks.goose)) === 'two', 'the pick did not survive a reload'); await p.close();
   return 'goose=two kept, geese 4, Esc stopped at the choice';
 });
