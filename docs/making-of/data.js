@@ -7,7 +7,7 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "351",
+   "value": "352",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -37,6 +37,153 @@ window.MAKING_OF = {
    "small": "in the source code. We check"
   }
  ],
+ "tokens": {
+  "stats": [
+   {
+    "value": "6",
+    "label": "active cooking days",
+    "small": "days on which the kitchen was open at all, even for twenty minutes"
+   },
+   {
+    "value": "5.6",
+    "label": "days waiting for the sweet sweet token refresh",
+    "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
+   },
+   {
+    "value": "64 h",
+    "label": "the longest nap",
+    "small": "from Monday 2:20 AM to Wednesday 6:22 PM. The kitchen stayed dark the whole time"
+   },
+   {
+    "value": "13",
+    "label": "times we ran dry and came back",
+    "small": "14 bursts of cooking, 13 naps in between, 13 glorious comebacks"
+   },
+   {
+    "value": "30 min",
+    "label": "from wake-up to empty tank",
+    "small": "the median burst of cooking. Then: nap"
+   }
+  ],
+  "bar": {
+   "cook": 538,
+   "nap": 8038
+  },
+  "log": [
+   {
+    "start": "2026-12-11 23:22",
+    "startAt": 29950522,
+    "mins": 23,
+    "commits": 0,
+    "last": "",
+    "napAfter": 657
+   },
+   {
+    "start": "2026-12-12 10:42",
+    "startAt": 29951202,
+    "mins": 21,
+    "commits": 36,
+    "last": "MAX-047: portrait framework and Encora, sheet set=portraits",
+    "napAfter": 278
+   },
+   {
+    "start": "2026-12-12 15:41",
+    "startAt": 29951501,
+    "mins": 14,
+    "commits": 48,
+    "last": "Merge main for MAX-077",
+    "napAfter": 287
+   },
+   {
+    "start": "2026-12-12 20:42",
+    "startAt": 29951802,
+    "mins": 19,
+    "commits": 58,
+    "last": "Merge main into the MAX-023 branch; wake() covers main's 'interrupted' fix",
+    "napAfter": 796
+   },
+   {
+    "start": "2026-12-13 10:17",
+    "startAt": 29952617,
+    "mins": 28,
+    "commits": 22,
+    "last": "MAX-034: handoff after step 1",
+    "napAfter": 267
+   },
+   {
+    "start": "2026-12-13 15:12",
+    "startAt": 29952912,
+    "mins": 48,
+    "commits": 27,
+    "last": "MAX-095: the duel One More Second (?mode=oms), sheet and notes; paused for fuel",
+    "napAfter": 259
+   },
+   {
+    "start": "2026-12-13 20:19",
+    "startAt": 29953219,
+    "mins": 59,
+    "commits": 32,
+    "last": "Audio test ignores a stray sound server in the container (MAX-111)",
+    "napAfter": 243
+   },
+   {
+    "start": "2026-12-14 01:21",
+    "startAt": 29953521,
+    "mins": 59,
+    "commits": 25,
+    "last": "Handoff until Wednesday; one more moment for the making-of",
+    "napAfter": 3842
+   },
+   {
+    "start": "2026-12-16 18:22",
+    "startAt": 29957422,
+    "mins": 82,
+    "commits": 26,
+    "last": "Client: keep the absurd animation; drawing by code is not a rule",
+    "napAfter": 220
+   },
+   {
+    "start": "2026-12-16 23:24",
+    "startAt": 29957724,
+    "mins": 69,
+    "commits": 23,
+    "last": "Tracker: overnight test results for story mode",
+    "napAfter": 233
+   },
+   {
+    "start": "2026-12-17 04:26",
+    "startAt": 29958026,
+    "mins": 30,
+    "commits": 16,
+    "last": "MAX-131, MAX-130 (in progress): samples in a second script after the game, band takes over on a bar line; build only the next songs' synth sounds",
+    "napAfter": 272
+   },
+   {
+    "start": "2026-12-17 09:28",
+    "startAt": 29958328,
+    "mins": 31,
+    "commits": 25,
+    "last": "Handoff: the audio branch waits for the next window",
+    "napAfter": 406
+   },
+   {
+    "start": "2026-12-17 16:45",
+    "startAt": 29958765,
+    "mins": 26,
+    "commits": 8,
+    "last": "Release: faster title, lighter audio, the results song; making-of moment: the crew that slept in (MAX-108, 128, 130, 131)",
+    "napAfter": 278
+   },
+   {
+    "start": "2026-12-17 21:49",
+    "startAt": 29959069,
+    "mins": 29,
+    "commits": 6,
+    "last": "Merge the README refresh for the story milestone (MAX-097)",
+    "napAfter": null
+   }
+  ]
+ },
  "moments": [
   {
    "when": "2026-12-11 23:22",

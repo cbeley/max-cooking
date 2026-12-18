@@ -170,6 +170,39 @@ h1 span{display:block}
 .giant .play:hover{transform:translateY(-4px) rotate(-1deg) scale(1.02);box-shadow:0 .2em 0 var(--plum)}
 .giant .play:active{transform:translateY(.12em);box-shadow:0 .03em 0 var(--plum)}
 
+/* token maxing (MAX-122, MAX-124): numbers and log from tools/making-of.mjs */
+.tok{--a:#2c46cf;--b:#3553e0;border-top:8px solid var(--plum);padding:64px 0 80px;color:var(--plum);overflow:hidden}
+.tok[hidden]{display:none}
+.tok .shout{margin-bottom:26px}
+.tok .shout blockquote{font-size:clamp(34px,8.4vw,112px)}
+.tok .shout blockquote>span:nth-child(odd){color:#fff}
+.tok .shout blockquote>span:nth-child(even){color:var(--yellow)}
+.tok .why{position:relative;max-width:720px;margin:0 auto 34px;background:var(--cream);border:5px solid var(--plum);border-radius:26px;border-bottom-left-radius:4px;box-shadow:7px 7px 0 var(--plum);padding:20px 24px;transform:rotate(-.6deg);font-size:clamp(17px,2vw,20px)}
+.tok .why b{font:900 1em var(--display);color:#c9005a}
+.tok .nums{margin-bottom:40px}
+.tok .nums li{flex-basis:190px}
+.vs{background:#fff;border:5px solid var(--plum);border-radius:22px;box-shadow:8px 8px 0 var(--plum);padding:18px 20px 22px;margin-bottom:46px;transform:rotate(.4deg)}
+.vs h3,.toklog h3{font:900 clamp(24px,3.4vw,38px)/1 var(--display);margin-bottom:12px}
+.vsbar{display:flex;height:84px;border:5px solid var(--plum);border-radius:16px;overflow:hidden;background:var(--plum)}
+.vsbar .cook{flex:none;min-width:12px;background:repeating-linear-gradient(-45deg,var(--pink) 0 14px,var(--orange) 14px 28px);border-right:5px solid var(--plum)}
+.vsbar .nap{flex:1;position:relative;background:repeating-linear-gradient(90deg,#3a1a44 0 2px,var(--plum) 2px 26px);color:#c9b6d8;font:900 clamp(26px,4.4vw,52px)/84px var(--display);letter-spacing:.2em;padding-left:18px;white-space:nowrap;overflow:hidden}
+.vskey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:12px;font-weight:800}
+.vskey b{font:900 clamp(26px,3.6vw,40px)/1 var(--display)}
+.vskey .c b{color:#c9005a}
+.vskey small{display:block;font-size:14px;font-weight:600}
+.toklog h3{color:#fff;text-shadow:3px 3px 0 var(--plum)}
+.toklog>p{color:#fff;margin:-4px 0 18px;font-weight:700}
+.toklog ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 16px}
+.toklog li{background:var(--c,#fff);border:4px solid var(--plum);border-radius:16px;box-shadow:5px 5px 0 var(--plum);padding:12px 14px 14px;transform:rotate(var(--r,0deg));display:flex;flex-direction:column;gap:4px}
+.toklog .n{font:900 14px/1 var(--display);display:flex;justify-content:space-between;gap:8px}
+.toklog .n span{background:var(--plum);color:#fff;border-radius:999px;padding:5px 9px}
+.toklog .big{font:900 clamp(26px,2.6vw,32px)/1.05 var(--display);letter-spacing:-.02em;margin-top:4px}
+.toklog .zz{font-weight:800}
+.toklog q{font-size:14px;line-height:1.3;font-style:italic;overflow-wrap:anywhere}
+.toklog q::before{content:"Last words: \201C"}.toklog q::after{content:"\201D"}
+.toklog .long{outline:5px dashed var(--yellow);outline-offset:3px}
+@media (max-width:760px){.tok{padding:46px 0 60px}.vsbar,.vsbar .nap{height:64px;line-height:64px}.tok .shout blockquote{font-size:11.4vw}}
+
 /* end */
 .end{--a:#ffd23f;--b:#ffc21a;border-top:8px solid var(--plum);text-align:center;padding:70px 0 60px;overflow:hidden}
 .end h2{font:900 clamp(38px,8vw,96px)/1 var(--display);letter-spacing:-.03em;transform:rotate(-2deg)}
@@ -268,6 +301,23 @@ noscript p{background:#fff;padding:30px;text-align:center}
       <h2 id="count-h">The receipts</h2>
       <p>Counted by a script, straight from the repository and the studio board.</p>
       <ol class="nums" id="nums"></ol>
+    </div>
+  </section>
+  <section class="tok rays dots" id="token-maxing" aria-labelledby="tok-h" hidden>
+    <div class="wrap">
+      <div class="shout"><h2 class="sr" id="tok-h">Token maxing</h2><blockquote aria-hidden="true"><span style="--r:-2deg">WE ARE MAX COOKING.</span> <span style="--r:1.5deg">WE ARE TOKEN MAXING.</span></blockquote></div>
+      <p class="why" id="tok-why"></p>
+      <ol class="nums" id="tok-nums"></ol>
+      <div class="vs">
+        <h3>Cooking versus napping</h3>
+        <div class="vsbar" id="tok-bar" role="img"><div class="cook"></div><div class="nap" aria-hidden="true">Z z z z z z z z z z z z</div></div>
+        <div class="vskey"><p class="c"><b id="tok-cook"></b> cooking<small>flat out, every agent at once</small></p><p><b id="tok-nap"></b> napping<small>waiting for the refresh</small></p></div>
+      </div>
+      <div class="toklog">
+        <h3>The token maxing log</h3>
+        <p>Every burst of cooking, straight from the git history. Read the last words before each nap.</p>
+        <ol id="tok-log"></ol>
+      </div>
     </div>
   </section>
   <div id="timeline" tabindex="-1"></div>
@@ -390,6 +440,31 @@ noscript p{background:#fff;padding:30px;text-align:center}
     var li = el('li'); li.style.setProperty('--c', COLOURS[i % COLOURS.length]); li.style.setProperty('--r', [-1.5, 1, -.6, 1.6][i % 4] + 'deg');
     add($('nums'), add(li, el('b', '', n.value), el('span', '', n.label), el('small', '', n.small)));
   });
+  // ---- token maxing: the studio's real sleep schedule (MAX-122, MAX-124)
+  var tok = data.tokens;
+  if (tok) {
+    var total = tok.bar.cook + tok.bar.nap, pc = Math.max(1, Math.round(tok.bar.cook / total * 100)), mid = tok.stats[tok.stats.length - 1].value;
+    function dur(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; }
+    $('token-maxing').hidden = false;
+    add($('tok-why'), el('b', '', 'Tokens'), document.createTextNode(' are the fuel the studio runs on. Every five hours the tank refills. We empty it in about ' + mid + ', every agent cooking at once, then lie on the kitchen floor until the refresh. That is '), el('b', '', 'token maxing'), document.createTextNode('. Nobody else calls it that.'));
+    tok.stats.forEach(function (n, i) {
+      var li = el('li'); li.style.setProperty('--c', COLOURS[(i + 2) % COLOURS.length]); li.style.setProperty('--r', [1, -1.4, .8, -.6, 1.5][i % 5] + 'deg');
+      add($('tok-nums'), add(li, el('b', '', n.value), el('span', '', n.label), el('small', '', n.small)));
+    });
+    $('tok-bar').querySelector('.cook').style.width = (tok.bar.cook / total * 100) + '%';
+    $('tok-bar').setAttribute('aria-label', 'Cooking ' + pc + ' percent of the time, napping ' + (100 - pc) + ' percent');
+    $('tok-cook').textContent = pc + '%'; $('tok-nap').textContent = (100 - pc) + '%';
+    var longest = Math.max.apply(null, tok.log.map(function (b) { return b.napAfter || 0; }));
+    tok.log.forEach(function (b, i) {
+      var li = el('li', b.napAfter === longest ? 'long' : ''), head = el('p', 'n');
+      li.style.setProperty('--c', COLOURS[i % COLOURS.length]); li.style.setProperty('--r', [-1, .8, -.5, 1.2][i % 4] + 'deg');
+      add(head, el('span', '', '#' + (i + 1)), el('time', '', show(at(b.start), { weekday: 'short', hour: 'numeric', minute: '2-digit' })));
+      head.lastChild.dateTime = b.start;
+      add(li, head, el('p', 'big', dur(b.mins) + ' of cooking'), el('p', '', b.commits ? b.commits + (b.commits === 1 ? ' commit' : ' commits') : 'no commits. Git did not exist yet'),
+        el('p', 'zz', b.napAfter == null ? 'nap pending' : (b.napAfter === longest ? 'then napped ' + dur(b.napAfter) + '. THE BIG ONE' : 'then napped ' + dur(b.napAfter))), b.last && el('q', '', b.last));
+      add($('tok-log'), li);
+    });
+  }
   var day = '', list, before, first = data.moments.length && at(data.moments[0].when.slice(0, 10) + ' 00:00');
   data.moments.forEach(function (m) {
     var today = m.when.slice(0, 10), gap = before && pause(before, m.when);
@@ -434,7 +509,7 @@ noscript p{background:#fff;padding:30px;text-align:center}
     var eye = new IntersectionObserver(function (all) {
       all.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('on'); eye.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -14% 0px' });
-    document.querySelectorAll('.m,.dayhead,.nums li,.end').forEach(function (e) { eye.observe(e); });
+    document.querySelectorAll('.m,.dayhead,.nums li,.end,.tok').forEach(function (e) { eye.observe(e); });
     addEventListener('beforeprint', function () { root.classList.remove('go'); });
   }
   var goal = location.hash.length > 1 && $(decodeURIComponent(location.hash.slice(1)));
