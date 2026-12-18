@@ -128,7 +128,7 @@
     },
     update, draw, onPointer, onKey, go,
   });
-  let wipe = null, idle = 0, toasts = [], tickets = new Map(), shown = { score: 0, meter: 0, comboPop: 0, combo: 1 }, banner = null, bossLine = null, lost = [];
+  let wipe = null, idle = 0, toasts = [], tickets = new Map(), shown = { score: 0, meter: 0, comboPop: 0, goalPop: 0, combo: 1 }, banner = null, bossLine = null, lost = [], goal = null, stamps = [];
   ui.back = [];
   const TRACK = { title: 'title', players: 'title', map: 'map', endless: 'map', draft: 'map', results: 'results' };
   /** 1 on each musical beat, decaying to 0. Falls back to a steady 120 bpm. */
@@ -168,8 +168,11 @@
   function wire() {
     if (wire.done || !MAX.on) return; wire.done = true; const on = (e, f) => MAX.on(e, (d) => { if (!MAX.headless) f(d || {}); });
     on('shiftstart', () => {
-      const g = MAX.game; tickets.clear(); toasts = []; banner = null; bossLine = null; lost = []; shown = { score: 0, meter: 0, comboPop: 0, combo: g.combo || 1, hp: null }; endT = null;
+      const g = MAX.game; tickets.clear(); toasts = []; banner = null; bossLine = null; lost = []; shown = { score: 0, meter: 0, comboPop: 0, goalPop: 0, combo: g.combo || 1, hp: null }; endT = null;
       if (!ui.demo) { ui.countdown = ui.quick ? 2.15 : g.level && g.boss ? 5.2 : 3.6; ui.quick = false; g.frozen = true; ui.lastBeat = 9; } tip = null; tipGap = 2; ui.cardT = 0; ui.cardGo = false;
+      stamps = []; goal = !ui.demo && !g.endless && !g.boss && g.stars && g.stars[0] ? { t: 0, n: g.stars[0] } : null; // MAX-057
+    });
+    on('customer_in', (d) => { if (d.uid != null) stamps.push({ uid: d.uid, t: 0, big: !stamps.length, done: false });
     });
     on('shiftend', (d) => {
       if (ui.demo) { leave('title'); return; }
@@ -287,7 +290,7 @@
       }
       const sc = g.score || 0; shown.score += (sc - shown.score) * Math.min(1, dt * 9); if (Math.abs(sc - shown.score) < 1) shown.score = sc;
       shown.meter += ((g.meter || 0) - shown.meter) * Math.min(1, dt * 8); shown.comboPop = Math.max(0, shown.comboPop - dt * 3);
-      updateTickets(g, dt); updateTips(g, dt);
+      updateTickets(g, dt); updateTips(g, dt); updateHook(dt);
     }
     if (endT && !talking() && (endT.t += dt) > 1.9 && !wipe) finish();
     if (banner && (banner.t += dt) > banner.life) banner = null;
@@ -361,16 +364,52 @@
   function drawTicket(c, t) {
     const r = recipe(t.u.recipe), u = t.u; if (!r || t.x == null) return; const w = ticketW(r), pt = clamp(u.patience == null ? 1 : u.patience, 0, 1), low = pt < 0.28;
     const held = (MAX.game.chefs || []).some((h) => h.item && h.item.dish === u.recipe), wob = low && !reduced() ? Math.sin(ui.t * 34) * 2 : 0;
-    c.save(); c.translate(t.x + wob, t.y + 6); c.scale(t.sc, t.sc);
+    const sq = squash(u.uid); c.save(); c.translate(t.x + wob, t.y + 6); c.scale(t.sc * (1 + sq), t.sc * (1 - sq * 1.4));
     if (held) rr(c, -5, -5, w + 10, ticketH + 10, 18, C.lime); else if (u.dare) { const p = reduced() ? 5 : 4 + beat() * 2; rr(c, -p, -p, w + p * 2, ticketH + p * 2, 18, reduced() ? C.red : 'hsl(' + ((ui.t * 220) % 360) + ' 100% 60%)'); }
     c.save(); c.translate(-6, -3); cached(c, 'tick/' + r.id + (u.dare ? '/dare' : ''), w + 12, ticketH + 6, (g) => ticketFace(g, r, u.dare)); c.restore();
     rr(c, 9, 102, w - 18, 11, 5, '#5b4668', 2.5); const bw = (w - 21) * pt; if (bw > 4) rr(c, 10.5, 103.5, bw, 8, 4, pt > 0.55 ? '#63d13e' : pt > 0.28 ? '#ffb81f' : C.red);
     c.restore();
   }
+  // ----- MAX-057: the first seconds of a shift. A stamp slams onto each new ticket, and a goal line says what a star costs -----
+  const STAMP_HIT = 0.14, stampLife = (q) => (q.big ? 1.5 : 0.95);
+  function updateHook(dt) {
+    for (const q of stamps) {
+      const t = tickets.get(q.uid); if (q.done || !t || t.x == null || t.y < -30) continue; // wait until the ticket has dropped in
+      const was = q.t; q.t += dt; if (was < STAMP_HIT && q.t >= STAMP_HIT && !q.hit) { q.hit = true; if (q.big) { sfx('stamp'); const p = stampAt(t); MAX.fx.burst('stars', p.x, p.y, { n: 12 }); MAX.fx.shake(0.18); } }
+      if (q.t > stampLife(q)) q.done = true;
+    }
+    if (stamps.length > 12) stamps = stamps.filter((q) => !q.done || q.big);
+    shown.goalPop = Math.max(0, (shown.goalPop || 0) - dt * 3);
+    if (goal && ui.countdown <= 0 && !endT) { const was = goal.t; goal.t += dt; if (was < GOAL_FLY + 0.55 && goal.t >= GOAL_FLY + 0.55) { shown.goalPop = 1; sfx('ui_ok'); } if (goal.t > GOAL_FLY + 0.6) goal = null; }
+  }
+  const stampAt = (t) => { const r = recipe(t.u.recipe), w = (r ? ticketW(r) : 190) * (t.sc || 1); return { x: t.x + w * 0.5, y: t.y + 6 + ticketH * (t.sc || 1) + 12 }; }; // hangs under the ticket: its recipe and steps stay readable
+  function squash(uid) { const q = stamps.find((s) => s.uid === uid && !s.done); if (!q || reduced() || q.t < STAMP_HIT) return 0; const k = (q.t - STAMP_HIT) / 0.3; return k > 1 ? 0 : Math.sin(k * Math.PI * 2) * (1 - k) * (q.big ? 0.07 : 0.04); }
+  function drawStamps(c) {
+    for (const q of stamps) {
+      const t = tickets.get(q.uid); if (q.done || !t || t.x == null || q.t <= 0) continue; const p = stampAt(t), life = stampLife(q);
+      const k = q.t < STAMP_HIT ? 2.6 - 1.6 * (q.t / STAMP_HIT) : 1 + (reduced() ? 0 : 0.12 * Math.max(0, 1 - (q.t - STAMP_HIT) / 0.25)), a = q.t < STAMP_HIT ? q.t / STAMP_HIT : clamp((life - q.t) / 0.25, 0, 1);
+      const s = q.big ? 'FIRST ORDER!' : 'NEW ORDER!', size = q.big ? 26 : 19, bw = Math.min(q.big ? 270 : 200, measure(c, s, '900 ' + size + 'px ' + LOUD) + 30), bh = size + 18;
+      c.globalAlpha = a; at(c, p.x, p.y, -0.06, k * (t.sc || 1), () => { rr(c, -bw / 2 + 3, -bh / 2 + 4, bw, bh, 10, 'rgba(30,8,36,.45)'); rr(c, -bw / 2, -bh / 2, bw, bh, 10, C.red, 5, '#fff'); txt(c, s, 0, 1, size, { max: bw - 20, lw: Math.round(size * 0.22) }); }); c.globalAlpha = 1;
+    }
+  }
+  const GOAL_FLY = 3.2, BARE = new Set(['counter', 'extinguisher', 'belt']);
+  /** The goal sits on the emptiest kitchen row near the bottom, never the top two rows (the pass), so it hides no crate or cooker. */
+  function goalY(g, w) { let best = 836, low = 1e9; [7, 5, 6, 4].forEach((r, i) => { const cy = 300 + r * 80, n = g.stations.filter((s) => !BARE.has(s.type) && Math.abs(s.y - cy) < 60 && Math.abs(s.x - 800) < w / 2 + 40).length * 10 + g.chefs.filter((h) => Math.abs(h.y - 30 - cy) < 70 && Math.abs(h.x - 800) < w / 2).length + i * 0.5; if (n < low) { low = n; best = cy - 24; } }); return best; }
+  function drawGoal(c, g) {
+    if (!goal || ui.countdown > 0 || endT) return; const t = goal.t, fly = easeOut((t - GOAL_FLY) / 0.55), s = goal.n.toLocaleString() + ' POINTS = A STAR!', w = Math.min(640, measure(c, s, '900 38px ' + LOUD) + 150);
+    if (goal.y == null) goal.y = goalY(g, w);
+    const k = t < GOAL_FLY ? backOut(t / 0.3) * (1 + (reduced() ? 0 : 0.025 * Math.sin(t * 7))) : 1 - fly * 0.8, x = 800 + (1515 - 800) * fly, y = goal.y + (40 - goal.y) * fly; // then it flies into the score box
+    at(c, x, y, -0.02, Math.max(0.01, k), () => {
+      panel(c, -w / 2, -40, w, 80, C.purple, { r: 22, drop: 6 }); star(c, -w / 2 + 52, 0, 28, C.yellow, 6);
+      rr(c, -w / 2 + 14, -62, 96, 34, 12, C.yellow, 4); txt(c, 'GOAL', -w / 2 + 62, -45, 22, { fill: OUT, lw: 0, max: 84 });
+      txt(c, s, 38, 2, 38, { fill: '#fff', max: w - 130 });
+    });
+  }
   function hud(c) {
     const g = MAX.game; if (!g || !g.level && !g.stations.length) return; const red = reduced();
     if (g.boss) { rr(c, -30, -30, 662, 162, 24, 'rgba(43,16,48,.72)'); rr(c, 968, -30, 662, 162, 24, 'rgba(43,16,48,.72)'); } else { c.fillStyle = 'rgba(43,16,48,.72)'; c.fillRect(0, 0, W, 130); }
     for (const t of tickets.values()) drawTicket(c, t);
+    drawStamps(c);
     // timer
     const left = Math.max(0, g.timeLeft || 0), urgent = left < 15 && left > 0 && !g.frozen, beat = urgent && !red ? 1 + 0.08 * Math.max(0, Math.sin(ui.t * 10)) : 1;
     at(c, 82, 64, -0.03, beat, () => {
@@ -378,14 +417,14 @@
       if (g.endless) txt(c, 'WAVE ' + (g.wave || 1), 0, 28, 20, { fill: C.yellow, max: 120 });
     });
     // score + star goals
-    at(c, 1515, 64, 0.025, 1, () => {
+    at(c, 1515, 64, 0.025, 1 + shown.goalPop * 0.22, () => {
       panel(c, -76, -52, 152, 104, C.pink, { r: 20, drop: 5 }); txt(c, Math.round(shown.score).toLocaleString(), 0, -16, 42, { max: 132 });
       if (g.endless && g.diff.noLose) txt(c, 'OPEN LATE', 0, 27, 22, { max: 126, fill: C.yellow });
       else if (g.endless) { for (let i = 0; i < Math.max(g.lives, 3); i++) icon(c, 'heart', -34 + i * 34, 27, i < g.lives ? 30 : 14); }
       else { const s = g.stars || []; for (let i = 0; i < 3; i++) star(c, -40 + i * 40, 20, 14, g.score >= s[i] && s[i] ? C.yellow : '#7c3157', 5); const i = s.findIndex((v) => g.score < v); if (i >= 0 && s[i]) { const lo = i ? s[i - 1] : 0; rr(c, -58, 37, 116, 8, 4, '#7c3157'); rr(c, -58, 37, Math.max(6, 116 * clamp((g.score - lo) / (s[i] - lo), 0, 1)), 8, 4, C.yellow); } }
     });
     meterTube(c, g); comboBadge(c, g); ownedIcons(c, g); if (MAX.encora) MAX.encora.draw(c, g); if (g.boss) bossBar(c, g);
-    if (!ui.demo) { hints(c, g); drawTip(c); }
+    if (!ui.demo) { drawGoal(c, g); hints(c, g); drawTip(c); } // the arrows outrank the goal line
     tacoBar(c, g);
     rr(c, 1516, 846, 66, 42, 12, 'rgba(43,16,48,.7)'); c.fillStyle = '#fff'; c.fillRect(1538, 856, 8, 22); c.fillRect(1552, 856, 8, 22);
     if (ui.demo) { const b = 0.5 + 0.5 * Math.sin(ui.t * 4); at(c, 800, 842, -0.015, 1 + b * 0.03, () => { panel(c, -260, -34, 520, 68, C.pink); txt(c, 'PRESS ANYTHING TO COOK', 0, 0, 30, { max: 480 }); }); }
