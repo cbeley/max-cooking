@@ -79,11 +79,39 @@
   }
   /** On top: the pill, the story scroll and their lines. */
   function after(c, g, o) {
-    if (!o.special) return;
+    if (!o.special) { if (o.line) speech(c, o.line, o.x - 4, 160, { left: true }); if (g.hush && o.state === 'wait') dots(c, o); return; }
     if (o.state === 'wait' && !o.recipe) story(c, o);
     if ((o.state === 'wait' || (o.state === 'enter' && o.x === o.tx)) && pills[o.special]) pills[o.special](c, o, o.x + PX);
     if (o.line) speech(c, o.line, o.x - 4, 160, { left: true }); // left of the head: the order bubble is on the right
     if (o.line2) speech(c, o.line2, o.x - 52, 168, { left: true, fill: '#ffe1ec' });
+    if (g.hush && o.state === 'wait') dots(c, o);
+  }
+  /** Let It Cook: everybody waiting leans in with a held breath. */
+  function dots(c, o) { for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.sin(now * 5 - i * 0.7)); MAX.art.blob(c, o.x - 58 + i * 14, 150 - k * 6, 5 + k * 1.5, 5 + k * 1.5, '#fffdf4', 2.5); } }
+
+  // ---- MAX-043: Mom's call, Let It Cook's banner, the Bread Hat ------------------------------------------------------------------
+  function phone(c, g) {
+    const q = g.call; if (!q) return; const x = 1522, y = 318, ring = q.state === 'ring';
+    c.save(); c.translate(x, y); if (ring) c.rotate(Math.sin(now * 40) * 0.12);
+    c.beginPath(); c.roundRect(-30, -48, 60, 96, 12); c.fillStyle = '#2f2a44'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+    c.beginPath(); c.roundRect(-24, -38, 48, 70, 6); c.fillStyle = ring ? '#ffd6e8' : '#bfe6ff'; c.fill();
+    MAX.art.blob(c, 0, -14, 13, 13, '#ffb88a', 2.5); MAX.art.blob(c, 0, -24, 14, 7, '#8a4a5a', 0); txt(c, '\u2665', 0, 14, 16, '#ff3d7a', { flat: true }); txt(c, 'MOM', 0, -56, 16, '#fff');
+    c.restore();
+    if (ring) {
+      for (let i = 0; i < 2; i++) { c.globalAlpha = 0.6; c.beginPath(); c.arc(x, y, 50 + ((now * 70 + i * 30) % 60), -0.9, 0.9); c.lineWidth = 4; c.strokeStyle = '#ffd21f'; c.stroke(); c.beginPath(); c.arc(x, y, 50 + ((now * 70 + i * 30) % 60), Math.PI - 0.9, Math.PI + 0.9); c.stroke(); } c.globalAlpha = 1;
+      c.save(); c.translate(x, y + 74); c.scale(1 + 0.08 * Math.sin(now * 12), 1 + 0.08 * Math.sin(now * 12)); pill(c, 0, 0, 132, 32, GOLD); txt(c, 'E: ANSWER', 0, 1, 16, OUT, { flat: true }); c.restore();
+      if (q.ring > 1) txt(c, 'x' + q.ring, x + 36, y - 46, 18, BAD);
+    } else if (q.line) speech(c, { s: q.line, t: q.t, life: 3 }, x - 20, y - 52, { left: true, fill: q.state === 'gone' ? '#e8e8f4' : '#ffe1ec' });
+  }
+  function hush(c, g) {
+    const st = g.hush && g.ev && g.ev.at; if (!st) return; c.save(); c.translate(st.x, st.y - 186 + Math.sin(now * 3) * 3); pill(c, 0, 0, 176, 32, '#2b1030'); txt(c, 'LET IT COOK...', 0, 1, 17, '#fff3b0', { flat: true }); txt(c, 'ALL ORDERS WAIT', 0, 26, 12, '#fff'); c.restore();
+  }
+  /** A slice of bread on the head, drawn on the chef (feet at 0,0, head top near -118). */
+  function hat(c, h) {
+    if (!(h.hat > 0)) return; const k = h.hat < 1.5 && Math.sin(now * 20) > 0 ? 0.5 : 1; c.save(); c.globalAlpha = k; c.translate(0, -132); c.rotate(-0.12 + Math.sin(now * 3) * 0.04);
+    c.beginPath(); c.moveTo(-24, 12); c.lineTo(-24, -6); c.bezierCurveTo(-34, -10, -30, -30, -14, -28); c.bezierCurveTo(-8, -38, 8, -38, 14, -28); c.bezierCurveTo(30, -30, 34, -10, 24, -6); c.lineTo(24, 12); c.closePath();
+    c.fillStyle = '#c9803c'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+    c.beginPath(); c.moveTo(-17, 7); c.lineTo(-17, -6); c.bezierCurveTo(-24, -10, -20, -23, -10, -21); c.bezierCurveTo(-5, -29, 5, -29, 10, -21); c.bezierCurveTo(20, -23, 24, -10, 17, -6); c.lineTo(17, 7); c.closePath(); c.fillStyle = '#ffe6b0'; c.fill(); c.restore();
   }
 
   // ---- Counter Cat ------------------------------------------------------------------------------------------------------------
@@ -126,5 +154,5 @@
     }
   }
 
-  MAX.drawRegulars = { before, after, cat, under, tick(t) { now = t; } };
+  MAX.drawRegulars = { before, after, cat, under, phone, hush, hat, tick(t) { now = t; } };
 })();

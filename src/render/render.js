@@ -82,7 +82,7 @@
     const side = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : 0, windup = h.charging && h.chargeT > 0.16 ? 1 : 0;
     const held = () => { if (!h.item) return; c.save(); c.translate(side * 5 - h.fx * 16 * windup * h.charge, -114 - windup * 8 * h.charge + (h.moving ? Math.abs(Math.sin(h.walk)) * -4 : 0)); if (windup) c.rotate(Math.sin(now * 40) * 0.07 * h.charge); drawItem(c, h.item, 50); c.restore(); };
     co.t = now; co.id = h.id; co.dir = h.dir; co.walk = h.moving ? h.walk : 0; co.carry = !!h.item; co.act = h.chopT; co.dash = h.dashing; co.max = g.maxT > 0; co.sad = h.sad > 0 || h.stun > 0;
-    MAX.drawChef(c, h.id, co); held();
+    MAX.drawChef(c, h.id, co); if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h); held(); if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
     if (h.stun > 0.2) for (let i = 0; i < 3; i++) { const a = now * 7 + (i * TAU) / 3; star(c, Math.cos(a) * 30, -112 + Math.sin(a) * 9, 9, 5, 0.5, '#ffd21f', 2.5); }
     if (h.spray) { c.globalAlpha = 0.8; for (let i = 0; i < 6; i++) { const d = 40 + ((now * 420 + i * 27) % 130); MAX.art.blob(c, h.fx * d + Math.sin(i * 9 + now * 20) * d * 0.14, h.fy * d - 36, 6 + d * 0.09, 6 + d * 0.08, '#f4fbff', 0); } }
     c.restore();
@@ -188,7 +188,7 @@
     order.sort((a, b) => a._y - b._y);
     for (const o of order) { if (o.type) drawStation(c, g, o); else if (o.prev) drawChef(c, g, o); else drawLoose(c, o); }
     for (const h of g.chefs) if (hidden(g, h)) { ghost = true; c.globalAlpha = 0.55; drawChef(c, g, h); c.globalAlpha = 1; ghost = false; } // never lose the player behind an appliance
-    if (MAX.drawRegulars) for (const o of g.customers) if (o.special) MAX.drawRegulars.after(c, g, o); // their pills and lines sit over the pass
+    if (MAX.drawRegulars) { for (const o of g.customers) if (o.special || o.line || g.hush) MAX.drawRegulars.after(c, g, o); MAX.drawRegulars.hush(c, g); MAX.drawRegulars.phone(c, g); } // their pills and lines sit over the pass
     for (const h of g.hazards) hazardAir(c, g, h);
     for (const h of g.chefs) if (h.loose && !h.item) { c.save(); c.translate(h.loose.x, h.loose.y - 8); c.lineWidth = 9; c.strokeStyle = OUT; c.beginPath(); c.arc(0, 0, 31 + Math.sin(now * 9) * 2, 0, TAU); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fffbe0'; c.stroke(); c.restore(); }
     const bo = g.hazards.find((h) => h.kind === 'blackout' && h.phase === 'live'); if (bo) blackout(c, g, clamp(Math.min(bo.lt * 3, (bo.live - bo.lt) * 2), 0, 1));

@@ -1,6 +1,6 @@
 // Real keys meet the regulars (MAX-042): each one walks in, and a keyboard-only chef deals with them.
 // Setup (which shift, which regular) is done in code; all play is real keyboard events, following the on-screen arrow,
-// plus walking to Counter Cat to shoo her with E and to the pass to skip the blogger's story with E.
+// plus answering Mom's call with E (MAX-043), plus walking to Counter Cat to shoo her with E and to the pass to skip the blogger's story with E.
 // usage: node tools/regulars-keys.mjs [--shot dir] [--only chad,cat]   exit 1 on any failure or console error.
 import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; import { pathToFileURL } from 'url';
 import { ensureBuilt } from './build.mjs';
@@ -61,20 +61,20 @@ async function play(until, maxMs, onTick) {
   await keys(new Set());
 }
 const RUNS = [ // id, world, shift, what counts as dealt with
-  ['pam', 0, 1], ['wendell', 0, 1], ['rita', 0, 1], ['debate', 1, 1], ['fred', 0, 1], ['chad', 1, 0], ['blogger', 1, 0], ['annie', 1, 1], ['gary', 2, 0], ['inspector', 2, 1], ['purist', 3, 0], ['judge', 3, 1], ['cat', 0, 1],
+  ['pam', 0, 1], ['wendell', 0, 1], ['rita', 0, 1], ['debate', 1, 1], ['fred', 0, 1], ['chad', 1, 0], ['blogger', 1, 0], ['annie', 1, 1], ['gary', 2, 0], ['inspector', 2, 1], ['purist', 3, 0], ['judge', 3, 1], ['cat', 0, 1], ['mom', 1, 1],
 ];
 let fails = 0;
 for (const [id, world, shift] of RUNS) {
   if (only && !only.includes(id)) continue; const t = Date.now();
   await pg.evaluate(([id, world, shift]) => {
-    window.__goal = null; window.__log = []; MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world, shift, players: 1, difficulty: 'chill', regular: id, seed: 900 + world });
-    if (!window.__on) { window.__on = 1; MAX.on('regular', (d) => window.__log.push(d)); } MAX.bot.stop(); MAX.ui.demo = false; MAX.ui.countdown = 0; MAX.game.frozen = false;
+    window.__goal = null; window.__log = []; MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world, shift, players: 1, difficulty: 'chill', regular: id === 'mom' ? null : id, seed: 900 + world }); if (id === 'mom') MAX.game.ev.callAt = 4;
+    if (!window.__on) { window.__on = 1; MAX.on('regular', (d) => window.__log.push(d)); MAX.on('momcall', (d) => window.__log.push(Object.assign({}, d, { id: 'mom' }))); } MAX.bot.stop(); MAX.ui.demo = false; MAX.ui.countdown = 0; MAX.game.frozen = false;
     if (id === 'blogger') window.__goal = () => { const c = MAX.game.customers.find((q) => q.special === 'blogger' && q.story > 0); if (!c) return MAX.nextStep(0); const p = MAX.game.stations.filter((s) => s.type === 'pass').sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0]; return { x: p.x, y: p.y, station: p, verb: 'press', label: 'press' }; };
     if (id === 'cat') window.__goal = () => { const c = MAX.game.cat; if (!c || c.phase === 'hop' || c.phase === 'leave') return { verb: 'wait' }; return { x: c.st.x, y: c.st.y, station: c.st, verb: 'press', label: 'press' }; };
   }, [id, world, shift]);
-  const done = id === 'cat' ? () => window.__log.some((d) => d.id === 'cat' && (d.what === 'shoo' || d.what === 'bribe')) : id === 'blogger' ? () => window.__log.some((d) => d.what === 'skip') && window.__log.some((d) => d.id === 'blogger' && d.what === 'serve') : (id_ => new Function('return window.__log.some((d) => d.id === "' + id_ + '" && d.what === "serve")'))(id);
+  const done = id === 'mom' ? () => window.__log.some((d) => d.id === 'mom' && d.what === 'answer') : id === 'cat' ? () => window.__log.some((d) => d.id === 'cat' && (d.what === 'shoo' || d.what === 'bribe')) : id === 'blogger' ? () => window.__log.some((d) => d.what === 'skip') && window.__log.some((d) => d.id === 'blogger' && d.what === 'serve') : (id_ => new Function('return window.__log.some((d) => d.id === "' + id_ + '" && d.what === "serve")'))(id);
   let shot = false;
-  await play(done, 150000, async () => { if (!shot && (await pg.evaluate((id) => id === 'cat' ? !!(MAX.game.cat && MAX.game.cat.phase === 'stare' && MAX.game.cat.push > 0.3) : MAX.game.customers.some((c) => c.special === id && c.state === 'wait' && c.t > 3), id))) { shot = true; await snap(id + '-1-waiting'); } });
+  await play(done, 150000, async () => { if (id === 'mom' && (await pg.evaluate(() => !!(MAX.game.call && MAX.game.call.state === 'ring' && MAX.game.call.t > 1)))) { await snap('mom-1-waiting'); shot = true; await pg.keyboard.down('KeyE'); await pg.waitForTimeout(80); await pg.keyboard.up('KeyE'); } if (!shot && (await pg.evaluate((id) => id === 'mom' ? false : id === 'cat' ? !!(MAX.game.cat && MAX.game.cat.phase === 'stare' && MAX.game.cat.push > 0.3) : MAX.game.customers.some((c) => c.special === id && c.state === 'wait' && c.t > 3), id))) { shot = true; await snap(id + '-1-waiting'); } });
   const ok = await pg.evaluate(done); await pg.waitForTimeout(id === 'judge' ? 250 : 500); await snap(id + '-2-after');
   const log = await pg.evaluate(() => window.__log.map((d) => d.id + ':' + d.what + (d.k ? ' x' + d.k.toFixed(2) : '') + (d.text ? ' "' + d.text + '"' : '')).join(' | '));
   console.log((ok ? 'PASS  ' : 'FAIL  ') + id.padEnd(10) + ((Date.now() - t) / 1000).toFixed(0).padStart(4) + 's  ' + log.slice(0, 260)); if (!ok) fails++;
