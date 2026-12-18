@@ -12,11 +12,14 @@
 
   // ================= PROGRESS =================
   /** { seen: { key: 1 }, met: { who: 1 } }. Works with a save that has never heard of it, or a damaged one. */
-  function book() { let b = MAX.save.get('story'); if (!isObj(b)) MAX.save.set('story', (b = {})); for (const k of ['seen', 'met']) if (!isObj(b[k])) b[k] = {}; return b; }
+  function book() { let b = MAX.save.get('story'); if (!isObj(b)) MAX.save.set('story', (b = {})); if (!b._ok) { for (const k of ['seen', 'met', 'picks', 'found', 'endings', 'cook', 'duels']) if (!isObj(b[k])) b[k] = {}; if (MAX.plot) MAX.plot.tidy(b); Object.defineProperty(b, '_ok', { value: 1 }); } return b; }
+  /** This save's road through the story (MAX-123): flags derived from its picks, src/sim/plot.js. */
+  const road = () => MAX.plot.state(book()), baseOf = (key) => String(key).split('~')[0];
   const seen = (key) => !!book().seen[key], silent = () => !!(MAX.headless || K.bot()), due = (key) => !!S.scenes[key] && !seen(key) && !silent();
-  const mark = (key) => { const b = book(); b.seen[key] = 1; for (const l of S.scenes[key]) b.met[l.who] = 1; MAX.save.commit(); };
+  const mark = (key) => { const b = book(); b.seen[key] = 1; b.seen[baseOf(key)] = 1; if (key.includes('~')) b.found[key] = 1; for (const l of S.scenes[key]) if (l.who) b.met[l.who] = 1; MAX.save.commit(); };
   const at_ = (key) => S.order.indexOf(key), worldOf = (key) => { const m = /^(?:boss-)?(\d)-/.exec(key); return m ? +m[1] : key === 'intro' ? 0 : 4; };
-  const over = () => seen('ending') || (P.stars(4, 2) > 0 && !S.finale.some((k) => due(k)));
+  const ended = () => Object.keys(book().endings).some((id) => S.endings.some((e) => e.id === id)) || seen('ending');
+  const over = () => ended() || (P.stars(4, 2) > 0 && seen('4-2-post') && !due('ending'));
 
   // ================= THE GOAL =================
   /** The one line that always says what the player is doing here: { text, sub, knobs (won so far), lost }. */
@@ -27,34 +30,48 @@
   function goal() { if (over()) return { text: 'All 5 knobs are home. WHO WANTS SECONDS?', sub: 'Chase every star, or open the Endless shift', knobs: 5 }; const n = P.next(); return goalAt(n.world, n.shift); }
   /** The card after a scene. */
   function cardFor(key) {
-    const w = worldOf(key), m = /^(\d)-(\d)-(pre|post)$/.exec(key);
+    key = baseOf(key) === key || /^ending/.test(key) ? key : baseOf(key); const w = worldOf(key), m = /^(\d)-(\d)-(pre|post)$/.exec(key);
     if (key === 'intro') return { head: 'YOU ARE MAX. YOUR GOAL:', text: 'Win back the 5 stove knobs, and save every flame in the world!', sub: 'Start cooking! The smell will bring the monster with the first knob.', knobs: 0, time: 4.2 };
-    if (key === 'ending') return { family, knobs: 5, time: 600 }; if (key === 'endless') return { head: 'ENDLESS SHIFT', text: 'Feed the whole galaxy. Last as long as you can!', knobs: 5 };
+    if (key === finalKey) return { family, knobs: 5, time: 600 }; if (/^(ending|stinger)/.test(key)) return null; if (key === 'endless') return { head: 'ENDLESS SHIFT', text: 'Feed the whole galaxy. Last as long as you can!', knobs: 5 };
     if (/down$/.test(key)) return w === 4 ? { head: 'ONE LAST THING', text: 'Minnie Mum is at the Great Stove. Stop her!', knobs: 0, lost: true, time: 2.4 } : { head: 'BOSS FED!', text: `${S.cast[BOSS[w]].name} is full. Knob ${w + 1} is yours!`, knobs: w, time: 2.4 };
-    if (S.finale.includes(key)) return null; if (/in$/.test(key)) return goalAt(w, 2); if (m[3] === 'pre') return goalAt(w, +m[2]);
+    if (/^4-2-post/.test(key)) return null; if (/in$/.test(key)) return goalAt(w, 2); if (m[3] === 'pre') return goalAt(w, +m[2]);
     if (m[2] === '2') return Object.assign(goalAt(w + 1, 0), { head: 'YOU GOT KNOB ' + (w + 1) + '!', gain: w, time: 4 }); return goalAt(w, +m[2] + 1);
   }
   /** The last picture of the campaign: everybody at one table. */
   function family(c, t) {
     const all = Object.keys(S.cast), back = all.filter((_, i) => i % 2), front = all.filter((_, i) => !(i % 2)), row = (list, y, s, d) => list.forEach((who, i) => { const k = reduced() ? 1 : backOut((t - d - i * 0.05) / 0.4); if (k <= 0) return; const hop = reduced() ? 0 : Math.abs(Math.sin(ui.t * 4 + i)) * 10; at(c, 800 + (i - (list.length - 1) / 2) * (1560 / list.length), y + (1 - k) * 400 - hop, 0, s, () => vn.person(c, who, { t: ui.t + i, mood: i % 3 ? 'happy' : 'love', talk: 0, look: who === 'encora' ? 'apron' : undefined })); });
     c.fillStyle = 'rgba(255,200,90,.22)'; c.fillRect(0, 0, W, H); row(back, 690, 0.66, 0.5); row(front, 912, 0.74, 0.1);
-    at(c, 800, 92, -0.015, Math.max(0.01, backOut((t - 0.9) / 0.4)), () => { panel(c, -640, -68, 1280, 136, C.pink, { r: 30 }); txt(c, 'EVERYBODY DESERVES SECONDS', 0, -16, 60, { fill: C.yellow, max: 1180 }); txt(c, 'Thank you for playing. The kitchen never closes.', 0, 38, 28, { body: true, fill: '#fff', max: 1180 }); });
+    at(c, 800, 92, -0.015, Math.max(0.01, backOut((t - 0.9) / 0.4)), () => { panel(c, -640, -68, 1280, 136, C.pink, { r: 30 }); const e = lastEnding || {}, n = Object.keys(book().endings).filter((id) => S.endings.some((x) => x.id === id)).length; txt(c, e.title ? 'ENDING: ' + e.title.toUpperCase() : 'EVERYBODY DESERVES SECONDS', 0, -16, 60, { fill: C.yellow, max: 1180 }); txt(c, e.after || (n ? `Endings found: ${n} of ${S.endings.length}. Your choices made this one. The kitchen never closes.` : 'Thank you for playing. The kitchen never closes.'), 0, 38, 28, { body: true, fill: '#fff', max: 1180 }); });
   }
 
   // ================= PLAYING SCENES =================
   const NIGHT = new Set(['2-2-post', '3-1-pre', '3-1-post', '4-0-post', '4-1-pre', '4-2-post']);
   const SHOW = new Set(['1-2-post', 'endless']); // Encora is still dressed for the show
   function stage(key) {
-    const w = worldOf(key); return { key, bg: WORLDS[w].id, world: w, tone: NIGHT.has(key) ? 'night' : /^boss-\d-in$/.test(key) ? 'boss' : /down$|^ending/.test(key) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key], looks: { encora: SHOW.has(key) ? 'stage' : at_(key) > at_('4-1-post') ? 'apron' : undefined } };
+    const b = /^ending|^stinger/.test(key) ? 'ending' : baseOf(key), w = worldOf(b); return { key, bg: WORLDS[w].id, world: w, tone: NIGHT.has(b) ? 'night' : /^boss-\d-in$/.test(b) ? 'boss' : /down$|^ending/.test(b) ? 'warm' : 'day', place: WORLDS[w].name, title: S.titles[key] || S.titles[b], looks: { encora: SHOW.has(b) ? 'stage' : at_(b) > at_('4-1-post') || b === 'ending' ? 'apron' : undefined },
+      keep: (lines, i) => MAX.plot.visible(lines, i, road()), choose: pick, autopick: (node) => MAX.story.autopick && MAX.story.autopick(node, road()) };
   }
   /** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
+  let finalKey = null, lastEnding = null;
+  /** The router (choices.md 5.1): the ending this road earned, recorded, and the scenes that play it, then any stinger. */
+  function routed() {
+    const st = road(), e = MAX.plot.ending(st), b = book(); lastEnding = e; b.endings[e.id] = 1; const keys = e.scenes.slice(1); finalKey = keys[keys.length - 1];
+    for (const sg of MAX.plot.stingers(st)) { b.endings[sg.id] = 1; keys.push(sg.scene); } MAX.save.commit(); MAX.emit('story_ending', { id: e.id }); return keys;
+  }
   function run(keys, fn) {
-    const [key, ...rest] = keys, had = Object.assign({}, book().met); // whoever is new in this scene gets a name card
-    const card = cardFor(key), then = rest.length && cardFor(rest[0]), same = then && card && (card.text === then.text || /down$/.test(key)); // a card the next scene repeats, or tops, is left out
+    if (keys[0] === '@ending') keys = routed().concat(keys.slice(1)); if (!keys.length) { fn(); return; }
+    const key = MAX.plot.resolve(keys[0], road()), rest = keys.slice(1), had = Object.assign({}, book().met); // whoever is new in this scene gets a name card
+    const card = cardFor(key), then = rest.length && rest[0][0] !== '@' && cardFor(MAX.plot.resolve(rest[0], road())), same = then && card && (card.text === then.text || /down$/.test(key)); // a card the next scene repeats, or tops, is left out
     vn.play(S.scenes[key], Object.assign(stage(key), { hold: true, goal: same ? null : card, met: (who) => !had[who] && (had[who] = 1) }), () => { mark(key); if (rest.length) run(rest, fn); else fn(); });
   }
   const open = (keys, fn) => { K.go(null, null, () => { ui.show('scene'); run(keys, fn); }); return true; };
 
+  /** A ticket was picked (MAX-123): the road changes, the option is found for good, friendship points are paid the first time only (choices.md 8.2). */
+  function pick(node, o) {
+    const b = book(), f = node.choice + '.' + o.id, first = !b.found[f]; b.picks[node.choice] = o.id; b.found[f] = 1;
+    if (first && o.bond && MAX.bonds) { const st = MAX.save.get('bonds'); if (st && st.pts) for (const [who, n] of Object.entries(o.bond)) if (MAX.BONDS && MAX.BONDS[who]) st.pts[who] = (st.pts[who] || 0) + n; }
+    MAX.save.commit(); if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+  }
   /** PLAY on the title. The very first time: the opening, then straight into the first shift, no menus. */
   function begin() { if (!due('intro')) return false; const first = P.total() === 0; return open(['intro'], () => (first ? K.play({ world: 0, shift: 0 }) : K.go('players', { next: 'map' }))); }
   /** A shift is about to start. True = a scene plays first and then calls start. */
@@ -70,14 +87,15 @@
    *  A boss has its last word first; `next` (the shift the player goes on to) adds the scene that leads into it, so nothing interrupts the draft or the shift card.
    *  Friendship scenes (MAX-082) belong in this same slot. */
   function after(d, fn, next) {
-    if (d.endless || !(d.starsN > 0)) return fn(); const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === S.finale[0] ? S.finale : [key]);
-    if (next && !next.endless) list.push(preOf(next)); const keys = list.filter((k, i) => list.indexOf(k) === i && due(k));
+    if (d.endless || !(d.starsN > 0)) return fn(); const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === '4-2-post' ? ['4-2-post', '@ending'] : [key]);
+    if (next && !next.endless) list.push(preOf(next)); const keys = list.filter((k, i) => list.indexOf(k) === i && (k === '@ending' ? due('4-2-post') : due(k)));
     if (keys.length && d.shift === 2) try { MAX.audio.music('results'); } catch (e) { /* audio is optional */ }
     return keys.length ? open(keys, fn) : fn();
   }
   /** Something on the map has to come before the next shift (the dare): then leaving the results goes to the map. */
   const mapFirst = [], toMap = (d) => mapFirst.some((f) => f(d));
-  function replay(key) { K.go(null, null, () => vn.play(S.scenes[key], stage(key))); }
+  /** Watching one scene again from the STORY screen: its choices can be tried, but the road does not change (chapter replay does that). */
+  function replay(key) { K.go(null, null, () => vn.play(S.scenes[key], Object.assign(stage(key), { choose: (node, o) => { book().found[node.choice + '.' + o.id] = 1; MAX.save.commit(); if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast); } }))); }
 
   // ================= WHAT THIS FILE ADDS TO THE SCREENS =================
   const on = (name, fn) => { const base = SCREENS[name]; SCREENS[name] = (c) => { base(c); fn(c); }; };
@@ -125,9 +143,9 @@
     taco_in: { mood: 'shocked', how: 1, rank: 3, gap: 1 }, taco_catch: { mood: 'happy', how: 1, rank: 4, gap: 0.3 }, taco_miss: { mood: 'sad', how: 1, rank: 2, gap: 1 }, maxready: { mood: 'smug', how: 0.9, rank: 2, gap: 3 }, maxstart: { mood: 'happy', how: 1, rank: 4, gap: 0.3 },
     boss_warn: { mood: 'shocked', how: 0.6, rank: 3, gap: 7 }, boss_hit: { mood: 'happy', how: 0.4, rank: 1, gap: 7 }, gimmick: { mood: 'shocked', how: 0.5, rank: 1, gap: 8 }, hurry: { mood: 'shocked', how: 1, rank: 3, gap: 1 }, win: { mood: 'love', how: 1, rank: 5, gap: 0 }, lose: { mood: 'happy', how: 1, rank: 5, gap: 0 },
   };
-  const JOINS = { encora: 'intro', brenda: '0-2-post', dj: '1-2-post', scorchard: '2-2-post', nonna: '3-2-post', minnie: 'ending', glorbulon: 'ending' }, FACE = { x: 80, y: 206, r: 60 };
+  const JOINS = { encora: 'intro', brenda: '0-2-post', dj: '1-2-post', scorchard: '2-2-post', nonna: '3-2-post', minnie: '4-2-post', glorbulon: '4-2-post' }, FACE = { x: 80, y: 206, r: 60 };
   /** Who is around by now. Encora walks out after 5-1 and comes back after 5-2, and nobody cheers for a fight against themselves. */
-  const around = (who) => { const j = JOINS[who]; if (j && !seen(j)) return false; return !(who === 'encora' && seen('4-0-post') && !seen('4-1-post')); };
+  const around = (who) => { const j = JOINS[who]; if (j && !seen(j)) return false; return !(who === 'encora' && seen('4-0-post') && (!seen('4-1-post') || (!ended() && road().flags.plate === 'none'))); };
   const wears = (who) => (who === 'encora' && seen('4-1-post') ? 'apron' : undefined);
   let pal = { who: 'rosa', mood: 'neutral', t: 0 }, say = null, quiet = 0, hush = 0, bossTalk = 0, waiting = null, recent = [];
   function choose(ev) {
@@ -163,5 +181,5 @@
 
   /** One of who's lines for ev, not one of the last ten said. */
   const lineOf = (who, ev) => { const all = (S.barks[who] || {})[ev]; if (!all) return null; const fresh = all.filter((s) => !recent.includes(s)), text = K.pick(fresh.length ? fresh : all); recent.push(text); if (recent.length > 10) recent.shift(); return text; };
-  MAX.story = { around, lineOf, begin, before, down, after, mapFirst, toMap, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
+  MAX.story = { road, pick, run, routed, ended, stage, worldOf, autopick: null, get lastEnding() { return lastEnding; }, around, lineOf, begin, before, down, after, mapFirst, toMap, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
 })();

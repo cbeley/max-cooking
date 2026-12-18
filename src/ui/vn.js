@@ -67,12 +67,27 @@
   // ---- Playing ---------------------------------------------------------------------------------------------------
   const shouting = (l) => l.who !== 'glorbulon' && (l.text.match(/\b[A-Z]{3,}\b/g) || []).length;
   function play(lines, o, done) {
-    lines = (lines || []).filter((l) => l && l.text); o = o || {}; if (!lines.length) { if (done) done({ skipped: false }); return; }
+    lines = (lines || []).filter((l) => l && (l.text || l.choice)); o = o || {}; if (!lines.length) { if (done) done({ skipped: false }); return; }
     if (q && !q.held) { q.next.push([lines, o, done]); return; }
     const g = MAX.game, was = !!g && g.mode === 'play'; if (was) { g.mode = 'play:scene'; if (MAX.input) MAX.input.clear(); } // the sim only steps in 'play'
     q = { lines, o, done, i: -1, t: 0, age: 0, n: 0, talk: 0, out: 0, was, skipped: false, front: [null, null], back: null, leaving: [], on: -1, cam: { z: 1, x: W / 2, y: H / 2 }, kick: 0, flash: 0, card: null, goal: 0, esc: null, held: false, held_keys: new Set(), press: null, fast: 0, log: null, next: [], looks: Object.assign({}, o.looks) };
     if (history.length) history.push(null); // a rule between scenes
-    MAX.emit('scene_start', { n: lines.length, key: o.key }); if (o.tone === 'boss') sfx('boss_in'); say(0);
+    MAX.emit('scene_start', { n: lines.length, key: o.key }); if (o.tone === 'boss') sfx('boss_in'); go(0);
+  }
+  // ---- Choices (MAX-123): o.keep(lines, i) says if a line shows on this road; a choice node puts tickets on the rail (src/ui/choice.js) ----
+  const vis = (i) => !q.o.keep || q.o.keep(q.lines, i), nextVis = (from) => { for (let j = from; j < q.lines.length; j++) if (vis(j)) return j; return -1; };
+  /** The next thing from i on that shows: a line, a choice, or the end. */
+  function go(i) { const j = nextVis(i); if (j < 0) { if (q.i < 0) { const r = q; q = null; release(r); return; } ending(); return; } if (q.lines[j].choice) ask(j); else say(j); }
+  function ask(j) {
+    const node = q.lines[j], CH = MAX.choiceUI; q.held_keys.clear(); q.esc = null; q.fast = 0; q.press = null;
+    const auto = q.o.autopick && q.o.autopick(node), o = node.options.find((x) => x.id === auto);
+    if (o || !CH) { picked(j, o || node.options[0]); return; }
+    q.ch = { at: j, node }; CH.start(node, q.o); MAX.emit('choice_start', { id: node.choice, n: node.options.length });
+  }
+  /** An option was picked: its lines take the choice's place, then the scene goes on. */
+  function picked(j, o) {
+    const node = q.lines[j]; q.ch = null; if (q.o.choose) q.o.choose(node, o); else if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+    q.lines.splice(j, 1, ...o.lines); MAX.emit('choice', { id: node.choice, option: o.id }); go(j);
   }
   /** Puts the speaker of line i on stage and starts typing. The new face takes the seat of whoever was not talking; that person steps back. */
   function say(i) {
@@ -93,7 +108,7 @@
     } else q.on = -1;
     const loud = shouting(l); if (loud) { q.kick = Math.min(1, 0.45 + loud * 0.15); q.flash = 0.35; const other = q.front[1 - q.on]; if (other) { other.vh = -260; other.sh = 0.3; } }
     if (q.card && q.card.who !== l.who) q.card.t = Math.max(q.card.t, 2.95); // the card leaves before it can cover the next face
-    q.close = !!l.close || (i === q.lines.length - 1 && i > 0);
+    q.close = !!l.close || (i > 0 && nextVis(i + 1) < 0);
     if (l.show) sfx('card'); history.push({ who: l.who, text: l.text }); if (history.length > 240) history.splice(0, 40);
     MAX.emit('scene_line', { i, who: l.who, mood: l.mood });
   }
@@ -105,12 +120,17 @@
   function next() {
     if (!q || q.out || q.held) return;
     if (q.goal) { if (q.goal > GOAL_MIN) finish(); return; } // MAX-119: the card waits for the player, but a press already on its way does not throw it away
-    if (q.age < 0.2) return; const s = q.lines[q.i].text; if (q.n < s.length) { q.n = s.length; return; }
+    if (q.ch) return; if (q.age < 0.2) return; const s = q.lines[q.i].text; if (q.n < s.length) { q.n = s.length; return; }
     if (q.t < 0.1) return; sfx('ui_move'); advance();
   }
-  function advance() { if (q.i + 1 < q.lines.length) say(q.i + 1); else ending(); }
+  function advance() { go(q.i + 1); }
   function ending() { if (q.o.goal && !q.goal) { q.goal = 0.001; q.esc = null; q.press = null; q.fast = 0; q.held_keys.clear(); q.log = null; sfx('boss_wind'); } else finish(); }
-  function skip() { if (!q || q.out || q.held) return; if (q.goal) { if (q.goal > GOAL_MIN) { sfx('ui_back'); finish(); } return; } sfx('ui_back'); q.skipped = true; ending(); }
+  /** Skips to the next choice (skipping never chooses for you, choices.md 8.3), or to the end. */
+  function skip() {
+    if (!q || q.out || q.held || q.ch) return; if (q.goal) { if (q.goal > GOAL_MIN) { sfx('ui_back'); finish(); } return; } sfx('ui_back');
+    for (let j = q.i + 1; j < q.lines.length; j++) if (q.lines[j].choice) { q.n = q.lines[q.i].text.length; ask(j); return; }
+    q.skipped = true; ending();
+  }
   function finish() {
     if (q.o.hold) { const r = q; r.held = true; release(r); return; }
     q.out = 0.001;
@@ -123,17 +143,19 @@
   }
 
   function update(dt, wiping) {
+    const chosen = MAX.choiceUI && !(q && (q.log || (wiping && !q.held))) ? MAX.choiceUI.update(dt) : null; // the tickets, their confetti and the toast
     if (!q) return; if (wiping && !q.held) return; const r = q; r.age += dt; r.t += dt; r.showT += dt; r.kick = Math.max(0, r.kick - dt * 2.6); r.flash = Math.max(0, r.flash - dt * 1.8);
     for (const p of [r.front[0], r.front[1], r.back, ...r.leaving]) if (p) stepPerson(p, dt);
     r.leaving = r.leaving.filter((p) => (p.gone += dt) < 0.45); if (r.card && (r.card.t += dt) > 3.2) r.card = null; if (r.poof && (r.poof.t += dt) > 0.7) r.poof = null;
     stepCamera(dt); if (r.held) return;
     if (r.out) { if ((r.out += dt) > 0.24) { q = null; release(r); } return; }
     if (r.goal) { r.goal += dt; if (r.o.goal.gain != null && !r.stamped && r.goal > 0.75) { r.stamped = true; r.kick = 1; sfx('stamp'); sfx('star', { n: 3 }); if (MAX.fx) MAX.fx.burst('confetti', 800, 380, { n: 60, power: 1.3 }); } return; } // the card stays until a press (MAX-119)
-    if (r.log) return;
+    if (r.ch && chosen) { picked(r.ch.at, chosen); return; }
+    if (r.log || r.ch) return;
     if (r.esc != null && (r.esc += dt) >= SKIP_HOLD) { r.esc = null; skip(); return; }
     r.press = r.held_keys.size ? (r.press || 0) + dt : null; const fast = r.press > FAST_AFTER;
     const s = r.lines[r.i].text, had = r.n | 0;
-    if (fast) { r.n = s.length; r.fast += dt; if (r.fast > FAST_LINE) { r.fast = 0; if (r.i + 1 >= r.lines.length) r.held_keys.clear(); advance(); if (!q || q !== r || r.goal || r.out || r.held) return; } return; }
+    if (fast) { r.n = s.length; r.fast += dt; if (r.fast > FAST_LINE) { r.fast = 0; if (r.i + 1 >= r.lines.length) r.held_keys.clear(); advance(); if (!q || q !== r || r.goal || r.out || r.held || r.ch) return; } return; }
     if (r.age > 0.3 && r.n < s.length) {
       const ch = s[had - 1], rest = /[.!?]/.test(ch) && s[had] === ' ' ? 0.13 : ch === ',' ? 0.35 : 1; r.n = Math.min(s.length, r.n + dt * CPS * rest);
       if ((r.n | 0) !== had && (r.n | 0) % 3 === 0 && /\w/.test(s[(r.n | 0) - 1])) blip(r.lines[r.i].who);
@@ -166,13 +188,14 @@
     if (!q || q.held) return;
     if (q.log) { if (code === 'ArrowUp' || code === 'KeyW') scroll(1); else if (code === 'ArrowDown' || code === 'KeyS') scroll(-1); else toggleLog(); return; }
     if (code === 'KeyL' || code === 'ArrowUp' || code === 'KeyW') { toggleLog(); return; }
+    if (q.ch) { if (code !== 'Escape') MAX.choiceUI.key(code); return; }
     if (code === 'Escape') { if (q.goal) { if (q.goal > GOAL_MIN) finish(); } else if (q.esc == null) q.esc = 0; return; }
     q.held_keys.add(code); next();
   }
   function keyup(code) { if (!q) return; if (code === 'Escape') { if (q.esc != null && !q.out && !q.goal) { q.esc = null; next(); } } else q.held_keys.delete(code); }
   const inside = (b, x, y) => x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 8 && y < b.y + b.h + 8;
   function pointer(type, x, y) {
-    if (!q) return; if (type === 'up') { q.held_keys.delete('mouse'); return; } if (type !== 'down' || q.held) return;
+    if (!q) return; if (type === 'up') { q.held_keys.delete('mouse'); return; } if (q.ch && !q.log && !q.held) { if (type === 'down' && inside(LOG, x, y)) toggleLog(); else MAX.choiceUI.pointer(type, x, y); return; } if (type !== 'down' || q.held) return;
     if (q.log) { if (inside({ x: 220, y: 110, w: 1160, h: 330 }, x, y)) scroll(1); else if (inside({ x: 220, y: 440, w: 1160, h: 330 }, x, y)) scroll(-1); else toggleLog(); return; }
     if (!q.goal && inside(SKIP, x, y)) { skip(); return; } if (!q.goal && inside(LOG, x, y)) { toggleLog(); return; } q.held_keys.add('mouse'); next();
   }
@@ -180,6 +203,7 @@
   function pad(now, was, y) {
     if (!q || q.held) return; const down = (k) => now[k] && !was[k], up = (k) => !now[k] && was[k];
     if (y && !was.y) key('KeyL'); was.y = y; if (q.log) { if (down('Up')) scroll(1); if (down('Down')) scroll(-1); if (down('ok') || down('back')) toggleLog(); return; }
+    if (q.ch) { for (const k of ['Left', 'Right', 'ok']) if (down(k)) MAX.choiceUI.pad(k); return; }
     if (down('ok')) key('pad'); if (up('ok')) keyup('pad'); for (const k of ['back', 'start']) { if (down(k)) key('Escape'); if (up(k)) keyup('Escape'); }
   }
   window.addEventListener('keyup', (e) => keyup(e.code)); window.addEventListener('blur', () => { if (q) { q.esc = null; q.held_keys.clear(); } });
@@ -279,7 +303,7 @@
     });
   }
   function drawShow(c) {
-    const l = q.lines[q.i], f = l.show && PROPS[l.show]; if (!f || q.goal) return; const k = backOut(q.showT / 0.32), t = reduced() ? 0 : ui.t, x = q.on === 0 ? 1010 : q.on === 1 ? 590 : 800;
+    const l = q.lines[q.i], f = l.show && PROPS[l.show]; if (!f || q.goal || q.ch) return; const k = backOut(q.showT / 0.32), t = reduced() ? 0 : ui.t, x = q.on === 0 ? 1010 : q.on === 1 ? 590 : 800;
     at(c, x, 300, (reduced() ? 0 : Math.sin(t * 1.4) * 0.03), Math.max(0.01, k), () => { c.save(); c.rotate(t * 0.25); MAX.fx.starPath(c, 262, 16, 0.84); c.fillStyle = OUT; c.fill(); MAX.fx.starPath(c, 246, 16, 0.84); c.fillStyle = '#fff'; c.fill(); MAX.fx.starPath(c, 230, 16, 0.84); c.fillStyle = l.mood === 'happy' ? C.pink : C.yellow; c.fill(); c.restore(); f(c); });
   }
 
@@ -352,7 +376,7 @@
     if (r.o.bg) background(c); // the camera moves the people only, which gives the stage some depth
     c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 91); c.clip(); view(); if (r.goal) c.translate(0, 136 * easeOut(Math.min(1, r.goal / 0.3))); people(c); c.restore(); drawShow(c);
     if (r.flash > 0 && !reduced()) { c.fillStyle = `rgba(255,255,255,${(r.flash * 0.5).toFixed(3)})`; c.fillRect(0, 0, W, H); }
-    nameCard(c); if (!r.goal) { textBox(c); buttons(c); caption(c); } else goalCard(c); if (r.goal && MAX.fx) MAX.fx.drawOver(c); if (r.log) drawLog(c); c.restore();
+    nameCard(c); if (!r.goal) { textBox(c); if (r.ch) MAX.choiceUI.draw(c); buttons(c); caption(c); } else goalCard(c); if (MAX.choiceUI) { if (!r.ch) MAX.choiceUI.draw(c); MAX.choiceUI.drawToast(c); } if (r.goal && MAX.fx) MAX.fx.drawOver(c); if (r.log) drawLog(c); c.restore();
   }
 
   MAX.vn = {
@@ -363,7 +387,9 @@
     get covers() { return !!q && !!q.o.bg && !q.out; },
     /** For tests: which scene, and which line is up. */
     get scene() { return q && q.o.key; },
-    get line() { return q && !q.held ? { i: q.i, of: q.lines.length, done: q.n >= q.lines[q.i].text.length, goal: !!q.goal } : null; },
+    get line() { return q && !q.held && q.i >= 0 ? { i: q.i, of: q.lines.length, done: q.n >= q.lines[q.i].text.length, goal: !!q.goal, choice: !!q.ch } : null; },
+    /** The choice on the rail now, or null (MAX-123). */
+    get choice() { return q && q.ch ? MAX.choiceUI.state : null; },
     close() { if (q && q.held) q = null; },
   };
 
