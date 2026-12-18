@@ -34,6 +34,7 @@ import '../sim/levels.js';
 import './input.js';
 import '../sim/sim.js';
 import '../sim/guide.js';
+import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/fx.js';
