@@ -22,6 +22,7 @@ body{margin:0;color:var(--plum);background:var(--plum);font:600 18px/1.45 var(--
 h1,h2,h3,p,ol,ul,figure,blockquote{margin:0;padding:0}
 ol,ul{list-style:none}
 img,video,canvas{display:block;max-width:100%}
+img{height:auto}
 button{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--plum)}
@@ -106,6 +107,7 @@ h1 span{display:block;color:#fff;font-size:.86em;transform:translate(.35em,-.02e
 .free{background:var(--yellow);border-bottom:8px solid var(--plum);overflow:hidden;white-space:nowrap;padding:14px 0}
 .free div{display:inline-block;font:900 clamp(26px,3.4vw,44px)/1 var(--display);animation:roll 26s linear infinite;padding-left:20px}
 .free span{margin:0 .35em}
+.free i{display:inline-block;width:.7em;height:.7em;background:var(--plum);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .free span:nth-child(odd){color:var(--pink);-webkit-text-stroke:.05em var(--plum);paint-order:stroke fill}
 @keyframes roll{to{transform:translateX(-50%)}}
 
@@ -113,7 +115,7 @@ h1 span{display:block;color:#fff;font-size:.86em;transform:translate(.35em,-.02e
 section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum)}
 .head{text-align:center;margin-bottom:36px}
 .head h2{display:inline-block;font:900 clamp(40px,6.6vw,92px)/.92 var(--display);letter-spacing:-.035em;color:#fff;-webkit-text-stroke:.08em var(--plum);paint-order:stroke fill;filter:drop-shadow(.03em .05em 0 var(--plum));transform:rotate(-2deg)}
-.head p{max-width:720px;margin:16px auto 0;font-size:clamp(18px,1.8vw,21px);background:#fff;border:4px solid var(--plum);border-radius:16px;padding:10px 16px;box-shadow:5px 5px 0 var(--plum);transform:rotate(.6deg)}
+.head p{max-width:720px;margin:16px auto 0;color:var(--plum);font-size:clamp(18px,1.8vw,21px);background:#fff;border:4px solid var(--plum);border-radius:16px;padding:10px 16px;box-shadow:5px 5px 0 var(--plum);transform:rotate(.6deg)}
 
 .greed{--a:#7b2cbf;--b:#6a24b0}
 .greed figure{max-width:1080px;margin:0 auto;border:7px solid var(--plum);border-radius:24px;overflow:hidden;box-shadow:10px 10px 0 var(--plum);background:var(--plum);transform:rotate(-.6deg)}
@@ -140,10 +142,11 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 .card .ph{position:absolute;inset:0;display:grid;place-items:center;font:900 90px/1 var(--display);color:rgba(43,16,48,.3)}
 .card .who{background:#fff;border-top:5px solid var(--plum);padding:10px 14px 12px;flex:1}
 .card h3{font:900 21px/1.05 var(--display)}
-.card .role{display:inline-block;font:900 12px/1 var(--display);text-transform:uppercase;background:var(--plum);color:#fff;border-radius:999px;padding:5px 9px;margin:6px 0 6px}
+.card .role{display:inline-block;font:900 12px/1.15 var(--display);text-transform:uppercase;background:var(--plum);color:#fff;border-radius:8px;padding:5px 9px;margin:6px 0 6px}
 .card p{font-size:15px;line-height:1.35}
 .big{grid-column:span 2;grid-row:span 2}
 .big .pic{height:auto;flex:1;min-height:460px}
+.big .who{flex:none}
 .big h3{font-size:30px}
 .big p{font-size:17px}
 .castnote{text-align:center;margin-top:30px;color:var(--plum);font-weight:800}
@@ -161,8 +164,11 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 .song[aria-pressed=true] b::before{border:0;width:16px;height:16px;background:linear-gradient(90deg,var(--pink) 0 35%,transparent 35% 65%,var(--pink) 65%)}
 .mixer{position:sticky;top:20px;background:var(--plum);border:5px solid #fff;border-radius:24px;padding:18px;box-shadow:8px 8px 0 rgba(0,0,0,.3)}
 .mixer h3{font:900 24px/1.1 var(--display);color:var(--yellow);margin-bottom:4px}
-.now{font-weight:800;min-height:2.7em;margin-bottom:10px}
-.eq{display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:14px}
+.now{font-weight:800;min-height:2.7em;margin-bottom:6px}
+.dancer{position:relative;height:230px;margin:0 -6px 8px;border-radius:16px;background:radial-gradient(circle at 50% 80%,#5a1a78,transparent 70%)}
+.dancer canvas{position:absolute;inset:0;width:100%;height:100%}
+.dancer span{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;background:var(--plum);border-radius:999px;padding:5px 10px;font:900 14px/1 var(--display);color:var(--yellow);text-transform:uppercase}
+.eq{display:flex;align-items:flex-end;gap:5px;height:60px;margin-bottom:14px}
 .eq i{flex:1;background:linear-gradient(var(--pink),var(--yellow));border-radius:4px 4px 0 0;height:8%;transition:height .06s}
 .knobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .knobs button{cursor:pointer;font:900 18px/1 var(--display);border:4px solid #fff;border-radius:16px;padding:14px 8px;background:transparent;color:#fff}
@@ -181,6 +187,7 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 .q::before{content:"THE CLIENT";display:block;font:900 12px/1 var(--display);color:var(--pink);letter-spacing:.06em;margin-bottom:6px}
 .a{position:relative;align-self:flex-end;max-width:92%;background:var(--cream);border:5px solid var(--plum);border-radius:24px 24px 4px 24px;padding:14px 18px 14px;box-shadow:6px 6px 0 var(--plum);font-size:17px;transform:rotate(.6deg)}
 .a::before{content:"THE STUDIO";display:block;font:900 12px/1 var(--display);color:var(--teal);letter-spacing:.06em;margin-bottom:6px}
+.a:has(img){padding-right:64px}
 .a img{position:absolute;right:-26px;top:-46px;width:86px;height:86px;transform:rotate(10deg);filter:drop-shadow(3px 3px 0 var(--plum))}
 .more{text-align:center;margin-top:44px}
 .more .pill{font-size:20px;padding:12px 22px}
@@ -219,11 +226,13 @@ footer a{color:var(--yellow)}
 /* tablets and phones */
 @media (max-width:1100px){
   .deck{grid-template-columns:1fr}
-  .mixer{position:static}
+  .mixer{position:static;order:-1}
+  .dancer{height:170px}
 }
 @media (max-width:860px){
   .stage{grid-template-columns:1fr;padding-bottom:30px}
   .her{order:-1;height:min(50svh,460px);min-height:300px;margin:0 -22px -6px}
+  h1{font-size:clamp(54px,17vw,110px)}
   .her canvas{left:0;width:100%}
   .say{left:12px;top:8px;max-width:58%;font-size:16px;padding:10px 13px}
   .hint{display:none}
@@ -288,7 +297,7 @@ footer a{color:var(--yellow)}
 </header>
 
 <div class="free" aria-label="Free and open source: no ads, no account, no install, MIT license">
-  <div aria-hidden="true"><span>MAX FREE</span>★<span>NO ADS</span>★<span>NO ACCOUNT</span>★<span>NO INSTALL</span>★<span>MIT LICENSE</span>★<span>ONE FILE</span>★<span>WORKS OFFLINE</span>★<span>NO RACCOONS</span>★<span>MAX FREE</span>★<span>NO ADS</span>★<span>NO ACCOUNT</span>★<span>NO INSTALL</span>★<span>MIT LICENSE</span>★<span>ONE FILE</span>★<span>WORKS OFFLINE</span>★<span>NO RACCOONS</span>★</div>
+  <div aria-hidden="true"><span>MAX FREE</span><i></i><span>NO ADS</span><i></i><span>NO ACCOUNT</span><i></i><span>NO INSTALL</span><i></i><span>MIT LICENSE</span><i></i><span>ONE FILE</span><i></i><span>WORKS OFFLINE</span><i></i><span>NO RACCOONS</span><i></i><span>MAX FREE</span><i></i><span>NO ADS</span><i></i><span>NO ACCOUNT</span><i></i><span>NO INSTALL</span><i></i><span>MIT LICENSE</span><i></i><span>ONE FILE</span><i></i><span>WORKS OFFLINE</span><i></i><span>NO RACCOONS</span><i></i></div>
 </div>
 
 <main>
@@ -338,6 +347,7 @@ footer a{color:var(--yellow)}
       <aside class="mixer" aria-label="The mixer">
         <h3>THE MIXER</h3>
         <p class="now" id="now" aria-live="polite">Pick a song. The band waits.</p>
+        <div class="dancer" aria-hidden="true"><canvas id="dancer"></canvas><span id="dname"></span></div>
         <div class="eq" id="eq" aria-hidden="true"></div>
         <div class="knobs">
           <button type="button" id="mx" aria-pressed="false" disabled>MAX MODE</button>
@@ -619,25 +629,25 @@ function drawCast(dt) {
 
 // ---------------------------------------------------------------- the band
 const SONGS = [
-  ['title', null, 'Title theme', 'The call never changes; the answer leaps higher every time. Somebody is turning up the heat.'],
-  ['map', null, 'The map', 'Hands in pockets, whistling. An ocarina and a sleepy trombone.'],
-  ['diner', null, 'Max\'s Diner', 'Swing on a ragtime circle of chords, and one sad chord that makes the way home sweet.'],
-  ['neon', null, 'Neon Noodle Alley', 'City pop on a wet street. The tune falls like rain; the sax climbs back up.'],
-  ['inferno', null, 'Taqueria Inferno', 'Cumbia at a street party next to a volcano-hot grill. The güiro never stops.'],
-  ['volcano', null, 'Nonna\'s Volcano', 'A tarantella that runs away. Every section faster than the last, then the top blows.'],
-  ['orbit', null, 'Orbital Bistro', 'Space disco. The band holds its breath for two beats, then lifts off.'],
-  ['boss', 'diner', 'Boss: Big Rig Brenda', 'A big band car chase. The diner tune, note for note, in minor.'],
-  ['boss', 'neon', 'Boss: DJ Slurpquake', 'Film noir in the rain: a muted trumpet slinks the rain tune a semitone lower.'],
-  ['boss', 'inferno', 'Boss: Scorchard', 'A mambo at the grill. The piano montuno is the fuse.'],
-  ['boss', 'volcano', 'Boss: Nonna Magma', 'The mountain god in a heavy 12/8 shuffle, with a rock organ.'],
-  ['boss', 'orbit', 'Boss: Glorbulon', 'The mothership. A theremin-like lead over a sequencer that does not stop.'],
-  ['results', null, 'Victory lap', 'The MAX motif is the call, and every answer jumps higher.'],
+  ['title', null, 'max', 'Title theme', 'The call never changes; the answer leaps higher every time. Somebody is turning up the heat.'],
+  ['map', null, 'baron', 'The map', 'Hands in pockets, whistling. An ocarina and a sleepy trombone.'],
+  ['diner', null, 'rosa', 'Max\'s Diner', 'Swing on a ragtime circle of chords, and one sad chord that makes the way home sweet.'],
+  ['neon', null, 'dennis', 'Neon Noodle Alley', 'City pop on a wet street. The tune falls like rain; the sax climbs back up.'],
+  ['inferno', null, 'bandit', 'Taqueria Inferno', 'Cumbia at a street party next to a volcano-hot grill. The güiro never stops.'],
+  ['volcano', null, 'ethel', 'Nonna\'s Volcano', 'A tarantella that runs away. Every section faster than the last, then the top blows.'],
+  ['orbit', null, 'mayor', 'Orbital Bistro', 'Space disco. The band holds its breath for two beats, then lifts off.'],
+  ['boss', 'diner', 'brenda', 'Boss: Big Rig Brenda', 'A big band car chase. The diner tune, note for note, in minor.'],
+  ['boss', 'neon', 'dj', 'Boss: DJ Slurpquake', 'Film noir in the rain: a muted trumpet slinks the rain tune a semitone lower.'],
+  ['boss', 'inferno', 'scorchard', 'Boss: Scorchard', 'A mambo at the grill. The piano montuno is the fuse.'],
+  ['boss', 'volcano', 'nonna', 'Boss: Nonna Magma', 'The mountain god in a heavy 12/8 shuffle, with a rock organ.'],
+  ['boss', 'orbit', 'glorbulon', 'Boss: Glorbulon', 'The mothership. A theremin-like lead over a sequencer that does not stop.'],
+  ['results', null, 'encora', 'Victory lap', 'The MAX motif is the call, and every answer jumps higher.'],
 ];
 const music = (() => {
   let ctx = null, m = null, cur = -1, max = false, taco = false, asked = false;
   const btns = [], eq = $('#eq'), bars = [];
   for (let i = 0; i < 14; i++) bars.push(eq.appendChild(el('i')));
-  SONGS.forEach(([track, world, name, blurb], i) => {
+  SONGS.forEach(([track, world, , name, blurb], i) => {
     const b = el('button', 'song'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     b.append(el('b', '', name), el('small', '', blurb)); b.addEventListener('click', () => play(i)); $('#songs').append(b); btns.push(b);
   });
@@ -645,25 +655,38 @@ const music = (() => {
     if (ctx) return true; const L = window.PROMO_LIVE; if (!L || !L.music) { $('#now').textContent = 'The band is still on its way. Try again in a second.'; return false; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { $('#now').textContent = 'This browser cannot play the band.'; return false; }
     ctx = new AC(); m = L.music; m.init(ctx, ctx.destination);
-    if (!asked) { asked = true; const s = document.createElement('script'); s.src = '../../src/audio/samples.js'; s.async = true; document.head.append(s); } // the recorded band (1.6 MB), only for people who press play
+    if (!asked) { asked = true; const s = document.createElement('script'); s.src = "../../src/audio/samples.js"; s.async = true; document.head.append(s); } // the recorded band (1.6 MB), only for people who press play
     return true;
   }
   function play(i) {
     if (!engine()) return; if (ctx.state === 'suspended') ctx.resume();
     if (cur === i) return stop();
-    const [track, world, name] = SONGS[i]; cur = i; max = taco = false; m.setMax(false); m.setTaco(false);
+    const [track, world, who, name] = SONGS[i]; cur = i; dance(who); max = taco = false; m.setMax(false); m.setTaco(false);
     m.play(track, { world: world || undefined, soon: true });
     btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     for (const id of ['mx', 'tc', 'stop']) $('#' + id).disabled = false; knobs();
     $('#now').textContent = 'Now playing: ' + name + '.';
     if (encora.ready()) encora.say(pick(['Ooh, I love this one.', 'DANCE BREAK!', 'The composer cannot hear this. I can. It slaps.']), 'happy');
   }
-  function stop() { if (!m) return; m.play(null); cur = -1; btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); for (const id of ['mx', 'tc', 'stop']) $('#' + id).disabled = true; max = taco = false; knobs(); $('#now').textContent = 'The band is having a sandwich. Pick another song.'; }
+  function stop() { if (!m) return; m.play(null); cur = -1; dance(null); btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); for (const id of ['mx', 'tc', 'stop']) $('#' + id).disabled = true; max = taco = false; knobs(); $('#now').textContent = 'The band is having a sandwich. Pick another song.'; }
   function knobs() { $('#mx').setAttribute('aria-pressed', String(max)); $('#tc').setAttribute('aria-pressed', String(taco)); }
   $('#mx').addEventListener('click', (e) => { if (!m || cur < 0) return; max = !max; m.setMax(max); knobs(); if (max) { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 50, 'confetti'); } });
   $('#tc').addEventListener('click', (e) => { if (!m || cur < 0) return; taco = !taco; m.setTaco(taco); knobs(); if (taco) { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 50, 'confetti'); } });
   $('#stop').addEventListener('click', stop);
-  function frame() {
+  // somebody from the cast dances to whatever plays
+  let dancer = null, dkit = null; const dc = $('#dancer'), dg = dc.getContext('2d');
+  function dance(who) {
+    const L = window.PROMO_LIVE; dkit = who && L ? (who === 'encora' ? L.encora : L.cast[who]) : null; dancer = dkit ? dkit.create({ seed: 9 }) : null;
+    const c = CAST.find((x) => x[0] === who); $('#dname').textContent = c ? c[1] + ' is dancing' : '';
+    if (!dancer) { fit(dc, 1, 1); dg.clearRect(0, 0, 1, 1); }
+  }
+  function frame(dt) {
+    if (dancer) {
+      const r = dc.getBoundingClientRect(), k = fit(dc, r.width, r.height), K = dkit.SCALE || 0.68, z = Math.min(r.height / 640, r.width / 440) * K / 0.68, beat = m ? m.beat : 0;
+      dancer.update(dt, { mood: max ? 'love' : 'happy', bpm: (m ? m.bpm : 120) / 2, gaze: [Math.sin(beat * Math.PI / 2) * 0.6, 0] });
+      dg.setTransform(k, 0, 0, k, 0, 0); dg.clearRect(0, 0, r.width, r.height);
+      dancer.draw(dg, { x: r.width / 2, y: r.height - dkit.BUST * z + (dkit.FOOT || 0) * z, scale: z, lw: 1.4, crop: 'bust', floor: dkit.BUST });
+    }
     if (!m || cur < 0) { for (const b of bars) b.style.height = '8%'; return; }
     const beat = m.beat, ph = beat % 1, I = max ? 1 : 0.7;
     bars.forEach((b, k) => { const v = Math.abs(Math.sin(beat * Math.PI * (1 + (k % 4) * 0.5) + k * 1.7)) * (1 - ph * 0.6) * I; b.style.height = (10 + v * 88).toFixed(0) + '%'; });
@@ -723,7 +746,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!live && window.PROMO_LIVE) { live = true; try { encora.start(); startCast(); } catch (e) { console.warn('promo: live art failed', e); encora.fallback(); } }
   if (!window.TRACKER || $('#meter').hidden) board();
-  stepButtons(dt); encora.frame(dt); drawCast(dt); music.frame(); drawFx(dt);
+  stepButtons(dt); encora.frame(dt); drawCast(dt); music.frame(dt); drawFx(dt);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
