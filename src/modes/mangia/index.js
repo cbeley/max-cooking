@@ -22,12 +22,15 @@ function room(c, g) {
 }
 function nonna(c, g) {
   const throwK = g.fling, ang = g.sayT < 1.6 ? 'happy' : 'neutral', mood = g.says === 'WHO PUT VEGETABLE?! Spit!' && g.sayT < 2 ? 'angry' : g.says === 'Nonna is CRYING. Eat!' && g.sayT < 2 ? 'love' : ang;
-  c.save(); c.translate(SPOON.x - 30, 560 - throwK * 14); c.scale(0.82, 0.82); if (M().vn && M().vn.person) M().vn.person(c, 'nonna', { t: g.t, mood, talk: g.sayT < 1.4 ? 0.5 + 0.5 * sin(g.t * 24) : 0 }); c.restore();
-  // the pot, steaming, and the giant spoon she flings with
-  c.save(); c.translate(SPOON.x, 0); for (let i = 0; i < 4; i++) { const k = (g.t * 0.7 + i / 4) % 1; c.globalAlpha = (1 - k) * 0.7; c.fillStyle = '#fff'; c.beginPath(); c.arc(-80 + i * 50 + sin(k * 5 + i) * 15, 380 - k * 120, 18 + k * 26, 0, PI * 2); c.fill(); } c.globalAlpha = 1;
-  rr(c, -330, 510, 660, 110, 16, '#b0603e', 8); c.fillStyle = '#8a4a2e'; for (let i = 0; i < 5; i++) c.fillRect(-300 + i * 130, 560, 90, 8); // her counter
+  // steam first, so that it rises behind her and never over her face (MAX-139)
+  c.save(); c.translate(SPOON.x, 0); for (let i = 0; i < 4; i++) { const k = (g.t * 0.7 + i / 4) % 1; c.globalAlpha = (1 - k) * 0.7; c.fillStyle = '#fff'; c.beginPath(); c.arc(-150 + i * 100 + sin(k * 5 + i) * 15, 380 - k * 140, 18 + k * 26, 0, PI * 2); c.fill(); } c.globalAlpha = 1; c.restore();
+  // Nonna stands tall behind the pot: her whole face is above its rim, and the food leaves from the pot below her chin
+  c.save(); c.translate(SPOON.x - 30, 470 - throwK * 14); c.scale(0.82, 0.82); if (M().vn && M().vn.person) M().vn.person(c, 'nonna', { t: g.t, mood, talk: g.sayT < 1.4 ? 0.5 + 0.5 * sin(g.t * 24) : 0 }); c.restore();
+  // her counter, the pot, and the giant spoon she flings with, held off to her side
+  c.save(); c.translate(SPOON.x, 0);
+  rr(c, -330, 510, 660, 110, 16, '#b0603e', 8); c.fillStyle = '#8a4a2e'; for (let i = 0; i < 5; i++) c.fillRect(-300 + i * 130, 560, 90, 8);
   rr(c, -190, 390, 380, 150, 40, '#3c3c5a', 8); rr(c, -210, 380, 420, 36, 18, '#5a5a7c', 7); rr(c, -250, 420, 60, 24, 12, '#3c3c5a', 6); rr(c, 190, 420, 60, 24, 12, '#3c3c5a', 6); say(c, 'MANGIA', 0, 480, 52, { fill: '#ffd42e' });
-  c.save(); c.translate(120, 380); c.rotate(-0.6 - throwK * 1.6); rr(c, -10, -170, 20, 170, 8, '#c98a4a', 6); c.beginPath(); c.ellipse(0, -190, 34, 44, 0, 0, PI * 2); c.fillStyle = '#c98a4a'; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); c.restore(); c.restore();
+  c.save(); c.translate(170, 400); c.rotate(0.5 - throwK * 0.7); rr(c, -10, -170, 20, 170, 8, '#c98a4a', 6); c.beginPath(); c.ellipse(0, -190, 34, 44, 0, 0, PI * 2); c.fillStyle = '#c98a4a'; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); c.restore(); c.restore();
 }
 /** Food, drawn in the frame's units. */
 function food(c, kind, x, y, s, rot) {
@@ -63,7 +66,7 @@ function help(c, g) {
 function hud(c, g) {
   timeBar(c, g, PLAY); rr(c, 1270, 10, 310, 92, 24, '#fff6e0', 6); say(c, 'POINTS', 1345, 56, 30, { fill: OUT, lw: 0 }); say(c, String(g.score), 1495, 56, 66, { fill: '#ff3b3b' });
   if (g.combo > 1) say(c, 'COMBO x' + g.combo, 1425, 136, 40 + min(20, g.combo * 2), { fill: '#ffd42e' });
-  if (g.says && g.sayT < 2.2 && g.phase !== 'intro') bubble(c, g.says, 470, 250, 690, 290, g.sayT, { size: 36, max: 560 });
+  if (g.says && g.sayT < 2.2 && g.phase !== 'intro') bubble(c, g.says, 430, 230, 700, 250, g.sayT, { size: 36, max: 560 });
 }
 function intro(c, g) {
   if (g.phase !== 'intro') return; const a = g.introT; c.fillStyle = 'rgba(43,16,48,' + min(0.5, a * 2) + ')'; c.fillRect(0, 0, W, H);
