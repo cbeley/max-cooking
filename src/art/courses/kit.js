@@ -29,7 +29,7 @@ const U = [-1, -0.76, -0.42, 0, 0.42, 0.78, 1];
  */
 export function eye(s, side, o = {}) {
   const { v, p, t } = s, L = side < 0, e = L ? v.eoL : v.eoR, es = (L ? v.esL : v.esR) * (o.k || 1), low = v.low + (L ? v.lowL : v.lowR), T = v.turn, W = o.W || 42, wide = clamp((e - 0.9) * 2.4), fs = (1 - 0.16 * T * side) * es, X = side * ((o.x || 58) + v.ex) * v.fw + T * 20, Y = v.ey + (o.y || 2) + v.nod * 13, wing = o.wing == null ? 1 : o.wing;
-  push(X, Y, side * (-0.1 - 0.2 * v.et + (o.tilt || 0)), side * fs, es); const pr = (u, q) => pow(max(0, 1 - pow(abs(u), q)), 0.8), ly = (u) => low * 13 * pr(u, 2) + 5 - u * 4, uy = (u, k) => lerp(ly(u), -37 * pr(u * 0.96 + 0.02, 2.9 - wide * 0.6) - u * 2 + 2, k);
+  push(X, Y, side * (-0.1 - 0.2 * v.et + (o.tilt || 0)), side * fs, es * (o.sq || 1)); const pr = (u, q) => pow(max(0, 1 - pow(abs(u), q)), 0.8), ly = (u) => low * 13 * pr(u, 2) + 5 - u * 4, uy = (u, k) => lerp(ly(u), -37 * pr(u * 0.96 + 0.02, 2.9 - wide * 0.6) - u * 2 + 2, k);
   const cr = max(0.92, e + 0.2), LT = (u) => uy(u, cr) - 6 - 6 * (u + 1) * (1 - wide * 0.6);
   loop([[-W - 4, 8, 1], ...U.slice(1, -1).map((u) => [u * (W + 4) + 2, LT(u)]), [W + 20 * wing - wide * 10, -22 * wing, 1], [W + 4, 2], ...U.slice(1, -1).reverse().map((u) => [u * W, ly(u)])], p[o.lid || 'lid'], 0); brush([[-22, LT(-0.5) + 6], [4, LT(0.1) + 4], [32, LT(0.7) + 5], [W + 10, -17]], 7, p[o.lidH || 'lidH'], 0.1, 0);
   if (e > 0.07) {
