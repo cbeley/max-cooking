@@ -24,6 +24,7 @@ import '../art/cast/brenda/index.js';
 import '../art/cast/dj/index.js';
 import '../art/cast/scorchard/index.js';
 import '../art/cast/nonna/index.js';
+import '../art/cast/glorbulon/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
