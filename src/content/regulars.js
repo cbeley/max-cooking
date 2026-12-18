@@ -121,6 +121,14 @@
       card: 'THE CAT HAS REVIEWED THE FOOD: UNIMPRESSED, WILL RETURN.',
     },
   };
+  // Meme events, wave 1 (MAX-043). Mom is anybody's mum: warm, worried, never a punchline.
+  MAX.MEME_LINES = {
+    momSays: ['Did you eat? You never eat.', 'Are you wearing a jacket? Kitchens get cold.', 'I sent you a recipe. Twice. Did you get it?', 'Your cousin got promoted. Anyway! Love you!', 'Are you being careful with the knives?', 'Just calling. No reason. Love you. Eat something.'],
+    momText: ['MOM: call me back. Love you. Eat.', 'MOM: (voicemail, 4 minutes long)'],
+    momAsk: ['Is that your mother?', 'You should get that. It might be your mum.', 'That phone sounds worried.'],
+    hatOn: ['You are wearing a hat now.', 'Bread hat. It suits you.', 'That was not their order. Enjoy the hat.', 'Crowned. With toast.'],
+    hatOff: ['Hat off! Redemption!', 'The bread has forgiven you.'],
+  };
   // The order they are introduced in, world by world (also the order the codex lists them).
   MAX.REGULAR_IDS = ['pam', 'wendell', 'rita', 'fred', 'chad', 'blogger', 'annie', 'gary', 'inspector', 'purist', 'judge'];
 })();

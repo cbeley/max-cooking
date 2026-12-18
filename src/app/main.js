@@ -35,6 +35,7 @@ import './input.js';
 import '../sim/sim.js';
 import '../sim/guide.js';
 import '../sim/regulars.js';
+import '../sim/events.js';
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/regulars.js';
