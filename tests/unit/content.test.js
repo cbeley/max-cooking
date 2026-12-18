@@ -187,6 +187,7 @@ describe('words fit where they are shown', () => {
     expect(u.id).toBe(id);
     fits(u.name, 26, 'name');
     fits(u.desc, 100, 'description');
+    if (u.friend) { expect(u.rarity).toBe('friend'); expect(u.max, 'a friend perk is never drafted').toBe(0); return; } // src/sim/bonds.js
     expect(['common', 'rare', 'epic']).toContain(u.rarity);
     expect(u.max).toBeGreaterThanOrEqual(1);
   });
