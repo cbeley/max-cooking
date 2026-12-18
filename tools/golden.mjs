@@ -318,6 +318,7 @@ async function look(browser, file, full) {
             MAX.fx.reset();
             MAX.ui.show(null);
             MAX.startShift({ players: 1, seed: 4242, ...shift });
+            MAX.ui.cardGo = true; // the shift card waits for a press since MAX-119: press at once. Builds without it ignore this
             MAX.bot.start('average');
             MAX.bot.active = false;
             const g = MAX.game;

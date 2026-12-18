@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T17:01Z 42adeff"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-18T21:16Z 8d7353f"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -21134,7 +21134,7 @@
 					i % 3 ? dot(a, b, 1.6 + k * 1.4, 1.6 + k * 1.4) : star(a, b, 5 + k * 8, p.cloth2);
 				}
 			});
-		} else checks(s);
+		} else if (!p.ghost) checks(s);
 		if (!p.ghost) {
 			loop([
 				[118, 4],
@@ -75200,9 +75200,9 @@
 		"use strict";
 		const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, TAU, OUT, C, LOUD, clamp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, at, keycap } = K, RAIL = {
 			x: 110,
-			y: 392,
+			y: 486,
 			w: 1380
-		}, TH = 236, LAND = .5, ARM = .3, FLOURISH = .8;
+		}, TH = 150, BOX = 694, LAND = .5, ARM = .3, FLOURISH = .8;
 		let q = null, note = null, bits = [];
 		const kindOf = (node) => String(node.kind || "say").split(":")[0];
 		const fuseOf = (node) => kindOf(node) === "timed" ? +String(node.kind).split(":")[1] || 5 : 0;
@@ -75250,7 +75250,7 @@
 				const a = Math.random() * TAU, v = 260 + Math.random() * 520;
 				bits.push({
 					x: s.x,
-					y: s.y + 110,
+					y: s.y + 80,
 					vx: Math.cos(a) * v,
 					vy: Math.sin(a) * v - 260,
 					r: Math.random() * TAU,
@@ -75357,8 +75357,8 @@
 			else if (dir === "ok") key("pad");
 		}
 		const lines = (c, s, w) => {
-			let z = 44, ln = wrap(c, s, z, w);
-			while ((ln.length > 2 || ln.some((l) => measure(c, l, "900 " + z + "px " + LOUD) > w)) && z > 24) {
+			let z = 40, ln = wrap(c, s, z, w);
+			while ((ln.length > 2 || ln.length > 1 && z > 36 || ln.some((l) => measure(c, l, "900 " + z + "px " + LOUD) > w)) && z > 24) {
 				z -= 2;
 				ln = wrap(c, s, z, w);
 			}
@@ -75410,19 +75410,19 @@
 			torn(0, 0);
 			c.clip();
 			c.fillStyle = head;
-			c.fillRect(-w / 2, 8, w, 46);
+			c.fillRect(-w / 2, 8, w, 40);
 			c.fillStyle = "rgba(43,16,48,.12)";
-			for (let y = 84; y < h - 20; y += 34) c.fillRect(-w / 2 + 24, y + 44, w - 48, 2);
+			for (let y = 78; y < h - 16; y += 30) c.fillRect(-w / 2 + 24, y, w - 48, 2);
 			c.restore();
-			keycap(c, String(i + 1), -w / 2 + 36, 31, 34);
-			txt(c, big ? "BIG ORDER" : q.kind === "timed" ? "QUICK!" : q.kind === "tag" ? "TAG IN" : q.kind === "do" ? "ORDER" : "SAY", 18, 31, 24, { max: w - 120 });
+			keycap(c, String(i + 1), -w / 2 + 34, 28, 30);
+			txt(c, big ? "BIG ORDER" : q.kind === "timed" ? "QUICK!" : q.kind === "tag" ? "TAG IN" : q.kind === "do" ? "ORDER" : "SAY", 18, 28, 22, { max: w - 120 });
 			let tx = 0, tw = w - 56;
 			if (tag) {
-				MAX.vn.face(c, o.who, -w / 2 + 70, 136, 48, { mood: "happy" });
+				MAX.vn.face(c, o.who, -w / 2 + 64, 93, 40, { mood: "happy" });
 				tx = 58;
 				tw = w - 170;
 			}
-			const { z, ln } = lines(c, o.label, tw), lh = z * 1.12, y0 = 140 - (ln.length - 1) * lh / 2;
+			const { z, ln } = lines(c, o.label, tw), lh = z * 1.08, y0 = 93 - (ln.length - 1) * lh / 2;
 			ln.forEach((l, j) => txt(c, l, tx, y0 + j * lh, z, {
 				fill: OUT,
 				lw: 0
@@ -75479,8 +75479,11 @@
 				const a = clamp(q.t / .2, 0, 1), out = q.picked >= 0 ? easeOut(Math.min(1, q.pt / .5)) : 0;
 				c.save();
 				c.globalAlpha *= a * (1 - out * .7);
-				c.fillStyle = "rgba(30,8,36,.38)";
-				c.fillRect(0, RAIL.y - 70, W, 360);
+				const sh = c.createLinearGradient(0, RAIL.y - 64, 0, RAIL.y);
+				sh.addColorStop(0, "rgba(30,8,36,0)");
+				sh.addColorStop(1, "rgba(30,8,36,.38)");
+				c.fillStyle = sh;
+				c.fillRect(0, RAIL.y - 64, W, BOX - RAIL.y + 64);
 				rr(c, RAIL.x, RAIL.y - 9, RAIL.w, 18, 9, "#d7dae3", 5);
 				c.fillStyle = "#fff";
 				c.fillRect(RAIL.x + 14, RAIL.y - 5, RAIL.w - 28, 3);
@@ -75495,8 +75498,9 @@
 				if (ready()) {
 					c.save();
 					c.globalAlpha *= clamp((q.t - LAND - ARM) / .3, 0, 1);
-					txt(c, (q.opts.length > 2 ? "PRESS 1, 2, 3" : "PRESS 1, 2") + " OR CLICK", RAIL.x + 4, RAIL.y - 40, 24, {
-						align: "left",
+					const r = MAX.vn && MAX.vn.seat === 0;
+					txt(c, (q.opts.length > 2 ? "PRESS 1, 2, 3" : "PRESS 1, 2") + " OR CLICK", r ? RAIL.x + RAIL.w - 4 : RAIL.x + 4, RAIL.y - 40, 24, {
+						align: r ? "right" : "left",
 						max: 290
 					});
 					c.restore();
@@ -75565,7 +75569,7 @@
 	(function() {
 		"use strict";
 		const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, H, TAU, OUT, C, WORLDS, LOUD, BODY, clamp, lerp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, panel, at, keycap, rawBoss } = K, art = MAX.art;
-		const CPS = 62, GOAL_MIN = .6, GOAL_ASK = 1.1, SKIP_HOLD = .6, FAST_AFTER = .38, FAST_LINE = .13, BASE = 772, SCALE = 1.38, PANEL = {
+		const CPS = 62, GOAL_MIN = .6, GOAL_ASK = 1.1, SKIP_HOLD = .6, FAST_AFTER = .38, FAST_LINE = .13, BASE = 772, LIFT = 64, SCALE = 1.38, PANEL = {
 			x: 60,
 			y: 694,
 			w: 1480,
@@ -76132,6 +76136,7 @@
 			r.leaving = r.leaving.filter((p) => (p.gone += dt) < .45);
 			if (r.card && (r.card.t += dt) > 3.2) r.card = null;
 			if (r.poof && (r.poof.t += dt) > .7) r.poof = null;
+			r.up = reduced() ? r.ch ? 1 : 0 : (r.up || 0) + ((r.ch ? 1 : 0) - (r.up || 0)) * Math.min(1, dt * 7);
 			stepCamera(dt);
 			if (r.held) return;
 			if (r.out) {
@@ -76578,7 +76583,7 @@
 		/** Where they stand this frame. */
 		const spot = (p) => ({
 			x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0),
-			y: BASE + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * .6)
+			y: BASE - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * .6)
 		});
 		function figure(c, p) {
 			const on = q.on === p.seat && p.gone == null, s = SCALE * (actOf(p.who).s || 1);
@@ -76700,7 +76705,7 @@
 		}
 		/** Manga marks beside the head. */
 		function emote(c, p) {
-			const e = p.emote, d = p.seat ? -1 : 1, s = actOf(p.who).s || 1, x = p.x + d * 205 * s, y = BASE - 490 * s + p.hop, k = backOut(e.t / .25), t = reduced() ? 0 : ui.t, line = (col, w) => {
+			const e = p.emote, d = p.seat ? -1 : 1, s = actOf(p.who).s || 1, x = p.x + d * 205 * s, y = BASE - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / .25), t = reduced() ? 0 : ui.t, line = (col, w) => {
 				c.lineCap = c.lineJoin = "round";
 				c.lineWidth = w + 12;
 				c.strokeStyle = OUT;
@@ -77156,6 +77161,10 @@
 			/** The choice on the rail now, or null (MAX-123). */
 			get choice() {
 				return q && q.ch ? MAX.choiceUI.state : null;
+			},
+			/** Where the speaker stands: 0 left, 1 right, 2 middle, -1 narration. The choice rail puts its hint on the other side (MAX-137). */
+			get seat() {
+				return q ? q.on : -1;
 			},
 			close() {
 				if (q && q.held) q = null;

@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-18: Shipped choice tickets that leave the speaker's face in view and the promo layout fixes (MAX-137, 138). Fixed tools/golden.mjs: its browser pictures had stopped at the waiting shift card since MAX-119; they run again.
 - 2026-12-18 (fuel RED, wake-up at 12:55): Nothing waits in review. Fuel gauge recalibrated (AMBER 70%, RED 88%, `python3 tools/fuel.py --real N`). Open work, each in its own worktree, none in review yet: mini-games (MAX-125, gameplay engineer), goddess band art (MAX-070, artist), choice tickets covering the speaker on wide 720p (MAX-137, ui engineer), promo layout at 1440x900 (MAX-138).
   - `worktree-agent-a080acf66307d76d7`: mini-games (MAX-125), in progress.
   - `worktree-agent-aafdfbf875d391c77`: goddess band, Hangry and the others as live characters (MAX-070), in progress. `worktree-agent-aeaeae8ad06ee23d9` holds the older MAX-070 sketches.
