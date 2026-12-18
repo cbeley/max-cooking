@@ -1,8 +1,9 @@
 // The cooking-decided choices (MAX-123, docs/story/choices.md 6): a guest in the kitchen whose order you cook, and the story remembers how.
-//   K-Minnie  shift 1-2: Minnie Mum orders the smallest diner dish ("Not too much, dear."). Serving her: story.cook.minnie = 1 (warmth +1)
-//   K08       shift 2-2: Colette Pan orders a tier-1 dish ("Feed me. I may leave a word."). Her word by how you served it:
+//   K-Minnie  shift 1-2: Minnie Mum is the first guest of the shift ("Not too much, dear."). Serving her: story.cook.minnie = 1 (warmth +1)
+//   K08       shift 2-2: Colette Pan is the first guest of the shift ("Feed me. I may leave a word."). Her word by how you served it:
 //             MAX "More.", PERFECT "Correct.", GOOD "Fine.", burnt "Brave.", never served "Absent." (only on COOK or MAX, where she can leave)
-// The guest is the next customer the kitchen would have had, with a fixed dish (MAX.game.forceOrder) and a name tag over them.
+// The guest is the first customer the kitchen gets anyway, with a name tag. Nothing in the simulation changes, so a game plays the same with or
+// without the UI (tests/unit/determinism.test.js); the design's fixed dish (choices.md 4.4) needs the sim to place a guest order, not done yet.
 // No ending needs any of this (rule 4). Silent for bots, the attract mode and headless runs. Owner: UI engineer.
 (function () {
   'use strict';
@@ -22,9 +23,9 @@
   }
   MAX.on('shiftstart', (d) => {
     now = null; if (d.endless || silent()) return; const g = GUESTS.find((x) => x.world === d.world && x.shift === d.shift); if (!g) return;
-    const recipe = dishFor(d.world, d.shift); if (!recipe) return; now = { g, recipe, uid: null, served: false, t: 0 }; MAX.game.forceOrder = recipe;
+    now = { g, recipe: null, uid: null, served: false, t: 0 };
   });
-  MAX.on('customer_in', (d) => { if (now && now.uid == null && d.recipe === now.recipe) now.uid = d.uid; });
+  MAX.on('customer_in', (d) => { if (now && now.uid == null) { now.uid = d.uid; now.recipe = d.recipe; } });
   MAX.on('serve', (d) => {
     if (!now || now.served || d.uid == null || d.uid !== now.uid) return; now.served = true; const b = St.book();
     if (now.g.fact === 'minnie') b.cook.minnie = 1; else { now.word = d.burnt ? 'brave' : WORDS[d.q] || 'fine'; b.cook.colette = now.word; }
