@@ -17,7 +17,7 @@ export const reach = (g) => (g.help ? 95 : 60);
 const lerp = (a, b, k) => a + (b - a) * k;
 
 export function newGame(o = {}) {
-  return { t: 0, phase: 'intro', introT: 0, left: PLAY, help: o.help !== false, rival: !!o.rival, rng: rng(o.seed || 1), speed: SPEED[0], road: 0, next: 0.9, cool: 0,
+  return { t: 0, phase: 'intro', introT: 0, left: PLAY, ring: RING, help: o.help !== false, rival: !!o.rival, rng: rng(o.seed || 1), speed: SPEED[0], road: 0, next: 0.9, cool: 0,
     tables: [], plates: [], hits: 0, fed: 0, thrown: 0, passed: 0, combo: 0, best: 0, shake: 0, arm: 0, says: null, sayT: 0, bits: [], pops: [], result: null, n: 0 };
 }
 const ramp = (g) => Math.min(1, (PLAY - g.left) / PLAY);

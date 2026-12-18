@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
+import { playMini } from './minis-player.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -432,6 +433,18 @@ await step('one more second: from the title and back, by mouse, keys and gamepad
   await click(p, 1330, 338); await inDuel(); await p.waitForTimeout(700); must((await heard()) === 'map', 'duel music: ' + (await heard())); await snap(p, 'oms-1'); await click(p, 800, 820); await waitFor(p, () => MAX.modes.running.g.mode === 'cook', null, 4000, 'a round by mouse'); await click(p, 118, 178); await home('LEAVE');
   const at = () => p.evaluate(() => MAX.ui.kit.focus()); await press(p, 'ArrowUp'); await press(p, 'ArrowUp'); must((await at()) === 'play', 'ArrowUp goes to ' + (await at())); await press(p, 'ArrowDown'); must((await at()) === 'oms', 'ArrowDown from PLAY goes to ' + (await at())); await press(p, 'Enter'); await inDuel(); await p.waitForTimeout(400); await press(p, 'Escape'); await home('Escape');
   await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(200); await pad(0); await inDuel(); await p.waitForTimeout(400); await pad(0); await waitFor(p, () => MAX.modes.running.g.mode !== 'attract', null, 3000, 'a round by pad'); await pad(1); await home('pad B'); await p.close();
+});
+
+// =============== MINI-GAMES IN THE STORY (MAX-125): asked for on the map, played or skipped with real keys ===============
+// Set up by hand: the save is put just after the shift that leads to each one. Everything after that is a real key or click.
+await step('mini-games: Brenda asks after 2-1 and DORIS DELIVERY is played to its stamp; Nonna asks after her boss and MANGIA! is skipped from inside', async () => {
+  const p = await newSession(), reach = (w, s) => p.evaluate(([w, s]) => { const S = MAX.STORY, st = MAX.save.get('story'), end = S.order.indexOf(w + '-' + s + '-post'), d = MAX.save.get('stars'); S.order.forEach((k, i) => { if (i <= end) st.seen[k] = 1; }); st.seen.dare = 1; for (let a = 0; a <= w; a++) for (let b = 0; b < 3; b++) if (a < w || b <= s) d[a + '-' + b] = 2; MAX.save.commit(); MAX.ui.go('map'); }, [w, s]);
+  await reach(1, 0); const r = await playMini(p, 'doris', { snap: (n) => snap(p, 'mini-' + n) }); must(r.fed > 5, 'DORIS DELIVERY: only ' + r.fed + ' tables fed'); await p.waitForTimeout(1500); must((await screen(p)) === 'map', 'Brenda asked twice');
+  await reach(3, 2); await waitFor(p, () => MAX.ui.screen === 'mini' && MAX.ui.data.id === 'mangia' && !MAX.ui.kit.wiping(), null, 8000, 'Nonna to ask'); await p.waitForTimeout(900); await press(p, 'Enter');
+  await waitFor(p, () => MAX.modes.running && MAX.modes.running.g.phase === 'play', null, 8000, 'MANGIA! to start'); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(600); await p.keyboard.up('ArrowLeft'); must((await p.evaluate(() => MAX.modes.running.g.x)) < 700, 'ArrowLeft did not move Max'); await snap(p, 'mini-mangia-play');
+  await click(p, 104, 52); await waitFor(p, () => !MAX.modes.running && MAX.ui.screen === 'mini' && MAX.ui.data.say === 'skip' && !MAX.ui.kit.wiping(), null, 6000, 'her word after SKIP'); await p.waitForTimeout(700); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 6000, 'the map');
+  await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(2200); must((await screen(p)) === 'map', 'a mini-game was asked for again after a reload'); await p.close();
+  return 'DORIS DELIVERY ' + r.score + ' points, ' + r.rank;
 });
 
 // =============== THE STORY, from a fresh save, with real keys ===============
