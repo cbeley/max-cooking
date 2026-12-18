@@ -44,7 +44,7 @@ function checkFrame(g, S, events, before, extinguishers) {
   }
   for (const s of g.stations) need(s.fire >= 0 || s.fire <= 0, `${s.type} fire ${s.fire}`);
   for (const c of g.customers)
-    need(Number.isFinite(c.x + c.patienceLeft + c.patience) && !!c.recipe, 'broken customer');
+    need(Number.isFinite(c.x + c.patienceLeft + c.patience) && !!(c.recipe || (c.special === 'blogger' && c.order)), 'broken customer'); // the recipe blogger orders after her story (MAX-042)
   if (g.boss) need(g.boss.hp >= 0 && g.boss.hp <= 1, 'boss hp ' + g.boss.hp);
   const now = everything(g),
     set = new Set(now);

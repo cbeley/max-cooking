@@ -51,7 +51,7 @@
     if (it && it.burnt) return go(trash(), 'TRASH IT');
 
     // Finished dishes
-    const orders = g.customers.filter((c) => c.state === 'wait' || c.state === 'enter').sort((a, b) => a.patienceLeft - b.patienceLeft);
+    const orders = g.customers.filter((c) => c.recipe && (c.state === 'wait' || c.state === 'enter')) // a regular still telling her life story has not ordered yet.sort((a, b) => a.patienceLeft - b.patienceLeft);
     if (it && it.dish && orders.some((o) => o.recipe === it.dish)) return go(near((s) => s.type === 'pass'), 'SERVE IT!', 'serve');
     const mates = help ? help.mates : [], hot = help && !it && near((s) => COOKERS[s.type] && s.item && !s.item.burnt && s.fire <= 0 && s.item.p >= greed + 0.06 && !mates.some((m) => m.want === 's' + s.id));
     if (hot) return go(hot, 'SAVE IT', 'grab', 's' + hot.id);

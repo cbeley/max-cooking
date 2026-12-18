@@ -5,6 +5,7 @@ import '../art/core.js';
 import '../content/food.js';
 import '../content/flavor.js';
 import '../content/story.js';
+import '../content/regulars.js';
 import '../content/bonds.js';
 import '../content/pantheon.js';
 import '../art/foodA.js';
@@ -39,8 +40,10 @@ import '../sim/levels.js';
 import './input.js';
 import '../sim/sim.js';
 import '../sim/guide.js';
+import '../sim/regulars.js';
 import '../sim/boss.js';
 import '../render/render.js';
+import '../render/regulars.js';
 import '../render/fx.js';
 import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
