@@ -52,7 +52,7 @@
       keep: (lines, i) => MAX.plot.visible(lines, i, road()), choose: pick, autopick: (node) => MAX.story.autopick && MAX.story.autopick(node, road()) };
   }
   /** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
-  let finalKey = null, lastEnding = null;
+  let finalKey = null, lastEnding = null, rival = null;
   /** The router (choices.md 5.1): the ending this road earned, recorded, and the scenes that play it, then any stinger. */
   function routed() {
     const st = road(), e = MAX.plot.ending(st), b = book(); lastEnding = e; b.endings[e.id] = 1; const keys = e.scenes.slice(1); finalKey = keys[keys.length - 1];
@@ -62,13 +62,16 @@
     if (keys[0] === '@ending') keys = routed().concat(keys.slice(1)); if (!keys.length) { fn(); return; }
     const key = MAX.plot.resolve(keys[0], road()), rest = keys.slice(1), had = Object.assign({}, book().met); // whoever is new in this scene gets a name card
     const card = cardFor(key), then = rest.length && rest[0][0] !== '@' && cardFor(MAX.plot.resolve(rest[0], road())), same = then && card && (card.text === then.text || /down$/.test(key)); // a card the next scene repeats, or tops, is left out
-    vn.play(S.scenes[key], Object.assign(stage(key), { hold: true, goal: same ? null : card, met: (who) => !had[who] && (had[who] = 1) }), () => { mark(key); if (rest.length) run(rest, fn); else fn(); });
+    vn.play(S.scenes[key], Object.assign(stage(key), { hold: true, goal: same ? null : card, met: (who) => !had[who] && (had[who] = 1) }), () => {
+      mark(key); const on = () => (rest.length ? run(rest, fn) : fn()), who = rival; rival = null;
+      if (who && MAX.showdown) MAX.showdown.rematch(who, stage(key), on); else on(); // a rival pick asks for a rematch, straight after its scene (MAX-132)
+    });
   }
   const open = (keys, fn) => { K.go(null, null, () => { ui.show('scene'); run(keys, fn); }); return true; };
 
   /** A ticket was picked (MAX-123): the road changes, the option is found for good, friendship points are paid the first time only (choices.md 8.2). */
   function pick(node, o) {
-    const b = book(), f = node.choice + '.' + o.id, first = !b.found[f]; b.picks[node.choice] = o.id; b.found[f] = 1;
+    const b = book(), f = node.choice + '.' + o.id, first = !b.found[f]; b.picks[node.choice] = o.id; b.found[f] = 1; rival = o.duel || null;
     if (first && o.bond && MAX.bonds) { const st = MAX.save.get('bonds'); if (st && st.pts) for (const [who, n] of Object.entries(o.bond)) if (MAX.BONDS && MAX.BONDS[who]) st.pts[who] = (st.pts[who] || 0) + n; }
     MAX.save.commit(); if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
   }
@@ -90,7 +93,9 @@
     if (d.endless || !(d.starsN > 0)) return fn(); const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === '4-2-post' ? ['4-2-post', '@ending'] : [key]);
     if (next && !next.endless) list.push(preOf(next)); const keys = list.filter((k, i) => list.indexOf(k) === i && (k === '@ending' ? due('4-2-post') : due(k)));
     if (keys.length && d.shift === 2) try { MAX.audio.music('results'); } catch (e) { /* audio is optional */ }
-    return keys.length ? open(keys, fn) : fn();
+    const on = () => (keys.length ? open(keys, fn) : fn());
+    if (d.shift === 2 && keys.includes(`boss-${d.world}-down`) && MAX.showdown) { MAX.showdown.finisher(d.world, on); return true; } // the finishing move, before the boss's last word (MAX-132)
+    return on();
   }
   /** Something on the map has to come before the next shift (the dare): then leaving the results goes to the map. */
   const mapFirst = [], toMap = (d) => mapFirst.some((f) => f(d));

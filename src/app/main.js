@@ -66,10 +66,12 @@ import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
 import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
+import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
 import '../modes/doris-delivery/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=doris
 import '../modes/mangia/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=mangia
+import '../modes/showdown/index.js'; // MAX-132, the finishing move of a boss fight, opened by ui/showdown.js, or with ?mode=showdown
 import './build-tag.js';

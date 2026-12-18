@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
-import { playMini } from './minis-player.mjs';
+import { playMini, playShowdown } from './minis-player.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -447,6 +447,22 @@ await step('mini-games: Brenda asks after 2-1 and DORIS DELIVERY is played to it
   return 'DORIS DELIVERY ' + r.score + ' points, ' + r.rank;
 });
 
+// =============== RIVAL REMATCH (MAX-132): pick "Rematch!" in Brenda's last word, play the short duel on COOK with real keys, hear her line ===============
+await step('rematch: ticket 3 in boss-0-down makes Brenda a rival, the SHOWDOWN plays on COOK with the space bar, her line follows, the result is kept', async () => {
+  const p = await newSession(); await p.evaluate(() => { const S = MAX.STORY, st = MAX.save.get('story'), d = MAX.save.get('stars'), end = S.order.indexOf('boss-0-in'); S.order.forEach((k, i) => { if (i <= end) st.seen[k] = 1; }); st.seen.dare = 1; for (let b = 0; b < 3; b++) d['0-' + b] = 2; MAX.save.set('difficulty', 'cook'); MAX.save.commit();
+    MAX.ui.kit.go(null, null, () => { MAX.ui.show('scene'); MAX.story.run(['boss-0-down'], () => MAX.ui.go('map')); }); }); // set-up only: the scene a cleared boss plays
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'her last word');
+  for (let n = 0; n < 80 && !(await p.evaluate(() => MAX.modes.running)); n++) { const ch = await p.evaluate(() => MAX.vn.choice); if (ch) { if (ch.ready) { await press(p, 'Digit3'); } } else if (await p.evaluate(() => MAX.vn.active && !MAX.ui.kit.wiping())) await press(p, 'Space'); await p.waitForTimeout(250); }
+  must(await p.evaluate(() => MAX.save.get('story').picks.stool === 'race'), 'ticket 3 was not the rematch');
+  const r = await playShowdown(p, { snap: (n) => snap(p, 'rematch-' + n), late: 60 }); must(r && r.bites.length === 3 && r.maxes >= 2, 'a sharp thumb on COOK: ' + JSON.stringify(r));
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'her line after the rematch'); await p.waitForTimeout(1200); await snap(p, 'rematch-line');
+  const said = await p.evaluate(() => MAX.vn.history.filter(Boolean).map((h) => h.text).join('|')); must(/short-order kid|dust/.test(said), 'her line never came: ' + said.slice(-200));
+  for (let n = 0; n < 40 && (await p.evaluate(() => MAX.vn.active)); n++) { await press(p, 'Space'); await p.waitForTimeout(250); }
+  await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'the map');
+  const k = await p.evaluate(() => MAX.save.get('story').duels.brenda); must(k === (r.won ? 'win' : 'lose'), 'kept ' + k + ' for ' + JSON.stringify(r)); await p.close();
+  return 'rematch ' + r.rank + ' (' + r.bites + '), kept as ' + k;
+});
+
 // =============== THE STORY, from a fresh save, with real keys ===============
 await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, next shift: never interleaved (MAX-120), bosses too', async () => {
   const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
@@ -454,15 +470,16 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   const way = () => p.evaluate(() => window.__screens.splice(0).filter((x) => x !== 'word').join(' ')); // a friend's word is the Regulars' test
   must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'story', 'a new save is not on STORY');
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
-  must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [];
+  must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [], fin = null;
   // what the player sees from the end of each shift to the start of the next one, and the scenes on the way
-  const want = [['0-0-post', '0-1-pre'], ['0-1-post'], ['boss-0-down', '0-2-post', '1-0-pre']], order = ['shift results scene draft shift', 'shift results scene draft map dare duel dare map scene shift', 'shift results scene draft shift'];
+  const want = [['0-0-post', '0-1-pre'], ['0-1-post'], ['boss-0-down', '0-2-post', '1-0-pre']], order = ['shift results scene draft shift', 'shift results scene draft map dare duel dare map scene shift', 'shift results showdown scene draft shift'];
   for (let s = 0; s < 3; s++) {
     await waitFor(p, () => MAX.ui.cardWaits, null, 8000, 'the shift card to wait'); await p.waitForTimeout(2500); must(await p.evaluate(() => MAX.ui.cardWaits), 'the shift card went by itself'); await snap(p, 's' + (s + 1) + '-card');
     await waitGo(p); const g0 = Date.now(); await way();
     await play(p, { maxMs: 200000 }); await waitFor(p, () => MAX.ui.screen === 'results' || MAX.vn.active, null, 30000, 'the end of the shift'); times.push(Math.round((Date.now() - g0) / 1000));
     must(!(await talking(p)), 'a scene came before the results of 1-' + (s + 1)); const r = await p.evaluate(() => ({ stars: MAX.ui.data.starsN })); must(r.stars > 0, 'STORY lost a shift'); await p.waitForTimeout(4200); await snap(p, 's' + (s + 1) + '-results');
-    await press(p, 'Enter'); const keys = await readAll(p, s === 1 ? 'mouse' : 'key'); must(keys.join() === want[s].join(), 'scenes ' + keys + ', wanted ' + want[s]);
+    await press(p, 'Enter'); if (s === 2) { const f = await playShowdown(p, { snap: (n) => snap(p, 'showdown-' + n), late: 400 }); must(f && f.won && f.bites.length === 3, 'the finishing move on STORY: ' + JSON.stringify(f)); fin = f; } // MAX-132: a late thumb still feeds her on STORY
+    const keys = await readAll(p, s === 1 ? 'mouse' : 'key'); must(keys.join() === want[s].join(), 'scenes ' + keys + ', wanted ' + want[s]);
     await toDraft(p); await p.waitForTimeout(1600); await snap(p, 's' + (s + 1) + '-draft'); await press(p, 'Digit2');
     if (s === 1) {
       await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'map'); await waitFor(p, () => MAX.ui.screen === 'dare', null, 6000, 'the dare'); await p.waitForTimeout(1800); await snap(p, 's2-dare'); await press(p, 'Enter'); const won = await duel(p); await waitFor(p, () => MAX.ui.screen === 'dare' && ['win', 'lose'].includes(MAX.ui.data.say), null, 5000, 'her last word'); must((await p.evaluate(() => MAX.ui.data.say)) === (won ? 'win' : 'lose'), 'wrong last word'); await p.waitForTimeout(1500); await snap(p, 's2-dare-after'); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map after the dare'); await p.waitForTimeout(1800); must((await screen(p)) === 'map', 'she dared twice');
@@ -474,7 +491,7 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   const got = await seen(), need = ['intro', ...want[0], ...want[1], 'dare', 'boss-0-in', ...want[2]];
   must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));
   must((await p.evaluate(() => window.__scenes)) === 8, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 9, 'the story did not survive a reload'); await p.close();
-  return `goal known after ${sec} s, shifts took ${times.join('/')} s on STORY, 8 scenes, ${losses} lost`;
+  return `goal known after ${sec} s, shifts took ${times.join('/')} s on STORY, 8 scenes, ${losses} lost, finishing move ${fin.rank} (${fin.bites})`;
 });
 
 // =============== CHOICES HAVE CONSEQUENCES (MAX-123): real keys through the first choice, then it is remembered ===============
