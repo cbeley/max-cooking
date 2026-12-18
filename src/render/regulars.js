@@ -82,7 +82,7 @@
     if (!o.special) return;
     if (o.state === 'wait' && !o.recipe) story(c, o);
     if ((o.state === 'wait' || (o.state === 'enter' && o.x === o.tx)) && pills[o.special]) pills[o.special](c, o, o.x + PX);
-    if (o.line) speech(c, o.line, o.x + 6, 160, { left: o.slot >= 3 });
+    if (o.line) speech(c, o.line, o.x - 4, 160, { left: true }); // left of the head: the order bubble is on the right
     if (o.line2) speech(c, o.line2, o.x - 52, 168, { left: true, fill: '#ffe1ec' });
   }
 
