@@ -28,7 +28,7 @@ export const LINES = { start: 'You look THIN. Open. MANGIA!', salad: 'WHO PUT VE
 function fling(g, kind) {
   const r = g.rng, last = g.food.length ? g.food[g.food.length - 1].tx : g.x, far = lerp(260, 620, ramp(g)); // the next one lands within reach of the last one: running, not teleporting
   let tx = last + (r() * 2 - 1) * far; tx = Math.max(SIDES[0] + 20, Math.min(SIDES[1] - 20, tx)); if (kind === 'timpano') tx = g.x < 800 ? 1100 : 500;
-  const T = kind === 'timpano' ? 2.6 : lerp(1.7, 1.15, ramp(g)) * (0.9 + r() * 0.2), x0 = SPOON.x + (r() - 0.5) * 80, y0 = SPOON.y;
+  const T = kind === 'timpano' ? 2.6 : lerp(1.7, 1.15, ramp(g)) * (0.9 + r() * 0.2) * (g.help ? 1 : 0.8), x0 = SPOON.x + (r() - 0.5) * 80, y0 = SPOON.y;
   g.food.push({ kind, x: x0, y: y0, vx: (tx - x0) / T, vy: (MOUTH - y0 - 0.5 * GRAV * T * T) / T, t: 0, T, tx, spin: (r() - 0.5) * 12, id: g.thrown++ }); g.fling = 1;
 }
 function pick(g) { const r = g.rng(); return r < 0.1 ? 'salad' : r < 0.4 ? 'dumpling' : r < 0.65 ? 'meatball' : r < 0.85 ? 'bread' : 'tomato'; }
@@ -38,7 +38,7 @@ export function act(g, k, down) { if (k === 'l' || k === 'r') g.keys[k] = down; 
 export function tick(g, dt) {
   const ph = clock(g, dt, PLAY); agePops(g, dt); sparks(g, dt); g.sayT += dt; g.chomp = Math.max(0, g.chomp - dt * 3); g.fling = Math.max(0, g.fling - dt * 3);
   for (const s of g.splats) s.t += dt; g.splats = g.splats.filter((s) => s.t < 1.2);
-  if (ph === 'end') { g.result = { score: g.score, caught: g.caught, missed: g.missed, salad: g.salad, best: g.best, rank: rank(g.score), won: g.score >= 24 }; return; }
+  if (ph === 'end') { g.result = { score: g.score, caught: g.caught, missed: g.missed, salad: g.salad, best: g.best, rank: rank(g.score), won: g.score >= 60 }; return; }
   if (g.phase === 'intro' && g.introT > 0.3 && !g.says) shout(g, LINES.start);
   // Max runs: quick to start, quick to stop, never slides past what you meant
   const dir = (g.keys.r ? 1 : 0) - (g.keys.l ? 1 : 0), want = g.phase === 'play' ? dir * RUN : 0; g.v += Math.max(-ACC * dt, Math.min(ACC * dt, want - g.v)); if (!dir) g.v *= Math.pow(0.0001, dt);
@@ -53,8 +53,8 @@ export function tick(g, dt) {
   for (const f of g.food) {
     if (f.done) { f.done += dt; continue; } f.t += dt; f.x += f.vx * dt; f.vy += GRAV * dt; f.y += f.vy * dt; if (f.t < f.T) continue; f.x = f.tx; f.y = MOUTH; f.done = 0.001;
     const pts = KINDS[f.kind]; if (Math.abs(f.x - g.x) < reach(g, f)) {
-      f.caught = true; g.chomp = 1; if (!pts) { g.salad++; shout(g, LINES.salad); pop(g, 'BLEH', g.x, MOUTH - 150, '#8ee53f', 48); continue; }
-      g.score += pts; g.caught++; g.combo++; g.best = Math.max(g.best, g.combo); g.belly = Math.min(1, g.belly + (f.kind === 'timpano' ? 0.35 : 0.03)); pop(g, f.kind === 'timpano' ? '+5 TIMPANO!' : g.combo > 2 ? 'x' + g.combo : 'MMF!', g.x, MOUTH - 160, '#ffd42e', f.kind === 'timpano' ? 70 : 46); burst(g, g.x, MOUTH - 40, f.kind === 'timpano' ? 40 : 10, ['#ff3b3b', '#fff6e0', '#8ee53f', '#ffd42e']);
+      f.caught = true; g.chomp = 1; if (!pts) { g.salad++; g.combo = 0; shout(g, LINES.salad); pop(g, 'BLEH', g.x, MOUTH - 150, '#8ee53f', 48); continue; } // a leaf breaks the streak: dodge it
+      g.combo++; const got = pts + (g.combo >= 10 ? 2 : g.combo >= 5 ? 1 : 0); g.score += got; g.caught++; g.best = Math.max(g.best, g.combo); g.belly = Math.min(1, g.belly + (f.kind === 'timpano' ? 0.35 : 0.03)); pop(g, f.kind === 'timpano' ? '+' + got + ' TIMPANO!' : g.combo > 4 ? '+' + got : 'MMF!', g.x, MOUTH - 160, '#ffd42e', f.kind === 'timpano' ? 70 : 46); burst(g, g.x, MOUTH - 40, f.kind === 'timpano' ? 40 : 10, ['#ff3b3b', '#fff6e0', '#8ee53f', '#ffd42e']);
       if (g.combo === 5) shout(g, LINES.five); else if (g.combo === 10) shout(g, LINES.ten); else if (g.combo === 20) shout(g, LINES.twenty); else if (g.caught === 15) shout(g, LINES.big);
     } else { if (pts) { g.missed++; if (g.combo >= 4 || g.missed === 1) shout(g, LINES.floor); g.combo = 0; } g.splats.push({ x: f.x, kind: f.kind, t: 0 }); }
   }
@@ -62,4 +62,4 @@ export function tick(g, dt) {
 }
 
 /** What the stamp says. */
-export function rank(n) { return n >= 40 ? 'FULL. FULL FULL.' : n >= 30 ? 'NONNA APPROVES' : n >= 18 ? 'STILL A BIT THIN' : n >= 6 ? 'NEEDS FEEDING' : 'SKIN AND BONES'; }
+export function rank(n) { return n >= 85 ? 'FULL. FULL FULL.' : n >= 60 ? 'NONNA APPROVES' : n >= 35 ? 'STILL A BIT THIN' : n >= 12 ? 'NEEDS FEEDING' : 'SKIN AND BONES'; }

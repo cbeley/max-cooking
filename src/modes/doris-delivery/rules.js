@@ -18,7 +18,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 export function newGame(o = {}) {
   return { t: 0, phase: 'intro', introT: 0, left: PLAY, help: o.help !== false, rival: !!o.rival, rng: rng(o.seed || 1), speed: SPEED[0], road: 0, next: 0.9, cool: 0,
-    tables: [], plates: [], hits: 0, thrown: 0, passed: 0, combo: 0, best: 0, shake: 0, arm: 0, says: null, sayT: 0, bits: [], pops: [], result: null, n: 0 };
+    tables: [], plates: [], hits: 0, fed: 0, thrown: 0, passed: 0, combo: 0, best: 0, shake: 0, arm: 0, says: null, sayT: 0, bits: [], pops: [], result: null, n: 0 };
 }
 const ramp = (g) => Math.min(1, (PLAY - g.left) / PLAY);
 
@@ -47,7 +47,7 @@ export function act(g, k, down) { if (down && k === 'a') throwPlate(g); }
 
 export function tick(g, dt) {
   const ph = clock(g, dt, PLAY); agePops(g, dt); sparks(g, dt); g.sayT += dt; g.shake = Math.max(0, g.shake - dt * 4); g.arm = Math.max(0, g.arm - dt * 4);
-  if (ph === 'end') { const score = g.hits; g.result = { score, hits: g.hits, thrown: g.thrown, best: g.best, rank: rank(score), won: score >= 14 }; return; }
+  if (ph === 'end') { const score = g.hits; g.result = { score, hits: g.hits, fed: g.fed, thrown: g.thrown, best: g.best, rank: rank(score), won: score >= 50 }; return; }
   if (g.phase === 'intro' && g.introT > 0.4 && !g.says) shout(g, LINES.start);
   const v = g.phase === 'play' ? lerp(SPEED[0], SPEED[1], ramp(g)) : g.phase === 'intro' ? SPEED[0] * 0.5 : SPEED[0] * 0.3; g.speed = v; g.road += v * dt;
   for (const t of g.tables) { t.x -= v * dt; t.t += dt; if (t.fed) t.fed += dt; }
@@ -56,7 +56,7 @@ export function tick(g, dt) {
   if (g.phase === 'play') { g.cool -= dt; g.next -= dt; if (g.next <= 0) { spawn(g); g.next = lerp(GAP[0], GAP[1], ramp(g)) * (0.8 + g.rng() * 0.4); } }
   for (const p of g.plates) {
     p.t += dt; p.tx -= v * dt; if (p.t < FLIGHT || p.done) continue; p.done = 1; const n = nearest(g, p.tx);
-    if (n.t && n.d < reach(g)) { const tb = n.t; tb.fed = 0.001; const pts = tb.goose ? 2 : 1; g.hits += pts; g.combo++; g.best = Math.max(g.best, g.combo); g.shake = 0.5; pop(g, tb.goose ? 'HONK! +2' : g.combo > 2 ? 'x' + g.combo + '!' : '+1', tb.x, ROAD - 230, tb.goose ? '#fff' : '#ffd42e', g.combo > 4 ? 60 : 46); burst(g, tb.x, ROAD - 120, 14, ['#ff2f7e', '#ffd42e', '#2fd6ff', '#8ee53f']); p.hit = 1;
+    if (n.t && n.d < reach(g)) { const tb = n.t; tb.fed = 0.001; g.combo++; const pts = (tb.goose ? 2 : 1) + (g.combo >= 10 ? 2 : g.combo >= 5 ? 1 : 0); g.hits += pts; g.fed++; // a streak pays: no miss in five, a bonus plate each g.best = Math.max(g.best, g.combo); g.shake = 0.5; pop(g, (tb.goose ? 'HONK! ' : '') + '+' + pts, tb.x, ROAD - 230, tb.goose ? '#fff' : '#ffd42e', g.combo > 4 ? 60 : 46); burst(g, tb.x, ROAD - 120, 14, ['#ff2f7e', '#ffd42e', '#2fd6ff', '#8ee53f']); p.hit = 1;
       if (tb.goose) shout(g, LINES.goose); else if (g.combo === 5) shout(g, LINES.five); else if (g.combo === 10) shout(g, LINES.ten); else if (g.combo === 15) shout(g, LINES.fifteen); }
     else { p.miss = 1; if (g.combo >= 3) shout(g, LINES.miss); g.combo = 0; pop(g, 'SPLAT', p.tx, ROAD - 60, '#fff6e0', 36); }
   }
@@ -64,4 +64,4 @@ export function tick(g, dt) {
 }
 
 /** What the stamp says. */
-export function rank(n) { return n >= 30 ? 'KING OF THE ROAD' : n >= 22 ? 'TEN-FOUR, GOOD BUDDY' : n >= 14 ? 'ROAD WARRIOR' : n >= 6 ? 'LEARNER\'S PERMIT' : 'SCENIC ROUTE'; }
+export function rank(n) { return n >= 75 ? 'KING OF THE ROAD' : n >= 50 ? 'TEN-FOUR, GOOD BUDDY' : n >= 28 ? 'ROAD WARRIOR' : n >= 10 ? 'LEARNER\'S PERMIT' : 'SCENIC ROUTE'; }

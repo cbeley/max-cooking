@@ -73,7 +73,7 @@ function ring(c, g) {
   c.restore();
 }
 function hud(c, g) {
-  timeBar(c, g, PLAY); rr(c, 1270, 10, 310, 92, 24, '#fff6e0', 6); say(c, 'PLATES', 1350, 56, 30, { fill: OUT, lw: 0 }); say(c, String(g.hits), 1500, 56, 66, { fill: '#ff2f7e' });
+  timeBar(c, g, PLAY); rr(c, 1270, 10, 310, 92, 24, '#fff6e0', 6); say(c, 'POINTS', 1350, 56, 30, { fill: OUT, lw: 0 }); say(c, String(g.hits), 1500, 56, 66, { fill: '#ff2f7e' });
   if (g.combo > 1) say(c, 'COMBO x' + g.combo, 1425, 136, 40 + min(20, g.combo * 2), { fill: '#ffd42e' });
   if (g.says && g.sayT < 2.2 && g.phase !== 'intro') bubble(c, g.says, 820, 290, 660, 420, g.sayT, { size: 34, max: 620 });
 }
@@ -85,7 +85,7 @@ function intro(c, g) {
 export function draw(c, g) {
   const s = g.shake * 10; c.save(); c.translate(sin(g.t * 83) * s, cos(g.t * 97) * s);
   sky(c, g); road(c, g); for (const tb of g.tables) table(c, g, tb); ring(c, g); doris(c, g); plates(c, g); drawBits(c, g); drawPops(c, g); c.restore(); hud(c, g); intro(c, g);
-  if (g.result) stamp(c, g, g.result.rank, g.result.hits + ' breakfasts delivered!' + (g.result.best > 4 ? '  Best combo ' + g.result.best : ''), '#ff2f7e');
+  if (g.result) stamp(c, g, g.result.rank, g.result.fed + ' breakfasts, ' + g.result.score + ' points!' + (g.result.best > 4 ? '  Best combo ' + g.result.best : ''), '#ff2f7e');
 }
 /** The game's sounds: its own effects, through the game's mixer. */
 const sfx = (n, o) => { try { M().audio.sfx(n, o); } catch (e) { /* audio is optional */ } };

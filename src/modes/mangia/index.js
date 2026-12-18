@@ -61,7 +61,7 @@ function help(c, g) {
   c.lineWidth = 8; c.strokeStyle = on ? '#8ee53f' : '#ffd42e'; c.beginPath(); c.ellipse(g.aim, y - 30, 60, 14, 0, 0, PI * 2); c.stroke();
 }
 function hud(c, g) {
-  timeBar(c, g, PLAY); rr(c, 1270, 10, 310, 92, 24, '#fff6e0', 6); say(c, 'BITES', 1340, 56, 30, { fill: OUT, lw: 0 }); say(c, String(g.score), 1495, 56, 66, { fill: '#ff3b3b' });
+  timeBar(c, g, PLAY); rr(c, 1270, 10, 310, 92, 24, '#fff6e0', 6); say(c, 'POINTS', 1345, 56, 30, { fill: OUT, lw: 0 }); say(c, String(g.score), 1495, 56, 66, { fill: '#ff3b3b' });
   if (g.combo > 1) say(c, 'COMBO x' + g.combo, 1425, 136, 40 + min(20, g.combo * 2), { fill: '#ffd42e' });
   if (g.says && g.sayT < 2.2 && g.phase !== 'intro') bubble(c, g.says, 470, 250, 690, 290, g.sayT, { size: 36, max: 560 });
 }
@@ -74,7 +74,7 @@ export function draw(c, g) {
   room(c, g); nonna(c, g);
   for (const s of g.splats) { c.globalAlpha = max(0, 1 - s.t / 1.2); c.fillStyle = s.kind === 'salad' ? '#2fae4a' : '#ff3b3b'; c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2, r = (i % 2 ? 26 : 50) * (1 + s.t * 0.4); c.lineTo(s.x + cos(a) * r, FLOOR + 30 + sin(a) * r * 0.3); } c.fill(); c.globalAlpha = 1; }
   help(c, g); max_(c, g); for (const f of g.food) food(c, f.kind, f.x, f.y, f.kind === 'timpano' ? 1 : 1.1, f.t * f.spin); drawBits(c, g); drawPops(c, g); hud(c, g); intro(c, g);
-  if (g.result) stamp(c, g, g.result.rank, g.result.score + ' bites' + (g.result.salad ? ', ' + g.result.salad + ' salad (shame)' : '') + (g.result.best > 4 ? ', best combo ' + g.result.best : ''), '#ff3b3b');
+  if (g.result) stamp(c, g, g.result.rank, g.result.caught + ' bites, ' + g.result.score + ' points' + (g.result.salad ? ', ' + g.result.salad + ' salad (shame)' : '') + (g.result.best > 4 ? ', best combo ' + g.result.best : ''), '#ff3b3b');
 }
 const sfx = (n, o) => { try { M().audio.sfx(n, o); } catch (e) { /* audio is optional */ } };
 function heard(g) {
