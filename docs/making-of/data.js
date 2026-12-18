@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "413",
+   "value": "424",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "446",
+   "value": "449",
    "label": "story points done",
    "small": "of 649 on the board"
   },
   {
-   "value": "93",
+   "value": "95",
    "label": "issues closed",
-   "small": "45 still open"
+   "small": "43 still open"
   },
   {
    "value": "9",
@@ -45,7 +45,7 @@ window.MAKING_OF = {
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "5.9",
+    "value": "6",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,19 +55,19 @@ window.MAKING_OF = {
     "small": "from Monday 2:20 AM to Wednesday 6:22 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "15",
+    "value": "16",
     "label": "times we ran dry and came back",
-    "small": "16 bursts of cooking, 15 naps in between, 15 glorious comebacks"
+    "small": "17 bursts of cooking, 16 naps in between, 16 glorious comebacks"
    },
    {
-    "value": "48 min",
+    "value": "31 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 712,
-   "nap": 8507
+   "cook": 772,
+   "nap": 8702
   },
   "log": [
    {
@@ -193,9 +193,17 @@ window.MAKING_OF = {
    {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
-    "mins": 68,
-    "commits": 15,
-    "last": "Release: the promo page (MAX-112)",
+    "mins": 104,
+    "commits": 21,
+    "last": "MAX-138 (part): room for the grown PLAY button, and the fine print paints above its fire glow",
+    "napAfter": 195
+   },
+   {
+    "start": "2026-12-18 12:52",
+    "startAt": 29959972,
+    "mins": 24,
+    "commits": 5,
+    "last": "golden: press past the waiting shift card, so the browser pictures run again",
     "napAfter": null
    }
   ]
