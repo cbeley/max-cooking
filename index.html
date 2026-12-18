@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T16:28Z cebf306"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-18T16:55Z 42adeff"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -12,23 +12,38 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 2;
+		const VERSION = 3;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
-		const MIGRATE = { 
-		/** 2: the Regulars (MAX-082). Friendship starts empty; nothing else moves. */
-1: (s) => Object.assign({}, s, {
-			version: 2,
-			bonds: {
-				pts: {},
-				opened: {},
-				found: {},
-				seat: "",
-				looks: {},
-				title: ""
+		const MIGRATE = {
+			/** 2: the Regulars (MAX-082). Friendship starts empty; nothing else moves. */
+			1: (s) => Object.assign({}, s, {
+				version: 2,
+				bonds: {
+					pts: {},
+					opened: {},
+					found: {},
+					seat: "",
+					looks: {},
+					title: ""
+				}
+			}),
+			/** 3: choices have consequences (MAX-123). The story book gains picks, found, endings, cook and duels; a save mid-campaign stays on the canon road. */
+			2: (s) => {
+				const st = s.story && typeof s.story === "object" && !Array.isArray(s.story) ? s.story : {};
+				return Object.assign({}, s, {
+					version: 3,
+					story: Object.assign({}, st, {
+						picks: {},
+						found: {},
+						endings: {},
+						cook: {},
+						duels: {}
+					})
+				});
 			}
-		}) };
+		};
 		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
 		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 		const num = (v) => typeof v === "number" && isFinite(v);
@@ -68,7 +83,12 @@
 			},
 			story: {
 				seen: {},
-				met: {}
+				met: {},
+				picks: {},
+				found: {},
+				endings: {},
+				cook: {},
+				duels: {}
 			},
 			bonds: {
 				pts: {},
@@ -159,7 +179,12 @@
 			const st = obj(s.story) ? s.story : {};
 			d.story = Object.assign(table(st, (v) => v), {
 				seen: table(st.seen, yes),
-				met: table(st.met, yes)
+				met: table(st.met, yes),
+				picks: table(st.picks, word),
+				found: table(st.found, flag),
+				endings: table(st.endings, flag),
+				cook: table(st.cook, (v) => num(v) ? v : word(v)),
+				duels: table(st.duels, (v) => /^(win|lose|skip)$/.test(v) ? v : null)
 			});
 			d.bonds = cleanBonds(s.bonds);
 			return d;
@@ -1207,12 +1232,7 @@
 			cast: {},
 			scenes: {},
 			barks: {},
-			finale: [
-				"4-2-post",
-				"ending-second",
-				"ending-regulars",
-				"ending"
-			]
+			finale: []
 		};
 		const cast = (id, name, title, color, art, voice) => {
 			S.cast[id] = {
@@ -1223,19 +1243,35 @@
 				art
 			};
 		};
+		const line = (l) => {
+			if (typeof l !== "string") return l;
+			const m = l.match(/^(\w+) (\w+)(?: \[([^\]]*)\])?: ([\s\S]+)$/);
+			return m ? Object.assign({
+				who: m[1],
+				mood: m[2],
+				text: m[4]
+			}, stage(m[3])) : {
+				who: "?",
+				mood: "?",
+				text: l
+			};
+		};
 		const scene = (key, ...lines) => {
-			S.scenes[key] = lines.map((l) => {
-				const m = l.match(/^(\w+) (\w+)(?: \[([^\]]*)\])?: ([\s\S]+)$/);
-				return m ? Object.assign({
-					who: m[1],
-					mood: m[2],
-					text: m[4]
-				}, stage(m[3])) : {
-					who: "?",
-					mood: "?",
-					text: l
-				};
-			});
+			S.scenes[key] = lines.map(line);
+		};
+		const choice = (id, kind, ask, ...options) => ({
+			choice: id,
+			kind,
+			ask,
+			options
+		});
+		const opt = (id, label, fx, ...lines) => {
+			const ls = lines.map(line);
+			return Object.assign({
+				id,
+				label,
+				who: ls[0] && ls[0].who
+			}, fx, { lines: ls });
 		};
 		/** 'look:apron close' -> { look: 'apron', close: true } */
 		const stage = (s) => Object.fromEntries((s || "").split(" ").filter(Boolean).map((q) => {
@@ -1259,44 +1295,245 @@
 		cast("dennis", "Dennis", "A Robot Named Dennis", "#3fb4d8", "customer:robot", "Deadpan, precise, accidentally profound.");
 		cast("loin", "Sir Loin", "Knight of the Gravy Quest", "#d8a020", "customer:knight", "Full trumpets at all times. Notices nothing.");
 		cast("mayor", "Mayor Mittens", "Will Sign Anything", "#e8752a", "customer:cat", "Smooth politician until he sees string.");
-		scene("intro", "max happy [show:burger]: One more second. One more second...", "rosa neutral: Max. That burger is starting to glow.", "encora tipsy [close]: WHO CALLS ME? And why am I in a fridge?", "encora smug: Encora, Goddess of Seconds! \"One more second\" is a prayer, darling. You rang!", "encora sad [show:minnie]: Minnie Mum hid my five stove knobs. She wants every flame in the world on LOW!", "max shocked: No flames? No BURGERS? What do I DO?", "encora happy [show:geese]: FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!", "bandit shocked: That is two geese.");
-		scene("0-0-post", "ethel happy: Two burgers, dear. One for me, one for my Gerald.", "max neutral: Is Gerald running late?", "ethel neutral: Three years now. He never could read a clock.", "rosa sad: ...Extra fries for Gerald. On the house.", "gerald happy: Oh, lovely! Thank you!", "baron shocked: Did anyone else feel a grateful breeze?");
-		scene("0-1-pre", "minnie neutral: Good morning, dear. Half a glass of water, please. Not too wet.", "max happy: Try the burger! We take it RIGHT to the edge!", "minnie sad: I am sure you do. And who is standing near the edge, dear?", "minnie happy [show:biscuit]: Have a free Just Enough biscuit. You will never want anything again.", "bandit shocked: I stole one. I have put it BACK. Ask me how often I do that.", "rosa neutral: Why is our goddess hiding in the flour?", "encora tipsy: I am not hiding. I am breaded.");
-		scene("0-1-post", "encora sad: Right. Confession. The small beige lady with the biscuit? THAT was Minnie Mum.", "max shocked: I gave her the WINDOW SEAT!", "encora neutral [show:stove]: She wants the Great Stove. It lights every flame there is. Your sun? Back left burner.", "max shocked: She is going to turn down the SUN?", "rosa angry: Not on my shift. Where did she hide the knobs?", "encora neutral [show:knobs]: With the five hungriest creatures alive. Who would dare ask for them back?", "baron shocked: The soup is trembling. Either thunder, or a very large truck.");
-		scene("boss-0-in", "brenda angry: BREAKER BREAKER! Table for one! Bring me the menu! ALL of the menu!", "max shocked: She is eating the parking lot!", "brenda sad: I had one little beige biscuit. Now nothing fills me up. NOTHING!", "encora neutral: It switches off \"full\", the wicked thing. And there is my knob, on her keys!", "bandit smug: So we rob her.", "rosa neutral: So we FEED her. Aprons on.");
-		scene("boss-0-down", "brenda love: Well, butter my axle. I am full.", "max happy: When did you last eat with somebody?", "brenda sad: I was nine. Me and Dad, two stools. Since then it has been table for one.", "rosa neutral: Bandit. Get the lady a second stool.", "bandit shocked: I am SITTING on the... fine. FINE. Here.", "brenda love: Do not look at me. The moustache is leaking.");
-		scene("0-2-post", "brenda happy [show:knob]: One stove knob, as promised! Was using it as a hood ornament.", "max happy: One down, four to go! How do we reach the others?", "brenda smug: Meet Doris. Eighteen wheels. She can go anywhere. ANYWHERE.", "baron neutral: Even up the garden steps, I notice.", "encora tipsy: Road trip! I shall bless the engine!", "brenda shocked: Why do I have two steering wheels?", "encora tipsy: Everything I do comes out twice. It is a condition. Or a gift. Or gravy.");
+		scene("intro", "max happy [show:burger]: One more second. One more second...", "rosa neutral: Max. That burger is starting to glow.", "encora tipsy [close]: WHO CALLS ME? And why am I in a fridge?", "encora smug: Encora, Goddess of Seconds! \"One more second\" is a prayer, darling. You rang!", "encora sad [show:minnie]: Minnie Mum hid my five stove knobs. She wants every flame in the world on LOW!", "max shocked: No flames? No BURGERS? What do I DO?", "encora happy: FEED everybody! Win back my knobs! And for luck, a blessing. Geese?", choice("goose", "say", "For luck", opt("one", "One goose, please.", { toast: "The geese will remember that." }, "max happy: One goose, please?", "encora happy [show:geese]: ONE perfect goose!", "bandit shocked: That is two geese."), opt("two", "Could I get two?", {
+			add: { geese: 2 },
+			toast: "The geese will remember that. All four."
+		}, "max happy: Could I get two?", "encora happy [show:geese]: TWO perfect geese!", "bandit shocked: That is four geese. Why is it always geese?"), opt("none", "No geese. Thank you.", { toast: "Encora heard that twice." }, "max neutral: No geese. Thank you.", "encora smug [show:geese]: Modest! I love it. One tiny goose.", "bandit shocked: Still two geese.")));
+		scene("0-0-post", "ethel happy: Two burgers, dear. One for me, one for my Gerald.", "max neutral: Is Gerald running late?", "ethel neutral: Three years now. He never could read a clock.", choice("ethel", "tag", "Who answers Ethel?", opt("rosa", "...Extra fries.", {
+			bond: {
+				rosa: 2,
+				ethel: 2
+			},
+			toast: "Rosa will remember that. She remembers."
+		}, "rosa sad: ...Extra fries for Gerald. On the house."), opt("baron", "Madam. Allow me.", {
+			bond: {
+				baron: 2,
+				ethel: 2
+			},
+			toast: "Gerald felt that. A warm little draught."
+		}, "baron neutral: Then we shall keep his seat warm, madam. Sir, your chair.", "ethel happy: Oh, he will like you. He likes a man who does chairs."), opt("bandit", "Two burgers. One wallet.", {
+			bond: {
+				bandit: 2,
+				ethel: 2
+			},
+			toast: "Bandit has opened a case file."
+		}, "bandit neutral: Two burgers, one wallet, one invisible husband. Classic.", "ethel happy: He is not invisible, dear. Just shy.")), "gerald happy: Oh, lovely! Thank you!", "baron shocked: Did anyone else feel a grateful breeze?");
+		scene("0-1-pre", "minnie neutral: Good morning, dear. Half a glass of water, please. Not too wet.", "max happy: Try the burger! We take it RIGHT to the edge!", "minnie sad: I am sure you do. And who is standing near the edge, dear?", "minnie happy [show:biscuit]: Have a free Just Enough biscuit. You will never want anything again.", choice("biscuit", "do", "A free biscuit", opt("pocket", "SAVE IT FOR LATER", {
+			add: { warmth: 1 },
+			toast: "Minnie Mum noticed. She notices everything."
+		}, "max happy: Thanks! I will save it for later!", "minnie happy: Later. How sensible. Most people say \"now\", dear."), opt("ate", "EAT IT", {
+			add: { warmth: 1 },
+			toast: "You feel... fine. Just fine."
+		}, "max neutral: Crunch. ...That will do.", "rosa shocked: Max has never said \"that will do\" in his LIFE.", "minnie happy: There. Is that not restful?"), opt("no", "No thanks! I want EVERYTHING.", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. From the flour."
+		}, "max happy: No thanks! I want EVERYTHING. Twice!", "minnie sad: Of course you do, dear. They always do.", "encora tipsy: (from inside the flour) Ooh. I LIKE him.")), "bandit shocked: I stole one. I have put it BACK. Ask me how often I do that.", "rosa neutral: Why is our goddess hiding in the flour?", "encora tipsy: I am not hiding. I am breaded.");
+		scene("0-1-post", "max happy [if:biscuit=ate]: Rosa made me eat nine fries. I am HUNGRY again!", "encora sad: Right. Confession. The small beige lady with the biscuit? THAT was Minnie Mum.", choice("windowseat", "say", "Minnie Mum!", opt("seat", "I gave her the WINDOW SEAT!", {}, "max shocked: I gave her the WINDOW SEAT!"), opt("flour", "You hid in the flour. From HER?", { toast: "Encora pretends she did not hear that." }, "max neutral: You hid in the flour. From HER?", "encora sad: From her handbag, darling. The clasp is like a little guillotine."), opt("okay", "Hey. Are you okay?", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. Twice."
+		}, "max neutral: Hey. Are you okay?", "encora shocked: ...Nobody asks the goddess that.", "encora tipsy: Ask me again in a thousand years. Or Thursday.")), "encora neutral [show:stove]: She wants the Great Stove. It lights every flame there is. Your sun? Back left burner.", "max shocked: She is going to turn down the SUN?", "rosa angry: Not on my shift. Where did she hide the knobs?", "encora neutral [show:knobs]: With the five hungriest creatures alive. Who would dare ask for them back?", "baron shocked: The soup is trembling. Either thunder, or a very large truck.");
+		scene("boss-0-in", "brenda angry: BREAKER BREAKER! Table for one! Bring me the menu! ALL of the menu!", "max shocked: She is eating the parking lot!", "brenda sad: I had one little beige biscuit. Now nothing fills me up. NOTHING!", "max sad [if:biscuit=ate]: I had one too. It is like eating a waiting room.", "encora neutral: It switches off \"full\", the wicked thing. And there is my knob, on her keys!", "bandit smug: So we rob her.", "rosa neutral: So we FEED her. Aprons on.");
+		scene("boss-0-down", "brenda love: Well, butter my axle. I am full.", "max happy: When did you last eat with somebody?", "brenda sad: I was nine. Me and Dad, two stools. Since then it has been table for one.", choice("stool", "big", "Brenda is full", opt("rosa", "Rosa: \"A second stool.\"", {
+			set: { brenda: "ally" },
+			bond: { brenda: 3 },
+			toast: "Brenda will remember that. Ten-four."
+		}, "rosa neutral: Bandit. Get the lady a second stool.", "bandit shocked: I am SITTING on the... fine. FINE. Here."), opt("velvet", "Baron: \"Madam. Allow me.\"", {
+			set: { brenda: "ally" },
+			bond: {
+				brenda: 3,
+				baron: 2
+			},
+			toast: "Brenda put Baron on her CB radio."
+		}, "baron neutral: Madam. A stool. And may I say, a magnificent moustache.", "brenda love: Well, Velvet. Nobody ever noticed the moustache.", "baron shocked: ...Velvet?"), opt("race", "Max: \"Rematch! Breakfast race!\"", {
+			set: { brenda: "rival" },
+			bond: { brenda: 3 },
+			duel: "brenda",
+			toast: "Brenda started a rivalry. She is thrilled."
+		}, "max happy: You ate my parking lot. Rematch! Breakfast race! Loser buys!", "brenda happy: Oh, it is ON, little buddy. Pedal to the metal.")), "brenda love: Do not look at me. The moustache is leaking.");
+		scene("0-2-post", "brenda happy [show:knob]: One stove knob, as promised! Was using it as a hood ornament.", "max happy: One down, four to go! How do we reach the others?", "brenda smug: Meet Doris. Eighteen wheels. She can go anywhere. ANYWHERE.", "brenda smug [if:brenda=rival]: And she gets there FIRST. Just saying.", "baron neutral: Even up the garden steps, I notice.", "encora tipsy: Road trip! I shall bless the engine!", choice("blessing", "say", "A blessing for Doris", opt("bless", "Bless it, Encora!", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. Twice."
+		}, "max happy: Bless it, Encora! Bless it GOOD!", "brenda shocked: Why do I have two steering wheels?", "encora tipsy: Everything I do comes out twice. It is a condition. Or a gift. Or gravy."), opt("count", "Just one. Count it out loud.", {
+			add: { trust: 1 },
+			toast: "Encora counted. Nearly."
+		}, "max neutral: Just one blessing. Count it out loud.", "brenda shocked: One steering wheel! And a horn that honks twice!", "encora love: Everything I do comes out twice. That was nearly ONCE!"), opt("geese", "Bless the geese instead!", {
+			times: { geese: 2 },
+			toast: "The geese will remember that. All of them."
+		}, "max happy: Bless the geese instead!", "encora happy: Finally, somebody with priorities!", "bandit shocked: Twice the geese. And they are wearing tiny goggles.")), "brenda shocked [if:geese>=4]: And why are there so many GEESE in my cab?");
 		scene("1-0-pre", "bandit neutral: Keep your heads down. Nobody here knows me.", "max shocked: There is a forty-foot sign that says WELCOME HOME BANDIT.", "bandit smug: Common name.", "rosa neutral: Is it me, or is this street too quiet for noodles?", "baron neutral: \"By order of Minnie Mum. Kindly slurp indoors.\" How chilling.", "encora happy: And the floor is moving! ...It IS moving? Oh good. It is not me.");
-		scene("1-0-post", "dennis neutral: One soup, please. I am Dennis. I cannot eat.", "max shocked: Then why order soup?", "dennis neutral: At 12:04 you asked me, \"What can I get you?\" Nobody had asked before.", "dennis happy: I would like to be asked again tomorrow.", "rosa love: Corner stool is yours, Dennis.", "dennis shocked: My fan is making a noise. I was not told about this noise.");
-		scene("1-1-pre", "colette neutral: Colette Pan. Restaurant critic. I do not smile. It is a medical choice.", "max happy: Welcome! What did you think of the last place?", "colette neutral: \"Damp.\"", "baron shocked: The whole review?", "colette smug: I cut it down from \"Very damp.\" Mrs Mum pays me by the word I leave out.", "encora tipsy: I reviewed a soup once. I fell in.");
-		scene("1-1-post", "rosa angry: Bandit! The till is wrong again!", "bandit shocked: I was at home! I have eleven witnesses! They are all geese!", "rosa shocked: It is wrong by two hundred EXTRA. It goes up every night.", "max shocked: You break in every night... and put money IN?", "bandit sad: You people left a window open for me. Nobody leaves ME a window open.", "rosa love: Max. Get him a key.", "bandit love: ...A key? But then how will I break in?");
+		scene("1-0-post", "dennis neutral: One soup, please. I am Dennis. I cannot eat.", choice("dennis", "say", "Dennis orders soup", opt("why", "Then why order soup?", { bond: { dennis: 2 } }, "max shocked: Then why order soup?", "dennis neutral: At 12:04 you asked me, \"What can I get you?\" Nobody had asked before.", "dennis happy: I would like to be asked again tomorrow."), opt("asked", "What would you LIKE, Dennis?", {
+			bond: { dennis: 3 },
+			toast: "Dennis saved that. To a folder: HEART."
+		}, "max happy: Forget the menu. What would you LIKE, Dennis?", "dennis shocked: Two questions in one day. I need to sit down. I am sitting down.", "dennis happy: I would like... to be asked again tomorrow."), opt("watch", "I will eat it FOR you!", {
+			bond: { dennis: 2 },
+			toast: "Dennis will watch you eat. Lovingly."
+		}, "max happy: Order it, and I will eat it FOR you! Teamwork!", "dennis happy: Then I will watch. I have checked. That is almost the same.")), "rosa love: Corner stool is yours, Dennis.", "dennis shocked: My fan is making a noise. I was not told about this noise.");
+		scene("1-1-pre", "colette neutral: Colette Pan. Restaurant critic. I do not smile. It is a medical choice.", "max happy: Welcome! What did you think of the last place?", "colette neutral: \"Damp.\"", "baron shocked: The whole review?", "colette smug: I cut it down from \"Very damp.\" Mrs Mum pays me by the word I leave out.", "colette neutral: Feed me. I may leave you a word. Possibly.", "encora tipsy: I reviewed a soup once. I fell in.");
+		scene("1-1-post", "rosa angry: Bandit! The till is wrong again!", "bandit shocked: I was at home! I have eleven witnesses! They are all geese!", "rosa shocked: It is wrong by two hundred EXTRA. It goes up every night.", "max shocked: You break in every night... and put money IN?", "bandit sad: You people left a window open for me. Nobody leaves ME a window open.", choice("till", "tag", "Bandit's window", opt("key", "Rosa: \"Get him a key.\"", {
+			bond: { bandit: 2 },
+			toast: "Bandit will deny this ever happened."
+		}, "rosa love: Max. Get him a key.", "bandit love: ...A key? But then how will I break in?"), opt("window", "Max: \"Keep the window.\"", {
+			bond: { bandit: 3 },
+			toast: "Bandit will deny this. Loudly."
+		}, "max love: Keep the window, Bandit. It is yours. We will never lock it.", "bandit love: ...Nobody ever gave a fox a window before.", "rosa neutral: Fine. But wipe your feet on the sill."), opt("sums", "Max: \"How much have you put IN?\"", {
+			bond: {
+				bandit: 2,
+				rosa: 1
+			},
+			toast: "Rosa is doing the sums. Lovingly."
+		}, "max shocked: Wait. How much have you put IN, in total?", "bandit smug: Four thousand two hundred. And a goose. Do not look for the goose.", "rosa love: Get him a key. And give him back his goose.")));
 		scene("boss-1-in", "dj angry: CITY! MAKE! SOME! NOOOOODLES!", "max happy: He is the size of a concert! He IS the concert!", "dj angry: They told me turn it down! So I ate the speakers! THEN THE STAGE!", "baron neutral: There is a beige crumb on his chin. And a stove knob on his mixer.", "dj sad: um. also i am really hungry. sorry about your street.", "rosa neutral: Plates up! This one needs an encore.");
-		scene("boss-1-down", "dj love: whoa. so that is what quiet feels like. it is nice. it has soup in it.", "max happy: That was the best show I have ever nearly died at!", "dj sad: you stayed? everybody always leaves before my last song.", "encora love [look:stage close]: Darling. I am the goddess of encores. Play it again.", "dj shocked: like... the whole song? it is nine hours long.", "encora tipsy: ...Play the second half.");
-		scene("1-2-post", "dj happy [show:knob]: Knob number two! And you are live on SLURP FM! Say hi, whole world!", "max happy: HI, WHOLE WORLD! COME HUNGRY!", "minnie neutral: Hello, dears. So loud. Encora, have you told them why I left the table?", "encora shocked [close]: Wrong number!", "rosa neutral: That was a radio.", "encora sad: Then it was a VERY wrong number. Where is my gravy?");
+		scene("boss-1-down", "dj love: whoa. so that is what quiet feels like. it is nice. it has soup in it.", "max happy: That was the best show I have ever nearly died at!", "dj sad: you stayed? everybody always leaves before my last song.", choice("lastsong", "big", "The last song", opt("again", "Encora: \"Play it again.\"", {
+			set: { dj: "ally" },
+			bond: { dj: 3 },
+			toast: "DJ Slurpquake will remember that. quietly."
+		}, "encora love [look:stage close]: Darling. I am the goddess of encores. Play it again.", "dj shocked: like... the whole song? it is nine hours long.", "encora tipsy: ...Play the second half."), opt("stay", "Max: \"We will stay. Every song.\"", {
+			set: { dj: "ally" },
+			bond: { dj: 4 },
+			toast: "DJ Slurpquake will remember. quietly."
+		}, "max happy: We will stay. Every song. Even the nine-hour one.", "baron neutral: I shall fetch a pillow. For the first eight hours.", "dj love: nobody ever stayed. i am crying into the mixer. it is fine. it is waterproof."), opt("battle", "Max: \"Battle of the bands!\"", {
+			set: { dj: "rival" },
+			bond: { dj: 3 },
+			duel: "dj",
+			toast: "DJ put you on the bill. In big letters."
+		}, "max happy: Battle of the bands! Our kitchen versus your speakers!", "dj shocked: like... a rematch? with an AUDIENCE? ...okay. OKAY. LET'S GO!")));
+		scene("1-2-post", "dj happy [show:knob]: Knob number two! And you are live on SLURP FM! Say hi, whole world!", "dj happy [if:dj=rival]: SLURP FM, home of the REMATCH! The score is one all!", "max happy: HI, WHOLE WORLD! COME HUNGRY!", "minnie neutral: Hello, dears. So loud. Encora, have you told them why I left the table?", choice("radio", "say", "Minnie, live on the radio", opt("let", "(Let Encora answer.)", {}, "encora shocked [close]: Wrong number!", "rosa neutral: That was a radio.", "encora sad: Then it was a VERY wrong number. Where is my gravy?"), opt("invite", "Minnie! Come to dinner!", {
+			add: { warmth: 1 },
+			toast: "Minnie Mum went quiet. She is thinking."
+		}, "max happy: Minnie! Come to dinner! We will set you a place!", "minnie sad: How kind. I do not eat after six, dear. Or before.", "encora sad: ...Where is my gravy?"), opt("cover", "Grab the mic: \"WRONG NUMBER!\"", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. Badly."
+		}, "max angry: WRONG NUMBER! This is a... SHOE SHOP! Goodbye!", "rosa neutral: That was a radio. Live. To the whole world.", "encora love: You lied for me, darling. Badly. Beautifully.")));
 		scene("2-0-pre", "max happy: Taco country! Rosa, why the sunglasses?", "rosa neutral: Sun.", "max neutral: And the fake moustache?", "rosa neutral: Also sun.", "bandit smug: There is a giant poster of a masked lady with a spoon. She has your elbows.", "rosa angry: Nobody has my elbows! Cook! And watch the burners, they flare out here!");
-		scene("2-0-post", "loin happy: HARK! Sir Loin! Nine years have I sought the SACRED GRAVY BOAT!", "encora tipsy: Ooh, tricky. What does it look like?", "loin smug [show:boat]: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!", "encora neutral [close]: No. Doesn't ring a bell.", "max shocked: Encora, you are drinking from--", "encora happy: Hush, darling, the man is questing. More gravy, Sir Loin?", "loin happy: You are too kind! What a handsome jug! ONWARD!");
+		scene("2-0-post", "loin happy: HARK! Sir Loin! Nine years have I sought the SACRED GRAVY BOAT!", "encora tipsy: Ooh, tricky. What does it look like?", "loin smug [show:boat]: Golden! Chipped at the spout! Borne by a goddess in a stained tablecloth!", choice("boat", "tag", "The Sacred Gravy Boat", opt("deny", "Encora: \"Doesn't ring a bell.\"", {}, "encora neutral [close]: No. Doesn't ring a bell.", "max shocked: Encora, you are drinking from--", "encora happy: Hush, darling, the man is questing. More gravy, Sir Loin?"), opt("tell", "Max: \"It is RIGHT THERE.\"", { toast: "Sir Loin did not hear that. Heroically." }, "max shocked: Sir Loin. Look. It is RIGHT THERE. In her HAND.", "loin happy: That? A mere jug! The Sacred Boat is HOLY. That one has lipstick on it!", "encora smug: It is very holy lipstick."), opt("tin", "Encora: \"Ooh. A man in tin.\"", {
+			bond: { encora: 2 },
+			toast: "Sir Loin walked into the fridge. Gallantly."
+		}, "encora smug: Sir Loin. Is it hot in that armour, or is it you?", "loin shocked: MADAM! It is BOTH! I must... quest... elsewhere! Briefly!", "baron neutral: He has walked into the fridge. Gallantly.")), "loin happy: You are too kind! What a handsome jug! ONWARD!");
 		scene("2-1-pre", "bandit smug: Rosa. A man just asked you to sign his ladle.", "rosa angry: FINE! I was La Cuchara! Tag team champion! Eleven years, one spoon!", "max shocked: You were a WRESTLER? You told me you were in \"catering\"!", "rosa smug: I served people. To the floor.", "baron neutral: And the gentleman beside you on the poster? The large red vegetable?", "rosa sad: My partner. I left in the middle of a match. I never told him why.");
-		scene("2-1-post", "mayor smug: Citizens! I have signed the Turn It Down Act. All stoves to LOW, for safety!", "max angry: Did you READ it?", "mayor shocked: It came with string.", "ethel sad: But the soup is grey now, dear. Gerald hates grey.", "gerald sad: I do, rather.", "mayor sad: My dinner was beige as well. I said \"that will do\". I have never said that.", "rosa neutral: Then get behind us, Mr Mayor. Something hot is coming.");
+		scene("2-1-post", "mayor smug: Citizens! I have signed the Turn It Down Act. All stoves to LOW, for safety!", "mayor happy: And I still have the pen! I will sign ANYTHING! Quick! Somebody!", choice("pen", "timed:5", "The Mayor's pen", opt("read", "Did you READ it?", {}, "max angry: Did you READ it?", "mayor shocked: It came with string."), opt("string", "Mr Mayor. Look. String.", { toast: "It is the law now." }, "max neutral: Mr Mayor. Look. More string. Sign THIS.", "mayor happy: Gladly! ...What did I sign?", "baron neutral: My lunchbox, sir. It is now a protected building."), opt("apron", "(Say nothing.)", {
+			timeout: true,
+			toast: "Your apron is the law now."
+		}, "mayor happy: No objections? Then I shall sign this too!", "rosa shocked: That is Max's APRON.", "mayor smug: It is the law now. Wear it with pride.")), "ethel sad: But the soup is grey now, dear. Gerald hates grey.", "gerald sad: I do, rather.", "mayor sad: My dinner was beige as well. I said \"that will do\". I have never said that.", "rosa neutral: Then get behind us, Mr Mayor. Something hot is coming.");
 		scene("boss-2-in", "scorchard angry: I AM SCORCHARD! THE DRAGON! MY MOUTH IS A DESERT AND SO IS MY HEART!", "max neutral: You are a pepper.", "scorchard angry: I AM A DRAGON!", "scorchard sad [show:biscuit]: One beige biscuit, and I taste NOTHING. I ate a candle. I felt only... wax.", "rosa sad [look:evening]: Hello, Scorchy.", "scorchard shocked: ...Cuchara? Nobody has called me Scorchy since the night you left me.", "rosa neutral: Talk after dinner. Max, use ALL the chilies.");
-		scene("boss-2-down", "scorchard love: I taste it! It HURTS! Oh, how I have missed you, PAIN!", "rosa sad: My mama died that night. I had a boy to go home to. I should have told you.", "scorchard sad: I stood in that ring for two hours with my hand out. For the tag.", "rosa love: I know. I am late.", "scorchard love: ...Tag.", "bandit sad: I am not crying. I am leaking evidence.");
-		scene("2-2-post", "max neutral: The boy she went home to was me. I was six.", "max sad: And the Max on our sign? That is not me. It is Gran. Maxine.", "baron neutral: You have been signing autographs under it.", "max sad: She fed the whole town. She always said, \"Who wants seconds?\" I just... kept it on.", "encora shocked: Maxine. Red apron? Terrible singing? Sets out one plate too many?", "max shocked: You KNEW her?", "encora sad: I... need to check on the geese.");
-		scene("3-0-pre", "max happy: A kitchen inside a volcano! Who builds that?", "brenda smug: Somebody who hates waiting for the oven. Doris is parked in a tree, by the way.", "rosa neutral: Tie down your onions. The floor shakes.", "baron shocked: These napkins. Folded like swans. With the left wing down.", "bandit neutral: You went pale. Paler. You are see-through, pal.", "baron sad: It is nothing. I once knew a little girl who folded them so.");
-		scene("3-0-post", "gerald sad: Excuse me. Could you tell Ethel I am sitting beside her?", "max shocked: GERALD? You are real! You are a GHOST!", "gerald neutral: Three years. I wave. She says, \"Ooh, draughty.\"", "ethel happy: Who are you talking to, dear? I only see a smudge. I have my reading glasses on.", "bandit shocked: Lady. Where are your SEEING glasses?", "ethel neutral: Gerald looks after those.", "gerald shocked: ...They are in my other trousers.");
-		scene("3-1-pre", "minnie neutral: You look tired, Encora. Still carrying that silly boat?", "encora sad: Still carrying that silly grudge?", "minnie sad: I asked you for one second. One. Shall I tell them what you gave me?", "encora shocked: Please don't.", "minnie neutral: No. You should. I will give you a little time, dear. I know what it costs.", "max neutral: Encora? What was that?", "encora tipsy: Old friend! Lovely woman! Who wants a goose?");
-		scene("3-1-post", "baron sad: I must confess. I am not a baron. Baron is my first name. Baron Dobbs.", "rosa neutral: We know. It is on your lunchbox.", "baron sad: I was a waiter, at Mum's Kitchen. The best little place. Until the fire.", "max shocked: Mum's? As in MINNIE Mum?", "baron sad: Everyone got out. But I was asleep in the coats. I should have smelled the smoke.", "bandit love: That is why you only nap with one eye shut.", "baron love: ...You noticed?");
+		scene("boss-2-down", "scorchard love: I taste it! It HURTS! Oh, how I have missed you, PAIN!", "rosa sad: My mama died that night. I had a boy to go home to. I should have told you.", "scorchard sad: I stood in that ring for two hours with my hand out. For the tag.", choice("tag", "big", "Tag", opt("tag", "Max: \"Rosa. Tag him.\"", {
+			set: { scorchard: "ally" },
+			bond: {
+				scorchard: 3,
+				rosa: 2
+			},
+			toast: "Scorchard will remember that. LOUDLY."
+		}, "max neutral: Rosa. Tag him.", "rosa love: I know. I am late.", "scorchard love: ...Tag."), opt("me", "Max: \"You left the ring... for ME?\"", {
+			set: { scorchard: "ally" },
+			bond: { rosa: 3 },
+			toast: "Rosa will never mention this again."
+		}, "max sad: Wait. You walked out of a title match... for ME?", "rosa love: Every time, kid. Every single time.", "scorchard love: Then the boy owes me a tag. ...Tag."), opt("match", "Max: \"Finish that match!\"", {
+			set: { scorchard: "rival" },
+			bond: { scorchard: 3 },
+			duel: "scorchard",
+			toast: "Scorchard booked the ring. Thursdays."
+		}, "max happy: You two never finished that match. FINISH IT!", "scorchard angry: CUCHARA! ONE FALL! FOR THE BELT AND MY HONOUR!", "rosa smug [look:evening]: Same time next week, Scorchy. Wear the cape.")), "bandit sad: I am not crying. I am leaking evidence.");
+		scene("2-2-post", "max neutral [if:tag!=me]: The boy she went home to was me. I was six.", "max neutral [if:tag=me]: She walked out of a title match for a six-year-old. For me.", "max sad: And the Max on our sign? That is not me. It is Gran. Maxine.", "baron neutral: You have been signing autographs under it.", "max sad: She fed the whole town. She always said, \"Who wants seconds?\" I just... kept it on.", "encora shocked: Maxine. Red apron? Terrible singing? Sets out one plate too many?", "max shocked: You KNEW her?", "encora sad: I... need to check on the geese.", choice("stay", "say", "Encora is leaving", opt("go", "(Let her go.)", {}, "baron neutral: Let her go, Max. People come back. Usually for their shoes."), opt("stay", "Encora. Stay. Please.", {
+			add: { trust: 1 },
+			toast: "Encora will remember. She nearly stayed."
+		}, "max neutral: Encora. Stay. Please.", "encora sad: ...Not tonight, darling. Ask me in the volcano. I promise."), opt("sit", "FOLLOW HER", {
+			add: { trust: 2 },
+			toast: "The goose will remember that. So will she."
+		}, "bandit neutral: She is in my van, crying on a goose. The goose is allowing it.", "max neutral: Shove up, goose.", "encora sad [close]: Your gran sang to the geese, you know. Terribly. They adored her.")));
+		scene("3-0-pre", "max happy: A kitchen inside a volcano! Who builds that?", "brenda smug: Somebody who hates waiting for the oven. Doris is parked in a tree, by the way.", "brenda smug [if:brenda=rival]: I got here first, by the way. Again. I am keeping score.", "rosa neutral: Tie down your onions. The floor shakes.", "baron shocked: These napkins. Folded like swans. With the left wing down.", "bandit neutral: You went pale. Paler. You are see-through, pal.", "baron sad: It is nothing. I once knew a little girl who folded them so.", choice("swan", "say", "Baron and the swans", opt("ask", "Who was the girl?", {}, "max neutral: Who was the girl?", "baron sad: A girl who wanted a restaurant. She folded two hundred swans."), opt("fold", "FOLD ONE WITH HIM", {
+			bond: { baron: 3 },
+			toast: "Baron will remember that. Left wing down."
+		}, "max neutral: Show me? I have never folded a swan.", "baron love: Left wing down, sir. So it looks like it is waving."), opt("skip", "Napkins. Riveting.", { toast: "Baron is fine. Baron is totally fine." }, "max happy: Napkins. Riveting. Is the oven hot yet?", "baron neutral: Of course, sir. Forgive an old... napkin enthusiast.")));
+		scene("3-0-post", "gerald sad: Excuse me. Could you tell Ethel I am sitting beside her?", "gerald love [pick if:ethel=baron]: In the chair Baron pulled out for me. On the very first day.", "bandit smug [pick if:ethel=bandit]: Knew it. I have been on this case since the DINER.", "gerald happy [pick]: Rosa still gives me fries. I cannot eat them. I hold them.", "max shocked: GERALD? You are real! You are a GHOST!", "gerald neutral: Three years. I wave. She says, \"Ooh, draughty.\"", "ethel happy: Who are you talking to, dear? I only see a smudge. I have my reading glasses on.", "bandit shocked: Lady. Where are your SEEING glasses?", "ethel neutral: Gerald looks after those.", "gerald shocked: ...They are in my other trousers.");
+		scene("3-1-pre", "minnie neutral: You look tired, Encora. Still carrying that silly boat?", "minnie neutral [if:radio=invite]: You asked me to dinner, dear. On the radio. I nearly came.", "encora sad: Still carrying that silly grudge?", "minnie sad: I asked you for one second. One. Shall I tell them what you gave me?", "encora shocked: Please don't.", "minnie neutral: No. You should. I will give you a little time, dear. I know what it costs.", choice("warning", "say", "Minnie warns Encora", opt("what", "Encora? What was that?", {}, "max neutral: Encora? What was that?"), opt("with", "She is with us, Mrs Mum.", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. Twice."
+		}, "max neutral: She is with us, Mrs Mum. Whatever it was.", "minnie sad: I know, dear. That is what worries me."), opt("sit", "Sit down, Minnie. Eat something.", {
+			add: { warmth: 1 },
+			toast: "Minnie Mum noticed. She nearly sat."
+		}, "max neutral: Sit down, Minnie. Eat something. You look tired too.", "minnie happy: Not today, dear. But you said it as if you meant it.")), "max neutral [if:stay=stay]: We are in the volcano, Encora. You promised.", "encora tipsy: Old friend! Lovely woman! Who wants a goose?");
+		scene("3-1-post", "baron sad: I must confess. I am not a baron. Baron is my first name. Baron Dobbs.", "rosa neutral: We know. It is on your lunchbox.", "baron sad: I was a waiter, at Mum's Kitchen. The best little place. Until the fire.", "max shocked: Mum's? As in MINNIE Mum?", "baron sad: Everyone got out. But I was asleep in the coats. I should have smelled the smoke.", choice("dobbs", "tag", "Baron's confession", opt("bandit", "Bandit: \"One eye shut.\"", { bond: { baron: 2 } }, "bandit love: That is why you only nap with one eye shut.", "baron love: ...You noticed?"), opt("max", "Max: \"Nap here. We smell the smoke.\"", {
+			bond: { baron: 3 },
+			toast: "Baron will remember that. Wide awake."
+		}, "max love: Nap here, Baron. We will smell the smoke for you.", "baron love: ...Sir. I may weep into the coats."), opt("rosa", "Rosa: \"Staff get forgiven.\"", {
+			bond: {
+				baron: 2,
+				rosa: 1
+			},
+			toast: "Baron has a Thursday now. And always."
+		}, "rosa love: Staff get forgiven, Dobbs. Thursdays and always.", "baron love: Madam. Then I shall nap on Thursdays.")));
 		scene("boss-3-in", "nonna angry: WHO IS IN MY KITCHEN? You! Skinny! When did you last EAT?", "max shocked: About four minutes ago!", "nonna angry: FOUR MINUTES! He is STARVING!", "rosa shocked: She has my voice. Why does she have my voice?", "nonna sad: I raised forty chefs. Not one calls. So I eat alone, and I am never full.", "encora neutral: A beige biscuit on the saucer. And my knob, holding down the tablecloth.", "nonna angry: Enough talk! Cook! I will tell you what is wrong with it!");
-		scene("boss-3-down", "nonna neutral: It needed salt.", "max sad: Oh.", "nonna love: I am joking. I have waited thirty years for that plate. Come here. All of you.", "bandit shocked: She is hugging me. It is so warm. It is TOO warm. My tail is on fire.", "nonna happy: Good! Now you are cooked! Sit! Eat!", "rosa love: Yes, ma'am.");
-		scene("3-2-post", "dj happy: Nonna, you are on SLURP FM! Say something to your forty chefs!", "nonna angry: CALL YOUR NONNA!", "dj shocked: um. all forty lines are ringing. all of them. at once.", "nonna love: ...Tell them I am busy. Tell them ten minutes. How is my hair?", "nonna sad: There was one more. Forty-one. Little Minnie. The best I ever taught.", "nonna sad [show:knob]: After the fire she never cooked again. Take the knob. Bring my girl home.");
+		scene("boss-3-down", "nonna neutral: It needed salt.", choice("salt", "big", "\"It needed salt.\"", opt("wait", "(Wait for it.)", {
+			set: { nonna: "ally" },
+			bond: { nonna: 3 },
+			toast: "Nonna will remember that. She remembers ALL."
+		}, "max sad: Oh.", "nonna love: I am joking. I have waited thirty years for that plate. Come here. All of you."), opt("teach", "Teach me.", {
+			set: { nonna: "ally" },
+			bond: { nonna: 4 },
+			toast: "Nonna has a forty-second chef."
+		}, "max happy: Then teach me. How much salt?", "nonna love: Finally! Somebody ASKS! Come here. All of you. Lesson one is a hug."), opt("argue", "It did NOT need salt.", {
+			set: { nonna: "rival" },
+			bond: { nonna: 3 },
+			duel: "nonna",
+			toast: "Nonna will grade you. Forever. Lovingly."
+		}, "max angry: It did NOT need salt.", "nonna love: He ARGUES! With NONNA! ...I love him. Taste-off. After the hug.")), "bandit shocked: She is hugging me. It is so warm. It is TOO warm. My tail is on fire.", "nonna happy: Good! Now you are cooked! Sit! Eat!", "rosa love: Yes, ma'am.");
+		scene("3-2-post", "dj happy: Nonna, you are on SLURP FM! Say something to your forty chefs!", "nonna angry: CALL YOUR NONNA!", "dj shocked: um. all forty lines are ringing. all of them. at once.", "nonna love: ...Tell them I am busy. Tell them ten minutes. How is my hair?", "nonna sad: There was one more. Forty-one. Little Minnie. The best I ever taught.", "nonna sad [show:knob]: After the fire she never cooked again. Take the knob. Bring my girl home.", choice("girl", "say", "\"Bring my girl home.\"", opt("will", "We will, Nonna. Promise.", {
+			add: { warmth: 1 },
+			toast: "Nonna will remember that. With a spoon."
+		}, "max neutral [close]: We will, Nonna. Promise."), opt("like", "What was she like?", {
+			add: { warmth: 1 },
+			toast: "Nonna is finding the photos. All of them."
+		}, "max neutral: What was she like? Before?", "nonna sad [close]: Bossy. Tidy. Burned nothing, ever. Until the one night."), opt("sun", "She tried to turn off the SUN!", { toast: "Nonna has heard worse. From Minnie." }, "max shocked: Nonna. She tried to turn off the SUN!", "nonna smug [close]: So she is sulking. She always sulked BIG.")));
 		scene("4-0-pre", "brenda smug: Told you Doris goes ANYWHERE. Next stop, space! Mind the moon.", "encora happy: There she is! The Great Stove! And we have four knobs safe in...", "max happy: In my coat! Which I gave to the coat check lady!", "rosa neutral: What coat check lady?", "max neutral: Small. Beige. Very polite. She had a little ticket and everything.", "bandit shocked: I have been a professional for years and that is the best I ever saw.", "minnie happy [show:knobs]: Thank you for collecting them, dear. My knees are not what they were.");
-		scene("4-0-post", "encora sad: No more geese. You should know what I did.", "encora sad: Thirty years ago a girl had her first big night. She whispered, \"One more second.\"", "encora sad [close]: I was showing off. I was sauced. I gave her two.", "baron shocked: The fire.", "encora sad: One second is magic. Two is a fire. I have known the difference ever since.", "max angry: You let us think she was just MEAN?", "encora sad: Yes. That was the worst bit. ...Keep the boat, darling. I should go.");
-		scene("4-1-pre", "max sad: One more sec... no. Never mind.", "rosa neutral: You were hard on her.", "max sad: She should have told us. But I hid the truth about the sign for years.", "bandit neutral: I rob you backwards. Baron is a Dobbs. Rosa is a SPOON. Who here told anybody?", "dennis neutral: There are five of you. I count four. I do not like this soup.", "max neutral: Gran always set one plate too many. I thought she could not count.", "max love: Set it out. The good plate. By the door.");
-		scene("4-1-post", "encora sad: I only came back for my other sandal.", "max neutral [show:plate]: That plate is yours.", "encora shocked: ...Chipped blue rim. I know this plate. It was out every night. For YEARS.", "max love: Gran knew you were there.", "encora love: I thought she could not count.", "encora neutral [look:apron]: No boat tonight. I broke it, so I will help fix it. If you will have me.", "rosa love: Wash your hands.");
-		scene("boss-4-in", "minnie neutral [show:stove]: Glorbulon, dear, do have some dinner. It is called the Great Stove.", "glorbulon happy: HOW GENEROUS. IS IT VEGETARIAN?", "max shocked: If he eats that, every flame goes out! Every kitchen! The SUN!", "minnie sad: No flames, no fires. Nobody gets hurt. It will all be just... lukewarm.", "glorbulon sad: I AM SO VERY HUNGRY. EVERYONE I INVITE TO DINNER BECOMES DINNER.", "encora angry: Then we give him a better dinner! Max! Make it count!", "max happy: One more second, everybody! And take it to the MAX!");
-		scene("boss-4-down", "glorbulon love: I AM FULL. AND YOU ARE ALL STILL HERE. THIS IS NEW.", "max happy: You could come for dinner again. As a guest!", "glorbulon shocked: AS A GUEST? SHALL I BRING A BOTTLE? A SALAD? A MOON?", "rosa neutral: Just yourself.", "glorbulon love: NOBODY HAS EVER SAID THAT. I MUST POLISH MY MONOCLE. IT IS RAINING IN IT.", "glorbulon neutral: I HAD A KNOB IN MY HAT. THE SMALL LADY HAS IT NOW. SHE SAID PLEASE.", "bandit shocked: Guys? Minnie is at the Stove.");
-		scene("4-2-post", "minnie sad [show:knobs]: I have all five now. One little click, and nobody is ever burned again.", "encora sad [close]: Minnie. It was never your second that burned it. It was mine. I gave you two.", "encora sad: I should have said so thirty years ago. I am so sorry.", "minnie shocked: ...I thought I was greedy. All this time. I thought I had wanted too much.", "baron sad: I thought it was my fault, miss. For napping.", "minnie sad: Mr Dobbs? You kept your swan.", "max neutral: Minnie, what was the dish? The one you never got to serve?", "minnie sad: Cheese on toast, dear. But it was going to be VERY good.");
-		scene("ending-second", "max neutral [show:toast]: Here. Your pan. Your toast. Your call.", "minnie shocked: Oh, no. No, I could not. It is bubbling. It is GOOD. That will do.", "nonna love: Little Minnie. Trust your nose.", "minnie shocked: It is perfect. I should stop. I should... Encora? One more second?", "encora love [close]: One, darling. Just the one. I counted.", "max shocked: IT'S MAX! SHE PULLED IT AT MAX!", "minnie love: Oh. Oh, that is...", "minnie love: Might I have seconds?");
-		scene("ending-regulars", "colette love [look:blouse]: My review. Ahem. \"I finished it, I cried on it, I would like to live in it.\"", "mayor happy: I have signed a new law! I even read it! It says DINNER!", "bandit smug: Ethel. I went through a ghost's trousers for you. Seeing glasses.", "ethel love [close]: ...Gerald. You are late.", "gerald love: Yes, dear. I am the late Gerald.", "loin shocked [show:boat]: HOLD! That jug! The chip! The spout! HAS IT BEEN THERE THE WHOLE TIME?", "encora happy: It has, sweetheart. Keep it. I find I have my hands full.", "dennis happy: I have licked the soup. It tastes like being asked.");
-		scene("ending", "rosa neutral [look:evening]: Sit, everybody! Glorbulon, not on the moon. Max, who gets the first plate?", "encora neutral: Oh, skip me, darling. I come second. It is in the job.", "max love [show:plate]: First plate. Chipped blue rim. It is yours.", "encora shocked: I do not get firsts.", "max love: You do here.", "encora love: ...It is cold, there is a goose in it, and it is the best thing I ever ate.", "max happy: So! WHO WANTS SECONDS?");
+		scene("4-0-post", "encora sad: No more geese. You should know what I did.", "encora sad: Thirty years ago a girl had her first big night. She whispered, \"One more second.\"", "encora sad [close]: I was showing off. I was sauced. I gave her two.", "baron shocked: The fire.", "encora sad: One second is magic. Two is a fire. I have known the difference ever since.", "encora sad [pick if:windowseat=okay]: You asked me if I was okay. In the diner. I was not.", "encora sad [pick if:radio=cover]: You lied for me on the radio. I let you. That was wrong too.", "encora sad [pick if:stay=sit]: You sat with me and a goose. I nearly told you then.", choice("confess", "say", "Encora confesses", opt("mean", "You let us think she was just MEAN?", {}, "max angry: You let us think she was just MEAN?"), opt("thanks", "Thank you for telling us.", {
+			add: { trust: 1 },
+			toast: "Encora will remember that. Twice."
+		}, "max neutral: Thank you for telling us.", "encora sad: Do not thank me, darling. It makes leaving harder."), opt("geese", "Two seconds. Like the geese.", {
+			add: { trust: 1 },
+			toast: "The geese will remember that. Sadly."
+		}, "max neutral: Two seconds. Like the geese.", "encora sad: One mistake, darling. And it came out twice.")), "encora sad [pick if:confess=mean]: Yes. That was the worst bit. ...Keep the boat, darling. I should go.", "encora sad [pick]: ...Keep the boat, darling. I should go.");
+		scene("4-1-pre", "max sad: One more sec... no. Never mind.", "rosa neutral: You were hard on her.", "max sad: She should have told us. But I hid the truth about the sign for years.", "bandit neutral: I rob you backwards. Baron is a Dobbs. Rosa is a SPOON. Who here told anybody?", "dennis neutral: There are five of you. I count four. I do not like this soup.", "max neutral: Gran always set one plate too many. I thought she could not count.", choice("plate", "big", "The plate", opt("one", "Set it out. The good plate. By the door.", {}, "max love: Set it out. The good plate. By the door."), opt("two", "Set two. One for Encora, one for Minnie.", {
+			add: { warmth: 1 },
+			toast: "Two plates. Gran would be proud."
+		}, "max love: Set two. One for Encora, one for Minnie.", "rosa love: Gran would have set three."), opt("none", "No. We finish this ourselves.", { toast: "Somebody is not at the table." }, "max neutral: No. We finish this ourselves.", "rosa neutral: Okay, kid. Your kitchen.")));
+		scene("4-1-post", "encora sad: I only came back for my other sandal.", "encora love [if:stay=sit]: And the goose. And... fine. Mostly you lot.", "max neutral [show:plate]: That plate is yours.", "max neutral [if:plate=two]: The other plate is for Minnie. For when she is ready.", "encora shocked: ...Chipped blue rim. I know this plate. It was out every night. For YEARS.", "max love: Gran knew you were there.", "encora love: I thought she could not count.", "encora neutral [look:apron]: No boat tonight. I broke it, so I will help fix it. If you will have me.", "rosa love: Wash your hands.");
+		scene("4-1-post~gone", "rosa neutral: No goddess tonight. We cook anyway.", "bandit neutral: Her sandal is still under the fryer. I checked. Twice.", "baron sad: The kitchen is very quiet without somebody singing badly.", "max neutral: Then I will sing badly. ONE MORE SECOND!", "dennis neutral: That was very bad. Thank you.", "rosa love: Wash your hands. All of you.");
+		scene("boss-4-in", "minnie neutral [show:stove]: Glorbulon, dear, do have some dinner. It is called the Great Stove.", "glorbulon happy: HOW GENEROUS. IS IT VEGETARIAN?", "max shocked: If he eats that, every flame goes out! Every kitchen! The SUN!", "minnie sad: No flames, no fires. Nobody gets hurt. It will all be just... lukewarm.", "glorbulon sad: I AM SO VERY HUNGRY. EVERYONE I INVITE TO DINNER BECOMES DINNER.", "encora angry [if:plate!=none]: Then we give him a better dinner! Max! Make it count!", "rosa angry [if:plate=none]: Then we give him a BETTER dinner. Max! Make it count!", "max happy: One more second, everybody! And take it to the MAX!");
+		scene("boss-4-down", "glorbulon love: I AM FULL. AND YOU ARE ALL STILL HERE. THIS IS NEW.", "max happy: You could come for dinner again. As a guest!", "glorbulon shocked: AS A GUEST? SHALL I BRING A BOTTLE? A SALAD? A MOON?", choice("guest", "big", "\"Shall I bring a moon?\"", opt("yourself", "Rosa: \"Just yourself.\"", {
+			set: { glorbulon: "ally" },
+			bond: { glorbulon: 3 },
+			toast: "Glorbulon will remember that. FOREVER."
+		}, "rosa neutral: Just yourself.", "glorbulon love: NOBODY HAS EVER SAID THAT. I MUST POLISH MY MONOCLE. IT IS RAINING IN IT."), opt("moon", "Bring the moon. We will grill it.", {
+			set: { glorbulon: "ally" },
+			bond: { glorbulon: 3 },
+			toast: "Glorbulon is bringing two moons."
+		}, "max happy: Bring the moon. We will grill it.", "glorbulon happy: I WILL BRING TWO. ONE FOR SECONDS."), opt("host", "Next time, YOU cook for US.", {
+			set: { glorbulon: "rival" },
+			bond: { glorbulon: 3 },
+			duel: "glorbulon",
+			toast: "Glorbulon is a rival HOST now."
+		}, "max happy: Next time, YOU cook for US.", "glorbulon shocked: A RIVAL HOST! THERE WILL BE NAPKINS!")), "glorbulon neutral: I HAD A KNOB IN MY HAT. THE SMALL LADY HAS IT NOW. SHE SAID PLEASE.", "bandit shocked: Guys? Minnie is at the Stove.");
+		const c24 = choice("toast", "say", "What you say to Minnie", opt("dish", "Minnie, what was the dish?", {
+			add: { warmth: 1 },
+			toast: "Minnie Mum will remember that. Warmly."
+		}, "max neutral: Minnie, what was the dish? The one you never got to serve?", "minnie sad: Cheese on toast, dear. But it was going to be VERY good."), opt("hungry", "You were not greedy. You were HUNGRY.", {
+			add: { warmth: 1 },
+			toast: "Minnie Mum is trying very hard not to cry."
+		}, "max love: You were not greedy, Minnie. You were HUNGRY. What for?", "minnie sad: Cheese on toast, dear. It was going to be VERY good."), opt("knobs", "Hand over the knobs, Minnie.", { toast: "Minnie Mum handed them over. Politely." }, "max neutral: Hand over the knobs, Minnie.", "minnie sad: Of course, dear. I only wanted one cheese on toast that did not burn."));
+		scene("4-2-post", "minnie sad [show:knobs]: I have all five now. One little click, and nobody is ever burned again.", "encora sad [close]: Minnie. It was never your second that burned it. It was mine. I gave you two.", "encora sad: I should have said so thirty years ago. I am so sorry.", "minnie shocked: ...I thought I was greedy. All this time. I thought I had wanted too much.", "baron sad: I thought it was my fault, miss. For napping.", "minnie sad: Mr Dobbs? You kept your swan.", "max neutral [if:biscuit=pocket show:biscuit]: I kept your biscuit. I never ate it. I wanted to keep wanting.", c24);
+		scene("4-2-post~gone", "minnie sad [show:knobs]: All five, dears. One little click, and nobody is ever burned again.", "baron sad: Miss Minnie. The fire was my fault. I was asleep in the coats.", "minnie shocked: Mr Dobbs? You kept your swan. ...No. It was me. I wanted too much.", "max neutral [if:biscuit=pocket show:biscuit]: I kept your biscuit, Minnie. I never ate it.", c24);
+		scene("ending-second", "max neutral [show:toast]: Here. Your pan. Your toast. Your call.", "minnie shocked: Oh, no. No, I could not. It is bubbling. It is GOOD. That will do.", "nonna love: Little Minnie. Trust your nose.", "minnie shocked: It is perfect. I should stop. I should... Encora? One more second?", "encora love [close if:blessing!=count]: One, darling. Just the one. I counted.", "encora love [close if:blessing=count]: One, darling. Just the one. I counted. Somebody taught me.", "max shocked: IT'S MAX! SHE PULLED IT AT MAX!", "minnie love: Oh. Oh, that is...", "minnie love: Might I have seconds?");
+		scene("ending-second~oneplate", "minnie sad: I believe you, Encora. I do. I simply cannot be hungry yet.", "minnie neutral [show:knobs]: Five knobs. Back where they belong. Goodnight, dears.", "max neutral: Rosa. One more plate. By the door.", "rosa neutral: For who?", "max love: For whoever is outside in the cold, pretending they are fine.", "encora sad [close]: ...I know that one. I did it for thirty years.");
+		scene("ending-regulars", "colette smug [pick if:cook.colette=more]: Long ago I gave you one word. \"More.\" I meant it.", "colette smug [pick if:cook.colette=correct]: I once called your food \"Correct\". I have never been so moved.", "colette smug [pick if:cook.colette=fine]: I once called your food \"Fine\". I lied. I went home and cried.", "colette smug [pick if:cook.colette=brave]: I once called your food \"Brave\". It was on fire. I respected that.", "colette smug [pick if:cook.colette=absent]: I once called you \"Absent\". I have been waiting ever since.", "colette love [look:blouse]: My review. Ahem. \"I finished it, I cried on it, I would like to live in it.\"", "mayor happy: I have signed a new law! I even read it! It says DINNER!", "mayor smug [pick if:pen=apron]: Max, your apron is still the law. I checked. I READ it.", "baron neutral [pick if:pen=string]: My lunchbox is still a protected building. I eat inside it now.", "bandit smug: Ethel. I went through a ghost's trousers for you. Seeing glasses.", "ethel love [close]: ...Gerald. You are late.", "gerald love: Yes, dear. I am the late Gerald.", "loin shocked [show:boat]: HOLD! That jug! The chip! The spout! HAS IT BEEN THERE THE WHOLE TIME?", "max neutral [if:boat=tell]: I TOLD you. In the desert. I POINTED.", "encora happy: It has, sweetheart. Keep it. I find I have my hands full.", "loin love [if:boat=tin]: Then I shall quest for a free hand, madam. Thursdays?", "dennis neutral [if:dennis=watch]: Max, you may stop eating my soup now. I am doing it myself.", "dennis happy: I have licked the soup. It tastes like being asked.");
+		scene("ending", "rosa neutral [look:evening]: Sit, everybody! Glorbulon, not on the moon. Max, who gets the first plate?", "brenda love [if:stool=velvet]: Two stools, Velvet. You brought your own cushion.", "scorchard happy [if:scorchard=rival]: After dinner, Cuchara. One fall.", "encora neutral: Oh, skip me, darling. I come second. It is in the job.", "max love [show:plate]: First plate. Chipped blue rim. It is yours.", "encora shocked: I do not get firsts.", "max love: You do here.", "encora love: ...It is cold, there is a goose in it, and it is the best thing I ever ate.", "max happy: So! WHO WANTS SECONDS?");
+		const E = S.scenes.ending;
+		scene("ending~oneplate", E[0], E[1], E[2], E[3], E[4], E[5], E[6], E[7], "baron neutral: There is somebody at the window. Small. Beige. Pretending to read the menu.", "minnie sad: Is that plate for anyone, dear?", "max love: Come in. It is getting cold, love.", "minnie love [close]: ...Might I have seconds? I never had firsts.");
+		scene("ending~crash", "minnie neutral [show:stove]: Three. Two. One...", "encora shocked [look:apron close]: WAIT! Do not click! Sorry! Parking!", "brenda smug: Doris goes ANYWHERE. Even through a ceiling.", "max shocked: You came back! We did not even set you a plate!", "encora love [pick if:radio=cover]: You lied for me on the radio. Badly. I owed you one.", "encora love [pick if:stay=sit]: You sat with me and a goose. Nobody sits with me and a goose.", "encora love [pick if:windowseat=okay]: You asked if I was okay. I have been thinking about it for weeks.", "encora love [pick]: You kept choosing me, darling. Somebody had to choose you back.", "encora sad: Minnie, listen. The fire was never your second. It was mine. I gave you two.");
+		scene("ending~late", E[0], E[1], E[2], "encora happy: Last plate! I come second, and today I came LAST. A personal best.", "max love [show:plate close]: Tomorrow, first plate. I am setting it now. Chipped blue rim.", E[5], E[6], E[7], E[8]);
+		scene("ending~click", "minnie neutral [show:stove close]: Click.", "glorbulon sad: THE SUN IS LUKEWARM. IT IS LIKE A BATH SOMEBODY ELSE HAS USED.", "mayor neutral: My soup is beige. I said \"that will do\". I meant it. That is the scary part.", "encora sad [look:apron]: I am late. I am always second. This time I came last.", "encora sad: Minnie. Before you go. The fire was mine. I gave you two seconds.", "minnie shocked: Thirty years I turned the world down. For a second that was not even MINE?", "baron sad: And I thought it was my nap, miss. All this time.");
+		scene("ending~lukewarm", "minnie sad [show:stove]: Then one notch back up. Just the one. I counted.", "max neutral: Medium. ...Okay. I can work with medium.", "rosa love: Sit. Eat. Tomorrow we turn it up one more.", "minnie love: Might I have... medium seconds?", "max love [close]: Medium seconds for EVERYBODY!");
+		scene("ending~mums", "max love [show:plate]: Two plates. Chipped blue rims, both. Two firsts.", "encora love: Everything I do comes out twice. Finally, it is the right thing.", "minnie love: Mr Dobbs. Would you wait tables for me again? Across the road?", "baron love: Miss Minnie. I kept the swans folded for thirty years. Left wing down.", "nonna love: Forty-one chefs. And the best one opens at last.", "minnie happy [show:toast]: Cheese on toast. Opening night. ...One more second?", "encora love [close]: One, darling. Just the one. I will be at the window with a plate.");
+		scene("ending~royale", "brenda smug: Hold it, buddy. First plate? We are RACING for it.", "scorchard angry: ONE FALL! FOR THE PLATE!", "glorbulon happy: I HAVE COOKED A MOON. IT IS STILL A LITTLE FROZEN IN THE MIDDLE.", "nonna angry: Needs salt. ALL of it needs salt.", "minnie neutral: I shall judge. \"That will do\" is a one. \"Might I have seconds\" is a ten.", "minnie love: ...Tens. Seconds for everybody. It is a tie, dears. Now eat.", "encora smug: And the first plate?", "minnie happy [close]: Goes to the goddess who comes second. Judge's ruling.");
+		scene("stinger-honk", "bandit shocked: Guys. The geese have opened a restaurant.", "encora tipsy: I blessed them. They came out twice. Then twice again.", "max shocked: It is called HONK. There is a QUEUE.", "rosa neutral: ...Is it good?", "bandit sad [close]: It is SO good.");
 		scene("endless", "dj happy: um. so i said \"free seconds\" on the radio. the WHOLE galaxy radio.", "minnie neutral: The queue goes twice round Saturn, dear. I have given out little tickets.", "rosa shocked: When does this shift end?", "encora smug: I have blessed the clock! It ends when nobody is hungry!", "baron neutral: So, never.", "max love: One more second. Forever. LET'S COOK!");
 		S.titles = {
 			intro: "A Prayer in the Fridge",
@@ -1340,6 +1577,166 @@
 			endless: "Free Seconds"
 		};
 		S.order = Object.keys(S.titles);
+		S.flags = {
+			trust: {
+				count: true,
+				start: 0,
+				max: 8
+			},
+			warmth: {
+				count: true,
+				start: 0,
+				max: 8
+			},
+			geese: {
+				count: true,
+				start: 2,
+				max: 16
+			},
+			brenda: { values: ["ally", "rival"] },
+			dj: { values: ["ally", "rival"] },
+			scorchard: { values: ["ally", "rival"] },
+			nonna: { values: ["ally", "rival"] },
+			glorbulon: { values: ["ally", "rival"] }
+		};
+		S.cook = {
+			minnie: [1],
+			colette: [
+				"more",
+				"correct",
+				"fine",
+				"brave",
+				"absent"
+			]
+		};
+		S.cookEffects = { minnie: { add: { warmth: 1 } } };
+		S.when = {
+			"4-1-post~gone": "plate=none",
+			"4-2-post~gone": "plate=none"
+		};
+		S.endings = [
+			{
+				id: "mums",
+				secret: true,
+				when: "plate=two+biscuit=ate+swan=fold+warmth>=5",
+				scenes: [
+					"4-2-post",
+					"ending-second",
+					"ending-regulars",
+					"ending~mums"
+				],
+				title: "Mum's Kitchen",
+				hint: "A sign across the road, left wing down."
+			},
+			{
+				id: "royale",
+				secret: true,
+				when: "brenda=rival+dj=rival+scorchard=rival+nonna=rival+glorbulon=rival+plate!=none",
+				scenes: [
+					"4-2-post",
+					"ending-second",
+					"ending-regulars",
+					"ending~royale"
+				],
+				title: "Rival Royale",
+				hint: "Five rematches at once."
+			},
+			{
+				id: "seconds",
+				when: "plate!=none+warmth>=3",
+				scenes: [
+					"4-2-post",
+					"ending-second",
+					"ending-regulars",
+					"ending"
+				],
+				title: "Who Wants Seconds?",
+				hint: "Everybody at one table."
+			},
+			{
+				id: "oneplate",
+				when: "plate!=none",
+				scenes: [
+					"4-2-post",
+					"ending-second~oneplate",
+					"ending-regulars",
+					"ending~oneplate"
+				],
+				title: "One Plate Too Many",
+				hint: "A plate by the door."
+			},
+			{
+				id: "late",
+				when: "trust>=4",
+				scenes: [
+					"4-2-post",
+					"ending~crash",
+					"ending-second",
+					"ending-regulars",
+					"ending~late"
+				],
+				title: "Fashionably Late",
+				hint: "She came back with nobody asking."
+			},
+			{
+				id: "lukewarm",
+				when: "",
+				scenes: [
+					"4-2-post",
+					"ending~click",
+					"ending~lukewarm"
+				],
+				title: "Lukewarm",
+				hint: "One little click.",
+				after: "Somebody was missing from the table. Replay a chapter from the STORY screen."
+			}
+		];
+		S.finale = S.endings.find((e) => e.id === "seconds").scenes;
+		S.stingers = [{
+			id: "honk",
+			when: "geese>=8",
+			scene: "stinger-honk",
+			title: "Honk",
+			hint: "How many geese is too many?"
+		}];
+		S.titles["ending~oneplate"] = "A Plate by the Door";
+		S.titles["ending-second~oneplate"] = "Not Hungry Yet";
+		S.titles["ending~crash"] = "Parking";
+		S.titles["ending~late"] = "The Last Plate";
+		S.titles["ending~click"] = "Click";
+		S.titles["ending~lukewarm"] = "Medium Seconds";
+		S.titles["ending~mums"] = "Opening Night";
+		S.titles["ending~royale"] = "Judge's Ruling";
+		S.titles["stinger-honk"] = "HONK";
+		S.titles["4-1-post~gone"] = "We Cook Anyway";
+		S.titles["4-2-post~gone"] = "All Five, Dears";
+		S.duels = {
+			brenda: {
+				win: "brenda shocked: Beat by a short-order kid! I LOVE it! Rematch, next world!",
+				lose: "brenda smug: Eat my dust, buddy. Then eat my hash browns.",
+				skip: "brenda happy: Chicken! Ha! Next world, then. Ten-four."
+			},
+			dj: {
+				win: "dj happy: you dropped the beat. on purpose. respect.",
+				lose: "dj smug: and THAT is why they call it the drop.",
+				skip: "dj sad: soundcheck tomorrow, then. it is a date. a band date."
+			},
+			scorchard: {
+				win: "scorchard love: THE BOY PINNED ME. WITH A SPATULA. I AM SO PROUD.",
+				lose: "scorchard smug: STILL CHAMPION! ...Of this kitchen. Of this one kitchen.",
+				skip: "scorchard happy: SAVE IT FOR THURSDAY!"
+			},
+			nonna: {
+				win: "nonna love: You beat Nonna. Nonna is so proud she could salt something.",
+				lose: "nonna smug: Needs salt. And practice. Mostly salt.",
+				skip: "nonna happy: Tomorrow, then. Bring an appetite."
+			},
+			glorbulon: {
+				win: "glorbulon shocked: DEFEATED BY A SMALL HOST. I SHALL WRITE A THANK-YOU NOTE.",
+				lose: "glorbulon happy: I WIN. YOU MAY HAVE SECONDS OF MY VICTORY.",
+				skip: "glorbulon neutral: NEXT TIME. I WILL BRING THE MOON."
+			}
+		};
 		S.dare = {
 			ask: "You, with the nerve! One egg, two yolks. First to flinch buys the gravy. Dare you?",
 			win: "Beaten! By a mortal! Twice! Keep that nerve, darling. Brenda is worse than I am.",
@@ -64686,6 +65083,8 @@
 				x: who.boss ? x : who.x,
 				y: who.boss ? y : y - 30,
 				q,
+				burnt: !!burnt,
+				uid: who.uid,
 				score: pts,
 				combo: g.combo,
 				streak: g.streak,
@@ -67384,6 +67783,201 @@
 			wrong,
 			served,
 			speed
+		};
+	})();
+	// src/sim/plot.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const S = () => MAX.STORY || {};
+		const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+		const TERM = /^(!?)([\w.~-]+?)(?:(>=|<=|!=|=|>|<)([\w.-]+))?$/;
+		const parsed = /* @__PURE__ */ new Map();
+		/** 'a=b+c|d' -> [[term, term], [term]] or throws. */
+		function parse(cond) {
+			if (parsed.has(cond)) return parsed.get(cond);
+			const out = String(cond || "").split("|").filter((s) => s !== "" || cond === "").map((all) => all.split("+").filter(Boolean).map((t) => {
+				const m = TERM.exec(t);
+				if (!m) throw new Error("bad condition \"" + cond + "\" at \"" + t + "\"");
+				return {
+					not: !!m[1],
+					name: m[2],
+					op: m[3] || null,
+					value: m[4]
+				};
+			}));
+			parsed.set(cond, out);
+			return out;
+		}
+		/** The value a name has on this road. */
+		function valueOf(name, st) {
+			const b = st.book || {}, dot = name.indexOf(".");
+			if (dot > 0) {
+				const kind = name.slice(0, dot), k = name.slice(dot + 1);
+				if (kind === "cook") return (b.cook || {})[k];
+				if (kind === "duel") return (b.duels || {})[k];
+				if (kind === "seen") return (b.seen || {})[k] ? 1 : 0;
+				if (kind === "ending") return (b.endings || {})[k] ? 1 : 0;
+			}
+			return st.flags[name];
+		}
+		function term(t, st) {
+			const v = valueOf(t.name, st);
+			let r;
+			if (!t.op) r = v !== void 0 && v !== null && v !== 0 && v !== "" && v !== false;
+			else if (t.op === "=") r = v !== void 0 && String(v) === t.value;
+			else if (t.op === "!=") r = v === void 0 || String(v) !== t.value;
+			else {
+				const a = Number(v) || 0, b = Number(t.value);
+				r = t.op === ">=" ? a >= b : t.op === "<=" ? a <= b : t.op === ">" ? a > b : a < b;
+			}
+			return t.not ? !r : r;
+		}
+		const test = (cond, st) => {
+			if (cond == null || cond === "" || cond === true) return true;
+			const any = parse(cond);
+			return !any.length || any.some((all) => all.every((t) => term(t, st)));
+		};
+		let list = null, byId = null;
+		/** Scene keys in the order a campaign meets them: each base scene, then its variants. */
+		function sceneOrder() {
+			const s = S(), keys = Object.keys(s.scenes || {}), out = [];
+			for (const k of s.order || []) {
+				out.push(k);
+				for (const v of keys) if (v.startsWith(k + "~")) out.push(v);
+			}
+			for (const k of keys) if (!out.includes(k)) out.push(k);
+			return out;
+		}
+		function choices() {
+			if (list && list.src === S().scenes) return list;
+			list = [];
+			byId = {};
+			list.src = S().scenes;
+			for (const key of sceneOrder()) for (const l of S().scenes[key]) if (l && l.choice) {
+				if (!byId[l.choice]) {
+					byId[l.choice] = {
+						id: l.choice,
+						scene: key,
+						scenes: [key],
+						node: l
+					};
+					list.push(byId[l.choice]);
+				} else if (!byId[l.choice].scenes.includes(key)) byId[l.choice].scenes.push(key);
+			}
+			return list;
+		}
+		const choice = (id) => (choices(), byId[id] || null);
+		function fresh() {
+			const f = {};
+			for (const [k, d] of Object.entries(S().flags || {})) if (d.start !== void 0) f[k] = d.start;
+			return f;
+		}
+		function cap(flags, k) {
+			const d = (S().flags || {})[k];
+			if (d && d.max != null && typeof flags[k] === "number") flags[k] = Math.min(d.max, flags[k]);
+		}
+		function apply(flags, opt) {
+			if (!opt) return flags;
+			for (const [k, v] of Object.entries(opt.add || {})) {
+				flags[k] = (Number(flags[k]) || 0) + v;
+				cap(flags, k);
+			}
+			for (const [k, v] of Object.entries(opt.times || {})) {
+				flags[k] = (Number(flags[k]) || 0) * v;
+				cap(flags, k);
+			}
+			for (const [k, v] of Object.entries(opt.set || {})) flags[k] = v;
+			return flags;
+		}
+		/** The option a save is on for a choice: its pick, or option 1 if the scene was played before choices existed, or none yet. */
+		function picked(c, b) {
+			const id = (b.picks || {})[c.id], o = c.node.options.find((x) => x.id === id);
+			if (o) return o;
+			return c.scenes.some((k) => (b.seen || {})[k]) ? c.node.options[0] : null;
+		}
+		function state(book) {
+			const b = isObj(book) ? book : {}, st = {
+				flags: fresh(),
+				book: b
+			};
+			for (const c of choices()) {
+				const o = picked(c, b);
+				if (o) {
+					st.flags[c.id] = o.id;
+					apply(st.flags, o);
+				}
+			}
+			for (const [k, eff] of Object.entries(S().cookEffects || {})) if ((b.cook || {})[k]) apply(st.flags, eff);
+			return st;
+		}
+		function visible(lines, i, st) {
+			const l = lines[i];
+			if (!l) return false;
+			if (l.choice) return true;
+			if (l.if && !test(l.if, st)) return false;
+			if (l.pick) {
+				for (let j = i - 1; j >= 0 && lines[j] && lines[j].pick; j--) if (!lines[j].if || test(lines[j].if, st)) return false;
+			}
+			return true;
+		}
+		const lines = (key, st) => {
+			const all = (S().scenes || {})[key] || [];
+			return all.filter((_, i) => visible(all, i, st));
+		};
+		function resolve(key, st) {
+			const when = S().when || {};
+			for (const [v, cond] of Object.entries(when)) if (v.startsWith(key + "~") && (S().scenes || {})[v] && test(cond, st)) return v;
+			return key;
+		}
+		const ending = (st) => (S().endings || []).find((e) => test(e.when, st)) || null;
+		const stingers = (st) => (S().stingers || []).filter((e) => test(e.when, st));
+		/** Keeps only what this script knows (choices.md 8.2): a pick names a choice and one of its options, or it goes (and counts as option 1 if seen).
+		*  Changes the book in place and returns it. */
+		function tidy(b) {
+			if (!isObj(b)) return b;
+			for (const k of [
+				"seen",
+				"met",
+				"picks",
+				"found",
+				"endings",
+				"cook",
+				"duels"
+			]) if (!isObj(b[k])) b[k] = {};
+			for (const [id, o] of Object.entries(b.picks)) {
+				const c = choice(id);
+				if (!c || !c.node.options.some((x) => x.id === o)) delete b.picks[id];
+			}
+			const ends = new Set([...S().endings || [], ...S().stingers || []].map((e) => e.id));
+			for (const id of Object.keys(b.endings)) if (!ends.has(id)) delete b.endings[id];
+			for (const k of Object.keys(b.found)) {
+				const [id, o] = k.split(".");
+				const c = choice(id);
+				if (!(c && c.node.options.some((x) => x.id === o)) && !(S().scenes || {})[k]) delete b.found[k];
+			}
+			const cook = S().cook || {};
+			for (const [k, v] of Object.entries(b.cook)) if (!cook[k] || !cook[k].some((x) => String(x) === String(v))) delete b.cook[k];
+			const duels = S().duels || {};
+			for (const [k, v] of Object.entries(b.duels)) if (!duels[k] || !/^(win|lose|skip)$/.test(v)) delete b.duels[k];
+			return b;
+		}
+		MAX.plot = {
+			tidy,
+			parse,
+			test,
+			state,
+			visible,
+			lines,
+			resolve,
+			ending,
+			stingers,
+			choices,
+			choice,
+			apply,
+			picked,
+			sceneOrder,
+			fresh
 		};
 	})();
 	// src/sim/boss.js
@@ -74601,6 +75195,372 @@
 			});
 		}
 	})();
+	// src/ui/choice.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, TAU, OUT, C, LOUD, clamp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, at, keycap } = K, RAIL = {
+			x: 110,
+			y: 392,
+			w: 1380
+		}, TH = 236, LAND = .5, ARM = .3, FLOURISH = .8;
+		let q = null, note = null, bits = [];
+		const kindOf = (node) => String(node.kind || "say").split(":")[0];
+		const fuseOf = (node) => kindOf(node) === "timed" ? +String(node.kind).split(":")[1] || 5 : 0;
+		/** Where ticket i of n hangs: { x, y, w, h } (x, y: top centre, at the clip). */
+		function spot(i, n) {
+			const w = n === 3 ? 420 : 520, gap = n === 3 ? 46 : 90;
+			return {
+				x: W / 2 - (n - 1) * (w + gap) / 2 + i * (w + gap),
+				y: RAIL.y + 10,
+				w,
+				h: TH
+			};
+		}
+		function start(node, o) {
+			o = o || {};
+			const opts = node.options.filter((x) => x && x.label);
+			q = {
+				node,
+				opts,
+				kind: kindOf(node),
+				fuse: fuseOf(node),
+				t: 0,
+				sel: -1,
+				hover: -1,
+				picked: -1,
+				pt: 0,
+				swing: opts.map((_, i) => (i % 2 ? -1 : 1) * .22),
+				vs: opts.map(() => 0),
+				o
+			};
+			sfx("card");
+			if (q.kind === "big") sfx("boss_wind");
+			return q;
+		}
+		const ready = () => q && q.picked < 0 && q.t > .8;
+		function choose(i) {
+			if (!q || q.picked >= 0 || i < 0 || i >= q.opts.length) return;
+			q.picked = i;
+			q.pt = 0;
+			q.sel = i;
+			sfx("stamp");
+			sfx("serve");
+			const s = spot(i, q.opts.length);
+			if (!reduced()) for (let k = 0; k < 46; k++) {
+				const a = Math.random() * TAU, v = 260 + Math.random() * 520;
+				bits.push({
+					x: s.x,
+					y: s.y + 110,
+					vx: Math.cos(a) * v,
+					vy: Math.sin(a) * v - 260,
+					r: Math.random() * TAU,
+					life: .9 + Math.random() * .6,
+					t: 0,
+					col: [
+						"#ff3d7f",
+						"#ffd23f",
+						"#3ddcff",
+						"#7ed957",
+						"#b06bff",
+						"#fff"
+					][k % 6]
+				});
+			}
+		}
+		function update(dt) {
+			for (const b of bits) {
+				b.t += dt;
+				b.x += b.vx * dt;
+				b.y += b.vy * dt;
+				b.vy += 900 * dt;
+				b.vx *= 1 - dt * 1.5;
+				b.r += dt * 8;
+			}
+			bits = bits.filter((b) => b.t < b.life);
+			if (note) {
+				note.t += dt;
+				if (note.t > 3.1) note = null;
+			}
+			if (!q) return null;
+			q.t += dt;
+			for (let i = 0; i < q.swing.length; i++) {
+				const k = reduced() ? 0 : 1;
+				q.vs[i] += (-q.swing[i] * 70 - q.vs[i] * 5) * dt;
+				q.swing[i] = (q.swing[i] + q.vs[i] * dt) * k;
+			}
+			if (q.picked < 0 && q.fuse && q.t > LAND && q.t - LAND >= q.fuse) {
+				const i = q.opts.findIndex((x) => x.timeout);
+				choose(i >= 0 ? i : q.opts.length - 1);
+			}
+			if (q.picked >= 0) {
+				q.pt += dt;
+				if (q.pt >= (reduced() ? .35 : FLOURISH)) {
+					const o = q.opts[q.picked];
+					q = null;
+					if (o.toast) toast(o.toast);
+					return o;
+				}
+			}
+			return null;
+		}
+		function toast(text) {
+			note = {
+				text,
+				t: 0
+			};
+			sfx("trick");
+		}
+		function move(d) {
+			if (!q || q.picked >= 0) return;
+			q.sel = q.sel < 0 ? d > 0 ? 0 : q.opts.length - 1 : (q.sel + d + q.opts.length) % q.opts.length;
+			q.swing[q.sel] += reduced() ? 0 : .05 * d;
+			sfx("ui_move");
+		}
+		function key(code) {
+			if (!q) return;
+			const n = /^(?:Digit|Numpad)([1-3])$/.exec(code);
+			if (n) {
+				if (ready()) choose(+n[1] - 1);
+				return;
+			}
+			if (code === "ArrowLeft" || code === "KeyA") return move(-1);
+			if (code === "ArrowRight" || code === "KeyD") return move(1);
+			if (code === "Space" || code === "Enter" || code === "NumpadEnter" || code === "pad") {
+				if (ready() && q.sel >= 0) choose(q.sel);
+				else if (ready() && q.sel < 0) move(1);
+			}
+		}
+		const under = (x, y) => {
+			if (!q) return -1;
+			for (let i = 0; i < q.opts.length; i++) {
+				const s = spot(i, q.opts.length);
+				if (x > s.x - s.w / 2 && x < s.x + s.w / 2 && y > s.y && y < s.y + s.h + 20) return i;
+			}
+			return -1;
+		};
+		function pointer(type, x, y) {
+			if (!q) return;
+			const i = under(x, y);
+			if (type === "move") {
+				if (i >= 0 && i !== q.hover && q.picked < 0) {
+					q.sel = i;
+					sfx("ui_move");
+				}
+				q.hover = i;
+				return;
+			}
+			if (type === "down" && i >= 0 && ready()) choose(i);
+		}
+		function pad(dir) {
+			if (dir === "Left") move(-1);
+			else if (dir === "Right") move(1);
+			else if (dir === "ok") key("pad");
+		}
+		const lines = (c, s, w) => {
+			let z = 44, ln = wrap(c, s, z, w);
+			while ((ln.length > 2 || ln.some((l) => measure(c, l, "900 " + z + "px " + LOUD) > w)) && z > 24) {
+				z -= 2;
+				ln = wrap(c, s, z, w);
+			}
+			return {
+				z,
+				ln
+			};
+		};
+		function ticket(c, o, i, n) {
+			const s = spot(i, n), big = q.kind === "big", tag = q.kind === "tag" && o.who, lit = q.sel === i && q.picked < 0, gone = q.picked >= 0 && q.picked !== i, chosen = q.picked === i;
+			const drop = reduced() ? 1 : backOut(clamp((q.t - i * .08) / LAND, 0, 1)), out = gone ? easeOut(Math.min(1, q.pt / .35)) : 0, lift = lit ? -14 : 0;
+			if (drop <= .01 || out >= 1) return;
+			c.save();
+			c.globalAlpha *= 1 - out;
+			c.translate(s.x, s.y - (1 - drop) * 520 + out * 320 + lift);
+			c.rotate(reduced() ? 0 : q.swing[i] + (chosen ? -.03 : 0));
+			if (chosen) {
+				const k = 1 + .08 * Math.sin(Math.min(1, q.pt / .25) * Math.PI);
+				c.scale(k, k);
+			}
+			c.fillStyle = OUT;
+			c.fillRect(-4, -14, 8, 26);
+			rr(c, -30, -20, 60, 22, 6, "#c9ccd6", 4);
+			const w = s.w, h = s.h, paper = big ? "#ffd54a" : "#fff8e6", head = big ? C.orange : C.red;
+			const torn = (dx, dy) => {
+				c.beginPath();
+				c.moveTo(-w / 2 + dx, 8 + dy);
+				c.lineTo(w / 2 + dx, 8 + dy);
+				c.lineTo(w / 2 + dx, h + dy);
+				for (let k = 0, m = 14; k <= m; k++) c.lineTo(w / 2 - k * w / m + dx, h + dy - (k % 2 ? 12 : 0));
+				c.closePath();
+			};
+			torn(8, 10);
+			c.fillStyle = "rgba(30,8,36,.4)";
+			c.fill();
+			torn(0, 0);
+			c.fillStyle = paper;
+			c.fill();
+			c.lineWidth = lit || chosen ? 9 : 6;
+			c.lineJoin = "round";
+			c.strokeStyle = lit || chosen ? C.yellow : OUT;
+			c.stroke();
+			if (lit || chosen) {
+				c.lineWidth = 3;
+				c.strokeStyle = OUT;
+				c.stroke();
+			}
+			c.save();
+			torn(0, 0);
+			c.clip();
+			c.fillStyle = head;
+			c.fillRect(-w / 2, 8, w, 46);
+			c.fillStyle = "rgba(43,16,48,.12)";
+			for (let y = 84; y < h - 20; y += 34) c.fillRect(-w / 2 + 24, y + 44, w - 48, 2);
+			c.restore();
+			keycap(c, String(i + 1), -w / 2 + 36, 31, 34);
+			txt(c, big ? "BIG ORDER" : q.kind === "timed" ? "QUICK!" : q.kind === "tag" ? "TAG IN" : q.kind === "do" ? "ORDER" : "SAY", 18, 31, 24, { max: w - 120 });
+			let tx = 0, tw = w - 56;
+			if (tag) {
+				MAX.vn.face(c, o.who, -w / 2 + 70, 136, 48, { mood: "happy" });
+				tx = 58;
+				tw = w - 170;
+			}
+			const { z, ln } = lines(c, o.label, tw), lh = z * 1.12, y0 = 140 - (ln.length - 1) * lh / 2;
+			ln.forEach((l, j) => txt(c, l, tx, y0 + j * lh, z, {
+				fill: OUT,
+				lw: 0
+			}));
+			if (chosen) {
+				const k = clamp(q.pt / .16, 0, 1), sc = reduced() ? 1 : 2.4 - 1.4 * easeOut(k);
+				c.globalAlpha *= Math.min(1, k * 3);
+				at(c, w / 2 - 128, h - 44, -.14, sc, () => {
+					rr(c, -118, -32, 236, 64, 10, "rgba(255,248,230,.85)", 7, C.red);
+					rr(c, -110, -24, 220, 48, 6, null, 3, C.red);
+					txt(c, "ORDER UP!", 0, 2, 38, {
+						fill: C.red,
+						lw: 0,
+						max: 200
+					});
+				});
+			}
+			c.restore();
+		}
+		function fuse(c) {
+			const left = clamp(1 - (q.t - LAND) / q.fuse, 0, 1), x0 = RAIL.x + 40, x1 = RAIL.x + RAIL.w - 40, xe = x0 + (x1 - x0) * left, y = RAIL.y, t = reduced() ? 0 : ui.t;
+			c.lineCap = "round";
+			c.lineWidth = 12;
+			c.strokeStyle = OUT;
+			c.beginPath();
+			c.moveTo(x0, y);
+			c.lineTo(x1, y);
+			c.stroke();
+			c.lineWidth = 6;
+			c.strokeStyle = "#6b4a2a";
+			c.beginPath();
+			c.moveTo(x0, y);
+			c.lineTo(x1, y);
+			c.stroke();
+			c.strokeStyle = "#e8c27a";
+			c.beginPath();
+			c.moveTo(x0, y);
+			c.lineTo(xe, y);
+			c.stroke();
+			if (q.picked < 0 && q.t > LAND) {
+				at(c, xe, y, t * 9, 1 + .2 * Math.sin(t * 40), () => {
+					MAX.fx.starPath(c, 22, 6, .45);
+					c.fillStyle = C.yellow;
+					c.fill();
+					c.lineWidth = 4;
+					c.strokeStyle = OUT;
+					c.stroke();
+				});
+				txt(c, Math.ceil(left * q.fuse), x1 + 30, y - 2, 40, { fill: C.yellow });
+			}
+		}
+		function draw(c) {
+			if (q) {
+				const a = clamp(q.t / .2, 0, 1), out = q.picked >= 0 ? easeOut(Math.min(1, q.pt / .5)) : 0;
+				c.save();
+				c.globalAlpha *= a * (1 - out * .7);
+				c.fillStyle = "rgba(30,8,36,.38)";
+				c.fillRect(0, RAIL.y - 70, W, 360);
+				rr(c, RAIL.x, RAIL.y - 9, RAIL.w, 18, 9, "#d7dae3", 5);
+				c.fillStyle = "#fff";
+				c.fillRect(RAIL.x + 14, RAIL.y - 5, RAIL.w - 28, 3);
+				const ask = String(q.node.ask || "Your call").toUpperCase(), aw = Math.min(760, measure(c, ask, "900 34px " + LOUD) + 60);
+				at(c, W / 2, RAIL.y - 42, -.015, 1, () => {
+					rr(c, -aw / 2, -27, aw, 54, 14, q.kind === "big" ? C.orange : C.purple, 5);
+					txt(c, ask, 0, 1, 34, { max: aw - 40 });
+				});
+				if (q.fuse) fuse(c);
+				c.restore();
+				q.opts.forEach((o, i) => ticket(c, o, i, q.opts.length));
+				if (ready()) {
+					c.save();
+					c.globalAlpha *= clamp((q.t - LAND - ARM) / .3, 0, 1);
+					txt(c, (q.opts.length > 2 ? "PRESS 1, 2, 3" : "PRESS 1, 2") + " OR CLICK", RAIL.x + 4, RAIL.y - 40, 24, {
+						align: "left",
+						max: 290
+					});
+					c.restore();
+				}
+			}
+			for (const b of bits) at(c, b.x, b.y, b.r, 1, () => {
+				c.globalAlpha = clamp(1 - b.t / b.life, 0, 1) * 2;
+				c.fillStyle = b.col;
+				c.fillRect(-7, -4, 14, 8);
+			});
+		}
+		/** "Encora will remember that." Top right, under the SKIP button, for 2.5 s. */
+		function drawToast(c) {
+			if (!note) return;
+			const k = reduced() ? 1 : backOut(clamp(note.t / .3, 0, 1)), a = clamp((3.1 - note.t) / .3, 0, 1);
+			if (a <= 0) return;
+			const z = 28, max = 520, ln = wrap(c, note.text, z, max, true), w = Math.min(max, Math.max(...ln.map((l) => measure(c, l, "bold 28px " + K.BODY)))) + 96, h = ln.length * z * 1.2 + 34, x = 1572 - w + (1 - k) * (w + 60), y = 104;
+			c.save();
+			c.globalAlpha *= a;
+			at(c, x + w / 2, y + h / 2, .015, 1, () => {
+				rr(c, -w / 2 + 6, -h / 2 + 8, w, h, 16, "rgba(30,8,36,.45)");
+				rr(c, -w / 2, -h / 2, w, h, 16, "#fff8e6", 6);
+				c.beginPath();
+				c.arc(-w / 2 + 40, 0, 22, 0, TAU);
+				c.fillStyle = C.pink;
+				c.fill();
+				c.lineWidth = 5;
+				c.strokeStyle = OUT;
+				c.stroke();
+				txt(c, "!", -w / 2 + 40, 1, 30);
+				ln.forEach((l, j) => txt(c, l, -w / 2 + 74, (j - (ln.length - 1) / 2) * z * 1.2, z, {
+					body: true,
+					align: "left"
+				}));
+			});
+			c.restore();
+		}
+		MAX.choiceUI = {
+			start,
+			update,
+			draw,
+			drawToast,
+			key,
+			pointer,
+			pad,
+			toast,
+			choose,
+			get active() {
+				return !!q;
+			},
+			get state() {
+				return q && {
+					kind: q.kind,
+					sel: q.sel,
+					picked: q.picked,
+					ready: ready(),
+					n: q.opts.length,
+					ids: q.opts.map((o) => o.id),
+					fuse: q.fuse,
+					id: q.node.choice
+				};
+			}
+		};
+	})();
 	// src/ui/vn.js
 	(function() {
 		"use strict";
@@ -74859,7 +75819,7 @@
 		if (!(MAX.RECIPES || {}).smash) PROPS.burger = () => {};
 		const shouting = (l) => l.who !== "glorbulon" && (l.text.match(/\b[A-Z]{3,}\b/g) || []).length;
 		function play(lines, o, done) {
-			lines = (lines || []).filter((l) => l && l.text);
+			lines = (lines || []).filter((l) => l && (l.text || l.choice));
 			o = o || {};
 			if (!lines.length) {
 				if (done) done({ skipped: false });
@@ -74918,7 +75878,61 @@
 				key: o.key
 			});
 			if (o.tone === "boss") sfx("boss_in");
-			say(0);
+			go(0);
+		}
+		const vis = (i) => !q.o.keep || q.o.keep(q.lines, i), nextVis = (from) => {
+			for (let j = from; j < q.lines.length; j++) if (vis(j)) return j;
+			return -1;
+		};
+		/** The next thing from i on that shows: a line, a choice, or the end. */
+		function go(i) {
+			const j = nextVis(i);
+			if (j < 0) {
+				if (q.i < 0) {
+					const r = q;
+					q = null;
+					release(r);
+					return;
+				}
+				ending();
+				return;
+			}
+			if (q.lines[j].choice) ask(j);
+			else say(j);
+		}
+		function ask(j) {
+			const node = q.lines[j], CH = MAX.choiceUI;
+			q.held_keys.clear();
+			q.esc = null;
+			q.fast = 0;
+			q.press = null;
+			const auto = q.o.autopick && q.o.autopick(node), o = node.options.find((x) => x.id === auto);
+			if (o || !CH) {
+				picked(j, o || node.options[0]);
+				return;
+			}
+			q.ch = {
+				at: j,
+				node
+			};
+			CH.start(node, q.o);
+			MAX.emit("choice_start", {
+				id: node.choice,
+				n: node.options.length
+			});
+		}
+		/** An option was picked: its lines take the choice's place, then the scene goes on. */
+		function picked(j, o) {
+			const node = q.lines[j];
+			q.ch = null;
+			if (q.o.choose) q.o.choose(node, o);
+			else if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+			q.lines.splice(j, 1, ...o.lines);
+			MAX.emit("choice", {
+				id: node.choice,
+				option: o.id
+			});
+			go(j);
 		}
 		/** Puts the speaker of line i on stage and starts typing. The new face takes the seat of whoever was not talking; that person steps back. */
 		function say(i) {
@@ -74988,7 +76002,7 @@
 				}
 			}
 			if (q.card && q.card.who !== l.who) q.card.t = Math.max(q.card.t, 2.95);
-			q.close = !!l.close || i === q.lines.length - 1 && i > 0;
+			q.close = !!l.close || i > 0 && nextVis(i + 1) < 0;
 			if (l.show) sfx("card");
 			history.push({
 				who: l.who,
@@ -75032,6 +76046,7 @@
 				if (q.goal > GOAL_MIN) finish();
 				return;
 			}
+			if (q.ch) return;
 			if (q.age < .2) return;
 			const s = q.lines[q.i].text;
 			if (q.n < s.length) {
@@ -75043,8 +76058,7 @@
 			advance();
 		}
 		function advance() {
-			if (q.i + 1 < q.lines.length) say(q.i + 1);
-			else ending();
+			go(q.i + 1);
 		}
 		function ending() {
 			if (q.o.goal && !q.goal) {
@@ -75057,8 +76071,9 @@
 				sfx("boss_wind");
 			} else finish();
 		}
+		/** Skips to the next choice (skipping never chooses for you, choices.md 8.3), or to the end. */
 		function skip() {
-			if (!q || q.out || q.held) return;
+			if (!q || q.out || q.held || q.ch) return;
 			if (q.goal) {
 				if (q.goal > GOAL_MIN) {
 					sfx("ui_back");
@@ -75067,6 +76082,11 @@
 				return;
 			}
 			sfx("ui_back");
+			for (let j = q.i + 1; j < q.lines.length; j++) if (q.lines[j].choice) {
+				q.n = q.lines[q.i].text.length;
+				ask(j);
+				return;
+			}
 			q.skipped = true;
 			ending();
 		}
@@ -75094,6 +76114,7 @@
 			}
 		}
 		function update(dt, wiping) {
+			const chosen = MAX.choiceUI && !(q && (q.log || wiping && !q.held)) ? MAX.choiceUI.update(dt) : null;
 			if (!q) return;
 			if (wiping && !q.held) return;
 			const r = q;
@@ -75134,7 +76155,11 @@
 				}
 				return;
 			}
-			if (r.log) return;
+			if (r.ch && chosen) {
+				picked(r.ch.at, chosen);
+				return;
+			}
+			if (r.log || r.ch) return;
 			if (r.esc != null && (r.esc += dt) >= SKIP_HOLD) {
 				r.esc = null;
 				skip();
@@ -75150,7 +76175,7 @@
 					r.fast = 0;
 					if (r.i + 1 >= r.lines.length) r.held_keys.clear();
 					advance();
-					if (!q || q !== r || r.goal || r.out || r.held) return;
+					if (!q || q !== r || r.goal || r.out || r.held || r.ch) return;
 				}
 				return;
 			}
@@ -75245,6 +76270,10 @@
 				toggleLog();
 				return;
 			}
+			if (q.ch) {
+				if (code !== "Escape") MAX.choiceUI.key(code);
+				return;
+			}
 			if (code === "Escape") {
 				if (q.goal) {
 					if (q.goal > GOAL_MIN) finish();
@@ -75268,6 +76297,11 @@
 			if (!q) return;
 			if (type === "up") {
 				q.held_keys.delete("mouse");
+				return;
+			}
+			if (q.ch && !q.log && !q.held) {
+				if (type === "down" && inside(LOG, x, y)) toggleLog();
+				else MAX.choiceUI.pointer(type, x, y);
 				return;
 			}
 			if (type !== "down" || q.held) return;
@@ -75308,6 +76342,14 @@
 				if (down("Up")) scroll(1);
 				if (down("Down")) scroll(-1);
 				if (down("ok") || down("back")) toggleLog();
+				return;
+			}
+			if (q.ch) {
+				for (const k of [
+					"Left",
+					"Right",
+					"ok"
+				]) if (down(k)) MAX.choiceUI.pad(k);
 				return;
 			}
 			if (down("ok")) key("pad");
@@ -75768,7 +76810,7 @@
 		}
 		function drawShow(c) {
 			const l = q.lines[q.i], f = l.show && PROPS[l.show];
-			if (!f || q.goal) return;
+			if (!f || q.goal || q.ch) return;
 			const k = backOut(q.showT / .32), t = reduced() ? 0 : ui.t, x = q.on === 0 ? 1010 : q.on === 1 ? 590 : 800;
 			at(c, x, 300, reduced() ? 0 : Math.sin(t * 1.4) * .03, Math.max(.01, k), () => {
 				c.save();
@@ -76064,9 +77106,14 @@
 			nameCard(c);
 			if (!r.goal) {
 				textBox(c);
+				if (r.ch) MAX.choiceUI.draw(c);
 				buttons(c);
 				caption(c);
 			} else goalCard(c);
+			if (MAX.choiceUI) {
+				if (!r.ch) MAX.choiceUI.draw(c);
+				MAX.choiceUI.drawToast(c);
+			}
 			if (r.goal && MAX.fx) MAX.fx.drawOver(c);
 			if (r.log) drawLog(c);
 			c.restore();
@@ -76098,12 +77145,17 @@
 				return q && q.o.key;
 			},
 			get line() {
-				return q && !q.held ? {
+				return q && !q.held && q.i >= 0 ? {
 					i: q.i,
 					of: q.lines.length,
 					done: q.n >= q.lines[q.i].text.length,
-					goal: !!q.goal
+					goal: !!q.goal,
+					choice: !!q.ch
 				} : null;
+			},
+			/** The choice on the rail now, or null (MAX-123). */
+			get choice() {
+				return q && q.ch ? MAX.choiceUI.state : null;
 			},
 			close() {
 				if (q && q.held) q = null;
@@ -76153,21 +77205,38 @@
 		function book() {
 			let b = MAX.save.get("story");
 			if (!isObj(b)) MAX.save.set("story", b = {});
-			for (const k of ["seen", "met"]) if (!isObj(b[k])) b[k] = {};
+			if (!b._ok) {
+				for (const k of [
+					"seen",
+					"met",
+					"picks",
+					"found",
+					"endings",
+					"cook",
+					"duels"
+				]) if (!isObj(b[k])) b[k] = {};
+				if (MAX.plot) MAX.plot.tidy(b);
+				Object.defineProperty(b, "_ok", { value: 1 });
+			}
 			return b;
 		}
+		/** This save's road through the story (MAX-123): flags derived from its picks, src/sim/plot.js. */
+		const road = () => MAX.plot.state(book()), baseOf = (key) => String(key).split("~")[0];
 		const seen = (key) => !!book().seen[key], silent = () => !!(MAX.headless || K.bot()), due = (key) => !!S.scenes[key] && !seen(key) && !silent();
 		const mark = (key) => {
 			const b = book();
 			b.seen[key] = 1;
-			for (const l of S.scenes[key]) b.met[l.who] = 1;
+			b.seen[baseOf(key)] = 1;
+			if (key.includes("~")) b.found[key] = 1;
+			for (const l of S.scenes[key]) if (l.who) b.met[l.who] = 1;
 			MAX.save.commit();
 		};
 		const at_ = (key) => S.order.indexOf(key), worldOf = (key) => {
 			const m = /^(?:boss-)?(\d)-/.exec(key);
 			return m ? +m[1] : key === "intro" ? 0 : 4;
 		};
-		const over = () => seen("ending") || P.stars(4, 2) > 0 && !S.finale.some((k) => due(k));
+		const ended = () => Object.keys(book().endings).some((id) => S.endings.some((e) => e.id === id)) || seen("ending");
+		const over = () => ended() || P.stars(4, 2) > 0 && seen("4-2-post") && !due("ending");
 		/** The one line that always says what the player is doing here: { text, sub, knobs (won so far), lost }. */
 		function goalAt(w, s) {
 			const name = S.cast[BOSS[w]].name;
@@ -76202,6 +77271,7 @@
 		}
 		/** The card after a scene. */
 		function cardFor(key) {
+			key = baseOf(key) === key || /^ending/.test(key) ? key : baseOf(key);
 			const w = worldOf(key), m = /^(\d)-(\d)-(pre|post)$/.exec(key);
 			if (key === "intro") return {
 				head: "YOU ARE MAX. YOUR GOAL:",
@@ -76210,11 +77280,12 @@
 				knobs: 0,
 				time: 4.2
 			};
-			if (key === "ending") return {
+			if (key === finalKey) return {
 				family,
 				knobs: 5,
 				time: 600
 			};
+			if (/^(ending|stinger)/.test(key)) return null;
 			if (key === "endless") return {
 				head: "ENDLESS SHIFT",
 				text: "Feed the whole galaxy. Last as long as you can!",
@@ -76232,7 +77303,7 @@
 				knobs: w,
 				time: 2.4
 			};
-			if (S.finale.includes(key)) return null;
+			if (/^4-2-post/.test(key)) return null;
 			if (/in$/.test(key)) return goalAt(w, 2);
 			if (m[3] === "pre") return goalAt(w, +m[2]);
 			if (m[2] === "2") return Object.assign(goalAt(w + 1, 0), {
@@ -76261,11 +77332,12 @@
 			row(front, 912, .74, .1);
 			at(c, 800, 92, -.015, Math.max(.01, backOut((t - .9) / .4)), () => {
 				panel(c, -640, -68, 1280, 136, C.pink, { r: 30 });
-				txt(c, "EVERYBODY DESERVES SECONDS", 0, -16, 60, {
+				const e = lastEnding || {}, n = Object.keys(book().endings).filter((id) => S.endings.some((x) => x.id === id)).length;
+				txt(c, e.title ? "ENDING: " + e.title.toUpperCase() : "EVERYBODY DESERVES SECONDS", 0, -16, 60, {
 					fill: C.yellow,
 					max: 1180
 				});
-				txt(c, "Thank you for playing. The kitchen never closes.", 0, 38, 28, {
+				txt(c, e.after || (n ? `Endings found: ${n} of ${S.endings.length}. Your choices made this one. The kitchen never closes.` : "Thank you for playing. The kitchen never closes."), 0, 38, 28, {
 					body: true,
 					fill: "#fff",
 					max: 1180
@@ -76282,21 +77354,45 @@
 		]);
 		const SHOW = /* @__PURE__ */ new Set(["1-2-post", "endless"]);
 		function stage(key) {
-			const w = worldOf(key);
+			const b = /^ending|^stinger/.test(key) ? "ending" : baseOf(key), w = worldOf(b);
 			return {
 				key,
 				bg: WORLDS[w].id,
 				world: w,
-				tone: NIGHT.has(key) ? "night" : /^boss-\d-in$/.test(key) ? "boss" : /down$|^ending/.test(key) ? "warm" : "day",
+				tone: NIGHT.has(b) ? "night" : /^boss-\d-in$/.test(b) ? "boss" : /down$|^ending/.test(b) ? "warm" : "day",
 				place: WORLDS[w].name,
-				title: S.titles[key],
-				looks: { encora: SHOW.has(key) ? "stage" : at_(key) > at_("4-1-post") ? "apron" : void 0 }
+				title: S.titles[key] || S.titles[b],
+				looks: { encora: SHOW.has(b) ? "stage" : at_(b) > at_("4-1-post") || b === "ending" ? "apron" : void 0 },
+				keep: (lines, i) => MAX.plot.visible(lines, i, road()),
+				choose: pick,
+				autopick: (node) => MAX.story.autopick && MAX.story.autopick(node, road())
 			};
 		}
 		/** Plays scenes one after the other, marks each as seen, then calls fn while the last picture is still up. */
+		let finalKey = null, lastEnding = null;
+		/** The router (choices.md 5.1): the ending this road earned, recorded, and the scenes that play it, then any stinger. */
+		function routed() {
+			const st = road(), e = MAX.plot.ending(st), b = book();
+			lastEnding = e;
+			b.endings[e.id] = 1;
+			const keys = e.scenes.slice(1);
+			finalKey = keys[keys.length - 1];
+			for (const sg of MAX.plot.stingers(st)) {
+				b.endings[sg.id] = 1;
+				keys.push(sg.scene);
+			}
+			MAX.save.commit();
+			MAX.emit("story_ending", { id: e.id });
+			return keys;
+		}
 		function run(keys, fn) {
-			const [key, ...rest] = keys, had = Object.assign({}, book().met);
-			const card = cardFor(key), then = rest.length && cardFor(rest[0]), same = then && card && (card.text === then.text || /down$/.test(key));
+			if (keys[0] === "@ending") keys = routed().concat(keys.slice(1));
+			if (!keys.length) {
+				fn();
+				return;
+			}
+			const key = MAX.plot.resolve(keys[0], road()), rest = keys.slice(1), had = Object.assign({}, book().met);
+			const card = cardFor(key), then = rest.length && rest[0][0] !== "@" && cardFor(MAX.plot.resolve(rest[0], road())), same = then && card && (card.text === then.text || /down$/.test(key));
 			vn.play(S.scenes[key], Object.assign(stage(key), {
 				hold: true,
 				goal: same ? null : card,
@@ -76314,6 +77410,20 @@
 			});
 			return true;
 		};
+		/** A ticket was picked (MAX-123): the road changes, the option is found for good, friendship points are paid the first time only (choices.md 8.2). */
+		function pick(node, o) {
+			const b = book(), f = node.choice + "." + o.id, first = !b.found[f];
+			b.picks[node.choice] = o.id;
+			b.found[f] = 1;
+			if (first && o.bond && MAX.bonds) {
+				const st = MAX.save.get("bonds");
+				if (st && st.pts) {
+					for (const [who, n] of Object.entries(o.bond)) if (MAX.BONDS && MAX.BONDS[who]) st.pts[who] = (st.pts[who] || 0) + n;
+				}
+			}
+			MAX.save.commit();
+			if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+		}
 		/** PLAY on the title. The very first time: the opening, then straight into the first shift, no menus. */
 		function begin() {
 			if (!due("intro")) return false;
@@ -76349,9 +77459,9 @@
 		*  Friendship scenes (MAX-082) belong in this same slot. */
 		function after(d, fn, next) {
 			if (d.endless || !(d.starsN > 0)) return fn();
-			const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === S.finale[0] ? S.finale : [key]);
+			const key = `${d.world}-${d.shift}-post`, list = (d.shift === 2 ? [`boss-${d.world}-down`] : []).concat(key === "4-2-post" ? ["4-2-post", "@ending"] : [key]);
 			if (next && !next.endless) list.push(preOf(next));
-			const keys = list.filter((k, i) => list.indexOf(k) === i && due(k));
+			const keys = list.filter((k, i) => list.indexOf(k) === i && (k === "@ending" ? due("4-2-post") : due(k)));
 			if (keys.length && d.shift === 2) try {
 				MAX.audio.music("results");
 			} catch (e) {}
@@ -76359,8 +77469,13 @@
 		}
 		/** Something on the map has to come before the next shift (the dare): then leaving the results goes to the map. */
 		const mapFirst = [], toMap = (d) => mapFirst.some((f) => f(d));
+		/** Watching one scene again from the STORY screen: its choices can be tried, but the road does not change (chapter replay does that). */
 		function replay(key) {
-			K.go(null, null, () => vn.play(S.scenes[key], stage(key)));
+			K.go(null, null, () => vn.play(S.scenes[key], Object.assign(stage(key), { choose: (node, o) => {
+				book().found[node.choice + "." + o.id] = 1;
+				MAX.save.commit();
+				if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+			} })));
 		}
 		const on = (name, fn) => {
 			const base = SCREENS[name];
@@ -76625,8 +77740,8 @@
 			dj: "1-2-post",
 			scorchard: "2-2-post",
 			nonna: "3-2-post",
-			minnie: "ending",
-			glorbulon: "ending"
+			minnie: "4-2-post",
+			glorbulon: "4-2-post"
 		}, FACE = {
 			x: 80,
 			y: 206,
@@ -76636,7 +77751,7 @@
 		const around = (who) => {
 			const j = JOINS[who];
 			if (j && !seen(j)) return false;
-			return !(who === "encora" && seen("4-0-post") && !seen("4-1-post"));
+			return !(who === "encora" && seen("4-0-post") && (!seen("4-1-post") || !ended() && road().flags.plate === "none"));
 		};
 		const wears = (who) => who === "encora" && seen("4-1-post") ? "apron" : void 0;
 		let pal = {
@@ -76822,6 +77937,17 @@
 			return text;
 		};
 		MAX.story = {
+			road,
+			pick,
+			run,
+			routed,
+			ended,
+			stage,
+			worldOf,
+			autopick: null,
+			get lastEnding() {
+				return lastEnding;
+			},
 			around,
 			lineOf,
 			begin,
@@ -80009,6 +81135,242 @@
 				return last;
 			},
 			heartMeter
+		};
+	})();
+	// src/ui/endings.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, St = MAX.story, K = ui.kit, S = MAX.STORY, P = MAX.plot;
+		if (!St || !P || !S.endings) return;
+		const { W, TAU, OUT, C, WORLDS, SCREENS, BACK, backOut, clamp, reduced, txt, para, rr, at, button } = K;
+		const plates = () => [...S.endings, ...S.stingers || []];
+		/** JUST THE STORY from world w: the cooking is skipped, so guests count as served at PERFECT (choices.md 6). */
+		function chapter(w) {
+			const b = St.book();
+			for (const c of P.choices()) if (St.worldOf(c.scene.split("~")[0]) >= w) delete b.picks[c.id];
+			if (w <= 0 && !b.cook.minnie) b.cook.minnie = 1;
+			if (w <= 1 && !b.cook.colette) b.cook.colette = "correct";
+			MAX.save.commit();
+			const end = S.order.indexOf("4-2-post"), keys = S.order.filter((k, i) => k !== "endless" && i <= end && St.worldOf(k) >= w).concat("@ending");
+			MAX.emit("chapter_replay", { world: w });
+			K.go(null, null, () => {
+				ui.show("scene");
+				St.run(keys, () => K.go("endings"));
+			});
+		}
+		function plate(c, e, x, y, found) {
+			const t = reduced() ? 0 : ui.t;
+			c.save();
+			c.translate(x, y);
+			c.scale(.86, .86);
+			c.beginPath();
+			c.ellipse(0, 6, 108, 34, 0, 0, TAU);
+			c.fillStyle = "rgba(30,8,36,.35)";
+			c.fill();
+			c.beginPath();
+			c.ellipse(0, 0, 104, 34, 0, 0, TAU);
+			c.fillStyle = "#fff";
+			c.fill();
+			c.lineWidth = 6;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.beginPath();
+			c.ellipse(0, 0, 90, 27, 0, 0, TAU);
+			c.lineWidth = 7;
+			c.strokeStyle = "#6f9fe0";
+			c.stroke();
+			c.beginPath();
+			c.ellipse(0, 0, 62, 17, 0, 0, TAU);
+			c.fillStyle = found ? e.id === "honk" ? "#f4f0e6" : e.secret ? C.yellow : C.orange : "#e9e4f0";
+			c.fill();
+			if (found) at(c, 0, -26 + Math.sin(t * 2 + x) * 3, 0, 1, () => {
+				MAX.fx.starPath(c, 30, 5, .5);
+				c.fillStyle = e.secret ? C.pink : C.yellow;
+				c.fill();
+				c.lineWidth = 5;
+				c.strokeStyle = OUT;
+				c.stroke();
+			});
+			else txt(c, "?", 0, -4, 40, { fill: "#b9a8cc" });
+			c.restore();
+		}
+		SCREENS.endings = (c) => {
+			K.rays(c, "#5a1f7c", "#6a2a92", 800, 460);
+			const b = St.book(), all = plates(), got = all.filter((e) => b.endings[e.id]).length;
+			K.heading(c, "ENDINGS", got + " of " + all.length + " found");
+			rr(c, 70, 410, 1460, 26, 10, "#a0632e", 6);
+			rr(c, 70, 410, 1460, 8, 4, "#c98a4c");
+			all.forEach((e, i) => {
+				const x = 800 + (i - (all.length - 1) / 2) * 206, y = 360, f = !!b.endings[e.id], k = backOut(clamp((ui.age - i * .05) / .35, 0, 1));
+				at(c, x, y, 0, Math.max(.01, k), () => {
+					plate(c, e, 0, 0, f);
+					const name = f ? e.title.toUpperCase() : e.secret ? "SECRET" : "???";
+					txt(c, name, 0, -92, 26, {
+						max: 196,
+						fill: f ? "#fff" : "#cdb8e0"
+					});
+					para(c, e.hint, 0, 104, 20, 192, {
+						lines: 2,
+						middle: true,
+						fill: f ? C.yellow : "#fff"
+					});
+				});
+			});
+			const open = St.ended();
+			txt(c, open ? "REPLAY A CHAPTER: JUST THE STORY. Choose again, find another ending." : "Finish the story once to replay its chapters.", 800, 540, 28, {
+				body: true,
+				fill: "#fff",
+				max: 1300
+			});
+			WORLDS.forEach((wd, w) => button(c, "ch" + w, w + 1 + ". " + wd.name.toUpperCase(), 800 + (w - 2) * 292, 630, 276, 96, open ? wd.a || C.purple : "#4d2a68", {
+				size: 24,
+				delay: .2 + w * .05,
+				disabled: !open,
+				fn: () => chapter(w)
+			}));
+			const g = P.state(b).flags.geese;
+			txt(c, "GEESE SO FAR: " + g, 330, 726, 30, {
+				fill: C.yellow,
+				max: 520
+			});
+			button(c, "back", "BACK", 1382, 786, 240, 84, C.pink, { fn: K.pop });
+		};
+		BACK.endings = K.pop;
+		const base = SCREENS.story;
+		SCREENS.story = (c) => {
+			base(c);
+			button(c, "endings", "ENDINGS", 150, 64, 230, 70, C.orange, {
+				size: 30,
+				delay: .3,
+				fn: () => K.push("endings")
+			});
+		};
+		MAX.endings = { chapter };
+	})();
+	// src/ui/guests.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, St = MAX.story, K = ui && ui.kit;
+		if (!St || !K) return;
+		const { C, OUT, clamp, backOut, reduced, txt, rr, at, measure, LOUD } = K;
+		const WORDS = {
+			max: "more",
+			perfect: "correct",
+			good: "fine"
+		}, SAY = {
+			more: "More.",
+			correct: "Correct.",
+			fine: "Fine.",
+			brave: "Brave.",
+			absent: "Absent."
+		};
+		const GUESTS = [{
+			world: 0,
+			shift: 1,
+			who: "minnie",
+			fact: "minnie",
+			ticket: "Not too much, dear."
+		}, {
+			world: 1,
+			shift: 1,
+			who: "colette",
+			fact: "colette",
+			ticket: "Feed me. I may leave a word."
+		}];
+		let now = null;
+		const silent = () => !!(MAX.headless || K.bot() || ui.demo);
+		/** The dish: tier 1, there from the first second, fewest parts (Minnie wants "not too much"). */
+		function dishFor(w, s) {
+			const L = MAX.LEVELS && MAX.LEVELS[w] && MAX.LEVELS[w][s];
+			if (!L) return null;
+			const R = MAX.RECIPES;
+			const ok = L.recipes.filter((id, i) => R[id] && R[id].tier === 1 && !(L.unlock && L.unlock[i] > 0));
+			return (ok.length ? ok : L.recipes.filter((id) => R[id])).sort((a, b) => R[a].parts.length - R[b].parts.length)[0] || null;
+		}
+		MAX.on("shiftstart", (d) => {
+			now = null;
+			if (d.endless || silent()) return;
+			const g = GUESTS.find((x) => x.world === d.world && x.shift === d.shift);
+			if (!g) return;
+			now = {
+				g,
+				recipe: null,
+				uid: null,
+				served: false,
+				t: 0
+			};
+		});
+		MAX.on("customer_in", (d) => {
+			if (now && now.uid == null) {
+				now.uid = d.uid;
+				now.recipe = d.recipe;
+			}
+		});
+		MAX.on("serve", (d) => {
+			if (!now || now.served || d.uid == null || d.uid !== now.uid) return;
+			now.served = true;
+			const b = St.book();
+			if (now.g.fact === "minnie") b.cook.minnie = 1;
+			else {
+				now.word = d.burnt ? "brave" : WORDS[d.q] || "fine";
+				b.cook.colette = now.word;
+			}
+			MAX.save.commit();
+		});
+		MAX.on("shiftend", (d) => {
+			if (!now || now.served || !(d.stars > 0) || now.g.fact !== "colette") return;
+			const diff = MAX.game.difficulty;
+			if (diff !== "cook" && diff !== "max") return;
+			now.word = "absent";
+			St.book().cook.colette = "absent";
+			MAX.save.commit();
+		});
+		/** A name tag on the guest, over their chest: never over the pass or the order strip. */
+		function tag(c) {
+			const g = MAX.game;
+			if (!now || now.served || ui.screen || !g || g.mode !== "play" || MAX.vn.active) return;
+			const u = (g.customers || []).find((x) => x.uid === now.uid && (x.state === "wait" || x.state === "enter"));
+			if (!u) return;
+			const name = (MAX.STORY.cast[now.g.who] || {}).name || now.g.who, w = measure(c, name.toUpperCase(), "900 22px " + LOUD) + 74, bob = reduced() ? 0 : Math.sin(ui.t * 3) * 2;
+			at(c, u.x, 234 + bob, -.03, 1, () => {
+				rr(c, -w / 2, -17, w, 34, 17, C.yellow, 5);
+				txt(c, name.toUpperCase(), 14, 1, 22, {
+					fill: OUT,
+					lw: 0,
+					max: w - 50
+				});
+				MAX.vn.face(c, now.g.who, -w / 2 + 14, 0, 22, { mood: "happy" });
+			});
+		}
+		const base = St.draw;
+		St.draw = (c) => {
+			base(c);
+			tag(c);
+		};
+		St.on("results", (c) => {
+			if (!now || !now.word || ui.age < 1.6) return;
+			const k = reduced() ? 1 : backOut(clamp((ui.age - 1.6) / .25, 0, 1)), s = "\"" + SAY[now.word] + "\"";
+			at(c, 640, 570, .12, Math.max(.01, 2.2 - 1.2 * k), () => {
+				c.globalAlpha *= clamp((ui.age - 1.6) / .12, 0, 1);
+				rr(c, -170, -62, 340, 124, 14, "rgba(255,248,230,.92)", 8, C.red);
+				txt(c, "COLETTE PAN SAYS", 0, -30, 22, {
+					fill: C.red,
+					lw: 0,
+					max: 300
+				});
+				txt(c, s, 0, 18, 50, {
+					fill: C.red,
+					lw: 0,
+					max: 300
+				});
+			});
+		});
+		MAX.guests = {
+			get now() {
+				return now;
+			},
+			dishFor,
+			SAY
 		};
 	})();
 	// src/ui/dare.js

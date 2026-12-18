@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "382",
+   "value": "405",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "425",
+   "value": "438",
    "label": "story points done",
    "small": "of 648 on the board"
   },
   {
-   "value": "91",
+   "value": "92",
    "label": "issues closed",
-   "small": "46 still open"
+   "small": "45 still open"
   },
   {
    "value": "9",
@@ -60,14 +60,14 @@ window.MAKING_OF = {
     "small": "16 bursts of cooking, 15 naps in between, 15 glorious comebacks"
    },
    {
-    "value": "31 min",
+    "value": "35 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 646,
-   "nap": 8522
+   "cook": 679,
+   "nap": 8507
   },
   "log": [
    {
@@ -170,7 +170,7 @@ window.MAKING_OF = {
     "start": "2026-12-17 16:45",
     "startAt": 29958765,
     "mins": 26,
-    "commits": 15,
+    "commits": 22,
     "last": "Release: faster title, lighter audio, the results song; making-of moment: the crew that slept in (MAX-108, 128, 130, 131)",
     "napAfter": 278
    },
@@ -178,24 +178,24 @@ window.MAKING_OF = {
     "start": "2026-12-17 21:49",
     "startAt": 29959069,
     "mins": 70,
-    "commits": 14,
+    "commits": 21,
     "last": "Release: token maxing, making-of stats, duel bubble (MAX-122, 124, 134)",
     "napAfter": 232
    },
    {
     "start": "2026-12-18 02:51",
     "startAt": 29959371,
-    "mins": 50,
-    "commits": 12,
-    "last": "Release: the last six live characters (MAX-129)",
-    "napAfter": 252
+    "mins": 65,
+    "commits": 17,
+    "last": "MAX-123: e2e readAll says where a scene got stuck",
+    "napAfter": 237
    },
    {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
-    "mins": 17,
-    "commits": 3,
-    "last": "Merge meme events: Mom Calls, Let It Cook, the Bread Hat of Shame, BEHIND!/HEARD (MAX-043)",
+    "mins": 35,
+    "commits": 7,
+    "last": "Release: meme regulars and meme events (MAX-042, MAX-043)",
     "napAfter": null
    }
   ]
