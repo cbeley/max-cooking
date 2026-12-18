@@ -1,5 +1,6 @@
 // Films the short gameplay clips on the promo page (docs/promo/media/*.mp4) from the real game, with the bot playing.
-//   node tools/promo-clips.mjs [--only pull,max,taco,boss]
+//   node tools/promo-clips.mjs [--only pull,max,taco,boss,social]
+// social is the link preview picture (media/social.jpg): the promo page itself, with its button held at MAX!!!. It runs tools/promo.mjs first.
 // Needs ./tools/setup.sh and ffmpeg with libx264. Same method as tools/media.mjs: fixed clock and random numbers, the bot finds
 // the moment, then the moment is replayed and filmed frame by frame, so every clip is the game exactly as it plays.
 import { createRequire } from 'module';
@@ -88,6 +89,21 @@ for (const [name, m] of Object.entries(CLIPS)) {
   execFileSync('cwebp', ['-quiet', '-q', '70', path.join(tmp, 'poster.png'), '-o', poster]);
   fs.rmSync(tmp, { recursive: true });
   console.log(`${name}: seed ${f.seed}, ${(f.tick / 60).toFixed(1)} s, ${(fs.statSync(mp4).size / 1024).toFixed(0)} KB`);
+}
+if (!only || only.includes('social')) {
+  execFileSync(process.execPath, [path.join(root, 'tools/promo.mjs')], { stdio: 'inherit' });
+  const p = await browser.newPage({ viewport: { width: 1600, height: 840 }, deviceScaleFactor: 0.75 });
+  p.on('pageerror', (e) => errors.add(String(e)));
+  await p.addInitScript(() => { const d = new Date(2026, 11, 18, 20, 0); Date = class extends Date { constructor(...a) { super(...(a.length ? a : [d])); } }; }); // an evening greeting, whenever it is taken
+  await p.goto(pathToFileURL(path.join(root, 'docs/promo/index.html')).href, { waitUntil: 'load' });
+  await p.waitForTimeout(1500);
+  const b = await p.locator('#play').boundingBox();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await p.waitForFunction(() => document.querySelector('#play').dataset.s === '3', null, { timeout: 8000 });
+  await p.waitForTimeout(500);
+  const jpg = path.join(out, 'social.jpg');
+  await p.screenshot({ path: jpg, type: 'jpeg', quality: 84 });
+  console.log(`social.jpg ${(fs.statSync(jpg).size / 1024).toFixed(0)} KB`);
 }
 await browser.close();
 for (const e of errors) console.error('ERROR', e);

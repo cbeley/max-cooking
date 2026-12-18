@@ -1,5 +1,7 @@
 <div align="center">
 
+**[THE MAX PROMO PAGE: one giant button, a live goddess and the band](https://cbeley.github.io/max-cooking/promo/)**
+
 <img src="docs/media/hero.webp" alt="The MAX COOKING logo on a sunburst, with chefs Max and Rosa cheering on the left, Bandit the fox and Encora, Goddess of Seconds, winking with a golden gravy boat on the right, and five small angry bosses between them" width="100%">
 
 ### Food goes GOOD. Then PERFECT. Then MAX!!! Then it is ON FIRE.<br>You decide when to pull it.
