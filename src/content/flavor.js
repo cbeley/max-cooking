@@ -318,11 +318,40 @@
       'CHARCOAL INDUSTRY THANKS CHEF FOR GENEROUS DONATION',
       'EYEBROWS STILL MISSING, SEARCH CONTINUES',
       'STUDY FINDS ONE MORE SECOND IS ALWAYS A GOOD IDEA*',
+      'CHEF COOKS FOR 30 MINUTES, NAPS FOR FIVE HOURS, CALLS IT STRATEGY',
+      '"WE ARE TOKEN MAXING," SAYS CHEF. NOBODY ASKS WHAT THAT MEANS',
     ],
     ranks: [
       'Dishwasher', 'Potato Intern', 'Toast Apprentice', 'Fry Cadet', 'Line Cook', 'Sizzle Sergeant',
       'Sauce Boss', 'Flame Wrangler', 'Head Chef', 'Commander Crunch', 'Kitchen Hurricane', 'Culinary Menace',
       'Grand Max-ster', 'GOD OF MAX',
+    ],
+    // Token maxing (MAX-124). Tokens are the fuel our studio runs on: we burn the whole tank in half an hour, then nap until it refills.
+    // In the game the joke needs no explanation: MAX MODE is the fuel. Burn it three times in one good shift and you are a TOKEN MAXXER.
+    tokenMaxxer: { name: 'TOKEN MAXXER', maxModes: 3, stars: 2 },
+    // A chef left standing still with a full MAX meter dozes off "waiting for the refresh" (src/render/doze.js), mumbling one of these.
+    doze: [
+      'waiting for the refresh...',
+      'five more minutes...',
+      'zzz... MAX... zzz...',
+      'tank full. chef empty.',
+      'wake me when it is MAX o\'clock',
+      'dreaming of a bigger tank',
+      'mmm... double score...',
+      'resting my eyes. and my hands.',
+      'saving it for later. later. later.',
+      'the meter is full. so am I.',
+    ],
+    // ...and wakes up with one of these when MAX MODE goes off.
+    refreshed: [
+      'FULLY REFRESHED!',
+      'TOKEN MAXING!!!',
+      'I AM AWAKE! I COOK!',
+      'NAP COMPLETE!',
+      'TANK FULL! LET\'S GO!',
+      'WIDE AWAKE! MAX!',
+      'BACK FROM THE NAP!',
+      'REFRESH ACQUIRED!',
     ],
   };
 })();

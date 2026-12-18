@@ -37,6 +37,7 @@ import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/fx.js';
+import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
 import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';

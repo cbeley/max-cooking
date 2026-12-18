@@ -25,6 +25,14 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-18: Shipped token maxing, the new making-of stats and the duel bubble fix (MAX-122, 124, 134). npm run check and tools/e2e.mjs 36/36 pass. The branch line for `worktree-agent-ad306e78cae70f98d` below is done.
+- 2026-12-18 (fuel AMBER): Shipped friendships (MAX-082; two merge fixes, see the issue) and the README refresh (MAX-097). npm run check, tools/e2e.mjs 36/36 and story-campaign (39 scenes) pass. Where every open branch stands:
+  - `worktree-agent-ad306e78cae70f98d` token maxing, making-of stats, duel bubble (MAX-122, 124, 134): reviewed, not merged (no time for e2e). It also edits the README's board line, which the refresh rewrote: resolve that conflict. Then npm run check and e2e.
+  - `worktree-agent-a31425464083e7f70` the first story choice (MAX-123): in progress.
+  - `worktree-agent-a07f3cac74c52f603` meme customers (MAX-042): in progress.
+  - `worktree-agent-aa9bc0035d6852d82` redraw the last six (MAX-129): in progress.
+  - `worktree-agent-a180165ccae006f1b` MAX-088 pitch B: unfinished.
+  - `worktree-agent-aeaeae8ad06ee23d9` goddess band art (MAX-070): to redo in Encora's style.
 - 2026-12-17 (evening, fuel RED): Shipped faster title, lighter audio memory, orbit boss loudness and the results song (MAX-131, 130, 128, 108 closed; audio-e2e passes at 44.1, 48 and 96 kHz) and the choices design document (docs only; MAX-123 build in progress). HELD BACK: friendships (MAX-082), see the list below. Not started: `worktree-agent-ad306e78cae70f98d` (MAX-122, 124, 134; npm run check passed on it, e2e not run). Merged worktrees removed.
   Open branches, one line each:
   - `integrator-friends-merge` (d8df99e, no worktree): main + friendships (MAX-082) + two merge fixes. Next: teach `tools/story-campaign.mjs` the friend's 'word' screen (it stops with 'never reached draft'), then npm run check, tools/e2e.mjs, story-campaign, merge.
