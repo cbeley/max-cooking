@@ -93,7 +93,7 @@ async function waitGo(pg, key = 'Space') {
 async function readAll(pg, by = 'key') {
   await waitFor(pg, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const keys = [];
   for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
-  must(!(await talking(pg)), 'the scenes did not end'); return keys;
+  must(!(await talking(pg)), 'the scenes did not end: ' + JSON.stringify(await pg.evaluate(() => ({ key: MAX.vn.scene, line: MAX.vn.line, choice: MAX.vn.choice, screen: MAX.ui.screen })))); return keys;
 }
 /** A friend may want a word after the scene (MAX-082). Says LATER with Escape, the way a player in a hurry would. */
 async function passWord(pg, ms = 2500) {
