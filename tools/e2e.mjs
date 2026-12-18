@@ -54,18 +54,20 @@ const screen = (pg) => pg.evaluate(() => MAX.ui.screen);
 const talking = (pg) => pg.evaluate(() => MAX.ui.inScene);
 /** Reads a scene the way a player does: Space finishes a line, Space again goes on, also through the goal card. Returns how many lines there were. */
 async function readScene(pg, { by = 'key', shot = null } = {}) {
-  await waitFor(pg, () => MAX.vn.line && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const of = (await pg.evaluate(() => MAX.vn.line)).of;
-  for (let i = 0; i < of; i++) {
-    await waitFor(pg, (i) => MAX.vn.line && MAX.vn.line.i === i, i, 4000, 'line ' + i); await pg.waitForTimeout(260); if (shot && i === (of >> 1)) await snap(pg, shot);
-    for (let k = 0; k < 4 && (await pg.evaluate((i) => !!MAX.vn.line && MAX.vn.line.i === i && !MAX.vn.line.goal, i)); k++) { if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); await pg.waitForTimeout(130); }
+  await waitFor(pg, () => MAX.vn.line && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const of = (await pg.evaluate(() => MAX.vn.line)).of; let n = 0, last = -1;
+  // Lines can be hidden on this road and a choice can add lines (MAX-123), so follow whatever is on, not a fixed count. A choice gets ticket 1.
+  for (let t = 0; t < 120 && (await talking(pg)); t++) {
+    const s = await pg.evaluate(() => ({ line: MAX.vn.line, choice: MAX.vn.choice, wipe: MAX.ui.kit.wiping() })); if (s.wipe) { await pg.waitForTimeout(150); continue; }
+    if (s.choice) { if (s.choice.ready) { if (by === 'mouse') await click(pg, 800 - (s.choice.n === 3 ? 466 : 305), 520); else await press(pg, 'Digit1'); } await pg.waitForTimeout(300); continue; }
+    if (s.line && s.line.i !== last) { last = s.line.i; n++; await pg.waitForTimeout(260); if (shot && n === 3) await snap(pg, shot); }
+    if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); await pg.waitForTimeout(130);
   }
-  for (let k = 0; k < 8 && (await talking(pg)); k++) { await pg.waitForTimeout(450); if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
-  must(!(await talking(pg)), 'the scene did not end'); return of;
+  must(!(await talking(pg)), 'the scene did not end'); return Math.max(n, of ? 1 : 0);
 }
 /** Skips a scene by holding Escape, if one is playing or about to. */
 async function skipScene(pg, ms = 1600) {
   try { await pg.waitForFunction(() => MAX.vn.active && !MAX.ui.kit.wiping(), null, { timeout: ms, polling: 50 }); } catch (e) { return false; }
-  for (let n = 0; n < 12 && (await pg.evaluate(() => MAX.vn.active)); n++) { await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (await pg.evaluate(() => MAX.vn.line && MAX.vn.line.goal)) { await pg.waitForTimeout(400); await press(pg, 'Escape'); } else await press(pg, 'Escape', 850); }
+  for (let n = 0; n < 16 && (await pg.evaluate(() => MAX.vn.active)); n++) { await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (await pg.evaluate(() => !!MAX.vn.choice)) { await pg.waitForFunction(() => !MAX.vn.choice || MAX.vn.choice.ready, null, { timeout: 3000 }); await press(pg, 'Digit1'); await pg.waitForTimeout(900); continue; } /* holding Esc stops at a choice (MAX-123): pick the first ticket */ if (await pg.evaluate(() => MAX.vn.line && MAX.vn.line.goal)) { await pg.waitForTimeout(400); await press(pg, 'Escape'); } else await press(pg, 'Escape', 850); }
   await waitFor(pg, () => !MAX.vn.active, null, 9000, 'the scene to be skipped'); return true;
 }
 async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0 } = {}) {
@@ -90,8 +92,8 @@ async function waitGo(pg, key = 'Space') {
 /** Reads every scene that is on, one after the other, by pressing Space (or clicking) like a player. Returns the keys it saw. */
 async function readAll(pg, by = 'key') {
   await waitFor(pg, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const keys = [];
-  for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
-  must(!(await talking(pg)), 'the scenes did not end'); return keys;
+  for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; const ch = await pg.evaluate(() => MAX.vn.choice); if (ch) { if (ch.ready) { if (by === 'mouse') await click(pg, ch.n === 3 ? 334 : 495, 520); else await press(pg, 'Digit1'); } continue; } /* a choice (MAX-123): ticket 1 */ if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
+  must(!(await talking(pg)), 'the scenes did not end: ' + JSON.stringify(await pg.evaluate(() => ({ key: MAX.vn.scene, line: MAX.vn.line, choice: MAX.vn.choice, screen: MAX.ui.screen })))); return keys;
 }
 /** A friend may want a word after the scene (MAX-082). Says LATER with Escape, the way a player in a hurry would. */
 async function passWord(pg, ms = 2500) {
@@ -436,7 +438,7 @@ await step('one more second: from the title and back, by mouse, keys and gamepad
 await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, next shift: never interleaved (MAX-120), bosses too', async () => {
   const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
   await p.evaluate(() => { window.__screens = []; window.__scenes = 0; MAX.on('scene_start', () => window.__scenes++); setInterval(() => { const s = MAX.vn.active && !MAX.ui.screen ? 'scene' : MAX.ui.screen || 'shift'; if (window.__screens.at(-1) !== s) window.__screens.push(s); }, 20); }); // observer only
-  const way = () => p.evaluate(() => window.__screens.splice(0).join(' '));
+  const way = () => p.evaluate(() => window.__screens.splice(0).filter((x) => x !== 'word').join(' ')); // a friend's word is the Regulars' test
   must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'story', 'a new save is not on STORY');
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
   must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [];
@@ -460,6 +462,23 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   must(got.join(' ') === need.join(' '), 'scenes so far: ' + got.join(' ') + ', wanted ' + need.join(' '));
   must((await p.evaluate(() => window.__scenes)) === 8, 'a scene played twice'); await p.reload(); await p.waitForTimeout(900); must((await seen()).length === 9, 'the story did not survive a reload'); await p.close();
   return `goal known after ${sec} s, shifts took ${times.join('/')} s on STORY, 8 scenes, ${losses} lost`;
+});
+
+// =============== CHOICES HAVE CONSEQUENCES (MAX-123): real keys through the first choice, then it is remembered ===============
+await step('choices: PLAY -> the geese choice -> held Esc stops at it, key 2 picks, the road and the toast follow', async () => {
+  const p = await newSession({ w: 1280, h: 720 }); await press(p, 'Enter');
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'the opening');
+  await p.keyboard.down('Escape'); await waitFor(p, () => !!MAX.vn.choice, null, 6000, 'held Esc to stop at the choice'); await p.keyboard.up('Escape');
+  must(await p.evaluate(() => MAX.vn.choice.id === 'goose' && MAX.vn.choice.picked < 0 && !MAX.save.get('story').picks.goose), 'skipping chose for the player');
+  await press(p, 'Digit2'); must(await p.evaluate(() => MAX.vn.choice.picked < 0), 'a press before the tickets landed picked one');
+  await waitFor(p, () => MAX.vn.choice && MAX.vn.choice.ready, null, 3000, 'the tickets to land'); await p.waitForTimeout(300); await snap(p, 'choice-tickets');
+  await press(p, 'Digit2'); await p.waitForTimeout(350); await snap(p, 'choice-orderup'); await waitFor(p, () => !MAX.vn.choice, null, 3000, 'the scene to go on');
+  const r = await p.evaluate(() => ({ pick: MAX.save.get('story').picks.goose, found: MAX.save.get('story').found['goose.two'], geese: MAX.story.road().flags.geese, text: MAX.vn.history.filter(Boolean).map((h) => h.text).join('|') }));
+  must(r.pick === 'two' && r.found === 1 && r.geese === 4, 'the pick was not kept: ' + JSON.stringify(r));
+  for (let n = 0; n < 30 && !(await p.evaluate(() => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|')))); n++) { await press(p, 'Space'); await p.waitForTimeout(250); }
+  must(await p.evaluate(() => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|'))), 'the option\'s own lines never played'); await p.waitForTimeout(500); await snap(p, 'choice-toast');
+  await p.reload(); await p.waitForTimeout(900); must((await p.evaluate(() => MAX.save.get('story').picks.goose)) === 'two', 'the pick did not survive a reload'); await p.close();
+  return 'goose=two kept, geese 4, Esc stopped at the choice';
 });
 
 // =============== THE REGULARS (MAX-082): real keys to the first heart scene, then the FRIENDS book ===============

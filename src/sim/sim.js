@@ -186,7 +186,7 @@
     pts = Math.round(pts / 5) * 5; g.score += pts;
     const s = g.stats; s.served++; s['dish_' + q]++; if (trick) s.tricks++; if (allMax) s.allMax++; s.bestCombo = Math.max(s.bestCombo, g.streak); if (chef) s.byChef[chef.id]++;
     if (m.serveTime) for (const c of g.customers) if (c !== who && c.state === 'wait') c.patienceLeft = Math.min(c.maxPatience, c.patienceLeft + m.serveTime);
-    MAX.emit('serve', { x: who.boss ? x : who.x, y: who.boss ? y : y - 30, q, score: pts, combo: g.combo, streak: g.streak, trick: !!trick, recipe: plate.dish, id: chef ? chef.id : -1, boss: !!who.boss, allMax, dare: !!who.dare, dared: !!dared, seconds });
+    MAX.emit('serve', { x: who.boss ? x : who.x, y: who.boss ? y : y - 30, q, burnt: !!burnt, uid: who.uid, score: pts, combo: g.combo, streak: g.streak, trick: !!trick, recipe: plate.dish, id: chef ? chef.id : -1, boss: !!who.boss, allMax, dare: !!who.dare, dared: !!dared, seconds });
     if (dared) s.dares++;
     MAX.emit('combo', { n: g.streak, mult: g.combo });
     addMeter({ good: 0.12, perfect: 0.19, max: 0.28 }[q] + (trick ? 0.08 : 0));

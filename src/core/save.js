@@ -6,13 +6,15 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 2;
+  const VERSION = 3;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
   const MIGRATE = {
     /** 2: the Regulars (MAX-082). Friendship starts empty; nothing else moves. */
     1: (s) => Object.assign({}, s, { version: 2, bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' } }),
+    /** 3: choices have consequences (MAX-123). The story book gains picks, found, endings, cook and duels; a save mid-campaign stays on the canon road. */
+    2: (s) => { const st = s.story && typeof s.story === 'object' && !Array.isArray(s.story) ? s.story : {}; return Object.assign({}, s, { version: 3, story: Object.assign({}, st, { picks: {}, found: {}, endings: {}, cook: {}, duels: {} }) }); },
   };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
@@ -35,7 +37,7 @@
     endless: [],                    // [{name, score, wave, players}] best first, 10 max
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
-    story: { seen: {}, met: {} },   // scenes already played and people already introduced (src/ui/story.js)
+    story: { seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} }, // scenes played, people met (src/ui/story.js); choices (MAX-123): picks on this road, every option ever found, endings, kitchen facts, duels
     bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
@@ -76,7 +78,7 @@
     d.run = Object.assign({}, own(run).reduce((o, k) => ((o[k] = run[k]), o), {}), { upgrades: Array.isArray(run.upgrades) ? run.upgrades.filter((id) => typeof id === 'string').slice(0, 200) : [], cleared: table(run.cleared, flag) });
     d.endless = cleanEndless(s.endless);
     const t = obj(s.totals) ? s.totals : {}; d.totals = Object.assign(table(t, count), { serves: count(t.serves) || 0, maxes: count(t.maxes) || 0, shifts: count(t.shifts) || 0 });
-    const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes) });
+    const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes), picks: table(st.picks, word), found: table(st.found, flag), endings: table(st.endings, flag), cook: table(st.cook, (v) => (num(v) ? v : word(v))), duels: table(st.duels, (v) => (/^(win|lose|skip)$/.test(v) ? v : null)) }); // ids are checked against the script by MAX.plot.tidy
     d.bonds = cleanBonds(s.bonds);
     return d;
   }

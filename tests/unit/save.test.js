@@ -33,7 +33,7 @@ describe('saving', () => {
     expect(MAX.save.notice).toBe(null);
     expect(MAX.save.get('difficulty')).toBe('story');
     expect(MAX.save.get('settings')).toMatchObject({ arrows: true, barks: true, mute: false });
-    expect(MAX.save.get('story')).toEqual({ seen: {}, met: {} });
+    expect(MAX.save.get('story')).toEqual({ seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} });
     expect(EPOCH).toBe(2);
   });
   test('the save says which version and epoch wrote it', () => {
@@ -63,6 +63,7 @@ const shapeOf = (v, path = '', out = []) => {
 const SHAPES = {
   1: 'version:number|epoch:number|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|best:object|crowns:object|difficulty:string|players:number|cook:object|facts:object|run.cleared:object|run.upgrades:array|bossLosses:object|endless:array|learned:object|totals.maxes:number|totals.serves:number|totals.shifts:number|story.met:object|story.seen:object',
   2: 'best:object|bonds.found:object|bonds.looks:object|bonds.opened:object|bonds.pts:object|bonds.seat:string|bonds.title:string|bossLosses:object|cook:object|crowns:object|difficulty:string|endless:array|epoch:number|facts:object|learned:object|players:number|run.cleared:object|run.upgrades:array|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|story.met:object|story.seen:object|totals.maxes:number|totals.serves:number|totals.shifts:number|version:number', // MAX-082: the Regulars
+  3: 'best:object|bonds.found:object|bonds.looks:object|bonds.opened:object|bonds.pts:object|bonds.seat:string|bonds.title:string|bossLosses:object|cook:object|crowns:object|difficulty:string|endless:array|epoch:number|facts:object|learned:object|players:number|run.cleared:object|run.upgrades:array|settings.arrows:boolean|settings.barks:boolean|settings.music:number|settings.mute:boolean|settings.reduced:null|settings.sfx:number|settings.shake:number|stars:object|story.cook:object|story.duels:object|story.endings:object|story.found:object|story.met:object|story.picks:object|story.seen:object|totals.maxes:number|totals.serves:number|totals.shifts:number|version:number', // MAX-123: choices have consequences
 };
 const norm = (t) => t.split('|').map((x) => x.replace(/^\./, '')).sort().join('|');
 describe('the shape of the save is versioned (docs/SAVES.md)', () => {
@@ -241,7 +242,7 @@ describe('every value is checked on load', () => {
     expect(s.get('totals')).toEqual({ serves: 0, maxes: 4, shifts: 0, extra: 2 });
     expect(s.get('run')).toEqual({ upgrades: ['zen', 'pyro'], cleared: { '0-0': 1 } });
     expect(s.get('learned')).toEqual({ a: true });
-    expect(s.get('story')).toEqual({ seen: { intro: true }, met: { rosa: 1 }, other: 5 });
+    expect(s.get('story')).toEqual({ seen: { intro: true }, met: { rosa: 1 }, other: 5, picks: {}, found: {}, endings: {}, cook: {}, duels: {} });
   });
   test('difficulty and players', () => {
     expect(load({ difficulty: 'max', players: 2 }).get('difficulty')).toBe('max');
