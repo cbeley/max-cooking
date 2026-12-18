@@ -6,14 +6,14 @@
 // src/ui/dare.js opens it from the title and the story. For tests: ?mode=oms. Also &sauce=0..5 &seed=1.
 import { newDuel, tick, press, move, release, button, hold, letGo, HER } from './rules.js';
 import { W, H, start as ink, poster, clock, blaze, counter, pan, loose, splats, edges, labels } from './stage.js';
-import { bigWords, hint, bubble, hud, countdown, text, LEAVE } from './words.js';
+import { bigWords, hint, hintMay, bubble, hud, countdown, text, LEAVE } from './words.js';
 import { sound } from './sound.js';
 
 /** One frame, in 1600x900 units. */
 export function draw(c, g) {
   const { sin, cos } = Math, S = g.her.S, p = S.p, sh = g.shake, hd = g.her.head(); c.save(); c.translate(800 + sin(g.t * 83) * sh, 520 + cos(g.t * 97) * sh); c.scale(g.zoom, g.zoom); c.rotate(sin(g.t * 0.8) * 0.003 * g.sauceV + sin(g.t * 71) * sh * 0.0006); c.translate(-800, -520);
   poster(c, g); ink(c, g); clock(g); blaze(g); g.her.draw(c, { x: HER.x, y: HER.y, scale: HER.z, lw: 1.1, floor: 176, ghostX: 150 + S.peek * 120 });
-  ink(c, g); counter(g); pan(g); loose(c, g, { x: HER.x + hd.x * HER.z, y: HER.y + (hd.y + 110 * hd.s) * HER.z }); for (const l of labels()) text(c, ...l); countdown(c, g); edges(c, g); bigWords(c, g); hint(c, g); if (g.bub2) bubble(c, g.bub2, p, g.t); if (g.bub) bubble(c, g.bub, p, g.t); splats(g);
+  ink(c, g); counter(g); pan(g); loose(c, g, { x: HER.x + hd.x * HER.z, y: HER.y + (hd.y + 110 * hd.s) * HER.z }); for (const l of labels()) text(c, ...l); countdown(c, g); edges(c, g); bigWords(c, g); hint(c, g); if (g.bub2) bubble(c, g.bub2, p, g.t, hintMay(g)); if (g.bub) bubble(c, g.bub, p, g.t); splats(g);
   if (g.flash > 0) { c.globalAlpha = g.flash * 0.8; c.fillStyle = '#fffaf0'; c.fillRect(-80, -80, W + 160, H + 160); c.globalAlpha = 1; } c.restore(); ink(c, g); hud(c, g);
 }
 const STEP = 1 / 60;

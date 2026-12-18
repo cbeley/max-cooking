@@ -39,3 +39,24 @@ test('the website copy links to the published game and board and has preview tag
   expect(site).toContain('href="../tracker/"');
   expect(site).toContain('content="https://someone.github.io/some-repo/making-of/media/social.jpg"');
 });
+
+test('token maxing: naps are silences of two hours or more, and every number comes from the signs (MAX-122)', async () => {
+  const { bursts, tokenMaxing } = await import('../../tools/making-of.mjs');
+  const list = bursts([
+    { when: '2026-12-12 10:00', say: 'first' },
+    { when: '2026-12-12 10:30', say: 'Handoff at the fuel limit' },
+    { when: '2026-12-12 09:50' }, // a client message, out of order
+    { when: '2026-12-12 15:30', say: 'back' },
+    { when: '2026-12-14 15:30', say: 'back again' },
+  ]);
+  expect(list.map((b) => [b.start, b.mins, b.commits, b.napAfter, b.last])).toEqual([
+    ['2026-12-12 09:50', 40, 2, 300, 'Handoff at the fuel limit'],
+    ['2026-12-12 15:30', 0, 1, 2880, 'back'],
+    ['2026-12-14 15:30', 0, 1, null, 'back again'],
+  ]);
+  const t = tokenMaxing(list);
+  expect(t.bar).toEqual({ cook: 40, nap: 3180 });
+  expect(t.stats.map((s) => s.value)).toEqual(['2', '2.2', '48 h', '2', '0 min']);
+  expect(t.stats[2].small).toMatch(/^from Saturday 3:30 PM to Monday 3:30 PM/);
+  expect(tokenMaxing(list.slice(0, 1))).toBeNull();
+});
