@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "405",
+   "value": "412",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "438",
+   "value": "446",
    "label": "story points done",
-   "small": "of 648 on the board"
+   "small": "of 649 on the board"
   },
   {
-   "value": "92",
+   "value": "93",
    "label": "issues closed",
    "small": "45 still open"
   },
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "16 bursts of cooking, 15 naps in between, 15 glorious comebacks"
    },
    {
-    "value": "35 min",
+    "value": "48 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 679,
+   "cook": 706,
    "nap": 8507
   },
   "log": [
@@ -193,9 +193,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
-    "mins": 35,
-    "commits": 7,
-    "last": "Release: meme regulars and meme events (MAX-042, MAX-043)",
+    "mins": 62,
+    "commits": 14,
+    "last": "Release: choices with consequences, seven endings (MAX-123)",
     "napAfter": null
    }
   ]
