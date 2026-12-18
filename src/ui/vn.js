@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, H, TAU, OUT, C, WORLDS, LOUD, BODY, clamp, lerp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, panel, at, keycap, rawBoss } = K, art = MAX.art;
-  const CPS = 62, GOAL_MIN = 0.6, GOAL_ASK = 1.1, SKIP_HOLD = 0.6, FAST_AFTER = 0.38, FAST_LINE = 0.13, BASE = 772, SCALE = 1.38, PANEL = { x: 60, y: 694, w: 1480, h: 184 };
+  const CPS = 62, GOAL_MIN = 0.6, GOAL_ASK = 1.1, SKIP_HOLD = 0.6, FAST_AFTER = 0.38, FAST_LINE = 0.13, BASE = 772, LIFT = 64, SCALE = 1.38, PANEL = { x: 60, y: 694, w: 1480, h: 184 };
   const SKIP = { x: 1318, y: 24, w: 254, h: 58 }, LOG = { x: 1150, y: 24, w: 152, h: 58 };
   let q = null; // the scene being played
   const history = []; // everything said since the game was opened, for the log
@@ -147,6 +147,7 @@
     if (!q) return; if (wiping && !q.held) return; const r = q; r.age += dt; r.t += dt; r.showT += dt; r.kick = Math.max(0, r.kick - dt * 2.6); r.flash = Math.max(0, r.flash - dt * 1.8);
     for (const p of [r.front[0], r.front[1], r.back, ...r.leaving]) if (p) stepPerson(p, dt);
     r.leaving = r.leaving.filter((p) => (p.gone += dt) < 0.45); if (r.card && (r.card.t += dt) > 3.2) r.card = null; if (r.poof && (r.poof.t += dt) > 0.7) r.poof = null;
+    r.up = reduced() ? (r.ch ? 1 : 0) : (r.up || 0) + ((r.ch ? 1 : 0) - (r.up || 0)) * Math.min(1, dt * 7); // everybody stands up a little while the tickets hang (MAX-137)
     stepCamera(dt); if (r.held) return;
     if (r.out) { if ((r.out += dt) > 0.24) { q = null; release(r); } return; }
     if (r.goal) { r.goal += dt; if (r.o.goal.gain != null && !r.stamped && r.goal > 0.75) { r.stamped = true; r.kick = 1; sfx('stamp'); sfx('star', { n: 3 }); if (MAX.fx) MAX.fx.burst('confetti', 800, 380, { n: 60, power: 1.3 }); } return; } // the card stays until a press (MAX-119)
@@ -257,7 +258,7 @@
     const sway = still ? 0 : p.mood === 'tipsy' ? Math.sin(ui.t * 1.7) * 0.03 : Math.sin(ui.t * 0.9 + a.v) * 0.005, sq = still ? 0 : clamp(-p.vh / 9000, -0.05, 0.05); if (!live) c.rotate(sway + (on ? (right ? -0.012 : 0.012) : 0) + p.lean * (right ? -0.02 : 0.02)); c.scale(s * (1 - sq - breathe), s * (1 + sq + breathe));
   }
   /** Where they stand this frame. */
-  const spot = (p) => ({ x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0), y: BASE + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * 0.6) });
+  const spot = (p) => ({ x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0), y: BASE - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * 0.6) });
   function figure(c, p) {
     const on = q.on === p.seat && p.gone == null, s = SCALE * (actOf(p.who).s || 1); c.scale(facing(p) && !castOf(p.who).noFlip ? -s : s, s);
     person(c, p.who, { t: ui.t, mood: p.mood, talk: on ? q.talk : 0, look: q.looks[p.who], ghost: on ? 1 : 0 });
@@ -290,7 +291,7 @@
   }
   /** Manga marks beside the head. */
   function emote(c, p) {
-    const e = p.emote, d = p.seat ? -1 : 1, s = (actOf(p.who).s || 1), x = p.x + d * 205 * s, y = BASE - 490 * s + p.hop, k = backOut(e.t / 0.25), t = reduced() ? 0 : ui.t, line = (col, w) => { c.lineCap = c.lineJoin = 'round'; c.lineWidth = w + 12; c.strokeStyle = OUT; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+    const e = p.emote, d = p.seat ? -1 : 1, s = (actOf(p.who).s || 1), x = p.x + d * 205 * s, y = BASE - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / 0.25), t = reduced() ? 0 : ui.t, line = (col, w) => { c.lineCap = c.lineJoin = 'round'; c.lineWidth = w + 12; c.strokeStyle = OUT; c.stroke(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
     const heart = (hx, hy, r) => at(c, hx, hy, 0, r, () => { c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-18, -3, -9, -16, 0, -6); c.bezierCurveTo(9, -16, 18, -3, 0, 9); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.fillStyle = '#ff4f8e'; c.fill(); });
     at(c, x, y, 0, Math.max(0.01, k), () => {
       if (e.kind === 'bang') at(c, 0, 0, d * 0.16 + Math.sin(t * 24) * 0.04, 1, () => txt(c, '!', 0, 0, 150, { fill: C.yellow, lw: 30 }));
@@ -390,6 +391,8 @@
     get line() { return q && !q.held && q.i >= 0 ? { i: q.i, of: q.lines.length, done: q.n >= q.lines[q.i].text.length, goal: !!q.goal, choice: !!q.ch } : null; },
     /** The choice on the rail now, or null (MAX-123). */
     get choice() { return q && q.ch ? MAX.choiceUI.state : null; },
+    /** Where the speaker stands: 0 left, 1 right, 2 middle, -1 narration. The choice rail puts its hint on the other side (MAX-137). */
+    get seat() { return q ? q.on : -1; },
     close() { if (q && q.held) q = null; },
   };
 
