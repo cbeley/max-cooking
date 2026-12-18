@@ -2,12 +2,12 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "137",
+   "value": "154",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "412",
+   "value": "413",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 706,
+   "cook": 712,
    "nap": 8507
   },
   "log": [
@@ -193,9 +193,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
-    "mins": 62,
-    "commits": 14,
-    "last": "Release: choices with consequences, seven endings (MAX-123)",
+    "mins": 68,
+    "commits": 15,
+    "last": "Release: the promo page (MAX-112)",
     "napAfter": null
    }
   ]
@@ -606,6 +606,28 @@ window.MAKING_OF = {
     ]
    },
    "stamp": "Our fault",
+   "tag": "tokens"
+  },
+  {
+   "when": "2026-12-17 22:30",
+   "title": "Stats before bed",
+   "client": "Hmm, looks like we still technically have 30% left for the moment --- kind of wanna see those new stats on the making of page before I go to bed. Think we have enough tokens to pull it off?",
+   "studio": "The gauge went RED halfway through the merge. The integrator kept cooking on the client's word, and the token-maxing stats went live before bedtime: 5.6 days waiting for refreshes, 64 hours for the longest nap.",
+   "sticker": {
+    "src": "media/stickers/rosa-happy.webp",
+    "size": [
+     334,
+     416
+    ]
+   },
+   "stamp": "Made it",
+   "tag": "tokens"
+  },
+  {
+   "when": "2026-12-18 09:00",
+   "title": "The night shift",
+   "studio": "While the client slept the crew woke itself twice on the alarm and shipped the whole cast redrawn, meme customers, Mom Calls, CHOICES HAVE CONSEQUENCES with seven endings, and the MAX PROMO PAGE.",
+   "stamp": "Nobody asked",
    "tag": "tokens"
   }
  ]
