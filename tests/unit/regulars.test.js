@@ -164,7 +164,7 @@ describe('the quirks', () => {
     expect(c.order).toBe('smash');
     k.run(3);
     expect(c.patienceLeft).toBe(60);
-    k.run(3.2);
+    k.run(6.2);
     expect(c.recipe).toBe('smash');
     near(hand(k, c), plain() * 1.1);
     const s = openKitchen(),

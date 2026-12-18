@@ -88,7 +88,7 @@
     c.dare = false; // one quirk per ticket
     const d = R()[id] || {};
     if (id === 'debate') { c.duo = 'rita'; const o = pick(d.order || [['', '']]); talk(c, o[0]); c.line2 = { s: o[1], t: -0.7, life: 2.6 }; }
-    else if (id === 'blogger') { c.order = c.recipe; c.recipe = null; c.story = g.diff.story ? 4 : 6; c.storyLine = pick(d.story); }
+    else if (id === 'blogger') { c.order = c.recipe; c.recipe = null; c.story = g.diff.story ? 6 : 9; c.storyLine = pick(d.story); } // 9 s: long enough to walk over and skip it
     else talk(c, line(id, 'order'));
     if (id === 'annie') { const k = g.diff.story ? 1 : soft() ? 0.85 : 0.72; c.maxPatience *= k; c.patienceLeft *= k; c.par = 0.6; }
     if (id === 'gary') { c.reps = g.diff.story ? 2 : 3; c.rep = 0; }

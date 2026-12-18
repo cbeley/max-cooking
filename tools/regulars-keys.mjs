@@ -68,7 +68,7 @@ for (const [id, world, shift] of RUNS) {
   if (only && !only.includes(id)) continue; const t = Date.now();
   await pg.evaluate(([id, world, shift]) => {
     window.__goal = null; window.__log = []; MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world, shift, players: 1, difficulty: 'chill', regular: id, seed: 900 + world });
-    MAX.on('regular', (d) => window.__log.push(d)); MAX.bot.stop(); MAX.ui.demo = false; MAX.ui.countdown = 0; MAX.game.frozen = false;
+    if (!window.__on) { window.__on = 1; MAX.on('regular', (d) => window.__log.push(d)); } MAX.bot.stop(); MAX.ui.demo = false; MAX.ui.countdown = 0; MAX.game.frozen = false;
     if (id === 'blogger') window.__goal = () => { const c = MAX.game.customers.find((q) => q.special === 'blogger' && q.story > 0); if (!c) { window.__goal = null; return MAX.nextStep(0); } const p = MAX.game.stations.filter((s) => s.type === 'pass').sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0]; return { x: p.x, y: p.y, station: p, verb: 'press', label: 'press' }; };
     if (id === 'cat') window.__goal = () => { const c = MAX.game.cat; if (!c || c.phase === 'hop' || c.phase === 'leave') return { verb: 'wait' }; return { x: c.st.x, y: c.st.y, station: c.st, verb: 'press', label: 'press' }; };
   }, [id, world, shift]);
