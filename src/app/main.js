@@ -26,6 +26,7 @@ import '../art/cast/scorchard/index.js';
 import '../art/cast/nonna/index.js';
 import '../art/cast/glorbulon/index.js';
 import '../art/cast/ethel/index.js';
+import '../art/cast/gerald/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
