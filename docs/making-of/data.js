@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "432",
+   "value": "441",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "462",
+   "value": "475",
    "label": "story points done",
-   "small": "of 650 on the board"
+   "small": "of 651 on the board"
   },
   {
-   "value": "96",
+   "value": "97",
    "label": "issues closed",
    "small": "43 still open"
   },
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "17 bursts of cooking, 16 naps in between, 16 glorious comebacks"
    },
    {
-    "value": "31 min",
+    "value": "43 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 773,
+   "cook": 791,
    "nap": 8702
   },
   "log": [
@@ -194,16 +194,16 @@ window.MAKING_OF = {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
     "mins": 104,
-    "commits": 24,
+    "commits": 28,
     "last": "MAX-138 (part): room for the grown PLAY button, and the fine print paints above its fire glow",
     "napAfter": 195
    },
    {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
-    "mins": 25,
-    "commits": 10,
-    "last": "Merge the Five Courses as live characters: Midnight, Umami, Hangry, Flambe, Mise (MAX-070)",
+    "mins": 43,
+    "commits": 15,
+    "last": "Release: the Five Courses as live characters (MAX-070)",
     "napAfter": null
    }
   ]

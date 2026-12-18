@@ -223,6 +223,7 @@
 
   // ---------- event wiring ----------
   const XY = (d) => d && typeof d.x === 'number';
+  const SIZZLE = { grill: 'SIZZLE!', pan: 'SIZZLE!', fryer: 'FSSSH!', pot: 'BLOOP!', oven: 'WHUMP!' }; let firsts = {}; // what has already had its big moment this shift
   const CHOPS = ['CHOP!', 'SNIK!', 'THWAK!'], PRAISE = { good: 'GOOD!', perfect: 'PERFECT!', max: 'MAX!!!' }, QCOL = { good: '#9dff7a', perfect: '#ffe14d', max: '#ff4fc3' };
   const H_ = {
     grab(d) { if (XY(d)) burst('dust', d.x, d.y - 10, { n: 2, size: 0.6 }); },
@@ -231,7 +232,12 @@
     catch(d) { if (XY(d)) { burst('stars', d.x, d.y - 40, { n: 6 }); text('CATCH!', d.x, d.y - 90, { size: 30, color: '#7fe9ff' }); fx.shake(0.12); } },
     chop(d) { if (!XY(d)) return; const c = d.ing && MAX.INGREDIENTS && MAX.INGREDIENTS[d.ing]; burst('veg', d.x, d.y - 30, { n: d.crit ? 10 : 4, color: c && c.color }); if (d.crit) { burst('sparks', d.x, d.y - 30, { n: 6 }); text('CRIT!', d.x, d.y - 84, { size: 32, color: '#ffe14d', life: 0.6 }); fx.shake(0.16); fx.hitstop(0.025); } else { fx.shake(0.05); } },
     chopdone(d) { if (XY(d)) { burst('veg', d.x, d.y - 30, { n: 12, power: 1.2 }); text(pick(CHOPS), d.x, d.y - 78, { size: 28, color: '#b8ff9a', life: 0.65 }); } },
-    cookstart(d) { if (XY(d)) { burst('steam', d.x, d.y - 36, { n: 6 }); burst('sparks', d.x, d.y - 30, { n: 4, power: 0.5 }); } },
+    cookstart(d) { // MAX-057: every cooker answers with a noise word; the first of a shift is a proper payoff
+      if (!XY(d)) return; const big = !firsts.cook, w = SIZZLE[d.cooker] || 'SIZZLE!'; firsts.cook = 1;
+      burst('steam', d.x, d.y - 36, { n: big ? 16 : 6, power: big ? 1.3 : 1 }); burst(d.cooker === 'fryer' ? 'oil' : 'sparks', d.x, d.y - 30, { n: big ? 14 : 4, power: big ? 0.9 : 0.5 });
+      text(w, d.x, d.y - (big ? 36 : 50), { size: big ? 50 : 26, color: '#ffb347', life: big ? 1 : 0.55, rot: big ? -0.08 : 0, rise: big ? 8 : 20 }); // low, on the hood: the next arrow sits above
+      if (big) { wave(d.x, d.y - 30, { r: 110, w: 12, color: '#ffb347', life: 0.35 }); fx.shake(0.22); fx.hitstop(0.03); }
+    },
     cookstage(d) {
       if (!XY(d)) return; const s = d.stage;
       if (s === 'good') { wave(d.x, d.y - 24, { r: 56, w: 7, color: '#9dff7a', life: 0.3 }); burst('steam', d.x, d.y - 36, { n: 4 }); }
@@ -251,6 +257,11 @@
     plate(d) { if (!XY(d)) return; burst('stars', d.x, d.y - 24, { n: d.done ? 10 : 3, size: 0.7 }); if (d.done || d.recipe) { wave(d.x, d.y - 16, { r: 80, w: 9, color: '#7fe9ff' }); text('ORDER UP!', d.x, d.y - 74, { size: 30, color: '#7fe9ff' }); } },
     serve(d) {
       if (!XY(d)) return; const m = d.q === 'max', p = d.q === 'perfect', n = Math.min(12, d.streak || d.combo || 1);
+      if (!firsts.serve && !d.allMax && !(MAX.game && MAX.game.boss)) { // MAX-057: the first plate of a shift gets the party
+        text('FIRST DISH!', 800, 590, { size: 120, rainbow: true, life: 1.5, rise: 20, screen: true, rot: -0.05 }); fx.flash('#fff6b0', 0.35); fx.slowmo(0.3, 0.4);
+        for (let i = 0; i < 4; i++) burst('confetti', 280 + i * 350, 300, { n: 30, power: 1.4 });
+      }
+      firsts.serve = 1;
       burst('coins', d.x, d.y - 40, { n: m ? 16 : p ? 10 : 6 }); burst('confetti', d.x, d.y - 60, { n: Math.min(70, (m ? 46 : p ? 26 : 12) + n * 2) });
       text('+' + (d.score || 0), d.x, d.y - 24, { size: Math.min(62, 36 + n * 2 + (m ? 12 : 0)), color: '#ffe14d', life: 1.3 });
       if (PRAISE[d.q] && d.q !== 'good') text(PRAISE[d.q], d.x, d.y - 84, { size: m ? 56 : 40, color: QCOL[d.q], rainbow: m, life: 1.2 });
@@ -289,7 +300,7 @@
     boss_defeat() { fx.shake(1); fx.flash('#fff', 0.8); fx.slowmo(1.2, 0.2); text('FULL! K.O.!', 800, 420, { size: 130, rainbow: true, life: 2, rise: 20, screen: true }); for (let i = 0; i < 5; i++) burst('confetti', 260 + i * 270, 260, { n: 44, power: 1.5 }); burst('coins', 800, 220, { n: 50, power: 1.5 }); },
     gimmick(d) { const k = d && d.kind; if (k === 'quake') { fx.shake(0.95); for (let i = 0; i < 8; i++) burst('dust', rnd(180, 1420), rnd(280, 880), { n: 5 }); } if (k === 'flare') { fx.shake(0.2); if (XY(d)) { burst('flames', d.x, d.y - 30, { n: 14, power: 1.4 }); text('FLARE!', d.x, d.y - 90, { size: 34, color: '#ff9a1f' }); } } },
     tick(d) { if (d && d.left <= 10 && d.left > 0) text(Math.ceil(d.left), 800, 480, { size: 130, color: d.left <= 3 ? '#ff3d3d' : '#ffffff', life: 0.7, rise: 0, screen: true, rot: 0 }); },
-    shiftstart() { fx.reset(); },
+    shiftstart() { fx.reset(); firsts = {}; },
     shiftend(d) { if (d && d.stars > 0) for (let i = 0; i < 5; i++) burst('confetti', 200 + i * 300, 320, { n: 34, power: 1.3 }); fx.shake(0.3); },
     dash(d) { if (XY(d)) { burst('dust', d.x, d.y, { n: 9, size: 1.2 }); } },
     taco_in(d) { if (XY(d)) { wave(d.x, d.y, { r: 200, color: '#ffd23f', w: 18 }); burst('stars', d.x, d.y, { n: 14 }); } },
