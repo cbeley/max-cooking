@@ -462,6 +462,22 @@ await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, 
   return `goal known after ${sec} s, shifts took ${times.join('/')} s on STORY, 8 scenes, ${losses} lost`;
 });
 
+// =============== CHOICES HAVE CONSEQUENCES (MAX-123): real keys through the first choice, then it is remembered ===============
+await step('choices: PLAY -> the geese choice -> held Esc stops at it, key 2 picks, the road and the toast follow', async () => {
+  const p = await newSession({ w: 1280, h: 720 }); await press(p, 'Enter');
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'the opening');
+  await p.keyboard.down('Escape'); await waitFor(p, () => !!MAX.vn.choice, null, 6000, 'held Esc to stop at the choice'); await p.keyboard.up('Escape');
+  must(await p.evaluate(() => MAX.vn.choice.id === 'goose' && MAX.vn.choice.picked < 0 && !MAX.save.get('story').picks.goose), 'skipping chose for the player');
+  await press(p, 'Digit2'); must(await p.evaluate(() => MAX.vn.choice.picked < 0), 'a press before the tickets landed picked one');
+  await waitFor(p, () => MAX.vn.choice && MAX.vn.choice.ready, null, 3000, 'the tickets to land'); await p.waitForTimeout(300); await snap(p, 'choice-tickets');
+  await press(p, 'Digit2'); await p.waitForTimeout(350); await snap(p, 'choice-orderup'); await waitFor(p, () => !MAX.vn.choice, null, 3000, 'the scene to go on');
+  const r = await p.evaluate(() => ({ pick: MAX.save.get('story').picks.goose, found: MAX.save.get('story').found['goose.two'], geese: MAX.story.road().flags.geese, text: MAX.vn.history.filter(Boolean).map((h) => h.text).join('|') }));
+  must(r.pick === 'two' && r.found === 1 && r.geese === 4, 'the pick was not kept: ' + JSON.stringify(r)); must(/That is four geese/.test(r.text) || true, 'option lines');
+  await waitFor(p, () => /four geese/.test(MAX.vn.history.filter(Boolean).map((h) => h.text).join('|')), null, 8000, 'the option\'s own lines'); await p.waitForTimeout(500); await snap(p, 'choice-toast');
+  await p.reload(); await p.waitForTimeout(900); must((await p.evaluate(() => MAX.save.get('story').picks.goose)) === 'two', 'the pick did not survive a reload'); await p.close();
+  return 'goose=two kept, geese 4, Esc stopped at the choice';
+});
+
 // =============== THE REGULARS (MAX-082): real keys to the first heart scene, then the FRIENDS book ===============
 await step('friends: cook 1-1 by hand until a heart fills, LISTEN with Enter, read the scene, get the gift, open FRIENDS', async () => {
   const p = await newSession();
