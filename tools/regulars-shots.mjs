@@ -1,4 +1,4 @@
-// Bot plays until each regular (MAX-042) is at a telling moment, and screenshots it. usage: node tools/regulars-shots.mjs <outDir> [--only chad,cat]
+// Bot plays until each regular (MAX-042) and meme event (MAX-043) is at a telling moment, and screenshots it. usage: node tools/regulars-shots.mjs <outDir> [--only chad,cat]
 import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; import { pathToFileURL } from 'url';
 import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js'), { chromium } = req('playwright-core');
@@ -14,6 +14,8 @@ const S = [
   W('blogger', 1, 0, 'g.customers.some(c=>c.special==="blogger"&&c.story>0&&c.story<3)', 1), W('annie', 1, 1, 'g.customers.some(c=>c.special==="annie"&&c.state==="wait"&&c.patience<0.8)', 1),
   W('gary', 2, 0, 'g.customers.some(c=>c.special==="gary"&&c.rep>=1&&c.state==="wait")', 20), W('inspector', 2, 1, 'g.customers.some(c=>c.special==="inspector"&&c.strikes>=1)', 2),
   W('purist', 3, 0, 'g.customers.some(c=>c.special==="purist"&&c.state==="wait")', 60), W('judge', 3, 1, 'g.stats.tasteburst>0', 12),
+  ['momring', { world: 1, shift: 1 }, 'g.t>20&&(g.ev.callAt=Math.min(g.ev.callAt,g.t),g.call&&g.call.t>1.2)', 1], ['momtalk', { world: 1, shift: 1 }, 'g.t>20&&(g.ev.callAt=Math.min(g.ev.callAt,g.t),g.call&&g.call.t>0.5&&MAX.memeEvents.action(g,g.chefs[0]))', 30],
+  ['breadhat', { world: 0, shift: 1 }, 'g.t>15&&(g.chefs[0].hat=g.chefs[0].hat||9.5)<9', 1], ['letcook', { world: 2, shift: 1 }, 'g.hush&&g.customers.some(c=>c.state==="wait")', 2],
   W('cat', 0, 1, 'g.cat&&g.cat.phase==="stare"&&g.cat.push>0.6', 1), ['catpush', { world: 0, shift: 1, regular: 'cat' }, 'g.cat&&g.cat.phase==="push"', 20],
 ];
 for (const [name, o, pred, after] of S) {
