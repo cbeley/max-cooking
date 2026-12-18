@@ -92,7 +92,7 @@ async function waitGo(pg, key = 'Space') {
 /** Reads every scene that is on, one after the other, by pressing Space (or clicking) like a player. Returns the keys it saw. */
 async function readAll(pg, by = 'key') {
   await waitFor(pg, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'a scene'); const keys = [];
-  for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
+  for (let n = 0; n < 300 && (await talking(pg)); n++) { const k = await pg.evaluate(() => MAX.vn.scene); if (k && keys.at(-1) !== k) keys.push(k); await pg.waitForTimeout(280); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; const ch = await pg.evaluate(() => MAX.vn.choice); if (ch) { if (ch.ready) { if (by === 'mouse') await click(pg, ch.n === 3 ? 334 : 495, 520); else await press(pg, 'Digit1'); } continue; } /* a choice (MAX-123): ticket 1 */ if (by === 'mouse') await click(pg, 700, 780); else await press(pg, 'Space'); }
   must(!(await talking(pg)), 'the scenes did not end: ' + JSON.stringify(await pg.evaluate(() => ({ key: MAX.vn.scene, line: MAX.vn.line, choice: MAX.vn.choice, screen: MAX.ui.screen })))); return keys;
 }
 /** A friend may want a word after the scene (MAX-082). Says LATER with Escape, the way a player in a hurry would. */
