@@ -2,7 +2,8 @@
 // sim.js calls the hooks below; everything here is DOM-free, fixed step and seeded (its own random stream, so a shift
 // without a regular plays exactly as before). Data and lines: src/content/regulars.js. Drawing: src/render/regulars.js.
 // Rules of thumb: a regular only ever changes what a serve pays (about x1 on average for a player who ignores the quirk),
-// never makes anybody leave sooner, and on STORY and CHILL every quirk is softer. One at a time until the third kitchen.
+// never makes anybody leave sooner (except Any% Annie, whose joke is that she is in a hurry; not on STORY), never orders first,
+// and on STORY and CHILL every quirk is softer. One at a time until the third kitchen.
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
