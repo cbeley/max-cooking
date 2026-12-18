@@ -88,8 +88,10 @@ export function arm(s, A, part, o) {
   if (SL && u0 < SL.to) { const a = max(u0, SL.from || 0), b = min(u1, SL.to); seg(a, b, SL.col, SL.w || 1.25); brush([off(a + 0.02, 26 * d), off(b - 0.02, 22 * d)], 14, SL.colS, 0.2, 0.1); if (SL.colH) brush([off(a + 0.02, -24 * d), off(b - 0.02, -22 * d)], 7, SL.colH, 0.2, 0.2); }
 }
 /** Painted letters on a part: fill, fat plum outline. a = rotation. */
+/** True while the canvas is drawn mirrored (a portrait on the right of the stage faces left). Words must still read left to right. */
+export function mirrored() { const c = ctx(), m = place(); if (!c || !c.getTransform) return false; const t = c.getTransform(), d = (t.a * t.d - t.b * t.c) * (m[0] * m[3] - m[1] * m[2]); return d < 0; }
 export function letters(str, x, y, size, fill, a = 0, font = '900 ', o = {}) {
-  const c = ctx(), m = place(), P = pen(); c.save(); c.transform(m[0], m[1], m[2], m[3], m[4], m[5]); c.translate(x, y); c.rotate(a); c.font = font + size + 'px "Arial Black", Impact, sans-serif'; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+  const c = ctx(), m = place(), P = pen(), back = mirrored(); c.save(); c.transform(m[0], m[1], m[2], m[3], m[4], m[5]); c.translate(x, y); c.rotate(a); if (back) c.scale(-1, 1); c.font = font + size + 'px "Arial Black", Impact, sans-serif'; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
   c.lineJoin = 'round'; c.lineWidth = size * 0.3 * (P.lw || 1); c.strokeStyle = P.ink; c.strokeText(str, 0, 0); c.fillStyle = fill; c.fillText(str, 0, 0); c.restore();
 }
 /** The usual extras: tears, sweat, the vein. */
