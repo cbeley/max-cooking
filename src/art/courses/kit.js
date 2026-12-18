@@ -3,7 +3,7 @@
 // Head space as in the cast: eyes near y 0, chin near y 150. Everything takes s, the live state; o is the owner's options.
 import { clamp, lerp, loop, tube, brush, dot, push, pop, clip, unclip, fade, place, ctx, pen } from '../encora/ink.js';
 import { tears, sweat, vein, heart, starShape, swirl, small } from '../cast/kit/parts.js';
-import { armLine } from '../cast/kit/parts.js';
+import { armLine, headAt as headOf } from '../cast/kit/parts.js';
 
 const { sin, cos, abs, max, min, pow, sqrt } = Math;
 export const ROUND = [[78, -128], [108, -66], [112, -10], [114, 26], [104, 72], [76, 116], [40, 148]];
@@ -98,3 +98,7 @@ export { small, heart, starShape };
 /** Shade a body silhouette on its far side: a broad soft dark. */
 export const shadeSide = (P) => loop(P, 'rgba(43,16,48,.26)', 0);
 export { sin, cos };
+/** A point of head space, in body space (no squash): for hair that hangs from the head but is drawn outside it. */
+export function hp(s, x, y) { const h = headOf(s), c = cos(h.a), n = sin(h.a); return [h.x + (x * s.v.fw * c - y * n) * h.s, h.y + (x * s.v.fw * n + y * c) * h.s]; }
+/** A hanging lock as one smooth sheet: its knots, pushed out to one side by w (side -1 or 1). */
+export function edge(s, i, side, W, k = 1) { const N = s.locks[i], z = s.hs; return N.map((n, j) => { const a = N[Math.max(0, j - 1)], b = N[Math.min(N.length - 1, j + 1)], g = Math.atan2(b.y - a.y, b.x - a.x); return [n.x - sin(g) * W[j] * z * side * k, n.y + cos(g) * W[j] * z * side * k]; }); }
