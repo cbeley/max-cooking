@@ -8,7 +8,8 @@
 (function () {
   'use strict';
   const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { W, TAU, OUT, C, LOUD, clamp, backOut, easeOut, reduced, sfx, measure, txt, wrap, rr, at, keycap } = K;
-  const RAIL = { x: 110, y: 392, w: 1380 }, TH = 236, LAND = 0.5, ARM = 0.3, FLOURISH = 0.8, TOAST = 2.5;
+  // The rail hangs low, between the speaker's chin and the text box, so the face stays in view while you choose (MAX-137).
+  const RAIL = { x: 110, y: 486, w: 1380 }, TH = 150, BOX = 694, LAND = 0.5, ARM = 0.3, FLOURISH = 0.8, TOAST = 2.5;
   let q = null, note = null, bits = [];
 
   const kindOf = (node) => String(node.kind || 'say').split(':')[0];
@@ -23,7 +24,7 @@
   const ready = () => q && q.picked < 0 && q.t > LAND + ARM;
   function choose(i) {
     if (!q || q.picked >= 0 || i < 0 || i >= q.opts.length) return; q.picked = i; q.pt = 0; q.sel = i; sfx('stamp'); sfx('serve'); const s = spot(i, q.opts.length);
-    if (!reduced()) for (let k = 0; k < 46; k++) { const a = Math.random() * TAU, v = 260 + Math.random() * 520; bits.push({ x: s.x, y: s.y + 110, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, r: Math.random() * TAU, life: 0.9 + Math.random() * 0.6, t: 0, col: ['#ff3d7f', '#ffd23f', '#3ddcff', '#7ed957', '#b06bff', '#fff'][k % 6] }); }
+    if (!reduced()) for (let k = 0; k < 46; k++) { const a = Math.random() * TAU, v = 260 + Math.random() * 520; bits.push({ x: s.x, y: s.y + 80, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, r: Math.random() * TAU, life: 0.9 + Math.random() * 0.6, t: 0, col: ['#ff3d7f', '#ffd23f', '#3ddcff', '#7ed957', '#b06bff', '#fff'][k % 6] }); }
   }
   function update(dt) {
     for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 900 * dt; b.vx *= 1 - dt * 1.5; b.r += dt * 8; } bits = bits.filter((b) => b.t < b.life);
@@ -49,7 +50,7 @@
   function pad(dir) { if (dir === 'Left') move(-1); else if (dir === 'Right') move(1); else if (dir === 'ok') key('pad'); }
 
   // ---- drawing ----
-  const lines = (c, s, w) => { let z = 44, ln = wrap(c, s, z, w); while ((ln.length > 2 || ln.some((l) => measure(c, l, '900 ' + z + 'px ' + LOUD) > w)) && z > 24) { z -= 2; ln = wrap(c, s, z, w); } return { z, ln }; };
+  const lines = (c, s, w) => { let z = 40, ln = wrap(c, s, z, w); while ((ln.length > 2 || (ln.length > 1 && z > 36) || ln.some((l) => measure(c, l, '900 ' + z + 'px ' + LOUD) > w)) && z > 24) { z -= 2; ln = wrap(c, s, z, w); } return { z, ln }; };
   function ticket(c, o, i, n) {
     const s = spot(i, n), big = q.kind === 'big', tag = q.kind === 'tag' && o.who, lit = q.sel === i && q.picked < 0, gone = q.picked >= 0 && q.picked !== i, chosen = q.picked === i;
     const drop = reduced() ? 1 : backOut(clamp((q.t - i * 0.08) / LAND, 0, 1)), out = gone ? easeOut(Math.min(1, q.pt / 0.35)) : 0, lift = lit ? -14 : 0;
@@ -61,11 +62,11 @@
     // shadow, paper with a torn bottom edge
     const torn = (dx, dy) => { c.beginPath(); c.moveTo(-w / 2 + dx, 8 + dy); c.lineTo(w / 2 + dx, 8 + dy); c.lineTo(w / 2 + dx, h + dy); for (let k = 0, m = 14; k <= m; k++) c.lineTo(w / 2 - (k * w) / m + dx, h + dy - (k % 2 ? 12 : 0)); c.closePath(); };
     torn(8, 10); c.fillStyle = 'rgba(30,8,36,.4)'; c.fill(); torn(0, 0); c.fillStyle = paper; c.fill(); c.lineWidth = lit || chosen ? 9 : 6; c.lineJoin = 'round'; c.strokeStyle = lit || chosen ? C.yellow : OUT; c.stroke(); if (lit || chosen) { c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); }
-    c.save(); torn(0, 0); c.clip(); c.fillStyle = head; c.fillRect(-w / 2, 8, w, 46); c.fillStyle = 'rgba(43,16,48,.12)'; for (let y = 84; y < h - 20; y += 34) c.fillRect(-w / 2 + 24, y + 44, w - 48, 2); c.restore();
-    keycap(c, String(i + 1), -w / 2 + 36, 31, 34);
-    txt(c, big ? 'BIG ORDER' : q.kind === 'timed' ? 'QUICK!' : q.kind === 'tag' ? 'TAG IN' : q.kind === 'do' ? 'ORDER' : 'SAY', 18, 31, 24, { max: w - 120 });
-    let tx = 0, tw = w - 56; if (tag) { MAX.vn.face(c, o.who, -w / 2 + 70, 136, 48, { mood: 'happy' }); tx = 58; tw = w - 170; }
-    const { z, ln } = lines(c, o.label, tw), lh = z * 1.12, y0 = 140 - ((ln.length - 1) * lh) / 2; ln.forEach((l, j) => txt(c, l, tx, y0 + j * lh, z, { fill: OUT, lw: 0 }));
+    c.save(); torn(0, 0); c.clip(); c.fillStyle = head; c.fillRect(-w / 2, 8, w, 40); c.fillStyle = 'rgba(43,16,48,.12)'; for (let y = 78; y < h - 16; y += 30) c.fillRect(-w / 2 + 24, y, w - 48, 2); c.restore();
+    keycap(c, String(i + 1), -w / 2 + 34, 28, 30);
+    txt(c, big ? 'BIG ORDER' : q.kind === 'timed' ? 'QUICK!' : q.kind === 'tag' ? 'TAG IN' : q.kind === 'do' ? 'ORDER' : 'SAY', 18, 28, 22, { max: w - 120 });
+    let tx = 0, tw = w - 56; if (tag) { MAX.vn.face(c, o.who, -w / 2 + 64, 93, 40, { mood: 'happy' }); tx = 58; tw = w - 170; }
+    const { z, ln } = lines(c, o.label, tw), lh = z * 1.08, y0 = 93 - ((ln.length - 1) * lh) / 2; ln.forEach((l, j) => txt(c, l, tx, y0 + j * lh, z, { fill: OUT, lw: 0 }));
     if (chosen) { const k = clamp(q.pt / 0.16, 0, 1), sc = reduced() ? 1 : 2.4 - 1.4 * easeOut(k); c.globalAlpha *= Math.min(1, k * 3); at(c, w / 2 - 128, h - 44, -0.14, sc, () => { rr(c, -118, -32, 236, 64, 10, 'rgba(255,248,230,.85)', 7, C.red); rr(c, -110, -24, 220, 48, 6, null, 3, C.red); txt(c, 'ORDER UP!', 0, 2, 38, { fill: C.red, lw: 0, max: 200 }); }); }
     c.restore();
   }
@@ -78,12 +79,12 @@
   function draw(c) {
     if (q) {
       const a = clamp(q.t / 0.2, 0, 1), out = q.picked >= 0 ? easeOut(Math.min(1, q.pt / 0.5)) : 0; c.save(); c.globalAlpha *= a * (1 - out * 0.7);
-      c.fillStyle = 'rgba(30,8,36,.38)'; c.fillRect(0, RAIL.y - 70, W, 360); // a shade so the tickets read over any portrait
+      const sh = c.createLinearGradient(0, RAIL.y - 64, 0, RAIL.y); sh.addColorStop(0, 'rgba(30,8,36,0)'); sh.addColorStop(1, 'rgba(30,8,36,.38)'); c.fillStyle = sh; c.fillRect(0, RAIL.y - 64, W, BOX - RAIL.y + 64); // a shade so the tickets read over any portrait, fading out before the chin
       rr(c, RAIL.x, RAIL.y - 9, RAIL.w, 18, 9, '#d7dae3', 5); c.fillStyle = '#fff'; c.fillRect(RAIL.x + 14, RAIL.y - 5, RAIL.w - 28, 3);
       const ask = String(q.node.ask || 'Your call').toUpperCase(), aw = Math.min(760, measure(c, ask, '900 34px ' + LOUD) + 60); at(c, W / 2, RAIL.y - 42, -0.015, 1, () => { rr(c, -aw / 2, -27, aw, 54, 14, q.kind === 'big' ? C.orange : C.purple, 5); txt(c, ask, 0, 1, 34, { max: aw - 40 }); });
       if (q.fuse) fuse(c); c.restore();
       q.opts.forEach((o, i) => ticket(c, o, i, q.opts.length));
-      if (ready()) { c.save(); c.globalAlpha *= clamp((q.t - LAND - ARM) / 0.3, 0, 1); txt(c, (q.opts.length > 2 ? 'PRESS 1, 2, 3' : 'PRESS 1, 2') + ' OR CLICK', RAIL.x + 4, RAIL.y - 40, 24, { align: 'left', max: 290 }); c.restore(); }
+      if (ready()) { c.save(); c.globalAlpha *= clamp((q.t - LAND - ARM) / 0.3, 0, 1); const r = MAX.vn && MAX.vn.seat === 0; txt(c, (q.opts.length > 2 ? 'PRESS 1, 2, 3' : 'PRESS 1, 2') + ' OR CLICK', r ? RAIL.x + RAIL.w - 4 : RAIL.x + 4, RAIL.y - 40, 24, { align: r ? 'right' : 'left', max: 290 }); /* away from the speaker's chin */ c.restore(); }
     }
     for (const b of bits) at(c, b.x, b.y, b.r, 1, () => { c.globalAlpha = clamp(1 - b.t / b.life, 0, 1) * 2; c.fillStyle = b.col; c.fillRect(-7, -4, 14, 8); });
   }
