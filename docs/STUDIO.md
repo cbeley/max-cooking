@@ -57,8 +57,9 @@ Client → **Manager** (the main session: priorities, decisions, talking to the 
 ## Fuel: never run dry (the client does not babysit us)
 `python3 tools/fuel.py` estimates how much of the 5-hour usage window we have burned, learned from the times we really hit the limit. It cannot see usage outside this project, so leave a margin.
 - **GREEN:** work. At most 5 workers at once; ten empty the tank in about 25 minutes.
-- **AMBER (55%):** start nothing new. Running workers finish the issue they are on.
-- **RED (75%):** the manager tells every worker to commit, write its tracker note and stop; updates HANDOFF.md; pushes; schedules the restart for just after the reset.
+- **AMBER (70%):** start nothing new. Running workers finish the issue they are on.
+- **RED (88%):** the manager tells every worker to commit, write its tracker note and stop; updates HANDOFF.md; pushes; schedules the restart for just after the reset.
+- When the client tells us their real usage meter, run `python3 tools/fuel.py --real N` (N in percent). The gauge learns the size of the tank from it (`tools/fuel-tank.json`).
 - The manager keeps `python3 tools/fuel.py --watch` running in the background (it ends, and so wakes the manager, when the colour gets worse), plus a background timer for the reset. Work then resumes without the client.
 - Workers commit at least every 10 to 15 minutes and keep their tracker note current, so that a sudden stop costs minutes.
 - Resuming an old worker re-reads its whole history. Past roughly 250k tokens of context, start a fresh worker from its notes instead.
