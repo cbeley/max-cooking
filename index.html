@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T01:11Z 77dba25"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-18T06:18Z f8e59ab"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -12,11 +12,23 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 1;
+		const VERSION = 2;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
-		const MIGRATE = {};
+		const MIGRATE = { 
+		/** 2: the Regulars (MAX-082). Friendship starts empty; nothing else moves. */
+1: (s) => Object.assign({}, s, {
+			version: 2,
+			bonds: {
+				pts: {},
+				opened: {},
+				found: {},
+				seat: "",
+				looks: {},
+				title: ""
+			}
+		}) };
 		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
 		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 		const num = (v) => typeof v === "number" && isFinite(v);
@@ -57,6 +69,14 @@
 			story: {
 				seen: {},
 				met: {}
+			},
+			bonds: {
+				pts: {},
+				opened: {},
+				found: {},
+				seat: "",
+				looks: {},
+				title: ""
 			}
 		});
 		/** A map whose values must pass `ok(v)` -> cleaned value or null. Bad entries are dropped. */
@@ -97,6 +117,19 @@
 			}));
 			return out.sort((a, b) => b.score - a.score).slice(0, 10);
 		}
+		/** The Regulars. Ids are checked against the cast later, by src/sim/bonds.js, which loads after the content. */
+		const word = (v) => typeof v === "string" && /^[\w-]{0,40}$/.test(v) ? v : null;
+		function cleanBonds(src) {
+			const b = obj(src) ? src : {};
+			return {
+				pts: table(b.pts, count),
+				opened: table(b.opened, (v) => int(v, 0, 5)),
+				found: table(b.found, flag),
+				seat: word(b.seat) || "",
+				looks: table(b.looks, (v) => word(v) || null),
+				title: word(b.title) || ""
+			};
+		}
 		/** Any parsed save at the right version and epoch -> a complete, safe save object. */
 		function clean(s, version, epoch) {
 			const d = defaults(version, epoch);
@@ -128,6 +161,7 @@
 				seen: table(st.seen, yes),
 				met: table(st.met, yes)
 			});
+			d.bonds = cleanBonds(s.bonds);
 			return d;
 		}
 		/** What a save text says about itself, or null when it cannot be read. Saves from before epochs have no `epoch` (epoch 1) and call the version `v`. */
@@ -62555,6 +62589,225 @@
 			return out;
 		};
 	})();
+	// src/sim/bonds.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const R = MAX.BOND_RULES, B = MAX.BONDS || {};
+		if (!R) return;
+		const ids = Object.keys(B), N = R.need.length;
+		const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+		const realCtx = { cleared: (k) => {
+			const m = /^(\d)-(\d)$/.exec(k || "");
+			return !!m && !!MAX.progress && MAX.progress.stars(+m[1], +m[2]) > 0;
+		} };
+		const cleared = (ctx, k) => !k || (ctx || realCtx).cleared(k);
+		const fresh = () => ({
+			pts: {},
+			opened: {},
+			found: {},
+			seat: "",
+			looks: {},
+			title: ""
+		});
+		/** Keeps only what this build knows: friends, looks and titles that exist. Changes st in place and returns it. */
+		function tidy(st) {
+			if (!isObj(st)) return fresh();
+			for (const k of [
+				"pts",
+				"opened",
+				"found",
+				"looks"
+			]) {
+				if (!isObj(st[k])) st[k] = {};
+				for (const who of Object.keys(st[k])) if (!B[who]) delete st[k][who];
+			}
+			for (const who of Object.keys(st.pts)) {
+				const v = st.pts[who];
+				st.pts[who] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+			}
+			for (const who of Object.keys(st.opened)) {
+				const v = st.opened[who];
+				st.opened[who] = Number.isFinite(v) ? Math.max(0, Math.min(N, Math.floor(v))) : 0;
+			}
+			for (const who of Object.keys(st.looks)) if (!B[who].hearts.slice(0, st.opened[who] || 0).find((x) => x.reward.type === "outfit" && x.reward.look === st.looks[who])) delete st.looks[who];
+			if (typeof st.seat !== "string" || !B[st.seat]) st.seat = "";
+			if (typeof st.title !== "string" || !titles(st).some((t) => t.id === st.title)) st.title = "";
+			return st;
+		}
+		const pts = (st, who) => st.pts[who] || 0, opened = (st, who) => st.opened[who] || 0;
+		const joined = (who, ctx) => !!B[who] && cleared(ctx, B[who].joins);
+		const away = (who, ctx) => {
+			const a = B[who] && B[who].away;
+			return !!a && cleared(ctx, a.from) && !cleared(ctx, a.until);
+		};
+		/** Somebody who speaks in this scene is away (only friends can be). */
+		const speakerAway = (h, ctx) => h.scene.some((l) => B[l.who] && away(l.who, ctx));
+		const likes = (who, menu) => !menu || menu.includes(B[who].favourite) || B[who].likes.some((r) => menu.includes(r));
+		/** About the next heart of `who`. state: done (all open), ready, filling (needs points), story (gate shut), away (a speaker is gone). */
+		function heart(st, who, ctx) {
+			const n = opened(st, who), have = pts(st, who);
+			if (n >= N) return {
+				n,
+				need: R.need[N - 1],
+				have,
+				prev: R.need[N - 1],
+				state: "done"
+			};
+			const h = B[who].hearts[n], need = h.need;
+			return {
+				n,
+				need,
+				have,
+				prev: n ? B[who].hearts[n - 1].need : 0,
+				state: have < need ? "filling" : !cleared(ctx, h.after) ? "story" : speakerAway(h, ctx) ? "away" : "ready",
+				heart: h
+			};
+		}
+		const ready = (st, ctx) => ids.filter((who) => heart(st, who, ctx).state === "ready");
+		function open(st, who, ctx) {
+			const h = heart(st, who, ctx);
+			if (h.state !== "ready") return null;
+			st.opened[who] = h.n + 1;
+			return h.heart;
+		}
+		/** Seated friends for one shift: the saved one (if it can sit) and two drop-ins, by the rules of regulars.md. */
+		function seats(st, ctx, menu) {
+			const can = (who) => joined(who, ctx) && !away(who, ctx), saved = can(st.seat) ? st.seat : "";
+			const out = [saved || null];
+			const waiting = (who) => {
+				const h = heart(st, who, ctx);
+				return h.state === "story" || h.state === "away";
+			};
+			const left = (who) => pts(st, who) < R.need[N - 1];
+			let pool = ids.filter((who) => who !== saved && can(who) && left(who) && !waiting(who));
+			const fits = pool.filter((who) => likes(who, menu));
+			if (fits.length) pool = fits;
+			const gap = (who) => R.need.find((n) => n > pts(st, who)) - pts(st, who);
+			const pick = (score) => {
+				let best = null;
+				for (const who of pool) if (best === null || score(who) < score(best)) best = who;
+				if (best) pool = pool.filter((w) => w !== best);
+				return best;
+			};
+			out.push(pick(gap));
+			out.push(pick((who) => pts(st, who)));
+			return out.slice(0, R.seats);
+		}
+		const session = (seated) => ({
+			seats: seated.slice(),
+			plate: {},
+			waves: 0
+		});
+		/** Adds points, never takes any. Returns the heart number that just filled, or -1. */
+		function add(st, who, n) {
+			const before = pts(st, who);
+			st.pts[who] = before + n;
+			const h = B[who].hearts;
+			let filled = -1;
+			for (let i = 0; i < h.length; i++) if (before < h[i].need && before + n >= h[i].need) filled = i;
+			return filled;
+		}
+		function serve(st, ses, recipe, q) {
+			const out = [];
+			for (const who of ses.seats) {
+				if (!who || !B[who]) continue;
+				const b = B[who];
+				let plate = (recipe === b.favourite ? R.favourite : b.likes.includes(recipe) ? R.like : 0) + (q === "max" ? R.maxPlate : 0);
+				plate = Math.max(0, Math.min(plate, R.plateCap - (ses.plate[who] || 0)));
+				ses.plate[who] = (ses.plate[who] || 0) + plate;
+				const found = recipe === b.favourite && !st.found[who];
+				if (found) st.found[who] = 1;
+				const n = plate + (found ? R.found : 0);
+				if (!n) continue;
+				out.push({
+					who,
+					add: n,
+					found,
+					heart: add(st, who, n)
+				});
+			}
+			return out;
+		}
+		function stay(st, ses) {
+			return ses.seats.filter((w) => w && B[w]).map((who) => ({
+				who,
+				add: R.stay,
+				heart: add(st, who, R.stay)
+			}));
+		}
+		function end(st, ses) {
+			if (ses.ended) return [];
+			ses.ended = true;
+			return stay(st, ses);
+		}
+		/** Endless: wave n just began, so n - 1 are done. Every endlessWaves of them count as a shift. */
+		function wave(st, ses, n) {
+			const done = n - 1;
+			if (done <= 0 || done % R.endlessWaves || done <= ses.waves) return [];
+			ses.waves = done;
+			ses.plate = {};
+			return stay(st, ses);
+		}
+		/** The perk reward of a friend's hearts, if that heart is open. */
+		const perkOf = (who, st) => {
+			const i = B[who] ? B[who].hearts.findIndex((h) => h.reward.type === "perk") : -1;
+			return i >= 0 && opened(st, who) > i ? B[who].hearts[i].reward : null;
+		};
+		function perk(st, ctx) {
+			const who = st.seat;
+			if (!who || !joined(who, ctx) || away(who, ctx)) return null;
+			const p = perkOf(who, st);
+			return p ? p.id : null;
+		}
+		/** Rewards open so far, for the book. */
+		const rewards = (st, who) => B[who].hearts.slice(0, opened(st, who)).map((h) => h.reward);
+		const titles = (st) => ids.flatMap((who) => rewards(st, who).filter((r) => r.type === "title"));
+		function menuOf(world, shift, endless) {
+			const W = MAX.WORLDS && MAX.WORLDS[world];
+			if (!W) return [];
+			if (endless) return Object.keys(MAX.RECIPES || {}).filter((id) => MAX.RECIPES[id].world === W.id && !MAX.RECIPES[id].legendary);
+			const L = MAX.LEVELS && MAX.LEVELS[world] && MAX.LEVELS[world][shift];
+			return L ? L.recipes.slice() : [];
+		}
+		if (MAX.UPGRADES) for (const who of ids) for (const h of B[who].hearts) {
+			const r = h.reward;
+			if (r.type === "perk" && !MAX.UPGRADES[r.id]) MAX.UPGRADES[r.id] = {
+				id: r.id,
+				name: r.name,
+				tag: "friend",
+				rarity: "friend",
+				max: 0,
+				icon: r.icon,
+				desc: r.desc,
+				apply: r.apply,
+				friend: who
+			};
+		}
+		MAX.bonds = {
+			ids,
+			rules: R,
+			fresh,
+			tidy,
+			joined,
+			away,
+			seats,
+			session,
+			serve,
+			end,
+			wave,
+			heart,
+			ready,
+			open,
+			perk,
+			perkOf,
+			rewards,
+			titles,
+			menuOf,
+			likes,
+			ctx: realCtx
+		};
+	})();
 	// src/ui/ui.js
 	(function() {
 		"use strict";
@@ -63098,7 +63351,7 @@
 				MAX.startShift(Object.assign({
 					players: ui.players,
 					difficulty: MAX.save.get("difficulty"),
-					upgrades: cfg.endless ? [] : run.upgrades.slice(),
+					upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []),
 					bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0
 				}, cfg));
 				ui.last = cfg;
@@ -70442,6 +70695,848 @@
 			return say;
 		}
 	};
+	// src/ui/friends.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, E = MAX.bonds, ui = MAX.ui, vn = MAX.vn, S = MAX.story;
+		if (!E || !ui || !vn || !S) return;
+		const K = ui.kit, { W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, clamp, backOut, easeOut, reduced, sfx, txt, para, rr, panel, at, button, hit, dish, heading, rays } = K;
+		const B = MAX.BONDS, R = E.rules, P = MAX.progress, N = R.need.length;
+		/** Outfits the portraits can already draw. The rest are shown as a card until their art lands. */
+		const DRAWN = { encora: ["apron"] };
+		function st() {
+			let b = MAX.save.get("bonds");
+			if (!b || typeof b !== "object" || Array.isArray(b)) MAX.save.set("bonds", b = E.fresh());
+			if (!b._ok) {
+				E.tidy(b);
+				Object.defineProperty(b, "_ok", { value: 1 });
+				if (!b.seat) b.seat = "encora";
+			}
+			return b;
+		}
+		const save = () => MAX.save.commit();
+		const silent = () => !!(MAX.headless || K.bot() || ui.demo);
+		const nameOf = (who) => who === "ethel" ? "Ethel & Gerald" : (MAX.STORY.cast[who] || {}).name || who;
+		const her = (who) => ({
+			baron: "him",
+			bandit: "him",
+			dennis: "him",
+			dj: "him",
+			scorchard: "him",
+			glorbulon: "him",
+			ethel: "them"
+		})[who] || "her";
+		const colorOf = (who) => (MAX.STORY.cast[who] || {}).color || C.purple;
+		const lookOf = (who) => {
+			const l = st().looks[who];
+			if (l) return l;
+			return who === "encora" && E.ctx.cleared("4-1") ? "apron" : void 0;
+		};
+		let ses = null, last = null;
+		const fx = {};
+		const seatFx = (who) => fx[who] || (fx[who] = {
+			bump: 0,
+			adds: [],
+			pop: 0,
+			shown: 0
+		});
+		MAX.on("shiftstart", (d) => {
+			if (silent()) {
+				ses = null;
+				return;
+			}
+			const g = MAX.game, seats = E.seats(st(), E.ctx, E.menuOf(g.world, g.shift, g.endless));
+			ses = E.session(seats);
+			ses.hint = 6.5;
+			ses.t = 0;
+			last = {
+				seats,
+				gain: {},
+				from: {},
+				filled: [],
+				endless: !!g.endless
+			};
+			for (const who of seats) if (who) {
+				last.from[who] = st().pts[who] || 0;
+				seatFx(who).shown = progress(who);
+				seatFx(who).adds = [];
+				seatFx(who).pop = 0;
+			}
+		});
+		function took(list) {
+			if (!list.length) return;
+			save();
+			for (const r of list) {
+				last.gain[r.who] = (last.gain[r.who] || 0) + r.add;
+				const f = seatFx(r.who);
+				f.bump = 1;
+				f.adds.push({
+					n: r.add,
+					t: 0,
+					found: r.found
+				});
+				if (r.heart >= 0) {
+					f.pop = .001;
+					last.filled.push(r.who);
+				}
+			}
+		}
+		MAX.on("serve", (d) => {
+			if (ses && !silent() && d.recipe) took(E.serve(st(), ses, d.recipe, d.q));
+		});
+		MAX.on("wave", (d) => {
+			if (ses && !silent()) took(E.wave(st(), ses, d.n));
+		});
+		MAX.on("shiftend", () => {
+			if (ses && !silent()) {
+				took(E.end(st(), ses));
+				ses = null;
+			}
+		});
+		/** 0..1 of the way from the last heart to the next. */
+		function progress(who) {
+			const h = E.heart(st(), who, E.ctx);
+			if (h.state === "done") return 1;
+			return clamp((h.have - h.prev) / Math.max(1, h.need - h.prev), 0, 1);
+		}
+		function heartPath(c, x, y, s) {
+			c.beginPath();
+			c.moveTo(x, y + s * .95);
+			c.bezierCurveTo(x - s * 1.35, y + s * .05, x - s * .95, y - s * .95, x, y - s * .35);
+			c.bezierCurveTo(x + s * .95, y - s * .95, x + s * 1.35, y + s * .05, x, y + s * .95);
+			c.closePath();
+		}
+		/** A heart that fills from the bottom. full: 0..1 */
+		function heartMeter(c, x, y, s, full, o) {
+			o = o || {};
+			heartPath(c, x, y, s);
+			c.lineJoin = "round";
+			c.lineWidth = Math.max(4, s * .3);
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.fillStyle = o.empty || "#5b2f6b";
+			c.fill();
+			if (full > 0) {
+				c.save();
+				heartPath(c, x, y, s);
+				c.clip();
+				const top = y + s * .95 - full * s * 1.9;
+				c.fillStyle = o.fill || C.pink;
+				c.fillRect(x - s * 1.5, top, s * 3, s * 3);
+				c.fillStyle = "rgba(255,255,255,.45)";
+				if (full < 1) c.fillRect(x - s * 1.5, top, s * 3, Math.max(2, s * .12));
+				c.restore();
+			}
+			if (o.shine !== false) {
+				c.beginPath();
+				c.arc(x - s * .45, y - s * .3, s * .18, 0, TAU);
+				c.fillStyle = "rgba(255,255,255,.7)";
+				c.fill();
+			}
+		}
+		const SEAT = {
+			x: 1464,
+			y: 160,
+			gap: 50,
+			r: 22
+		};
+		const seatAt = (i) => ({
+			x: SEAT.x + i * SEAT.gap,
+			y: SEAT.y
+		});
+		function update(dt) {
+			if (!ses && !last) return;
+			if (ses) {
+				ses.t += dt;
+				ses.hint -= dt;
+			}
+			for (const who in fx) {
+				const f = fx[who], want = progress(who);
+				f.bump = Math.max(0, f.bump - dt * 3);
+				f.shown += (want - f.shown) * Math.min(1, dt * 5);
+				if (want < f.shown - .5) f.shown = want;
+				for (const a of f.adds) a.t += dt;
+				f.adds = f.adds.filter((a) => a.t < 1.3);
+				if (f.pop) {
+					if (f.pop < .02) {
+						sfx("star");
+						if (MAX.fx) MAX.fx.burst("stars", seatAt(ses_i(who)).x, SEAT.y, {});
+					}
+					f.pop += dt;
+					if (f.pop > 2.6) f.pop = 0;
+				}
+			}
+		}
+		const ses_i = (who) => Math.max(0, (last ? last.seats : []).indexOf(who));
+		/** The counter in the right margin: three faces, a heart each that fills as plates go out. */
+		function drawSeats(c) {
+			const g = MAX.game;
+			if (!last || !g || !g.level || ui.screen || g.mode !== "play" && g.mode !== "play:scene") return;
+			last.seats.forEach((who, i) => {
+				const { x, y } = seatAt(i);
+				if (!who) {
+					c.beginPath();
+					c.arc(x, y, SEAT.r, 0, TAU);
+					c.fillStyle = "rgba(43,16,48,.35)";
+					c.fill();
+					c.lineWidth = 5;
+					c.strokeStyle = OUT;
+					c.stroke();
+					return;
+				}
+				const f = seatFx(who), b = f.bump, pop = f.pop;
+				at(c, x, y, 0, 1 + b * .16, () => vn.face(c, who, 0, 0, SEAT.r, {
+					mood: pop ? "love" : b > .3 ? "happy" : "neutral",
+					look: lookOf(who)
+				}));
+				if (i === 0) {
+					rr(c, x - 24, y + SEAT.r - 2, 48, 16, 7, C.yellow, 2.5);
+					txt(c, "SAVED", x, y + SEAT.r + 6, 11, {
+						fill: OUT,
+						lw: 0
+					});
+				}
+				const hs = 10 * (1 + (pop ? Math.max(0, 1 - pop * 1.2) * 1.6 : 0) + b * .15);
+				heartMeter(c, x + 17, y + 15, hs, pop ? 1 : f.shown);
+				for (const a of f.adds) {
+					const k = a.t / 1.3;
+					c.globalAlpha = 1 - k * k;
+					txt(c, "+" + a.n, x, y + 40 + k * 40, a.found ? 30 : 24, { fill: a.found ? C.yellow : C.pink });
+					c.globalAlpha = 1;
+				}
+				if (pop && pop < 2.6) {
+					const k = backOut(pop / .3) * clamp((2.6 - pop) / .25, 0, 1);
+					at(c, 1440, 238, -.04, Math.max(.01, k), () => {
+						panel(c, -150, -36, 300, 72, C.pink, {
+							r: 22,
+							drop: 6
+						});
+						txt(c, "HEART FILLED!", 0, -10, 26, {
+							fill: C.yellow,
+							max: 270
+						});
+						txt(c, nameOf(who) + " wants a word", 0, 18, 18, {
+							body: true,
+							fill: "#fff",
+							max: 270
+						});
+					});
+				}
+			});
+			const who = last.seats[0];
+			if (ses && who && ses.hint > 0 && !st().found[who] && !ui.countdown) {
+				const k = clamp(ses.hint / .3, 0, 1) * backOut((6.5 - ses.hint) / .3);
+				at(c, SEAT.x - 34, SEAT.y + 2, 0, Math.max(.01, k), () => {
+					rr(c, -380, -44, 380, 88, 20, "#fff", 5);
+					c.beginPath();
+					c.moveTo(-6, -12);
+					c.lineTo(16, 0);
+					c.lineTo(-6, 12);
+					c.fillStyle = "#fff";
+					c.fill();
+					txt(c, "FAVOURITE?", -190, -26, 17, {
+						fill: C.pink,
+						lw: 0
+					});
+					para(c, B[who].hint, -190, 6, 19, 350, {
+						fill: OUT,
+						lines: 2,
+						middle: true
+					});
+				});
+			}
+		}
+		const draw0 = S.draw, update0 = S.update;
+		S.draw = (c) => {
+			draw0(c);
+			drawSeats(c);
+		};
+		S.update = (dt) => {
+			update0(dt);
+			update(dt);
+		};
+		const next = () => E.ready(st(), E.ctx).sort((a, b) => (last && last.seats.includes(b) ? 1 : 0) - (last && last.seats.includes(a) ? 1 : 0))[0] || null;
+		const after0 = S.after;
+		/** After the campaign scene, before the upgrades: one heart scene, if one is ready. Always by a press. */
+		S.after = (d, fn, then) => after0(d, () => d.endless || !(d.starsN > 0) ? fn() : offer(fn), then);
+		function offer(fn, who) {
+			who = who || next();
+			if (!who || silent()) return fn();
+			K.go("word", {
+				who,
+				then: fn
+			});
+		}
+		function stage(who, n) {
+			const w = Math.min(4, P.next().world), h = B[who].hearts[n], later = E.ctx.cleared("4-1");
+			return {
+				lines: h.scene.map((l) => later && l.who === "encora" && l.mood === "tipsy" ? Object.assign({}, l, { mood: "happy" }) : l),
+				o: {
+					key: "heart-" + who + "-" + n,
+					bg: WORLDS[w].id,
+					world: w,
+					tone: n === N - 1 ? "night" : "warm",
+					place: "After closing",
+					title: nameOf(who) + " - heart " + (n + 1),
+					looks: Object.assign({}, lookOf("encora") ? { encora: lookOf("encora") } : {}, st().looks)
+				}
+			};
+		}
+		function listen(who, then) {
+			const h = E.heart(st(), who, E.ctx);
+			if (h.state !== "ready") return then();
+			const s = stage(who, h.n);
+			K.go(null, null, () => {
+				ui.show("scene");
+				vn.play(s.lines, Object.assign(s.o, { hold: true }), () => {
+					E.open(st(), who, E.ctx);
+					save();
+					K.go("word", {
+						who,
+						gift: h.n,
+						then
+					});
+				});
+			});
+		}
+		function replay(who, n) {
+			const s = stage(who, n);
+			K.go(null, null, () => vn.play(s.lines, s.o));
+		}
+		const REWARD = {
+			recipeNote: "A RECIPE NOTE",
+			title: "A TITLE TO WEAR",
+			perk: "A PERK",
+			outfit: "A NEW OUTFIT",
+			photo: "A PHOTO FOR THE FRIDGE"
+		};
+		function rewardLine(r) {
+			if (r.type === "recipeNote") return {
+				head: (MAX.RECIPES[r.recipe] || {}).name + ": " + r.name,
+				body: "\"" + r.desc + "\""
+			};
+			if (r.type === "perk") return {
+				head: r.name,
+				body: r.desc + " Works while this friend has your SAVED seat."
+			};
+			if (r.type === "outfit") return {
+				head: r.name,
+				body: (DRAWN[r.id.split("-")[0]] || []).includes(r.look) ? "Switch it on in FRIENDS." : "Art on the way: " + r.desc
+			};
+			if (r.type === "photo") return {
+				head: "\"" + r.name + "\"",
+				body: r.desc
+			};
+			return {
+				head: r.name,
+				body: r.desc
+			};
+		}
+		SCREENS.word = (c) => {
+			const d = ui.data, who = d.who, t = ui.age, gift = d.gift != null;
+			if (!who || !B[who]) return;
+			rays(c, colorOf(who), "#ff6f9a", 800, 470);
+			const k = backOut(t / .45);
+			at(c, 470, 900, 0, Math.max(.01, k), () => {
+				c.scale(1.25, 1.25);
+				vn.person(c, who, {
+					t: ui.t,
+					mood: gift ? "love" : "happy",
+					talk: 0,
+					look: lookOf(who)
+				});
+				if (who === "ethel") {
+					c.translate(-230, 10);
+					vn.person(c, "gerald", {
+						t: ui.t + 1,
+						mood: "happy",
+						talk: 0
+					});
+				}
+			});
+			if (!gift) {
+				const n = E.heart(st(), who, E.ctx).n;
+				at(c, 1130, 210, -.03, Math.max(.01, backOut((t - .15) / .35)), () => {
+					txt(c, nameOf(who).toUpperCase(), 0, -40, 70, {
+						fill: C.yellow,
+						lw: 18,
+						max: 760
+					});
+					txt(c, "WANTS A WORD", 0, 40, 64, {
+						lw: 16,
+						max: 760
+					});
+				});
+				for (let i = 0; i < N; i++) {
+					const x = 1130 + (i - 2) * 92, open = i < n, now = i === n;
+					heartMeter(c, x, 370, now ? 34 * (1 + (reduced() ? 0 : Math.sin(ui.t * 6) * .06)) : 28, open || now ? 1 : 0, { fill: now ? C.yellow : C.pink });
+				}
+				txt(c, "Heart " + (n + 1) + " of " + N + " is full", 1130, 446, 28, {
+					body: true,
+					fill: "#fff",
+					max: 700
+				});
+				button(c, "listen", "LISTEN", 1130, 590, 420, 120, C.pink, {
+					first: true,
+					size: 56,
+					delay: .3,
+					sub: "Watch the scene, get the reward",
+					fn: () => listen(who, d.then)
+				});
+				button(c, "later", "LATER", 1130, 746, 300, 84, C.purple, {
+					delay: .4,
+					sub: "It waits in FRIENDS",
+					fn: () => {
+						sfx("ui_back");
+						d.then();
+					}
+				});
+				return;
+			}
+			const r = B[who].hearts[d.gift].reward, L = rewardLine(r), q = backOut((t - .1) / .4);
+			if (t < .05 && !d.rang) {
+				d.rang = 1;
+				sfx("star");
+				if (MAX.fx) MAX.fx.burst("confetti", 1130, 220, {});
+			}
+			at(c, 1130, 190, 0, Math.max(.01, q * (1 + Math.max(0, .6 - t) * .8)), () => heartMeter(c, 0, 0, 70, 1));
+			txt(c, "HEART " + (d.gift + 1) + "!", 1130, 196, 44, {
+				fill: C.yellow,
+				max: 300
+			});
+			at(c, 1130, 470, .015, Math.max(.01, backOut((t - .35) / .35)), () => {
+				panel(c, -400, -150, 800, 300, C.cream, {
+					r: 30,
+					drop: 12
+				});
+				txt(c, "YOU GOT " + REWARD[r.type], 0, -112, 30, {
+					fill: C.pink,
+					max: 740
+				});
+				if (r.type === "recipeNote" && MAX.RECIPES[r.recipe]) dish(c, r.recipe, -310, 10, 130);
+				if (r.type === "perk") K.icon(c, r.icon, -320, 10, 96);
+				const x0 = r.type === "recipeNote" || r.type === "perk" ? 60 : 0;
+				txt(c, L.head, x0, -58, 36, {
+					fill: C.yellow,
+					max: 700 - Math.abs(x0) * 2
+				});
+				para(c, L.body, x0, 30, 25, 720 - Math.abs(x0) * 2, {
+					fill: OUT,
+					lines: 4,
+					middle: true
+				});
+			});
+			if (r.type === "title") button(c, "wear", st().title === r.id ? "WEARING IT" : "WEAR IT", 920, 730, 300, 84, C.orange, {
+				delay: .6,
+				fn: () => {
+					st().title = st().title === r.id ? "" : r.id;
+					save();
+					sfx("stamp");
+				}
+			});
+			if (r.type === "perk") button(c, "seat", st().seat === who ? "IN YOUR SAVED SEAT" : "SAVE " + her(who).toUpperCase() + " A SEAT", 900, 730, 380, 84, C.orange, {
+				delay: .6,
+				fn: () => {
+					st().seat = who;
+					save();
+					sfx("stamp");
+				}
+			});
+			button(c, "go", "CONTINUE", 1330, 730, 330, 100, C.pink, {
+				first: true,
+				delay: .5,
+				size: 44,
+				fn: () => d.then()
+			});
+		};
+		BACK.word = () => {
+			const d = ui.data;
+			if (d.then) d.then();
+		};
+		/** Three small faces; a press opens FRIENDS. Says "X wants a word" when a heart is waiting. */
+		function counter(c, x, y, world, shift, endless) {
+			const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), w = 300, h = 96;
+			const s = hit("friends", x - w / 2, y - h / 2, w, h, { fn: () => word ? offer(() => K.go("map"), word) : K.push("friends") }), on = K.focus() === "friends";
+			at(c, x, y, -.01 + s.f * -.02, 1 + s.f * .06, () => {
+				panel(c, -150, -48, w, h, on ? C.yellow : word ? C.pink : C.purple, {
+					r: 24,
+					drop: 8
+				});
+				if (word) {
+					const k = reduced() ? 1 : 1 + Math.sin(ui.t * 6) * .06;
+					vn.face(c, word, -102, 0, 32, {
+						mood: "happy",
+						look: lookOf(word)
+					});
+					at(c, -76, 24, 0, k, () => heartMeter(c, 0, 0, 13, 1, { fill: C.yellow }));
+					txt(c, nameOf(word).toUpperCase(), 40, -16, 26, {
+						fill: on ? OUT : C.yellow,
+						lw: on ? 0 : void 0,
+						max: 196
+					});
+					txt(c, "WANTS A WORD!", 40, 16, 24, { max: 196 });
+					return;
+				}
+				txt(c, "AT THE COUNTER", 0, -32, 16, {
+					fill: on ? OUT : C.yellow,
+					lw: on ? 0 : void 0,
+					max: 260
+				});
+				seats.forEach((who, i) => {
+					const fx0 = -90 + i * 90;
+					if (!who) {
+						c.beginPath();
+						c.arc(fx0, 10, 26, 0, TAU);
+						c.fillStyle = "rgba(43,16,48,.35)";
+						c.fill();
+						return;
+					}
+					vn.face(c, who, fx0, 10, 26, {
+						mood: "neutral",
+						look: lookOf(who)
+					});
+					heartMeter(c, fx0 + 24, 28, 10, progress(who));
+				});
+			});
+		}
+		S.on("map", (c) => {
+			const q = ui.data.sel || P.next();
+			counter(c, 1395, 606, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false);
+		});
+		S.on("endless", (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
+		S.on("title", (c) => button(c, "friends", "FRIENDS", 1330, 64, 300, 76, "#e0458f", {
+			delay: .5,
+			size: 32,
+			rot: .02,
+			sub: next() ? nameOf(next()) + " wants a word!" : null,
+			fn: () => K.push("friends")
+		}));
+		S.on("results", (c) => {
+			const d = ui.data;
+			if (!last || ui.age < .8) return;
+			const seats = last.seats, k = easeOut((ui.age - .8) / .5);
+			const box = d.endless ? {
+				x: 30,
+				y: 200,
+				w: 300,
+				h: 420,
+				col: true
+			} : {
+				x: 112,
+				y: 626,
+				w: 656,
+				h: 88
+			};
+			c.save();
+			c.globalAlpha = clamp((ui.age - .8) / .3, 0, 1);
+			panel(c, box.x, box.y, box.w, box.h, "#4a1c5c", {
+				r: 22,
+				drop: 6
+			});
+			seats.forEach((who, i) => {
+				const x = box.col ? box.x + 70 : box.x + 72 + i * 210, y = box.col ? box.y + 80 + i * 130 : box.y + box.h / 2;
+				if (!who) {
+					txt(c, "-", x, y, 30);
+					return;
+				}
+				vn.face(c, who, x, y, box.col ? 38 : 32, {
+					mood: last.gain[who] ? "happy" : "neutral",
+					look: lookOf(who)
+				});
+				const p = progress(who), full = last.filled.includes(who), bx = x + 48, bw = 110;
+				rr(c, bx, y + 2, bw, 16, 8, "#2b1030", 3);
+				if (p > 0) rr(c, bx, y + 2, Math.max(16, bw * p * k), 16, 8, full ? C.yellow : C.pink);
+				txt(c, "+" + (last.gain[who] || 0), bx + bw / 2, y - 18, 28, {
+					fill: C.yellow,
+					max: bw
+				});
+				if (full && ui.age > 1.4) at(c, bx + bw + 8, y + 10, 0, backOut((ui.age - 1.4) / .3) * (reduced() ? 1 : 1 + Math.sin(ui.t * 6) * .08), () => heartMeter(c, 0, 0, 14, 1, { fill: C.yellow }));
+			});
+			c.restore();
+			const t = MAX.bonds.titles(st()).find((r) => r.id === st().title);
+			if (t && !d.endless) txt(c, "MAX, " + t.name, 1200, 168, 22, {
+				body: true,
+				max: 620
+			});
+			if (t && d.endless) txt(c, "MAX, " + t.name, 800, 380, 22, {
+				body: true,
+				max: 800
+			});
+		});
+		const ORDER = E.ids;
+		const status = (who) => {
+			if (!E.joined(who, E.ctx)) return "later";
+			if (E.away(who, E.ctx)) return "away";
+			return E.heart(st(), who, E.ctx).state;
+		};
+		const joinsAt = (k) => {
+			const m = /^(\d)-(\d)$/.exec(k);
+			return m ? "Joins after " + (+m[1] + 1) + "-" + (+m[2] + 1) : "";
+		};
+		SCREENS.friends = (c) => {
+			rays(c, "#c23a7a", "#d84a8c", 800, 460);
+			heading(c, "FRIENDS");
+			const d = ui.data;
+			if (!d.sel || !B[d.sel]) d.sel = st().seat || ORDER[0];
+			panel(c, 40, 140, 520, 720, "#4a1c5c", { r: 28 });
+			ORDER.forEach((who, i) => {
+				const x = 130 + i % 3 * 170, y = 214 + (i / 3 | 0) * 128, id = "f_" + who, s = hit(id, x - 70, y - 60, 140, 122, {
+					first: who === d.sel,
+					fn() {
+						d.sel = who;
+					}
+				}), on = K.focus() === id, stt = status(who);
+				if (on) d.sel = who;
+				const sel = d.sel === who;
+				at(c, x, y, 0, backOut((ui.age - i * .02) / .3) * (1 + s.f * .1) || .01, () => {
+					if (sel) {
+						c.beginPath();
+						c.arc(0, -6, 52, 0, TAU);
+						c.fillStyle = on ? C.yellow : "#fff";
+						c.fill();
+					}
+					if (stt === "later") {
+						c.beginPath();
+						c.arc(0, -6, 44, 0, TAU);
+						c.fillStyle = "#6d4a80";
+						c.fill();
+						c.lineWidth = 6;
+						c.strokeStyle = OUT;
+						c.stroke();
+						txt(c, "?", 0, -6, 48, { fill: "#a585b8" });
+						txt(c, joinsAt(B[who].joins), 0, 52, 15, {
+							body: true,
+							fill: "#d9c7ef",
+							max: 150
+						});
+						return;
+					}
+					vn.face(c, who, 0, -6, 44, {
+						mood: stt === "ready" ? "happy" : "neutral",
+						look: lookOf(who)
+					});
+					if (stt === "away") {
+						c.fillStyle = "rgba(43,16,48,.55)";
+						c.beginPath();
+						c.arc(0, -6, 46, 0, TAU);
+						c.fill();
+					}
+					for (let h = 0; h < N; h++) heartMeter(c, (h - 2) * 21, 50, 8, h < (st().opened[who] || 0) ? 1 : h === (st().opened[who] || 0) ? progress(who) : 0, { shine: false });
+					if (stt === "ready") at(c, 34, -40, 0, reduced() ? 1 : 1 + Math.sin(ui.t * 6) * .1, () => {
+						c.beginPath();
+						c.arc(0, 0, 14, 0, TAU);
+						c.fillStyle = C.yellow;
+						c.fill();
+						c.lineWidth = 4;
+						c.strokeStyle = OUT;
+						c.stroke();
+						txt(c, "!", 0, 1, 20, {
+							lw: 0,
+							fill: OUT
+						});
+					});
+					if (st().seat === who) {
+						rr(c, -30, -64, 60, 18, 8, C.yellow, 3);
+						txt(c, "SAVED", 0, -55, 12, {
+							fill: OUT,
+							lw: 0
+						});
+					}
+				});
+			});
+			card(c, d.sel, d);
+			button(c, "back", "BACK", 1440, 846, 200, 70, C.purple, { fn: K.pop });
+		};
+		BACK.friends = () => K.pop();
+		function card(c, who, d) {
+			const b = B[who], stt = status(who), x0 = 590, y0 = 140, n = st().opened[who] || 0, h = E.heart(st(), who, E.ctx);
+			panel(c, x0, y0, 970, 640, C.cream, { r: 30 });
+			if (stt === "later") {
+				txt(c, "???", 1075, 400, 80, { fill: "#a585b8" });
+				txt(c, joinsAt(b.joins) + ". Keep cooking!", 1075, 500, 30, {
+					body: true,
+					fill: OUT,
+					max: 800
+				});
+				return;
+			}
+			c.save();
+			rr(c, 606, 156, 330, 608, 22);
+			c.clip();
+			c.fillStyle = colorOf(who);
+			c.fillRect(x0, y0, 360, 640);
+			at(c, 780, 820, 0, 1.05, () => vn.person(c, who, {
+				t: ui.t,
+				mood: stt === "ready" ? "happy" : "neutral",
+				talk: 0,
+				look: lookOf(who)
+			}));
+			if (who === "ethel") at(c, 690, 830, 0, .8, () => vn.person(c, "gerald", {
+				t: ui.t + 1,
+				mood: "neutral",
+				talk: 0
+			}));
+			c.restore();
+			const X = 970, R0 = 1540;
+			txt(c, nameOf(who).toUpperCase(), X, 188, 44, {
+				align: "left",
+				fill: C.yellow,
+				max: 350
+			});
+			for (let i = 0; i < N; i++) {
+				const hx = 1350 + i * 46, open = i < n, id = "h_" + i, s = hit(id, hx - 22, 166, 44, 44, {
+					disabled: !open || E.away(who, E.ctx) && B[who].hearts[i].scene.some((l) => l.who === "encora"),
+					fn: () => replay(who, i)
+				});
+				if (K.focus() === id) {
+					c.beginPath();
+					c.arc(hx, 188, 24, 0, TAU);
+					c.fillStyle = C.yellow;
+					c.fill();
+				}
+				heartMeter(c, hx, 188, 16 * (1 + s.f * .15), open ? 1 : i === n ? progress(who) : 0, { fill: open ? C.pink : "#ff9cc4" });
+			}
+			txt(c, h.state === "done" ? "Every heart is open" : h.have + " / " + h.need + " points to heart " + (h.n + 1), X, 232, 22, {
+				align: "left",
+				body: true,
+				fill: OUT,
+				max: 420
+			});
+			txt(c, n ? "Press an open heart to watch it again" : "", R0, 232, 18, {
+				align: "right",
+				body: true,
+				fill: "#8a6a7a",
+				max: 420
+			});
+			const say = stt === "ready" ? "Wants a word with you!" : stt === "story" ? "Something is on " + (her(who) === "him" ? "his" : her(who) === "them" ? "their" : "her") + " mind. Cook on." : stt === "away" ? "Away for now. Back soon." : stt === "done" ? "Old friends now." : "Serve dishes " + (her(who) === "them" ? "they like" : her(who) === "him" ? "he likes" : "she likes") + " while " + her(who) + " at the counter";
+			rr(c, X, 252, 570, 48, 16, stt === "ready" ? C.pink : "#f2dcc2");
+			txt(c, say, 1255, 276, 23, {
+				fill: stt === "ready" ? "#fff" : OUT,
+				lw: stt === "ready" ? void 0 : 0,
+				max: 540
+			});
+			txt(c, "FAVOURITE", X, 330, 20, {
+				align: "left",
+				fill: C.pink,
+				lw: 0
+			});
+			if (st().found[who]) {
+				dish(c, b.favourite, 1020, 390, 84);
+				txt(c, (MAX.RECIPES[b.favourite] || {}).name, 1074, 376, 26, {
+					align: "left",
+					fill: OUT,
+					lw: 0,
+					max: 460
+				});
+				para(c, "\"" + b.found + "\"", 1074, 406, 18, 460, {
+					align: "left",
+					fill: "#6a4a5a",
+					lines: 2
+				});
+			} else {
+				c.beginPath();
+				c.arc(1020, 390, 38, 0, TAU);
+				c.fillStyle = "#e6cdb4";
+				c.fill();
+				txt(c, "?", 1020, 390, 44, { fill: "#fff" });
+				para(c, "\"" + b.hint + "\"", 1074, 390, 21, 460, {
+					align: "left",
+					fill: OUT,
+					lines: 3,
+					middle: true
+				});
+			}
+			txt(c, "LIKES", X, 458, 20, {
+				align: "left",
+				fill: C.pink,
+				lw: 0
+			});
+			b.likes.forEach((r, i) => {
+				dish(c, r, 1030 + i * 132, 510, 80);
+				txt(c, (MAX.RECIPES[r] || {}).name, 1030 + i * 132, 560, 14, {
+					body: true,
+					fill: OUT,
+					max: 126
+				});
+			});
+			txt(c, "GIFTS", X, 596, 20, {
+				align: "left",
+				fill: C.pink,
+				lw: 0
+			});
+			const got = E.rewards(st(), who);
+			if (!got.length) para(c, "Fill a heart to hear " + her(who) + " out. Every heart has a gift.", X, 630, 20, 560, {
+				align: "left",
+				fill: "#8a6a7a"
+			});
+			let ry = 626;
+			for (const r of got.slice(-3)) {
+				const L = rewardLine(r);
+				txt(c, L.head, X, ry, 19, {
+					align: "left",
+					fill: C.orange,
+					max: 560,
+					lw: 4
+				});
+				para(c, L.body, X, ry + 22, 15, 560, {
+					align: "left",
+					fill: OUT,
+					lines: 1
+				});
+				ry += 46;
+			}
+			const can = E.joined(who, E.ctx) && !E.away(who, E.ctx);
+			button(c, "seat", st().seat === who ? "IN YOUR SAVED SEAT" : "SAVE A SEAT", 760, 836, 330, 76, st().seat === who ? C.lime : C.orange, {
+				disabled: !can,
+				sub: E.perkOf(who, st()) ? "Perk: " + E.perkOf(who, st()).name : "Sits with you every shift",
+				fn: () => {
+					st().seat = who;
+					save();
+					sfx("stamp");
+				}
+			});
+			if (stt === "ready") button(c, "listen", "LISTEN", 1080, 836, 260, 76, C.pink, {
+				sub: nameOf(who) + " wants a word",
+				fn: () => listen(who, () => K.go("friends", { sel: who }))
+			});
+			const myTitle = got.find((r) => r.type === "title");
+			if (myTitle && stt !== "ready") button(c, "title", st().title === myTitle.id ? "TITLE: ON" : "TITLE: OFF", 1080, 836, 260, 76, "#22a7d8", {
+				sub: myTitle.name,
+				fn: () => {
+					st().title = st().title === myTitle.id ? "" : myTitle.id;
+					save();
+					sfx("stamp");
+				}
+			});
+			const fit = got.find((r) => r.type === "outfit" && (DRAWN[who] || []).includes(r.look));
+			if (fit) button(c, "look", st().looks[who] === fit.look ? "OUTFIT: ON" : "OUTFIT: OFF", 1270, 760, 220, 60, C.purple, { fn: () => {
+				if (st().looks[who] === fit.look) delete st().looks[who];
+				else st().looks[who] = fit.look;
+				save();
+				sfx("stamp");
+			} });
+		}
+		/** The saved friend's perk for the next shift, as an upgrade id list for startShift. Never stored in run.upgrades. */
+		function perks() {
+			if (silent()) return [];
+			const id = E.perk(st(), E.ctx);
+			return id && MAX.UPGRADES[id] ? [id] : [];
+		}
+		MAX.friends = {
+			perks,
+			offer,
+			listen,
+			replay,
+			state: st,
+			get session() {
+				return ses;
+			},
+			get last() {
+				return last;
+			},
+			heartMeter
+		};
+	})();
 	// src/ui/dare.js
 	var MAX = window.MAX, { ui, vn, story } = MAX, K = ui.kit, { C, OUT, SCREENS, BACK, at, backOut, button, cached, panel, para, rays, reduced, txt } = K;
 	/** Opens the duel under the wipe, and calls back(result) under the same wipe when it closes. result is null when the player left early. */
