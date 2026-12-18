@@ -2,24 +2,24 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "121",
+   "value": "137",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "314",
+   "value": "333",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "376",
+   "value": "391",
    "label": "story points done",
    "small": "of 643 on the board"
   },
   {
-   "value": "79",
+   "value": "83",
    "label": "issues closed",
-   "small": "55 still open"
+   "small": "51 still open"
   },
   {
    "value": "9",
@@ -429,6 +429,21 @@ window.MAKING_OF = {
    "title": "The raccoon counter",
    "studio": "The making-of page counts the word 'raccoon' in the source code. A comment in Bandit the fox's file said 'never a raccoon', which would have broken the streak. It now says 'never the other one'. The counter reads 0.",
    "tag": "legend"
+  },
+  {
+   "when": "2026-12-17 16:45",
+   "title": "The crew that slept in",
+   "client": "Did you all run away?! Tokens refreshed a while ago!",
+   "studio": "The manager forgot to set the wake-up alarm before the last pause, so the whole crew slept through a full tank. The alarm now comes first, before anyone lies down.",
+   "sticker": {
+    "src": "media/stickers/baron-shocked.webp",
+    "size": [
+     330,
+     423
+    ]
+   },
+   "stamp": "Our fault",
+   "tag": "tokens"
   }
  ]
 };

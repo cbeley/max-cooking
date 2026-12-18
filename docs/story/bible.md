@@ -94,6 +94,9 @@ The stage is `src/ui/vn.js`, the director `src/ui/story.js`. Look at any scene: 
 **Portrait moods:** neutral, happy, angry, sad, shocked, smug, tipsy, love. `tipsy` is used only by Encora. All eight for Encora; seven for the four crew; the rest only need the moods the script gives them, and the existing art can cover most with brows, mouth, tears and blush.
 **Props:** gravy boat, five stove knobs, the chipped blue-rim plate, beige biscuit, two geese, the Great Stove with its dial.
 
+## Choices and endings
+What the player decides, what it changes, and the eight endings (all built on the truth above): `docs/story/choices.md` (MAX-123). Option 1 of every choice is the script as it stands, so this bible still describes the canon road.
+
 ## Encora's old band
 The Five Courses, their manager and the reunion: `docs/story/pantheon.md`, `src/content/pantheon.js`. It happens around and after the campaign and changes nothing above.
 
