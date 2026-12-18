@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T06:18Z f8e59ab"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-18T06:59Z 3308991"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -1150,7 +1150,9 @@
 				"ECONOMY SAVED BY ENORMOUS TIP",
 				"CHARCOAL INDUSTRY THANKS CHEF FOR GENEROUS DONATION",
 				"EYEBROWS STILL MISSING, SEARCH CONTINUES",
-				"STUDY FINDS ONE MORE SECOND IS ALWAYS A GOOD IDEA*"
+				"STUDY FINDS ONE MORE SECOND IS ALWAYS A GOOD IDEA*",
+				"CHEF COOKS FOR 30 MINUTES, NAPS FOR FIVE HOURS, CALLS IT STRATEGY",
+				"\"WE ARE TOKEN MAXING,\" SAYS CHEF. NOBODY ASKS WHAT THAT MEANS"
 			],
 			ranks: [
 				"Dishwasher",
@@ -1167,6 +1169,33 @@
 				"Culinary Menace",
 				"Grand Max-ster",
 				"GOD OF MAX"
+			],
+			tokenMaxxer: {
+				name: "TOKEN MAXXER",
+				maxModes: 3,
+				stars: 2
+			},
+			doze: [
+				"waiting for the refresh...",
+				"five more minutes...",
+				"zzz... MAX... zzz...",
+				"tank full. chef empty.",
+				"wake me when it is MAX o'clock",
+				"dreaming of a bigger tank",
+				"mmm... double score...",
+				"resting my eyes. and my hands.",
+				"saving it for later. later. later.",
+				"the meter is full. so am I."
+			],
+			refreshed: [
+				"FULLY REFRESHED!",
+				"TOKEN MAXING!!!",
+				"I AM AWAKE! I COOK!",
+				"NAP COMPLETE!",
+				"TANK FULL! LET'S GO!",
+				"WIDE AWAKE! MAX!",
+				"BACK FROM THE NAP!",
+				"REFRESH ACQUIRED!"
 			]
 		};
 	})();
@@ -62442,6 +62471,131 @@
 		fx.wire();
 		if (!wired) window.addEventListener("DOMContentLoaded", fx.wire);
 	})();
+	// src/render/doze.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, STEP = .25, NAP = 5, AGAIN = 25;
+		const pick = (a) => a[Math.random() * a.length | 0];
+		let idle = [], asleep = -1, z = 0, talk = 0, rest = 0, woke = 99;
+		function lines() {
+			return MAX.FLAVOR || {};
+		}
+		function reset() {
+			idle = [];
+			asleep = -1;
+			z = talk = 0;
+			rest = 0;
+			woke = 99;
+		}
+		function wake(h, how) {
+			asleep = -1;
+			woke = 0;
+			rest = AGAIN;
+			if (how === "move" && h) MAX.fx.text("!", h.x, h.y - 150, {
+				size: 40,
+				color: "#ffe14d",
+				life: .6
+			});
+		}
+		function tick() {
+			const g = MAX.game, fx = MAX.fx, ui = MAX.ui || {};
+			if (!fx || !g || g.mode !== "play" || g.frozen || ui.screen || ui.demo || MAX.headless || !g.chefs) return;
+			woke += STEP;
+			rest = Math.max(0, rest - STEP);
+			const full = g.meter >= 1 && !(g.maxT > 0);
+			if (asleep >= 0) {
+				const h = g.chefs[asleep];
+				if (!h || !full) {
+					asleep = -1;
+					return;
+				}
+				if (h.moving) {
+					wake(h, "move");
+					return;
+				}
+				if ((z += STEP) >= .75) {
+					z = 0;
+					fx.text(pick([
+						"z",
+						"Z",
+						"z z"
+					]), h.x + 54, h.y - 128, {
+						size: 30 + Math.random() * 14,
+						color: "#c9b6d8",
+						life: 1.2,
+						rise: 40,
+						rot: .15
+					});
+				}
+				if ((talk += STEP) >= 4.5) {
+					talk = 0;
+					fx.text(pick(lines().doze || ["waiting for the refresh..."]), h.x, h.y - 190, {
+						size: 28,
+						color: "#fff6e6",
+						life: 2.4,
+						rise: 12,
+						rot: 0
+					});
+				}
+				return;
+			}
+			g.chefs.forEach((h, i) => {
+				idle[i] = full && !h.moving && !h.dashT ? (idle[i] || 0) + STEP : 0;
+			});
+			if (rest > 0) return;
+			const i = idle.findIndex((t) => t >= NAP);
+			if (i < 0) return;
+			const h = g.chefs[i];
+			asleep = i;
+			z = .75;
+			talk = 4.5;
+			idle = [];
+			fx.burst("dust", h.x, h.y - 90, {
+				n: 4,
+				size: .6
+			});
+		}
+		function maxstart() {
+			const g = MAX.game, fx = MAX.fx;
+			if (!fx || MAX.headless || !g || !g.chefs || asleep < 0 && woke > 1.5) return;
+			const h = g.chefs[asleep >= 0 ? asleep : 0] || g.chefs[0];
+			asleep = -1;
+			woke = 99;
+			rest = AGAIN;
+			setTimeout(() => {
+				fx.text(pick(lines().refreshed || ["FULLY REFRESHED!"]), 800, 640, {
+					size: 64,
+					color: "#ffe14d",
+					life: 1.5,
+					rise: 30,
+					screen: true,
+					rot: .04
+				});
+				if (h) {
+					fx.burst("stars", h.x, h.y - 80, {
+						n: 20,
+						power: 1.5
+					});
+					fx.wave(h.x, h.y - 60, {
+						r: 260,
+						w: 22,
+						color: "#ffe14d"
+					});
+				}
+			}, 280);
+		}
+		function wire() {
+			if (!MAX.on) return false;
+			MAX.on("shiftstart", reset);
+			MAX.on("maxstart", maxstart);
+			MAX.on("maxend", () => {
+				woke = 99;
+			});
+			setInterval(tick, STEP * 1e3);
+			return true;
+		}
+		if (!wire()) window.addEventListener("DOMContentLoaded", wire);
+	})();
 	// src/content/upgrades.js
 	(function() {
 		"use strict";
@@ -63605,6 +63759,8 @@
 			return String(q).replace(/\{score\}/g, (d.score || 0).toLocaleString()).replace(/\{world\}/g, wname(g.world)).replace(/\{\w+\}/g, "");
 		}
 		function rankName(list, d, g) {
+			const tm = MAX.FLAVOR && MAX.FLAVOR.tokenMaxxer;
+			if (tm && (d.stats && d.stats.maxModes || 0) >= tm.maxModes && (d.stars || 0) >= tm.stars) return tm.name;
 			if (!list || !list.length) return [
 				"DISHWASHER",
 				"LINE COOK",
@@ -69974,8 +70130,10 @@
 		}
 	}
 	/** Round one points at her eyes. Round two only speaks up when they change. After that you are on your own. */
+	/** While this can be true, the BIG PUPILS sign may be on the left, so her side remark goes above it (MAX-134). */
+	var hintMay = (g) => g.mode === "cook" && !g.learned && g.rounds <= 2;
 	function hint(c, g) {
-		if (g.mode !== "cook" || g.learned || g.rounds > 2) return;
+		if (!hintMay(g)) return;
 		const tiny = g.tell > .5;
 		if (g.rounds === 2 && !tiny) return;
 		const { p } = g.her.S, t = g.t, r = (tiny ? 62 : 70) + 5 * sin$1(t * (tiny ? 22 : 5)), col = tiny ? "#ff3d2e" : p.gold;
@@ -70014,7 +70172,7 @@
 		pop();
 		lines.forEach((s, i) => text(c, s, x, y + (i ? 25 : -24) * k, (i ? 46 : 48) * k, tiny ? "#ffffff" : p.ink, { rot: -.04 }));
 	}
-	function bubble$1(c, b, p, t) {
+	function bubble$1(c, b, p, t, dodge) {
 		const a = b.age;
 		if (a < 0) return;
 		const out = clamp$2((a - b.life + .16) * 6), k = (1 - exp(-a * 16) * cos$1(a * 24)) * (1 - out);
@@ -70032,7 +70190,7 @@
 			rows[rows.length - 1].push(w);
 			cur += m;
 		}
-		const lines = rows.map((r) => r.join(" ")), w = max(...lines.map((l) => c.measureText(l).width)) / 2 + 36, h = lines.length * lh / 2 + 22, y = b.y + sin$1(t * 1.7) * 4, s = b.side, x = clamp$2(b.x, w + 34, 1566 - w), rot = sin$1(t * 1.3) * .015 - s * .03, j = (i) => sin$1(t * 2.2 + i * 2) * 4;
+		const lines = rows.map((r) => r.join(" ")), w = max(...lines.map((l) => c.measureText(l).width)) / 2 + 36, h = lines.length * lh / 2 + 22, y = (dodge ? min$1(b.y, 326 - h) : b.y) + sin$1(t * 1.7) * 4, s = b.side, x = clamp$2(dodge ? max(b.x, w + 186) : b.x, w + 34, 1566 - w), rot = sin$1(t * 1.3) * .015 - s * .03, j = (i) => sin$1(t * 2.2 + i * 2) * 4;
 		push(x, y, rot, k);
 		const tail = s > 0 ? [
 			[w + j(4), 0],
@@ -72804,7 +72962,7 @@
 		edges(c, g);
 		bigWords(c, g);
 		hint(c, g);
-		if (g.bub2) bubble$1(c, g.bub2, p, g.t);
+		if (g.bub2) bubble$1(c, g.bub2, p, g.t, hintMay(g));
 		if (g.bub) bubble$1(c, g.bub, p, g.t);
 		splats(g);
 		if (g.flash > 0) {

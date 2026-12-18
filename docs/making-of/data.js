@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "352",
+   "value": "356",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "401",
+   "value": "407",
    "label": "story points done",
    "small": "of 644 on the board"
   },
   {
-   "value": "85",
+   "value": "88",
    "label": "issues closed",
-   "small": "50 still open"
+   "small": "47 still open"
   },
   {
    "value": "9",
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "14 bursts of cooking, 13 naps in between, 13 glorious comebacks"
    },
    {
-    "value": "30 min",
+    "value": "31 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 538,
+   "cook": 562,
    "nap": 8038
   },
   "log": [
@@ -170,16 +170,16 @@ window.MAKING_OF = {
     "start": "2026-12-17 16:45",
     "startAt": 29958765,
     "mins": 26,
-    "commits": 8,
+    "commits": 11,
     "last": "Release: faster title, lighter audio, the results song; making-of moment: the crew that slept in (MAX-108, 128, 130, 131)",
     "napAfter": 278
    },
    {
     "start": "2026-12-17 21:49",
     "startAt": 29959069,
-    "mins": 29,
-    "commits": 6,
-    "last": "Merge the README refresh for the story milestone (MAX-097)",
+    "mins": 53,
+    "commits": 7,
+    "last": "Merge token maxing, making-of stats and the duel bubble fix (MAX-122, 124, 134)",
     "napAfter": null
    }
   ]
