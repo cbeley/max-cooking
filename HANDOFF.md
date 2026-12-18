@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-18: Shipped meme regulars (MAX-042) and meme events (MAX-043); check, golden and e2e 36/36 pass on each. Next: choices (MAX-123), then the promo page (MAX-112).
 - 2026-12-18 (fuel AMBER): Shipped the last six live characters (MAX-129); npm run check and full e2e 36/36 pass. NEXT for the integrator: `worktree-agent-a07f3cac74c52f603`, merge MAX-042 (commit 8763965) first, then MAX-043 (7b53bd2; goldens re-recorded on purpose, scores identical); npm run check and full e2e on each. Not started for lack of fuel.
 - 2026-12-18: Shipped token maxing, the new making-of stats and the duel bubble fix (MAX-122, 124, 134). npm run check and tools/e2e.mjs 36/36 pass. The branch line for `worktree-agent-ad306e78cae70f98d` below is done.
 - 2026-12-18 (fuel AMBER): Shipped friendships (MAX-082; two merge fixes, see the issue) and the README refresh (MAX-097). npm run check, tools/e2e.mjs 36/36 and story-campaign (39 scenes) pass. Where every open branch stands:

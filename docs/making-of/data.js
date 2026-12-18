@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "368",
+   "value": "382",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "412",
+   "value": "425",
    "label": "story points done",
-   "small": "of 646 on the board"
+   "small": "of 648 on the board"
   },
   {
-   "value": "89",
+   "value": "91",
    "label": "issues closed",
-   "small": "47 still open"
+   "small": "46 still open"
   },
   {
    "value": "9",
@@ -45,7 +45,7 @@ window.MAKING_OF = {
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "5.7",
+    "value": "5.9",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,9 +55,9 @@ window.MAKING_OF = {
     "small": "from Monday 2:20 AM to Wednesday 6:22 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "14",
+    "value": "15",
     "label": "times we ran dry and came back",
-    "small": "15 bursts of cooking, 14 naps in between, 14 glorious comebacks"
+    "small": "16 bursts of cooking, 15 naps in between, 15 glorious comebacks"
    },
    {
     "value": "31 min",
@@ -66,8 +66,8 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 612,
-   "nap": 8270
+   "cook": 646,
+   "nap": 8522
   },
   "log": [
    {
@@ -170,7 +170,7 @@ window.MAKING_OF = {
     "start": "2026-12-17 16:45",
     "startAt": 29958765,
     "mins": 26,
-    "commits": 11,
+    "commits": 15,
     "last": "Release: faster title, lighter audio, the results song; making-of moment: the crew that slept in (MAX-108, 128, 130, 131)",
     "napAfter": 278
    },
@@ -178,16 +178,24 @@ window.MAKING_OF = {
     "start": "2026-12-17 21:49",
     "startAt": 29959069,
     "mins": 70,
-    "commits": 11,
+    "commits": 14,
     "last": "Release: token maxing, making-of stats, duel bubble (MAX-122, 124, 134)",
     "napAfter": 232
    },
    {
     "start": "2026-12-18 02:51",
     "startAt": 29959371,
-    "mins": 33,
-    "commits": 8,
-    "last": "Contact sheet of the last six live characters beside Encora (MAX-129)",
+    "mins": 50,
+    "commits": 12,
+    "last": "Release: the last six live characters (MAX-129)",
+    "napAfter": 252
+   },
+   {
+    "start": "2026-12-18 07:53",
+    "startAt": 29959673,
+    "mins": 17,
+    "commits": 3,
+    "last": "Merge meme events: Mom Calls, Let It Cook, the Bread Hat of Shame, BEHIND!/HEARD (MAX-043)",
     "napAfter": null
    }
   ]

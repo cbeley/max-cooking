@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T11:41Z 64ce01e"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-18T16:28Z cebf306"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -1537,6 +1537,280 @@
 				lose: ["TIME IS A CIRCLE. TRY AGAIN."]
 			}
 		};
+	})();
+	// src/content/regulars.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		MAX.REGULARS = {
+			pam: {
+				name: "Pam",
+				world: 0,
+				shift: 0,
+				tag: "FOLLOW-UP",
+				how: "Serve her before the sticky notes pile up.",
+				order: [
+					"Circling back on my lunch.",
+					"Quick one! Per my calendar, I am hungry.",
+					"Just looping you in on my order."
+				],
+				notes: ["JUST FOLLOWING UP!", "PER MY LAST ORDER..."],
+				fast: ["Great. Moving this to done.", "Love that for us. Closing the ticket."],
+				late: ["Thanks. Noted. For the record.", "Received. Eventually."],
+				angry: ["Per my last order, I have left."]
+			},
+			wendell: {
+				name: "Well-Done Wendell",
+				world: 0,
+				shift: 1,
+				tag: "WELL DONE",
+				how: "Wants it cooked as far as it goes: MAX. GOOD is \"still mooing\".",
+				order: [
+					"If I can still see pink, we are not done.",
+					"Cook it until it has a pension.",
+					"Well done. Then a bit more. Then stop."
+				],
+				max: ["NOW we are talking. That is COOKED.", "Crunchy! Like a proper adult!"],
+				perfect: ["Hm. Acceptable. Bit shy."],
+				good: ["Is it... still blinking?", "I asked for dinner, not a pet."],
+				angry: ["You have ruined the debate."]
+			},
+			rita: {
+				name: "Rare Rita",
+				world: 0,
+				shift: 1,
+				tag: "RARE",
+				how: "Wants it barely touched: pull it at GOOD. MAX is \"performance art\".",
+				order: [
+					"Show it a flame, then let it dream.",
+					"Just wave it past the stove, darling.",
+					"Rare. Like a good opinion."
+				],
+				good: ["Barely touched. Exquisite.", "Still dreaming. Perfect."],
+				perfect: ["Mm. A little brave, but fine."],
+				max: ["This is performance art, not dinner.", "You cooked the DREAM out of it!"],
+				angry: ["You have ruined the debate."]
+			},
+			debate: {
+				order: [
+					["WELL DONE!", "RARE!"],
+					["Cremate it.", "Kiss it with fire."],
+					["CRUNCHY!", "DREAMY!"]
+				],
+				perfect: ["...Fine. It is nice.", "...I suppose it is nice."],
+				good: ["RARE WINS!"],
+				max: ["WELL DONE WINS!"],
+				tag: "SPLIT IT?",
+				how: "Share an order: PERFECT keeps both happy. Anything else picks a side."
+			},
+			fred: {
+				name: "Totally Fine Fred",
+				world: 0,
+				shift: 1,
+				tag: "CALM",
+				how: "Never minds a fire. Tips more for every station that is burning.",
+				order: [
+					"Lovely weather. A little warm.",
+					"No rush. I love it here.",
+					"What a cosy little place."
+				],
+				fire: [
+					"Ah. Ambience.",
+					"Is it me, or is it toasty?",
+					"Love the lighting.",
+					"Very warm welcome. Literally.",
+					"Everything is fine."
+				],
+				happy: ["Great service. Very warm.", "Ten out of ten. Smoky."],
+				angry: ["I have to go. My eyebrows are leaving."]
+			},
+			chad: {
+				name: "Chart Chad",
+				world: 1,
+				shift: 0,
+				tag: "TIP CHART",
+				how: "His tip rides a live chart. Serve when it is green and high.",
+				order: [
+					"I'm going long on your priciest dish.",
+					"Big position on the fanciest thing. Go.",
+					"Whatever costs most. For the chart."
+				],
+				peak: [
+					"TO THE MOON! Well, the ceiling.",
+					"BUY HIGH! That is the saying, right?",
+					"Green candles! GREEN CANDLES!"
+				],
+				dip: ["I sold at the bottom. I always sell at the bottom.", "This is fine. This is a dip. A dip is a sauce."],
+				max: ["THE CHART WENT VERTICAL! CALL MY ACCOUNTANT!"],
+				angry: ["Down bad. And hungry."]
+			},
+			blogger: {
+				name: "The Recipe Blogger",
+				world: 1,
+				shift: 0,
+				tag: "STORY TIME",
+				how: "Tells her life story first. Listen for a big tip, or press ACTION at the pass to JUMP TO RECIPE.",
+				story: [
+					"It all started in the summer of my grandmother's second garden...",
+					"Before I order, let me tell you about my aunt's windowsill...",
+					"This dish reminds me of a rainy Tuesday. There were eleven spoons...",
+					"As a mother of three sourdough starters, I always say...",
+					"First, a word from my sponsor: me. I am also hungry..."
+				],
+				skip: ["You did not even read my introduction!"],
+				happy: ["Five stars. I will write 2,000 words about this.", "Bookmarked. Pinned. Framed."],
+				max: ["I FEEL A SEQUEL COMING ON!"],
+				angry: ["I will be writing about this. At length."]
+			},
+			annie: {
+				name: "Any% Annie",
+				world: 1,
+				shift: 1,
+				tag: "SPEEDRUN",
+				how: "Little patience. Beat her split timer for a PERSONAL BEST.",
+				order: [
+					"Any percent. Do not let me finish a sente-",
+					"GO GO GO. That was my order.",
+					"Timer started. No pressure. Lots of pressure."
+				],
+				pb: [
+					"NEW PERSONAL BEST. It is sweat, not tears.",
+					"WORLD RECORD! (in this booth)",
+					"FRAME PERFECT!"
+				],
+				slow: ["Run is dead. Eating anyway.", "Split missed. Still delicious."],
+				angry: ["Run reset. Please compose yourself."]
+			},
+			gary: {
+				name: "Gains Gary",
+				world: 2,
+				shift: 0,
+				tag: "SET",
+				how: "Orders the same dish again and again: a full set. Finish it for a big cheer.",
+				order: [
+					"Heavy plate, friend!",
+					"Time for a set! Same again, three times!",
+					"Feed the gains, chef!"
+				],
+				rep: [
+					"REP {n}! AGAIN!",
+					"ONE MORE! YOU GOT THIS!",
+					"FEEL THE BURN! (not literally)"
+				],
+				done: ["SET COMPLETE! YOU ARE A LEGEND!", "NEW PB! HIGH FIVE THE OVEN!"],
+				angry: ["I will do the last one myself. Sadly."]
+			},
+			inspector: {
+				name: "Inspector Pennywhistle",
+				world: 2,
+				shift: 0,
+				tag: "INSPECTION",
+				how: "Writes down every fire and every bit of food on the floor while she waits. A clean kitchen pays.",
+				order: [
+					"Inspection! Carry on as if I am not here.",
+					"Do not mind me. Or my clipboard.",
+					"Routine visit. Very routine. Very visit."
+				],
+				strike: [
+					"*scribble*",
+					"Noted.",
+					"Hm.",
+					"Is that a fire?"
+				],
+				clean: ["SPOTLESS. Gold star.", "Exemplary. I am almost disappointed."],
+				ok: ["Passable. Barely."],
+				dirty: ["I have seen enough. And smelled it."]
+			},
+			purist: {
+				name: "The Purist",
+				world: 3,
+				shift: 0,
+				tag: "NO TRICKS",
+				how: "Only the classic, placed by hand. Thrown plates are \"not a frisbee\".",
+				order: [
+					"The classic, please. Page one.",
+					"By the book. No tricks. No flair.",
+					"The original recipe. Nothing new."
+				],
+				hand: [
+					"Correct.",
+					"As it was written.",
+					"Finally, someone who is not a monster."
+				],
+				thrown: ["Food is not a frisbee.", "Did that plate just FLY?"],
+				max: ["...I will allow it."],
+				angry: ["I need to lie down. In a classic way."]
+			},
+			judge: {
+				name: "The Tasteburst Judge",
+				world: 3,
+				shift: 1,
+				tag: "JUDGING",
+				how: "Serve MAX for a TASTEBURST. Anything less gets a speech.",
+				order: [
+					"Impress me. I dare you.",
+					"My tongue has judged a thousand dishes.",
+					"Begin. The judging has begun."
+				],
+				burst: [
+					"THIS BROTH CONTAINS A SUNRISE!",
+					"I SEE A MOUNTAIN. THE MOUNTAIN IS CRYING!",
+					"MY TASTEBUDS HAVE LEFT ORBIT!",
+					"I AM ONE WITH THE SAUCE!"
+				],
+				perfect: ["Hm. A good story. No ending."],
+				good: ["It lacks... a story. And salt. Mostly salt."],
+				angry: ["Judgement: absent. Like my lunch."]
+			},
+			cat: {
+				name: "Counter Cat",
+				world: 0,
+				shift: 1,
+				how: "Sits on a counter and stares at you. Take the thing, SHOO her with ACTION, or hand her food to make a friend.",
+				arrive: ["Mrrp.", "Mrrp?"],
+				push: ["*bonk*", "*pat pat... bonk*"],
+				shoo: ["MRRP?!", "Hmph."],
+				bribe: ["MRRRP!", "purrrrr"],
+				bored: ["The cat allows it."],
+				card: "THE CAT HAS REVIEWED THE FOOD: UNIMPRESSED, WILL RETURN."
+			}
+		};
+		MAX.MEME_LINES = {
+			momSays: [
+				"Did you eat? You never eat.",
+				"Are you wearing a jacket? Kitchens get cold.",
+				"I sent you a recipe. Twice. Did you get it?",
+				"Your cousin got promoted. Anyway! Love you!",
+				"Are you being careful with the knives?",
+				"Just calling. No reason. Love you. Eat something."
+			],
+			momText: ["MOM: call me back. Love you. Eat.", "MOM: (voicemail, 4 minutes long)"],
+			momAsk: [
+				"Is that your mother?",
+				"You should get that. It might be your mum.",
+				"That phone sounds worried."
+			],
+			hatOn: [
+				"You are wearing a hat now.",
+				"Bread hat. It suits you.",
+				"That was not their order. Enjoy the hat.",
+				"Crowned. With toast."
+			],
+			hatOff: ["Hat off! Redemption!", "The bread has forgiven you."]
+		};
+		MAX.REGULAR_IDS = [
+			"pam",
+			"wendell",
+			"rita",
+			"fred",
+			"chad",
+			"blogger",
+			"annie",
+			"gary",
+			"inspector",
+			"purist",
+			"judge"
+		];
 	})();
 	// src/content/bonds.js
 	(function() {
@@ -64107,7 +64381,7 @@
 		};
 		/** How `st` would receive `item`, or null. kinds: put cook combine merge scoop pull crate plateup return trash serve */
 		function accepts(st, item) {
-			if (!st || !item || st.type === "belt" || st.fire > 0) return null;
+			if (!st || !item || st.type === "belt" || st.fire > 0 || st.cat) return null;
 			const has = st.item, t = st.type;
 			if (item.kind === "ext") return (t === "extinguisher" || t === "counter") && !has ? "put" : null;
 			if (t === "trash") return item.kind === "food" || item.parts.length ? "trash" : null;
@@ -64371,6 +64645,7 @@
 						recipe: plate.dish
 					});
 					breakCombo(x, y);
+					if (MAX.memeEvents) MAX.memeEvents.wrong(g, chef);
 				}
 				return false;
 			}
@@ -64385,6 +64660,12 @@
 			let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
 			pts += rec.price * .4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult;
 			pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
+			if (MAX.memeEvents) MAX.memeEvents.served(g, chef);
+			if (who.special && MAX.regulars) pts *= MAX.regulars.serve(g, who, {
+				q,
+				trick: !!trick,
+				allMax
+			});
 			if (allMax) pts *= 1.5;
 			if (dared) pts *= 3;
 			const seconds = plate.parts.some((f) => f.dared);
@@ -64583,6 +64864,7 @@
 			const st = ch.target, it = ch.item, x = st.x, y = st.y - 66;
 			let t = "NO ROOM";
 			if (st.fire > 0) t = "FIRE!";
+			else if (st.cat) t = "THE CAT IS SITTING THERE";
 			else if (it.kind === "ext") t = "HOLD ACTION TO SPRAY";
 			else if (st.type === "pass") t = it.kind === "plate" ? it.parts.length ? "NOT FINISHED YET" : "PLATE SOME FOOD" : "PLATE IT FIRST";
 			else if (it.kind === "food" && (st.type === "plates" || st.item && st.item.kind === "plate")) t = needText(it);
@@ -64950,7 +65232,7 @@
 					id: ch.id
 				});
 			}
-			const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? .28 : 1) * (ch.slow > 0 ? .5 : 1);
+			const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? .28 : 1) * (ch.slow > 0 ? .5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1);
 			ch.slow = Math.max(0, (ch.slow || 0) - dt);
 			if (ch.dashT > 0) {
 				ch.dashT -= dt;
@@ -65075,7 +65357,10 @@
 				ch.aim = null;
 			}
 			if (!inp.action && ch.actBuf <= 0) ch.actArm = false;
-			if ((inp.action || ch.actBuf > 0 && ch.actArm) && !(ch.item && ch.item.kind !== "ext" && !choppable(ch.item))) {
+			if (pressAct && !(ch.actTarget && (ch.actTarget.fire > 0 || ch.actTarget.type === "board")) && !(ch.item && ch.item.kind === "ext") && (MAX.memeEvents && MAX.memeEvents.action(g, ch) || MAX.regulars && MAX.regulars.action(g, ch))) {
+				ch.actBuf = 0;
+				ch.actArm = false;
+			} else if ((inp.action || ch.actBuf > 0 && ch.actArm) && !(ch.item && ch.item.kind !== "ext" && !choppable(ch.item))) {
 				const st = ch.actTarget;
 				if (ch.item && choppable(ch.item)) {
 					const b = ch.target;
@@ -65521,13 +65806,15 @@
 				boss: false,
 				dare: dareOk(recipe) && rnd() < .1
 			};
+			if (MAX.regulars) MAX.regulars.spawn(g, c);
 			g.customers.push(c);
 			MAX.emit("customer_in", {
 				x,
 				y: 200,
-				recipe,
+				recipe: c.recipe || c.order,
 				uid: c.uid,
-				dare: c.dare
+				dare: c.dare,
+				special: c.special || null
 			});
 		}
 		const SIGHS = [
@@ -65556,6 +65843,7 @@
 			g.stats.lost++;
 			c.state = "angry";
 			c.mood = 0;
+			if (c.special && MAX.regulars) MAX.regulars.lost(g, c);
 			MAX.emit("customer_lost", {
 				x: c.x,
 				y: 210,
@@ -65573,6 +65861,7 @@
 			const max = g.maxT > 0;
 			for (const c of g.customers.slice()) {
 				c.t += dt;
+				const k = c.special && MAX.regulars ? MAX.regulars.step(g, c, dt) : 1;
 				if (c.boss) {
 					c.patienceLeft -= dt * (max ? .4 : 1);
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
@@ -65593,7 +65882,7 @@
 					if (c.x === c.tx) c.state = "wait";
 				} else if (c.state === "wait") {
 					active++;
-					c.patienceLeft -= dt * (max ? .4 : 1);
+					c.patienceLeft -= dt * (max ? .4 : 1) * k * (g.hush ? 0 : 1);
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
 					if (c.patienceLeft <= 0) {
@@ -65604,7 +65893,7 @@
 				} else if (c.state === "eat") {
 					c.eatT += dt;
 					c.eat = Math.min(1, c.eatT / .25);
-					if (c.eatT > 1.1) {
+					if (c.eatT > 1.1 && !(c.special && MAX.regulars && MAX.regulars.eaten(g, c))) {
 						c.state = "leave";
 						c.eat = 0;
 					}
@@ -65713,6 +66002,8 @@
 			g.tacoTime = 0;
 			g.tacoAt = tacoDue();
 			MAX.gimmicks.init(g);
+			if (MAX.regulars) MAX.regulars.init(g, opts);
+			if (MAX.memeEvents) MAX.memeEvents.init(g);
 			MAX.emit("shiftstart", {
 				world: g.world,
 				shift: g.shift,
@@ -65780,6 +66071,8 @@
 			if (g.chefs.length > 1) chefPairs();
 			stepStations(dt);
 			stepItems(dt);
+			if (MAX.regulars) MAX.regulars.kitchen(g, dt);
+			if (MAX.memeEvents) MAX.memeEvents.step(g, dt);
 			MAX.gimmicks.step(g, dt);
 			if (g.boss) MAX.bossSim.step(g, dt);
 			if (g.over) return;
@@ -66035,7 +66328,7 @@
 			}
 			if (it && it.kind === "ext") return go(near((s) => s.type === "extinguisher" && !s.item) || counter(), "PUT IT BACK");
 			if (it && it.burnt) return go(trash(), "TRASH IT");
-			const orders = g.customers.filter((c) => c.state === "wait" || c.state === "enter").sort((a, b) => a.patienceLeft - b.patienceLeft);
+			const orders = g.customers.filter((c) => c.recipe && (c.state === "wait" || c.state === "enter"));
 			if (it && it.dish && orders.some((o) => o.recipe === it.dish)) return go(near((s) => s.type === "pass"), "SERVE IT!", "serve");
 			const mates = help ? help.mates : [], hot = help && !it && near((s) => COOKERS[s.type] && s.item && !s.item.burnt && s.fire <= 0 && s.item.p >= greed + .06 && !mates.some((m) => m.want === "s" + s.id));
 			if (hot) return go(hot, "SAVE IT", "grab", "s" + hot.id);
@@ -66254,6 +66547,844 @@
 			};
 		};
 		S.plan = plan;
+	})();
+	// src/sim/regulars.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
+		const R = () => MAX.REGULARS || {};
+		const HOT = /\.(pan|pot|grill|fryer|oven)$/;
+		const hot = (id) => MAX.RECIPES[id].parts.some((k) => HOT.test(k));
+		const rngOf = (seed) => {
+			let s = (seed ^ 49723859) >>> 0 || 7;
+			return () => (s = Math.imul(s, 0x41c64e6d) + 12345 >>> 0) / 4294967296;
+		};
+		let g = null;
+		const rnd = () => g.reg.rng(), pick = (a) => a[rnd() * a.length | 0];
+		/** Say a line above a customer (drawn by the renderer as a speech bubble). */
+		function talk(c, s, life) {
+			if (!s) return;
+			c.line = {
+				s: String(s),
+				t: 0,
+				life: life || Math.max(2.2, s.split(" ").length * .32 + 1.2)
+			};
+		}
+		const line = (id, k) => {
+			const L = R()[id] && R()[id][k];
+			return L && L.length ? pick(L) : "";
+		};
+		const emit = (what, c, more) => MAX.emit("regular", Object.assign({
+			id: c.special || "cat",
+			what,
+			x: c.x,
+			y: c.y != null ? c.y - 120 : 200,
+			uid: c.uid
+		}, more || {}));
+		const fires = () => g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
+		const bump = (k) => {
+			g.stats[k] = (g.stats[k] || 0) + 1;
+		};
+		const soft = () => !!g.diff.noLose;
+		/** Regulars this shift may see: everybody introduced in this kitchen or an earlier one. */
+		function roster() {
+			const out = [];
+			for (const id of MAX.REGULAR_IDS || []) {
+				const d = R()[id];
+				if (!d) continue;
+				if (d.world < g.world || d.world === g.world && (g.endless || d.shift <= g.shift)) out.push(id);
+			}
+			return out;
+		}
+		const live = () => g.customers.filter((c) => c.special && c.state !== "leave" && c.state !== "angry");
+		const capNow = () => g.world >= 2 && !soft() && !g.diff.story ? 2 : 1;
+		/** Recipes this regular would order now, best first. */
+		function menuFor(id, wanted) {
+			const m = g.menu.filter((r) => MAX.RECIPES[r] && !MAX.RECIPES[r].legendary);
+			if (!m.length) return null;
+			const P = (r) => MAX.RECIPES[r].price, N = (r) => MAX.RECIPES[r].parts.length;
+			switch (id) {
+				case "chad": return m.slice().sort((a, b) => P(b) - P(a))[0];
+				case "blogger": return m.slice().sort((a, b) => N(b) - N(a) || P(b) - P(a))[0];
+				case "gary": return m.slice().sort((a, b) => N(a) - N(b) || P(a) - P(b))[0];
+				case "purist": return g.level.recipes.find((r) => m.indexOf(r) >= 0) || m[0];
+				case "wendell":
+				case "rita":
+				case "debate":
+				case "judge": return hot(wanted) ? wanted : m.find(hot) || null;
+				default: return wanted;
+			}
+		}
+		function init(game, opts) {
+			g = game;
+			const s = (game.seed || 1) >>> 0;
+			g.reg = {
+				rng: rngOf(s),
+				last: -99,
+				seen: {},
+				n: 0,
+				force: opts && opts.regular || null,
+				catVisits: 0,
+				catAt: 1e400,
+				catFriend: false
+			};
+			g.cat = null;
+			if (g.boss || g.level.boss) return;
+			if (g.reg.force === "cat") g.reg.catAt = 4;
+			else if (catOk()) g.reg.catAt = g.endless ? 50 + rnd() * 40 : g.duration * (.3 + rnd() * .25);
+		}
+		const catOk = () => {
+			const d = R().cat;
+			return !!d && !g.boss && !g.level.boss && (g.world > d.world || g.world === d.world && (g.endless || g.shift >= d.shift));
+		};
+		/** A customer was just made by sim.js: maybe make them a regular. */
+		function spawn(game, c) {
+			g = game;
+			const reg = g.reg;
+			if (!reg || g.boss || g.level.boss) return;
+			let id = null;
+			if (reg.force && reg.force !== "cat") {
+				if (live().length) return;
+				id = reg.force;
+			} else {
+				if (reg.force === "cat") return;
+				const r = roster();
+				if (!r.length || live().length >= capNow()) return;
+				if (g.world === 0 && g.shift === 0 && (g.t < 30 || reg.n >= 1)) return;
+				if (g.t - reg.last < (g.world <= 1 ? 22 : 14) || g.timeLeft < 20 && !g.endless) return;
+				if (g.t < 12 || !g.stats.served) return;
+				if (rnd() > (g.world === 0 ? .3 : .36)) return;
+				const fresh = r.filter((k) => !reg.seen[k]), from = fresh.length && rnd() < .7 ? fresh : r, here = live().map((q) => q.special);
+				const other = from.filter((k) => here.indexOf(k) < 0);
+				id = pick(other.length ? other : from);
+				if (!id) return;
+				if ((id === "wendell" || id === "rita") && rnd() < .35) id = "debate";
+			}
+			const recipe = menuFor(id, c.recipe);
+			if (!recipe) return;
+			become(c, id, recipe);
+		}
+		function become(c, id, recipe) {
+			const S = MAX.sim, reg = g.reg;
+			c.special = id;
+			c.type = id === "debate" ? "wendell" : id;
+			reg.last = g.t;
+			reg.n++;
+			reg.seen[id] = true;
+			bump("regulars");
+			if (recipe !== c.recipe) {
+				c.recipe = recipe;
+				c.maxPatience = c.patienceLeft = S.patienceFor(recipe);
+			}
+			c.dare = false;
+			const d = R()[id] || {};
+			if (id === "debate") {
+				c.duo = "rita";
+				const o = pick(d.order || [["", ""]]);
+				talk(c, o[0]);
+				c.line2 = {
+					s: o[1],
+					t: -.7,
+					life: 2.6
+				};
+			} else if (id === "blogger") {
+				c.order = c.recipe;
+				c.recipe = null;
+				c.story = g.diff.story ? 6 : 9;
+				c.storyLine = pick(d.story);
+			} else talk(c, line(id, "order"));
+			if (id === "annie") {
+				const k = g.diff.story ? 1 : soft() ? .85 : .72;
+				c.maxPatience *= k;
+				c.patienceLeft *= k;
+				c.par = .6;
+			}
+			if (id === "gary") {
+				c.reps = g.diff.story ? 2 : 3;
+				c.rep = 0;
+			}
+			if (id === "chad") {
+				c.ph = rnd() * TAU;
+				c.ph2 = rnd() * TAU;
+				c.tip = chart(c, 0);
+			}
+			if (id === "inspector") {
+				c.strikes = 0;
+				c.look = 2.5;
+			}
+			if (id === "pam") c.notes = 0;
+			if (id === "fred") c.fires = 0;
+			MAX.emit("regular", {
+				id,
+				what: "in",
+				x: c.tx,
+				y: 140,
+				uid: c.uid,
+				recipe: c.recipe || c.order
+			});
+		}
+		/** Chad's tip multiplier at time t: a readable wobble, one big swing about every 8 s and a small one on top. x0.2 to x1.5, centred below 1 because he always orders the priciest dish. */
+		function chart(c, t) {
+			const w = .68 * Math.sin(TAU * t / 8 + c.ph) + .32 * Math.sin(TAU * t / 2.9 + c.ph2);
+			return .85 + .65 * clamp(w, -1, 1);
+		}
+		/** Called every step for a waiting regular. Returns how fast their patience drains (1 = normal). */
+		function step(game, c, dt) {
+			g = game;
+			if (c.line) {
+				c.line.t += dt;
+				if (c.line.t > c.line.life) c.line = null;
+			}
+			if (c.line2) {
+				c.line2.t += dt;
+				if (c.line2.t > c.line2.life) c.line2 = null;
+			}
+			const id = c.special;
+			if (id === "blogger" && c.story > 0) {
+				c.story -= dt;
+				if (c.story <= 0) reveal(c, false);
+				return 0;
+			}
+			if (id === "pam") {
+				const n = c.patience < .33 ? 2 : c.patience < .66 ? 1 : 0;
+				if (n > c.notes) {
+					c.notes = n;
+					talk(c, R().pam.notes[n - 1], 2.4);
+					emit("note", c, { n });
+				}
+			} else if (id === "fred") {
+				const f = fires();
+				if (f > c.fires) talk(c, line("fred", "fire"));
+				c.fires = f;
+				return f > 0 ? .5 : 1;
+			} else if (id === "chad") c.tip = chart(c, c.t);
+			else if (id === "inspector" && c.state === "wait") {
+				if ((c.look -= dt) <= 0) {
+					c.look = 3;
+					if (fires() + g.items.filter((l) => !l.fly && l.item.kind !== "ext").length > 0 && c.strikes < 3) {
+						c.strikes++;
+						talk(c, line("inspector", "strike"), 1.4);
+						emit("strike", c, { n: c.strikes });
+					}
+				}
+			}
+			return 1;
+		}
+		function reveal(c, skipped) {
+			c.story = 0;
+			c.recipe = c.order;
+			c.skipped = skipped;
+			c.patienceLeft = c.maxPatience;
+			c.patience = 1;
+			if (skipped) {
+				talk(c, line("blogger", "skip"));
+				emit("skip", c);
+			} else {
+				c.line = null;
+				emit("reveal", c);
+			}
+		}
+		/** sim.js serve(): what this regular does to the price of the plate. o: {q, trick, allMax}. */
+		function serve(game, c, o) {
+			g = game;
+			const id = c.special, q = o.q;
+			let k = 1, s = "", big = false;
+			switch (id) {
+				case "pam":
+					k = [
+						1.1,
+						.95,
+						.75
+					][c.notes || 0];
+					s = line("pam", c.notes ? "late" : "fast");
+					break;
+				case "wendell":
+					k = {
+						good: .7,
+						perfect: 1,
+						max: 1.5
+					}[q];
+					s = line("wendell", q);
+					big = q === "max";
+					break;
+				case "rita":
+					k = {
+						good: 1.4,
+						perfect: 1,
+						max: .7
+					}[q];
+					s = line("rita", q);
+					big = q === "good";
+					break;
+				case "debate":
+					k = q === "perfect" ? 1.3 : 1;
+					s = line("debate", q);
+					big = q === "perfect";
+					c.winner = q === "good" ? "rita" : q === "max" ? "wendell" : "both";
+					break;
+				case "fred": {
+					const f = Math.min(4, fires());
+					k = 1 + .25 * f;
+					s = line("fred", "happy");
+					big = f > 0;
+					break;
+				}
+				case "chad":
+					if (q === "max") {
+						k = 1.8;
+						s = line("chad", "max");
+						big = true;
+					} else {
+						k = c.tip;
+						s = line("chad", k >= 1.3 ? "peak" : k <= .75 ? "dip" : "peak");
+						big = k >= 1.3;
+					}
+					break;
+				case "blogger":
+					k = c.skipped ? .9 : 1.1;
+					s = line("blogger", q === "max" ? "max" : "happy");
+					big = !c.skipped;
+					break;
+				case "annie": {
+					const pb = c.patience >= (c.par || .5);
+					k = pb ? 1.4 : .8;
+					s = line("annie", pb ? "pb" : "slow");
+					big = pb;
+					break;
+				}
+				case "gary":
+					k = 1 + .1 * (c.rep || 0);
+					break;
+				case "inspector":
+					k = [
+						1.3,
+						1,
+						.8,
+						.6
+					][c.strikes || 0];
+					if (soft()) k = Math.max(.85, k);
+					s = line("inspector", !c.strikes ? "clean" : c.strikes < 2 ? "ok" : "dirty");
+					big = !c.strikes;
+					break;
+				case "purist":
+					k = o.trick ? .5 : 1.15;
+					s = line("purist", o.trick ? "thrown" : q === "max" ? "max" : "hand");
+					big = !o.trick;
+					break;
+				case "judge":
+					k = {
+						good: .8,
+						perfect: 1,
+						max: 1.6
+					}[q];
+					s = line("judge", q === "max" ? "burst" : q);
+					big = q === "max";
+					if (big) bump("tasteburst");
+					break;
+				default: return 1;
+			}
+			if (s) talk(c, s);
+			c.paid = k;
+			MAX.emit("regular", {
+				id,
+				what: "serve",
+				x: c.x,
+				y: 140,
+				uid: c.uid,
+				k,
+				q,
+				big,
+				trick: !!o.trick,
+				text: s,
+				burst: id === "judge" && q === "max"
+			});
+			return k;
+		}
+		/** After eating: Gary goes again until his set is done. Returns true when the customer stays. */
+		function eaten(game, c) {
+			g = game;
+			if (c.special !== "gary") return false;
+			c.rep = (c.rep || 0) + 1;
+			if (c.rep < c.reps) {
+				c.state = "wait";
+				c.eat = 0;
+				c.patienceLeft = c.maxPatience;
+				c.patience = c.mood = 1;
+				c.sighs = 0;
+				talk(c, line("gary", "rep").replace("{n}", c.rep + 1), 1.8);
+				emit("rep", c, {
+					n: c.rep,
+					of: c.reps
+				});
+				return true;
+			}
+			talk(c, line("gary", "done"));
+			MAX.sim.addMeter(.15);
+			emit("set", c, { n: c.rep });
+			return false;
+		}
+		function lost(game, c) {
+			g = game;
+			if (c.special) {
+				talk(c, line(c.special === "debate" ? "wendell" : c.special, "angry"));
+				if (c.special === "gary") emit("failrep", c, { n: c.rep });
+			}
+		}
+		function action(game, ch) {
+			g = game;
+			const S = MAX.sim, cat = g.cat;
+			if (cat && (cat.phase === "stare" || cat.phase === "loaf") && S.rectGap(cat.st, ch.x, ch.y) < 62 && (ch.target === cat.st || Math.hypot(ch.x - cat.st.x, ch.y - cat.st.y) < 120)) {
+				const f = ch.item;
+				if (f && f.kind === "food" && !f.burnt) {
+					ch.item = null;
+					catLeave("bribe");
+					g.reg.catFriend = true;
+					bump("catBribe");
+					S.addMeter(.25);
+					return true;
+				}
+				if (!f || f.kind !== "food") {
+					catLeave("shoo");
+					bump("catShoo");
+					return true;
+				}
+			}
+			if (ch.target && ch.target.type === "pass" ? ch.target : g.stations.find((s) => s.type === "pass" && S.rectGap(s, ch.x, ch.y) < 50)) {
+				for (const c of g.customers) if (c.special === "blogger" && c.story > 0 && Math.abs(c.x - ch.x) < 150) {
+					reveal(c, true);
+					return true;
+				}
+			}
+			return false;
+		}
+		const STARE = {
+			story: 9,
+			chill: 7,
+			cook: 4.5,
+			max: 3.6
+		};
+		function kitchen(game, dt) {
+			g = game;
+			const reg = g.reg;
+			if (!reg) return;
+			const cat = g.cat;
+			if (!cat) {
+				if (g.t < reg.catAt || reg.catFriend || g.over) return;
+				if (!g.endless && g.timeLeft < 18 && reg.force !== "cat") {
+					reg.catAt = 1e400;
+					return;
+				}
+				const st = chooseCounter();
+				if (!st) {
+					reg.catAt = g.t + 6;
+					return;
+				}
+				g.cat = {
+					st,
+					phase: "hop",
+					t: 0,
+					item: st.item ? st.item.uid : 0,
+					stack: st.type === "plates",
+					push: 0,
+					x: st.x,
+					y: st.y
+				};
+				st.cat = true;
+				reg.catVisits++;
+				reg.catAt = g.endless || reg.force === "cat" || g.world >= 2 && !soft() && reg.catVisits < 2 ? g.t + (g.endless ? 70 + rnd() * 40 : 35 + rnd() * 25) : 1e400;
+				say(line("cat", "arrive"));
+				MAX.emit("regular", {
+					id: "cat",
+					what: "in",
+					x: st.x,
+					y: st.y - 60
+				});
+				return;
+			}
+			cat.t += dt;
+			const st = cat.st;
+			if (st.fire > 0 && cat.phase !== "leave") {
+				catLeave("shoo");
+				return;
+			}
+			if (cat.phase === "hop") {
+				if (cat.t > .6) {
+					cat.phase = st.item || cat.stack ? "stare" : "loaf";
+					cat.t = 0;
+				}
+				return;
+			}
+			if (cat.phase === "stare") {
+				if (!cat.stack && (!st.item || st.item.uid !== cat.item)) {
+					cat.phase = "loaf";
+					cat.t = 0;
+					cat.bored = true;
+					return;
+				}
+				const T = STARE[g.difficulty] || 4.5;
+				cat.push = clamp(cat.t / T, 0, 1);
+				if (cat.t >= T) {
+					if (g.diff.story) {
+						say(line("cat", "bored"));
+						catLeave();
+					} else knock();
+				}
+				return;
+			}
+			if (cat.phase === "push") {
+				if (cat.t > .9) {
+					cat.phase = "loaf";
+					cat.t = 0;
+					cat.smug = true;
+				}
+				return;
+			}
+			if (cat.phase === "loaf") {
+				if (cat.t > (cat.smug || cat.bored ? 2.2 : g.diff.story ? 6 : 8)) catLeave();
+				return;
+			}
+			if (cat.phase === "leave" && cat.t > .6) {
+				st.cat = false;
+				g.cat = null;
+			}
+		}
+		function say(s) {
+			const c = g.cat;
+			if (c) c.line = {
+				s,
+				t: 0,
+				life: 1.8
+			};
+			else if (s && MAX.sim) MAX.sim.say(s, 800, 300);
+		}
+		/** A counter or board with one loose thing on it (never a dish in progress); else the plate stack, where she nudges off a clean plate. */
+		function chooseCounter() {
+			const S = MAX.sim, open = (s) => [
+				[0, 1],
+				[0, -1],
+				[1, 0],
+				[-1, 0]
+			].some(([dx, dy]) => !S.isSolid(s.col + dx, s.row + dy)), free = (s) => !(s.fire > 0) && open(s);
+			const tempting = g.stations.filter((s) => (s.type === "counter" || s.type === "board") && free(s) && s.item && (s.item.kind === "food" || s.item.kind === "plate" && !s.item.parts.length));
+			if (tempting.length) return pick(tempting);
+			const stack = g.stations.filter((s) => s.type === "plates" && free(s));
+			if (stack.length) return pick(stack);
+			const empty = g.stations.filter((s) => s.type === "counter" && free(s) && !s.item);
+			return empty.length ? pick(empty) : null;
+		}
+		function knock() {
+			const S = MAX.sim, cat = g.cat, st = cat.st, it = cat.stack ? S.newPlate() : st.item;
+			cat.phase = "push";
+			cat.t = 0;
+			cat.push = 1;
+			if (!it) return;
+			let best = null;
+			for (const [dx, dy] of [
+				[0, 1],
+				[1, 0],
+				[-1, 0],
+				[0, -1]
+			]) if (!S.isSolid(st.col + dx, st.row + dy)) {
+				best = [dx, dy];
+				break;
+			}
+			if (!cat.stack) st.item = null;
+			const [dx, dy] = best || [0, 1];
+			S.launch(it, st.x, st.y - 20, st.x + dx * 74, st.y + dy * 74, null, null);
+			bump("catPush");
+			cat.line = {
+				s: line("cat", "push"),
+				t: 0,
+				life: 1.4
+			};
+			MAX.emit("regular", {
+				id: "cat",
+				what: "push",
+				x: st.x + dx * 62,
+				y: st.y + dy * 62
+			});
+		}
+		function catLeave(why) {
+			const cat = g.cat;
+			if (!cat || cat.phase === "leave") return;
+			cat.phase = "leave";
+			cat.t = 0;
+			cat.why = why || "bored";
+			if (why) {
+				cat.line = {
+					s: line("cat", why),
+					t: 0,
+					life: 1.6
+				};
+				MAX.emit("regular", {
+					id: "cat",
+					what: why,
+					x: cat.st.x,
+					y: cat.st.y - 60
+				});
+			}
+		}
+		/** Is the cat sitting on this station? Nothing can be put there while she is. */
+		const blocks = (st) => !!st.cat;
+		MAX.regulars = {
+			init,
+			spawn,
+			step,
+			serve,
+			eaten,
+			lost,
+			action,
+			kitchen,
+			blocks,
+			chart,
+			become: (game, c, id) => {
+				g = game;
+				become(c, id, menuFor(id, c.recipe) || c.recipe);
+			},
+			roster: (game) => {
+				g = game;
+				return roster();
+			}
+		};
+	})();
+	// src/sim/events.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const rngOf = (seed) => {
+			let s = (seed ^ 0x6d0c411) >>> 0 || 11;
+			return () => (s = Math.imul(s, 0x41c64e6d) + 12345 >>> 0) / 4294967296;
+		};
+		const RING = 5, GAP = 8, RINGS = 3, HAT = 10, NEAR = 130;
+		let g = null;
+		const L = () => MAX.MEME_LINES || {}, pick = (a) => a && a.length ? a[g.ev.rng() * a.length | 0] : "";
+		const bump = (k, n) => {
+			g.stats[k] = (g.stats[k] || 0) + (n == null ? 1 : n);
+		};
+		function init(game) {
+			g = game;
+			g.ev = {
+				rng: rngOf(g.seed || 1),
+				callAt: 1e400,
+				hush: false,
+				hushT: 0
+			};
+			g.call = null;
+			g.hush = false;
+			if (g.boss || g.level.boss || !g.endless && g.world === 0 && g.shift === 0) return;
+			g.ev.callAt = g.endless ? 40 + g.ev.rng() * 40 : g.duration * (.35 + g.ev.rng() * .25);
+		}
+		function stepCall(dt) {
+			const e = g.ev;
+			if (!g.call) {
+				if (g.t < e.callAt || g.over || !g.endless && g.timeLeft < 15) return;
+				g.call = {
+					ring: 1,
+					t: 0,
+					state: "ring",
+					line: null
+				};
+				e.callAt = 1e400;
+				MAX.emit("momcall", {
+					what: "ring",
+					n: 1,
+					x: 1520,
+					y: 330
+				});
+				return;
+			}
+			const c = g.call;
+			c.t += dt;
+			if (c.state === "ring" && c.t > RING) {
+				if (c.ring >= RINGS) {
+					c.state = "gone";
+					c.t = 0;
+					c.line = pick(L().momText);
+					MAX.emit("momcall", {
+						what: "miss",
+						x: 1520,
+						y: 330
+					});
+					return;
+				}
+				c.state = "quiet";
+				c.t = 0;
+				if (c.ring === 2) {
+					const w = g.customers.find((q) => q.state === "wait" && !q.boss);
+					if (w) w.line = {
+						s: pick(L().momAsk),
+						t: 0,
+						life: 2.6
+					};
+				}
+			} else if (c.state === "quiet" && c.t > GAP) {
+				c.state = "ring";
+				c.t = 0;
+				c.ring++;
+				MAX.emit("momcall", {
+					what: "ring",
+					n: c.ring,
+					x: 1520,
+					y: 330
+				});
+			} else if ((c.state === "talk" || c.state === "gone") && c.t > 3) {
+				g.call = null;
+				if (g.endless) e.callAt = g.t + 90 + e.rng() * 60;
+			}
+		}
+		/** E with nothing better to do answers a ringing phone, wherever the chef stands. */
+		function action(game, ch) {
+			g = game;
+			const c = g.call;
+			if (!c || c.state !== "ring") return false;
+			c.state = "talk";
+			c.t = 0;
+			c.line = pick(L().momSays);
+			MAX.sim.addMeter(.2);
+			bump("momAnswered");
+			MAX.emit("momcall", {
+				what: "answer",
+				n: c.ring,
+				x: 1520,
+				y: 330,
+				id: ch.id,
+				text: c.line
+			});
+			return true;
+		}
+		function stepHush(dt) {
+			const S = MAX.sim, W = S.WIN;
+			let at = null;
+			for (const ch of g.chefs) {
+				if (ch.stun > 0 || ch.moving || ch.dashing) continue;
+				for (const st of g.stations) {
+					const f = st.item;
+					if (!S.COOKERS[st.type] || !f || f.kind !== "food" || f.burnt || st.fire > 0 || f.cooker !== st.type || f.p < W.max || f.p >= W.burn) continue;
+					if (S.rectGap(st, ch.x, ch.y) < 52) {
+						at = st;
+						break;
+					}
+				}
+				if (at) break;
+			}
+			const on = !!at && !g.boss && !g.over, was = g.hush;
+			g.hush = on;
+			g.ev.at = on ? at : null;
+			if (on) {
+				g.ev.hushT += dt;
+				bump("letCook", dt);
+			}
+			if (on && !was) MAX.emit("letcook", {
+				on: true,
+				x: at.x,
+				y: at.y
+			});
+			else if (!on && was) {
+				MAX.emit("letcook", {
+					on: false,
+					t: g.ev.hushT
+				});
+				g.ev.hushT = 0;
+			}
+		}
+		function wrong(game, ch) {
+			g = game;
+			if (!ch) return;
+			const fresh = !(ch.hat > 0);
+			ch.hat = HAT;
+			if (!fresh) return;
+			bump("breadHats");
+			MAX.sim.say(pick(L().hatOn), ch.x, ch.y - 150, "#ffe0a0");
+			MAX.emit("breadhat", {
+				on: true,
+				x: ch.x,
+				y: ch.y - 120,
+				id: ch.id
+			});
+		}
+		function served(game, ch) {
+			g = game;
+			if (!ch || !(ch.hat > 0)) return;
+			ch.hat = 0;
+			MAX.sim.say(pick(L().hatOff), ch.x, ch.y - 150, "#bfffb0");
+			MAX.emit("breadhat", {
+				on: false,
+				x: ch.x,
+				y: ch.y - 120,
+				id: ch.id
+			});
+		}
+		/** How fast a chef walks under the hat: 10% slower on COOK and MAX, not at all on STORY and CHILL. */
+		const speed = (game, ch) => ch.hat > 0 && !game.diff.noLose ? .9 : 1;
+		function stepBehind() {
+			if (g.chefs.length < 2) return;
+			for (const a of g.chefs) {
+				if (!a.dashing) {
+					a.called = false;
+					continue;
+				}
+				if (a.called) continue;
+				const b = g.chefs.find((q) => q !== a && Math.hypot(q.x - a.x, q.y - a.y) < NEAR);
+				if (!b) continue;
+				a.called = true;
+				g.ev.pass = {
+					a,
+					b,
+					t: g.t,
+					bump: g.bumpT || -9
+				};
+				MAX.sim.say("BEHIND!", a.x, a.y - 140, "#ffd21f");
+				MAX.emit("behind", {
+					what: "call",
+					x: a.x,
+					y: a.y - 120,
+					id: a.id
+				});
+			}
+			const p = g.ev.pass;
+			if (p && g.t - p.t > .25 && !p.heard) {
+				p.heard = true;
+				MAX.sim.say("HEARD!", p.b.x, p.b.y - 140, "#7fe9ff");
+			}
+			if (p && g.t - p.t > .7) {
+				g.ev.pass = null;
+				if ((g.bumpT || -9) > p.bump) {
+					MAX.sim.say("OOPS", p.a.x, p.a.y - 150, "#ff9a9a");
+					MAX.emit("behind", {
+						what: "oops",
+						x: p.a.x,
+						y: p.a.y - 120
+					});
+				} else {
+					MAX.sim.addMeter(.03);
+					bump("heard");
+					MAX.emit("behind", {
+						what: "clean",
+						x: p.a.x,
+						y: p.a.y - 120,
+						id: p.a.id
+					});
+				}
+			}
+		}
+		function step(game, dt) {
+			g = game;
+			if (!g.ev) return;
+			for (const ch of g.chefs) if (ch.hat > 0) ch.hat = Math.max(0, ch.hat - dt);
+			for (const c of g.customers) if (!c.special && c.line && (c.line.t += dt) > c.line.life) c.line = null;
+			stepCall(dt);
+			stepHush(dt);
+			stepBehind();
+		}
+		MAX.memeEvents = {
+			init,
+			step,
+			action,
+			wrong,
+			served,
+			speed
+		};
 	})();
 	// src/sim/boss.js
 	(function() {
@@ -67150,6 +68281,7 @@
 			}
 			if (st.warn > 0) txt(c, "!", 0, -100 + Math.sin(now * 18) * 5, 44, "#ffd21f");
 			else if (st.flare > 0) txt(c, "x2", 34, -70, 20, "#ff9a3d");
+			if (st.cat && MAX.drawRegulars) MAX.drawRegulars.cat(c, g, st);
 			if (lit) bracket(c, 1);
 			c.restore();
 		}
@@ -67218,7 +68350,9 @@
 			co.max = g.maxT > 0;
 			co.sad = h.sad > 0 || h.stun > 0;
 			MAX.drawChef(c, h.id, co);
+			if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h);
 			held();
+			if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
 			if (h.stun > .2) for (let i = 0; i < 3; i++) {
 				const a = now * 7 + i * TAU / 3;
 				star(c, Math.cos(a) * 30, -112 + Math.sin(a) * 9, 9, 5, .5, "#ffd21f", 2.5);
@@ -67279,7 +68413,7 @@
 			c.restore();
 		}
 		function drawDining(c, g) {
-			const b = g.boss;
+			const b = g.boss, R = MAX.drawRegulars;
 			if (b) {
 				c.save();
 				c.beginPath();
@@ -67298,6 +68432,7 @@
 			}
 			for (const o of g.customers) {
 				if (o.boss) continue;
+				if (R) R.before(c, g, o);
 				c.save();
 				const walking = o.state === "enter" || o.state === "leave" || o.state === "angry";
 				c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0));
@@ -67308,7 +68443,7 @@
 				cu.angry = o.state === "angry" || o.patience < .2;
 				MAX.drawCustomer(c, o.type, cu);
 				c.restore();
-				if (o.state === "wait") bubble(c, o, o.x + 68, 184, 37);
+				if (o.state === "wait" && o.recipe) bubble(c, o, o.x + 68, 184, 37);
 				else if (o.state === "eat") {
 					c.save();
 					c.translate(o.x + 4, 228);
@@ -67656,6 +68791,10 @@
 				c.fillStyle = "rgba(255,225,77,.35)";
 				for (const s of g.stations) if (s.type === "belt") c.fillRect(s.x - 40, s.y - 40, 80, 80);
 			}
+			if (MAX.drawRegulars) {
+				MAX.drawRegulars.tick(now);
+				MAX.drawRegulars.under(c, g);
+			}
 			if (MAX.fx && MAX.fx.drawUnder) MAX.fx.drawUnder(c);
 			for (const h of g.hazards) hazardFloor(c, g, h);
 			drawDining(c, g);
@@ -67682,6 +68821,11 @@
 				drawChef(c, g, h);
 				c.globalAlpha = 1;
 				ghost = false;
+			}
+			if (MAX.drawRegulars) {
+				for (const o of g.customers) if (o.special || o.line || g.hush) MAX.drawRegulars.after(c, g, o);
+				MAX.drawRegulars.hush(c, g);
+				MAX.drawRegulars.phone(c, g);
 			}
 			for (const h of g.hazards) hazardAir(c, g, h);
 			for (const h of g.chefs) if (h.loose && !h.item) {
@@ -67734,6 +68878,498 @@
 			if (MAX.fx && MAX.fx.apply) MAX.fx.apply(c);
 			world(c, g);
 			c.restore();
+		};
+	})();
+	// src/render/regulars.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {}, TAU = Math.PI * 2, OUT = "#2b1030";
+		const FONT = "\"Arial Black\",\"Helvetica Neue\",Impact,sans-serif", BODY = "\"Trebuchet MS\",\"Helvetica Neue\",Arial,sans-serif";
+		const GOOD = "#37d67a", BAD = "#ff3b4e", GOLD = "#ffd21f", PINK = "#ff3d9e";
+		const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+		let now = 0;
+		function txt(c, s, x, y, size, fill, o) {
+			c.font = (o && o.body ? "700 " : "900 ") + size + "px " + (o && o.body ? BODY : FONT);
+			c.textAlign = o && o.align || "center";
+			c.textBaseline = "middle";
+			c.lineJoin = "round";
+			if (!(o && o.flat)) {
+				c.lineWidth = size * .3;
+				c.strokeStyle = OUT;
+				c.strokeText(s, x, y);
+			}
+			c.fillStyle = fill;
+			c.fillText(s, x, y);
+		}
+		function pill(c, x, y, w, h, fill) {
+			c.beginPath();
+			c.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+			c.fillStyle = fill;
+			c.fill();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.stroke();
+		}
+		/** Wrap text to at most `lines` lines of width w (measured in the current font). */
+		function wrap(c, s, w, lines) {
+			const words = s.split(" "), out = [];
+			let cur = "";
+			for (const wd of words) {
+				const t = cur ? cur + " " + wd : wd;
+				if (c.measureText(t).width > w && cur) {
+					out.push(cur);
+					cur = wd;
+				} else cur = t;
+			}
+			if (cur) out.push(cur);
+			if (out.length > lines) {
+				out.length = lines;
+				out[lines - 1] += "...";
+			}
+			return out;
+		}
+		/** A speech bubble with a tail pointing down-left at (tx, ty). Pops in, fades out. */
+		function speech(c, ln, tx, ty, o) {
+			if (!ln || ln.t < 0) return;
+			const k = Math.min(1, ln.t * 7), fade = clamp((ln.life - ln.t) * 4, 0, 1);
+			if (fade <= 0) return;
+			c.save();
+			c.globalAlpha = fade;
+			c.font = "700 17px " + BODY;
+			const L = wrap(c, ln.s, 210, 3), w = Math.max(...L.map((s) => c.measureText(s).width)) + 26, h = L.length * 20 + 14;
+			const left = o && o.left, x = clamp(left ? tx - w + 18 : tx - 18, 6, 1594 - w), y = Math.max(132, ty - h - 12);
+			c.translate(tx, ty);
+			c.scale(k, k);
+			c.translate(-tx, -ty);
+			c.beginPath();
+			c.roundRect(x, y, w, h, 12);
+			c.moveTo(tx + (left ? -10 : 4), y + h - 1);
+			c.lineTo(tx, ty);
+			c.lineTo(tx + (left ? -22 : 18), y + h - 1);
+			c.fillStyle = o && o.fill || "#fffdf4";
+			c.fill();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.fillStyle = o && o.fill || "#fffdf4";
+			c.fillRect(tx + (left ? -20 : 6), y + h - 4, 12, 5);
+			L.forEach((s, i) => txt(c, s, x + w / 2, y + 17 + i * 20, 17, o && o.ink || OUT, {
+				body: true,
+				flat: true
+			}));
+			c.restore();
+		}
+		const PX = 68, PY = 236;
+		const pills = {
+			chad(c, o, x) {
+				pill(c, x, PY, 108, 34, "#1d1233");
+				const k = o.tip || 1, up = MAX.regulars.chart(o, o.t) >= MAX.regulars.chart(o, o.t - .2);
+				c.save();
+				c.beginPath();
+				c.rect(x - 48, 221, 52, 30);
+				c.clip();
+				c.beginPath();
+				for (let i = 0; i <= 26; i++) {
+					const v = MAX.regulars.chart(o, o.t - (26 - i) * .2), px = x - 48 + i * 2, py = 248 - (v - .2) / 1.3 * 24;
+					if (i) c.lineTo(px, py);
+					else c.moveTo(px, py);
+				}
+				c.lineWidth = 3;
+				c.strokeStyle = up ? GOOD : BAD;
+				c.stroke();
+				c.restore();
+				txt(c, "x" + k.toFixed(1), x + 28, PY, 17, k >= 1.3 ? GOOD : k <= .75 ? BAD : "#fff");
+				if (k >= 1.45) {
+					c.globalAlpha = .5 + .5 * Math.sin(now * 14);
+					txt(c, "SERVE NOW!", x, 210, 16, GOOD);
+					c.globalAlpha = 1;
+				}
+			},
+			pam(c, o, x) {
+				pill(c, x, PY, 116, 30, o.notes ? "#ffe36a" : "#fffdf4");
+				txt(c, o.notes ? o.notes > 1 ? "TIP -25%" : "REMINDED" : "FAST = +10%", x, PY, 14, o.notes > 1 ? BAD : OUT, { flat: true });
+				for (let i = 0; i < (o.notes || 0); i++) {
+					c.save();
+					c.translate(x - 30 + i * 22, 154 + i * 6);
+					c.rotate(-.25 + i * .4 + Math.sin(now * 3 + i) * .04);
+					c.fillStyle = i ? "#ff9ec7" : "#fff07a";
+					c.fillRect(-11, -11, 22, 22);
+					c.lineWidth = 2.5;
+					c.strokeStyle = OUT;
+					c.strokeRect(-11, -11, 22, 22);
+					txt(c, i ? "!!" : "!", 0, 1, 12, OUT, { flat: true });
+					c.restore();
+				}
+			},
+			wendell: (c, o, x) => stamp(c, x, "WELL DONE", "#8a4a22", "MAX"),
+			rita: (c, o, x) => stamp(c, x, "RARE", "#d0306a", "GOOD"),
+			debate(c, o, x) {
+				pill(c, x, PY, 136, 30, "#fffdf4");
+				txt(c, "PERFECT = PEACE", x, PY, 13, OUT, { flat: true });
+			},
+			fred(c, o, x) {
+				const f = o.fires || 0;
+				pill(c, x, PY, 116, 30, f ? "#ff8a3d" : "#fffdf4");
+				txt(c, f ? "TIP x" + (1 + .25 * Math.min(4, f)).toFixed(1) : "FIRE = TIPS", x, PY, 14, f ? "#fff" : OUT, { flat: !f });
+			},
+			blogger(c, o, x) {
+				if (o.story > 0) {
+					pill(c, x, PY, 136, 30, GOLD);
+					txt(c, "ACTION: SKIP", x, PY, 14, OUT, { flat: true });
+				} else {
+					pill(c, x, PY, 116, 30, o.skipped ? "#ddd" : "#fff3b0");
+					txt(c, o.skipped ? "SKIPPED" : "LISTENED +10%", x, PY, 13, OUT, { flat: true });
+				}
+			},
+			annie(c, o, x) {
+				const used = (1 - o.patience) * (o.maxPatience || 1), par = (1 - (o.par || .5)) * (o.maxPatience || 1), pb = used < par;
+				pill(c, x, PY, 96, 28, "#1d1233");
+				c.fillStyle = pb ? GOOD : BAD;
+				c.fillRect(x - 40, 243, 80 * clamp(used / (par * 2), 0, 1), 4);
+				c.fillStyle = "#fff";
+				c.fillRect(x - 1, 240, 2, 9);
+				txt(c, pb ? "PB IN " + (par - used).toFixed(1) : "SLOW +" + (used - par).toFixed(1), x, 233, 13, pb ? GOOD : BAD, { flat: true });
+			},
+			gary(c, o, x) {
+				pill(c, x, PY, 100, 30, "#2f4fd0");
+				txt(c, "REP " + Math.min((o.rep || 0) + 1, o.reps) + "/" + o.reps, x, PY, 15, "#fff");
+			},
+			inspector(c, o, x) {
+				pill(c, x, PY, 116, 30, "#fffdf4");
+				for (let i = 0; i < 3; i++) {
+					const on = i < (o.strikes || 0), bx = x - 26 + i * 26;
+					c.lineWidth = 2.5;
+					c.strokeStyle = OUT;
+					c.strokeRect(bx - 8, 228, 16, 16);
+					if (on) txt(c, "X", bx, 237, 14, BAD, { flat: true });
+				}
+			},
+			purist(c, o, x) {
+				pill(c, x, PY, 128, 30, "#3a2a5a");
+				txt(c, "NO THROWING", x, PY, 14, "#ffe9a0", { flat: true });
+			},
+			judge(c, o, x) {
+				pill(c, x, PY, 122, 30, PINK);
+				txt(c, "MAX = BURST", x, PY, 14, "#fff", { flat: true });
+			}
+		};
+		function stamp(c, x, s, col, want) {
+			c.save();
+			c.translate(x, PY);
+			c.rotate(-.06);
+			pill(c, 0, 0, 116, 30, col);
+			txt(c, s, 0, 0, 15, "#fff", { flat: true });
+			c.restore();
+		}
+		/** The blogger before she orders: a scroll of story in place of the order bubble. */
+		function story(c, o) {
+			const x = o.x + 70, y = 180, w = 128, h = 64;
+			c.save();
+			c.beginPath();
+			c.roundRect(x - w / 2, y - h / 2, w, h, 14);
+			c.fillStyle = "#fff8e4";
+			c.fill();
+			c.lineWidth = 4;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.clip();
+			c.font = "700 13px " + BODY;
+			const L = wrap(c, o.storyLine || "...", 112, 6), off = (6 - o.story) * 9 % (L.length * 16 + 40);
+			L.forEach((s, i) => txt(c, s, x, 164 + i * 16 - off + 10, 13, "#5a4a6a", {
+				body: true,
+				flat: true
+			}));
+			c.restore();
+			txt(c, "...", x + 40, 204 + Math.sin(now * 6) * 2, 18, OUT, { flat: true });
+		}
+		const ro = {};
+		/** Behind the customer: Rita, when she came with Wendell. */
+		function before(c, g, o) {
+			if (o.duo !== "rita" || !MAX.art.customer.rita) return;
+			const walking = o.state === "enter" || o.state === "leave" || o.state === "angry";
+			c.save();
+			c.translate(o.x - 74, o.y + 4 + (walking ? -Math.abs(Math.sin(o.walk + 1.4)) * 9 : 0));
+			c.scale(.92, .92);
+			ro.t = now + o.uid * 1.7;
+			ro.mood = o.winner === "wendell" ? .15 : o.mood;
+			ro.eat = o.eat;
+			ro.angry = o.state === "angry" || o.winner === "wendell";
+			MAX.drawCustomer(c, "rita", ro);
+			c.restore();
+		}
+		/** On top: the pill, the story scroll and their lines. */
+		function after(c, g, o) {
+			if (!o.special) {
+				if (o.line) speech(c, o.line, o.x - 4, 160, { left: true });
+				if (g.hush && o.state === "wait") dots(c, o);
+				return;
+			}
+			if (o.state === "wait" && !o.recipe) story(c, o);
+			if ((o.state === "wait" || o.state === "enter" && o.x === o.tx) && pills[o.special]) pills[o.special](c, o, o.x + PX);
+			if (o.line) speech(c, o.line, o.x - 4, 160, { left: true });
+			if (o.line2) speech(c, o.line2, o.x - 52, 168, {
+				left: true,
+				fill: "#ffe1ec"
+			});
+			if (g.hush && o.state === "wait") dots(c, o);
+		}
+		/** Let It Cook: everybody waiting leans in with a held breath. */
+		function dots(c, o) {
+			for (let i = 0; i < 3; i++) {
+				const k = Math.max(0, Math.sin(now * 5 - i * .7));
+				MAX.art.blob(c, o.x - 58 + i * 14, 150 - k * 6, 5 + k * 1.5, 5 + k * 1.5, "#fffdf4", 2.5);
+			}
+		}
+		function phone(c, g) {
+			const q = g.call;
+			if (!q) return;
+			const x = 1522, y = 318, ring = q.state === "ring";
+			c.save();
+			c.translate(x, y);
+			if (ring) c.rotate(Math.sin(now * 40) * .12);
+			c.beginPath();
+			c.roundRect(-30, -48, 60, 96, 12);
+			c.fillStyle = "#2f2a44";
+			c.fill();
+			c.lineWidth = 4;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.beginPath();
+			c.roundRect(-24, -38, 48, 70, 6);
+			c.fillStyle = ring ? "#ffd6e8" : "#bfe6ff";
+			c.fill();
+			MAX.art.blob(c, 0, -14, 13, 13, "#ffb88a", 2.5);
+			MAX.art.blob(c, 0, -24, 14, 7, "#8a4a5a", 0);
+			txt(c, "♥", 0, 14, 16, "#ff3d7a", { flat: true });
+			txt(c, "MOM", 0, -56, 16, "#fff");
+			c.restore();
+			if (ring) {
+				for (let i = 0; i < 2; i++) {
+					c.globalAlpha = .6;
+					c.beginPath();
+					c.arc(x, y, 50 + (now * 70 + i * 30) % 60, -.9, .9);
+					c.lineWidth = 4;
+					c.strokeStyle = "#ffd21f";
+					c.stroke();
+					c.beginPath();
+					c.arc(x, y, 50 + (now * 70 + i * 30) % 60, Math.PI - .9, Math.PI + .9);
+					c.stroke();
+				}
+				c.globalAlpha = 1;
+				c.save();
+				c.translate(x, 392);
+				c.scale(1 + .08 * Math.sin(now * 12), 1 + .08 * Math.sin(now * 12));
+				pill(c, 0, 0, 132, 32, GOLD);
+				txt(c, "E: ANSWER", 0, 1, 16, OUT, { flat: true });
+				c.restore();
+				if (q.ring > 1) txt(c, "x" + q.ring, 1558, 272, 18, BAD);
+			} else if (q.line) speech(c, {
+				s: q.line,
+				t: q.t,
+				life: 3
+			}, 1502, 266, {
+				left: true,
+				fill: q.state === "gone" ? "#e8e8f4" : "#ffe1ec"
+			});
+		}
+		function hush(c, g) {
+			const st = g.hush && g.ev && g.ev.at;
+			if (!st) return;
+			c.save();
+			c.translate(st.x, st.y - 186 + Math.sin(now * 3) * 3);
+			pill(c, 0, 0, 176, 32, "#2b1030");
+			txt(c, "LET IT COOK...", 0, 1, 17, "#fff3b0", { flat: true });
+			txt(c, "ALL ORDERS WAIT", 0, 26, 12, "#fff");
+			c.restore();
+		}
+		/** A slice of bread on the head, drawn on the chef (feet at 0,0, head top near -118). */
+		function hat(c, h) {
+			if (!(h.hat > 0)) return;
+			const k = h.hat < 1.5 && Math.sin(now * 20) > 0 ? .5 : 1;
+			c.save();
+			c.globalAlpha = k;
+			c.translate(0, -132);
+			c.rotate(-.12 + Math.sin(now * 3) * .04);
+			c.beginPath();
+			c.moveTo(-24, 12);
+			c.lineTo(-24, -6);
+			c.bezierCurveTo(-34, -10, -30, -30, -14, -28);
+			c.bezierCurveTo(-8, -38, 8, -38, 14, -28);
+			c.bezierCurveTo(30, -30, 34, -10, 24, -6);
+			c.lineTo(24, 12);
+			c.closePath();
+			c.fillStyle = "#c9803c";
+			c.fill();
+			c.lineWidth = 4;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.beginPath();
+			c.moveTo(-17, 7);
+			c.lineTo(-17, -6);
+			c.bezierCurveTo(-24, -10, -20, -23, -10, -21);
+			c.bezierCurveTo(-5, -29, 5, -29, 10, -21);
+			c.bezierCurveTo(20, -23, 24, -10, 17, -6);
+			c.lineTo(17, 7);
+			c.closePath();
+			c.fillStyle = "#ffe6b0";
+			c.fill();
+			c.restore();
+		}
+		const co = {};
+		function cat(c, g, st) {
+			const q = g.cat;
+			if (!q || q.st !== st) return;
+			const ph = q.phase;
+			let y = -40, x = 0, a = 1;
+			if (ph === "hop") {
+				const k = clamp(q.t / .6, 0, 1);
+				y = -40 - Math.sin(k * Math.PI) * 70 - (1 - k) * 160;
+				x = (1 - k) * -60;
+				a = k;
+			} else if (ph === "leave") {
+				const k = clamp(q.t / .6, 0, 1);
+				y = -40 - Math.sin(k * Math.PI) * 60 - k * 140;
+				x = k * 70;
+				a = 1 - k;
+			}
+			c.save();
+			c.globalAlpha = a;
+			c.translate(x, y + 30);
+			co.t = now;
+			co.mood = ph === "leave" && q.why === "bribe" ? 1 : ph === "leave" && q.why === "shoo" ? .1 : q.smug ? .9 : ph === "stare" ? .5 : .8;
+			co.eat = 0;
+			co.angry = false;
+			co.pose = ph === "stare" || ph === "push" ? "push" : "loaf";
+			co.push = ph === "push" ? .7 + clamp(q.t / .9, 0, 1) * .3 : q.push * .7;
+			co.stare = ph === "stare";
+			if (MAX.art.customer.countercat) MAX.art.customer.countercat(c, co);
+			c.restore();
+			if (ph === "stare") {
+				const k = q.push;
+				c.save();
+				c.translate(0, -118 - k * 8);
+				c.scale(1 + k * .35, 1 + k * .35);
+				txt(c, k > .7 && Math.sin(now * 24) > 0 ? "!!" : "!", 0, 0, 30, k > .7 ? BAD : GOLD);
+				c.restore();
+			}
+			if (q.line) speech(c, q.line, 10, -96, { left: st.x > 800 });
+		}
+		const bursts = [];
+		MAX.on("regular", (d) => {
+			if (!d || MAX.headless) return;
+			const fx = MAX.fx;
+			if (d.burst) {
+				bursts.push({
+					x: d.x,
+					t: 0,
+					t0: null,
+					hue: Math.random() * 360
+				});
+				if (fx) {
+					fx.text(d.text || "TASTEBURST!", 800, 470, {
+						size: 72,
+						rainbow: true,
+						life: 2.2,
+						rise: 30,
+						screen: true,
+						rot: -.05
+					});
+					if (fx.flash) fx.flash("#ffffff", .5);
+					fx.shake(.8);
+					fx.hitstop(.16);
+					if (fx.slowmo) fx.slowmo(.45, .4);
+				}
+				return;
+			}
+			if (!fx) return;
+			if (d.what === "serve" && d.big) {
+				fx.burst("confetti", d.x, d.y + 40, { n: 30 });
+				fx.text(d.k >= 1 ? "x" + d.k.toFixed(1) + " TIP!" : "", d.x + 68, 120, {
+					size: 30,
+					color: GOOD,
+					life: 1.4
+				});
+			} else if (d.what === "serve" && d.k < 1) fx.text("x" + d.k.toFixed(2).replace(/0$/, ""), d.x + 68, 120, {
+				size: 24,
+				color: "#ff9a9a",
+				life: 1.1
+			});
+			else if (d.what === "note" || d.what === "strike") fx.shake(.12);
+			else if (d.what === "push") {
+				fx.burst("dust", d.x, d.y, { n: 8 });
+				fx.text("CAT!", d.x, d.y - 60, {
+					size: 34,
+					color: GOLD
+				});
+				fx.shake(.2);
+			} else if (d.what === "bribe") {
+				fx.burst("stars", d.x, d.y, { n: 14 });
+				fx.text("NEW FRIEND! +MAX", d.x, d.y - 40, {
+					size: 30,
+					color: "#ff8adf"
+				});
+			} else if (d.what === "shoo") fx.text("SHOO!", d.x, d.y - 40, {
+				size: 32,
+				color: "#fff"
+			});
+			else if (d.what === "set") {
+				fx.burst("confetti", d.x, d.y + 40, { n: 40 });
+				fx.text("SET COMPLETE!", d.x + 30, 120, {
+					size: 34,
+					color: GOLD,
+					life: 1.6
+				});
+				fx.shake(.3);
+			} else if (d.what === "skip") fx.text("JUMP TO RECIPE!", d.x + 60, 140, {
+				size: 30,
+				color: GOLD
+			});
+		});
+		MAX.on("shiftstart", () => {
+			bursts.length = 0;
+		});
+		function under(c, g) {
+			for (let i = bursts.length - 1; i >= 0; i--) {
+				const b = bursts[i];
+				if (b.t0 == null) b.t0 = now;
+				b.t = now - b.t0;
+				if (b.t > 1.8) {
+					bursts.splice(i, 1);
+					continue;
+				}
+				const a = b.t < .15 ? b.t / .15 : 1 - clamp((b.t - 1.2) / .6, 0, 1);
+				c.save();
+				c.globalAlpha = .55 * a;
+				c.translate(800, 560);
+				c.rotate(now * .6);
+				for (let k = 0; k < 24; k++) {
+					c.fillStyle = k % 2 ? "hsl(" + (b.hue + k * 15) % 360 + " 100% 65%)" : "#fff7d0";
+					c.beginPath();
+					c.moveTo(0, 0);
+					c.arc(0, 0, 1100, k * TAU / 24, (k + 1) * TAU / 24);
+					c.closePath();
+					c.fill();
+				}
+				c.globalAlpha = a;
+				c.fillStyle = "#fff";
+				c.beginPath();
+				c.arc(0, 0, 90 + b.t * 260, 0, TAU);
+				c.globalAlpha = .35 * a;
+				c.fill();
+				c.restore();
+			}
+		}
+		MAX.drawRegulars = {
+			before,
+			after,
+			cat,
+			under,
+			phone,
+			hush,
+			hat,
+			tick(t) {
+				now = t;
+			}
 		};
 	})();
 	// src/render/fx.js
