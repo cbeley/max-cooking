@@ -48,6 +48,7 @@ import '../ui/story.js';
 import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
+import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
