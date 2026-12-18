@@ -35,6 +35,7 @@ import '../art/courses/midnight/index.js'; // the Five Courses, the band (MAX-07
 import '../art/courses/umami/index.js';
 import '../art/courses/hangry/index.js';
 import '../art/courses/flambe/index.js';
+import '../art/courses/mise/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
