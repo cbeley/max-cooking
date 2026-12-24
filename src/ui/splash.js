@@ -90,12 +90,14 @@
   /** One frame of the splash; everything moves from the first frame on. */
   function body(c, K, calm) {
     const t = calm ? 0 : T, ph = (T * 2) % 1, pulse = calm ? 0 : Math.pow(1 - ph, 3), { C, txt, at } = K;
-    K.rays(c, '#ff4f6d', '#ff6f5a', 800, 430);
+    K.rays(c, '#ff4f6d', '#ff6f5a', 800, 430); const X = MAX.xmas; if (X) X.snow(c, 'back', t);
     FLOATERS.forEach((f, i) => { const a = (i / FLOATERS.length) * TAU + t * 0.22, x = 800 + Math.cos(a) * 690, y = 450 + Math.sin(a) * 372; at(c, x, y, Math.sin(t * 1.3 + i) * 0.35, 1, () => K.food(c, f, 0, 0, 118)); });
+    if (X) X.snow(c, 'bank');
     for (const [x, id] of [[150, 0], [1450, 1]]) at(c, x, 888, 0, 1.55, () => MAX.drawChef(c, id, { t: T + id, id, dir: 'down', walk: 0, act: 0, max: id === 1 }));
     // the logo lands with a bounce in the first half second, already big enough to be the whole point of the screen
     const land = calm ? 1 : 0.9 + 0.1 * Math.min(1, K.backOut(Math.min(1, T / 0.45)));
     K.logo(c, 800, 335, 0.84 * land * (1 + pulse * 0.02));
+    if (X) X.snow(c, 'front', t); // behind the ask, so it stays readable
     // the ask
     at(c, 800, 668, calm ? 0 : Math.sin(T * 3) * 0.012, 1 + pulse * 0.07 + (calm ? 0 : Math.sin(T * 6) * 0.015), () => {
       txt(c, 'PRESS ANYTHING TO COOK', 0, 7, 74, { fill: '#2b1030', lw: 30, max: 1180 });

@@ -27,6 +27,8 @@ export function character(D) {
     if (S.quiet > 0.8 && !S.acts && !S.then) { const n = Math.floor(S.t * 30) + '/' + S.cut + S.look, w = 330; if (layer(print, c, [-w, -600, w * 2, 600], Math.ceil(density(c) * 10) / 10, n, { ink: S.p.ink }, (q) => her.draw(q, at))) return; }
     her.draw(c, at);
   };
+  /** Where the head is now, in portrait units (x, y, s, a), for things worn on top such as the Christmas hats (MAX-141). */
+  portrait.head = () => { if (!her) return null; const h = headAt(her.S); return { x: h.x * K, y: -BUST * K + (D.foot || 0) + h.y * K, s: h.s * K, a: h.a }; };
   portrait.live = true; const EXTRAS = Object.keys(D.faces).filter((k) => !MOODS.includes(k)), out = { create, portrait, MOODS, EXTRAS, COLOURS: D.tint, BUST, SCALE: K, FOOT: D.foot || 0 };
   if (typeof window !== 'undefined' && window.MAX && window.MAX.art) { const A = window.MAX.art; (A.cast || (A.cast = {}))[D.who] = out; if (A.portrait) A.portrait[D.who] = portrait; } return out;
 }
