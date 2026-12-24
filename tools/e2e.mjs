@@ -305,7 +305,7 @@ await step('keyboard-only menu: Enter through title/players/map reaches a shift'
 });
 await step('overworld (MAX-126): arrows walk Max, a click walks him, ENTER runs to the next shift and starts it', async () => {
   for (let i = 0; i < 3 && (await screen(pg)) !== 'title'; i++) { await press(pg, 'Escape'); await pg.waitForTimeout(800); }
-  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'players', null, 3000, 'players'); await pg.waitForTimeout(700); await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 3000, 'map'); await pg.waitForTimeout(600);
+  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'players', null, 3000, 'players'); await pg.waitForTimeout(700); await press(pg, 'Enter'); await throughChefs(pg, 'key'); await waitFor(pg, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 3000, 'map'); await pg.waitForTimeout(600);
   const at = () => pg.evaluate(() => [Math.round(MAX.overworld.me.x), Math.round(MAX.overworld.me.y)]), a = await at();
   await pg.keyboard.down('ArrowRight'); await pg.waitForTimeout(450); await pg.keyboard.up('ArrowRight'); await pg.waitForTimeout(200); const b = await at(); must(b[0] > a[0] + 60, 'ArrowRight: ' + a + ' -> ' + b);
   await pg.keyboard.down('KeyW'); await pg.waitForTimeout(250); await pg.keyboard.up('KeyW'); await pg.waitForTimeout(200); const c = await at(); must(c[1] < b[1] - 30, 'W: ' + b + ' -> ' + c);
