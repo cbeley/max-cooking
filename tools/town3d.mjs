@@ -72,7 +72,7 @@ await step('case: MISSING SPICE opens, a clue, then the jukebox solves it', asyn
   await click(file.x, file.y); await sleep(200); await click(file.x, file.y); await sleep(500); must(await pg.evaluate(() => MAX.overworld.town.caseOn), 'the case did not open'); await snap('09-case-open'); await sleep(1500);
   await hold('ArrowLeft', 900); await sleep(200);
   let jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500);
-  for (let i = 0; i < 14 && !jb; i++) { await hold('ArrowLeft', 120); jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500); }
+  for (let i = 0; i < 40 && !jb; i++) { await hold('ArrowLeft', 120); jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500); }
   must(jb, 'no jukebox in view'); const plant = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id.startsWith('cust') && q.w > 0 && q.x > 100 && q.x < 1500); if (plant) { await click(plant.x, plant.y); await sleep(700); await snap('10-case-clue'); }
   await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(2000);
 });
@@ -95,6 +95,31 @@ await step('rooms: every kitchen dressed its own way', async () => {
   for (let w = 1; w <= 5; w++) { await press('Digit' + w); await sleep(1100); must((await town()).area === 'room' + (w - 1), 'room ' + w); await snap('20-room' + w); await hold('ArrowRight', 450); await sleep(250); await snap('21-room' + w + '-side'); await hold('ArrowLeft', 450); }
   console.log('   frames in a room:', JSON.stringify(await frames(3000)));
   await press('Digit0'); await sleep(900); await snap('22-street-late'); console.log('   frames on the street:', JSON.stringify(await frames(3000)));
+});
+/** Turn (right) until the target `id` is on screen; returns it, or null. */
+async function find(id, tries = 40) { for (let i = 0; i < tries; i++) { const tg = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => (typeof id === 'string' ? q.id === id : id.test(q.id)) && q.w > 0 && q.x > 160 && q.x < 1440 && q.y > 200 && q.y < 760); if (tg) return tg; await hold('ArrowRight', 110); await sleep(60); } return null; }
+await step('cases: every other room has its own MISSING case; a clue, then its culprit closes it (MAX-155)', async () => {
+  const culprits = ['jukebox', 'umbrella', 'guitar', 'nonna', 'helmet'];
+  for (let w = 2; w <= 5; w++) {
+    await press('Digit' + w); await sleep(1100); must((await town()).area === 'room' + (w - 1), 'room ' + w); await sleep(1500);
+    const file = await find('casefile'); must(file, 'no case file in room ' + w); await click(file.x, file.y); await sleep(200); await click(file.x, file.y); await sleep(400);
+    must(await pg.evaluate(() => MAX.overworld.town.caseOn), 'the case did not open in room ' + w); if (w === 3) await snap('30-case-tacos-open');
+    const cust = await find(/^cust-/); if (cust) { await click(cust.x, cust.y); await sleep(500); if (w === 2) await snap('31-case-noodle-clue'); }
+    const cul = await find(culprits[w - 1]); must(cul, 'no ' + culprits[w - 1] + ' in view'); await click(cul.x, cul.y); await sleep(380); await snap('32-case-closed-room' + w);
+    must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate((w) => ((MAX.save.get('settings').paper || {}).cases || {})[w] > 0, w - 1)), 'room ' + w + ' not solved'); await sleep(1800);
+  }
+});
+await step('friend: poking a friend in a room zooms in with speed lines, and she talks (MAX-155)', async () => {
+  for (let w = 1; w <= 5; w++) {
+    await press('Digit' + w); await sleep(1300); const f = await find(/^(rf-|p_seat-)/, 30); if (!f) continue;
+    await click(f.x, f.y); await sleep(200); must(await pg.evaluate(() => MAX.overworld.town.zoom), 'no zoom'); await snap('33-friend-zoom'); console.log('   zoom centre on screen:', JSON.stringify(await pg.evaluate(() => MAX.overworld.town.zoomAt))); await sleep(500); await snap('34-friend-line');
+    must(await pg.evaluate(() => MAX.overworld.town.said), 'the friend said nothing'); await sleep(900); must(!(await pg.evaluate(() => MAX.overworld.town.zoom)), 'the zoom did not end'); return;
+  }
+  throw new Error('no friend in any room');
+});
+await step('hud: the HUD fades while you walk and comes back when you stop (MAX-155)', async () => {
+  await press('Digit1'); await sleep(1500); await pg.keyboard.down('ArrowLeft'); await sleep(600); const a = await pg.evaluate(() => MAX.overworld.town.hud); await snap('35-walking-hud'); await pg.keyboard.up('ArrowLeft');
+  await sleep(1500); const b = await pg.evaluate(() => MAX.overworld.town.hud); must(a < 0.6 && b > 0.95, 'hud ' + a + ' -> ' + b);
 });
 await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === null && (await pg.evaluate(() => MAX.overworld.three)), 'chase'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
 

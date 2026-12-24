@@ -2,6 +2,7 @@
 // dressed per kitchen: its colours, its floor, the view from its windows, its sign, and four props of its own. Everything is drawn once
 // into a texture, in the game's sticker style: thick plum outline, flat pop-art colours, halftone dots.
 import { KIND, POKE } from './props.js';
+import { ROOM_PROPS } from './rooms.js';
 
 const MAX = window.MAX, K = MAX.ui.kit, { TAU, OUT, C, WORLDS } = K;
 const ink = (g, fill, lw = 5) => { g.lineJoin = 'round'; g.lineCap = 'round'; if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); } };
@@ -11,13 +12,13 @@ const word = (g, s, x, y, size, fill, o = {}) => { g.font = '900 ' + size + 'px 
 export function halftone(g, x0, y0, w, h, col, step = 14, big = 0.42) { g.fillStyle = col; for (let y = y0; y < y0 + h; y += step) for (let x = x0 + ((y / step) % 2 ? step / 2 : 0); x < x0 + w; x += step) { const r = step * big * (0.35 + 0.65 * ((y - y0) / h)); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }
 
 // ================= THE FIVE ROOMS =================
-// wall, wainscot, trim, floor (two tiles), ceiling, seats, sign, window view, props: [back corner, front corner, counter end, by the door]
+// wall, wainscot, trim, floor (two tiles), ceiling, seats, sign, window view, props (rooms.js ROOM_PROPS): [back corner, front corner, counter end, by the door]
 export const DRESS = [
-  { wall: '#3fc6c0', low: '#ffd23f', trim: '#e8343a', floor: ['#fff6e0', '#2b1030'], ceil: '#2a9d98', seat: '#e8343a', sign: 'EAT!', view: 'sunset', props: ['jukebox', 'plant', 'pie', 'casefile'], art: 'EMPLOYEE OF THE MONTH', artBy: 'a spatula' },
-  { wall: '#3b1a8c', low: '#ff2f7e', trim: '#2fd6ff', floor: ['#26124f', '#45309a'], ceil: '#1a0b3a', seat: '#ff2f7e', sign: 'NOODLES', view: 'rain', props: ['luckycat', 'lantern', 'ramen', 'umbrella'], art: 'SLURP RESPONSIBLY', artBy: 'management' },
-  { wall: '#ff9a4a', low: '#ffd23f', trim: '#c8341a', floor: ['#e0784a', '#b95a34'], ceil: '#ff7a3a', seat: '#2fa8a3', sign: 'TACOS', view: 'desert', props: ['cactus', 'pinata', 'chili', 'guitar'], art: 'HOT SAUCE WAIVER', artBy: 'sign here, brave one' },
-  { wall: '#f3e6d0', low: '#8ccf5a', trim: '#c8341a', floor: ['#fff6e0', '#e8343a'], ceil: '#e8dcc8', seat: '#e8343a', sign: 'MANGIA!', view: 'volcano', props: ['vine', 'saucepot', 'nonna', 'cheese'], art: 'NONNA IS WATCHING', artBy: 'always' },
-  { wall: '#d6dcff', low: '#6f9cff', trim: '#3a54cf', floor: ['#8d93b8', '#6d7398'], ceil: '#1a1440', seat: '#6f9cff', sign: 'ZERO-G', view: 'stars', props: ['antenna', 'tinyrocket', 'spaceplant', 'helmet'], art: 'NO FLOATING SOUP', artBy: 'the captain' },
+  { wall: '#3fc6c0', low: '#ffd23f', trim: '#e8343a', floor: ['#fff6e0', '#2b1030'], ceil: '#2a9d98', seat: '#e8343a', sign: 'EAT!', view: 'sunset', props: ROOM_PROPS[0], art: 'EMPLOYEE OF THE MONTH', artBy: 'a spatula' },
+  { wall: '#3b1a8c', low: '#ff2f7e', trim: '#2fd6ff', floor: ['#26124f', '#45309a'], ceil: '#1a0b3a', seat: '#ff2f7e', sign: 'NOODLES', view: 'rain', props: ROOM_PROPS[1], art: 'SLURP RESPONSIBLY', artBy: 'management' },
+  { wall: '#ff9a4a', low: '#ffd23f', trim: '#c8341a', floor: ['#e0784a', '#b95a34'], ceil: '#ff7a3a', seat: '#2fa8a3', sign: 'TACOS', view: 'desert', props: ROOM_PROPS[2], art: 'HOT SAUCE WAIVER', artBy: 'sign here, brave one' },
+  { wall: '#f3e6d0', low: '#8ccf5a', trim: '#c8341a', floor: ['#fff6e0', '#e8343a'], ceil: '#e8dcc8', seat: '#e8343a', sign: 'MANGIA!', view: 'volcano', props: ROOM_PROPS[3], art: 'NONNA IS WATCHING', artBy: 'always' },
+  { wall: '#d6dcff', low: '#6f9cff', trim: '#3a54cf', floor: ['#8d93b8', '#6d7398'], ceil: '#1a1440', seat: '#6f9cff', sign: 'ZERO-G', view: 'stars', props: ROOM_PROPS[4], art: 'NO FLOATING SOUP', artBy: 'the captain' },
 ];
 
 // ================= WALLS (drawn per kitchen, w x 340) =================
