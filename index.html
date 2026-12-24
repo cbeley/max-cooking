@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T15:06Z c167241"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T15:32Z 1aa7ad4"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -25722,7 +25722,7 @@
 		"cr",
 		"to"
 	]);
-	var SLOW$1 = /* @__PURE__ */ new Set([
+	var SLOW$2 = /* @__PURE__ */ new Set([
 		"x",
 		"y",
 		"ca",
@@ -26220,7 +26220,7 @@
 			if (FAST$1.has(k)) {
 				kk = 620;
 				z = .5;
-			} else if (SLOW$1.has(k)) {
+			} else if (SLOW$2.has(k)) {
 				kk = 120;
 				z = .42;
 			}
@@ -27591,7 +27591,7 @@
 		"cr",
 		"to"
 	]);
-	var SLOW = /* @__PURE__ */ new Set([
+	var SLOW$1 = /* @__PURE__ */ new Set([
 		"x",
 		"y",
 		"ca",
@@ -27936,7 +27936,7 @@
 			if (FAST.has(k)) {
 				kk *= 2.6;
 				z += .04;
-			} else if (SLOW.has(k)) {
+			} else if (SLOW$1.has(k)) {
 				kk *= .5;
 				z -= .04;
 			}
@@ -84298,6 +84298,7 @@
 				r: 34,
 				drop: 14
 			});
+			const town = !!(MAX.overworld && MAX.overworld.can3d && MAX.overworld.can3d()), RH = town ? 44 : 50, Y = (i) => town ? 178 + i * 45 : 180 + i * 50;
 			const commit = () => {
 				MAX.save.commit();
 				applySettings();
@@ -84305,12 +84306,12 @@
 				const x0 = 700, w = 420, v = s[key], set = (n) => {
 					s[key] = clamp(Math.round(n * 20) / 20, 0, 1);
 					commit();
-				}, sp = hit(id, 360, y - 25, 880, 50, {
+				}, sp = hit(id, 360, y - RH / 2, 880, RH, {
 					first,
 					adj: (k) => set(s[key] + k * .1),
 					drag: (x) => set((x - x0) / w)
 				});
-				if (focus === id) rr(c, 352, y - 25, 896, 50, 20, "#ffe08a");
+				if (focus === id) rr(c, 352, y - RH / 2, 896, RH, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
@@ -84327,8 +84328,8 @@
 				c.stroke();
 				txt(c, Math.round(v * 100), 1194, y, 26, { body: true });
 			};
-			const toggle = (id, label, y, get, set) => {
-				const sp = hit(id, 360, y - 25, 880, 50, {
+			const toggle = (id, label, y, get, set, says) => {
+				const sp = hit(id, 360, y - RH / 2, 880, RH, {
 					fn: () => {
 						set(!get());
 						commit();
@@ -84337,40 +84338,41 @@
 						set(!get());
 						commit();
 					}
-				}), v = get();
-				if (focus === id) rr(c, 352, y - 25, 896, 50, 20, "#ffe08a");
+				}), v = get(), ph = town ? 40 : 44;
+				if (focus === id) rr(c, 352, y - RH / 2, 896, RH, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
 					max: 400
 				});
-				rr(c, 1012, y - 22, 106, 44, 22, v ? C.lime : "#c9b7a0", 5);
+				rr(c, 1012, y - ph / 2, 106, ph, ph / 2, v ? C.lime : "#c9b7a0", 5);
 				c.beginPath();
-				c.arc(v ? 1095 : 1035, y, 18 + sp.f * 3, 0, TAU);
+				c.arc(v ? 1095 : 1035, y, ph / 2 - 4 + sp.f * 3, 0, TAU);
 				c.fillStyle = "#fff";
 				c.fill();
 				c.stroke();
-				txt(c, v ? "ON" : "OFF", 1194, y, 26, { body: true });
+				txt(c, says ? says(v) : v ? "ON" : "OFF", 1194, y, 26, { body: true });
 			};
-			slider("mus", "Music", 180, "music", true);
-			slider("sfx", "Sound effects", 230, "sfx");
-			slider("shk", "Screen shake", 280, "shake");
-			toggle("mut", "Mute everything", 330, () => !!s.mute, (v) => s.mute = v);
-			toggle("red", "Reduced motion and flashes", 380, () => reduced(), (v) => s.reduced = v);
-			toggle("arr", "Help arrows", 430, arrowsSaved, setArrows);
-			toggle("brk", "Friends and bosses talk", 480, chatterOn, (v) => s.barks = v);
-			toggle("enc", "Encora in the kitchen", 530, () => s.encora !== false, (v) => s.encora = v);
+			slider("mus", "Music", Y(0), "music", true);
+			slider("sfx", "Sound effects", Y(1), "sfx");
+			slider("shk", "Screen shake", Y(2), "shake");
+			toggle("mut", "Mute everything", Y(3), () => !!s.mute, (v) => s.mute = v);
+			toggle("red", "Reduced motion and flashes", Y(4), () => reduced(), (v) => s.reduced = v);
+			toggle("arr", "Help arrows", Y(5), arrowsSaved, setArrows);
+			toggle("brk", "Friends and bosses talk", Y(6), chatterOn, (v) => s.barks = v);
+			toggle("enc", "Encora in the kitchen", Y(7), () => s.encora !== false, (v) => s.encora = v);
+			if (town) toggle("town", "Town", Y(8), () => s.town !== "2d", (v) => s.town = v ? "3d" : "2d", (v) => v ? "3D" : "2D");
 			const cy = SCREENS.chefs ? 642 : 610, ry = SCREENS.chefs ? 714 : 694;
 			if (SCREENS.chefs) {
-				const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(" + "), sp = hit("chefs", 360, 555, 880, 50, { fn: () => push("chefs") });
-				if (focus === "chefs") rr(c, 352, 555, 896, 50, 20, "#ffe08a");
-				txt(c, ui.players === 2 ? "Chefs" : "Chef", 384, 580, 30, {
+				const y = town ? Y(9) : 580, names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(" + "), sp = hit("chefs", 360, y - RH / 2, 880, RH, { fn: () => push("chefs") });
+				if (focus === "chefs") rr(c, 352, y - RH / 2, 896, RH, 20, "#ffe08a");
+				txt(c, ui.players === 2 ? "Chefs" : "Chef", 384, y, 30, {
 					body: true,
 					align: "left",
 					max: 290
 				});
-				rr(c, 790, 559 - sp.f * 2, 400, 42, 21, "#2fb5a6", 4);
-				txt(c, names + "  >", 990, 580 - sp.f * 2, 24, { max: 370 });
+				rr(c, 790, y - 21 - sp.f * 2, 400, 42, 21, "#2fb5a6", 4);
+				txt(c, names + "  >", 990, y - sp.f * 2, 24, { max: 370 });
 			}
 			txt(c, "Difficulty", 384, cy, 30, {
 				body: true,
@@ -85499,11 +85501,11 @@
 				t
 			});
 		}
-		if (S$1.sign) {
-			const lit = focusId === "sign";
-			hit$1("sign", S$1.sign.x - 90, S$1.sign.y - 110, 180, 110, { fn: S$1.goNext });
-			signpost(c, S$1.sign.x, S$1.sign.y, S$1.label(n.w, n.s), n.x >= S$1.sign.x, t, lit);
-		}
+		if (S$1.sign) hit$1("sign", S$1.sign.x - 90, S$1.sign.y - 110, 180, 110, { fn: S$1.goNext });
+		const sign = S$1.sign ? [{
+			y: S$1.sign.y,
+			f: () => signpost(c, S$1.sign.x, S$1.sign.y, S$1.label(n.w, n.s), n.x >= S$1.sign.x, t, focusId === "sign")
+		}] : [];
 		const all = S$1.crowd.map((p) => ({
 			y: p.y,
 			f: () => drawPerson(c, p, t)
@@ -85513,7 +85515,7 @@
 		}], S$1.two() && S$1.buddy.x ? [{
 			y: S$1.buddy.y,
 			f: () => drawBuddy(c, t)
-		}] : []).sort((a, b) => a.y - b.y);
+		}] : [], sign).sort((a, b) => a.y - b.y);
 		for (const p of S$1.crowd) hit$1("p_" + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S$1.goPerson(p) });
 		for (const o of all) o.f();
 		const ask = S$1.crowd.find((q) => q.block);
@@ -85635,10 +85637,10 @@
 	var askers = [];
 	var crowd$1 = [];
 	function people$2() {
-		const out = [];
+		const out = [], free = (p) => !out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60) && !(sign && Math.abs(sign.x - p.x) < 140 && Math.abs(sign.y - p.y) < 80);
 		for (const f of askers) for (const p of [].concat(f() || [])) {
 			const dir = p.x > 800 ? -1 : 1;
-			for (let k = 0; k < 16 && out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60); k++) p.x += dir * 100;
+			for (let k = 0; k < 16 && !free(p); k++) p.x += dir * 100;
 			out.push(p);
 		}
 		return out.concat(strollers);
@@ -86917,6 +86919,47 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		p.x = KX$1[w] + 150;
 		p.y = 520;
 	});
+	// src/ui/overworld3d/slow.js
+	var SLOW = {
+		limit: 40,
+		for: 3,
+		stall: 250,
+		grace: .5,
+		smooth: .15
+	};
+	/** A fresh meter. tick(ms) takes the gap since the last drawn frame and returns true once, when the town has been slow long enough. */
+	function slowMeter(o = SLOW) {
+		let avg = 0, slow = 0, grace = o.grace, done = false;
+		return {
+			tick(ms) {
+				if (done) return false;
+				if (!(ms > 0) || ms > o.stall) {
+					avg = 0;
+					slow = 0;
+					grace = o.grace;
+					return false;
+				}
+				const s = ms / 1e3;
+				if (grace > 0) {
+					grace -= s;
+					return false;
+				}
+				avg = avg ? avg + (ms - avg) * o.smooth : ms;
+				slow = avg > o.limit ? slow + s : Math.max(0, slow - 2 * s);
+				if (slow >= o.for) {
+					done = true;
+					return true;
+				}
+				return false;
+			},
+			get avg() {
+				return avg;
+			},
+			get slow() {
+				return slow;
+			}
+		};
+	}
 	// src/ui/overworld3d/index.js
 	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$7 = ui$6.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
 	var P = MAX$6.progress;
@@ -86927,6 +86970,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return false;
 		}
 	};
+	var town3d = () => MAX$6.save.get("settings").town !== "2d";
 	var R = null;
 	var failed = false;
 	var lost = 0;
@@ -86950,8 +86994,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!g) return null;
 		cv.addEventListener("webglcontextlost", (e) => {
 			e.preventDefault();
-			R = null;
-			lost++;
+			if (R && R.cv === cv) {
+				R = null;
+				lost++;
+			}
 		});
 		return {
 			g,
@@ -87633,8 +87679,75 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		return hover;
 	}
+	/** Let the town go: its GPU memory too. Not counted as a lost context. */
+	function drop() {
+		const r = R;
+		R = null;
+		if (!r) return;
+		try {
+			const x = r.g.gl.getExtension("WEBGL_lose_context");
+			if (x) x.loseContext();
+		} catch (e) {}
+	}
+	var meter = slowMeter();
+	var lastNow = 0;
+	var folded = null;
+	var FOLDED = "Phew! This computer was huffing and puffing, so I folded the town flat. Want it back in 3D? Settings, then Town.";
+	function fold() {
+		const s = MAX$6.save.get("settings");
+		s.town = "2d";
+		MAX$6.save.commit();
+		drop();
+		folded = { t: 0 };
+		K$7.sfx("whoosh");
+		console.info("[overworld3d] frames ran slow, the 2D street it is (Settings > Town brings 3D back)");
+	}
+	function foldNote(c, S, dt) {
+		if (!folded) return;
+		folded.t += dt;
+		if (folded.t > 7 || ui$6.screen !== "map") {
+			folded = null;
+			return;
+		}
+		const size = 24, w = 470, h = K$7.wrap(c, FOLDED, size, 430, true).length * size * 1.25 + 30, hx = S.me.x, hy = S.me.y - 150;
+		const x = clamp$2(hx, 251, 1600 - w / 2 - 16), y = hy - 22 - h / 2, k = reduced$3() ? 1 : backOut$4(Math.min(1, folded.t / .3)), gone = clamp$2((7 - folded.t) / .4, 0, 1);
+		c.save();
+		c.globalAlpha = gone;
+		at$6(c, x, y, 0, Math.max(.01, k), () => {
+			const tx = clamp$2(hx - x, -205, w / 2 - 30);
+			c.beginPath();
+			c.moveTo(tx - 14, h / 2 - 3);
+			c.lineTo(tx, h / 2 + 20);
+			c.lineTo(tx + 14, h / 2 - 3);
+			c.fillStyle = "#fff";
+			c.fill();
+			c.lineWidth = 5;
+			c.strokeStyle = OUT$13;
+			c.stroke();
+			K$7.rr(c, -235, -h / 2, w, h, 26, "#fff", 5);
+			c.beginPath();
+			c.moveTo(tx - 11, h / 2 - 4);
+			c.lineTo(tx, h / 2 + 14);
+			c.lineTo(tx + 11, h / 2 - 4);
+			c.fill();
+			K$7.para(c, FOLDED, 0, -h / 2 + 15 + size * .6, size, 430, {
+				middle: false,
+				align: "center",
+				fill: OUT$13
+			});
+		});
+		c.restore();
+	}
 	var lastT = 0;
 	function render3d(c, S) {
+		const t = ui$6.t, dt = clamp$2(t - lastT, 0, .05);
+		lastT = t;
+		if (!town3d()) {
+			if (R) drop();
+			drawStreet(c, S);
+			foldNote(c, S, dt);
+			return;
+		}
 		if (!R && !failed && lost < 3) {
 			try {
 				R = setup();
@@ -87645,8 +87758,6 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (!R) failed = true;
 		}
 		if (!R) return drawStreet(c, S);
-		const t = ui$6.t, dt = clamp$2(t - lastT, 0, .05);
-		lastT = t;
 		if (ui$6.age < .05 && !R.fresh) {
 			R.swoop = R.cam ? .55 : 1;
 			R.fresh = true;
@@ -87661,6 +87772,27 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return drawStreet(c, S);
 		}
 		drawHud(c, S, overlay(c, S, t));
+		const now = performance.now(), gap = now - lastNow;
+		lastNow = now;
+		if (MAX$6.save.get("settings").town == null && meter.tick(gap)) fold();
+	}
+	/** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
+	var can = null;
+	function can3d() {
+		if (R) return true;
+		if (failed || lost >= 3) return false;
+		if (can == null) {
+			can = false;
+			try {
+				const gl = document.createElement("canvas").getContext("webgl");
+				can = !!gl;
+				const x = gl && gl.getExtension("WEBGL_lose_context");
+				if (x) x.loseContext();
+			} catch (e) {
+				can = false;
+			}
+		}
+		return can;
 	}
 	if (MAX$6.overworld && !off() && !MAX$6.headless) {
 		MAX$6.overworld.people.push(() => R ? POKE.map((q, w) => ({
@@ -87681,6 +87813,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			y: sy
 		};
 		Object.defineProperty(MAX$6.overworld, "three", { get: () => !!R });
+		MAX$6.overworld.can3d = can3d;
 	}
 	// src/ui/splash.js
 	(function() {
