@@ -240,7 +240,7 @@ async function look(browser, file, full) {
       window.setTimeout = (f, ms) => (ms > 20 ? 0 : st(f, ms));
     }, clock);
     // no splash: newer Chromium refuses sound without a press, and the splash would wait for one forever. Builds without a splash ignore it
-    await page.goto(pathToFileURL(file).href + '?splash=0');
+    await page.goto(pathToFileURL(file).href + '?splash=0&xmas=0'); // xmas=0: the Christmas season (MAX-141) is never part of the comparison
     Object.assign(
       pictures,
       await page.evaluate(

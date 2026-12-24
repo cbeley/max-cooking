@@ -282,7 +282,7 @@
     for (const [id, s] of springs) { const to = focus === id ? 1 : 0; s.v += (to - s.f) * 420 * dt; s.v *= Math.max(0, 1 - 20 * dt); s.f += s.v * dt; s.p = Math.max(0, s.p - dt * 6); if (ui.t - (s.seen || 0) > 2) springs.delete(id); }
     if (!focus && prev.length && ui.age > 0.05 && !usedMouse) { const f = prev.find((w) => w.o.first) || prev.find((w) => !w.o.disabled); if (f) focus = f.id; }
     if (wipe) { wipe.t += dt / 0.62; if (wipe.t >= 0.5 && !wipe.done) { wipe.done = true; wipe.fn(); } if (wipe.t >= 1) wipe = null; }
-    if (ui.screen === 'title' && !talking()) { if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
+    if (ui.screen === 'title' && !talking()) { if (MAX.xmas) MAX.xmas.update(); if ((idle += dt) > 25 && !wipe) { idle = 0; startDemo(); } }
     if (!ui.screen && g && g.mode !== 'pause') {
       if (ui.countdown > 0 && !wipe && !talking()) {
         if (ui.countdown > 2.15 && !ui.cardGo && !bot()) { ui.cardT += dt; ui.countdown = Math.max(CARD_HOLD, ui.countdown - dt); } else ui.countdown -= dt; // MAX-119: the shift card waits for a press
@@ -551,10 +551,11 @@
     });
   }
   SCREENS.title = (c) => {
-    rays(c, '#ff4f6d', '#ff6f5a', 580, 400); const t = ui.t;
+    rays(c, '#ff4f6d', '#ff6f5a', 580, 400); const t = ui.t, X = MAX.xmas; if (X) X.snow(c, 'back');
     FLOATERS.forEach((f, i) => { const a = (i / FLOATERS.length) * TAU + t * 0.1, x = 580 + Math.cos(a) * 505, y = 418 + Math.sin(a) * 352; at(c, x, y, Math.sin(t + i) * 0.3, 1, () => food(c, f, 0, 0, 112)); });
-    logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5)));
+    logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5))); if (X) X.snow(c, 'bank');
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
+    if (X) { X.snow(c, 'front'); X.sticker(c, 330, 112); } // MAX CHRISTMAS (src/ui/xmas): big flakes in front of the art, behind the buttons
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
     button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: ui.data.from !== 'oms', rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
     button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { first: ui.data.from === 'oms', rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });

@@ -230,6 +230,7 @@ export function loadGame(o = {}) {
   win.Math.random = seeded(o.noise || 12345);
   SCRIPT.runInContext(win);
   const MAX = win.MAX;
+  if (MAX.season) MAX.season.force(o.season || false); // MAX CHRISTMAS goes by the date; tests never do (MAX-141)
   MAX.headless = !o.reactions;
   MAX.manual = true;
   MAX.game.mode = 'title';
