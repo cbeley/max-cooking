@@ -79,7 +79,7 @@
   function begin() { if (!due('intro')) return false; const first = P.total() === 0; return open(['intro'], () => (first ? K.play({ world: 0, shift: 0 }) : K.go('players', { next: 'map' }))); }
   /** A shift is about to start. True = a scene plays first and then calls start. */
   function before(cfg, start) {
-    if (cfg.endless || silent()) return false; const key = cfg.shift === 2 ? `boss-${cfg.world}-in` : cfg.world || cfg.shift ? `${cfg.world}-${cfg.shift}-pre` : 'intro'; if (!due(key)) return false;
+    if (cfg.endless || cfg.daily || silent()) return false; const key = cfg.shift === 2 ? `boss-${cfg.world}-in` : cfg.world || cfg.shift ? `${cfg.world}-${cfg.shift}-pre` : 'intro'; if (!due(key)) return false;
     if (ui.screen === 'scene') { K.go('map'); return true; } // never two scenes in a row: look at the map in between
     return open([key], start);
   }

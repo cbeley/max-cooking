@@ -6,7 +6,7 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 3;
+  const VERSION = 4;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -15,6 +15,8 @@
     1: (s) => Object.assign({}, s, { version: 2, bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' } }),
     /** 3: choices have consequences (MAX-123). The story book gains picks, found, endings, cook and duels; a save mid-campaign stays on the canon road. */
     2: (s) => { const st = s.story && typeof s.story === 'object' && !Array.isArray(s.story) ? s.story : {}; return Object.assign({}, s, { version: 3, story: Object.assign({}, st, { picks: {}, found: {}, endings: {}, cook: {}, duels: {} }) }); },
+    /** 4: TODAY'S SPECIAL, the daily shift (MAX-048). No days played yet; nothing else moves. */
+    3: (s) => Object.assign({}, s, { version: 4, daily: { days: {}, stamps: 0 } }),
   };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
@@ -38,6 +40,7 @@
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
     story: { seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} }, // scenes played, people met (src/ui/story.js); choices (MAX-123): picks on this road, every option ever found, endings, kitchen facts, duels
+    daily: { days: {}, stamps: 0 },  // TODAY'S SPECIAL (MAX-048): 'YYYY-MM-DD' -> { s: best score, n: best stars, d: difficulty }, last 60 days; stamps = days ever played
     bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
@@ -65,6 +68,13 @@
     const b = obj(src) ? src : {};
     return { pts: table(b.pts, count), opened: table(b.opened, (v) => int(v, 0, 5)), found: table(b.found, flag), seat: word(b.seat) || '', looks: table(b.looks, (v) => word(v) || null), title: word(b.title) || '' };
   }
+  /** TODAY'S SPECIAL (MAX-048): days that look like dates, with a score, stars and a known difficulty; the newest 60. */
+  function cleanDaily(src) {
+    const b = obj(src) ? src : {}, days = {};
+    const keys = obj(b.days) ? own(b.days).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && obj(b.days[k])).sort().slice(-60) : [];
+    for (const k of keys) { const e = b.days[k]; days[k] = { s: num(e.s) && e.s >= 0 ? e.s : 0, n: int(e.n, 0, 3) || 0, d: /^(story|chill|cook|max)$/.test(e.d) ? e.d : 'story' }; }
+    return { days, stamps: Math.max(count(b.stamps) || 0, keys.length) };
+  }
   /** Any parsed save at the right version and epoch -> a complete, safe save object. */
   function clean(s, version, epoch) {
     const d = defaults(version, epoch);
@@ -80,6 +90,7 @@
     const t = obj(s.totals) ? s.totals : {}; d.totals = Object.assign(table(t, count), { serves: count(t.serves) || 0, maxes: count(t.maxes) || 0, shifts: count(t.shifts) || 0 });
     const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes), picks: table(st.picks, word), found: table(st.found, flag), endings: table(st.endings, flag), cook: table(st.cook, (v) => (num(v) ? v : word(v))), duels: table(st.duels, (v) => (/^(win|lose|skip)$/.test(v) ? v : null)) }); // ids are checked against the script by MAX.plot.tidy
     d.bonds = cleanBonds(s.bonds);
+    d.daily = cleanDaily(s.daily);
     return d;
   }
 
@@ -194,6 +205,17 @@
     /** Count a serve. Facts need an all-MAX plate (or any serve, for dishes with nothing to cook). Returns {recipe, fact} for new unlocks. */
     served(recipe, q, allMax) { if (!recipe || !MAX.RECIPES[recipe]) return {}; const fact = !data.facts[recipe] && (allMax || !P.hasCooked(recipe)); if (fact) data.facts[recipe] = 1; const first = !data.cook[recipe]; data.cook[recipe] = (data.cook[recipe] || 0) + 1; data.totals.serves++; if (q === 'max') data.totals.maxes++; if (first || fact) save.commit(); return { recipe: first, fact }; },
     endlessRank: (score) => { const i = data.endless.findIndex((e) => score > e.score); return i >= 0 ? i : data.endless.length < 10 ? data.endless.length : -1; },
+    /** TODAY'S SPECIAL (MAX-048). The best try of day `day` ('YYYY-MM-DD'), or null. */
+    daily: (day) => data.daily.days[day] || null,
+    stamps: () => data.daily.stamps,
+    /** Record a finished daily shift. Returns { newBest, stamp } (stamp: the first try of this day, which earns a stamp). Missing a day costs nothing. */
+    recordDaily(day, score, stars, difficulty) {
+      const was = data.daily.days[day], stamp = !was, newBest = !was || score > was.s;
+      data.daily.days[day] = { s: Math.max(score, was ? was.s : 0), n: Math.max(stars, was ? was.n : 0), d: newBest ? difficulty : was.d };
+      if (stamp) data.daily.stamps++;
+      const keys = Object.keys(data.daily.days).sort(); while (keys.length > 60) delete data.daily.days[keys.shift()];
+      data.totals.shifts++; save.commit(); return { newBest, stamp };
+    },
     addEndless(e) { data.endless.push(e); data.endless.sort((a, b) => b.score - a.score); data.endless.length = Math.min(10, data.endless.length); save.commit(); },
   });
 })();

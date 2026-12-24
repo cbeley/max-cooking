@@ -25,9 +25,9 @@ describe('the save, version 3', () => {
     expect(b.picks).toEqual({ goose: 'two' }); expect(b.cook).toEqual({ minnie: 1 }); expect(b.duels).toEqual({ brenda: 'win' }); expect(b.endings).toEqual({ late: 1 }); expect(b.found).toEqual({ 'biscuit.ate': 1 });
     expect(P.state(b).flags.biscuit).toBe('pocket');
   });
-  test('a real save store migrates v2 to v3 and writes it back', () => {
+  test('a real save store migrates v2 to the current version and writes it back', () => {
     const storage = makeStorage({ 'max-cooking-save': JSON.stringify({ version: 2, epoch: EPOCH, story: { seen: { intro: 1 }, met: {} } }) });
-    const M = loadGame({ storage }); expect(M.save.get('story').picks).toEqual({}); expect(JSON.parse(storage.getItem('max-cooking-save')).version).toBe(3);
+    const M = loadGame({ storage }); expect(M.save.get('story').picks).toEqual({}); expect(JSON.parse(storage.getItem('max-cooking-save')).version).toBe(M.save.VERSION);
   });
 });
 

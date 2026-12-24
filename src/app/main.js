@@ -46,6 +46,7 @@ import '../sim/mods.js';
 import '../sim/chefs.js'; // who each player cooks as, and their perks (MAX-085)
 import '../sim/levels.js';
 import './input.js';
+import '../sim/daily.js'; // TODAY'S SPECIAL, the daily shift's rules (MAX-048)
 import '../sim/goal.js'; // STORY's three dishes (MAX-144)
 import '../sim/sim.js';
 import '../sim/guide.js';
@@ -68,6 +69,7 @@ import '../ui/choice.js'; // the tickets of a story choice (MAX-123)
 import '../ui/vn.js';
 import '../ui/story.js';
 import '../ui/plates.js'; // STORY's three plates on the HUD (MAX-144)
+import '../ui/onemore.js'; // JUST ONE MORE SHIFT: today's special, the next goal, instant retry (MAX-048)
 import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)

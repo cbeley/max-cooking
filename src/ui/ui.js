@@ -199,6 +199,7 @@
   function finish() {
     const g = MAX.game, d = endT.d; endT = null; // MAX-120: the results come first, also after a boss; its scene plays when the player leaves them
     if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
+    if (g.daily && MAX.oneMore) { MAX.oneMore.finish(g, d); return; } // TODAY'S SPECIAL (MAX-048, src/ui/onemore.js): its own results, never the campaign's
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
     go('results', { score: d.score || 0, starsN: d.stars || 0, crown: d.stars === 3 && g.difficulty === 'max', stats: d.stats || {}, goals: g.dishGoal ? MAX.dishGoal.LABELS.slice() : (g.stars || []).slice(), world: g.world, shift: g.shift, players: g.players, newBest: rec.newBest, draft: rec.draft, head: headline(F.newspaper, d, g), rankName: rankName(F.ranks, d, g), boss: !!g.boss, bossHp: g.boss ? g.boss.hp : 1, mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0 });
@@ -236,7 +237,7 @@
   const CARD_HOLD = 2.3, GO_KEYS = new Set(['Space', 'Enter', 'NumpadEnter', 'KeyE']);
   function cardGo() { if (ui.cardGo || ui.cardT < 0.6) return; ui.cardGo = true; ui.countdown = Math.min(ui.countdown, CARD_HOLD); sfx('ui_ok'); }
   Object.defineProperty(ui, 'cardWaits', { get: () => !ui.screen && ui.countdown > 2.15 && !ui.cardGo });
-  const KEYS_OF = {};
+  const KEYS_OF = {}; let wantR = false;
   const NAV = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
   /** Returns true when the UI used the key. */
   function onKey(code) {
@@ -255,6 +256,7 @@
       if (code === 'Backspace') { d.slot = Math.max(0, d.slot - 1); focus = 'ini' + d.slot; return true; }
     }
     if (ui.screen === 'results' && ui.age < tallyEnd() && (code === 'Enter' || code === 'Space')) { ui.age = tallyEnd(); return true; }
+    if (code === 'KeyR' && (ui.screen === 'results' || ui.screen === 'pause')) { const r = prev.find((w) => w.id === (ui.screen === 'pause' ? 're' : d.endless ? 'again' : 'retry')); if (r) { activate(r); return true; } if (ui.screen === 'results' && !d.endless) { ui.age = tallyEnd(); wantR = true; return true; } } // one key, straight back in (MAX-048)
     if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true; // a screen that reads keys itself (src/ui/chefs.js; the overworld, MAX-126)
     if (NAV[code]) { moveFocus(NAV[code][0], NAV[code][1]); return true; }
     if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { if (!focus) moveFocus(0, 1); activate(prev.find((w) => w.id === focus)); return true; }
@@ -713,13 +715,14 @@
     statRows(c, d.stats, 900, 496, t - (win ? 2.2 : 0.3));
     if (d.mercy && t > 0.9) { const n = ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[w.id]) || {}).name || 'The boss'; at(c, 1200, 714, -0.015, backOut((t - 0.9) / 0.3), () => { rr(c, -330, -25, 660, 50, 14, C.lime, 5); txt(c, n + ' is filling up! Appetite -' + d.mercy + '% next time', 0, 1, 23, { body: true, max: 630 }); }); }
     const ready = t > tallyEnd() - 0.3, next = d.shift < 2 ? { world: d.world, shift: d.shift + 1 } : d.world < 4 ? { world: d.world + 1, shift: 0 } : null;
-    if (ready && win) { button(c, 'next', d.draft ? 'CONTINUE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (next ? play(next) : go('map')), next) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({ world: d.world, shift: d.shift })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
+    if (ready && win) { button(c, 'next', d.draft ? 'CONTINUE' : next ? 'NEXT SHIFT' : 'MAP', 1384, 806, 350, 100, C.pink, { first: true, delay: tallyEnd() - 0.3, fn: onward(d, () => (next ? play(next) : go('map')), next) }); button(c, 'retry', 'RETRY', 1082, 806, 190, 84, C.orange, { sub: 'or press R', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) }); button(c, 'map', 'MAP', 900, 806, 130, 84, C.purple, { fn: onward(d, () => go('map')) }); }
     if (ready && !win) { // two big ways straight back in; CHILL carries on with what the boss has already eaten
-      button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, right now', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) });
+      button(c, 'retry', 'RETRY', 1002, 806, 296, 112, C.orange, { first: true, sub: 'Same again, now. Or press R', fn: onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true })) });
       button(c, 'chill', 'TAKE IT EASIER', 1368, 806, 364, 112, DIFFS[1].col, { sub: d.boss ? 'CHILL: the boss stays this full' : 'CHILL: nobody walks out', fn: onward(d, () => { setDiff('chill'); play({ world: d.world, shift: d.shift, bossHp: d.boss ? d.bossHp : 1 }, { quick: true }); }) });
       button(c, 'map', 'MAP', 740, 856, 140, 62, C.purple, { fn: onward(d, () => go('map')) });
     }
     if (ready) diffButton(c, win ? 440 : 400, 850, win ? 380 : 340, 80);
+    if (wantR) { wantR = false; onward(d, () => play({ world: d.world, shift: d.shift }, { quick: true }))(); } // R before the tally was done (MAX-048)
   };
   const STAT = [['served', 'Served'], ['bestCombo', 'Best streak'], ['dish_max', 'MAX dishes'], ['dish_perfect', 'Perfect dishes'], ['lost', 'Walked out'], ['burnt', 'Burnt'], ['tricks', 'Trick shots'], ['crits', 'Chop crits']];
   function statRows(c, st, x, y, t) { const used = new Set(), rows = []; for (const [k, l] of STAT) if (typeof st[k] === 'number' && !used.has(l)) { used.add(l); rows.push([l, st[k]]); } rows.slice(0, 8).forEach(([l, v], i) => { const a = clamp((t - i * 0.08) / 0.2, 0, 1); if (!a) return; c.globalAlpha = a; const px = x + (i % 2) * 320, py = y + ((i / 2) | 0) * 52; rr(c, px, py - 22, 290, 44, 12, 'rgba(255,138,31,.2)'); txt(c, l, px + 16, py, 23, { body: true, align: 'left', max: 170 }); txt(c, Math.round(v).toLocaleString(), px + 276, py, 28, { align: 'right', max: 100 }); c.globalAlpha = 1; }); }

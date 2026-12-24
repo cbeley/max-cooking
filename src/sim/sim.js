@@ -633,7 +633,7 @@
 
   // ---- Shift lifecycle -----------------------------------------------------------------------------------
   MAX.startShift = function (opts) {
-    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'chill'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.bossHp = opts.bossHp || 1; b.upgrades = (opts.upgrades || []).slice();
+    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'chill'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.bossHp = opts.bossHp || 1; b.daily = opts.daily || null; /* TODAY'S SPECIAL (MAX-048): the day's key */ b.upgrades = (opts.upgrades || []).slice();
     for (const id of b.upgrades) { const u = MAX.UPGRADES && MAX.UPGRADES[id]; if (u) { try { u.apply(b.mods); } catch (e) { console.error('[upgrade ' + id + ']', e); } } }
     const lv = MAX.buildLevel(b.world, b.shift, b.endless, b.players); b.level = lv; b.worldId = lv.worldId; b.seed = opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0); b.rng = makeRng(b.seed);
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
