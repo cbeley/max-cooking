@@ -84,9 +84,9 @@
       });
     });
     // the bark of whoever was picked last, in a bubble over their card
-    const b = d.bark; if (b && t - b.t < 2.6) { const x = Math.min(1400, Math.max(200, X(b.id))), a = Math.min(1, (t - b.t) * 8) * Math.min(1, (2.6 - (t - b.t)) * 4); c.globalAlpha = Math.max(0, a); at(c, x, CARD.y + 232, 0, 0.9 + 0.1 * a, () => { rr(c, -190, -34, 380, 68, 30, '#fff', 5); c.beginPath(); c.moveTo(-14, 32); c.lineTo(0, 56); c.lineTo(14, 32); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.fillStyle = '#fff'; c.fillRect(-16, 26, 32, 8); para(c, b.text, 0, 0, 24, 350, { lines: 2, middle: true }); }); c.globalAlpha = 1; }
+    const b = d.bark; if (b && t - b.t < 2.6) { const x = Math.min(1400, Math.max(200, X(b.id))), a = Math.min(1, (t - b.t) * 8) * Math.min(1, (2.6 - (t - b.t)) * 4); c.globalAlpha = Math.max(0, a); at(c, x, CARD.y + CARD.h + 40, 0, 0.9 + 0.1 * a, () => { rr(c, -190, -30, 380, 60, 28, '#fff', 5); c.beginPath(); c.moveTo(-14, -28); c.lineTo(0, -50); c.lineTo(14, -28); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); c.fillStyle = '#fff'; c.fillRect(-16, -32, 32, 8); para(c, b.text, 0, 0, 24, 350, { lines: 2, middle: true }); }); c.globalAlpha = 1; }
     const hint = two ? 'P1: A / D, then SPACE      P2: ← / →, then ENTER' : 'Arrows to choose, ENTER to cook';
-    txt(c, hint, 800, 752, 26, { max: 1000 });
+    if (!(b && t - b.t < 2.6)) txt(c, hint, 800, 752, 26, { max: 1000 }); // the bark below its card takes the hint's place for a moment
     button(c, 'back', 'BACK', 190, 830, 220, 72, C.purple, { fn: BACK.chefs });
     button(c, 'go', d.next ? "LET'S COOK!" : 'DONE', 800, 830, 380, 86, C.pink, { first: true, fn: () => { d.ready[0] = d.ready[1] = true; sfx('ui_ok'); d.done = ui.t - 1; } });
   };

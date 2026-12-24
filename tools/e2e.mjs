@@ -378,7 +378,7 @@ if (padPg) await padPg.close();
   await step('difficulty: the title button', async () => { await cycle('title', 575, 826); });
   await step('settings: difficulty, help arrows and boss chatter switches', async () => {
     await click(p, 1330, 676); await waitFor(p, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await p.waitForTimeout(600); await snap(p, '16-settings');
-    await cycle('settings', 990, 620);
+    await cycle('settings', 990, 660); // below the chef row (MAX-085)
     for (const [k, y] of [['arrows', 442], ['barks', 494]]) { await click(p, 1065, y); must((await setting(k)) === false, k + ' did not switch off'); }
     const kept = await p.evaluate(() => JSON.parse(localStorage.getItem(MAX.save.KEY)).settings); must(kept.arrows === false && kept.barks === false, 'not saved ' + JSON.stringify(kept));
     await click(p, 1065, 442); must((await setting('arrows')) === true, 'arrows did not switch on again');
