@@ -80,7 +80,7 @@
       if (!wp || wp !== it) return setDown();
       let wait = null, idle = false, mate = null;
       for (const k of missing) {
-        const c = cooking(k); if (c) { if (c.item.p >= greed) return go(c, 'PULL IT!'); if (c.item.p > 0.6 || help) wait = wait || { st: c, act: 'wait', text: 'WAIT FOR IT...' }; continue; }
+        const c = cooking(k); if (c) { if (c.item.p >= greed) return go(c, 'PULL IT!'); if (c.item.p > 0.6 || help || g.dishGoal) wait = wait || { st: c, act: 'wait', text: 'WAIT FOR IT...' }; continue; }
         const s = near((q) => doneKey(q) === k && !COOKERS[q.type]); if (s) return go(s, 'ADD ' + name(s.item.ing), 'grab', k);
         const w = split(k); if (!w.steps.length) return go(near((q) => q.type === 'crate' && q.ing === w.ing), 'ADD ' + name(w.ing), 'grab', k);
         if (taken(k)) mate = mate || near((q) => q.type === (w.steps[w.steps.length - 1] === 'chopped' ? 'board' : w.steps[w.steps.length - 1])); else idle = true;

@@ -213,7 +213,7 @@
     const c0 = Math.floor((ch.x - OX) / T), r0 = Math.floor((ch.y - OY) / T);
     for (let r = r0 - 2; r <= r0 + 2; r++) for (let c = c0 - 2; c <= c0 + 2; c++) {
       const st = at(c, r); if (!st || st.type === 'belt' || hooked(st)) continue;
-      const gap = rectGap(st, px, py); if (gap > reach || rectGap(st, ch.x, ch.y) > 52 * g.mods.reach) continue;
+      const gap = rectGap(st, px, py); if (gap > reach || rectGap(st, ch.x, ch.y) > 52 * g.mods.reach * (g.dishGoal ? REACH_STORY : 1)) continue;
       const usable = ch.item ? !!accepts(st, ch.item) : canTake(st), chop = st.type === 'board' && st.fire <= 0 && choppable(st.item);
       const s = gap + hyp(px - st.x, py - st.y) * 0.45 - (usable ? 24 : 0) - (st === ch.target ? 7 : 0);
       if (s < bs) { bs = s; best = st; ok = usable; }
@@ -234,11 +234,19 @@
       const l = ch.loose; g.items.splice(g.items.indexOf(l), 1); ch.item = l.item; ch.loose = null;
       MAX.emit('grab', { x: l.x, y: l.y, id: ch.id, kind: l.item.kind, ing: l.item.ing, from: 'floor' }); return true;
     }
-    if (ch.target && ch.targetOk) { const it = take(ch.target, ch); if (it) { ch.item = it; return true; } }
+    const st = ch.target && ch.targetOk ? ch.target : g.dishGoal ? beside(ch, (q) => canTake(q)) : null; // STORY: facing away still works (MAX-145)
+    if (st) { const it = take(st, ch); if (it) { ch.item = it; return true; } }
     return false;
   }
+  /** STORY (MAX-145): a station right beside the chef, in any direction, that ok(station) likes; the nearest. */
+  function beside(ch, ok) {
+    let best = null, bd = 52 * g.mods.reach * REACH_STORY;
+    for (const st of g.stations) { if (st.type === 'belt' || hooked(st)) continue; const d = rectGap(st, ch.x, ch.y); if (d < bd && ok(st)) { bd = d; best = st; } }
+    return best;
+  }
+  const USEFUL = { cook: 1, combine: 1, scoop: 1, pull: 1, crate: 1, plateup: 1, serve: 1, merge: 1 }; // never 'put' or 'trash' by accident
   function tryPlace(ch) {
-    const st = ch.target; if (!st || !ch.targetOk) return false;
+    const st = ch.target && ch.targetOk ? ch.target : g.dishGoal ? beside(ch, (q) => USEFUL[accepts(q, ch.item)] && (accepts(q, ch.item) !== 'serve' || wants(ch.item.dish))) : null; if (!st) return false;
     const item = ch.item, res = place(st, item, ch, false); if (!res) return false;
     ch.item = res.hand;
     if (!res.hand && st.item === item && (st.type === 'counter' || st.type === 'board')) ch.undo = { st, item };
@@ -566,6 +574,7 @@
   }
 
   // ---- Customers --------------------------------------------------------------------------------------
+  const REACH_STORY = 1.25; // STORY (MAX-145): a press from a step away still reaches the station, instead of dropping what you hold
   const STORY_GAP = 2.5, GOAL_BEAT = 0.9; // GOAL_BEAT: the last dish gets its cheer before ALL SERVED! // STORY: the second order comes a moment after the first, and a free spot on the board fills at once
   const SLOTS = 6, slotX = (i) => OX + ((i + 0.5) * COLS * T) / SLOTS;
   const FALLBACK_FOLK = ['a', 'b', 'c', 'd'];
@@ -575,7 +584,7 @@
     if (!st) return open; const easy = open.filter((id) => MAX.RECIPES[id].tier <= st.tier); return easy.length ? easy : open;
   }
   function nextOrder() {
-    const open = unlocked(); let fresh = null; for (const id of open) if (g.menu.indexOf(id) < 0) { g.menu.push(id); g.bag.push(id, id); if (g.t > 1) { MAX.emit('newrecipe', { recipe: id }); fresh = id; } }
+    const open = unlocked(); let fresh = null; for (const id of open) if (g.menu.indexOf(id) < 0) { g.menu.push(id); g.bag.push(id, id); if (g.t > 1) { MAX.emit('newrecipe', { recipe: id }); if (!fresh || MAX.RECIPES[id].parts.length < MAX.RECIPES[fresh].parts.length) fresh = id; } } // STORY orders the smallest new dish (MAX-145)
     if (fresh && g.dishGoal) { g.bag.splice(g.bag.indexOf(fresh), 1); return fresh; } // STORY: a dish that just joined the menu is the very next order
     if (!g.bag.length) g.bag = open.slice();
     const live = (id) => g.customers.reduce((n, c) => n + (c.recipe === id && c.state !== 'leave' && c.state !== 'angry' && c.state !== 'eat' ? 1 : 0), 0);

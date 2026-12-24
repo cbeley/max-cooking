@@ -118,7 +118,7 @@
         b.orderT = 0.9; const recs = g.level.recipes; let id; const leg = recs.find((r) => MAX.RECIPES[r].legendary);
         const easy = g.diff.story; // STORY: no legendary dish, and only the simple ones
         if (leg && !easy && b.hp < 0.5 && !b.legend) { id = leg; b.legend = true; MAX.emit('boss_legend', { recipe: id }); }
-        else { const early = b.t < 25, open = recs.filter((r) => r !== leg && (MAX.RECIPES[r].tier < 3 || (!early && !easy)) && !mine.some((c) => c.recipe === r)), quick = g.dishGoal ? open.filter((r) => MAX.RECIPES[r].tier === 1) : null; id = pick(g, quick && quick.length ? quick : open); } // STORY: three quick dishes (MAX-144)
+        else { const early = b.t < 25, open = recs.filter((r) => r !== leg && (MAX.RECIPES[r].tier < 3 || (!early && !easy)) && !mine.some((c) => c.recipe === r)); id = pick(g, open); }
         if (g.menu.indexOf(id) < 0) g.menu.push(id);
         const slots = [1, 4, 0, 5].filter((s) => !mine.some((c) => c.slot === s)), slot = slots[0], p = S.patienceFor(id) * (id === leg ? 1.3 : 1);
         const c = { uid: S.uid(), type: 'boss', recipe: id, slot, x: S.slotX(slot), y: 254, tx: S.slotX(slot), state: 'wait', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: 0, walk: 0, boss: true }; g.customers.push(c);

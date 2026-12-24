@@ -115,6 +115,51 @@ describe('STORY: serve 3 dishes', () => {
     expect(fresh).toContain(k.events('customer_in').at(-1).recipe);
   });
 
+  test('a forgiving tap (MAX-145): beside the stove but facing away, the plate still picks up the food instead of landing on the floor', () => {
+    const k = story(),
+      ch = k.chef,
+      SIDES = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    let s = null,
+      spot = null;
+    for (const g of k.g.stations.filter((q) => q.type === 'grill'))
+      for (const d of SIDES.filter(([dx, dy]) => !k.S.isSolid(g.col + dx, g.row + dy))) {
+        if (spot) break;
+        Object.assign(ch, { x: g.x + d[0] * 68, y: g.y + d[1] * 68, fx: d[0], fy: d[1], vx: 0, vy: 0, item: k.S.newPlate(), target: null });
+        k.run(0.2);
+        if (!ch.target) [s, spot] = [g, d];
+      }
+    expect(spot, 'a spot beside a grill facing away from everything').toBeTruthy();
+    s.item = k.food('beef', 'grill', 'max');
+    s.item.cooker = 'grill';
+    k.tap('grab');
+    expect(ch.item.kind).toBe('plate');
+    expect(ch.item.parts.map(k.S.key)).toEqual(['beef.grill']);
+    expect(k.g.items.length, 'nothing on the floor').toBe(0);
+    const c = openKitchen({ difficulty: 'cook' }),
+      t = c.g.stations.find((q) => q.col === s.col && q.row === s.row);
+    t.item = c.food('beef', 'grill', 'max');
+    t.item.cooker = 'grill';
+    Object.assign(c.chef, { x: t.x + spot[0] * 68, y: t.y + spot[1] * 68, fx: spot[0], fy: spot[1], vx: 0, vy: 0, item: c.S.newPlate(), target: null });
+    c.run(0.2);
+    c.tap('grab');
+    expect(c.chef.item, 'COOK: the plate goes down where you face, as always').toBe(null);
+  });
+
+  test('when two dishes join the menu at once, the smaller one is the next order (MAX-145)', () => {
+    const k = story({ world: 4, shift: 1, customers: true });
+    k.run(3);
+    const c = live(k.g)[0];
+    k.standAt('pass');
+    k.chef.item = k.dish(c.recipe, 'good');
+    k.tap('grab');
+    k.run(3);
+    const fresh = k.events('newrecipe').map((e) => e.recipe),
+      next = k.events('customer_in').at(-1).recipe,
+      size = (id) => k.MAX.RECIPES[id].parts.length;
+    expect(fresh.length).toBeGreaterThan(1);
+    expect(size(next)).toBe(Math.min(...fresh.map(size)));
+  });
+
   test('a cooker runs faster on STORY, and only there', () => {
     const time = (difficulty) => {
       const k = openKitchen({ difficulty }),
@@ -125,7 +170,7 @@ describe('STORY: serve 3 dishes', () => {
   });
 });
 
-describe('STORY bosses: three of their simplest dishes, then the finishing move', () => {
+describe('STORY bosses: three of their dishes, then the finishing move', () => {
   test('each dish fills a third of the appetite, the third one wins, stars from the cooking', () => {
     const k = story({ shift: 2 });
     k.run(2);
@@ -135,7 +180,7 @@ describe('STORY bosses: three of their simplest dishes, then the finishing move'
     for (let i = 0; i < 3; i++) {
       k.until(() => wants().length > 0, 5, 'an order from the boss');
       expect(wants().length).toBeLessThanOrEqual(2);
-      for (const c of wants()) expect(k.MAX.RECIPES[c.recipe].tier, c.recipe).toBe(1);
+      for (const c of wants()) expect(k.MAX.RECIPES[c.recipe].legendary, c.recipe).toBeFalsy(); // its usual dishes (MAX-145: the richer ones are back), never the legendary one
       k.standAt('pass');
       k.chef.item = k.dish(wants()[0].recipe, i ? 'good' : 'perfect');
       k.tap('grab');
