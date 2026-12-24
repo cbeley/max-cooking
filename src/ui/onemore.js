@@ -33,6 +33,40 @@
       if (got && pop > 0.01) at(c, sx, y + 18, -0.2 + i * 0.07, pop, () => { c.fillStyle = C.pink; c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); star(c, 0, 0, 18, C.yellow, 4); });
     }
   }
+  // ================= TOPPERS (MAX-150): a full stamp card (7 days, any 7) earns something to wear on top of your chef's hat =================
+  const TOPPERS = [
+    { id: 'cherry', name: 'CHERRY ON TOP' }, { id: 'candle', name: 'BIRTHDAY CANDLE' },
+    { id: 'star', name: 'GOLD STAR' }, { id: 'propeller', name: 'PROPELLER' },
+  ];
+  const earned = () => Math.min(TOPPERS.length, Math.floor(P.stamps() / 7));
+  const owned = (id) => TOPPERS.findIndex((q) => q.id === id) < earned();
+  const worn = () => (owned(P.wear()) ? P.wear() : '');
+  /** Where each chef's hat ends (feet at 0,0; measured from the art): [top y, x shift when side-on]. */
+  const TOP = [[-135, 0], [-124, 7], [-114, 10], [-104, -12]];
+  /** One topper, standing on 0,0, about 40 tall at size 1. */
+  function topper(c, id, t, k = 1) {
+    c.save(); c.scale(k, k); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = OUT; c.lineWidth = 4;
+    if (id === 'cherry') { c.beginPath(); c.moveTo(0, -18); c.quadraticCurveTo(4, -34, 14, -40); c.lineWidth = 4; c.stroke(); c.fillStyle = '#e8283c'; c.beginPath(); c.arc(0, -11, 12, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#ff9a9a'; c.beginPath(); c.arc(-4, -15, 3.5, 0, Math.PI * 2); c.fill(); }
+    else if (id === 'candle') { rr(c, -6, -34, 12, 34, 4, '#7fd4ff', 4); c.strokeStyle = '#fff'; c.lineWidth = 3; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-5, -6 - i * 10); c.lineTo(5, -12 - i * 10); c.stroke(); } const f = 1 + Math.sin(t * 13) * 0.12; c.save(); c.translate(0, -36); c.scale(f, 2 - f); c.fillStyle = '#ffd42e'; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -18); c.quadraticCurveTo(9, -4, 0, 0); c.quadraticCurveTo(-9, -4, 0, -18); c.fill(); c.stroke(); c.restore(); }
+    else if (id === 'star') { const b = Math.sin(t * 5) * 4; c.beginPath(); for (let i = 0; i < 4; i++) { c.lineTo(i % 2 ? 4 : -4, -i * 5); } c.lineWidth = 3; c.stroke(); star(c, 0, -26 + b, 15, C.yellow, 4); }
+    else if (id === 'propeller') { c.fillStyle = '#2f6ef0'; c.beginPath(); c.arc(0, 0, 13, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -13); c.lineTo(0, -22); c.lineWidth = 3; c.stroke(); const w = Math.cos(t * 18) * 22; c.fillStyle = '#ff3c5a'; c.beginPath(); c.ellipse(w / 2, -23, Math.abs(w / 2) + 1, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#ffd42e'; c.beginPath(); c.ellipse(-w / 2, -23, Math.abs(w / 2) + 1, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  /** The kitchen (src/render/render.js): the topper on chef h, drawn right after the chef, in the chef's own space. */
+  function onChef(c, h, t) {
+    const id = worn(); if (!id || !h) return; const k = h.cook == null ? h.id : h.cook, [y, dx] = TOP[k & 3], side = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : 0;
+    c.save(); c.translate(dx * side, y + 3 + (h.moving ? Math.abs(Math.sin(h.walk || 0)) * -3 : 0)); c.rotate((h.moving ? -side * 0.15 : 0) + Math.sin(t * 2.2) * 0.04); topper(c, id, t, 0.9); c.restore();
+  }
+  /** The TOPPERS box: the ones earned can be worn (press again to take it off); the rest are locked. */
+  function shelf(c, x, y) {
+    rr(c, x - 185, y - 62, 370, 124, 18, '#fff7e6', 5); txt(c, 'TOPPERS', x - 160, y - 38, 22, { align: 'left', fill: OUT, lw: 0 }); txt(c, earned() + ' / ' + TOPPERS.length, x + 160, y - 38, 20, { align: 'right', body: true, fill: OUT, lw: 0 });
+    TOPPERS.forEach((q, i) => {
+      const sx = x - 132 + i * 88, has = i < earned(), on = worn() === q.id, s = K.hit('top' + i, sx - 38, y - 22, 76, 78, { disabled: !has, fn: () => { P.setWear(on ? '' : q.id); sfx(on ? 'ui_back' : 'stamp'); K.toast(on ? 'TOPPER OFF' : q.name + '!', on ? 'Plain hat it is' : 'Look up in the kitchen'); } });
+      rr(c, sx - 36, y - 20, 72, 72, 14, on ? C.yellow : K.focus() === 'top' + i ? '#ffe08a' : '#fff', 4);
+      if (has) at(c, sx, y + 42, 0, 1 + s.f * 0.1, () => topper(c, q.id, ui.t, q.id === 'candle' ? 0.82 : 1.05)); else txt(c, '?', sx, y + 17, 34, { fill: '#d9c7b0', lw: 0 });
+    });
+  }
+
   SCREENS.daily = (c) => {
     const d = today(), w = WORLDS[d.world], best = P.daily(d.key);
     rays(c, w.a, w.b, 800, 450); heading(c, "TODAY'S SPECIAL", d.name + ' - the same shift for everybody today');
@@ -46,8 +80,8 @@
     });
     txt(c, best ? 'Your best today: ' + best.s.toLocaleString() + ' on ' + DNAME[best.d] : 'Not cooked yet today. Any result earns a stamp.', 800, 486, 26, { body: true, fill: OUT, lw: 0, max: 1000 });
     if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : '#d9c7b0', 4);
-    stamps(c, 800, 590, P.stamps(), false);
-    button(c, 'cook', "COOK TODAY'S SPECIAL", 1100, 786, 500, 110, C.pink, { first: true, size: 36, fn: () => play(shiftOf(d)) });
+    stamps(c, 615, 590, P.stamps(), false); shelf(c, 1150, 590);
+    button(c, 'cook', "COOK TODAY'S SPECIAL", 1120, 786, 460, 110, C.pink, { first: true, size: 36, fn: () => play(shiftOf(d)) });
     button(c, 'back', 'BACK', 380, 786, 200, 84, C.purple, { fn: () => go('title') });
     diffButton(c, 680, 786, 320, 92);
   };
@@ -66,8 +100,16 @@
     txt(c, Math.round(r.score * easeOut(t / 1.1)).toLocaleString(), 800, 250, 104, { fill: C.yellow, max: 800 });
     for (let i = 0; i < 3; i++) { const x = 800 + (i - 1) * 110, got = i < r.stars && t > 0.9 + i * 0.25; star(c, x, 350, 40, got ? C.yellow : '#d9c7b0', 8); }
     txt(c, r.best ? 'Best today: ' + r.best.s.toLocaleString() + '. A new special tomorrow.' : 'A new special tomorrow.', 800, 420, 26, { body: true, fill: OUT, lw: 0, max: 900 });
-    stamps(c, 800, 540, P.stamps(), r.stamp);
-    if (r.stamp && t > 1.3) at(c, 1180, 470, 0.12, backOut(clamp((t - 1.3) / 0.3, 0, 1)), () => { rr(c, -86, -24, 172, 48, 12, C.pink, 5); txt(c, 'STAMPED!', 0, 0, 24, { max: 160 }); });
+    stamps(c, 800, 526, P.stamps(), r.stamp);
+    if (t > 1.6) { // MAX-150: what the card is for
+      const n = P.stamps(), e = earned(), fresh = r.stamp && n % 7 === 0 && n > 0 && n / 7 <= TOPPERS.length, q = TOPPERS[e - 1], nx = TOPPERS[e], k = backOut(clamp((t - 1.6) / 0.3, 0, 1));
+      at(c, 800, 636, 0, k, () => {
+        if (fresh) { if (r.wore !== q.id) { r.wore = q.id; P.setWear(q.id); MAX.fx.burst('confetti', 800, 640, { n: 50 }); sfx('star', { n: 2 }); } rr(c, -330, -28, 660, 56, 16, C.pink, 5); txt(c, 'CARD FULL! NEW TOPPER: ' + q.name, -20, 0, 26, { max: 560 }); at(c, 290, 22, 0, 1, () => topper(c, q.id, ui.t, 1.1)); }
+        else if (nx) { txt(c, (7 - (n % 7)) + (7 - (n % 7) === 1 ? ' more day' : ' more days') + ' (any days) to fill the card and win the ' + nx.name, 0, 0, 24, { body: true, fill: OUT, lw: 0, max: 900 }); }
+        else txt(c, 'Every topper is yours. Wear them in style.', 0, 0, 24, { body: true, fill: OUT, lw: 0, max: 900 });
+      });
+    }
+    if (r.stamp && t > 1.3) at(c, 1180, 456, 0.12, backOut(clamp((t - 1.3) / 0.3, 0, 1)), () => { rr(c, -86, -24, 172, 48, 12, C.pink, 5); txt(c, 'STAMPED!', 0, 0, 24, { max: 160 }); });
     button(c, 'again', 'AGAIN', 1000, 776, 380, 110, C.pink, { first: true, sub: 'or press R', size: 46, fn: () => play(r.cfg, { quick: true }) });
     button(c, 'title', 'TITLE', 560, 776, 260, 90, C.purple, { fn: () => go('title') });
   };
@@ -111,5 +153,5 @@
   }
   requestAnimationFrame(tick);
 
-  MAX.oneMore = { finish, goals, today };
+  MAX.oneMore = { finish, goals, today, TOPPERS, earned, worn, topper, onChef };
 })();
