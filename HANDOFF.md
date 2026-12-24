@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped STORY = three dishes, no clock (MAX-144) and STORY for a slow player (MAX-145). e2e 43/43, campaign OK on COOK and STORY.
 - 2026-12-24: Shipped FIVE STOVE STREET (MAX-126): the map is a walkable street. e2e 42/42, campaign OK.
 - 2026-12-24: Shipped the reunion concert THE ENCORE (MAX-071): song 'Save Me a Seat' and a one-button show after the ending. e2e 41/41, audio-e2e at 3 rates.
 - 2026-12-24: Shipped choose your chef (MAX-085): Baron and Bandit are playable. e2e 40/40.

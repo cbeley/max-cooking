@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "511",
+   "value": "523",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "528",
+   "value": "538",
    "label": "story points done",
-   "small": "of 678 on the board"
+   "small": "of 680 on the board"
   },
   {
-   "value": "108",
+   "value": "110",
    "label": "issues closed",
-   "small": "37 still open"
+   "small": "36 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1057,
+   "cook": 1128,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 85,
-    "commits": 15,
-    "last": "Merge FIVE STOVE STREET: the walkable overworld (MAX-126)",
+    "mins": 156,
+    "commits": 27,
+    "last": "Merge STORY for a slow player (MAX-145)",
     "napAfter": null
    }
   ]
