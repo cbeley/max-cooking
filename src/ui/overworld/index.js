@@ -34,7 +34,8 @@ const open = (p) => P.unlocked(p.w, p.s);
 const askers = [];
 let crowd = [];
 function people() {
-  const out = []; for (const f of askers) for (const p of [].concat(f() || [])) { const dir = p.x > 800 ? -1 : 1; for (let k = 0; k < 16 && out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60); k++) p.x += dir * 100; out.push(p); } // two in one place stand side by side
+  const out = [], free = (p) => !out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60) && !(sign && Math.abs(sign.x - p.x) < 140 && Math.abs(sign.y - p.y) < 80);
+  for (const f of askers) for (const p of [].concat(f() || [])) { const dir = p.x > 800 ? -1 : 1; for (let k = 0; k < 16 && !free(p); k++) p.x += dir * 100; out.push(p); } // two in one place stand side by side, and nobody stands in front of the signpost (MAX-146)
   return out.concat(strollers);
 }
 // Passers-by: customers out for a walk. They stroll the park, stop when bumped and say something.

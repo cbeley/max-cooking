@@ -12,7 +12,7 @@ The map screen is one street on one screen: the five kitchens in a row (diner, n
 
 ## Slow players: walk about
 - Arrows / WASD / stick / D-pad walk. Mouse: click the ground to walk there, a plate to go and cook it, a person to go and talk.
-- Help is always on: a bouncing arrow over the next plate (or over the friend who is in the way), a signpost in the park pointing at the next shift (a click on it is the auto-walk), and a key prompt over Max's head that says what ENTER will do.
+- Help is always on: a bouncing arrow over the next plate (or over the friend who is in the way), a signpost in the park pointing at the next shift (a click on it is the auto-walk), and a key prompt over Max's head that says what ENTER will do. Nobody who stands still stands in front of the signpost, and it is drawn by depth, so strollers pass behind it.
 
 ## People in the street
 Any file can add people: `MAX.overworld.people.push(() => person | [persons] | null)`, person `{ id, who, x, y, block, say, badge, fn, lines, shade }`.
@@ -31,4 +31,6 @@ No sim change. Bots and the attract mode never meet anybody (the people function
 - **Camera.** It sits behind and above Max at a tilt, lags behind him, pulls back and leans while he runs, and dives at the door he hops into. It swoops in from the sky when the street opens (a smaller swoop back from a shift). With reduced motion there is no swoop, lean or spin.
 - **Districts.** Each kitchen's block has its own pavement colour, kerb and props, plus one silly thing to walk into: a milkshake, a noodle cat, a piñata, Nonna's sauce pot and a tiny rocket (`props.js` `POKE`). They are ordinary overworld people with `lines`, added only while the 3D town draws.
 - **Fallback.** No WebGL, a failed shader, a lost context (three tries), or `?ow=2d` in the URL all give the 2D street. Headless tests always get the 2D street.
+- **Settings > Town: 3D / 2D (MAX-146).** Saved as `settings.town` (`'3d'`, `'2d'`, or unset). The row shows only where the 3D town can draw at all (`MAX.overworld.can3d()`), so a browser without WebGL sees the same Settings as before.
+- **Too slow? It folds flat.** While the town is unset (nobody picked), `slow.js` watches the time between frames: smoothed over 40 ms (under 25 a second) for about 3 s in a row, and the town folds to 2D for good (`settings.town = '2d'`). Max says so once, in a bubble: the computer was huffing and puffing, and Settings, then Town brings 3D back. Somebody who picks 3D in Settings keeps it, slow or not. Stalls (a screen change, a hidden tab) and the first half second after one do not count. In WebKit's software GL in the container, with other tests running, the town drew 23 frames a second and folded; the 2D street drew 35.
 - **Mouse and tests.** Plates and people get click areas at their projected positions, and a ground click is unprojected onto the street. `MAX.overworld.screenOf(x, y, h)` gives the screen point of a street point (identity in 2D), and `MAX.overworld.groundOf(sx, sy)` goes the other way. `tools/e2e.mjs` clicks through `screenOf`, so it works on either renderer. `MAX.overworld.three` is true while the 3D town draws.

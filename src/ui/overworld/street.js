@@ -96,9 +96,11 @@ export function drawStreet(c, model) {
     stop(c, p, { open: S.open(p), next: p === n, on: Wk.standing(S.me) === p || hover === p, stars: P.stars(p.w, p.s), crown: P.crown(p.w, p.s), t });
   }
   // the signpost in the park, beside where Max came out, always pointing at the next shift; a click on it is the auto-walk
-  if (S.sign) { const lit = focusId === 'sign'; hit('sign', S.sign.x - 90, S.sign.y - 110, 180, 110, { fn: S.goNext }); signpost(c, S.sign.x, S.sign.y, S.label(n.w, n.s), n.x >= S.sign.x, t, lit); }
+  if (S.sign) hit('sign', S.sign.x - 90, S.sign.y - 110, 180, 110, { fn: S.goNext });
+  // (drawn with everybody, by depth: it stands at the front of the park, so strollers pass behind it, MAX-146)
+  const sign = S.sign ? [{ y: S.sign.y, f: () => signpost(c, S.sign.x, S.sign.y, S.label(n.w, n.s), n.x >= S.sign.x, t, focusId === 'sign') }] : [];
   // everybody, back to front
-  const all = S.crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: S.me.y, f: () => drawMax(c, t) }], S.two() && S.buddy.x ? [{ y: S.buddy.y, f: () => drawBuddy(c, t) }] : []).sort((a, b) => a.y - b.y);
+  const all = S.crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: S.me.y, f: () => drawMax(c, t) }], S.two() && S.buddy.x ? [{ y: S.buddy.y, f: () => drawBuddy(c, t) }] : [], sign).sort((a, b) => a.y - b.y);
   for (const p of S.crowd) hit('p_' + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S.goPerson(p) });
   for (const o of all) o.f();
   const ask = S.crowd.find((q) => q.block); // somebody with a question stands in front of the next stop: the arrow points at her
