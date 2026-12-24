@@ -407,7 +407,10 @@
     c.save(); c.translate(t.x + wob, t.y + 6); c.scale(t.sc, t.sc);
     if (held) rr(c, -5, -5, w + 10, ticketH + 10, 18, C.lime); else if (u.dare) { const p = reduced() ? 5 : 4 + beat() * 2; rr(c, -p, -p, w + p * 2, ticketH + p * 2, 18, reduced() ? C.red : 'hsl(' + ((ui.t * 220) % 360) + ' 100% 60%)'); }
     c.save(); c.translate(-6, -3); cached(c, 'tick/' + r.id + (u.dare ? '/dare' : ''), w + 12, ticketH + 6, (g) => ticketFace(g, r, u.dare)); c.restore();
-    rr(c, 9, 102, w - 18, 11, 5, '#5b4668', 2.5); const bw = (w - 21) * pt; if (bw > 4) rr(c, 10.5, 103.5, bw, 8, 4, pt > 0.55 ? '#63d13e' : pt > 0.28 ? '#ffb81f' : C.red);
+    // Seat tag: same colour and number as the customer's bubble, on the corner nearest the dining side (MAX-058).
+    const tag = MAX.seatTag && !u.boss && u.slot != null, bx = tag ? 30 : 9;
+    rr(c, bx, 102, w - 9 - bx, 11, 5, '#5b4668', 2.5); const bw = (w - 12 - bx) * pt; if (bw > 4) rr(c, bx + 1.5, 103.5, bw, 8, 4, pt > 0.55 ? '#63d13e' : pt > 0.28 ? '#ffb81f' : C.red);
+    if (tag) MAX.seatTag(c, u.slot, 12, 106, 17);
     c.restore();
   }
   function hud(c) {
