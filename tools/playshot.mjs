@@ -24,7 +24,7 @@ const S = [
 for (const [name, o, pred, after, setup, skill] of S) {
   if (opt('only') && !opt('only').split(',').includes(name)) continue;
   const t = await pg.evaluate(([o, pred, after, setup, skill]) => {
-    MAX.noSave = true; MAX.manual = true; MAX.fx.reset(); MAX.ui.show(null); MAX.save.get('learned'); MAX.startShift(Object.assign({ players: 1, seed: 4242 }, o)); MAX.bot.start(skill); MAX.bot.active = false; const g = MAX.game, ok = new Function('g', 'return ' + pred), tick = () => { const d = 1 / 60; MAX.fx.update(d); MAX.ui.update(d); MAX.update(d * MAX.fx.timeScale); };
+    MAX.noSave = true; MAX.manual = true; MAX.fx.reset(); MAX.ui.show(null); MAX.save.get('learned'); MAX.startShift(Object.assign({ players: 1, seed: 4242 }, o)); MAX.bot.start(skill); MAX.bot.active = false; MAX.ui.cardGo = true; /* the shift card waits for a press since MAX-119: press at once (MAX-148) */ const g = MAX.game, ok = new Function('g', 'return ' + pred), tick = () => { const d = 1 / 60; MAX.fx.update(d); MAX.ui.update(d); MAX.update(d * MAX.fx.timeScale); };
     let n = 0; while (!ok(g) && n++ < 15000 && g.mode === 'play') tick(); if (setup) new Function(setup)(); for (let i = 0; i < after; i++) tick(); MAX.draw(); return g.t.toFixed(1) + (n >= 15000 || (g.mode !== 'play' && g.mode !== 'pause') ? ' NOT REACHED' : '');
   }, [o, pred, after, setup, skill]);
   await pg.screenshot({ path: path.join(out, name + '.png') }); console.log(name, t);
