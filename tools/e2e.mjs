@@ -1,7 +1,7 @@
 // Real-input end-to-end test: plays MAX COOKING with ONLY real keyboard, mouse and (stubbed) gamepad events.
 // Reading MAX.game / MAX.ui state is allowed for assertions and to "see the screen" like a human; nothing mutates state directly.
 // The hand-play driver follows the same on-screen arrow a player sees (MAX.nextStep) and presses real keys.
-// usage: node tools/e2e.mjs [--shot dir] [--only name,name] ; prints PASS/FAIL per step, exit 1 on any failure or console error.
+// usage: node tools/e2e.mjs [--shot dir] [--only name,name] [--query xmas=1] ; prints PASS/FAIL per step, exit 1 on any failure or console error.
 import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
@@ -15,7 +15,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
 const timeline = +arg('timeline', 0); // seconds between screenshots during the first hand-play (also plays the full first 60 s); needs --shot
-const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0';
+const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0' + (arg('query', '') ? '&' + arg('query', '') : ''); // --query xmas=0 or xmas=1: the season off or on (MAX-141)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
 

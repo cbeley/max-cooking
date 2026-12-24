@@ -44,6 +44,8 @@ export function portrait(c, o = {}) {
   last = t; shown = key; her.talked = o.talk; her.draw(c, { x: -6, y: -BUST * SCALE, scale: SCALE, lw: 1.4, crop: 'bust', floor: BUST, halo: o.halo !== false, ghost: o.ghost });
 }
 portrait.live = true;
+/** Where her head is now, in portrait units (x, y, s, a), for things worn on top such as the Christmas hat (MAX-141). */
+portrait.head = () => { if (!her) return null; const h = headAt(her.S.v); return { x: -6 + h.x * SCALE, y: -BUST * SCALE + h.y * SCALE, s: h.s * SCALE, a: h.a }; };
 
 export const encora = { create, MOODS, EXTRAS, COLOURS, BUST, portrait };
 if (typeof window !== 'undefined' && window.MAX && window.MAX.art) { window.MAX.art.encora = encora; if (window.MAX.art.portrait) window.MAX.art.portrait.encora = portrait; }
