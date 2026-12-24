@@ -454,6 +454,18 @@ if (padPg) await padPg.close();
   await ctx.close();
 }
 
+// =============== STORY: no clock, three dishes (MAX-144) ===============
+await step('STORY (MAX-144): no clock, three plates fill by hand with real keys, ALL SERVED!, stars from the cooking', async () => {
+  const p = await newSession(); await mouseToShift(p, { diff: 'story' }); must(await p.evaluate(() => MAX.game.difficulty === 'story' && MAX.game.dishGoal === 3), 'not a STORY shift');
+  await waitFor(p, () => MAX.ui.cardWaits && MAX.ui.cardT > 1.2, null, 8000, 'the shift card'); await snap(p, '30-story-card'); await press(p, 'Space'); await waitGo(p);
+  const left = await p.evaluate(() => { window.__d = []; MAX.on('serve', () => window.__d.push(MAX.game.timeLeft)); MAX.on('tick', () => window.__d.push('tick')); return MAX.game.timeLeft; });
+  await play(p, { until: () => MAX.game.dishes.length >= 1, maxMs: 120000 }); await p.waitForTimeout(400); await snap(p, '31-story-plate-1');
+  await play(p, { maxMs: 240000 }); await waitFor(p, () => MAX.ui.screen === 'results', null, 15000, 'results'); await p.waitForTimeout(4200); await snap(p, '32-story-results');
+  const r = await p.evaluate(() => ({ d: window.__d, t: Math.round(MAX.game.t), left: MAX.game.timeLeft, dishes: MAX.game.dishes.map((x) => x.q), stars: MAX.ui.data.starsN, goals: MAX.ui.data.goals, served: MAX.game.stats.served }));
+  must(r.dishes.length === 3 && r.served === 3, 'served ' + r.served + ': ' + r.dishes); must(r.left === left && !r.d.includes('tick'), 'the clock moved: ' + JSON.stringify([left, r.left, r.d]));
+  must(r.stars >= 1 && String(r.goals[0]).includes('SERVE'), JSON.stringify(r)); await p.context().close(); return `${r.t} s of shift, dishes ${r.dishes}, ${r.stars} stars`;
+});
+
 // =============== ONE MORE SECOND ===============
 /** Plays the duel to its end with the space bar like a person who watches her pupils: hold to cook, let go once they are tiny (MAX-118). Returns true for a win. */
 async function duel(pg) {
