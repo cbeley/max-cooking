@@ -473,7 +473,7 @@
       if (g.boss) at(c, 800, 316 + (1 - k) * 160, 0, 1, () => { c.globalAlpha = clamp(k, 0, 1); rawBoss(c, g.worldId, { t: ui.t, hp: 1, attack: 0.5 + 0.5 * Math.sin(ui.t * 2), hurt: 0, eat: 0 }); c.globalAlpha = 1; }); // looms over the card
       at(c, 800, g.boss ? 500 : 480, -0.025, Math.max(0.001, k), () => {
         panel(c, -430, -180, 860, 360, WORLDS[g.world].a); txt(c, g.endless ? 'ENDLESS SHIFT' : g.boss ? 'BOSS SHIFT' : 'WORLD ' + (g.world + 1) + '  -  SHIFT ' + (g.shift + 1), 0, -126, 32, { fill: C.yellow, max: 780 });
-        if (g.boss && b) { txt(c, b.name || 'THE BOSS', 0, -58, 72, { max: 780 }); txt(c, b.title || '', 0, 0, 26, { max: 780, fill: C.cream }); para(c, '"' + (b.intro || 'Feed me.') + '"', 0, 68, 28, 740, { fill: '#fff', lines: 3, middle: true }); }
+        if (g.boss && b) { txt(c, b.name || 'THE BOSS', 0, -58, 72, { max: 780 }); txt(c, b.title || '', 0, 0, 26, { max: 780, fill: C.cream }); para(c, '"' + (b.intro || 'Feed me.') + '"', 0, 68, 28, 740, { fill: '#fff', lines: 3, middle: true }); if (g.dishGoal) txt(c, 'SERVE ' + g.dishGoal + ' DISHES. NO CLOCK.', 0, 146, 30, { fill: C.yellow, max: 780 }); }
         else {
           txt(c, (g.level && g.level.name) || wname(g.world), 0, -56, 68, { max: 780 });
           const s = g.stars || []; if (g.dishGoal && MAX.storyPlates) MAX.storyPlates.card(c, g, 10); else if (!g.endless && s[0]) for (let i = 0; i < 3; i++) { const x = (i - 1) * 230; star(c, x - 52, 28, 26, C.yellow); txt(c, s[i].toLocaleString(), x - 14, 28, 32, { align: 'left', max: 130 }); }
