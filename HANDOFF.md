@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-23: Shipped the boss FINISHING MOVE (SHOWDOWN) with the rivals' rematches, and the MANGIA! layout fix (MAX-132, 139, 140). e2e 39/39, story-campaign OK on both routes. Next: MAX CHRISTMAS (MAX-141), before Christmas.
 - 2026-12-23: Shipped the goddess band as friends (MAX-133); e2e 38/38.
 - 2026-12-23: Back from the weekly pause. Shipped the first-ten-seconds hook and the cooker dial (MAX-057, 060); e2e 38/38. Removed six merged worktrees; kept the old MAX-088 and MAX-070 sketch worktrees (unmerged).
 - 2026-12-18 (weekly limit nearly gone; next wake-up Wed 23 Dec 12:05): The studio sleeps. Open work:

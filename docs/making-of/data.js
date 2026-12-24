@@ -2,24 +2,24 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "159",
+   "value": "285",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "457",
+   "value": "465",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "486",
+   "value": "493",
    "label": "story points done",
    "small": "of 654 on the board"
   },
   {
-   "value": "100",
+   "value": "103",
    "label": "issues closed",
-   "small": "41 still open"
+   "small": "38 still open"
   },
   {
    "value": "9",
@@ -60,14 +60,14 @@ window.MAKING_OF = {
     "small": "19 bursts of cooking, 18 naps in between, 18 glorious comebacks"
    },
    {
-    "value": "34 min",
+    "value": "48 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 855,
-   "nap": 16199
+   "cook": 900,
+   "nap": 16188
   },
   "log": [
    {
@@ -201,10 +201,10 @@ window.MAKING_OF = {
    {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
-    "mins": 73,
-    "commits": 25,
-    "last": "Release: the mini-games DORIS DELIVERY and MANGIA! (MAX-125)",
-    "napAfter": 227
+    "mins": 84,
+    "commits": 29,
+    "last": "MAX-132: showdown layout: no boss bubble over the intro, FULL!!! beside her last word, a lower arc",
+    "napAfter": 216
    },
    {
     "start": "2026-12-18 17:52",
@@ -217,9 +217,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
-    "mins": 34,
-    "commits": 5,
-    "last": "Tracker notes",
+    "mins": 68,
+    "commits": 9,
+    "last": "Release: the goddess band as friends (MAX-133)",
     "napAfter": null
    }
   ]
@@ -667,6 +667,21 @@ window.MAKING_OF = {
     ]
    },
    "stamp": "Coma",
+   "tag": "tokens"
+  },
+  {
+   "when": "2026-12-23 20:10",
+   "title": "King Dario's gift",
+   "client": "DUDE, we are ONLY at 35%!!!!! Our KING DARIO has gifted us 2X tokens until January 3rd! KEEP ON COOKIN!",
+   "studio": "The manager had paused new work at what it thought was 66% of the tank. The tank had doubled for the holidays. Three more cooks went straight onto the stoves: the overworld, the reunion concert and choose your chef.",
+   "sticker": {
+    "src": "media/stickers/max-happy.webp",
+    "size": [
+     352,
+     413
+    ]
+   },
+   "stamp": "2X",
    "tag": "tokens"
   }
  ]
