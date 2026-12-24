@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
-import { playMini, playShowdown } from './minis-player.mjs';
+import { playMini, playShowdown, playConcert } from './minis-player.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -76,7 +76,13 @@ async function skipScene(pg, ms = 1600) {
   for (let n = 0; n < 16 && (await pg.evaluate(() => MAX.vn.active)); n++) { await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.kit.wiping())) continue; if (await pg.evaluate(() => !!MAX.vn.choice)) { await pg.waitForFunction(() => !MAX.vn.choice || MAX.vn.choice.ready, null, { timeout: 3000 }); await press(pg, 'Digit1'); await pg.waitForTimeout(900); continue; } /* holding Esc stops at a choice (MAX-123): pick the first ticket */ if (await pg.evaluate(() => MAX.vn.line && MAX.vn.line.goal)) { await pg.waitForTimeout(400); await press(pg, 'Escape'); } else await press(pg, 'Escape', 850); }
   await waitFor(pg, () => !MAX.vn.active, null, 9000, 'the scene to be skipped'); return true;
 }
-async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0 } = {}) {
+/** PICK YOUR CHEF (MAX-085) comes after WHO'S COOKING: LET'S COOK takes the saved chefs as they are. */
+async function throughChefs(pg, how = 'mouse') {
+  await waitFor(pg, () => MAX.ui.screen === 'chefs' && !MAX.ui.kit.wiping(), null, 4000, 'chef picker'); await pg.waitForTimeout(500);
+  if (how === 'mouse') await click(pg, 800, 830); else if (how === 'key') await press(pg, 'Enter'); else await how();
+  await waitFor(pg, () => MAX.ui.screen !== 'chefs', null, 4000, 'leaving the chef picker');
+}
+async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift = 0, chefs = 'mouse' } = {}) {
   if (await pg.evaluate(() => !MAX.story.seen('intro'))) { // a fresh save goes from PLAY through the opening into 1-1; leave by the pause menu to reach the menus
     await click(pg, 1330, 200); must(await skipScene(pg, 4000), 'PLAY on a fresh save did not start the opening'); await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await click(pg, 520, 696);
     await waitFor(pg, () => MAX.ui.screen === 'map', null, 5000, 'map after quitting the first shift'); await pg.waitForTimeout(900); await press(pg, 'Escape'); await waitFor(pg, () => MAX.ui.screen === 'title', null, 5000, 'title'); await pg.waitForTimeout(900);
@@ -84,7 +90,7 @@ async function mouseToShift(pg, { players = 1, diff = 'chill', world = 0, shift 
   await click(pg, 1330, 200); await waitFor(pg, () => MAX.ui.screen === 'players', null, 4000, 'players screen');
   await pg.waitForTimeout(700); // entrance animation
   await click(pg, 215 + ['story', 'chill', 'cook', 'max'].indexOf(diff) * 390, 695);
-  await click(pg, players === 1 ? 470 : 1130, 370); await waitFor(pg, () => MAX.ui.screen === 'map', null, 4000, 'map screen');
+  await click(pg, players === 1 ? 470 : 1130, 370); await throughChefs(pg, chefs); await waitFor(pg, () => MAX.ui.screen === 'map', null, 4000, 'map screen');
   await pg.waitForTimeout(900);
   await clickStop(pg, world, shift);
   await skipScene(pg); await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start');
@@ -292,7 +298,7 @@ await step('reload: stars, best score, upgrades, difficulty survive (title shows
 });
 await step('keyboard-only menu: Enter through title/players/map reaches a shift', async () => {
   await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'players', null, 3000, 'players'); await pg.waitForTimeout(700);
-  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map', null, 3000, 'map'); await pg.waitForTimeout(900);
+  await press(pg, 'Enter'); await throughChefs(pg, 'key'); await waitFor(pg, () => MAX.ui.screen === 'map', null, 3000, 'map'); await pg.waitForTimeout(900);
   await press(pg, 'Enter'); await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift from keyboard menus');
   await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'Enter');
   await waitFor(pg, () => MAX.ui.screen === 'map' || MAX.ui.screen === 'title', null, 5000, 'quit via keyboard menu');
@@ -333,13 +339,28 @@ await step('2 players: WASD moves chef 1 only, arrows move chef 2 only, both at 
   await p.close();
 });
 
+// =============== CHOOSE YOUR CHEF (MAX-085) ===============
+await step('pick Bandit with real keys, then cook and serve a dish as him', async () => {
+  const p = await newSession({ w: 1600, h: 900 });
+  await mouseToShift(p, { players: 1, diff: 'chill', chefs: async () => {
+    for (let i = 0; i < 3; i++) await press(p, 'ArrowRight');
+    must((await p.evaluate(() => MAX.ui.data.cur[0])) === 3, 'three presses right should land on Bandit'); await snap(p, 'chef-pick-bandit'); await press(p, 'Enter');
+  } });
+  must(JSON.stringify(await p.evaluate(() => MAX.save.get('chefs'))) === '[3,1]', 'the pick was not saved: ' + JSON.stringify(await p.evaluate(() => MAX.save.get('chefs'))));
+  await waitGo(p); must((await p.evaluate(() => MAX.game.chefs[0].cook)) === 3, 'the shift did not start with Bandit');
+  await p.evaluate(() => { window.__served = 0; MAX.on('serve', () => window.__served++); }); // observer only
+  await play(p, { until: () => window.__served >= 1, maxMs: 90000 }); await snap(p, 'chef-bandit-served');
+  const n = await p.evaluate(() => window.__served); must(n >= 1, 'Bandit served nothing in 90 s; score=' + (await p.evaluate(() => MAX.game.score)));
+  await p.close(); return 'served ' + n;
+});
+
 // =============== GAMEPAD (stubbed navigator.getGamepads) ===============
 let padPg = null, padTap = null;
 await step('gamepad: A navigates menus to a shift, stick and D-pad move the chef', async () => {
   const p = (padPg = await newSession({ pad: true })); await mouseToShift(p); await press(p, 'Escape'); await p.waitForTimeout(500); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 5000, 'title'); await p.waitForTimeout(900); const tap = (padTap = async (b, ms = 120) => { await p.evaluate((b) => window.__pad.pressed.add(b), b); await p.waitForTimeout(ms); await p.evaluate((b) => window.__pad.pressed.delete(b), b); await p.waitForTimeout(180); });
   await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(300);
   await tap(0); await waitFor(p, () => MAX.ui.screen === 'players', null, 3000, 'players via pad A'); await p.waitForTimeout(700);
-  await tap(0); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'map via pad A'); await p.waitForTimeout(900);
+  await tap(0); await throughChefs(p, () => tap(0)); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'map via pad A'); await p.waitForTimeout(900);
   await tap(0); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift via pad A'); await waitGo(p);
   const y0 = await p.evaluate(() => MAX.game.chefs[0].y); await p.evaluate(() => (window.__pad.axes = [0, -1, 0, 0])); await p.waitForTimeout(500); await p.evaluate(() => (window.__pad.axes = [0, 0, 0, 0]));
   const y1 = await p.evaluate(() => MAX.game.chefs[0].y); must(y1 < y0 - 20, 'stick up did not move chef ' + y0 + '->' + y1);
@@ -376,7 +397,7 @@ if (padPg) await padPg.close();
   await step('difficulty: the title button', async () => { await cycle('title', 575, 826); });
   await step('settings: difficulty, help arrows and boss chatter switches', async () => {
     await click(p, 1330, 676); await waitFor(p, () => MAX.ui.screen === 'settings', null, 3000, 'settings'); await p.waitForTimeout(600); await snap(p, '16-settings');
-    await cycle('settings', 990, 620);
+    await cycle('settings', 990, 660); // below the chef row (MAX-085)
     for (const [k, y] of [['arrows', 442], ['barks', 494]]) { await click(p, 1065, y); must((await setting(k)) === false, k + ' did not switch off'); }
     const kept = await p.evaluate(() => JSON.parse(localStorage.getItem(MAX.save.KEY)).settings); must(kept.arrows === false && kept.barks === false, 'not saved ' + JSON.stringify(kept));
     await click(p, 1065, 442); must((await setting('arrows')) === true, 'arrows did not switch on again');
@@ -385,7 +406,7 @@ if (padPg) await padPg.close();
   await step('difficulty: the four cards on the players screen and the map button', async () => {
     await click(p, 1330, 200); await waitFor(p, () => MAX.ui.screen === 'players', null, 4000, 'players'); await p.waitForTimeout(700);
     for (const want of ['story', 'chill', 'cook', 'max', 'chill']) { await click(p, 215 + ORDER.indexOf(want) * 390, 695); must((await saved()) === want, 'card ' + want + ' gave ' + (await saved())); }
-    await click(p, 470, 370); await waitFor(p, () => MAX.ui.screen === 'map', null, 4000, 'map'); await p.waitForTimeout(900); await cycle('map', 190, 74);
+    await click(p, 470, 370); await throughChefs(p); await waitFor(p, () => MAX.ui.screen === 'map', null, 4000, 'map'); await p.waitForTimeout(900); await cycle('map', 190, 74);
   });
   await step('arrows: on in a shift, off and on again from the pause menu', async () => {
     await clickStop(p, 0, 0); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'shift start'); await waitGo(p); await p.waitForTimeout(300);
@@ -464,6 +485,22 @@ await step('mini-games: Brenda asks after 2-1 and DORIS DELIVERY is played to it
   await click(p, 104, 52); await waitFor(p, () => !MAX.modes.running && MAX.ui.screen === 'mini' && MAX.ui.data.say === 'skip' && !MAX.ui.kit.wiping(), null, 6000, 'her word after SKIP'); await p.waitForTimeout(700); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 6000, 'the map');
   await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(2200); must((await screen(p)) === 'map' && !(await p.evaluate(() => MAX.overworld.crowd.some((q) => /^mini-/.test(q.id)))), 'a mini-game was asked for again after a reload'); await p.close();
   return 'DORIS DELIVERY ' + r.score + ' points, ' + r.rank;
+});
+
+// =============== THE ENCORE (MAX-071): after the ending, with the five Courses met, the map starts the reunion concert; played with the space bar ===============
+await step('the encore: the ending seen and the five Courses met, the map plays concert-pre, the CONCERT with the space bar to its stamp (song and band joining), concert-post, then the map; once', async () => {
+  const p = await newSession(); await p.evaluate(() => { window.__keys = []; MAX.on('scene_start', (d) => window.__keys.push(d.key)); window.__band = []; const sb = MAX.music.setBand; MAX.music.setBand = (l) => { window.__band.push(l ? l.length : -1); sb(l); }; // observers only
+    const S = MAX.STORY, st = MAX.save.get('story'), d = MAX.save.get('stars'); S.order.forEach((k) => { st.seen[k] = 1; }); st.seen.dare = 1; st.endings.seconds = 1; for (const w of MAX.PANTHEON.friends) st.met[w] = 1; for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) d[a + '-' + b] = 2; MAX.save.commit(); MAX.ui.go('map'); }); // set-up only: a save that has seen the ending and met the band
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'concert-pre'); await p.waitForTimeout(800); await snap(p, 'encore-pre');
+  for (let n = 0; n < 40 && !(await p.evaluate(() => MAX.modes.running)); n++) { await press(p, 'Space'); await p.waitForTimeout(220); }
+  const r = await playConcert(p, { snap: (n) => snap(p, 'encore-' + n), shots: [12, 30, 52, 70] }); await p.waitForTimeout(300);
+  const music = await p.evaluate(() => [MAX.music.track, window.__band.join()]); must(r && r.plates > 60 && r.maxes + r.perfects + r.goods > r.plates * 0.6, 'the show by keys: ' + JSON.stringify(r)); must(/^0,1,2,3,4,5,6/.test(music[1]), 'the band never came on one by one: ' + music[1]);
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'concert-post'); await p.waitForTimeout(900); await snap(p, 'encore-post');
+  for (let n = 0; n < 40 && (await p.evaluate(() => MAX.vn.active)); n++) { await press(p, 'Space'); await p.waitForTimeout(220); }
+  await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'the map'); const keys = await p.evaluate(() => window.__keys.join()), seen = await p.evaluate(() => MAX.save.get('story').seen);
+  must(/concert-pre.*concert-post/.test(keys) && seen['concert-post'] && seen['concert-encore'], 'scenes ' + keys);
+  await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(2500); must((await screen(p)) === 'map' && !(await p.evaluate(() => MAX.vn.active || MAX.modes.running)), 'the concert came again after a reload'); await p.close();
+  return r.rank + ', ' + r.score + ' points, ' + r.maxes + ' MAX!!! of ' + r.plates + ', band joins ' + music[1] + ', music after the show: ' + music[0];
 });
 
 // =============== RIVAL REMATCH (MAX-132): pick "Rematch!" in Brenda's last word, play the short duel on COOK with real keys, hear her line ===============

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T05:14Z 58793c8"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T08:45Z 3f7d123"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -14567,6 +14567,888 @@
 			if (b.hp < .33) bandage(c, 54, 52, -.7, 1.1);
 			c.restore();
 		});
+	})();
+	// src/art/crew.js
+	(function() {
+		"use strict";
+		const A = window.MAX.art, OUT = A.OUT, TAU = Math.PI * 2, { ink, blob, rr, poly, shine } = A;
+		const { sin, cos, abs, max, min, PI } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+		const line = (c, x1, y1, x2, y2, col, w) => {
+			c.beginPath();
+			c.moveTo(x1, y1);
+			c.lineTo(x2, y2);
+			c.strokeStyle = col;
+			c.lineWidth = w;
+			c.lineCap = "round";
+			c.stroke();
+		};
+		const curve = (c, x1, y1, cx, cy, x2, y2, col, w) => {
+			c.beginPath();
+			c.moveTo(x1, y1);
+			c.quadraticCurveTo(cx, cy, x2, y2);
+			c.strokeStyle = col;
+			c.lineWidth = w;
+			c.lineCap = "round";
+			c.stroke();
+		};
+		const limb = (c, x1, y1, cx, cy, x2, y2, w, col) => {
+			curve(c, x1, y1, cx, cy, x2, y2, OUT, w + 5);
+			curve(c, x1, y1, cx, cy, x2, y2, col, w);
+		};
+		const dot = (c, x, y, r, f) => {
+			c.beginPath();
+			c.arc(x, y, r, 0, TAU);
+			c.fillStyle = f;
+			c.fill();
+		};
+		/** Smooth closed shape through points. */
+		const soft = (c, p, fill, lw) => {
+			const n = p.length;
+			c.beginPath();
+			c.moveTo((p[n - 1][0] + p[0][0]) / 2, (p[n - 1][1] + p[0][1]) / 2);
+			for (let i = 0; i < n; i++) {
+				const a = p[i], b = p[(i + 1) % n];
+				c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+			}
+			c.closePath();
+			ink(c, fill, lw);
+		};
+		const shadow = (c, r) => {
+			c.fillStyle = "rgba(43,16,48,.28)";
+			c.beginPath();
+			c.ellipse(0, 0, r, r * .3, 0, 0, TAU);
+			c.fill();
+		};
+		const star = (c, x, y, n, r1, r2, rot, fill) => A.star(c, x, y, n, r1, r2, rot, fill, 0);
+		/** The MAX MODE sunburst every chef stands in. */
+		function aura(c, t) {
+			c.save();
+			c.translate(0, -58);
+			c.globalAlpha = .85;
+			star(c, 0, 0, 14, 74 + sin(t * 12) * 5, 50, t * 1.6, "#ff8a00");
+			star(c, 0, 0, 12, 62 + cos(t * 14) * 5, 44, -t * 2.1, "#ffe14d");
+			c.globalAlpha = 1;
+			dot(c, 0, 0, 43, "#fff6c2");
+			c.restore();
+		}
+		function sparks(c, t) {
+			for (let i = 0; i < 6; i++) {
+				const q = (t * 1.5 + i / 6) % 1;
+				star(c, sin(i * 2.4) * 48, 4 - q * 120, 4, 7 * (1 - q), 2.4 * (1 - q), t * 4, "#fff");
+			}
+		}
+		function pose(o) {
+			const t = o.t || 0, dir = o.dir || "down", side = dir === "left" || dir === "right", back = dir === "up", ph = o.walk || 0, mv = ph !== 0, chop = clamp(o.act || 0, 0, 1);
+			return {
+				t,
+				dir,
+				side,
+				back,
+				ph,
+				mv,
+				chop: chop > .02,
+				chopY: chop > .02 ? abs(sin(t * 22)) : 0,
+				idle: !mv && !(chop > .02) && !o.carry && !o.max && !o.sad && !o.dash
+			};
+		}
+		const knife = (c, x, y, k) => {
+			c.save();
+			c.translate(x, y);
+			c.rotate(-.5 + k * .7);
+			rr(c, -3, -4, 14, 8, 3, "#3a2440", 2.5);
+			poly(c, [
+				[10, -6],
+				[35, -5],
+				[37, 4],
+				[30, 9],
+				[10, 7]
+			], "#eef3fa", 3);
+			line(c, 14, -2, 31, -1.5, "#fff", 2);
+			c.restore();
+		};
+		const B = {
+			skin: "#f6caa6",
+			skinS: "#dc9a7e",
+			hair: "#e4e6f2",
+			hairS: "#9ea2c4",
+			cloth: "#2c2f86",
+			clothS: "#191b56",
+			clothH: "#6a74d8",
+			vest: "#f0b430",
+			vestS: "#c07a1a",
+			shirt: "#fffaf2",
+			tie: "#1d1236",
+			glove: "#fffaf2",
+			gold: "#ffc83a",
+			china: "#ffffff",
+			chinaS: "#cfd8ee",
+			tea: "#b8642a",
+			iris: "#4a8ad8",
+			nose: "#e8a090",
+			shoe: "#1d1236",
+			flower: "#ff3d6a"
+		};
+		/** Cup and saucer, pinky out. Centre of the saucer at 0,0. tilt spills. */
+		function teacup(c, t, tilt, steam) {
+			c.save();
+			c.rotate(tilt);
+			blob(c, 0, 0, 11, 3.4, B.china, 2.4);
+			c.beginPath();
+			c.moveTo(-6, -1);
+			c.lineTo(-5, -9);
+			c.lineTo(5, -9);
+			c.lineTo(6, -1);
+			c.closePath();
+			ink(c, B.china, 2.4);
+			c.beginPath();
+			c.arc(7.5, -5.5, 3, -1.4, 1.4);
+			c.strokeStyle = OUT;
+			c.lineWidth = 2.2;
+			c.stroke();
+			line(c, -4.5, -8.6, 4.5, -8.6, B.tea, 2);
+			line(c, -5, -4, 5, -4, B.flower, 1.6);
+			if (tilt > .3) {
+				const q = t * 2 % 1;
+				c.globalAlpha = 1 - q;
+				blob(c, -8, -6 + q * 22, 2, 3, B.tea, 0);
+				c.globalAlpha = 1;
+			}
+			c.restore();
+			if (steam) {
+				c.globalAlpha = .55;
+				for (let i = 0; i < 2; i++) {
+					const q = (t * .6 + i * .5) % 1;
+					curve(c, -2 + i * 4, -11 - q * 14, -6 + i * 4 + sin(t * 3 + i) * 4, -16 - q * 14, -1 + i * 4, -22 - q * 14, "#ffffff", 2);
+				}
+				c.globalAlpha = 1;
+			}
+		}
+		const glove = (c, x, y, r) => {
+			blob(c, x, y, r || 5.6, r || 5.6, B.glove, 2.8);
+		};
+		/** How far his head has sunk toward a nap: creeps down for 3 s, snaps back. 0..1 */
+		const nap = (t) => {
+			const q = t * .27 % 1;
+			return q < .82 ? (q / .82) ** 2 : 1 - (q - .82) / .18;
+		};
+		function baronFace(c, P, o, f) {
+			const { t } = P, mad = o.max, sad = o.sad, n = P.idle ? nap(t) : 0, sleepy = mad ? 0 : sad ? .85 : P.chop ? .45 : .58 + n * .42, ex = 7.5;
+			for (const d of [-1, 1]) {
+				const x = f + d * ex * (P.side && d < 0 ? .7 : 1), k = P.side && d < 0 ? .7 : 1, er = mad ? 6.4 : 5.2;
+				if (P.side && d < 0) continue;
+				blob(c, x, -2, er * k, er * 1.1, "#fffaf0", 2.4);
+				dot(c, x + (P.side ? 1.5 : 0), mad ? -2 : -.5, mad ? 2 : 2.9, mad ? OUT : B.iris);
+				if (!mad) dot(c, x + (P.side ? 1.5 : 0), -.5, 1.4, OUT);
+				dot(c, x - 1, -2.4, .9, "#fff");
+				if (sleepy > .05) {
+					c.save();
+					c.beginPath();
+					c.ellipse(x, -2, er * k + .6, er * 1.1 + .6, 0, 0, TAU);
+					c.clip();
+					c.fillStyle = "#e8ad92";
+					c.fillRect(x - 8, -10, 16, 2 + sleepy * 13.5);
+					c.restore();
+					line(c, x - er * k, -8.5 + sleepy * 13.5, x + er * k, -8.5 + sleepy * 13.5, OUT, 2.2);
+				}
+			}
+			for (const d of [-1, 1]) {
+				if (P.side && d < 0) continue;
+				const x = f + d * ex, lift = mad ? -4 : sad ? 1 : 0, tilt = sad ? -d * 2.5 : mad ? d * 1.5 : 0;
+				soft(c, [
+					[x - 7, -10 + lift - tilt],
+					[x, -14 + lift],
+					[x + 7 * d, -12 + lift + tilt],
+					[x + 8 * d, -9 + lift + tilt],
+					[x, -10 + lift]
+				], B.hair, 2.4);
+			}
+			if (!o.dash && !mad) {
+				const x = f + ex;
+				c.beginPath();
+				c.arc(x, -2, 7.2, 0, TAU);
+				c.lineWidth = 5;
+				c.strokeStyle = OUT;
+				c.stroke();
+				c.lineWidth = 2.4;
+				c.strokeStyle = B.gold;
+				c.stroke();
+				c.globalAlpha = .35;
+				blob(c, x - 2, -4, 3, 2, "#fff", 0, -.6);
+				c.globalAlpha = 1;
+			}
+			blob(c, f + (P.side ? 6 : 0), 5, P.side ? 6 : 4.8, 4.4, B.nose, 2.4);
+			if (sad) curve(c, f - 4, 17, f, 14, f + 4, 17, OUT, 2.6);
+			else if (mad) blob(c, f, 15, 5, 6, "#8e2338", 2.4);
+			else blob(c, f, 14.5, 3.6, 2.2, "#8e2338", 2.2);
+			const m = sad ? 6 : mad ? -5 : sin(t * 2.2) * 1.2 - 1, mx = f + (P.side ? 4 : 0), reach = P.side ? 20 : 22;
+			c.beginPath();
+			c.moveTo(mx, 7);
+			c.bezierCurveTo(mx + 8, 4, mx + reach * .7, 9, mx + reach, 6 + m);
+			c.bezierCurveTo(mx + reach * .9, 15 + m * .5, mx + 8, 15, mx, 11);
+			c.bezierCurveTo(mx - 8, 15, mx - reach * .9, 15 + m * .5, mx - reach, 6 + m);
+			c.bezierCurveTo(mx - reach * .7, 9, mx - 8, 4, mx, 7);
+			ink(c, B.hair, 2.8);
+			for (const d of [-1, 1]) {
+				c.save();
+				c.translate(mx + d * (reach - 1), 7 + m);
+				c.rotate(mad ? t * 26 * d : sad ? d * .9 : 0);
+				c.scale(d, 1);
+				c.beginPath();
+				c.moveTo(-3, 2);
+				c.quadraticCurveTo(5, 1, 6, -7);
+				c.quadraticCurveTo(3, -2, -3, -3);
+				c.closePath();
+				ink(c, B.hair, 2.4);
+				c.restore();
+			}
+			curve(c, mx - 9, 10, mx - 14, 11, mx - 17, 9, B.hairS, 1.6);
+			curve(c, mx + 9, 10, mx + 14, 11, mx + 17, 9, B.hairS, 1.6);
+			return n;
+		}
+		function baron(c, o) {
+			const P = pose(o), { t, side, back, ph, mv } = P, glide = mv ? sin(ph * 2.2) : 0;
+			shadow(c, 26);
+			if (o.max) aura(c, t);
+			c.scale(1.12, 1.12);
+			if (o.dash) {
+				const dx = P.dir === "left" ? 1 : P.dir === "right" ? -1 : 0;
+				c.globalAlpha = .8;
+				for (let i = 0; i < 3; i++) {
+					const a = (i - 1) * 20;
+					if (dx) line(c, dx * 30, -50 + a, dx * (60 + i * 9), -50 + a, "#fff", 5);
+					else line(c, a * 1.4, P.back ? 6 : -118, a * 1.4, P.back ? 22 : -138, "#fff", 5);
+				}
+				c.globalAlpha = 1;
+			}
+			if (P.dir === "left") c.scale(-1, 1);
+			if (o.dash) c.transform(side ? 1.08 : .96, 0, side ? -.16 : 0, side ? .95 : 1.05, 0, 0);
+			else if (o.sad) c.scale(1.03, .95);
+			else c.scale(1 - sin(t * 1.4) * .008, 1 + sin(t * 1.4) * .008);
+			const bw = side ? 12 : 15, by = -16, top = -54, f = side ? 4 : 0;
+			const flap = mv ? 6 + sin(ph * 2.2) * 5 : o.dash ? 16 : 0;
+			const tails = () => {
+				if (side) poly(c, [
+					[-bw * .4, -26],
+					[-bw - 6 - flap * 1.4, -12 - flap * .6],
+					[-bw - 2 - flap * 1.2, -6 - flap * .4],
+					[-bw * .2, -14]
+				], B.cloth, 3);
+				else for (const d of [-1, 1]) poly(c, [
+					[d * bw * .3, -22],
+					[d * (bw + 3 + flap * .3), -7 + (mv ? d * glide * 2 : 0)],
+					[d * (bw - 5), -5],
+					[d * 2, -14]
+				], back ? B.cloth : B.clothS, 3);
+			};
+			if (side) tails();
+			for (const d of [-1, 1]) {
+				const lift = mv ? max(0, d * glide) * 3 : 0, fwd = side ? d * glide * 5 : 0, x = side ? fwd + d * 2 : d * 6;
+				limb(c, side ? d : x, -20, x, -7, x, -4 - lift, 6, B.clothS);
+				blob(c, x + (side ? 3 : back ? 0 : d * 1.5), -3 - lift, 7.5, 4, B.shoe, 3);
+				shine(c, x + (side ? 4 : d * 1.5) - 2, -4.5 - lift, 2.5, 1, 0, .8);
+			}
+			if (!side) tails();
+			c.translate(0, -abs(glide) * .8);
+			const sh = -47, cupAt = o.carry ? null : o.max ? [-bw - 14, -66 + sin(t * 9) * 4] : P.chop ? [-bw + 2, -34] : o.sad ? [-bw - 1, -22] : side ? [bw + 2, -36] : [-bw + 3, -35];
+			let hr = o.carry ? [16, -92] : P.chop ? [side ? 16 : 14, -32 - (1 - P.chopY) * 14] : o.max ? [bw + 14, -64 + cos(t * 9) * 4] : o.sad ? [bw + 2, -14] : side ? [-4 + glide * 3, -20] : [bw + 4, -22];
+			const armTo = (d, h, x0) => limb(c, x0 != null ? x0 : d * (bw - 3), sh, d * (bw + 6), (sh + h[1]) / 2 + 2, h[0], h[1], 6.5, B.cloth);
+			const napkin = (h) => {
+				if (o.carry || P.chop || o.max) return;
+				c.save();
+				c.translate(h[0], h[1] - 4);
+				c.rotate(mv ? glide * .15 : 0);
+				poly(c, [
+					[-5, -2],
+					[6, -3],
+					[8, 11],
+					[1, 9],
+					[-4, 13]
+				], B.shirt, 2.4);
+				c.restore();
+			};
+			const cup = () => {
+				if (!cupAt) return;
+				glove(c, cupAt[0], cupAt[1] + 3);
+				c.save();
+				c.translate(cupAt[0] + (side ? 4 : 2), cupAt[1] - 1);
+				teacup(c, t, o.sad ? .5 : o.max ? sin(t * 9) * .2 : o.dash ? -.3 : 0, !o.sad && !o.dash);
+				c.restore();
+				line(c, cupAt[0] - 4, cupAt[1] - 1, cupAt[0] - 7, cupAt[1] - 7, OUT, 4.2);
+				line(c, cupAt[0] - 4, cupAt[1] - 1, cupAt[0] - 7, cupAt[1] - 7, B.glove, 2);
+			};
+			const tray = () => {
+				if (!o.carry) return;
+				blob(c, 4, -91, 31, 6.5, "#d3def0", 3);
+				shine(c, -6, -93, 12, 2, 0, .8);
+				glove(c, hr[0], hr[1] + 5);
+			};
+			if (back) {
+				armTo(-1, cupAt || [-bw - 4, -24]);
+				armTo(1, hr);
+				if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+			} else if (side) {
+				if (cupAt) armTo(1, cupAt, bw * .4);
+			}
+			c.beginPath();
+			c.moveTo(-bw * .8, top);
+			c.quadraticCurveTo(-bw * 1.1, -36, -bw, by);
+			c.quadraticCurveTo(0, -10, bw, by);
+			c.quadraticCurveTo(bw * 1.1, -36, bw * .8, top);
+			c.closePath();
+			ink(c, B.cloth, 4);
+			c.save();
+			c.clip();
+			c.fillStyle = "rgba(25,27,86,.55)";
+			c.beginPath();
+			c.ellipse(bw * .95, -28, bw * .5, 40, 0, 0, TAU);
+			c.fill();
+			c.globalAlpha = .5;
+			blob(c, -bw * .7, -46, 3, 9, B.clothH, 0, .2);
+			c.globalAlpha = 1;
+			if (!back) {
+				poly(c, [
+					[f - 7, -51],
+					[f + 7, -51],
+					[f + 9, -18],
+					[f, -12],
+					[f - 9, -18]
+				], B.vest, 2.6);
+				c.fillStyle = B.vestS;
+				c.fillRect(f + 4, -48, 6, 40);
+				for (const y of [
+					-36,
+					-28,
+					-20
+				]) dot(c, f, y, 1.5, OUT);
+				poly(c, [
+					[f - 6, -55],
+					[f + 6, -55],
+					[f, -42]
+				], B.shirt, 2.4);
+				if (!side) {
+					line(c, -bw * .6, -52, f - 8, -22, B.clothS, 2.5);
+					line(c, bw * .6, -52, f + 8, -22, B.clothS, 2.5);
+				}
+			} else line(c, 0, -44, 0, -14, B.clothS, 2.5);
+			c.restore();
+			if (!back) {
+				poly(c, [
+					[f, -51],
+					[f - 7, -55],
+					[f - 7, -47]
+				], B.tie, 2.2);
+				poly(c, [
+					[f, -51],
+					[f + 7, -55],
+					[f + 7, -47]
+				], B.tie, 2.2);
+				dot(c, f, -51, 2, B.tie);
+				if (!side) {
+					blob(c, -bw * .55, -45, 3.4, 3.4, B.flower, 2);
+					dot(c, -bw * .55, -45, 1.2, "#fff");
+				}
+			}
+			if (!back && !side) {
+				armTo(-1, cupAt || [-bw - 4, -24]);
+				armTo(1, hr);
+				glove(c, hr[0], hr[1]);
+				if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+			}
+			const n = P.idle ? nap(t) : 0, hy = -69 + n * 5 + (o.sad ? 4 : 0) + (P.chop ? P.chopY * 1.5 : 0);
+			c.save();
+			c.translate(side ? 2 : 0, hy);
+			c.rotate((o.sad ? .1 : 0) + n * .08 + (side ? 0 : sin(t * 1.1) * .015));
+			const hairBack = () => {
+				for (const d of [-1, 1]) if (!(side && d > 0)) blob(c, d * 17 - (side ? 2 : 0), -4, 5, 7, B.hair, 3);
+			};
+			hairBack();
+			if (!back) {
+				for (const d of [-1, 1]) if (!(side && d > 0)) blob(c, d * 18.5 - (side ? 4 : 0), 3, 3.4, 5, B.skin, 2.6);
+			}
+			blob(c, side ? 2 : 0, 0, 18, 19.5, back ? B.hair : B.skin, 4);
+			if (!back) {
+				c.save();
+				c.beginPath();
+				c.ellipse(side ? 2 : 0, 0, 16, 17.5, 0, 0, TAU);
+				c.clip();
+				c.globalAlpha = .22;
+				blob(c, 9, 10, 14, 15, "#7a1c5a", 0);
+				c.globalAlpha = 1;
+				c.restore();
+			}
+			const up = o.max ? 8 : 0, q = side ? -3 : 0;
+			soft(c, [
+				[-17 + q, -4],
+				[-19 + q, -15 - up * .5],
+				[-9 + q, -27 - up],
+				[7 + q, -28 - up],
+				[18 + q, -18 - up * .5],
+				[18 + q, -5],
+				[12 + q, -15],
+				[4 + q, -18],
+				[-8 + q, -16]
+			], B.hair, 3);
+			if (!back) {
+				curve(c, -4 + q, -17, -9 + q, -22 - up, -14 + q, -14, B.hairS, 1.8);
+				curve(c, 3 + q, -18, 10 + q, -23 - up, 15 + q, -12, B.hairS, 1.8);
+				curve(c, -1 + q, -18, 0 + q, -23 - up, 3 + q, -26 - up, B.hairS, 1.6);
+			} else for (const x of [
+				-8,
+				0,
+				8
+			]) curve(c, x, -24, x * 1.2, -8, x * 1.1, 6, B.hairS, 1.6);
+			c.save();
+			c.translate(4 + q, -24 - up);
+			c.rotate(sin(t * 3) * .2 + (o.dash ? -.6 : 0));
+			c.beginPath();
+			c.moveTo(0, 2);
+			c.quadraticCurveTo(2, -8, 8, -6);
+			c.quadraticCurveTo(10, -3, 7, -1);
+			c.strokeStyle = OUT;
+			c.lineWidth = 5;
+			c.stroke();
+			c.strokeStyle = B.hair;
+			c.lineWidth = 2.4;
+			c.stroke();
+			c.restore();
+			if (!back) baronFace(c, P, o, side ? 6 : 0);
+			else {
+				c.globalAlpha = .5;
+				curve(c, -9, 6, 0, 11, 9, 6, B.hairS, 2.4);
+				c.globalAlpha = 1;
+			}
+			c.restore();
+			if (!back && (o.dash || o.max)) {
+				const ax = f + 9, ay = -38, a = o.max ? t * 8 : sin(t * 14) * .6 + (side ? -.8 : .3), mx = ax + sin(a) * 17, my = ay + cos(a) * 13;
+				curve(c, ax, ay, (ax + mx) / 2, my + 4, mx, my, B.gold, 1.8);
+				c.beginPath();
+				c.arc(mx, my, 6, 0, TAU);
+				c.lineWidth = 4.6;
+				c.strokeStyle = OUT;
+				c.stroke();
+				c.lineWidth = 2.2;
+				c.strokeStyle = B.gold;
+				c.stroke();
+			} else if (!back && !side) curve(c, f + 14, hy + 2, f + 16, (hy + top + 16) / 2 + 6, f + 8, -36, B.gold, 1.6);
+			if (side) {
+				armTo(1, hr, -bw * .2);
+				if (!o.carry) glove(c, hr[0], hr[1]);
+				if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+				napkin(hr);
+			} else if (!back) napkin(hr);
+			cup();
+			tray();
+			if (n > .55 && !back) {
+				const k = (n - .55) / .45;
+				c.globalAlpha = k;
+				c.font = "bold 15px sans-serif";
+				c.lineWidth = 4;
+				c.strokeStyle = OUT;
+				c.strokeText("z", 20, hy - 26 - k * 8);
+				c.fillStyle = "#fff";
+				c.fillText("z", 20, hy - 26 - k * 8);
+				c.globalAlpha = 1;
+			}
+			if (o.max) sparks(c, t);
+		}
+		const F = {
+			fur: "#ff7a1c",
+			furS: "#d4440e",
+			furH: "#ffb25a",
+			cream: "#fff4e0",
+			creamS: "#f0c79e",
+			tip: "#4a1a2c",
+			cloth: "#2f6ef0",
+			clothS: "#1c3fa6",
+			clothH: "#7ab4ff",
+			shirt: "#fff4e0",
+			stripe: "#24307a",
+			scarf: "#ef2a3c",
+			scarfS: "#a8132e",
+			hat: "#3348b0",
+			hatS: "#1f2a78",
+			patch: "#ffc53a",
+			glove: "#33285c",
+			gloveS: "#1a1236",
+			gold: "#ffc83a",
+			goldS: "#e08a14",
+			iris: "#ffb81a",
+			trouser: "#24307a"
+		};
+		/** The tail: bigger than he is, one cream tip, and no rings at all. Base at 0,0, curling up and out to the right. */
+		function tail(c, puff) {
+			const k = 1 + puff * .25, p = () => {
+				c.beginPath();
+				c.moveTo(-3, 4);
+				c.bezierCurveTo(24 * k, 16, 54 * k, 4, 52 * k, -26 * k);
+				c.bezierCurveTo(50 * k, -48 * k, 36 * k, -56 * k, 34 * k, -78 * k);
+				c.bezierCurveTo(14 * k, -68 * k, 8, -50 * k, 12, -32 * k);
+				c.bezierCurveTo(12, -20, 6, -12, -3, -8);
+				c.closePath();
+			};
+			p();
+			c.fillStyle = F.fur;
+			c.fill();
+			c.save();
+			c.clip();
+			blob(c, 44 * k, -4, 24 * k, 22 * k, F.furS, 0);
+			blob(c, 22 * k, -24 * k, 9 * k, 22 * k, F.furH, 0);
+			poly(c, [
+				[0, -46 * k],
+				[16 * k, -42 * k],
+				[22 * k, -52 * k],
+				[30 * k, -42 * k],
+				[40 * k, -50 * k],
+				[64 * k, -40 * k],
+				[64 * k, -100],
+				[0, -100]
+			], F.cream, 0);
+			c.restore();
+			p();
+			ink(c, null, 4);
+		}
+		/** Ear, tip up, black tip, cream inside. */
+		function ear(c, inner) {
+			const p = () => {
+				c.beginPath();
+				c.moveTo(-9, 4);
+				c.quadraticCurveTo(-10, -18, 3, -34);
+				c.quadraticCurveTo(15, -16, 12, 5);
+				c.closePath();
+			};
+			p();
+			c.fillStyle = F.fur;
+			c.fill();
+			c.save();
+			c.clip();
+			if (inner) poly(c, [
+				[-4, 6],
+				[-3, -11],
+				[3, -24],
+				[8, -10],
+				[7, 6]
+			], F.cream, 0);
+			c.fillStyle = F.tip;
+			c.fillRect(-12, -38, 30, 13);
+			c.restore();
+			p();
+			ink(c, null, 3.6);
+		}
+		/** The head outline: wide cheek ruffs to a slim chin. f shifts the face for side views. */
+		const head = (f, back) => [
+			[-17 + f * .3, -19],
+			[f * .3, -21],
+			[17 + f * .3, -19],
+			[26, -4],
+			[back ? 28 : 38, 8],
+			[23, 12],
+			[12 + f * .6, 21],
+			[f, 25],
+			[-12 + f * .6, 21],
+			[-23, 12],
+			[back || f ? -30 : -38, 8],
+			[-26, -4]
+		];
+		function banditFace(c, P, o, f) {
+			const { t, side } = P, mad = o.max, sad = o.sad;
+			const look = sad ? 0 : ((t * 2 | 0) % 4 === 1 ? -1.8 : (t * 2 | 0) % 4 === 3 ? 1.8 : 0) + (side ? 1.5 : 0);
+			c.save();
+			soft(c, head(f, false), F.fur, 0);
+			c.clip();
+			soft(c, [
+				[f - 46, 3],
+				[f - 24, 6],
+				[f - 11, 6],
+				[f - 4, 0],
+				[f, 9],
+				[f + 4, 0],
+				[f + 11, 6],
+				[f + 24, 6],
+				[f + 46, 3],
+				[f + 40, 32],
+				[f - 40, 32]
+			], F.cream, 0);
+			c.restore();
+			if (!sad) {
+				c.globalAlpha = .5;
+				blob(c, f - 15 + (side ? 5 : 0), 7, 4, 2.6, "#ff6b6b", 0);
+				blob(c, f + 15, 7, 4, 2.6, "#ff6b6b", 0);
+				c.globalAlpha = 1;
+			}
+			for (const d of [-1, 1]) {
+				const x = f + d * 11 * (side && d < 0 ? .7 : 1), k = side && d < 0 ? .7 : 1;
+				if (mad) {
+					blob(c, x, -3, 6.2 * k, 6.2, F.gold, 2.6);
+					shine(c, x - 2, -5, 2, 1.4, -.6, .9);
+					c.font = "bold 8px sans-serif";
+					c.textAlign = "center";
+					c.fillStyle = F.goldS;
+					c.fillText("¢", x, 0);
+					continue;
+				}
+				c.beginPath();
+				c.moveTo(x - 6.5 * k, -1);
+				c.quadraticCurveTo(x, -9, x + 6.5 * k, -3 - d);
+				c.quadraticCurveTo(x, 4, x - 6.5 * k, -1);
+				c.closePath();
+				ink(c, "#fffaf0", 2.4);
+				c.save();
+				c.clip();
+				dot(c, x + look, -1.8, 3.6, F.iris);
+				c.fillStyle = OUT;
+				c.fillRect(x + look - .9, -5.5, 1.8, 7);
+				dot(c, x + look - 1.2, -3.4, 1, "#fff");
+				c.restore();
+				line(c, x - 7 * k, sad ? -3 : -5, x + 7 * k, sad ? -4 : -6 - d * .6, OUT, 2.6);
+			}
+			for (const d of [-1, 1]) {
+				if (side && d < 0) continue;
+				const x = f + d * 11, lift = mad ? -3 : 0, tilt = sad ? -d * 2.5 : d < 0 ? -1.5 : 1;
+				line(c, x - 5, -12 + lift - tilt, x + 5, -12 + lift + tilt, F.tip, 3);
+			}
+			const nx = f + (side ? 10 : 0);
+			blob(c, nx, 9, 4.2, 3, OUT, 0);
+			shine(c, nx - 1, 8, 1.4, .9, 0, .9);
+			const my = 14.5;
+			if (sad) {
+				curve(c, nx - 6, 18.5, nx, 13.5, nx + 6, 18.5, OUT, 2.8);
+				return;
+			}
+			if (mad || P.chop) {
+				c.beginPath();
+				c.moveTo(nx - 8, 13.5);
+				c.quadraticCurveTo(nx, 15.5, nx + 8, 12.5);
+				c.bezierCurveTo(nx + 7, 23.5, nx - 7, 23.5, nx - 8, 13.5);
+				c.closePath();
+				ink(c, "#8e2338", 2.6);
+				poly(c, [
+					[nx + 3, 13.5],
+					[nx + 7, 13],
+					[nx + 5.5, 18]
+				], "#fff", 0);
+				return;
+			}
+			c.beginPath();
+			c.moveTo(nx - 7, my);
+			c.quadraticCurveTo(nx - 1, 18.5, nx + 1, 15.5);
+			c.quadraticCurveTo(nx + 4, 18.5, nx + 8, 12.5);
+			c.strokeStyle = OUT;
+			c.lineWidth = 2.6;
+			c.lineCap = "round";
+			c.stroke();
+			poly(c, [
+				[nx + 4, 16],
+				[nx + 7, my],
+				[nx + 5.6, 19]
+			], "#fff", 1.4);
+		}
+		function bandit(c, o) {
+			const P = pose(o), { t, side, back, ph, mv } = P, s = mv ? sin(ph * .8) : 0, hop = mv ? abs(cos(ph * .8)) : 0;
+			shadow(c, 27 - hop * 3);
+			if (o.max) aura(c, t);
+			if (o.dash) {
+				const dx = P.dir === "left" ? 1 : P.dir === "right" ? -1 : 0, dy = P.dir === "up" ? 1 : P.dir === "down" ? -1 : 0;
+				for (let i = 0; i < 4; i++) {
+					const q = (t * 3 + i / 4) % 1, r = 9 + q * 12;
+					c.globalAlpha = .75 * (1 - q);
+					blob(c, dx * (22 + i * 16) + sin(i * 3) * 6, -30 - i * 9 + dy * 30 * (i + 1) * .3, r, r * .8, "#d9d2e6", 0);
+				}
+				c.globalAlpha = 1;
+			}
+			if (P.dir === "left") c.scale(-1, 1);
+			const br = sin(t * 2.6) * .016, sq = mv ? .06 * cos(ph * 1.6) : br;
+			if (o.dash) c.transform(side ? 1.14 : .94, 0, side ? -.28 : 0, side ? .9 : 1.06, 0, 0);
+			else if (o.sad) c.scale(1.03, .93);
+			else c.scale(1 - sq, 1 + sq);
+			if (mv && side) c.rotate(.12);
+			else if (mv) c.rotate(s * .06);
+			const bw = side ? 16 : 19, by = -13, top = -40, f = side ? 5 : 0;
+			const wag = sin(t * (o.max ? 14 : P.idle ? 3.2 : 5) + ph) * (o.max ? .22 : .12) + (o.sad ? .5 : 0), puff = o.max ? 1 : o.dash ? .5 : 0;
+			const drawTail = () => {
+				c.save();
+				c.translate(side ? -10 : back ? -4 : 9, -17);
+				if (side) c.scale(-1, 1);
+				c.scale(.88, .88);
+				c.rotate((back ? .45 : side ? .15 : .32) + wag);
+				if (o.sad) c.scale(.9, .8);
+				tail(c, puff);
+				c.restore();
+			};
+			if (!back) drawTail();
+			for (const d of [-1, 1]) {
+				const lift = mv ? max(0, d * s) * 12 : 0, fwd = side ? d * s * 13 : 0, x = side ? fwd + d * 3 : d * 8;
+				limb(c, side ? d * 2 : x, -16, x + (side ? 4 * (lift > 0) : 0), -9 - lift * .5, x, -5 - lift, 7, F.trouser);
+				blob(c, x + (side ? 4 : back ? 0 : d * 1.5), -4 - lift, 8.5, 5, F.tip, 3);
+			}
+			c.translate(0, -hop * 6);
+			const sh = -33, coinT = t % 3.4 / .8, flipping = P.idle && !side && !back && coinT < 1;
+			let hl, hr;
+			if (o.carry) {
+				hl = [-26, -96 + s * 1.5];
+				hr = [26, -96 - s * 1.5];
+			} else if (P.chop) {
+				hl = [side ? 8 : -14, -23];
+				hr = [side ? 22 : 16, -25 - (1 - P.chopY) * 15];
+			} else if (o.max) {
+				hl = [-bw - 13, -48 + sin(t * 18) * 4];
+				hr = [bw + 13, -48 + cos(t * 18) * 4];
+			} else if (o.sad) {
+				hl = [-bw - 1, -11];
+				hr = [bw + 1, -11];
+			} else if (mv && !side) {
+				hl = [-12, -30 - s * 2];
+				hr = [12, -30 + s * 2];
+			} else if (side) {
+				hl = [mv ? 14 : -s * 12, mv ? -32 : -18];
+				hr = [mv ? 20 : s * 12 + 3, mv ? -28 : -18];
+			} else {
+				hl = [-bw - 6, -21];
+				hr = [bw + 6, -22 - (flipping ? 6 : 0)];
+			}
+			const hand = (h) => {
+				blob(c, h[0], h[1], 6.2, 6.2, F.glove, 3);
+				shine(c, h[0] - 2, h[1] - 2, 2, 1.3, -.5, .5);
+			};
+			const arm = (d, h) => {
+				const x = d * (bw - 3) * (side ? .35 : 1), ox = o.carry ? d * (bw + 20) : x + d * 7;
+				limb(c, x, sh, ox, (sh + h[1]) / 2 + 3, h[0], h[1], 7.5, F.cloth);
+				if (!o.carry) hand(h);
+			};
+			if (back || o.carry || side) {
+				if (back || o.carry) {
+					arm(-1, hl);
+					arm(1, hr);
+					if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+				} else arm(-1, hl);
+			}
+			c.beginPath();
+			c.moveTo(-bw * .8, top);
+			c.quadraticCurveTo(-bw * 1.12, -24, -bw, by);
+			c.quadraticCurveTo(0, -7, bw, by);
+			c.quadraticCurveTo(bw * 1.12, -24, bw * .8, top);
+			c.closePath();
+			ink(c, F.cloth, 4);
+			c.save();
+			c.clip();
+			c.fillStyle = "rgba(28,63,166,.6)";
+			c.beginPath();
+			c.ellipse(bw * .95, -21, bw * .5, 30, 0, 0, TAU);
+			c.fill();
+			c.globalAlpha = .6;
+			blob(c, -bw * .6, -32, 3, 8, F.clothH, 0, .3);
+			c.globalAlpha = 1;
+			if (!back) {
+				c.fillStyle = F.shirt;
+				c.fillRect(f - 7, top, 14, 30);
+				c.fillStyle = F.stripe;
+				for (let y = -35; y < by; y += 5) c.fillRect(f - 7, y, 14, 2.2);
+				line(c, f - 7, -38, f - 9, by, F.clothS, 2.5);
+				line(c, f + 7, -38, f + 9, by, F.clothS, 2.5);
+				rr(c, f + 6, -26, 6, 6, 1.5, F.clothS, 0);
+			} else line(c, 0, -34, 0, by, F.clothS, 2.5);
+			c.restore();
+			if (!back) {
+				poly(c, [
+					[f - 11, -41],
+					[f + 11, -41],
+					[f + 1, -30]
+				], F.scarf, 2.8);
+				blob(c, f + 9, -39, 3.6, 3, F.scarf, 2.2);
+				poly(c, [
+					[f + 9, -38],
+					[f + 15 + sin(t * 6) * 2, -30],
+					[f + 10, -31]
+				], F.scarfS, 2);
+			}
+			if (!back && !side && !o.carry) {
+				arm(-1, hl);
+				arm(1, hr);
+				if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+			}
+			const hy = -57 + (P.chop ? P.chopY * 2 : 0) + (o.sad ? 4 : 0);
+			c.save();
+			c.translate(side ? 3 : 0, hy);
+			c.rotate((o.sad ? .08 : 0) + (mv ? s * .04 : sin(t * 1.6) * .02));
+			const earA = o.sad ? .95 : o.max ? .05 : .28 + max(0, sin(t * 1.9) * sin(t * .43) - .7) * 1.2;
+			for (const d of [-1, 1]) {
+				if (side && d > 0) continue;
+				c.save();
+				c.translate(d * 15 - (side ? 4 : 0), -12);
+				c.scale(d, 1);
+				c.rotate(earA);
+				ear(c, !back);
+				c.restore();
+			}
+			soft(c, head(side ? 8 : 0, back), F.fur, 3.8);
+			if (side) {
+				c.save();
+				c.translate(-6, -12);
+				c.rotate(earA - .2);
+				ear(c, false);
+				c.restore();
+			}
+			if (!back) banditFace(c, P, o, side ? 7 : 0);
+			else {
+				c.globalAlpha = .5;
+				curve(c, -12, 6, 0, 13, 12, 6, F.furS, 2.6);
+				c.globalAlpha = 1;
+			}
+			const capLift = o.dash ? 18 : 0, capX = o.dash ? side ? -12 : 0 : 0;
+			c.save();
+			c.translate(capX, -14 - capLift);
+			c.rotate(o.sad ? -.15 : side ? -.05 : 0);
+			c.beginPath();
+			c.moveTo(-17, 2);
+			c.quadraticCurveTo(-17, -15, 0, -16);
+			c.quadraticCurveTo(17, -15, 17, 2);
+			c.closePath();
+			ink(c, F.hat, 3.4);
+			c.save();
+			c.clip();
+			blob(c, 10, -4, 9, 14, F.hatS, 0);
+			c.restore();
+			if (!back) {
+				c.save();
+				c.translate(-2, -7);
+				c.rotate(.2);
+				rr(c, -4, -4, 8, 8, 1.5, F.patch, 2);
+				c.restore();
+			}
+			if (back) blob(c, 0, 2, 16, 3, F.hatS, 2.6);
+			else if (side) {
+				c.beginPath();
+				c.ellipse(15, 2, 12, 3.4, .1, 0, TAU);
+				ink(c, F.hatS, 2.6);
+			} else {
+				c.beginPath();
+				c.ellipse(0, 3, 19, 4.4, 0, 0, PI);
+				ink(c, F.hatS, 2.6);
+			}
+			c.restore();
+			c.restore();
+			if (back) drawTail();
+			if (o.carry) {
+				hand(hl);
+				hand(hr);
+			} else if (side) {
+				arm(1, hr);
+				if (P.chop) knife(c, hr[0], hr[1], P.chopY);
+			}
+			if (flipping) {
+				const y = hr[1] - 6 - sin(coinT * PI) * 44, w = abs(cos(t * 22)) * 5 + .6;
+				c.beginPath();
+				c.ellipse(hr[0], y, w, 5.4, 0, 0, TAU);
+				ink(c, F.gold, 2.2);
+			}
+			if (o.max) sparks(c, t);
+		}
+		const old = A.chef;
+		A.chef = function(c, o) {
+			const id = (o.id | 0) & 3;
+			if (id === 2) baron(c, o);
+			else if (id === 3) bandit(c, o);
+			else old(c, o);
+		};
 	})();
 	// src/art/portraits.js
 	(function() {
@@ -70971,6 +71853,81 @@
 		});
 		MAX.game = MAX.blankGame();
 	})();
+	// src/sim/chefs.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const CHEFS = [
+			{
+				id: 0,
+				key: "max",
+				name: "MAX",
+				title: "THE ALL-ROUNDER",
+				col: "#f0262e",
+				k: {},
+				perk: "No tricks, no catch. The kitchen was built around him.",
+				quirk: "Start here if you are not sure."
+			},
+			{
+				id: 1,
+				key: "rosa",
+				name: "ROSA",
+				title: "THE CLASSIC",
+				col: "#12b5a6",
+				k: {},
+				perk: "Same rules as Max. Twice the presence.",
+				quirk: "Plays it straight. Nobody argues."
+			},
+			{
+				id: 2,
+				key: "baron",
+				name: "BARON",
+				title: "SILVER SERVICE",
+				col: "#f0b430",
+				k: { speed: .9 },
+				roundUp: .3,
+				perk: "Pulls food a touch early and it still counts as the next level up.",
+				quirk: "Never hurries: walks 10% slower."
+			},
+			{
+				id: 3,
+				key: "bandit",
+				name: "BANDIT",
+				title: "THE HEIST",
+				col: "#2f6ef0",
+				k: {
+					dashCd: .6,
+					chopSpeed: .85
+				},
+				heist: 3,
+				perk: "Dash recharges 40% faster. Nab the golden taco for 3s more TACO TIME.",
+				quirk: "Gloves on, no prints: chops 15% slower."
+			}
+		];
+		MAX.CHEFS = CHEFS;
+		MAX.chefK = (ch, key) => {
+			const c = CHEFS[ch.cook];
+			const v = c && c.k[key];
+			return v === void 0 ? 1 : v;
+		};
+		MAX.cleanChefs = (list, n = 2) => {
+			const a = Array.isArray(list) ? list : [];
+			const out = [];
+			for (let i = 0; i < n; i++) {
+				const v = a[i];
+				out.push(Number.isInteger(v) && v >= 0 && v < CHEFS.length ? v : i);
+			}
+			return out;
+		};
+		/** Baron's silver service: the stage a pull counts as. p is the food's doneness at the pull (stages begin at 1, 1.35, 1.6, 1.78). */
+		MAX.chefRoundUp = (ch, q, p) => {
+			const c = ch && CHEFS[ch.cook], r = c && c.roundUp;
+			if (!r) return q;
+			if (q === "good" && p >= 1.35 - .35 * r) return "perfect";
+			if (q === "perfect" && p >= 1.6 - .25 * r) return "max";
+			return q;
+		};
+	})();
 	// src/sim/levels.js
 	(function() {
 		"use strict";
@@ -72331,6 +73288,18 @@
 			st.p = 0;
 			st.stage = null;
 			if (f.p >= 1 && !f.burnt) {
+				const up = MAX.chefRoundUp(chef, f.q, f.p);
+				if (up !== f.q) {
+					f.q = up;
+					MAX.emit("perk", {
+						kind: "roundup",
+						q: up,
+						x: st.x,
+						y: st.y,
+						id: chef.id,
+						cook: chef.cook
+					});
+				}
 				if (f.dare) f.dared = f.q === "max" && f.p >= DARE_P;
 				g.stats[f.q]++;
 				MAX.emit("pull", {
@@ -72521,8 +73490,9 @@
 			}
 			return true;
 		}
-		const newChef = (id, x, y) => ({
+		const newChef = (id, x, y, cook) => ({
 			id,
+			cook,
 			x,
 			y,
 			vx: 0,
@@ -72896,7 +73866,7 @@
 			if (tapped && !onBeat) ch.offBeat = g.t;
 			if (onBeat) ch.offBeat = g.t - BEAT * .2;
 			const crit = onBeat || rnd() < g.mods.chopCrit;
-			f.chop += (crit ? .36 : .1) * g.mods.chopSpeed * (g.maxT > 0 ? 99 : 1);
+			f.chop += (crit ? .36 : .1) * g.mods.chopSpeed * MAX.chefK(ch, "chopSpeed") * (g.maxT > 0 ? 99 : 1);
 			if (crit) {
 				f.crits++;
 				g.stats.crits++;
@@ -73024,7 +73994,7 @@
 			if (!stunned && ch.dashBuf > 0 && ch.dashCd <= 0 && !ch.charging) {
 				ch.dashBuf = 0;
 				ch.dashT = .17;
-				ch.dashCd = .6 * m.dashCd;
+				ch.dashCd = .6 * m.dashCd * MAX.chefK(ch, "dashCd");
 				const l = im > .2 ? im : 1, dx = im > .2 ? ix / l : ch.fx, dy = im > .2 ? iy / l : ch.fy;
 				ch.dx = dx;
 				ch.dy = dy;
@@ -73034,7 +74004,7 @@
 					id: ch.id
 				});
 			}
-			const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? .28 : 1) * (ch.slow > 0 ? .5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1);
+			const top = 345 * m.speed * MAX.chefK(ch, "speed") * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? .28 : 1) * (ch.slow > 0 ? .5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1);
 			ch.slow = Math.max(0, (ch.slow || 0) - dt);
 			if (ch.dashT > 0) {
 				ch.dashT -= dt;
@@ -73753,7 +74723,8 @@
 				uid: uid++,
 				kind: "ext"
 			};
-			g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y));
+			const cooks = MAX.cleanChefs(opts.chefs, g.players);
+			g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y, cooks[i]));
 			g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime;
 			g.stars = lv.stars;
 			g.meter = g.mods.startMeter;
@@ -73955,19 +74926,29 @@
 			q.life = 1 - q.t / 7;
 			q.x = q.dir > 0 ? 100 + 200 * q.t : 1500 - 200 * q.t;
 			q.y = clamp(q.mid + Math.sin(q.t * 1.9 + q.ph) * 130 + Math.sin(q.t * 5.3) * 22, 370, 830);
-			let hit = g.chefs.some((c) => c.stun <= 0 && hyp(c.x - q.x, c.y - 45 - q.y) < 78);
+			let who = g.chefs.find((c) => c.stun <= 0 && hyp(c.x - q.x, c.y - 45 - q.y) < 78), hit = !!who;
 			for (const l of g.items) if (!hit && l.fly && hyp(l.x - q.x, l.y - l.z * .5 - q.y) < 74) {
 				hit = true;
+				who = l.fly.by;
 				g.stats.tacoThrow++;
 			}
+			const heist = who && MAX.CHEFS[who.cook] && MAX.CHEFS[who.cook].heist || 0;
 			if (hit) {
 				g.taco = null;
-				g.tacoTime = 10;
+				g.tacoTime = 10 + heist;
 				g.stats.tacos++;
 				if (g.endless) g.tacoAt = tacoDue();
 				MAX.emit("taco_catch", {
 					x: q.x,
 					y: q.y
+				});
+				if (heist) MAX.emit("perk", {
+					kind: "heist",
+					x: q.x,
+					y: q.y,
+					id: who.id,
+					cook: who.cook,
+					add: heist
 				});
 			} else if (q.life <= 0) {
 				g.taco = null;
@@ -73978,6 +74959,24 @@
 				});
 			}
 		}
+		/** Change who the players cook as, now (the chef picker in the pause menu). Returns true when anything changed. */
+		MAX.setChefs = function(list) {
+			const cooks = MAX.cleanChefs(list, g.chefs.length);
+			let n = 0;
+			g.chefs.forEach((ch, i) => {
+				if (ch.cook !== cooks[i]) {
+					ch.cook = cooks[i];
+					n++;
+					MAX.emit("chefswap", {
+						x: ch.x,
+						y: ch.y,
+						id: ch.id,
+						cook: ch.cook
+					});
+				}
+			});
+			return n > 0;
+		};
 		MAX.DIFFICULTY = DIFFICULTY;
 		MAX.sim = {
 			dare,
@@ -76412,7 +77411,9 @@
 				c.restore();
 			};
 			co.t = now;
-			co.id = h.id;
+			co.id = h.cook == null ? h.id : h.cook;
+			co.player = h.id;
+			co.charge = windup * h.charge;
 			co.dir = h.dir;
 			co.walk = h.moving ? h.walk : 0;
 			co.carry = !!h.item;
@@ -76420,7 +77421,7 @@
 			co.dash = h.dashing;
 			co.max = g.maxT > 0;
 			co.sad = h.sad > 0 || h.stun > 0;
-			MAX.drawChef(c, h.id, co);
+			MAX.drawChef(c, co.id, co);
 			if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h);
 			held();
 			if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
@@ -79971,6 +80972,7 @@
 				ui.quick = !!(o && o.quick);
 				MAX.startShift(Object.assign({
 					players: ui.players,
+					chefs: MAX.chefPick ? MAX.chefPick.ids() : void 0,
 					difficulty: MAX.save.get("difficulty"),
 					upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []),
 					bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0
@@ -80304,6 +81306,7 @@
 			sfx("ui_ok");
 		}
 		Object.defineProperty(ui, "cardWaits", { get: () => !ui.screen && ui.countdown > 2.15 && !ui.cardGo });
+		const KEYS_OF = {};
 		const NAV = {
 			ArrowLeft: [-1, 0],
 			KeyA: [-1, 0],
@@ -80366,6 +81369,7 @@
 				ui.age = tallyEnd();
 				return true;
 			}
+			if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true;
 			if (NAV[code]) {
 				moveFocus(NAV[code][0], NAV[code][1]);
 				return true;
@@ -81503,7 +82507,7 @@
 					fn: () => {
 						ui.players = n;
 						MAX.save.set("players", n);
-						go(ui.data.next || "map");
+						go(SCREENS.chefs ? "chefs" : ui.data.next || "map", { next: ui.data.next || "map" });
 					}
 				});
 				at(c, x, 334, (n === 1 ? -1 : 1) * .012, backOut((ui.age - n * .08) / .35) * (1 + s.f * .04), () => {
@@ -81515,13 +82519,16 @@
 						fill: n === 1 ? C.cyan : C.pink,
 						max: 480
 					});
-					for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : i ? 120 : -120, 68, 0, 1.45, () => MAX.drawChef(c, i, {
-						t: ui.t + i,
-						id: i,
-						dir: "down",
-						walk: focus === id ? ui.t * 8 : 0,
-						act: 0
-					}));
+					for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : i ? 120 : -120, 68, 0, 1.45, () => {
+						const k = MAX.chefPick ? MAX.chefPick.ids()[i] : i;
+						MAX.drawChef(c, k, {
+							t: ui.t + i,
+							id: k,
+							dir: "down",
+							walk: focus === id ? ui.t * 8 : 0,
+							act: 0
+						});
+					});
 					if (n === 1) {
 						keyRow(c, [
 							"W",
@@ -82261,15 +83268,18 @@
 				thumb(c, d.world, 620, 290);
 				c.restore();
 				rr(c, -310, -96, 620, 290, 14, null, 4);
-				for (let i = 0, n = d.players || 2; i < n; i++) at(c, n === 1 ? 0 : i ? 110 : -110, 180, 0, 1.75, () => MAX.drawChef(c, i, {
-					t: ui.t + i,
-					id: i,
-					dir: "down",
-					walk: 0,
-					act: 0,
-					sad: !win,
-					max: d.starsN === 3
-				}));
+				for (let i = 0, n = d.players || 2; i < n; i++) at(c, n === 1 ? 0 : i ? 110 : -110, 180, 0, 1.75, () => {
+					const h = MAX.game.chefs && MAX.game.chefs[i], k = h && h.cook != null ? h.cook : i;
+					MAX.drawChef(c, k, {
+						t: ui.t + i,
+						id: k,
+						dir: "down",
+						walk: 0,
+						act: 0,
+						sad: !win,
+						max: d.starsN === 3
+					});
+				});
 				c.fillStyle = "rgba(43,16,48,.28)";
 				for (let i = 0; i < 4; i++) {
 					c.fillRect(-310, 216 + i * 18, 296, 8);
@@ -82615,14 +83625,26 @@
 			toggle("arr", "Help arrows", 442, arrowsSaved, setArrows);
 			toggle("brk", "Friends and bosses talk", 494, chatterOn, (v) => s.barks = v);
 			toggle("enc", "Encora in the kitchen", 546, () => s.encora !== false, (v) => s.encora = v);
-			txt(c, "Difficulty", 384, 620, 30, {
+			const cy = SCREENS.chefs ? 660 : 620, ry = SCREENS.chefs ? 724 : 698;
+			if (SCREENS.chefs) {
+				const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(" + "), sp = hit("chefs", 360, 571, 880, 54, { fn: () => push("chefs") });
+				if (focus === "chefs") rr(c, 352, 571, 896, 54, 20, "#ffe08a");
+				txt(c, ui.players === 2 ? "Chefs" : "Chef", 384, 598, 30, {
+					body: true,
+					align: "left",
+					max: 290
+				});
+				rr(c, 790, 577 - sp.f * 2, 400, 42, 21, "#2fb5a6", 4);
+				txt(c, names + "  >", 990, 598 - sp.f * 2, 24, { max: 370 });
+			}
+			txt(c, "Difficulty", 384, cy, 30, {
 				body: true,
 				align: "left",
 				max: 290
 			});
-			diffButton(c, 990, 620, 400, 72, under() ? { sub: "see the pause menu for when it starts" } : null);
+			diffButton(c, 990, cy, 400, SCREENS.chefs ? 58 : 72, under() ? { sub: "see the pause menu for when it starts" } : null);
 			if (focus !== "reset") d.sure = 0;
-			button(c, "reset", d.sure ? "REALLY ERASE PROGRESS?" : "RESET PROGRESS", 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, {
+			button(c, "reset", d.sure ? "REALLY ERASE PROGRESS?" : "RESET PROGRESS", 800, ry, d.sure ? 600 : 340, SCREENS.chefs ? 48 : 60, d.sure ? C.red : C.orange, {
 				disabled: under(),
 				fn: () => {
 					if (!d.sure) {
@@ -82638,6 +83660,7 @@
 		};
 		/** What splash.js, vn.js and story.js draw with. */
 		ui.kit = {
+			KEYS_OF,
 			logo,
 			W,
 			H,
@@ -82885,6 +83908,297 @@
 				fill: "#fff",
 				lw: 0,
 				max: 700
+			});
+		}
+	})();
+	// src/ui/chefs.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, R = MAX.CHEFS;
+		if (!ui || !ui.kit || !R) return;
+		const K = ui.kit, { OUT, C, SCREENS, BACK, KEYS_OF, backOut, reduced, sfx, txt, para, rr, panel, at, button, hit, heading, rays } = K;
+		const PCOL = ["#37c8ff", "#ff6bd0"];
+		/** Two lines each: one when you land on them, one the time after. */
+		const BARKS = [
+			[
+				"LET'S GOOO!",
+				"Greed is good. MAX is better.",
+				"Hat on. Brain off. COOK!"
+			],
+			[
+				"La Cuchara is back in the ring.",
+				"Aprons on. Elbows in.",
+				"I lift ovens, mijo. Pans are a snack."
+			],
+			[
+				"Madam. Sir. Dinner is served.",
+				"I was not asleep. I was resting my monocle.",
+				"Close enough is PERFECT, sir."
+			],
+			[
+				"I was never here.",
+				"Your till looks... suspiciously full. You're welcome.",
+				"Taco? What taco?"
+			]
+		];
+		const KITCHEN = {
+			roundup: [
+				"CLOSE ENOUGH, SIR",
+				"ROUNDED UP. DISCREETLY.",
+				"PERFECTLY ADEQUATE"
+			],
+			heist: [
+				"YOINK! +3s",
+				"NOBODY SAW THAT +3s",
+				"THE TACO JOB +3s"
+			]
+		};
+		const saved = () => MAX.cleanChefs(MAX.save.get("chefs"), 2);
+		MAX.chefPick = {
+			ids: saved,
+			BARKS
+		};
+		const solo = () => ui.players !== 2;
+		const X = (i) => 230 + i * 380, CARD = {
+			w: 340,
+			h: 548,
+			y: 168
+		};
+		function state() {
+			const d = ui.data;
+			if (d.cur) return d;
+			d.cur = saved();
+			d.ready = [false, false];
+			d.since = [ui.t, ui.t];
+			d.bark = null;
+			d.n = 0;
+			d.done = 0;
+			return d;
+		}
+		function move(p, k) {
+			const d = state();
+			if (d.ready[p]) d.ready[p] = false;
+			d.cur[p] = (d.cur[p] + k + R.length) % R.length;
+			d.since[p] = ui.t;
+			say(p);
+			sfx("ui_move");
+		}
+		function say(p) {
+			const d = state(), id = d.cur[p], L = BARKS[id];
+			d.bark = {
+				id,
+				p,
+				text: L[d.n++ % L.length],
+				t: ui.t
+			};
+		}
+		function ready(p) {
+			const d = state();
+			if (d.done) return;
+			d.ready[p] = !d.ready[p];
+			sfx(d.ready[p] ? "ui_ok" : "ui_back");
+			if (d.ready[p]) say(p);
+			if (d.ready[0] && (solo() || d.ready[1])) d.done = ui.t;
+		}
+		function finish() {
+			const d = state(), ids = d.cur.slice();
+			if (solo()) ids[1] = saved()[1];
+			MAX.save.set("chefs", ids);
+			if (d.next) {
+				K.go(d.next);
+				return;
+			}
+			const g = MAX.game;
+			if (g && g.level && !ui.demo && (g.mode === "pause" || g.mode === "play") && MAX.setChefs && MAX.setChefs(ids)) K.toast("COSTUME CHANGE!", "New chef, same shift");
+			K.pop();
+		}
+		/** P1: A/D + Space/E. P2: arrows + Enter or /. Solo: all of them for player 1. */
+		const KEY = {
+			KeyA: [0, -1],
+			KeyD: [0, 1],
+			ArrowLeft: [1, -1],
+			ArrowRight: [1, 1],
+			Space: [0, 0],
+			KeyE: [0, 0],
+			Enter: [1, 0],
+			NumpadEnter: [1, 0],
+			Slash: [1, 0]
+		};
+		KEYS_OF.chefs = (code) => {
+			const k = KEY[code];
+			if (!k) return false;
+			if (state().done) return true;
+			const p = solo() ? 0 : k[0];
+			if (k[1]) move(p, k[1]);
+			else ready(p);
+			return true;
+		};
+		BACK.chefs = () => {
+			const d = state();
+			if (d.next) K.go("players", { next: d.next });
+			else K.pop();
+		};
+		/** What the chef on a card is doing: a little show that runs while somebody is looking at them. */
+		function show(id, t, on) {
+			if (!on) return {
+				t,
+				id,
+				dir: "down",
+				walk: 0,
+				act: 0
+			};
+			const q = t % 6.4, o = {
+				t,
+				id,
+				dir: "down",
+				walk: 0,
+				act: 0
+			};
+			if (q < 1.6) return o;
+			if (q < 2.8) return Object.assign(o, {
+				dir: q < 2.2 ? "right" : "left",
+				walk: t * 9
+			});
+			if (q < 3.8) return Object.assign(o, {
+				act: .6,
+				dir: "right"
+			});
+			if (q < 4.3) return Object.assign(o, {
+				dash: true,
+				dir: "right",
+				walk: 1
+			});
+			if (q < 5.2) return Object.assign(o, {
+				carry: true,
+				walk: t * 9
+			});
+			return Object.assign(o, { max: true });
+		}
+		SCREENS.chefs = (c) => {
+			const d = state(), two = !solo(), t = ui.t;
+			rays(c, "#2fb5a6", "#3cc8b8", 800, 440);
+			heading(c, two ? "PICK YOUR CHEFS" : "PICK YOUR CHEF", two ? "Same chef twice? Allowed. Confusing. Allowed." : "Everyone plays the same game. Each one cheats a little differently.");
+			if (d.done && ui.t - d.done > .45 && !K.wiping()) {
+				d.done = 0;
+				finish();
+				return;
+			}
+			R.forEach((ch, i) => {
+				const x = X(i), on = d.cur.slice(0, two ? 2 : 1).map((v, p) => v === i ? p : -1).filter((p) => p >= 0), s = hit("chef" + i, x - CARD.w / 2, CARD.y, CARD.w, CARD.h, { fn: () => click(i) });
+				const lift = on.length ? 1 : 0, k = backOut((ui.age - .05 - i * .06) / .35);
+				at(c, x, CARD.y + CARD.h / 2, (i % 2 ? .012 : -.012) * (1 - lift), k * (1 + s.f * .025 + lift * .03), () => {
+					const top = -CARD.h / 2;
+					on.forEach((p, n) => rr(c, -CARD.w / 2 - 12 - n * 10, top - 12 - n * 10, CARD.w + 24 + n * 20, CARD.h + 24 + n * 20, 40 + n * 6, null, 9, PCOL[p]));
+					panel(c, -CARD.w / 2, top, CARD.w, CARD.h, on.length ? C.cream : "#ead9c2", {
+						r: 34,
+						drop: 12
+					});
+					rr(c, -CARD.w / 2 + 14, top + 14, CARD.w - 28, 270, 24, on.length ? ch.col : "#a89aa8");
+					c.save();
+					c.beginPath();
+					c.roundRect(-CARD.w / 2 + 14, top + 14, CARD.w - 28, 270, 24);
+					c.clip();
+					c.globalAlpha = .22;
+					for (let r = 0; r < 6; r++) {
+						c.beginPath();
+						c.arc(0, top + 300, 60 + r * 48, 0, Math.PI * 2);
+						c.lineWidth = 16;
+						c.strokeStyle = "#fff";
+						c.stroke();
+					}
+					c.globalAlpha = 1;
+					at(c, 0, top + 262, 0, 1.8, () => MAX.drawChef(c, i, show(i, reduced() ? 1 : t - (on.length ? d.since[on[0]] : 0) + i * .7, on.length > 0)));
+					c.restore();
+					txt(c, ch.name, 0, top + 322, 54, {
+						fill: on.length ? C.yellow : "#fff",
+						max: CARD.w - 40
+					});
+					txt(c, ch.title, 0, top + 368, 26, {
+						fill: ch.col,
+						stroke: OUT,
+						max: CARD.w - 40
+					});
+					para(c, ch.perk, 0, top + 408, 22, CARD.w - 46, { lines: 3 });
+					para(c, ch.quirk, 0, top + 494, 19, CARD.w - 46, {
+						lines: 2,
+						fill: "#7a6284"
+					});
+					on.forEach((p, n) => {
+						const bx = two ? p ? 80 : -80 : 0, r = d.ready[p];
+						at(c, bx, top - 6, 0, 1 + (r ? .08 * Math.max(0, 1 - (t - d.since[p]) * 4) : 0), () => {
+							rr(c, r ? -78 : -54, -24, r ? 156 : 108, 48, 22, r ? C.lime : PCOL[p], 5);
+							txt(c, (two ? "P" + (p + 1) : "YOU") + (r ? " READY" : ""), 0, 0, 26, { max: 110 });
+						});
+					});
+				});
+			});
+			const b = d.bark;
+			if (b && t - b.t < 2.6) {
+				const x = Math.min(1400, Math.max(200, X(b.id))), a = Math.min(1, (t - b.t) * 8) * Math.min(1, (2.6 - (t - b.t)) * 4);
+				c.globalAlpha = Math.max(0, a);
+				at(c, x, CARD.y + CARD.h + 40, 0, .9 + .1 * a, () => {
+					rr(c, -190, -30, 380, 60, 28, "#fff", 5);
+					c.beginPath();
+					c.moveTo(-14, -28);
+					c.lineTo(0, -50);
+					c.lineTo(14, -28);
+					c.fillStyle = "#fff";
+					c.fill();
+					c.lineWidth = 5;
+					c.strokeStyle = OUT;
+					c.stroke();
+					c.fillStyle = "#fff";
+					c.fillRect(-16, -32, 32, 8);
+					para(c, b.text, 0, 0, 24, 350, {
+						lines: 2,
+						middle: true
+					});
+				});
+				c.globalAlpha = 1;
+			}
+			const hint = two ? "P1: A / D, then SPACE      P2: ← / →, then ENTER" : "Arrows to choose, ENTER to cook";
+			if (!(b && t - b.t < 2.6)) txt(c, hint, 800, 752, 26, { max: 1e3 });
+			button(c, "back", "BACK", 190, 830, 220, 72, C.purple, { fn: BACK.chefs });
+			button(c, "go", d.next ? "LET'S COOK!" : "DONE", 800, 830, 380, 86, C.pink, {
+				first: true,
+				fn: () => {
+					d.ready[0] = d.ready[1] = true;
+					sfx("ui_ok");
+					d.done = ui.t - 1;
+				}
+			});
+		};
+		/** A click picks that chef for the first player who is not ready yet. */
+		function click(i) {
+			const d = state();
+			const p = solo() || !d.ready[0] ? 0 : 1;
+			if (d.cur[p] !== i) {
+				d.cur[p] = i;
+				d.since[p] = ui.t;
+			}
+			d.ready[p] = false;
+			ready(p);
+		}
+		if (MAX.on) {
+			let n = 0;
+			MAX.on("perk", (e) => {
+				if (MAX.headless || !MAX.fx || !MAX.fx.text) return;
+				const L = KITCHEN[e.kind];
+				if (!L) return;
+				const h = MAX.game.chefs[e.id], x = e.kind === "heist" || !h ? e.x : h.x + (h.x > 1150 ? -175 : 175), y = e.kind === "heist" || !h ? e.y - 70 : h.y - 50;
+				MAX.fx.text(L[n++ % L.length], Math.min(1450, Math.max(150, x)), y, {
+					size: e.kind === "heist" ? 46 : 28,
+					color: "#ffffff",
+					life: 1.3,
+					rise: 26,
+					rot: e.kind === "heist" ? -.06 : .04
+				});
+				if (MAX.audio && MAX.audio.sfx) try {
+					MAX.audio.sfx(e.kind === "heist" ? "trick" : "combosave");
+				} catch (err) {}
+			});
+			MAX.on("chefswap", (e) => {
+				if (!MAX.headless && MAX.fx && MAX.fx.burst) MAX.fx.burst("confetti", e.x, e.y - 60, { n: 24 });
 			});
 		}
 	})();

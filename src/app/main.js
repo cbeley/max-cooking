@@ -14,6 +14,7 @@ import '../art/foodB.js';
 import '../art/dishes.js';
 import '../art/stations.js';
 import '../art/people.js';
+import '../art/crew.js'; // Baron and Bandit in the kitchen, after people.js (MAX-085)
 import '../art/portraits.js';
 import '../art/encora/index.js'; // after portraits.js: adds the live Encora to the cast
 import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same way
@@ -42,6 +43,7 @@ import '../art/scenery.js';
 import '../audio/audio.js';
 import '../audio/music.js';
 import '../sim/mods.js';
+import '../sim/chefs.js'; // who each player cooks as, and their perks (MAX-085)
 import '../sim/levels.js';
 import './input.js';
 import '../sim/sim.js';
@@ -59,6 +61,7 @@ import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';
 import '../ui/overworld/index.js'; // the map is FIVE STOVE STREET (MAX-126); before story.js, which draws the goal on top of it
 import '../ui/splash.js';
+import '../ui/chefs.js'; // PICK YOUR CHEF (MAX-085)
 import '../ui/choice.js'; // the tickets of a story choice (MAX-123)
 import '../ui/vn.js';
 import '../ui/story.js';
@@ -69,6 +72,7 @@ import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the st
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
+import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
@@ -77,4 +81,5 @@ import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mo
 import '../modes/doris-delivery/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=doris
 import '../modes/mangia/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=mangia
 import '../modes/showdown/index.js'; // MAX-132, the finishing move of a boss fight, opened by ui/showdown.js, or with ?mode=showdown
+import '../modes/concert/index.js'; // MAX-071, the reunion concert, opened by ui/concert.js, or with ?mode=concert
 import './build-tag.js';

@@ -9,6 +9,8 @@ const P = MAX.progress;
 const recipesOf = (wid) => Object.values(MAX.RECIPES || {}).filter((r) => r.world === wid);
 const bossName = (w) => ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[w].id]) || {}).name || '???';
 let S = null; // the model, for this frame
+/** Who walks the street: the chefs the players picked (MAX-085), else Max and his partner. */
+const chef = (i) => (MAX.chefPick ? MAX.chefPick.ids()[i] : i);
 // ================= DRAW =================
 function drawMax(c, t) {
   const auto = !!S.me.auto, k = S.hop ? S.hop.t / 0.3 : 0, lean = auto ? Math.sign(S.me.vx) * 0.18 : 0, jump = S.hop ? Math.sin(Math.min(1, k) * Math.PI) * 60 : 0, sq = S.hop ? 1 + Math.sin(k * Math.PI * 2) * 0.12 : 1;
@@ -17,7 +19,7 @@ function drawMax(c, t) {
     c.beginPath(); c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill();
     c.translate(0, -jump); c.rotate(lean + (S.nope ? Math.sin(S.nope * 40) * 0.12 : 0)); c.scale(0.86 / sq, 0.86 * sq);
     if (auto && !reduced()) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = -30 - i * 26, x0 = -Math.sign(S.me.vx || 1) * (50 + i * 10); c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 - Math.sign(S.me.vx || 1) * 40, y); c.stroke(); } }
-    MAX.drawChef(c, 0, { t, id: 0, dir: S.me.dir, walk: S.me.moving ? S.me.walk * (auto ? 1.6 : 1) : 0, carry: false, act: 0, dash: auto, max: false, sad: false });
+    MAX.drawChef(c, chef(0), { t, id: chef(0), dir: S.me.dir, walk: S.me.moving ? S.me.walk * (auto ? 1.6 : 1) : 0, carry: false, act: 0, dash: auto, max: false, sad: false });
     if ((S.me.idle || 0) > S.IDLE && !S.hop) pancake(c, S.me.idle - S.IDLE);
   });
 }
@@ -29,7 +31,7 @@ function pancake(c, t) {
   c.save(); c.translate(40, y); c.scale(1, Math.cos(spin) * 0.9 + 0.1 * Math.sign(Math.cos(spin) || 1)); c.beginPath(); c.ellipse(0, 0, 26, 9, 0, 0, TAU); c.fillStyle = '#f2b75b'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
   if (n % 4 === 3 && k > 0.4 && k < 0.6) txt(c, 'HIGHER!', 40, y - 40, 26, { fill: C.yellow, lw: 7 });
 }
-function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
+function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, chef(1), { t: t + 1, id: chef(1), dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
 /** A friend from the waist up, small, drawn once per mood and outfit (a full portrait costs milliseconds). */
 function bust(c, who, mood, look) { c.translate(-120, -220); K.cached(c, 'ow/p/' + who + '/' + mood + '/' + (look || ''), 240, 230, (g) => { g.translate(120, 220); g.scale(0.2, 0.2); MAX.vn.person(g, who, { t: 2, mood, talk: 0, look }); }); }
 /** Everybody in the street pops out of a produce crate. inside() draws whoever is in it. */

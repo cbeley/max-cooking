@@ -2,12 +2,12 @@
 //   ENTER / SPACE / pad A: on a plate, cook it. Anywhere else: Max runs to the next shift by himself and it starts (press again: he is there).
 //   Arrows / WASD / stick: walk. Mouse: click the ground to walk, a plate to go and cook it, a friend to go and talk. Esc: title. Tab: the old list.
 // People who want something stand in the street (people(): the dare, the mini-games, a friend's word); walk into them to hear them out.
-// Hooks: ui.js asks KEYS.map for keys; everything that other files draw on the map (the goal, the counter) still hangs on SCREENS.map.
+// Hooks: ui.js asks KEYS_OF.map for keys; everything that other files draw on the map (the goal, the counter) still hangs on SCREENS.map.
 // This file is the street's rules and state, with no drawing: street.js draws it (MAX.overworld.renderer), and a 3D renderer can take its place.
 import * as Wk from './walk.js';
 import { drawStreet } from './street.js';
 
-const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { SCREENS, BACK, KEYS, clamp, reduced, sfx } = K;
+const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { SCREENS, BACK, KEYS_OF, clamp, reduced, sfx } = K;
 const P = MAX.progress;
 const label = (w, s) => (s === 2 ? 'BOSS ' + (w + 1) : w + 1 + '-' + (s + 1));
 
@@ -93,7 +93,7 @@ function react(r) {
 
 // ================= INPUT =================
 const NAV = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS']);
-KEYS.map = (code) => {
+KEYS_OF.map = (code) => {
   if (!me) return false;
   if (NAV.has(code)) { idle = 0; return true; } // walking reads the held keys every frame
   if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space' || code === 'KeyE') { act(); return true; }

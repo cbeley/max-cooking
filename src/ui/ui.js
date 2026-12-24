@@ -142,7 +142,7 @@
   function play(cfg, o) {
     if (MAX.story && MAX.story.before(cfg, () => play(cfg, o))) return;
     const run = MAX.save.get('run');
-    go(null, null, () => { ui.back = []; ui.demo = false; ui.show(null); ui.quick = !!(o && o.quick); MAX.startShift(Object.assign({ players: ui.players, difficulty: MAX.save.get('difficulty'), upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []) /* + the saved friend's perk, src/ui/friends.js */, bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0 }, cfg)); ui.last = cfg; });
+    go(null, null, () => { ui.back = []; ui.demo = false; ui.show(null); ui.quick = !!(o && o.quick); MAX.startShift(Object.assign({ players: ui.players, chefs: MAX.chefPick ? MAX.chefPick.ids() : undefined, difficulty: MAX.save.get('difficulty'), upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []) /* + the saved friend's perk, src/ui/friends.js */, bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0 }, cfg)); ui.last = cfg; });
   }
   const diff = () => DIFFS.find((d) => d.id === MAX.save.get('difficulty')) || DIFFS[0];
   const setDiff = (id) => { MAX.save.set('difficulty', id); };
@@ -236,6 +236,7 @@
   const CARD_HOLD = 2.3, GO_KEYS = new Set(['Space', 'Enter', 'NumpadEnter', 'KeyE']);
   function cardGo() { if (ui.cardGo || ui.cardT < 0.6) return; ui.cardGo = true; ui.countdown = Math.min(ui.countdown, CARD_HOLD); sfx('ui_ok'); }
   Object.defineProperty(ui, 'cardWaits', { get: () => !ui.screen && ui.countdown > 2.15 && !ui.cardGo });
+  const KEYS_OF = {};
   const NAV = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
   /** Returns true when the UI used the key. */
   function onKey(code) {
@@ -249,12 +250,12 @@
       return false;
     }
     const d = ui.data;
-    if (KEYS[ui.screen] && KEYS[ui.screen](code)) return true; // a screen that takes keys itself (the overworld, MAX-126)
     if (ui.screen === 'results' && d.name && !d.saved) {
       const m = /^Key([A-Z])$/.exec(code); if (m) { d.name[d.slot] = m[1]; d.slot = Math.min(3, d.slot + 1); focus = d.slot < 3 ? 'ini' + d.slot : 'save'; sfx('ui_move'); return true; }
       if (code === 'Backspace') { d.slot = Math.max(0, d.slot - 1); focus = 'ini' + d.slot; return true; }
     }
     if (ui.screen === 'results' && ui.age < tallyEnd() && (code === 'Enter' || code === 'Space')) { ui.age = tallyEnd(); return true; }
+    if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true; // a screen that reads keys itself (src/ui/chefs.js; the overworld, MAX-126)
     if (NAV[code]) { moveFocus(NAV[code][0], NAV[code][1]); return true; }
     if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { if (!focus) moveFocus(0, 1); activate(prev.find((w) => w.id === focus)); return true; }
     if (ui.screen === 'draft' && /^(Digit|Numpad)[123]$/.test(code)) { activate(prev.find((w) => w.id === 'card' + (+code.slice(-1) - 1))); return true; }
@@ -270,7 +271,6 @@
     if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
     if (type === 'up') { const m = mouseDown; mouseDown = null; if (m && w && w.id === m.id && !w.o.drag) activate(w); }
   }
-  const KEYS = {}; // screen -> fn(code): true when the screen used the key
   const BACK = {
     title() {}, players: () => go('title'), map: () => go('title'), endless: () => go('title'), howto: pop, cookbook: pop, settings: pop, pause: resume,
     results: () => { if (!ui.data.name || ui.data.saved) onward(ui.data, () => go(ui.data.endless ? 'endless' : 'map', null, null))(); }, draft() {},
@@ -571,10 +571,10 @@
   SCREENS.players = (c) => {
     rays(c, '#ff8a1f', '#ffa13a', 800, 460); heading(c, "WHO'S COOKING?");
     [1, 2].forEach((n) => {
-      const x = n === 1 ? 470 : 1130, id = 'p' + n, s = hit(id, x - 270, 136, 540, 396, { first: ui.players === n, fn: () => { ui.players = n; MAX.save.set('players', n); go(ui.data.next || 'map'); } });
+      const x = n === 1 ? 470 : 1130, id = 'p' + n, s = hit(id, x - 270, 136, 540, 396, { first: ui.players === n, fn: () => { ui.players = n; MAX.save.set('players', n); go(SCREENS.chefs ? 'chefs' : ui.data.next || 'map', { next: ui.data.next || 'map' }); } });
       at(c, x, 334, (n === 1 ? -1 : 1) * 0.012, backOut((ui.age - n * 0.08) / 0.35) * (1 + s.f * 0.04), () => {
         panel(c, -270, -198, 540, 396, focus === id ? C.yellow : C.cream, { r: 36, drop: 14 }); txt(c, n === 1 ? 'SOLO' : '2 PLAYERS', 0, -150, 52, { fill: n === 1 ? C.cyan : C.pink, max: 480 });
-        for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : (i ? 120 : -120), 68, 0, 1.45, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: focus === id ? ui.t * 8 : 0, act: 0 }));
+        for (let i = 0; i < n; i++) at(c, n === 1 ? 0 : (i ? 120 : -120), 68, 0, 1.45, () => { const k = MAX.chefPick ? MAX.chefPick.ids()[i] : i; MAX.drawChef(c, k, { t: ui.t + i, id: k, dir: 'down', walk: focus === id ? ui.t * 8 : 0, act: 0 }); });
         if (n === 1) { keyRow(c, ['W', 'A', 'S', 'D'], 'or', ['↑', '←', '↓', '→'], 0, 110); txt(c, 'One chef. Every key works. No excuses.', 0, 160, 24, { body: true, max: 470 }); }
         else { keyRow(c, ['W', 'A', 'S', 'D'], null, null, -120, 110); keyRow(c, ['↑', '←', '↓', '→'], null, null, 120, 110); txt(c, 'Same kitchen. Blame available.', 0, 160, 24, { body: true, max: 470 }); }
       });
@@ -683,7 +683,7 @@
     const k = easeOut(t / 0.55); at(c, 440, 430, -0.04 + (reduced() ? 0 : (1 - k) * -7), Math.max(0.01, k), () => {
       rr(c, -344 + 10, -370 + 14, 688, 740, 4, 'rgba(30,8,36,.45)'); rr(c, -344, -370, 688, 740, 4, '#f6eeda', 5); txt(c, 'THE DAILY GRILL', 0, -318, 54, { fill: OUT, lw: 0, max: 630 }); c.fillStyle = OUT; c.fillRect(-316, -282, 632, 4); c.fillRect(-316, -248, 632, 4); txt(c, 'HOT OFF THE GRILL', -310, -265, 17, { body: true, align: 'left' }); txt(c, 'PRICE: ONE FRY', 310, -265, 17, { body: true, align: 'right' });
       para(c, d.head, 0, -170, 38, 610, { body: false, fill: OUT, lw: 0, lines: 3, middle: true, lh: 1.1 });
-      c.save(); c.translate(-310, -96); thumb(c, d.world, 620, 290); c.restore(); rr(c, -310, -96, 620, 290, 14, null, 4); for (let i = 0, n = d.players || 2; i < n; i++) at(c, n === 1 ? 0 : i ? 110 : -110, 180, 0, 1.75, () => MAX.drawChef(c, i, { t: ui.t + i, id: i, dir: 'down', walk: 0, act: 0, sad: !win, max: d.starsN === 3 }));
+      c.save(); c.translate(-310, -96); thumb(c, d.world, 620, 290); c.restore(); rr(c, -310, -96, 620, 290, 14, null, 4); for (let i = 0, n = d.players || 2; i < n; i++) at(c, n === 1 ? 0 : i ? 110 : -110, 180, 0, 1.75, () => { const h = MAX.game.chefs && MAX.game.chefs[i], k = h && h.cook != null ? h.cook : i; MAX.drawChef(c, k, { t: ui.t + i, id: k, dir: 'down', walk: 0, act: 0, sad: !win, max: d.starsN === 3 }); });
       c.fillStyle = 'rgba(43,16,48,.28)'; for (let i = 0; i < 4; i++) { c.fillRect(-310, 216 + i * 18, 296, 8); c.fillRect(14, 216 + i * 18, i === 3 ? 180 : 296, 8); }
       if (d.rankName) at(c, 0, 318, 0.02, 1, () => { rr(c, -250, -30, 500, 60, 12, win ? C.yellow : C.grey, 5); txt(c, 'RANK: ' + d.rankName, 0, 0, 28, { max: 470 }); });
     });
@@ -724,11 +724,13 @@
     const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
     const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
     slider('mus', 'Music', 182, 'music', true); slider('sfx', 'Sound effects', 234, 'sfx'); slider('shk', 'Screen shake', 286, 'shake'); toggle('mut', 'Mute everything', 338, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 390, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 442, arrowsSaved, setArrows); toggle('brk', 'Friends and bosses talk', 494, chatterOn, (v) => (s.barks = v)); toggle('enc', 'Encora in the kitchen', 546, () => s.encora !== false, (v) => (s.encora = v));
-    txt(c, 'Difficulty', 384, 620, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, 620, 400, 72, under() ? { sub: 'see the pause menu for when it starts' } : null);
-    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, 698, d.sure ? 600 : 340, 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
+    const cy = SCREENS.chefs ? 660 : 620, ry = SCREENS.chefs ? 724 : 698; // MAX-085: a row for the chef picker
+    if (SCREENS.chefs) { const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(' + '), sp = hit('chefs', 360, 571, 880, 54, { fn: () => push('chefs') }); if (focus === 'chefs') rr(c, 352, 571, 896, 54, 20, '#ffe08a'); txt(c, ui.players === 2 ? 'Chefs' : 'Chef', 384, 598, 30, { body: true, align: 'left', max: 290 }); rr(c, 790, 577 - sp.f * 2, 400, 42, 21, '#2fb5a6', 4); txt(c, names + '  >', 990, 598 - sp.f * 2, 24, { max: 370 }); }
+    txt(c, 'Difficulty', 384, cy, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, cy, 400, SCREENS.chefs ? 58 : 72, under() ? { sub: 'see the pause menu for when it starts' } : null);
+    if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, ry, d.sure ? 600 : 340, SCREENS.chefs ? 48 : 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   /** What splash.js, vn.js and story.js draw with. */
-  ui.kit = { logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, KEYS, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
+  ui.kit = { KEYS_OF, logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();

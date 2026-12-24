@@ -20,6 +20,7 @@ These outrank older text anywhere in the repository. The integrator rejects bran
 7. Say plainly what is untested. Never tune a test or a bot to make a number look good.
 8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. Alcohol jokes stay cartoonish.
 9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
+10. Never pkill/killall browsers or node globally: other workers' tests share this machine. Stop only processes you started (keep their PIDs). (MAX-143)
 
 ## Commands
 The game itself needs none of this: double-click `index.html`. These are for development, after `./tools/setup.sh`.
@@ -31,7 +32,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `node tools/golden.mjs` | Does the game still play exactly as recorded? `--quick --against REF` per commit and `--full --against REF` per step during MAX-034. After a deliberate change of rules or numbers: `--update`, and say so in the commit. Never `--update` while code is being moved |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
-| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 4.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 31 steps must pass |
+| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 4.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 40 steps must pass |
 
 - A filed but unfixed bug gets a `knownBug('MAX-000', ...)` test. It turns red the moment the bug is fixed: change it to `test(...)` and it guards the fix.
 - Add a script to the game by importing it in `src/app/main.js`. `index.html` is built: never edit it, and never commit it from a branch. On a branch, open `dist/max-cooking.html` (`npm run build`). The integrator rebuilds `index.html` on main with `node tools/build.mjs --release`.

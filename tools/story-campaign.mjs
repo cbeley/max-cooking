@@ -8,7 +8,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { ensureBuilt } from './build.mjs';
 import { ROUTES } from './story-paths.mjs';
-import { playMini, playShowdown } from './minis-player.mjs';
+import { playMini, playShowdown, playConcert } from './minis-player.mjs';
 const ri = process.argv.indexOf('--route'), route = ri < 0 ? 'seconds' : process.argv[ri + 1]; if (!ROUTES[route]) throw new Error('no route ' + route + '; one of ' + Object.keys(ROUTES));
 const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max-cooking/pw') + '/x.js'), { chromium } = req('playwright-core'), i = process.argv.indexOf('--shot'), dir = i < 0 ? null : process.argv[i + 1]; if (dir) fs.mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] }), pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); let bad = 0;
@@ -44,6 +44,14 @@ for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
   if (w * 3 + s < 14) { await press('Enter'); await pg.waitForTimeout(700); await read('shift'); }
   }
 }
+// THE ENCORE (MAX-071): with the five Courses met (each let in at her knock), the map after the ending plays concert-pre, the concert and concert-post; real keys
+let encore = 'not due (the five Courses were not all met)';
+if (await pg.evaluate(() => MAX.PANTHEON.friends.every((w) => MAX.save.get('story').met[w]))) {
+  await until(() => (MAX.vn.active && !MAX.ui.kit.wiping()) || MAX.modes.running, null, 15000); for (let n = 0; n < 60 && !(await pg.evaluate(() => MAX.modes.running)); n++) { await press('Space'); await pg.waitForTimeout(200); }
+  const r = await playConcert(pg, { snap: (n) => snap('encore-' + n), shots: [40] }); await until(() => MAX.vn.active && !MAX.ui.kit.wiping(), null, 10000);
+  for (let n = 0; n < 60 && (await pg.evaluate(() => MAX.vn.active)); n++) { await press('Space'); await pg.waitForTimeout(200); } await until(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping());
+  if (!(await pg.evaluate(() => MAX.save.get('story').seen['concert-post']))) fail('the encore did not finish'); encore = r.rank + ', ' + r.score + ' points';
+}
 // endless: its scene comes the first time it is opened after the ending, and only then
 for (let k = 0; k < 2; k++) { await pg.evaluate(() => MAX.ui.go('endless')); await pg.waitForTimeout(1600); await read('endless', 'endless'); await pg.waitForTimeout(900); }
 const { log, order, left, ended } = await pg.evaluate(() => { const S = MAX.STORY, P = MAX.plot, st = MAX.story.road(), e = P.ending(st), end = S.order.indexOf('4-2-post');
@@ -53,4 +61,4 @@ const wantEnd = route === 'honk' ? ['seconds', 'honk'] : [route]; if (wantEnd.so
 if (got.join() !== order.join()) fail('order\n  got    ' + got.join(' ') + '\n  wanted ' + order.join(' ')); if (left.length) fail('never seen: ' + left);
 const flow = log.filter((k) => k !== '|' && k !== '@scene'); // MAX-120 (replaces 'never two scenes in a row'): between shifts the story comes in one block after the results and before the draft.
 let mark = null; flow.forEach((k, j) => { if (k[0] === '@') { mark = k; return; } if (mark === '@shift') fail('a scene interrupted a shift or came before its results: ' + k); if (mark === '@draft') fail('a scene after the upgrade draft: ' + k); });
-await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); if (minis.length !== 2) fail('mini-games played: ' + minis); if (duels.filter((d) => !/rematch/.test(d)).length !== 5) fail('finishing moves played: ' + duels); await b.close(); console.log(bad ? `${bad} problems` : `story campaign OK, route ${route}, endings ${ended}: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot, ${hearts} presses on a friend's word, mini-games ${minis.join(', ')}, showdowns ${duels.join(', ')}`); process.exit(bad ? 1 : 0);
+await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); if (minis.length !== 2) fail('mini-games played: ' + minis); if (duels.filter((d) => !/rematch/.test(d)).length !== 5) fail('finishing moves played: ' + duels); await b.close(); console.log(bad ? `${bad} problems` : `story campaign OK, route ${route}, endings ${ended}: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot, ${hearts} presses on a friend's word, mini-games ${minis.join(', ')}, showdowns ${duels.join(', ')}, encore: ${encore}`); process.exit(bad ? 1 : 0);
