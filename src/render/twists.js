@@ -53,7 +53,7 @@
 
   // ---- THE CUSTOMERS ARE DOGS NOW --------------------------------------------------------------------------------------------------------
   // feet at 0,0, chest-up behind the counter like the customers they replace. Five coats, by uid; mood wags the tail and the tongue.
-  // Clearly dogs, never anything with a grey coat or a dark mask round the eyes (NO RACCOONS, the client's first rule):
+  // Clearly dogs, never anything with a grey coat or a dark mask round the eyes (the client's first rule: dogs, never the masked grey animal):
   // golden retriever, dalmatian (spots on the crown, cheeks and chest only), chocolate lab, corgi with a white blaze, apricot poodle-ish.
   const COATS = [['#e7b35e', '#b07a32', '#fff0d0', 'golden'], ['#fbf6ee', '#e0d4c4', '#ffffff', 'dalmatian'], ['#8a4e2c', '#5e321a', '#b47448', 'lab'], ['#f08a2c', '#c45f12', '#ffffff', 'corgi'], ['#f6c58e', '#d9925a', '#fff3e0', 'apricot']];
   function dog(c, o, uid) {

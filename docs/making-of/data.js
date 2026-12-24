@@ -7,7 +7,7 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "589",
+   "value": "590",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -32,7 +32,7 @@ window.MAKING_OF = {
    "small": "chefs, customers and bosses, all by code"
   },
   {
-   "value": "1",
+   "value": "0",
    "label": "raccoons",
    "small": "in the source code. We check"
   }
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1744,
+   "cook": 1785,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 772,
-    "commits": 93,
-    "last": "Tracker: MAX-083/061 sent back (story-campaign COOK cannot clear 5-1)",
+    "mins": 813,
+    "commits": 94,
+    "last": "Release: TWIST! cards and the Tasteburst Judge (MAX-044)",
     "napAfter": null
    }
   ]
