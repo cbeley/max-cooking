@@ -108,5 +108,5 @@ if (ui && ui.kit && typeof document !== 'undefined') {
   };
 
   MAX.on('shiftstart', () => { if (!MAX.headless) arm(); });
-  MAX.clip = { save, card: (i) => card(Object.assign(info(), i), R.snapshot), stats: R.stats, last: null, get on() { return armed && !!R.way; }, get way() { return R.way; }, get seconds() { return R.seconds; }, get bytes() { return R.bytes; } };
+  MAX.clip = { save, card: (i) => card(Object.assign(info(), i), R.snapshot), stats: R.stats, last: null, get on() { return armed && (R.way === 'codecs' || R.way === 'recorder'); }, get way() { return R.way; }, get seconds() { return R.seconds; }, get bytes() { return R.bytes; } };
 }

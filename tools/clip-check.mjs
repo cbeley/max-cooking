@@ -1,5 +1,6 @@
 // CLIP IT (MAX-036) on the real game: what recording costs, and whether a saved clip and card are real files.
-//   node tools/clip-check.mjs [--out DIR] [--secs 12] [--dpr 1] [--w 1600 --h 900]
+//   node tools/clip-check.mjs [--out DIR] [--secs 12] [--dpr 1] [--w 1600 --h 900] [--as webm|recorder|none]
+// --as pretends the browser lacks things: webm (no H.264 encoder), recorder (no WebCodecs: MediaRecorder), none (neither: card only).
 // Plays a shift with the bot twice, recording off (?clips=0) and on (?clips=1), and compares frame times, main-thread time per
 // captured frame and JS heap. Then presses C, keeps the two downloads in --out and checks the video with ffprobe when it is there.
 // CAUTION: this container encodes and renders in software; a Mac encodes H.264 in hardware. Compare the two runs, not with a Mac.
@@ -13,7 +14,7 @@ import { ensureBuilt } from './build.mjs';
 const req = createRequire((process.env.PW_DIR || process.env.HOME + '/.cache/max-cooking/pw') + '/x.js');
 const { chromium } = req('playwright-core');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const out = arg('out', fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'))), secs = +arg('secs', 12), dpr = +arg('dpr', 1), W = +arg('w', 1600), H = +arg('h', 900);
+const as = arg('as', ''), out = arg('out', fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'))), secs = +arg('secs', 12), dpr = +arg('dpr', 1), W = +arg('w', 1600), H = +arg('h', 900);
 fs.mkdirSync(out, { recursive: true });
 const url = pathToFileURL(await ensureBuilt()).href + '?splash=0';
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
@@ -22,6 +23,11 @@ let bad = 0;
 
 async function run(clips) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, acceptDownloads: true }), pg = await ctx.newPage();
+  if (as) await pg.addInitScript((as) => {
+    if (as === 'webm') { const f = VideoEncoder.isConfigSupported.bind(VideoEncoder); VideoEncoder.isConfigSupported = (c) => (/^avc/.test(c.codec) ? Promise.resolve({ supported: false }) : f(c)); }
+    if (as === 'recorder' || as === 'none') delete window.VideoEncoder;
+    if (as === 'none') delete window.MediaRecorder;
+  }, as);
   pg.on('console', (m) => { if (m.type() === 'error') { bad++; console.log('  CONSOLE ERROR', m.text()); } });
   pg.on('pageerror', (e) => { bad++; console.log('  PAGE ERROR', e.message); });
   await pg.goto(url + '&clips=' + clips); await pg.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title');
@@ -41,12 +47,12 @@ async function run(clips) {
 
 await run(0).then(({ ctx }) => ctx.close());
 const { pg, ctx, r } = await run(1);
-if (!r.on) { console.log('FAIL: not recording'); bad++; }
+if (!r.on && as !== 'none') { console.log('FAIL: not recording'); bad++; }
 const files = [];
 pg.on('download', async (d) => { const f = path.join(out, d.suggestedFilename()); await d.saveAs(f); files.push(f); });
 await pg.keyboard.press('KeyC');
 await pg.waitForFunction(() => MAX.clip.last, null, { timeout: 20000 });
-for (let i = 0; i < 100 && files.length < 2; i++) await pg.waitForTimeout(100);
+for (let i = 0; i < 100 && files.length < (as === 'none' ? 1 : 2); i++) await pg.waitForTimeout(100);
 await pg.waitForTimeout(500);
 console.log('saved', JSON.stringify(await pg.evaluate(() => MAX.clip.last)));
 await pg.screenshot({ path: path.join(out, 'after-save.png') });
@@ -58,6 +64,6 @@ for (const f of files) {
     execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-'], { stdio: 'pipe' }); console.log('  ffmpeg decodes it without errors');
   } catch (e) { if (e.code === 'ENOENT') console.log('  (no ffprobe here)'); else { bad++; console.log('  FAIL ffprobe/ffmpeg: ' + (e.stderr || e.message).toString().slice(0, 400)); } }
 }
-if (files.length < 2) { bad++; console.log('FAIL: expected a clip and a card, got ' + files.length); }
+if (files.length < (as === 'none' ? 1 : 2)) { bad++; console.log('FAIL: expected a clip and a card, got ' + files.length); }
 await ctx.close(); await browser.close();
 console.log(bad ? 'FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

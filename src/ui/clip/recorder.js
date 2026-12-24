@@ -5,7 +5,7 @@
 //   the browser can read a MediaStream track (Chrome, Edge).
 // Way 2, MediaRecorder (older Safari, a page served over plain http): two recorders take turns, each restarted every 20 s, 10 s apart;
 //   the clip is the older one's take, 10 to 20 s long, without the end card.
-// Neither: available() is false, and the share card is all a player gets.
+// Neither ('still'): a picture of the shift is kept twice a second, and the share card is all a player gets.
 import { ring } from './ring.js';
 import { mp4, webm, opusHead } from './mux.js';
 
@@ -22,14 +22,14 @@ export function recorder() {
 
   /** Which codecs this browser has; asked once, before the first shift. */
   async function choose() {
-    if (!hasCodecs()) return hasRecorder() ? 'recorder' : null;
+    if (!hasCodecs()) return hasRecorder() ? 'recorder' : 'still';
     for (const v of VIDEO) {
       try {
         const c = { codec: v.codec, width: VW, height: VH, bitrate: 4e6, framerate: FPS, latencyMode: 'realtime' }; if (v.box === 'mp4') c.avc = { format: 'avc' };
         if ((await VideoEncoder.isConfigSupported(c)).supported) { vcfg = c; box = v.box; break; }
       } catch (e) { /* try the next */ }
     }
-    if (!vcfg) return hasRecorder() ? 'recorder' : null;
+    if (!vcfg) return hasRecorder() ? 'recorder' : 'still';
     return 'codecs';
   }
   async function chooseAudio(rate, ch) {
@@ -83,7 +83,11 @@ export function recorder() {
   let live = () => false;
   /** Called every animation frame while armed. Cheap when it is not a capture frame. */
   function frame(now) {
-    if (!venc || holding || !live()) return;
+    if (holding || !live()) return;
+    if (!venc) { // without WebCodecs only the card's picture is kept, twice a second
+      if (way !== 'codecs' && now - lastCap > 500) { lastCap = now; if (!sc) { sc = document.createElement('canvas'); sc.width = VW / 2; sc.height = VH / 2; sx = sc.getContext('2d', { alpha: false }); } sx.drawImage(cv, 0, 0, sc.width, sc.height); }
+      return;
+    }
     const fps = window.MAX && window.MAX.view && window.MAX.view.level > 0 ? 20 : FPS; // the frame governor has had to step in: film less often
     if (now - lastCap < 1000 / fps - 4) return;
     if (venc.encodeQueueSize > 3) { stats.dropped++; return; } // the encoder is behind: skip a frame rather than queue them up
@@ -119,16 +123,16 @@ export function recorder() {
     try { if (A && A.context && A.output) { const d = A.context.createMediaStreamDestination(); A.output.connect(d); stream.addTrack(d.stream.getAudioTracks()[0]); mr = { dest: d }; } } catch (e) { /* video only */ }
     const type = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
     const make = () => { const r = { parts: [], since: performance.now(), rec: new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : {}) }; r.rec.ondataavailable = (e) => { if (e.data && e.data.size) r.parts.push(e.data); }; r.rec.start(1000); return r; };
-    mr = Object.assign(mr || {}, { stream, type: type || 'video/webm', pair: [make(), null], timer: null });
+    mr = Object.assign(mr || {}, { stream, make, type: type || 'video/webm', pair: [make(), null], timer: null });
     mr.timer = setInterval(() => { // each recorder lives 20 s; the second starts 10 s after the first
-      const now = performance.now(); if (!mr.pair[1] && now - mr.pair[0].since > 10000) mr.pair[1] = make();
+      const now = performance.now(); if (!mr.pair[1] && mr.pair[0] && now - mr.pair[0].since > 10000) mr.pair[1] = make();
       mr.pair.forEach((r, i) => { if (r && now - r.since > 20000) { r.rec.stop(); mr.pair[i] = make(); } });
     }, 500);
   }
   async function saveRecorder() {
     const r = mr.pair.filter(Boolean).sort((a, b) => a.since - b.since)[0]; if (!r) return null;
     const secs = (performance.now() - r.since) / 1000; await new Promise((ok) => { r.rec.onstop = ok; r.rec.stop(); });
-    mr.pair[mr.pair.indexOf(r)] = null; const ext = /mp4/.test(mr.type) ? 'mp4' : 'webm';
+    mr.pair[mr.pair.indexOf(r)] = mr.make(); const ext = /mp4/.test(mr.type) ? 'mp4' : 'webm';
     return { blob: new Blob(r.parts, { type: mr.type.split(';')[0] }), ext, seconds: secs, audio: !!mr.dest };
   }
 
