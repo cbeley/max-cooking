@@ -1,6 +1,6 @@
 // Bot plays every shift headlessly at high speed; proof that the game is winnable.
 // usage: node tools/playtest.mjs [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
-//   --skill novice|average|expert   --difficulty chill|cook|max
+//   --skill novice|average|expert   --difficulty chill|cook|max   --chefs 3,2 (who players 1 and 2 cook as; MAX-085)
 //   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
@@ -25,14 +25,14 @@ const play = (o) => pg.evaluate((o) => {
   off.forEach((f) => f()); let stars = 0; for (const s of g.stars) if (g.score >= s) stars++; const beaten = g.boss ? g.boss.hp <= 0 : null; if (g.mode !== 'play') stars = given; else if (g.boss) stars = 0;
   return { score: g.score, goals: g.stars, stars, hp: g.boss ? Math.max(0, g.boss.hp) : null, st: Object.assign({}, g.stats), t: Math.round(g.t), wave: g.wave, locks, lost, burns, stuck: MAX.bot.stuck, ended: g.mode !== 'play', seed: g.seed, name: g.level.name };
 }, o);
-const runs = +opt('runs', 3), players = +opt('players', 1), only = opt('only', null), skill = Object.assign({ name: opt('skill', 'average') }, has('greed') ? { greed: +opt('greed') } : {}), difficulty = opt('difficulty', 'cook'), rows = [], pad = (v, n) => String(v).padStart(n), avg = (l, f) => l.reduce((n, r) => n + f(r), 0) / l.length; let allLocks = 0; const tot = { n: 0, ok: 0, three: 0, b: 0, bw: 0 };
+const runs = +opt('runs', 3), players = +opt('players', 1), only = opt('only', null), skill = Object.assign({ name: opt('skill', 'average') }, has('greed') ? { greed: +opt('greed') } : {}), difficulty = opt('difficulty', 'cook'), chefs = opt('chefs', null) ? opt('chefs').split(',').map(Number) : undefined, rows = [], pad = (v, n) => String(v).padStart(n), avg = (l, f) => l.reduce((n, r) => n + f(r), 0) / l.length; let allLocks = 0; const tot = { n: 0, ok: 0, three: 0, b: 0, bw: 0 };
 if (has('endless')) { for (let w = 0; w < 5; w++) for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: 1, players, endless: true, difficulty, seed: 1000 + i * 77, skill, cap: 900 }); console.log(`endless w${w + 1} seed ${1000 + i * 77}: wave ${r.wave}, score ${r.score}, ${r.t}s, served ${r.st.served}, locks ${r.locks.length}`); } }
 else {
   console.log(`players ${players}, runs ${runs}, skill ${skill.name}${has('greed') ? ' greed ' + skill.greed : ''}, difficulty ${difficulty}, upgrades ${has('draft') ? 'drafted' : 'none'}\nshift   score(avg)  goals               stars      served lost wrong burnt fires stuck LOCKS boss-hp`);
   const owned = Array.from({ length: runs }, () => []);
   for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
     if (only && only !== w + '-' + s) continue; const l = [];
-    for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: s, players, difficulty, seed: 1000 + i * 77 + w * 10 + s, skill, upgrades: has('draft') ? owned[i] : [] }); l.push(r); if (has('draft') && r.stars > 0) owned[i].push(await pg.evaluate(([o, sd]) => { const c = MAX.draftUpgrades(o, 3, MAX.art.rng(sd)); return c[0].id; }, [owned[i], w * 100 + s * 10 + i + 1])); }
+    for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: s, players, difficulty, chefs, seed: 1000 + i * 77 + w * 10 + s, skill, upgrades: has('draft') ? owned[i] : [] }); l.push(r); if (has('draft') && r.stars > 0) owned[i].push(await pg.evaluate(([o, sd]) => { const c = MAX.draftUpgrades(o, 3, MAX.art.rng(sd)); return c[0].id; }, [owned[i], w * 100 + s * 10 + i + 1])); }
     for (const q of l) if (q.hp == null) { tot.n++; tot.ok += q.stars > 0; tot.three += q.stars === 3; } else { tot.b++; tot.bw += q.stars > 0; }
     const locks = l.reduce((n, r) => n + r.locks.length, 0); allLocks += locks;
     console.log(`${w + 1}-${s + 1}  ${pad(Math.round(avg(l, (r) => r.score)), 9)}   ${pad(l[0].goals.join('/'), 18)}  ${pad(l.map((r) => r.stars).join(','), 9)}  ${pad(avg(l, (r) => r.st.served).toFixed(1), 6)} ${pad(avg(l, (r) => r.st.lost).toFixed(1), 4)} ${pad(avg(l, (r) => r.st.wrong).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.burnt).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.fires).toFixed(1), 5)} ${pad(avg(l, (r) => r.stuck).toFixed(1), 5)} ${pad(locks, 5)} ${l[0].hp == null ? '' : l.map((r) => r.hp.toFixed(2)).join(',')}`);

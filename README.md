@@ -124,11 +124,11 @@ Feed the first one and you unlock **ENDLESS**: three hearts, and it only gets bu
 
 | | |
 |---|---|
-| **Max** | Player 1. All gas. Catchphrase, and also last words, daily: "one more second." |
-| **Rosa** | Player 2. The Aunt. Yes, THE Aunt. Love comes out as orders. |
+| **Max** | All gas. Catchphrase, and also last words, daily: "one more second." The all-rounder, and player 1 unless you pick someone else. |
+| **Rosa** | The Aunt. Yes, THE Aunt. Love comes out as orders. The classic, and player 2 unless you pick someone else. |
 | **Encora** | Goddess of Seconds. Second helpings, second chances, and the ones on clocks. Lives in the corner of your kitchen and judges your timing. |
-| **Baron** | Nobility, probably. Often just woke up. *In the story, not playable.* |
-| **Bandit** | Allegedly a chef. A fox. Denies things nobody asked about. *In the story, not playable.* |
+| **Baron** | Nobility, probably. Often just woke up. Playable: food he pulls a touch early still counts as the next level up, but he never hurries. |
+| **Bandit** | Allegedly a chef. A fox. Denies things nobody asked about. Playable: a quicker dash and a longer TACO TIME when he nabs the taco, but gloves make him a slower chopper. |
 
 The regulars include Ethel (table for two), Dennis (a robot named Dennis), Colette Pan (critic, it is in the name) and the five bosses, once they have been fed. Sixteen kinds of customer queue up besides, including a vampire, an octopus, a yeti and a ghost.
 
@@ -157,7 +157,6 @@ Every dish hides a fact about real food in the cookbook. Serve it with every coo
 **In the oven, NOT in the game yet**
 - **Choices in the story**, with different company and different endings. Designed, being built
 - **Meme customers.** Twelve are drawn. Nobody has let them in yet
-- Baron and Bandit as playable chefs: an idea, not a promise
 
 **Straight talk**
 - This is early. Balance is still being tuned.
