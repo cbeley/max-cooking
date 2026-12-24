@@ -49,6 +49,7 @@ function singleFile() {
       handler(_, bundle) {
         const files = Object.values(bundle), page = bundle['app.html'], code = files.find((f) => f.type === 'chunk')?.code;
         if (!page || !code || files.length !== 2) this.error(`expected one page and one script, got: ${files.map((f) => f.fileName).join(', ')}`);
+        if (!code.startsWith('"use strict";')) this.error('the bundle must be strict from its first line (MAX-151): see output.strict below');
         // These would end or confuse an inline script element.
         const bad = /.*(<\/script|<!--).*/i.exec(code);
         if (bad) this.error(`the code contains "${bad[1]}"; split the string so it can be inlined: ${bad[0].slice(0, 200)}`);
@@ -90,7 +91,9 @@ export default defineConfig({
     rolldownOptions: {
       input: 'app.html',
       treeshake: false, // parts attach themselves to window.MAX, so nothing is safe to drop
-      output: { format: 'iife' },
+      // Strict like the ES modules it is made of (and like the dev server runs them). Without it a function declared inside a block leaks out of
+      // its module (Annex B) and can replace another module's function of the same name in the one big script (MAX-151).
+      output: { format: 'iife', strict: true },
     },
   },
 });
