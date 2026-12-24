@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "442",
+   "value": "449",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "475",
+   "value": "481",
    "label": "story points done",
-   "small": "of 651 on the board"
+   "small": "of 654 on the board"
   },
   {
-   "value": "97",
+   "value": "99",
    "label": "issues closed",
-   "small": "43 still open"
+   "small": "42 still open"
   },
   {
    "value": "9",
@@ -40,34 +40,34 @@ window.MAKING_OF = {
  "tokens": {
   "stats": [
    {
-    "value": "7",
+    "value": "8",
     "label": "active cooking days",
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "6",
+    "value": "11.2",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
    {
-    "value": "64 h",
+    "value": "121 h",
     "label": "the longest nap",
-    "small": "from Monday 2:20 AM to Wednesday 6:22 PM. The kitchen stayed dark the whole time"
+    "small": "from Friday 5:52 PM to Wednesday 7:02 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "16",
+    "value": "18",
     "label": "times we ran dry and came back",
-    "small": "17 bursts of cooking, 16 naps in between, 16 glorious comebacks"
+    "small": "19 bursts of cooking, 18 naps in between, 18 glorious comebacks"
    },
    {
-    "value": "48 min",
+    "value": "31 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
    "cook": 821,
-   "nap": 8702
+   "nap": 16199
   },
   "log": [
    {
@@ -202,8 +202,24 @@ window.MAKING_OF = {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
     "mins": 73,
-    "commits": 16,
+    "commits": 21,
     "last": "Release: the mini-games DORIS DELIVERY and MANGIA! (MAX-125)",
+    "napAfter": 227
+   },
+   {
+    "start": "2026-12-18 17:52",
+    "startAt": 29960272,
+    "mins": 0,
+    "commits": 1,
+    "last": "Making-of: the coma; handoff until Wednesday 23 Dec",
+    "napAfter": 7270
+   },
+   {
+    "start": "2026-12-23 19:02",
+    "startAt": 29967542,
+    "mins": 0,
+    "commits": 1,
+    "last": "Merge the first-ten-seconds hook and the cooker dial (MAX-057, MAX-060)",
     "napAfter": null
    }
   ]

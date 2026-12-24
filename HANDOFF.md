@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-23: Back from the weekly pause. Shipped the first-ten-seconds hook and the cooker dial (MAX-057, 060); e2e 38/38. Removed six merged worktrees; kept the old MAX-088 and MAX-070 sketch worktrees (unmerged).
 - 2026-12-18 (weekly limit nearly gone; next wake-up Wed 23 Dec 12:05): The studio sleeps. Open work:
   - `integrator-max057-merge` (no worktree): main + the first-ten-seconds hook and the cooker dial (MAX-057, 060). npm run check passes; golden: simulation identical, pictures differ only in effects; e2e OWED (the last run lost its browser in two steps). Run tools/e2e.mjs on it, then release and merge into main.
   - `worktree-agent-aaecb82c6c3685e1a`: Midnight's magnet words (MAX-133), in progress.

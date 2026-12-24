@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-18T22:04Z cf7dabc"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T03:18Z a0f2c4b"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -75888,20 +75888,23 @@
 		"use strict";
 		const MAX = window.MAX = window.MAX || {}, S = MAX.sim, TAU = Math.PI * 2, OUT = "#2b1030", clamp = S.clamp;
 		const COL = {
-			raw: "#bfe6ff",
-			good: "#58d64a",
-			perfect: "#ffd21f",
-			max: "#ff3d9e",
-			burn: "#ff3b1f"
+			raw: "#c9b6e0",
+			good: "#63c93c",
+			perfect: "#ffc21f",
+			max: "#ff2f7e",
+			burn: "#ff5a1f"
 		};
 		let now = 0;
-		const anim = /* @__PURE__ */ new Map();
+		const anim = /* @__PURE__ */ new Map(), arrive = /* @__PURE__ */ new Map();
 		MAX.on("drop", (d) => bounce(d));
 		MAX.on("cookstart", (d) => bounce(d));
 		MAX.on("plate", (d) => bounce(d));
 		MAX.on("chop", (d) => bounce(d));
 		MAX.on("chopdone", (d) => bounce(d));
-		MAX.on("shiftstart", () => anim.clear());
+		MAX.on("shiftstart", () => {
+			anim.clear();
+			arrive.clear();
+		});
 		function bounce(d) {
 			const s = d && typeof d.x === "number" && S.stationAt(d.x, d.y);
 			if (s) anim.set(s.id, MAX.game.t);
@@ -75921,6 +75924,10 @@
 			c.fillStyle = fill;
 			c.fillText(s, x, y);
 		}
+		const backOut = (t) => {
+			t = clamp(t, 0, 1) - 1;
+			return 1 + t * t * (2.7 * t + 1.7);
+		};
 		function star(c, x, y, r, n, inner, fill, lw, rot) {
 			c.beginPath();
 			for (let i = 0; i < n * 2; i++) {
@@ -75996,54 +76003,82 @@
 		}
 		MAX.drawItem = drawItem;
 		MAX.drawPlate = drawPlateBase;
+		const STOP = [
+			[0, 0],
+			[1, .34],
+			[1.35, .6],
+			[1.6, .78],
+			[1.78, .95]
+		], QX = {
+			good: 1,
+			perfect: 1.5,
+			max: 2.25
+		}, stageAt = /* @__PURE__ */ new Map();
+		function dialFrac(p, W) {
+			const s = STOP, v = [
+				0,
+				1,
+				W.perfect,
+				W.max,
+				W.burn
+			];
+			for (let i = 1; i < s.length; i++) if (p <= v[i]) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (p - v[i - 1]) / (v[i] - v[i - 1]);
+			return s[s.length - 1][1];
+		}
 		function gauge(c, g, st, f, t) {
-			const p = f.p, above = g.chefs.some((h) => Math.abs(h.x - st.x) < 62 && h.y < st.y - 30 && h.y > st.y - 130), x = st.x, y = st.y - (above ? 74 : 92), W = S.WIN;
+			const p = f.p, W = S.WIN, above = g.chefs.some((h) => Math.abs(h.x - st.x) < 62 && h.y < st.y - 30 && h.y > st.y - 130), x = st.x, y = st.y - (above ? 74 : 92);
+			const stg = p >= W.max ? "max" : p >= W.perfect ? "perfect" : p >= 1 ? "good" : "raw", near = p > W.max + (W.burn - W.max) * .55, R = 28, a0 = -Math.PI / 2, fr = dialFrac(p, W);
+			let ch = stageAt.get(st.id);
+			if (!ch || ch.s !== stg || ch.f !== f) {
+				if (stageAt.size > 64) stageAt.clear();
+				ch = {
+					s: stg,
+					f,
+					t: ch && ch.f === f ? now : -9
+				};
+				stageAt.set(st.id, ch);
+			}
+			const pop = now - ch.t < .3 ? Math.sin((now - ch.t) / .3 * Math.PI) * .3 : 0;
+			const beat = stg === "max" ? 1.1 + .1 * Math.sin(t * (near ? 34 : 20)) : stg === "perfect" ? 1.03 + .04 * Math.sin(t * 10) : stg === "good" ? 1 : .86;
 			c.save();
 			c.translate(x, y);
-			if (p < 1) {
-				MAX.art.blob(c, 0, 0, 19, 19, "rgba(43,16,48,.85)", 0);
-				c.beginPath();
-				c.moveTo(0, 0);
-				c.arc(0, 0, 14.5, -Math.PI / 2, -Math.PI / 2 + TAU * p);
-				c.closePath();
-				c.fillStyle = st.flare > 0 ? "#ff9a3d" : COL.raw;
-				c.fill();
-				c.restore();
-				return;
-			}
-			const stg = p >= W.max ? "max" : p >= W.perfect ? "perfect" : "good", near = p > W.max + (W.burn - W.max) * .55;
-			const bands = [
+			if (above) c.scale(.82, .82);
+			c.scale(beat + pop, beat + pop);
+			if (near) c.translate(Math.sin(t * 70) * 2.5, 0);
+			c.lineCap = "butt";
+			c.beginPath();
+			c.arc(0, 0, R, 0, TAU);
+			c.fillStyle = "rgba(43,16,48,.88)";
+			c.fill();
+			c.strokeStyle = OUT;
+			c.lineWidth = 16;
+			c.stroke();
+			for (const [k, i, j] of [
+				[
+					"raw",
+					0,
+					1
+				],
 				[
 					"good",
 					1,
-					W.perfect
+					2
 				],
 				[
 					"perfect",
-					W.perfect,
-					W.max
+					2,
+					3
 				],
 				[
 					"max",
-					W.max,
-					W.burn
+					3,
+					4
 				]
-			], R = 29, a0 = -Math.PI / 2;
-			c.lineCap = "butt";
-			const beat = stg === "max" ? 1.14 + .14 * Math.sin(t * (near ? 34 : 20)) : stg === "perfect" ? 1.04 + .06 * Math.sin(t * 10) : 1;
-			if (above) c.scale(.82, .82);
-			c.scale(beat, beat);
-			if (near) c.translate(Math.sin(t * 70) * 2.5, 0);
-			c.beginPath();
-			c.arc(0, 0, R, 0, TAU);
-			c.strokeStyle = OUT;
-			c.lineWidth = 14;
-			c.stroke();
-			bands.forEach(([k, a, b], i) => {
-				const s = a0 + i * TAU / 3 + .06, e = a0 + (i + 1) * TAU / 3 - .06, q = clamp((p - a) / (b - a), 0, 1);
-				c.lineWidth = 7;
-				c.globalAlpha = .32;
-				c.strokeStyle = COL[k];
+			]) {
+				const s = a0 + STOP[i][1] * TAU + .05, e = a0 + STOP[j][1] * TAU - .05, q = clamp((fr - STOP[i][1]) / (STOP[j][1] - STOP[i][1]), 0, 1), col = k === "raw" && st.flare > 0 ? "#ff9a3d" : COL[k];
+				c.lineWidth = 8;
+				c.globalAlpha = k === "raw" ? .35 : .6;
+				c.strokeStyle = col;
 				c.beginPath();
 				c.arc(0, 0, R, s, e);
 				c.stroke();
@@ -76053,26 +76088,65 @@
 					c.arc(0, 0, R, s, s + (e - s) * q);
 					c.stroke();
 				}
-			});
+			}
 			c.globalAlpha = 1;
-			if (stg === "good") {
-				MAX.art.blob(c, 0, 0, 20, 20, COL.good, 3.5);
+			const fa = a0 + STOP[4][1] * TAU + .02, fe = a0 + TAU - .02;
+			c.lineWidth = 8;
+			c.strokeStyle = COL.burn;
+			c.beginPath();
+			c.arc(0, 0, R, fa, fe);
+			c.stroke();
+			const na = a0 + fr * TAU, nx = Math.cos(na), ny = Math.sin(na);
+			c.lineCap = "round";
+			c.beginPath();
+			c.moveTo(0, 0);
+			c.lineTo(nx * 35, ny * 35);
+			c.strokeStyle = OUT;
+			c.lineWidth = 8;
+			c.stroke();
+			c.strokeStyle = "#fff";
+			c.lineWidth = 3.5;
+			c.stroke();
+			if (stg === "raw") MAX.art.blob(c, 0, 0, 7, 7, "#fff", 3);
+			else if (stg === "good") {
+				MAX.art.blob(c, 0, 0, 18, 18, COL.good, 3.5);
 				c.beginPath();
-				c.moveTo(-9, 0);
-				c.lineTo(-2, 7);
-				c.lineTo(10, -7);
+				c.moveTo(-8, 0);
+				c.lineTo(-2, 6);
+				c.lineTo(9, -6);
 				c.strokeStyle = OUT;
-				c.lineWidth = 9;
+				c.lineWidth = 8;
 				c.stroke();
 				c.strokeStyle = "#fff";
-				c.lineWidth = 5;
+				c.lineWidth = 4.5;
 				c.stroke();
-			} else if (stg === "perfect") star(c, 0, 1, 25, 5, .52, COL.perfect, 3.5);
+			} else if (stg === "perfect") star(c, 0, 1, 22, 5, .52, COL.perfect, 3.5);
 			else {
 				const hot = near && Math.sin(t * 34) > 0;
-				star(c, 0, 0, 34, 12, .74, hot ? "#fff" : near ? COL.burn : COL.max, 4, t * 3);
-				if (near) txt(c, "!", 0, 1, 32, hot ? COL.burn : "#fff");
-				else txt(c, "MAX", 0, 1, 16, "#fff", 4);
+				star(c, 0, 0, 30, 12, .74, hot ? "#fff" : near ? COL.burn : COL.max, 4, t * 3);
+				if (near) txt(c, "!", 0, 1, 30, hot ? COL.burn : "#fff");
+				else txt(c, "MAX", 0, 1, 15, "#fff", 4);
+			}
+			if (stg !== "raw") {
+				const m = g.mods || {}, v = QX[stg] * ({
+					good: m.qGood,
+					perfect: m.qPerfect,
+					max: m.qMax
+				}[stg] || 1), s = "x" + Math.round(v * 100) / 100;
+				c.save();
+				c.translate(0, 44);
+				const k = 1 + pop * 1.4;
+				c.scale(k, k);
+				c.fillStyle = OUT;
+				c.beginPath();
+				c.roundRect(-25, -12, 50, 24, 12);
+				c.fill();
+				c.fillStyle = COL[stg];
+				c.beginPath();
+				c.roundRect(-22, -9, 44, 18, 9);
+				c.fill();
+				txt(c, s, 0, 1, s.length > 3 ? 13 : 16, "#fff", 4);
+				c.restore();
 			}
 			c.restore();
 		}
@@ -76252,7 +76326,7 @@
 		}
 		const cu = {};
 		function bubble(c, o, x, y, r) {
-			const p = o.patience, low = p < .28, shake = low ? Math.sin(now * 34) * 2.4 : 0, k = Math.min(1, o.t * 5), leg = MAX.RECIPES[o.recipe] && MAX.RECIPES[o.recipe].legendary;
+			const a = arrive.get(o.uid), p = o.patience, low = p < .28, shake = low ? Math.sin(now * 34) * 2.4 : 0, k = a == null ? Math.min(1, o.t * 5) : backOut((now - a) * 3.5), leg = MAX.RECIPES[o.recipe] && MAX.RECIPES[o.recipe].legendary;
 			c.save();
 			c.translate(x + shake, y);
 			c.scale(k, k);
@@ -76304,6 +76378,17 @@
 				const walking = o.state === "enter" || o.state === "leave" || o.state === "angry";
 				c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0));
 				if (walking) c.rotate(Math.sin(o.walk) * .05);
+				if (o.state === "wait") {
+					if (!arrive.has(o.uid)) {
+						if (arrive.size > 80) arrive.clear();
+						arrive.set(o.uid, now);
+					}
+					const k = (now - arrive.get(o.uid)) / .5;
+					if (k < 1) {
+						const q = Math.sin(k * Math.PI * 3) * (1 - k) * .17;
+						c.scale(1 + q, 1 - q);
+					}
+				}
 				cu.t = now + o.uid;
 				cu.mood = o.mood;
 				cu.eat = o.eat;
@@ -77978,6 +78063,14 @@
 			}
 		}
 		const XY = (d) => d && typeof d.x === "number";
+		const SIZZLE = {
+			grill: "SIZZLE!",
+			pan: "SIZZLE!",
+			fryer: "FSSSH!",
+			pot: "BLOOP!",
+			oven: "WHUMP!"
+		};
+		let firsts = {};
 		const CHOPS = [
 			"CHOP!",
 			"SNIK!",
@@ -78056,12 +78149,33 @@
 				}
 			},
 			cookstart(d) {
-				if (XY(d)) {
-					burst("steam", d.x, d.y - 36, { n: 6 });
-					burst("sparks", d.x, d.y - 30, {
-						n: 4,
-						power: .5
+				if (!XY(d)) return;
+				const big = !firsts.cook, w = SIZZLE[d.cooker] || "SIZZLE!";
+				firsts.cook = 1;
+				burst("steam", d.x, d.y - 36, {
+					n: big ? 16 : 6,
+					power: big ? 1.3 : 1
+				});
+				burst(d.cooker === "fryer" ? "oil" : "sparks", d.x, d.y - 30, {
+					n: big ? 14 : 4,
+					power: big ? .9 : .5
+				});
+				text(w, d.x, d.y - (big ? 36 : 50), {
+					size: big ? 50 : 26,
+					color: "#ffb347",
+					life: big ? 1 : .55,
+					rot: big ? -.08 : 0,
+					rise: big ? 8 : 20
+				});
+				if (big) {
+					wave(d.x, d.y - 30, {
+						r: 110,
+						w: 12,
+						color: "#ffb347",
+						life: .35
 					});
+					fx.shake(.22);
+					fx.hitstop(.03);
 				}
 			},
 			cookstage(d) {
@@ -78198,6 +78312,23 @@
 			serve(d) {
 				if (!XY(d)) return;
 				const m = d.q === "max", p = d.q === "perfect", n = Math.min(12, d.streak || d.combo || 1);
+				if (!firsts.serve && !d.allMax && !(MAX.game && MAX.game.boss)) {
+					text("FIRST DISH!", 800, 590, {
+						size: 120,
+						rainbow: true,
+						life: 1.5,
+						rise: 20,
+						screen: true,
+						rot: -.05
+					});
+					fx.flash("#fff6b0", .35);
+					fx.slowmo(.3, .4);
+					for (let i = 0; i < 4; i++) burst("confetti", 280 + i * 350, 300, {
+						n: 30,
+						power: 1.4
+					});
+				}
+				firsts.serve = 1;
 				burst("coins", d.x, d.y - 40, { n: m ? 16 : p ? 10 : 6 });
 				burst("confetti", d.x, d.y - 60, { n: Math.min(70, (m ? 46 : p ? 26 : 12) + n * 2) });
 				text("+" + (d.score || 0), d.x, d.y - 24, {
@@ -78531,6 +78662,7 @@
 			},
 			shiftstart() {
 				fx.reset();
+				firsts = {};
 			},
 			shiftend(d) {
 				if (d && d.stars > 0) for (let i = 0; i < 5; i++) burst("confetti", 200 + i * 300, 320, {
@@ -79630,8 +79762,9 @@
 			score: 0,
 			meter: 0,
 			comboPop: 0,
+			goalPop: 0,
 			combo: 1
-		}, banner = null, bossLine = null;
+		}, banner = null, bossLine = null, goal = null, stamps = [];
 		ui.back = [];
 		const TRACK = {
 			title: "title",
@@ -79785,6 +79918,7 @@
 					score: 0,
 					meter: 0,
 					comboPop: 0,
+					goalPop: 0,
 					combo: g.combo || 1,
 					hp: null
 				};
@@ -79799,6 +79933,19 @@
 				tipGap = 2;
 				ui.cardT = 0;
 				ui.cardGo = false;
+				stamps = [];
+				goal = !ui.demo && !g.endless && !g.boss && g.stars && g.stars[0] ? {
+					t: 0,
+					n: g.stars[0]
+				} : null;
+			});
+			on("customer_in", (d) => {
+				if (d.uid != null) stamps.push({
+					uid: d.uid,
+					t: 0,
+					big: !stamps.length,
+					done: false
+				});
 			});
 			on("shiftend", (d) => {
 				if (ui.demo) {
@@ -80209,6 +80356,7 @@
 				shown.comboPop = Math.max(0, shown.comboPop - dt * 3);
 				updateTickets(g, dt);
 				updateTips(g, dt);
+				updateHook(dt);
 			}
 			if (endT && !talking() && (endT.t += dt) > 1.9 && !wipe) finish();
 			if (banner && (banner.t += dt) > banner.life) banner = null;
@@ -80394,9 +80542,10 @@
 			if (!r || t.x == null) return;
 			const w = ticketW(r), pt = clamp(u.patience == null ? 1 : u.patience, 0, 1), low = pt < .28;
 			const held = (MAX.game.chefs || []).some((h) => h.item && h.item.dish === u.recipe), wob = low && !reduced() ? Math.sin(ui.t * 34) * 2 : 0;
+			const sq = squash(u.uid);
 			c.save();
 			c.translate(t.x + wob, t.y + 6);
-			c.scale(t.sc, t.sc);
+			c.scale(t.sc * (1 + sq), t.sc * (1 - sq * 1.4));
 			if (held) rr(c, -5, -5, w + 10, 128, 18, C.lime);
 			else if (u.dare) {
 				const p = reduced() ? 5 : 4 + beat() * 2;
@@ -80411,6 +80560,113 @@
 			if (bw > 4) rr(c, 10.5, 103.5, bw, 8, 4, pt > .55 ? "#63d13e" : pt > .28 ? "#ffb81f" : C.red);
 			c.restore();
 		}
+		const STAMP_HIT = .14, stampLife = (q) => q.big ? 1.5 : .95;
+		function updateHook(dt) {
+			for (const q of stamps) {
+				const t = tickets.get(q.uid);
+				if (q.done || !t || t.x == null || t.y < -30) continue;
+				const was = q.t;
+				q.t += dt;
+				if (was < STAMP_HIT && q.t >= STAMP_HIT && !q.hit) {
+					q.hit = true;
+					if (q.big) {
+						sfx("stamp");
+						const p = stampAt(t);
+						MAX.fx.burst("stars", p.x, p.y, { n: 12 });
+						MAX.fx.shake(.18);
+					}
+				}
+				if (q.t > stampLife(q)) q.done = true;
+			}
+			if (stamps.length > 12) stamps = stamps.filter((q) => !q.done || q.big);
+			shown.goalPop = Math.max(0, (shown.goalPop || 0) - dt * 3);
+			if (goal && ui.countdown <= 0 && !endT) {
+				const was = goal.t;
+				goal.t += dt;
+				if (was < GOAL_FLY + .55 && goal.t >= GOAL_FLY + .55) {
+					shown.goalPop = 1;
+					sfx("ui_ok");
+				}
+				if (goal.t > GOAL_FLY + .6) goal = null;
+			}
+		}
+		const stampAt = (t) => {
+			const r = recipe(t.u.recipe), w = (r ? ticketW(r) : 190) * (t.sc || 1);
+			return {
+				x: t.x + w * .5,
+				y: t.y + 6 + ticketH * (t.sc || 1) + 12
+			};
+		};
+		function squash(uid) {
+			const q = stamps.find((s) => s.uid === uid && !s.done);
+			if (!q || reduced() || q.t < STAMP_HIT) return 0;
+			const k = (q.t - STAMP_HIT) / .3;
+			return k > 1 ? 0 : Math.sin(k * Math.PI * 2) * (1 - k) * (q.big ? .07 : .04);
+		}
+		function drawStamps(c) {
+			for (const q of stamps) {
+				const t = tickets.get(q.uid);
+				if (q.done || !t || t.x == null || q.t <= 0) continue;
+				const p = stampAt(t), life = stampLife(q);
+				const k = q.t < STAMP_HIT ? 2.6 - 1.6 * (q.t / STAMP_HIT) : 1 + (reduced() ? 0 : .12 * Math.max(0, 1 - (q.t - STAMP_HIT) / .25)), a = q.t < STAMP_HIT ? q.t / STAMP_HIT : clamp((life - q.t) / .25, 0, 1);
+				const s = q.big ? "FIRST ORDER!" : "NEW ORDER!", size = q.big ? 26 : 19, bw = Math.min(q.big ? 270 : 200, measure(c, s, "900 " + size + "px \"Arial Black\",\"Arial-Black\",Impact,\"Helvetica Neue\",sans-serif") + 30), bh = size + 18;
+				c.globalAlpha = a;
+				at(c, p.x, p.y, -.06, k * (t.sc || 1), () => {
+					rr(c, -bw / 2 + 3, -bh / 2 + 4, bw, bh, 10, "rgba(30,8,36,.45)");
+					rr(c, -bw / 2, -bh / 2, bw, bh, 10, C.red, 5, "#fff");
+					txt(c, s, 0, 1, size, {
+						max: bw - 20,
+						lw: Math.round(size * .22)
+					});
+				});
+				c.globalAlpha = 1;
+			}
+		}
+		const GOAL_FLY = 3.2, BARE = /* @__PURE__ */ new Set([
+			"counter",
+			"extinguisher",
+			"belt"
+		]);
+		/** The goal sits on the emptiest kitchen row near the bottom, never the top two rows (the pass), so it hides no crate or cooker. */
+		function goalY(g, w) {
+			let best = 836, low = 1e9;
+			[
+				7,
+				5,
+				6,
+				4
+			].forEach((r, i) => {
+				const cy = 300 + r * 80, n = g.stations.filter((s) => !BARE.has(s.type) && Math.abs(s.y - cy) < 60 && Math.abs(s.x - 800) < w / 2 + 40).length * 10 + g.chefs.filter((h) => Math.abs(h.y - 30 - cy) < 70 && Math.abs(h.x - 800) < w / 2).length + i * .5;
+				if (n < low) {
+					low = n;
+					best = cy - 24;
+				}
+			});
+			return best;
+		}
+		function drawGoal(c, g) {
+			if (!goal || ui.countdown > 0 || endT) return;
+			const t = goal.t, fly = easeOut((t - GOAL_FLY) / .55), s = goal.n.toLocaleString() + " POINTS = A STAR!", w = Math.min(640, measure(c, s, "900 38px " + LOUD) + 150);
+			if (goal.y == null) goal.y = goalY(g, w);
+			const k = t < GOAL_FLY ? backOut(t / .3) * (1 + (reduced() ? 0 : .025 * Math.sin(t * 7))) : 1 - fly * .8, x = 800 + 715 * fly, y = goal.y + (40 - goal.y) * fly;
+			at(c, x, y, -.02, Math.max(.01, k), () => {
+				panel(c, -w / 2, -40, w, 80, C.purple, {
+					r: 22,
+					drop: 6
+				});
+				star(c, -w / 2 + 52, 0, 28, C.yellow, 6);
+				rr(c, -w / 2 + 14, -62, 96, 34, 12, C.yellow, 4);
+				txt(c, "GOAL", -w / 2 + 62, -45, 22, {
+					fill: OUT,
+					lw: 0,
+					max: 84
+				});
+				txt(c, s, 38, 2, 38, {
+					fill: "#fff",
+					max: w - 130
+				});
+			});
+		}
 		function hud(c) {
 			const g = MAX.game;
 			if (!g || !g.level && !g.stations.length) return;
@@ -80423,6 +80679,7 @@
 				c.fillRect(0, 0, W, 130);
 			}
 			for (const t of tickets.values()) drawTicket(c, t);
+			drawStamps(c);
 			const left = Math.max(0, g.timeLeft || 0), urgent = left < 15 && left > 0 && !g.frozen, beat = urgent && !red ? 1 + .08 * Math.max(0, Math.sin(ui.t * 10)) : 1;
 			at(c, 82, 64, -.03, beat, () => {
 				panel(c, -72, -52, 144, 104, urgent ? C.red : C.purple, {
@@ -80438,7 +80695,7 @@
 					max: 120
 				});
 			});
-			at(c, 1515, 64, .025, 1, () => {
+			at(c, 1515, 64, .025, 1 + shown.goalPop * .22, () => {
 				panel(c, -76, -52, 152, 104, C.pink, {
 					r: 20,
 					drop: 5
@@ -80466,6 +80723,7 @@
 			if (MAX.encora) MAX.encora.draw(c, g);
 			if (g.boss) bossBar(c, g);
 			if (!ui.demo) {
+				drawGoal(c, g);
 				hints(c, g);
 				drawTip(c);
 			}
