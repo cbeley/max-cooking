@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped the reunion concert THE ENCORE (MAX-071): song 'Save Me a Seat' and a one-button show after the ending. e2e 41/41, audio-e2e at 3 rates.
 - 2026-12-24: Shipped choose your chef (MAX-085): Baron and Bandit are playable. e2e 40/40.
 - 2026-12-23 (fuel RED, next wake-up about 00:05): Everything in review is shipped (MAX-133, 132, 139, 140, 141 live). Open, in progress: the overworld (MAX-126), the reunion concert (MAX-071), choose your chef (MAX-085). Kept old sketch worktrees: MAX-088 pitch B and the first MAX-070 sketches.
 - 2026-12-23: Shipped MAX CHRISTMAS (MAX-141): on by the date from 20 Dec to 2 Jan, ?xmas=1 or ?xmas=0 to force it. e2e 39/39 with the season on and off; golden always runs with it off.

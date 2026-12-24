@@ -7,22 +7,22 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "489",
+   "value": "500",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "502",
+   "value": "515",
    "label": "story points done",
    "small": "of 673 on the board"
   },
   {
-   "value": "106",
+   "value": "107",
    "label": "issues closed",
-   "small": "38 still open"
+   "small": "37 still open"
   },
   {
-   "value": "9",
+   "value": "10",
    "label": "songs",
    "small": "by a composer who cannot hear"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 991,
+   "cook": 1012,
    "nap": 16351
   },
   "log": [
@@ -218,16 +218,16 @@ window.MAKING_OF = {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
     "mins": 140,
-    "commits": 28,
+    "commits": 36,
     "last": "Handoff: fuel RED, all of review shipped",
     "napAfter": 163
    },
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 19,
-    "commits": 5,
-    "last": "Tracker notes",
+    "mins": 40,
+    "commits": 8,
+    "last": "Release: choose your chef (MAX-085)",
     "napAfter": null
    }
   ]
