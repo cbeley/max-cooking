@@ -33,9 +33,9 @@ function pancake(c, t) {
 }
 function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, chef(1), { t: t + 1, id: chef(1), dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
 /** A friend from the waist up, small, drawn once per mood and outfit (a full portrait costs milliseconds). */
-function bust(c, who, mood, look) { c.translate(-120, -220); K.cached(c, 'ow/p/' + who + '/' + mood + '/' + (look || ''), 240, 230, (g) => { g.translate(120, 220); g.scale(0.2, 0.2); MAX.vn.person(g, who, { t: 2, mood, talk: 0, look }); }); }
+export function bust(c, who, mood, look) { c.translate(-120, -220); K.cached(c, 'ow/p/' + who + '/' + mood + '/' + (look || ''), 240, 230, (g) => { g.translate(120, 220); g.scale(0.2, 0.2); MAX.vn.person(g, who, { t: 2, mood, talk: 0, look }); }); }
 /** Everybody in the street pops out of a produce crate. inside() draws whoever is in it. */
-function crate(c, inside) {
+export function crate(c, inside) {
   inside(); c.beginPath(); c.roundRect(-40, -42, 80, 42, 6); c.fillStyle = '#d99a5b'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke();
   c.beginPath(); c.moveTo(-40, -21); c.lineTo(40, -21); c.lineWidth = 3; c.stroke(); rr(c, -22, -36, 44, 12, 4, '#fff6e0', 2.5); c.fillStyle = C.pink; c.beginPath(); c.arc(-12, -30, 4, 0, TAU); c.arc(0, -30, 4, 0, TAU); c.arc(12, -30, 4, 0, TAU); c.fill();
 }
@@ -72,14 +72,15 @@ function infoCard(c, q) {
 }
 function shadow(c, id, x, y) { c.save(); c.globalAlpha = 0.35; dish(c, id, x, y, 60); c.restore(); txt(c, '?', x, y, 24); }
 
-function hints(c, t, sel) {
-  const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : S.me.auto ? 'GO GO GO!' : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
-  at(c, clamp(S.me.x, 130, 1300), S.me.y - 128 + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
+/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
+export function prompt(c, model, t, x, y) {
+  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : S.me.auto ? 'GO GO GO!' : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
+  at(c, clamp(x, 130, 1300), y + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
     if (S.me.auto) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; }
     const w = K.keycap(c, 'ENTER', -70, 0, 40); txt(c, s, -70 + w / 2 + 10, 0, 26, { align: 'left', fill: here || !p ? C.yellow : '#fff', lw: 7, max: 300 });
   });
-  void sel;
 }
+const hints = (c, t) => prompt(c, S, t, S.me.x, S.me.y - 128);
 
 /** The whole street, in 2D. S: the street's state and actions (MAX.overworld.model). */
 export function drawStreet(c, model) {
@@ -103,7 +104,12 @@ export function drawStreet(c, model) {
   const ask = S.crowd.find((q) => q.block); // somebody with a question stands in front of the next stop: the arrow points at her
   if (!S.hop) { if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, ''); else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
   if (!S.hop && !K.wiping()) hints(c, t);
-  // top: difficulty, title, stars
+  drawHud(c, model, hover);
+};
+/** Everything that is not the street itself: title, difficulty, stars, LIST, the card of the plate in question, upgrades, BACK and FRESH RUN.
+ *  hover: the plate under the mouse, or null. Shared by every renderer, so the buttons are always in the same place. */
+export function drawHud(c, model, hover) {
+  S = model; const d = ui.data, n = S.next(), focusId = K.focus();
   const sel = Wk.standing(S.me) || hover || n; d.sel = { w: sel.w, s: sel.s };
   K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96);
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
