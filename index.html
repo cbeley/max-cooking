@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T15:32Z 1aa7ad4"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T19:03Z 6abebf3"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -23,7 +23,7 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 4;
+		const VERSION = 5;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -61,7 +61,16 @@
 					days: {},
 					stamps: 0
 				}
-			})
+			}),
+			/** 5: a topper to wear for every full stamp card (MAX-150), and CHILL's ORDERS WAIT switch (MAX-038). Both start off. */
+			4: (s) => {
+				const d = s.daily && typeof s.daily === "object" && !Array.isArray(s.daily) ? s.daily : {}, st = s.settings && typeof s.settings === "object" && !Array.isArray(s.settings) ? s.settings : {};
+				return Object.assign({}, s, {
+					version: 5,
+					daily: Object.assign({}, d, { wear: "" }),
+					settings: Object.assign({}, st, { calm: false })
+				});
+			}
 		};
 		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
 		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -79,7 +88,8 @@
 				reduced: null,
 				shake: 1,
 				arrows: true,
-				barks: true
+				barks: true,
+				calm: false
 			},
 			stars: {},
 			best: {},
@@ -111,7 +121,8 @@
 			},
 			daily: {
 				days: {},
-				stamps: 0
+				stamps: 0,
+				wear: ""
 			},
 			bonds: {
 				pts: {},
@@ -144,7 +155,8 @@
 			for (const k of [
 				"mute",
 				"arrows",
-				"barks"
+				"barks",
+				"calm"
 			]) s[k] = typeof src[k] === "boolean" ? src[k] : d[k];
 			s.reduced = typeof src.reduced === "boolean" ? src.reduced : null;
 			return s;
@@ -187,7 +199,8 @@
 			}
 			return {
 				days,
-				stamps: Math.max(count(b.stamps) || 0, keys.length)
+				stamps: Math.max(count(b.stamps) || 0, keys.length),
+				wear: word(b.wear) || ""
 			};
 		}
 		/** Any parsed save at the right version and epoch -> a complete, safe save object. */
@@ -464,6 +477,12 @@
 			/** TODAY'S SPECIAL (MAX-048). The best try of day `day` ('YYYY-MM-DD'), or null. */
 			daily: (day) => data.daily.days[day] || null,
 			stamps: () => data.daily.stamps,
+			/** MAX-150: the topper worn ('' = none). Which ones are earned is up to src/ui/onemore.js (one per full card). */
+			wear: () => data.daily.wear,
+			setWear(id) {
+				data.daily.wear = typeof id === "string" ? id : "";
+				save.commit();
+			},
 			/** Record a finished daily shift. Returns { newBest, stamp } (stamp: the first try of this day, which earns a stamp). Missing a day costs nothing. */
 			recordDaily(day, score, stars, difficulty) {
 				const was = data.daily.days[day], stamp = !was, newBest = !was || score > was.s;
@@ -74003,7 +74022,7 @@
 			setCombo();
 			const fires = g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
 			let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
-			pts += rec.price * .4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult;
+			pts += rec.price * .4 * (who.sighs ? 0 : clamp(waits() ? 1 - (who.waited || 0) / who.maxPatience : who.patience, 0, 1)) * m.tipMult;
 			pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
 			if (MAX.memeEvents) MAX.memeEvents.served(g, chef);
 			if (who.special && MAX.regulars) pts *= MAX.regulars.serve(g, who, {
@@ -75211,6 +75230,8 @@
 			"*SIGH* NO RUSH. I BROUGHT A BOOK",
 			"*SIGH* MY TUMMY IS SINGING"
 		];
+		/** MAX-038: ORDERS WAIT, a CHILL switch. Orders never run out (no bars going down, no sighs); the speed tip still counts the time waited (c.waited). */
+		const waits = () => g.calm && g.difficulty === "chill" && !g.endless;
 		/** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
 		function reorder(c) {
 			c.sighs = (c.sighs || 0) + 1;
@@ -75251,7 +75272,7 @@
 				c.t += dt;
 				const k = c.special && MAX.regulars ? MAX.regulars.step(g, c, dt) : 1;
 				if (c.boss) {
-					if (!g.dishGoal) c.patienceLeft -= dt * (max ? .4 : 1);
+					if (!g.dishGoal && !waits()) c.patienceLeft -= dt * (max ? .4 : 1);
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
 					if (c.patienceLeft <= 0) {
@@ -75270,7 +75291,8 @@
 					if (c.x === c.tx) c.state = "wait";
 				} else if (c.state === "wait") {
 					active++;
-					if (!g.dishGoal) c.patienceLeft -= dt * (max ? .4 : 1) * k * (g.hush ? 0 : 1);
+					if (waits()) c.waited = (c.waited || 0) + dt * (max ? .4 : 1) * k * (g.hush ? 0 : 1);
+					else if (!g.dishGoal) c.patienceLeft -= dt * (max ? .4 : 1) * k * (g.hush ? 0 : 1);
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
 					if (c.patienceLeft <= 0) {
@@ -75314,6 +75336,7 @@
 			b.bossLosses = opts.bossLosses || 0;
 			b.bossHp = opts.bossHp || 1;
 			b.daily = opts.daily || null;
+			b.calm = !!opts.calm;
 			b.upgrades = (opts.upgrades || []).slice();
 			for (const id of b.upgrades) {
 				const u = MAX.UPGRADES && MAX.UPGRADES[id];
@@ -75433,6 +75456,10 @@
 			});
 		}
 		const noClock = () => !!g.dishGoal || !!g.boss && !!g.diff.noLose;
+		/** MAX-038: switch ORDERS WAIT for the shift being played (it only acts on CHILL). */
+		MAX.setCalm = function(v) {
+			if (g) g.calm = !!v;
+		};
 		/** Change difficulty during a shift. Only an easier one is taken at once; a harder one waits for the next shift. Returns true when it was applied. */
 		MAX.setDifficulty = function(id) {
 			const d = DIFFICULTY[id], was = g.diff;
@@ -78051,6 +78078,7 @@
 			co.max = g.maxT > 0;
 			co.sad = h.sad > 0 || h.stun > 0;
 			MAX.drawChef(c, co.id, co);
+			if (MAX.oneMore && !ghost) MAX.oneMore.onChef(c, h, now);
 			if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h);
 			held();
 			if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
@@ -81440,7 +81468,10 @@
 				if (sub) txt(c, sub, 0, 56, 26, { max: 1200 });
 			});
 		}
-		let widgets = [], prev = [], focus = null, mouseDown = null, mouse = {
+		let widgets = [], prev = [], focus = null, mouseDown = null, downAt = {
+			x: 0,
+			y: 0
+		}, mouse = {
 			x: -1,
 			y: -1
 		}, usedMouse = false;
@@ -81637,6 +81668,7 @@
 				ui.show(null);
 				ui.quick = !!(o && o.quick);
 				MAX.startShift(Object.assign({
+					calm: MAX.save.get("settings").calm === true,
 					players: ui.players,
 					chefs: MAX.chefPick ? MAX.chefPick.ids() : void 0,
 					difficulty: MAX.save.get("difficulty"),
@@ -82104,6 +82136,10 @@
 					return;
 				}
 				mouseDown = w;
+				downAt = {
+					x,
+					y
+				};
 				if (w) {
 					spring(w.id).p = 1;
 					if (w.o.drag) w.o.drag(x);
@@ -82112,7 +82148,7 @@
 			if (type === "up") {
 				const m = mouseDown;
 				mouseDown = null;
-				if (m && w && w.id === m.id && !w.o.drag) activate(w);
+				if (m && !m.o.drag && (w && w.id === m.id || Math.hypot(x - downAt.x, y - downAt.y) < 16)) activate(m);
 			}
 		}
 		const BACK = {
@@ -84259,6 +84295,19 @@
 				}
 			});
 			const harder = MAX.DIFFICULTY && DIFFS.indexOf(diff()) > DIFFS.findIndex((q) => q.id === g.difficulty), same = diff().id === g.difficulty;
+			if (diff().id === "chill" && !g.endless) {
+				const on = MAX.save.get("settings").calm === true, flip = () => {
+					MAX.save.get("settings").calm = !on;
+					MAX.save.commit();
+					if (MAX.setCalm) MAX.setCalm(!on);
+				};
+				button(c, "calm", on ? "ORDERS WAIT: ON" : "ORDERS WAIT: OFF", x, 806, 380, 84, on ? "#22b8a0" : C.grey, {
+					rot: .01,
+					sub: on ? "No timers. Speed still tips" : "CHILL: switch off order timers",
+					adj: flip,
+					fn: flip
+				});
+			}
 			diffButton(c, 1010, 806, 320, 92);
 			button(c, "arr", arrowsSaved() ? "ARROWS ON" : "ARROWS OFF", 1335, 806, 270, 92, arrowsSaved() ? "#4fb52f" : C.grey, {
 				sub: storyMode() ? "STORY keeps them on" : "press to switch",
@@ -85452,9 +85501,9 @@
 	/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 	function prompt(c, model, t, x, y) {
 		S$1 = model;
-		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : S$1.me.auto ? "GO GO GO!" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
+		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
 		at$7(c, clamp$4(x, 130, 1300), y + (reduced$5() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
-			if (S$1.me.auto) {
+			if (S$1.me.auto && S$1.me.auto.why) {
 				txt$5(c, "ENTER: skip", 0, 0, 22, {
 					fill: "#fff",
 					lw: 6
@@ -85757,7 +85806,10 @@
 	function act$4() {
 		if (hop || K$9.wiping()) return;
 		idle$1 = 0;
-		if (me.auto) return zip();
+		if (me.auto) {
+			if (me.auto.why) return zip();
+			me.auto = null;
+		}
 		const p = standing(me);
 		if (p) return enter(p);
 		const f = crowd$1.find((q) => q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80);
@@ -91287,6 +91339,155 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				});
 			}
 		}
+		const TOPPERS = [
+			{
+				id: "cherry",
+				name: "CHERRY ON TOP"
+			},
+			{
+				id: "candle",
+				name: "BIRTHDAY CANDLE"
+			},
+			{
+				id: "star",
+				name: "GOLD STAR"
+			},
+			{
+				id: "propeller",
+				name: "PROPELLER"
+			}
+		];
+		const earned = () => Math.min(TOPPERS.length, Math.floor(P.stamps() / 7));
+		const owned = (id) => TOPPERS.findIndex((q) => q.id === id) < earned();
+		const worn = () => owned(P.wear()) ? P.wear() : "";
+		/** Where each chef's hat ends (feet at 0,0; measured from the art): [top y, x shift when side-on]. */
+		const TOP = [
+			[-135, 0],
+			[-124, 7],
+			[-114, 10],
+			[-104, -12]
+		];
+		/** One topper, standing on 0,0, about 40 tall at size 1. */
+		function topper(c, id, t, k = 1) {
+			c.save();
+			c.scale(k, k);
+			c.lineJoin = c.lineCap = "round";
+			c.strokeStyle = OUT;
+			c.lineWidth = 4;
+			if (id === "cherry") {
+				c.beginPath();
+				c.moveTo(0, -18);
+				c.quadraticCurveTo(4, -34, 14, -40);
+				c.lineWidth = 4;
+				c.stroke();
+				c.fillStyle = "#e8283c";
+				c.beginPath();
+				c.arc(0, -11, 12, 0, Math.PI * 2);
+				c.fill();
+				c.stroke();
+				c.fillStyle = "#ff9a9a";
+				c.beginPath();
+				c.arc(-4, -15, 3.5, 0, Math.PI * 2);
+				c.fill();
+			} else if (id === "candle") {
+				rr(c, -6, -34, 12, 34, 4, "#7fd4ff", 4);
+				c.strokeStyle = "#fff";
+				c.lineWidth = 3;
+				for (let i = 0; i < 3; i++) {
+					c.beginPath();
+					c.moveTo(-5, -6 - i * 10);
+					c.lineTo(5, -12 - i * 10);
+					c.stroke();
+				}
+				const f = 1 + Math.sin(t * 13) * .12;
+				c.save();
+				c.translate(0, -36);
+				c.scale(f, 2 - f);
+				c.fillStyle = "#ffd42e";
+				c.strokeStyle = OUT;
+				c.lineWidth = 3;
+				c.beginPath();
+				c.moveTo(0, -18);
+				c.quadraticCurveTo(9, -4, 0, 0);
+				c.quadraticCurveTo(-9, -4, 0, -18);
+				c.fill();
+				c.stroke();
+				c.restore();
+			} else if (id === "star") {
+				const b = Math.sin(t * 5) * 4;
+				c.beginPath();
+				for (let i = 0; i < 4; i++) c.lineTo(i % 2 ? 4 : -4, -i * 5);
+				c.lineWidth = 3;
+				c.stroke();
+				star(c, 0, -26 + b, 15, C.yellow, 4);
+			} else if (id === "propeller") {
+				c.fillStyle = "#2f6ef0";
+				c.beginPath();
+				c.arc(0, 0, 13, Math.PI, 0);
+				c.closePath();
+				c.fill();
+				c.stroke();
+				c.beginPath();
+				c.moveTo(0, -13);
+				c.lineTo(0, -22);
+				c.lineWidth = 3;
+				c.stroke();
+				const w = Math.cos(t * 18) * 22;
+				c.fillStyle = "#ff3c5a";
+				c.beginPath();
+				c.ellipse(w / 2, -23, Math.abs(w / 2) + 1, 4, 0, 0, Math.PI * 2);
+				c.fill();
+				c.stroke();
+				c.fillStyle = "#ffd42e";
+				c.beginPath();
+				c.ellipse(-w / 2, -23, Math.abs(w / 2) + 1, 4, 0, 0, Math.PI * 2);
+				c.fill();
+				c.stroke();
+			}
+			c.restore();
+		}
+		/** The kitchen (src/render/render.js): the topper on chef h, drawn right after the chef, in the chef's own space. */
+		function onChef(c, h, t) {
+			const id = worn();
+			if (!id || !h) return;
+			const k = h.cook == null ? h.id : h.cook, [y, dx] = TOP[k & 3], side = h.dir === "left" ? -1 : h.dir === "right" ? 1 : 0;
+			c.save();
+			c.translate(dx * side, y + 3 + (h.moving ? Math.abs(Math.sin(h.walk || 0)) * -3 : 0));
+			c.rotate((h.moving ? -side * .15 : 0) + Math.sin(t * 2.2) * .04);
+			topper(c, id, t, .9);
+			c.restore();
+		}
+		/** The TOPPERS box: the ones earned can be worn (press again to take it off); the rest are locked. */
+		function shelf(c, x, y) {
+			rr(c, x - 185, y - 62, 370, 124, 18, "#fff7e6", 5);
+			txt(c, "TOPPERS", x - 160, y - 38, 22, {
+				align: "left",
+				fill: OUT,
+				lw: 0
+			});
+			txt(c, earned() + " / " + TOPPERS.length, x + 160, y - 38, 20, {
+				align: "right",
+				body: true,
+				fill: OUT,
+				lw: 0
+			});
+			TOPPERS.forEach((q, i) => {
+				const sx = x - 132 + i * 88, has = i < earned(), on = worn() === q.id, s = K.hit("top" + i, sx - 38, y - 22, 76, 78, {
+					disabled: !has,
+					fn: () => {
+						P.setWear(on ? "" : q.id);
+						sfx(on ? "ui_back" : "stamp");
+						K.toast(on ? "TOPPER OFF" : q.name + "!", on ? "Plain hat it is" : "Look up in the kitchen");
+					}
+				});
+				rr(c, sx - 36, y - 20, 72, 72, 14, on ? C.yellow : K.focus() === "top" + i ? "#ffe08a" : "#fff", 4);
+				if (has) at(c, sx, y + 42, 0, 1 + s.f * .1, () => topper(c, q.id, ui.t, q.id === "candle" ? .82 : 1.05));
+				else txt(c, "?", sx, y + 17, 34, {
+					fill: "#d9c7b0",
+					lw: 0
+				});
+			});
+		}
 		SCREENS.daily = (c) => {
 			const d = today(), w = WORLDS[d.world], best = P.daily(d.key);
 			rays(c, w.a, w.b, 800, 450);
@@ -91330,8 +91531,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				max: 1e3
 			});
 			if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : "#d9c7b0", 4);
-			stamps(c, 800, 590, P.stamps(), false);
-			button(c, "cook", "COOK TODAY'S SPECIAL", 1100, 786, 500, 110, C.pink, {
+			stamps(c, 615, 590, P.stamps(), false);
+			shelf(c, 1150, 590);
+			button(c, "cook", "COOK TODAY'S SPECIAL", 1120, 786, 460, 110, C.pink, {
 				first: true,
 				size: 36,
 				fn: () => play(shiftOf(d))
@@ -91384,8 +91586,35 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				lw: 0,
 				max: 900
 			});
-			stamps(c, 800, 540, P.stamps(), r.stamp);
-			if (r.stamp && t > 1.3) at(c, 1180, 470, .12, backOut(clamp((t - 1.3) / .3, 0, 1)), () => {
+			stamps(c, 800, 526, P.stamps(), r.stamp);
+			if (t > 1.6) {
+				const n = P.stamps(), e = earned(), fresh = r.stamp && n % 7 === 0 && n > 0 && n / 7 <= TOPPERS.length, q = TOPPERS[e - 1], nx = TOPPERS[e], k = backOut(clamp((t - 1.6) / .3, 0, 1));
+				at(c, 800, 636, 0, k, () => {
+					if (fresh) {
+						if (r.wore !== q.id) {
+							r.wore = q.id;
+							P.setWear(q.id);
+							MAX.fx.burst("confetti", 800, 640, { n: 50 });
+							sfx("star", { n: 2 });
+						}
+						rr(c, -330, -28, 660, 56, 16, C.pink, 5);
+						txt(c, "CARD FULL! NEW TOPPER: " + q.name, -20, 0, 26, { max: 560 });
+						at(c, 290, 22, 0, 1, () => topper(c, q.id, ui.t, 1.1));
+					} else if (nx) txt(c, 7 - n % 7 + (7 - n % 7 === 1 ? " more day" : " more days") + " (any days) to fill the card and win the " + nx.name, 0, 0, 24, {
+						body: true,
+						fill: OUT,
+						lw: 0,
+						max: 900
+					});
+					else txt(c, "Every topper is yours. Wear them in style.", 0, 0, 24, {
+						body: true,
+						fill: OUT,
+						lw: 0,
+						max: 900
+					});
+				});
+			}
+			if (r.stamp && t > 1.3) at(c, 1180, 456, .12, backOut(clamp((t - 1.3) / .3, 0, 1)), () => {
 				rr(c, -86, -24, 172, 48, 12, C.pink, 5);
 				txt(c, "STAMPED!", 0, 0, 24, { max: 160 });
 			});
@@ -91482,7 +91711,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		MAX.oneMore = {
 			finish,
 			goals,
-			today
+			today,
+			TOPPERS,
+			earned,
+			worn,
+			topper,
+			onChef
 		};
 	})();
 	// src/ui/encora/rules.js
