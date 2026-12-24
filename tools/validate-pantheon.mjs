@@ -37,6 +37,7 @@ function scene(S, where, gate) {
 
 // cast
 ok(same(G.order, IDS) && same(Object.keys(G.cast).sort(), [...IDS].sort()), 'order and cast must be the six of them');
+ok(Array.isArray(G.friends) && G.friends.every((id) => IDS.includes(id)) && G.friends.every((id, i) => !i || G.order.indexOf(G.friends[i - 1]) < G.order.indexOf(id)), 'friends must be some of the six, in order');
 for (const [id, c] of Object.entries(G.cast)) {
   ok(!STORY.cast[id], `cast ${id}: already in story.js`); for (const k of ['name', 'title', 'course', 'color', 'voice', 'art']) ok(str(c[k]), `cast ${id}: missing ${k}`);
   ok(/^#[0-9a-f]{6}$/i.test(c.color) && Object.entries(people).every(([o, d]) => o === id || d.color !== c.color), `cast ${id}: bad or shared color`);
@@ -46,7 +47,7 @@ for (const [id, c] of Object.entries(G.cast)) {
 const engine = sourceOf('sim', { except: ['mods.js'] });
 const icons = new Set(Object.keys(box.MAX.art.icon));
 function perk(r, where) {
-  ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id], `${where}: id is also an upgrade`); if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
+  ok(icons.has(r.icon), `${where}: no icon "${r.icon}"`); ok(!UPGRADES[r.id] || UPGRADES[r.id].friend === where.split(' ')[0], `${where}: id is also an upgrade`); // src/sim/bonds.js registers the band's perks itself (MAX-133) if (typeof r.apply !== 'function') return ok(false, `${where}: apply must be a function`);
   const base = defaultMods(), m = defaultMods(); r.apply(m); const hit = Object.keys(m).filter((k) => !same(m[k], base[k])); ok(hit.length, `${where}: changes nothing`);
   for (const k of hit) {
     ok(k in base, `${where}: unknown mod "${k}"`); ok(new RegExp('\\b' + k + '\\b').test(engine), `${where}: the engine never reads "${k}"`);
@@ -59,7 +60,7 @@ for (const id of IDS) {
   ok(join > 0, `${id}: bad joins`); for (const n of b.needs || []) ok(IDS.includes(n) && n !== id && from[n] <= join, `${id}: bad needs "${n}"`);
   ok(RECIPES[b.favourite] && !RECIPES[b.favourite].legendary && !favs.has(b.favourite) && !mine.has(b.favourite), `${id}: favourite "${b.favourite}" is missing, legendary, or somebody else's`); mine.add(b.favourite);
   ok(b.likes.length >= 3 && b.likes.length <= 4 && new Set([b.favourite, ...b.likes]).size === b.likes.length + 1, `${id}: likes must be 3 or 4 other dishes`); for (const d of b.likes) ok(RECIPES[d] && !RECIPES[d].legendary, `${id}: bad like "${d}"`);
-  line(b.hint, `${id}.hint`, join); line(b.found, `${id}.found`, join); ok(!b.hint.toLowerCase().includes(RECIPES[b.favourite]?.name.toLowerCase()), `${id}.hint gives the dish away`);
+  line(b.hint, `${id}.hint`, join); line(b.knock, `${id}.knock`, join); line(b.found, `${id}.found`, join); ok(!b.hint.toLowerCase().includes(RECIPES[b.favourite]?.name.toLowerCase()), `${id}.hint gives the dish away`);
   for (const k of ['name', 'rule', 'misfire']) ok(str(b.power?.[k]), `${id}: power.${k} missing`);
   ok(b.chat.length >= 10, `${id}: needs 10 or more chat lines`); b.chat.forEach((t, i) => { line(t, `${id}.chat[${i}]`, join); chats++; });
   ok(b.hearts.length === 5, `${id}: needs 5 hearts`); let last = join, need = 0;

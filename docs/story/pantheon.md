@@ -238,8 +238,10 @@ In the dark, each of the others slipped out too, by a different door, for a diff
 (Shift numbers in this document count from 1, as the player sees them. In the data they count from 0.)
 
 # PART 4. HOW THEY VISIT
-- They are **guests after hours**. Nothing in the campaign waits for them. Once a world is cleared, a small light goes on at that stop on the map (Midnight's is a fridge door). Replaying a shift there, or Endless, may bring the guest in.
-- Suggested odds: certain on the first replay, then about one shift in three. Never in a boss shift. Never two entrances on one visit.
+- They are **guests after hours**. Nothing in the campaign waits for them.
+- **Built (MAX-133):** once her `joins` shift is cleared (and everybody in her `needs` is met), she knocks. After the next cleared shift, before any heart, the player sees her silhouette, "SOMEBODY NEW IS HERE AFTER HOURS" and her `knock` line, with LET HER IN or LATER. The map counter and FRIENDS show it too, so LATER loses nothing. LET HER IN plays `meet-<id>` at her own kitchen; then "JOINS THE REGULARS!" with her first `chat` line and SAVE HER A SEAT. From then on she is a friend like the rest. One knock per shift; meeting order is `order`.
+- Only `MAX.PANTHEON.friends` can knock: the five with live portraits. **Al** waits for his portrait; add him to `friends` when it lands (FRIENDS has room: four columns, 20 places).
+- The map lights and replay odds above were the first idea and are not built. The band-, reunion- and concert scenes are not played yet either.
 - `MAX.PANTHEON.bonds` has the same shape as `MAX.BONDS`, so the Regulars seats, hearts and book can take them as they are. Two extra rules: `needs` (Al comes once two of them are found), and a heart waits until every band member who speaks in it has been met.
 - **Small effects** are heart 3 perks, all made from existing mods. None is simply better, except in character:
 

@@ -3,10 +3,15 @@
 //
 // Every function takes the friendship state `st` (the save's `bonds` object) and, where the campaign matters, `ctx`:
 //   ctx.cleared('w-s') -> true once that shift has a star. Default: the real save (MAX.progress).
+//   ctx.met(who)       -> true once a band member's 'meet-<id>' scene has played. Default: the story's book (save.story.met).
+// The band (MAX-133): the Five Courses from src/content/pantheon.js (MAX.PANTHEON.friends) join this list after the cast. Each one must be
+// met first: her `joins` shift cleared, everybody in her `needs` met, then her meet scene (src/ui/friends.js offers it). A heart of anybody
+// waits ('story') while a band member who speaks in it has not been met.
 // So tests and tools can run the rules on a pretend save, with no storage and no browser.
 //
 // MAX.bonds = {
-//   ids                               friends in file order
+//   ids                               friends in file order, then the band
+//   band(who), due(ctx)               a Five Courses member; band members ready to be met now, in meeting order
 //   fresh(), tidy(st)                 an empty state; drop unknown ids and impossible values (after loading)
 //   joined(who, ctx), away(who, ctx)  can be seated by now; gone for the story right now
 //   seats(st, ctx, menu)              [saved, dropIn, dropIn] for a shift serving the recipe ids in `menu`
@@ -22,12 +27,18 @@
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
-  const R = MAX.BOND_RULES, B = MAX.BONDS || {};
+  const R = MAX.BOND_RULES, G = MAX.PANTHEON, BAND = {};
   if (!R) return;
+  for (const who of (G && G.friends) || []) if (G.bonds[who] && !(MAX.BONDS || {})[who]) BAND[who] = G.bonds[who];
+  const B = Object.assign({}, MAX.BONDS || {}, BAND); // MAX.BONDS itself stays the cast's, so its validator still checks only its own
   const ids = Object.keys(B), N = R.need.length;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const realCtx = { cleared: (k) => { const m = /^(\d)-(\d)$/.exec(k || ''); return !!m && !!MAX.progress && MAX.progress.stars(+m[1], +m[2]) > 0; } };
+  const book = () => { const b = MAX.save && MAX.save.get('story'); return (b && b.met) || {}; };
+  const realCtx = { cleared: (k) => { const m = /^(\d)-(\d)$/.exec(k || ''); return !!m && !!MAX.progress && MAX.progress.stars(+m[1], +m[2]) > 0; }, met: (who) => !!book()[who] };
   const cleared = (ctx, k) => !k || (ctx || realCtx).cleared(k);
+  const band = (who) => !!BAND[who];
+  /** Only the band (all of MAX.PANTHEON.cast, Al too) needs meeting. A ctx without met() has met nobody, so old tests and tools never see the band. */
+  const met = (ctx, who) => !(G && G.cast[who]) || !!((ctx || realCtx).met && (ctx || realCtx).met(who));
 
   const fresh = () => ({ pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' });
   /** Keeps only what this build knows: friends, looks and titles that exist. Changes st in place and returns it. */
@@ -43,17 +54,23 @@
   }
   const pts = (st, who) => st.pts[who] || 0, opened = (st, who) => st.opened[who] || 0;
 
-  const joined = (who, ctx) => !!B[who] && cleared(ctx, B[who].joins);
+  /** Her shift is cleared and everybody she needs has been met: she may knock. */
+  const knocks = (who, ctx) => band(who) && cleared(ctx, B[who].joins) && (B[who].needs || []).every((n) => met(ctx, n));
+  const joined = (who, ctx) => !!B[who] && (band(who) ? knocks(who, ctx) && met(ctx, who) : cleared(ctx, B[who].joins));
+  /** Band members waiting at the door, in the order the player meets them. */
+  const due = (ctx) => ((G && G.order) || []).filter((who) => knocks(who, ctx) && !met(ctx, who));
   const away = (who, ctx) => { const a = B[who] && B[who].away; return !!a && cleared(ctx, a.from) && !cleared(ctx, a.until); };
   /** Somebody who speaks in this scene is away (only friends can be). */
   const speakerAway = (h, ctx) => h.scene.some((l) => B[l.who] && away(l.who, ctx));
+  /** Somebody from the band speaks in this scene and has not been met yet. */
+  const speakerNew = (h, ctx) => h.scene.some((l) => !met(ctx, l.who));
   const likes = (who, menu) => !menu || menu.includes(B[who].favourite) || B[who].likes.some((r) => menu.includes(r));
 
   /** About the next heart of `who`. state: done (all open), ready, filling (needs points), story (gate shut), away (a speaker is gone). */
   function heart(st, who, ctx) {
     const n = opened(st, who), have = pts(st, who); if (n >= N) return { n, need: R.need[N - 1], have, prev: R.need[N - 1], state: 'done' };
     const h = B[who].hearts[n], need = h.need, prev = n ? B[who].hearts[n - 1].need : 0;
-    const state = have < need ? 'filling' : !cleared(ctx, h.after) ? 'story' : speakerAway(h, ctx) ? 'away' : 'ready';
+    const state = have < need ? 'filling' : !cleared(ctx, h.after) || speakerNew(h, ctx) ? 'story' : speakerAway(h, ctx) ? 'away' : 'ready';
     return { n, need, have, prev, state, heart: h };
   }
   const ready = (st, ctx) => ids.filter((who) => heart(st, who, ctx).state === 'ready');
@@ -113,5 +130,5 @@
   // Perks are upgrades that are never drafted (max 0). Only the saved friend's goes into startShift.
   if (MAX.UPGRADES) for (const who of ids) for (const h of B[who].hearts) { const r = h.reward; if (r.type === 'perk' && !MAX.UPGRADES[r.id]) MAX.UPGRADES[r.id] = { id: r.id, name: r.name, tag: 'friend', rarity: 'friend', max: 0, icon: r.icon, desc: r.desc, apply: r.apply, friend: who }; }
 
-  MAX.bonds = { ids, rules: R, fresh, tidy, joined, away, seats, session, serve, end, wave, heart, ready, open, perk, perkOf, rewards, titles, menuOf, likes, ctx: realCtx };
+  MAX.bonds = { ids, all: B, band, due, rules: R, fresh, tidy, joined, away, seats, session, serve, end, wave, heart, ready, open, perk, perkOf, rewards, titles, menuOf, likes, ctx: realCtx };
 })();

@@ -2,7 +2,7 @@
 // a choker with one tiny bulb, and a bag of shredded cheese held like a clutch. She is lit from one side by an open fridge. Nobody else gets that.
 import { TAU, lerp, loop, tube, brush, dot, push, pop, frame, unframe, gather, fade } from '../../encora/ink.js';
 import { start, headMatrix, bender, headAt, chestAt, armOf, hand, mirror, small } from '../../cast/kit/parts.js';
-import { faceShape, eye, brow, mouth, nose, arm, letters, extras } from '../kit.js';
+import { faceShape, eye, brow, mouth, nose, arm, letters, extras, mirrored } from '../kit.js';
 import { SPELL } from './faces.js';
 
 const { sin, cos, max, min, abs } = Math;
@@ -29,7 +29,7 @@ function pizza(p) { loop([[-30, -24, 1], [30, -24, 1], [0, 36, 1]], p.pizza, 4.4
 /** Magnets: a banana, a lobster, a tiny pizza and three letters. The letters spell how she feels. */
 function magnets(s) {
   const { p, t, v, b1 } = s, slide = v.zz > 0.4 ? ((t * 22) % 90) : 0; push(-206 + b1.x * 0.3, -50 + b1.y * 0.3, -0.6); banana(p); pop(); push(196 + b1.x * 0.3, -150 + slide + b1.y * 0.3, 0.3 + slide * 0.004); lobster(p); pop(); push(-120 + b1.x * 0.2, -228, -0.25); pizza(p); pop();
-  const w = SPELL[s.face] || SPELL[s.mood] || 'HM', C = [p.magnet1, p.magnet2, p.banana]; for (let i = 0; i < w.length; i++) letters(w[i], 26 + (i - (w.length - 1) / 2) * 50 + b1.x * 0.2, -262 + (i % 2) * 10 + b1.y * 0.2, 52, C[i % 3], (i % 2 ? 0.16 : -0.14) + sin(t * 1.4 + i) * 0.03);
+  const w = SPELL[s.face] || SPELL[s.mood] || 'HM', C = [p.magnet1, p.magnet2, p.banana], back = mirrored(); for (let i = 0; i < w.length; i++) letters(w[back ? w.length - 1 - i : i], 26 + (i - (w.length - 1) / 2) * 50 + b1.x * 0.2, -262 + (i % 2) * 10 + b1.y * 0.2, 52, C[i % 3], (i % 2 ? 0.16 : -0.14) + sin(t * 1.4 + i) * 0.03);
 }
 /** The far side of her face goes dark; the side towards the fridge takes the light. */
 function rim(s, K) { const { p } = s, R = K.slice(2, 8); loop([...R.map(([x, y]) => [x - 2, y]), ...R.slice().reverse().map(([x, y], i) => [x - 18 - 8 * Math.sin(i / 5 * Math.PI), y - 4])], p.rimSkin, 0, 4); brush(R.map(([x, y]) => [x - 5, y]), 7, p.rim, 0.1, 0.4, 4); }

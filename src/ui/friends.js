@@ -1,5 +1,7 @@
 // The Regulars on screen (MAX-082): three friends at the counter, a heart that fills while you cook, "X wants a word" after the shift,
 // the heart scene on the VN stage, the reward, and the FRIENDS book. Rules: src/sim/bonds.js. Words: src/content/bonds.js. Design: docs/story/regulars.md.
+// The band (MAX-133): a Five Courses member who may join first knocks. After a cleared shift "Somebody new" offers her meet scene
+// (before any heart), and FRIENDS shows her card with LET HER IN. Once it has played she is met (story.met) and sits like anybody else.
 // Owner: gameplay engineer. Everything here is drawn on top of other screens through MAX.story.on, and the order after a shift is
 // results -> campaign scene (story.js) -> heart scene (here) -> upgrades, by wrapping MAX.story.after. ui.js only asks perks() for startShift.
 (function () {
@@ -7,7 +9,7 @@
   const MAX = window.MAX, E = MAX.bonds, ui = MAX.ui, vn = MAX.vn, S = MAX.story;
   if (!E || !ui || !vn || !S) return;
   const K = ui.kit, { W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, clamp, backOut, easeOut, reduced, sfx, txt, para, rr, panel, at, button, hit, dish, heading, rays } = K;
-  const B = MAX.BONDS, R = E.rules, P = MAX.progress, N = R.need.length;
+  const B = E.all, G = MAX.PANTHEON || { cast: {}, scenes: {} }, R = E.rules, P = MAX.progress, N = R.need.length;
   /** Outfits the portraits can already draw. The rest are shown as a card until their art lands. */
   const DRAWN = { encora: ['apron'] };
 
@@ -15,9 +17,10 @@
   function st() { let b = MAX.save.get('bonds'); if (!b || typeof b !== 'object' || Array.isArray(b)) MAX.save.set('bonds', (b = E.fresh())); if (!b._ok) { E.tidy(b); Object.defineProperty(b, '_ok', { value: 1 }); if (!b.seat) b.seat = 'encora'; } return b; }
   const save = () => MAX.save.commit();
   const silent = () => !!(MAX.headless || K.bot() || ui.demo);
-  const nameOf = (who) => (who === 'ethel' ? 'Ethel & Gerald' : (MAX.STORY.cast[who] || {}).name || who);
+  const castOf = (who) => MAX.STORY.cast[who] || G.cast[who] || {};
+  const nameOf = (who) => (who === 'ethel' ? 'Ethel & Gerald' : castOf(who).name || who);
   const her = (who) => ({ baron: 'him', bandit: 'him', dennis: 'him', dj: 'him', scorchard: 'him', glorbulon: 'him', ethel: 'them' }[who] || 'her');
-  const colorOf = (who) => (MAX.STORY.cast[who] || {}).color || C.purple;
+  const colorOf = (who) => castOf(who).color || C.purple;
   const lookOf = (who) => { const l = st().looks[who]; if (l) return l; return who === 'encora' && E.ctx.cleared('4-1') ? 'apron' : undefined; };
 
   // ================= DURING A SHIFT =================
@@ -86,7 +89,20 @@
   // then: the shift the player goes on to (MAX-120), so its opening scene comes before the draft. Only after a cleared campaign shift:
   // RETRY after a loss and the endless kitchen go straight on (MAX-120); a waiting heart stays in FRIENDS.
   S.after = (d, fn, then) => after0(d, () => (d.endless || !(d.starsN > 0) ? fn() : offer(fn)), then);
-  function offer(fn, who) { who = who || next(); if (!who || silent()) return fn(); K.go('word', { who, then: fn }); }
+  /** Somebody new at the door (a band member to meet), first in meeting order. */
+  const knock = () => E.due(E.ctx)[0] || null;
+  function offer(fn, who) {
+    if (silent()) return fn(); const k = !who && knock(); if (k) return K.go('word', { who: k, meet: true, then: fn });
+    who = who || next(); if (!who) return fn(); K.go('word', { who, then: fn });
+  }
+  /** Her meet scene, at her own kitchen after hours. Playing it to the end (or skipping it) is meeting her. */
+  function meet(who, then) {
+    const key = 'meet-' + who, lines = G.scenes[key]; if (!lines || !E.due(E.ctx).includes(who)) return then();
+    const w = Math.min(4, +String(B[who].joins)[0] || 0), book = S.book(), had = Object.assign({}, book.met);
+    K.go(null, null, () => { ui.show('scene'); vn.play(lines, { key, bg: WORLDS[w].id, world: w, tone: 'night', place: 'After hours', title: 'Somebody new', hold: true, met: (x) => !had[x] && (had[x] = 1) }, () => {
+      book.seen[key] = 1; for (const l of lines) if (l.who) book.met[l.who] = 1; save(); K.go('word', { who, joined: true, then });
+    }); });
+  }
   function stage(who, n) {
     const w = Math.min(4, P.next().world), h = B[who].hearts[n], later = E.ctx.cleared('4-1');
     const lines = h.scene.map((l) => (later && l.who === 'encora' && l.mood === 'tipsy' ? Object.assign({}, l, { mood: 'happy' }) : l));
@@ -109,7 +125,9 @@
   SCREENS.word = (c) => {
     const d = ui.data, who = d.who, t = ui.age, gift = d.gift != null; if (!who || !B[who]) return;
     rays(c, colorOf(who), '#ff6f9a', 800, 470);
-    const k = backOut(t / 0.45); at(c, 470, 900, 0, Math.max(0.01, k), () => { c.scale(1.25, 1.25); vn.person(c, who, { t: ui.t, mood: gift ? 'love' : 'happy', talk: 0, look: lookOf(who) }); if (who === 'ethel') { c.translate(-230, 10); vn.person(c, 'gerald', { t: ui.t + 1, mood: 'happy', talk: 0 }); } });
+    const k = backOut(t / 0.45); if (d.meet) { at(c, 470, 900, 0, Math.max(0.01, k), () => shadow(c, who)); return newcomer(c, d, who, t); }
+    at(c, 470, 900, 0, Math.max(0.01, k), () => { c.scale(1.25, 1.25); vn.person(c, who, { t: ui.t, mood: gift || d.joined ? 'love' : d.meet ? 'smug' : 'happy', talk: 0, look: lookOf(who) }); if (who === 'ethel') { c.translate(-230, 10); vn.person(c, 'gerald', { t: ui.t + 1, mood: 'happy', talk: 0 }); } });
+    if (d.meet || d.joined) return newcomer(c, d, who, t);
     if (!gift) {
       const h = E.heart(st(), who, E.ctx), n = h.n;
       at(c, 1130, 210, -0.03, Math.max(0.01, backOut((t - 0.15) / 0.35)), () => { txt(c, nameOf(who).toUpperCase(), 0, -40, 70, { fill: C.yellow, lw: 18, max: 760 }); txt(c, 'WANTS A WORD', 0, 40, 64, { lw: 16, max: 760 }); });
@@ -133,22 +151,48 @@
     button(c, 'go', 'CONTINUE', 1330, 730, 330, 100, C.pink, { first: true, delay: 0.5, size: 44, fn: () => d.then() });
   };
   BACK.word = () => { const d = ui.data; if (d.then) d.then(); };
+  /** Who is it? Her shape in plum, with a question mark. Drawn on its own canvas, so that only she goes dark. */
+  let dark = null;
+  function shadow(c, who) {
+    const w = 700, h = 760; dark = dark || document.createElement('canvas'); dark.width = w; dark.height = h; const g = dark.getContext('2d');
+    g.save(); g.translate(w / 2, h); g.scale(1.25, 1.25); vn.person(g, who, { t: ui.t, mood: 'neutral', talk: 0 }); g.restore();
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3a1446'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    c.drawImage(dark, -w / 2, -h); const bob = reduced() ? 0 : Math.sin(ui.t * 3) * 8; txt(c, '?', 0, -400 + bob, 190, { fill: C.yellow, lw: 22 });
+  }
+  /** "Somebody new": her teaser and LET HER IN. Then, after her scene, "joins the Regulars" with SAVE HER A SEAT. */
+  function newcomer(c, d, who, t) {
+    const b = B[who], k = castOf(who);
+    at(c, 1130, 196, -0.03, Math.max(0.01, backOut((t - 0.15) / 0.35)), () => { txt(c, d.joined ? nameOf(who).toUpperCase() : 'SOMEBODY NEW', 0, -40, 70, { fill: C.yellow, lw: 18, max: 760 }); txt(c, d.joined ? 'JOINS THE REGULARS!' : 'IS HERE AFTER HOURS', 0, 40, d.joined ? 56 : 52, { lw: 16, max: 760 }); });
+    at(c, 1130, 400, 0.012, Math.max(0.01, backOut((t - 0.3) / 0.35)), () => {
+      panel(c, -390, -86, 780, 172, C.cream, { r: 28, drop: 10 });
+      if (d.joined) { txt(c, k.title || '', 0, -44, 28, { fill: C.pink, lw: 0, max: 720 }); para(c, '"' + (b.chat[0] || '') + '"', 0, 22, 27, 700, { fill: OUT, lines: 3, middle: true }); }
+      else para(c, b.knock || '', 0, 0, 30, 700, { fill: OUT, lines: 3, middle: true });
+    });
+    if (d.joined) {
+      button(c, 'seat', st().seat === who ? 'IN YOUR SAVED SEAT' : 'SAVE HER A SEAT', 1130, 604, 420, 96, C.orange, { delay: 0.5, fn: () => { st().seat = who; save(); sfx('stamp'); } });
+      button(c, 'go', 'CONTINUE', 1130, 746, 330, 96, C.pink, { first: true, delay: 0.6, size: 44, fn: () => d.then() });
+      return;
+    }
+    button(c, 'listen', 'LET HER IN', 1130, 600, 420, 120, C.pink, { first: true, size: 52, delay: 0.3, sub: 'Watch the scene, make a friend', fn: () => meet(who, d.then) });
+    button(c, 'later', 'LATER', 1130, 756, 300, 84, C.purple, { delay: 0.4, sub: 'She waits in FRIENDS', fn: () => { sfx('ui_back'); d.then(); } });
+  }
 
   // ================= THE COUNTER on the map and the Endless card =================
   /** Three small faces; a press opens FRIENDS. Says "X wants a word" when a heart is waiting. */
   function counter(c, x, y, world, shift, endless) {
-    const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), w = 300, h = 96;
-    const s = hit('friends', x - w / 2, y - h / 2, w, h, { fn: () => (word ? offer(() => K.go('map'), word) : K.push('friends')) }), on = K.focus() === 'friends';
+    const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), door = !word && knock(), w = 300, h = 96;
+    const s = hit('friends', x - w / 2, y - h / 2, w, h, { fn: () => (word ? offer(() => K.go('map'), word) : door ? K.go('word', { who: door, meet: true, then: () => K.go('map') }) : K.push('friends')) }), on = K.focus() === 'friends';
     at(c, x, y, -0.01 + s.f * -0.02, 1 + s.f * 0.06, () => {
       panel(c, -w / 2, -h / 2, w, h, on ? C.yellow : word ? C.pink : C.purple, { r: 24, drop: 8 });
       if (word) { const k = reduced() ? 1 : 1 + Math.sin(ui.t * 6) * 0.06; vn.face(c, word, -w / 2 + 48, 0, 32, { mood: 'happy', look: lookOf(word) }); at(c, -w / 2 + 74, 24, 0, k, () => heartMeter(c, 0, 0, 13, 1, { fill: C.yellow })); txt(c, nameOf(word).toUpperCase(), 40, -16, 26, { fill: on ? OUT : C.yellow, lw: on ? 0 : undefined, max: 196 }); txt(c, 'WANTS A WORD!', 40, 16, 24, { max: 196 }); return; }
+      if (door) { vn.face(c, door, -w / 2 + 48, 0, 32, { mood: 'smug' }); txt(c, 'SOMEBODY NEW', 40, -16, 26, { fill: on ? OUT : C.yellow, lw: on ? 0 : undefined, max: 196 }); txt(c, 'IS HERE!', 40, 16, 24, { max: 196 }); return; }
       txt(c, 'AT THE COUNTER', 0, -32, 16, { fill: on ? OUT : C.yellow, lw: on ? 0 : undefined, max: 260 });
       seats.forEach((who, i) => { const fx0 = -90 + i * 90; if (!who) { c.beginPath(); c.arc(fx0, 10, 26, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); return; } vn.face(c, who, fx0, 10, 26, { mood: 'neutral', look: lookOf(who) }); heartMeter(c, fx0 + 24, 28, 10, progress(who)); });
     });
   }
   S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(); counter(c, 1395, 606, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false); });
   S.on('endless', (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
-  S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1330, 64, 300, 76, '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : null, fn: () => K.push('friends') }));
+  S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1330, 64, 300, 76, '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : knock() ? 'Somebody new is here!' : null, fn: () => K.push('friends') }));
 
   // ================= RESULTS: the three bars =================
   S.on('results', (c) => {
@@ -168,19 +212,20 @@
   });
 
   // ================= FRIENDS: the book =================
-  const ORDER = E.ids;
-  const status = (who) => { if (!E.joined(who, E.ctx)) return 'later'; if (E.away(who, E.ctx)) return 'away'; return E.heart(st(), who, E.ctx).state; };
+  const ORDER = E.ids, COLS = ORDER.length > 15 ? 4 : 3, GAP = COLS > 3 ? 125 : 170; // with the band (MAX-133) there are 18: four to a row
+  const status = (who) => { if (!E.joined(who, E.ctx)) return E.due(E.ctx).includes(who) ? 'knock' : 'later'; if (E.away(who, E.ctx)) return 'away'; return E.heart(st(), who, E.ctx).state; };
   const joinsAt = (k) => { const m = /^(\d)-(\d)$/.exec(k); return m ? 'Joins after ' + (+m[1] + 1) + '-' + (+m[2] + 1) : ''; };
   SCREENS.friends = (c) => {
     rays(c, '#c23a7a', '#d84a8c', 800, 460); heading(c, 'FRIENDS'); const d = ui.data; if (!d.sel || !B[d.sel]) d.sel = st().seat || ORDER[0];
     // the grid of faces
     panel(c, 40, 140, 520, 720, '#4a1c5c', { r: 28 });
     ORDER.forEach((who, i) => {
-      const x = 130 + (i % 3) * 170, y = 214 + ((i / 3) | 0) * 128, id = 'f_' + who, s = hit(id, x - 70, y - 60, 140, 122, { first: who === d.sel, fn() { d.sel = who; } }), on = K.focus() === id, stt = status(who);
+      const x = 300 - ((COLS - 1) * GAP) / 2 + (i % COLS) * GAP, y = 214 + ((i / COLS) | 0) * 128, id = 'f_' + who, s = hit(id, x - GAP / 2 + 6, y - 60, GAP - 12, 122, { first: who === d.sel, fn() { d.sel = who; } }), on = K.focus() === id, stt = status(who);
       if (on) d.sel = who; const sel = d.sel === who;
       at(c, x, y, 0, backOut((ui.age - i * 0.02) / 0.3) * (1 + s.f * 0.1) || 0.01, () => {
         if (sel) { c.beginPath(); c.arc(0, -6, 52, 0, TAU); c.fillStyle = on ? C.yellow : '#fff'; c.fill(); }
-        if (stt === 'later') { c.beginPath(); c.arc(0, -6, 44, 0, TAU); c.fillStyle = '#6d4a80'; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); txt(c, '?', 0, -6, 48, { fill: '#a585b8' }); txt(c, joinsAt(B[who].joins), 0, 52, 15, { body: true, fill: '#d9c7ef', max: 150 }); return; }
+        if (stt === 'knock') { c.beginPath(); c.arc(0, -6, 44, 0, TAU); c.fillStyle = colorOf(who); c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); txt(c, '?', 0, -6, 52, { fill: C.yellow }); txt(c, 'Is here!', 0, 52, 17, { fill: C.yellow, max: GAP - 14 }); return; }
+        if (stt === 'later') { c.beginPath(); c.arc(0, -6, 44, 0, TAU); c.fillStyle = '#6d4a80'; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); txt(c, '?', 0, -6, 48, { fill: '#a585b8' }); txt(c, joinsAt(B[who].joins), 0, 52, 15, { body: true, fill: '#d9c7ef', max: GAP - 14 }); return; }
         vn.face(c, who, 0, -6, 44, { mood: stt === 'ready' ? 'happy' : 'neutral', look: lookOf(who) }); if (stt === 'away') { c.fillStyle = 'rgba(43,16,48,.55)'; c.beginPath(); c.arc(0, -6, 46, 0, TAU); c.fill(); }
         for (let h = 0; h < N; h++) heartMeter(c, (h - 2) * 21, 50, 8, h < (st().opened[who] || 0) ? 1 : h === (st().opened[who] || 0) ? progress(who) : 0, { shine: false });
         if (stt === 'ready') { at(c, 34, -40, 0, reduced() ? 1 : 1 + Math.sin(ui.t * 6) * 0.1, () => { c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, '!', 0, 1, 20, { lw: 0, fill: OUT }); }); }
@@ -194,7 +239,11 @@
   function card(c, who, d) {
     const b = B[who], stt = status(who), x0 = 590, y0 = 140, n = st().opened[who] || 0, h = E.heart(st(), who, E.ctx);
     panel(c, x0, y0, 970, 640, C.cream, { r: 30 });
-    if (stt === 'later') { txt(c, '???', x0 + 485, y0 + 260, 80, { fill: '#a585b8' }); txt(c, joinsAt(b.joins) + '. Keep cooking!', x0 + 485, y0 + 360, 30, { body: true, fill: OUT, max: 800 }); return; }
+    if (stt === 'later') { txt(c, '???', x0 + 485, y0 + 260, 80, { fill: '#a585b8' }); txt(c, (E.band(who) ? joinsAt(b.joins).replace('Joins', 'Somebody new') : joinsAt(b.joins)) + '. Keep cooking!', x0 + 485, y0 + 360, 30, { body: true, fill: OUT, max: 800 }); return; }
+    if (stt === 'knock') {
+      txt(c, 'SOMEBODY NEW', x0 + 485, y0 + 200, 70, { fill: C.yellow, max: 800 }); para(c, b.knock, x0 + 485, y0 + 320, 32, 760, { fill: OUT, lines: 3, middle: true });
+      button(c, 'listen', 'LET HER IN', 1075, 836, 330, 76, C.pink, { sub: 'Meet her, then save her a seat', fn: () => meet(who, () => K.go('friends', { sel: who })) }); return;
+    }
     c.save(); rr(c, x0 + 16, y0 + 16, 330, 608, 22); c.clip(); c.fillStyle = colorOf(who); c.fillRect(x0, y0, 360, 640); at(c, x0 + 190, y0 + 680, 0, 1.05, () => vn.person(c, who, { t: ui.t, mood: stt === 'ready' ? 'happy' : 'neutral', talk: 0, look: lookOf(who) })); if (who === 'ethel') at(c, x0 + 100, y0 + 690, 0, 0.8, () => vn.person(c, 'gerald', { t: ui.t + 1, mood: 'neutral', talk: 0 })); c.restore();
     const X = x0 + 380, R0 = x0 + 950;
     txt(c, nameOf(who).toUpperCase(), X, y0 + 48, 44, { align: 'left', fill: C.yellow, max: 350 });
@@ -202,7 +251,7 @@
       if (on) { c.beginPath(); c.arc(hx, y0 + 48, 24, 0, TAU); c.fillStyle = C.yellow; c.fill(); } heartMeter(c, hx, y0 + 48, 16 * (1 + s.f * 0.15), open ? 1 : i === n ? progress(who) : 0, { fill: open ? C.pink : '#ff9cc4' }); }
     txt(c, h.state === 'done' ? 'Every heart is open' : h.have + ' / ' + h.need + ' points to heart ' + (h.n + 1), X, y0 + 92, 22, { align: 'left', body: true, fill: OUT, max: 420 });
     txt(c, n ? 'Press an open heart to watch it again' : '', R0, y0 + 92, 18, { align: 'right', body: true, fill: '#8a6a7a', max: 420 });
-    const say = stt === 'ready' ? 'Wants a word with you!' : stt === 'story' ? 'Something is on ' + (her(who) === 'him' ? 'his' : her(who) === 'them' ? 'their' : 'her') + ' mind. Cook on.' : stt === 'away' ? 'Away for now. Back soon.' : stt === 'done' ? 'Old friends now.' : 'Serve dishes ' + (her(who) === 'them' ? 'they like' : her(who) === 'him' ? 'he likes' : 'she likes') + ' while ' + her(who) + ' at the counter';
+    const say = stt === 'ready' ? 'Wants a word with you!' : stt === 'story' ? 'Something is on ' + (her(who) === 'him' ? 'his' : her(who) === 'them' ? 'their' : 'her') + ' mind. Cook on.' : stt === 'away' ? 'Away for now. Back soon.' : stt === 'done' ? 'Old friends now.' : 'Serve dishes ' + (her(who) === 'them' ? 'they like' : her(who) === 'him' ? 'he likes' : 'she likes') + ' while ' + ({ him: 'he is', them: 'they are' }[her(who)] || 'she is') + ' at the counter';
     rr(c, X, y0 + 112, 570, 48, 16, stt === 'ready' ? C.pink : '#f2dcc2'); txt(c, say, X + 285, y0 + 136, 23, { fill: stt === 'ready' ? '#fff' : OUT, lw: stt === 'ready' ? undefined : 0, max: 540 });
     // favourite and likes
     txt(c, 'FAVOURITE', X, y0 + 190, 20, { align: 'left', fill: C.pink, lw: 0 });
@@ -212,7 +261,7 @@
     // rewards
     txt(c, 'GIFTS', X, y0 + 456, 20, { align: 'left', fill: C.pink, lw: 0 });
     const got = E.rewards(st(), who); if (!got.length) para(c, 'Fill a heart to hear ' + her(who) + ' out. Every heart has a gift.', X, y0 + 490, 20, 560, { align: 'left', fill: '#8a6a7a' });
-    let ry = y0 + 486; for (const r of got.slice(-3)) { const L = rewardLine(r); txt(c, L.head, X, ry, 19, { align: 'left', fill: C.orange, max: 560, lw: 4 }); para(c, L.body, X, ry + 22, 15, 560, { align: 'left', fill: OUT, lines: 1 }); ry += 46; }
+    let ry = y0 + 486; for (const r of got.slice(-3)) { const L = rewardLine(r); txt(c, L.head, X, ry, 19, { align: 'left', fill: C.orange, max: 560, lw: 4 }); const one = K.wrap(c, L.body, 15, 560, true); txt(c, one[0] + (one.length > 1 ? '...' : ''), X, ry + 22, 15, { align: 'left', body: true, fill: OUT, lw: 0, max: 580 }); ry += 46; }
     // actions
     const bx = x0 + 180;
     const can = E.joined(who, E.ctx) && !E.away(who, E.ctx);
@@ -225,5 +274,5 @@
 
   /** The saved friend's perk for the next shift, as an upgrade id list for startShift. Never stored in run.upgrades. */
   function perks() { if (silent()) return []; const id = E.perk(st(), E.ctx); return id && MAX.UPGRADES[id] ? [id] : []; }
-  MAX.friends = { perks, offer, listen, replay, state: st, get session() { return ses; }, get last() { return last; }, heartMeter };
+  MAX.friends = { perks, offer, listen, replay, meet, knock, state: st, get session() { return ses; }, get last() { return last; }, heartMeter };
 })();
