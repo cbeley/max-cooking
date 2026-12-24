@@ -2,22 +2,22 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "154",
+   "value": "159",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "432",
+   "value": "442",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "462",
+   "value": "475",
    "label": "story points done",
-   "small": "of 650 on the board"
+   "small": "of 651 on the board"
   },
   {
-   "value": "96",
+   "value": "97",
    "label": "issues closed",
    "small": "43 still open"
   },
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "17 bursts of cooking, 16 naps in between, 16 glorious comebacks"
    },
    {
-    "value": "31 min",
+    "value": "48 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 773,
+   "cook": 821,
    "nap": 8702
   },
   "log": [
@@ -194,16 +194,16 @@ window.MAKING_OF = {
     "start": "2026-12-18 07:53",
     "startAt": 29959673,
     "mins": 104,
-    "commits": 24,
+    "commits": 28,
     "last": "MAX-138 (part): room for the grown PLAY button, and the fine print paints above its fire glow",
     "napAfter": 195
    },
    {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
-    "mins": 25,
-    "commits": 10,
-    "last": "Merge the Five Courses as live characters: Midnight, Umami, Hangry, Flambe, Mise (MAX-070)",
+    "mins": 73,
+    "commits": 16,
+    "last": "Release: the mini-games DORIS DELIVERY and MANGIA! (MAX-125)",
     "napAfter": null
    }
   ]
@@ -636,6 +636,21 @@ window.MAKING_OF = {
    "title": "The night shift",
    "studio": "While the client slept the crew woke itself twice on the alarm and shipped the whole cast redrawn, meme customers, Mom Calls, CHOICES HAVE CONSEQUENCES with seven endings, and the MAX PROMO PAGE.",
    "stamp": "Nobody asked",
+   "tag": "tokens"
+  },
+  {
+   "when": "2026-12-18 14:05",
+   "title": "The coma",
+   "client": "Yikes, we are cooking so hard we used nearly my entire week's tokens! Greedy Dario is making us wait until Wednesday at 12PM, so guess we gotta update the timer and go into a coma",
+   "studio": "Five days of sleep after a day that shipped the whole cast, meme customers, Mom Calls, seven endings, the promo page, the goddess band and two mini-games.",
+   "sticker": {
+    "src": "media/stickers/baron-shocked.webp",
+    "size": [
+     330,
+     423
+    ]
+   },
+   "stamp": "Coma",
    "tag": "tokens"
   }
  ]
