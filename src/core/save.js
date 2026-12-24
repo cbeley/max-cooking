@@ -6,7 +6,7 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 4;
+  const VERSION = 5;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -17,6 +17,8 @@
     2: (s) => { const st = s.story && typeof s.story === 'object' && !Array.isArray(s.story) ? s.story : {}; return Object.assign({}, s, { version: 3, story: Object.assign({}, st, { picks: {}, found: {}, endings: {}, cook: {}, duels: {} }) }); },
     /** 4: TODAY'S SPECIAL, the daily shift (MAX-048). No days played yet; nothing else moves. */
     3: (s) => Object.assign({}, s, { version: 4, daily: { days: {}, stamps: 0 } }),
+    /** 5: a topper to wear for every full stamp card (MAX-150), and CHILL's ORDERS WAIT switch (MAX-038). Both start off. */
+    4: (s) => { const d = s.daily && typeof s.daily === 'object' && !Array.isArray(s.daily) ? s.daily : {}, st = s.settings && typeof s.settings === 'object' && !Array.isArray(s.settings) ? s.settings : {}; return Object.assign({}, s, { version: 5, daily: Object.assign({}, d, { wear: '' }), settings: Object.assign({}, st, { calm: false }) }); },
   };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
@@ -28,7 +30,7 @@
 
   const defaults = (version, epoch) => ({
     version, epoch,
-    settings: { music: 0.7, sfx: 0.9, mute: false, reduced: null, shake: 1, arrows: true, barks: true }, // reduced null = follow the OS
+    settings: { music: 0.7, sfx: 0.9, mute: false, reduced: null, shake: 1, arrows: true, barks: true, calm: false }, // calm: CHILL's ORDERS WAIT (MAX-038) // reduced null = follow the OS
     stars: {}, best: {},            // keyed 'world-shift'
     crowns: {},                     // 'world-shift' -> 1 for a 3-star clear on MAX difficulty
     difficulty: 'story', players: 1, // last choices; a new save is offered STORY first (MAX-116)
@@ -40,7 +42,7 @@
     learned: {},                    // tutorial steps already done
     totals: { serves: 0, maxes: 0, shifts: 0 },
     story: { seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} }, // scenes played, people met (src/ui/story.js); choices (MAX-123): picks on this road, every option ever found, endings, kitchen facts, duels
-    daily: { days: {}, stamps: 0 },  // TODAY'S SPECIAL (MAX-048): 'YYYY-MM-DD' -> { s: best score, n: best stars, d: difficulty }, last 60 days; stamps = days ever played
+    daily: { days: {}, stamps: 0, wear: '' },  // TODAY'S SPECIAL (MAX-048): 'YYYY-MM-DD' -> { s: best score, n: best stars, d: difficulty }, last 60 days; stamps = days ever played; wear = the topper worn (MAX-150)
     bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
@@ -52,7 +54,7 @@
     const s = Object.assign({}, d); if (!obj(src)) return s;
     for (const k of own(src)) if (!(k in d)) s[k] = src[k]; // another module's setting
     for (const k of ['music', 'sfx', 'shake']) s[k] = clamp01(src[k], d[k]);
-    for (const k of ['mute', 'arrows', 'barks']) s[k] = typeof src[k] === 'boolean' ? src[k] : d[k];
+    for (const k of ['mute', 'arrows', 'barks', 'calm']) s[k] = typeof src[k] === 'boolean' ? src[k] : d[k];
     s.reduced = typeof src.reduced === 'boolean' ? src.reduced : null;
     return s;
   }
@@ -73,7 +75,7 @@
     const b = obj(src) ? src : {}, days = {};
     const keys = obj(b.days) ? own(b.days).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && obj(b.days[k])).sort().slice(-60) : [];
     for (const k of keys) { const e = b.days[k]; days[k] = { s: num(e.s) && e.s >= 0 ? e.s : 0, n: int(e.n, 0, 3) || 0, d: /^(story|chill|cook|max)$/.test(e.d) ? e.d : 'story' }; }
-    return { days, stamps: Math.max(count(b.stamps) || 0, keys.length) };
+    return { days, stamps: Math.max(count(b.stamps) || 0, keys.length), wear: word(b.wear) || '' };
   }
   /** Any parsed save at the right version and epoch -> a complete, safe save object. */
   function clean(s, version, epoch) {
@@ -208,6 +210,8 @@
     /** TODAY'S SPECIAL (MAX-048). The best try of day `day` ('YYYY-MM-DD'), or null. */
     daily: (day) => data.daily.days[day] || null,
     stamps: () => data.daily.stamps,
+    /** MAX-150: the topper worn ('' = none). Which ones are earned is up to src/ui/onemore.js (one per full card). */
+    wear: () => data.daily.wear, setWear(id) { data.daily.wear = typeof id === 'string' ? id : ''; save.commit(); },
     /** Record a finished daily shift. Returns { newBest, stamp } (stamp: the first try of this day, which earns a stamp). Missing a day costs nothing. */
     recordDaily(day, score, stars, difficulty) {
       const was = data.daily.days[day], stamp = !was, newBest = !was || score > was.s;
