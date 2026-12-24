@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T19:03Z 6abebf3"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T19:32Z 7824728"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -20737,15 +20737,15 @@
 		t: 0
 	};
 	var O = [0, 0];
-	var ring$2 = Array.from({ length: 8 }, () => ({
+	var ring$3 = Array.from({ length: 8 }, () => ({
 		a: /* @__PURE__ */ new Float64Array(6e3),
 		n: 0
 	}));
 	var ri = 0;
 	var next$1 = () => {
 		ri = ri + 1 & 7;
-		ring$2[ri].n = 0;
-		return ring$2[ri];
+		ring$3[ri].n = 0;
+		return ring$3[ri];
 	};
 	var tmp = /* @__PURE__ */ new Float64Array(6e3);
 	var side = /* @__PURE__ */ new Float64Array(3e3);
@@ -45011,7 +45011,7 @@
 		return [RING$2.x + x * C - y * S, RING$2.y + x * S + y * C];
 	};
 	/** His ring: everything he ever ate, going round. back = the half behind his head. Bits of moon ride on it, faster when he is excited. */
-	function ring$1(s, back) {
+	function ring$2(s, back) {
 		const { v, p, t } = s, a0 = back ? PI$5 : 0, ph = t * .35 * v.spin;
 		const arc = (d, w) => Array.from({ length: 13 }, (_, i) => {
 			const q = ringAt(a0 + i / 12 * PI$5, d);
@@ -45329,7 +45329,7 @@
 			fat: 1.12
 		}, held = v.prop > .5 ? () => fork(s) : null;
 		frame(m, b);
-		ring$1(s, true);
+		ring$2(s, true);
 		unframe();
 		torso$10(s);
 		for (const A of [AL, AR]) if (A.over) {
@@ -45348,7 +45348,7 @@
 		brow$6(s, 1);
 		monocle(s);
 		hat(s);
-		ring$1(s, false);
+		ring$2(s, false);
 		bowtie(s);
 		unframe();
 		for (const A of [AL, AR]) if (A.over) {
@@ -48095,7 +48095,7 @@
 	};
 	// src/art/cast/dennis/head.js
 	var { sin: sin$23, cos: cos$17, abs: abs$19, max: max$17, min: min$18, PI: PI$4 } = Math;
-	var box$1 = (x0, y0, x1, y1, r) => [
+	var box$2 = (x0, y0, x1, y1, r) => [
 		[x0 + r, y0],
 		[x1 - r, y0],
 		[
@@ -48155,12 +48155,12 @@
 		const { v, p, t } = s, T = v.turn;
 		for (const q of [-1, 1]) {
 			push(q * 156 + T * 10, 10);
-			loop(box$1(-16, -40, 16, 40, 12), p.metalS, 4.4, 3);
+			loop(box$2(-16, -40, 16, 40, 12), p.metalS, 4.4, 3);
 			dot(q * 6, 0, 13, 13, p.dial, 3.4);
 			brush([[q * 6, 0], [q * 6 + cos$17(t * (q > 0 ? 1 : -1) * v.fan * 3) * 10, sin$23(t * v.fan * 3) * 10]], 4, p.ink, .9, .9, 2);
 			pop$1();
 		}
-		loop(box$1(-150, -132, 150, 150, 40).map(([x, y]) => [x + T * 10 * (y > 0 ? 1 : .6), y]), p.case, 6.2, 4);
+		loop(box$2(-150, -132, 150, 150, 40).map(([x, y]) => [x + T * 10 * (y > 0 ? 1 : .6), y]), p.case, 6.2, 4);
 		loop([
 			[100, -128],
 			[146, -100],
@@ -48175,7 +48175,7 @@
 		], 12, p.caseH, .2, .2, 4);
 		if (!small()) for (let i = 0; i < 4; i++) brush([[-30 + i * 20, 136], [-24 + i * 20, 136]], 5, p.caseS, .9, .9, 2);
 	}
-	var screenBox = (v) => box$1(-122 + v.turn * 14, -100, 122 + v.turn * 14, 122, 30);
+	var screenBox = (v) => box$2(-122 + v.turn * 14, -100, 122 + v.turn * 14, 122, 30);
 	/** The screen: deep teal glass, scan lines, and a glare. v.glitch rolls the picture. */
 	function screen(s, draw) {
 		const { v, p, t } = s, g = clamp$6(v.glitch, 0, 2), roll = g > .05 ? t * 3 % 1 * 30 * g : 0;
@@ -84446,6 +84446,7 @@
 		};
 		/** What splash.js, vn.js and story.js draw with. */
 		ui.kit = {
+			tallyEnd,
 			KEYS_OF,
 			logo,
 			W,
@@ -84731,7 +84732,7 @@
 		pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
 		c.closePath();
 	};
-	var box = (c, x, y, w, h, r, fill, lw = 5) => rr$3(c, x, y, w, h, r, fill, lw);
+	var box$1 = (c, x, y, w, h, r, fill, lw = 5) => rr$3(c, x, y, w, h, r, fill, lw);
 	var circle = (c, x, y, r, fill, lw = 5) => {
 		c.beginPath();
 		c.arc(x, y, r, 0, TAU$4);
@@ -84847,15 +84848,15 @@
 			c.closePath();
 		} else c.rect(-30, -84, 60, 84);
 		ink$1(c, col, 5);
-		box(c, -20, arch ? -70 : -74, 40, 30, 6, "#bdf0ff", 3.5);
+		box$1(c, -20, arch ? -70 : -74, 40, 30, 6, "#bdf0ff", 3.5);
 		circle(c, 20, -36, 4, C$7.yellow, 2.5);
 	}
 	var FRONT$1 = [
 		(c) => {
-			box(c, -128, -150, 256, 150, 20, "#ff5a7a");
-			box(c, -128, -64, 256, 18, 4, "#e8e8f4", 4);
-			box(c, -110, -134, 70, 56, 10, "#9fe6ff");
-			box(c, 40, -134, 70, 56, 10, "#9fe6ff");
+			box$1(c, -128, -150, 256, 150, 20, "#ff5a7a");
+			box$1(c, -128, -64, 256, 18, 4, "#e8e8f4", 4);
+			box$1(c, -110, -134, 70, 56, 10, "#9fe6ff");
+			box$1(c, 40, -134, 70, 56, 10, "#9fe6ff");
 			c.fillStyle = "rgba(255,255,255,.6)";
 			c.fillRect(-100, -128, 14, 40);
 			c.fillRect(50, -128, 14, 40);
@@ -84868,7 +84869,7 @@
 				c.fillStyle = i % 2 ? "#fff" : "#ff2f5e";
 				c.fill();
 			}
-			box(c, -138, -180, 276, 32, 10, null, 5);
+			box$1(c, -138, -180, 276, 32, 10, null, 5);
 			c.beginPath();
 			c.moveTo(-40, -180);
 			c.lineTo(-40, -205);
@@ -84885,14 +84886,14 @@
 			door(c, "#ff2f7e");
 		},
 		(c) => {
-			box(c, -112, -236, 224, 236, 14, "#5a2bc4");
+			box$1(c, -112, -236, 224, 236, 14, "#5a2bc4");
 			poly(c, [
 				[-132, -232],
 				[0, -276],
 				[132, -232]
 			]);
 			ink$1(c, "#3b1a8c", 5);
-			for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box(c, -88 + q * 64, -212 + r * 54, 48, 38, 8, (r + q) % 2 ? "#ffd42e" : "#ff8fd0", 4);
+			for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box$1(c, -88 + q * 64, -212 + r * 54, 48, 38, 8, (r + q) % 2 ? "#ffd42e" : "#ff8fd0", 4);
 			c.beginPath();
 			c.moveTo(-118, -100);
 			c.quadraticCurveTo(0, -82, 118, -100);
@@ -84979,7 +84980,7 @@
 			c.quadraticCurveTo(30, -226, 40, -262);
 			c.closePath();
 			ink$1(c, "#ff6a2e", 4);
-			box(c, -104, -128, 208, 128, 10, "#fff6e0");
+			box$1(c, -104, -128, 208, 128, 10, "#fff6e0");
 			poly(c, [
 				[-124, -124],
 				[0, -184],
@@ -84987,7 +84988,7 @@
 			]);
 			ink$1(c, "#d8434f");
 			for (const x of [-78, 38]) {
-				box(c, x, -106, 40, 40, 6, "#9fe6ff", 4);
+				box$1(c, x, -106, 40, 40, 6, "#9fe6ff", 4);
 				c.beginPath();
 				c.moveTo(x + 20, -106);
 				c.lineTo(x + 20, -66);
@@ -85010,7 +85011,7 @@
 			door(c, "#4fb52f", true);
 		},
 		(c) => {
-			box(c, -140, -26, 280, 26, 8, "#8d7b99");
+			box$1(c, -140, -26, 280, 26, 8, "#8d7b99");
 			poly(c, [
 				[-62, -40],
 				[-110, -10],
@@ -85127,7 +85128,7 @@
 						g.save();
 						g.translate(0, y);
 						g.rotate(r);
-						box(g, -44, -9, 88, 18, 4, "#c98f54", 4);
+						box$1(g, -44, -9, 88, 18, 4, "#c98f54", 4);
 						g.restore();
 					}
 				}
@@ -85184,7 +85185,7 @@
 	/** The signpost: it always points at the next shift. */
 	function signpost(c, x, y, label, right, t, lit) {
 		at$8(c, x, y, 0, 1, () => {
-			box(c, -6, -96, 12, 96, 4, "#a0684a", 4);
+			box$1(c, -6, -96, 12, 96, 4, "#a0684a", 4);
 			at$8(c, 0, -76 + (reduced$6() ? 0 : Math.sin(t * 3) * 2), right ? .04 : -.04, lit ? 1.08 : 1, () => {
 				const w = 150, d = right ? 1 : -1;
 				poly(c, [
@@ -85212,7 +85213,7 @@
 			c.lineTo(0, h / 2 + 14);
 			c.lineTo(10, h / 2 - 2);
 			ink$1(c, o.fill || "#fff", 5);
-			box(c, -w / 2, -h / 2, w, h, h / 2, o.fill || "#fff", 5);
+			box$1(c, -w / 2, -h / 2, w, h, h / 2, o.fill || "#fff", 5);
 			c.beginPath();
 			c.moveTo(-9, h / 2 - 3);
 			c.lineTo(0, h / 2 + 10);
@@ -85246,13 +85247,13 @@
 		});
 	}
 	// src/ui/overworld/street.js
-	var MAX$9 = window.MAX, ui$8 = MAX$9.ui, K$10 = ui$8.kit, { BACK: BACK$4, C: C$6, OUT: OUT$15, WORLDS, TAU: TAU$3, txt: txt$5, rr: rr$2, panel: panel$2, at: at$7, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$1, backOut: backOut$5, clamp: clamp$4, reduced: reduced$5 } = K$10;
-	var P$2 = MAX$9.progress;
-	var recipesOf = (wid) => Object.values(MAX$9.RECIPES || {}).filter((r) => r.world === wid);
-	var bossName = (w) => (MAX$9.FLAVOR && MAX$9.FLAVOR.bosses && MAX$9.FLAVOR.bosses[WORLDS[w].id] || {}).name || "???";
+	var MAX$10 = window.MAX, ui$9 = MAX$10.ui, K$10 = ui$9.kit, { BACK: BACK$4, C: C$6, OUT: OUT$15, WORLDS, TAU: TAU$3, txt: txt$5, rr: rr$2, panel: panel$2, at: at$7, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$1, backOut: backOut$5, clamp: clamp$4, reduced: reduced$5 } = K$10;
+	var P$2 = MAX$10.progress;
+	var recipesOf = (wid) => Object.values(MAX$10.RECIPES || {}).filter((r) => r.world === wid);
+	var bossName = (w) => (MAX$10.FLAVOR && MAX$10.FLAVOR.bosses && MAX$10.FLAVOR.bosses[WORLDS[w].id] || {}).name || "???";
 	var S$1 = null;
 	/** Who walks the street: the chefs the players picked (MAX-085), else Max and his partner. */
-	var chef = (i) => MAX$9.chefPick ? MAX$9.chefPick.ids()[i] : i;
+	var chef = (i) => MAX$10.chefPick ? MAX$10.chefPick.ids()[i] : i;
 	function drawMax(c, t) {
 		const auto = !!S$1.me.auto, k = S$1.hop ? S$1.hop.t / .3 : 0, lean = auto ? Math.sign(S$1.me.vx) * .18 : 0, jump = S$1.hop ? Math.sin(Math.min(1, k) * Math.PI) * 60 : 0, sq = S$1.hop ? 1 + Math.sin(k * Math.PI * 2) * .12 : 1;
 		for (const p of S$1.puffs) {
@@ -85283,7 +85284,7 @@
 					c.stroke();
 				}
 			}
-			MAX$9.drawChef(c, chef(0), {
+			MAX$10.drawChef(c, chef(0), {
 				t,
 				id: chef(0),
 				dir: S$1.me.dir,
@@ -85343,7 +85344,7 @@
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			c.scale(.8, .8);
-			MAX$9.drawChef(c, chef(1), {
+			MAX$10.drawChef(c, chef(1), {
 				t: t + 1,
 				id: chef(1),
 				dir: S$1.buddy.dir,
@@ -85362,7 +85363,7 @@
 		K$10.cached(c, "ow/p/" + who + "/" + mood + "/" + (look || ""), 240, 230, (g) => {
 			g.translate(120, 220);
 			g.scale(.2, .2);
-			MAX$9.vn.person(g, who, {
+			MAX$10.vn.person(g, who, {
 				t: 2,
 				mood,
 				talk: 0,
@@ -85404,7 +85405,7 @@
 			c.translate(0, bounce);
 			c.rotate(p.stop > 0 || reduced$5() ? 0 : Math.sin(p.walk) * .06);
 			if (p.dir < 0) c.scale(-1, 1);
-			MAX$9.drawCustomer(c, p.kind, {
+			MAX$10.drawCustomer(c, p.kind, {
 				t: t + p.x,
 				mood: 1,
 				eat: 0,
@@ -85487,7 +85488,7 @@
 		});
 		rs.slice(0, 6).forEach((r, i) => {
 			const x = 92 + i * 116;
-			if (MAX$9.save.get("cook")[r.id]) dish$1(c, r.id, x, 852, 64);
+			if (MAX$10.save.get("cook")[r.id]) dish$1(c, r.id, x, 852, 64);
 			else shadow$1(c, r.id, x, 852);
 		});
 	}
@@ -85523,8 +85524,8 @@
 	/** The whole street, in 2D. S: the street's state and actions (MAX.overworld.model). */
 	function drawStreet(c, model) {
 		S$1 = model;
-		const t = ui$8.t;
-		ui$8.data;
+		const t = ui$9.t;
+		ui$9.data;
 		const n = S$1.next(), focusId = K$10.focus();
 		ground(c);
 		clouds(c, reduced$5() ? 0 : t);
@@ -85579,7 +85580,7 @@
 	*  hover: the plate under the mouse, or null. Shared by every renderer, so the buttons are always in the same place. */
 	function drawHud(c, model, hover) {
 		S$1 = model;
-		const d = ui$8.data, n = S$1.next(), focusId = K$10.focus();
+		const d = ui$9.data, n = S$1.next(), focusId = K$10.focus();
 		const sel = standing(S$1.me) || hover || n;
 		d.sel = {
 			w: sel.w,
@@ -85606,7 +85607,7 @@
 		});
 		K$10.keycap(c, "TAB", 1366, 138, 34);
 		infoCard(c, sel);
-		const run = MAX$9.save.get("run").upgrades;
+		const run = MAX$10.save.get("run").upgrades;
 		panel$2(c, 1120, 770, 280, 118, C$6.purple, {
 			r: 24,
 			drop: 7
@@ -85615,7 +85616,7 @@
 			max: 250,
 			fill: C$6.yellow
 		});
-		if (run.length) [...new Set(run)].slice(0, 5).forEach((id, i) => MAX$9.UPGRADES[id] && icon$2(c, MAX$9.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
+		if (run.length) [...new Set(run)].slice(0, 5).forEach((id, i) => MAX$10.UPGRADES[id] && icon$2(c, MAX$10.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
 		else txt$5(c, "Clear shifts to earn some", 1260, 846, 20, {
 			body: true,
 			fill: "#fff",
@@ -85637,8 +85638,8 @@
 		if (focusId !== "newrun") d.sure = 0;
 	}
 	// src/ui/overworld/index.js
-	var MAX$8 = window.MAX, ui$7 = MAX$8.ui, K$9 = ui$7.kit, { SCREENS: SCREENS$4, BACK: BACK$3, KEYS_OF, clamp: clamp$3, reduced: reduced$4, sfx: sfx$5 } = K$9;
-	var P$1 = MAX$8.progress;
+	var MAX$9 = window.MAX, ui$8 = MAX$9.ui, K$9 = ui$8.kit, { SCREENS: SCREENS$4, BACK: BACK$3, KEYS_OF, clamp: clamp$3, reduced: reduced$4, sfx: sfx$5 } = K$9;
+	var P$1 = MAX$9.progress;
 	var label$1 = (w, s) => s === 2 ? "BOSS " + (w + 1) : w + 1 + "-" + (s + 1);
 	var list = SCREENS$4.map;
 	BACK$3.board = () => K$9.go("map");
@@ -85660,12 +85661,12 @@
 	var nope = 0;
 	var idle$1 = 0;
 	var puffs = [];
-	MAX$8.on("shiftstart", () => {
+	MAX$9.on("shiftstart", () => {
 		shifts++;
 	});
 	/** A fresh visit after a shift puts Max beside the plate he just played; otherwise he stays where he was. */
 	function place$1() {
-		const g = MAX$8.game;
+		const g = MAX$9.game;
 		if (me && placed === shifts) return;
 		me = walker(shifts > 0 && g && g.world != null && !g.endless && g.shift != null ? besideStop(g.world, g.shift) : spawn$1(P$1.next()));
 		placed = shifts;
@@ -85710,7 +85711,7 @@
 	];
 	var strollers = [];
 	function stroll(dt) {
-		const ids = Object.keys(MAX$8.art && MAX$8.art.customer || {});
+		const ids = Object.keys(MAX$9.art && MAX$9.art.customer || {});
 		if (!ids.length) return;
 		while (strollers.length < 3) {
 			const i = strollers.length, dir = i % 2 ? -1 : 1;
@@ -85878,9 +85879,9 @@
 		return false;
 	};
 	function wants() {
-		const h = MAX$8.input.holding;
+		const h = MAX$9.input.holding;
 		let x = (h("ArrowRight") || h("KeyD") ? 1 : 0) - (h("ArrowLeft") || h("KeyA") ? 1 : 0), y = (h("ArrowDown") || h("KeyS") ? 1 : 0) - (h("ArrowUp") || h("KeyW") ? 1 : 0);
-		for (const gp of MAX$8.input.pads()) {
+		for (const gp of MAX$9.input.pads()) {
 			const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
 			if (Math.hypot(ax, ay) > .3) {
 				x = ax;
@@ -85912,7 +85913,7 @@
 			}
 			return;
 		}
-		const inp = K$9.wiping() || MAX$8.vn && MAX$8.vn.active ? {
+		const inp = K$9.wiping() || MAX$9.vn && MAX$9.vn.active ? {
 			x: 0,
 			y: 0
 		} : wants();
@@ -85939,7 +85940,7 @@
 		if (two()) follow(dt);
 	}
 	var IDLE = 5;
-	var two = () => ui$7.players === 2;
+	var two = () => ui$8.players === 2;
 	var trail = [];
 	var buddy = {
 		x: 0,
@@ -85999,12 +86000,12 @@
 	};
 	SCREENS$4.map = (c) => {
 		place$1();
-		const t = ui$7.t, dt = clamp$3(t - lastT$1, 0, .05);
+		const t = ui$8.t, dt = clamp$3(t - lastT$1, 0, .05);
 		lastT$1 = t;
-		if (ui$7.age > .05) update$2(dt);
-		(MAX$8.overworld.renderer || drawStreet)(c, model);
+		if (ui$8.age > .05) update$2(dt);
+		(MAX$9.overworld.renderer || drawStreet)(c, model);
 	};
-	MAX$8.overworld = {
+	MAX$9.overworld = {
 		people: askers,
 		inTheWay,
 		inThePark,
@@ -87013,8 +87014,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	}
 	// src/ui/overworld3d/index.js
-	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$7 = ui$6.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
-	var P = MAX$6.progress;
+	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
+	var P = MAX$7.progress;
 	var off = () => {
 		try {
 			return /(?:\?|&)ow=2d\b/.test(location.search);
@@ -87022,7 +87023,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return false;
 		}
 	};
-	var town3d = () => MAX$6.save.get("settings").town !== "2d";
+	var town3d = () => MAX$7.save.get("settings").town !== "2d";
 	var R = null;
 	var failed = false;
 	var lost = 0;
@@ -87377,7 +87378,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.setTransform(Q, 0, 0, Q, 0, 0);
 			g.clearRect(0, 0, 160, 160);
 			g.translate(80, 148);
-			MAX$6.drawChef(g, id, {
+			MAX$7.drawChef(g, id, {
 				t,
 				id,
 				dir,
@@ -87400,7 +87401,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.translate(120, 242);
 		if (p.stroller) {
 			g.scale(.9, .9);
-			MAX$6.drawCustomer(g, p.kind, {
+			MAX$7.drawCustomer(g, p.kind, {
 				t: 1.5,
 				mood: 1,
 				eat: 0,
@@ -87481,7 +87482,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const { gl } = R.g, me = S.me, n = S.next();
 		camera(S, t, dt);
 		R.redraws = 1;
-		const pr = Math.min(1.25, MAX$6.pixelRatio || 1) * SCALE, W = Math.round(1600 * pr), H = Math.round(900 * pr);
+		const pr = Math.min(1.25, MAX$7.pixelRatio || 1) * SCALE, W = Math.round(1600 * pr), H = Math.round(900 * pr);
 		if (R.cv.width !== W) {
 			R.cv.width = W;
 			R.cv.height = H;
@@ -87629,7 +87630,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (p.said != null && !p.burst) {
 			p.burst = true;
 			const s = project(p.x, p.y, q.h * .45);
-			if (MAX$6.fx && s.w > 0) MAX$6.fx.burst(q.kind === "pinata" ? "confetti" : "stars", s.x, s.y, { n: 36 });
+			if (MAX$7.fx && s.w > 0) MAX$7.fx.burst(q.kind === "pinata" ? "confetti" : "stars", s.x, s.y, { n: 36 });
 			K$7.sfx("trick");
 		}
 		if (p.said == null) p.burst = false;
@@ -87652,7 +87653,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const k = (t - s.t) / .45;
 		return k >= 1 || reduced$3() ? 1 : Math.cos(k * TAU$1);
 	}
-	var chefId = (i) => MAX$6.chefPick ? MAX$6.chefPick.ids()[i] : i;
+	var chefId = (i) => MAX$7.chefPick ? MAX$7.chefPick.ids()[i] : i;
 	/** Max: a cardboard standee that spins when he turns round, leans when he runs and jumps into a door. */
 	function drawMe(S, t, dt) {
 		const me = S.me, s = R.me, face = me.dir === "left" ? -1 : me.dir === "right" ? 1 : s.face;
@@ -87746,9 +87747,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var folded = null;
 	var FOLDED = "Phew! This computer was huffing and puffing, so I folded the town flat. Want it back in 3D? Settings, then Town.";
 	function fold() {
-		const s = MAX$6.save.get("settings");
+		const s = MAX$7.save.get("settings");
 		s.town = "2d";
-		MAX$6.save.commit();
+		MAX$7.save.commit();
 		drop();
 		folded = { t: 0 };
 		K$7.sfx("whoosh");
@@ -87757,7 +87758,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function foldNote(c, S, dt) {
 		if (!folded) return;
 		folded.t += dt;
-		if (folded.t > 7 || ui$6.screen !== "map") {
+		if (folded.t > 7 || ui$7.screen !== "map") {
 			folded = null;
 			return;
 		}
@@ -87792,7 +87793,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var lastT = 0;
 	function render3d(c, S) {
-		const t = ui$6.t, dt = clamp$2(t - lastT, 0, .05);
+		const t = ui$7.t, dt = clamp$2(t - lastT, 0, .05);
 		lastT = t;
 		if (!town3d()) {
 			if (R) drop();
@@ -87810,11 +87811,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (!R) failed = true;
 		}
 		if (!R) return drawStreet(c, S);
-		if (ui$6.age < .05 && !R.fresh) {
+		if (ui$7.age < .05 && !R.fresh) {
 			R.swoop = R.cam ? .55 : 1;
 			R.fresh = true;
 		}
-		if (ui$6.age >= .05) R.fresh = false;
+		if (ui$7.age >= .05) R.fresh = false;
 		try {
 			render(c, S, t, dt);
 		} catch (e) {
@@ -87826,7 +87827,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		drawHud(c, S, overlay(c, S, t));
 		const now = performance.now(), gap = now - lastNow;
 		lastNow = now;
-		if (MAX$6.save.get("settings").town == null && meter.tick(gap)) fold();
+		if (MAX$7.save.get("settings").town == null && meter.tick(gap)) fold();
 	}
 	/** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
 	var can = null;
@@ -87846,8 +87847,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		return can;
 	}
-	if (MAX$6.overworld && !off() && !MAX$6.headless) {
-		MAX$6.overworld.people.push(() => R ? POKE.map((q, w) => ({
+	if (MAX$7.overworld && !off() && !MAX$7.headless) {
+		MAX$7.overworld.people.push(() => R ? POKE.map((q, w) => ({
 			id: "poke-" + q.kind,
 			poke: w,
 			x: q.x,
@@ -87855,17 +87856,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			r: 44,
 			lines: q.lines
 		})) : null);
-		MAX$6.overworld.renderer = render3d;
-		MAX$6.overworld.screenOf = (x, y, h = 0) => R ? project(x, y, h) : {
+		MAX$7.overworld.renderer = render3d;
+		MAX$7.overworld.screenOf = (x, y, h = 0) => R ? project(x, y, h) : {
 			x,
 			y: y - h
 		};
-		MAX$6.overworld.groundOf = (sx, sy) => R ? unproject(sx, sy) : {
+		MAX$7.overworld.groundOf = (sx, sy) => R ? unproject(sx, sy) : {
 			x: sx,
 			y: sy
 		};
-		Object.defineProperty(MAX$6.overworld, "three", { get: () => !!R });
-		MAX$6.overworld.can3d = can3d;
+		Object.defineProperty(MAX$7.overworld, "three", { get: () => !!R });
+		MAX$7.overworld.can3d = can3d;
 	}
 	// src/ui/splash.js
 	(function() {
@@ -92147,7 +92148,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 	};
 	// src/modes/one-more-second/lines.js
-	var LINES$3 = {
+	var LINES$4 = {
 		attract: [
 			["Sit down, darling. One egg. Two yolks.", "She has been waiting since Tuesday."],
 			["I do two shows a night. This is both of them."],
@@ -92401,7 +92402,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.face = name;
 	};
 	function say$2(g, key, o = {}) {
-		const s = pick$1(g, Array.isArray(key) ? [key] : LINES$3[key]);
+		const s = pick$1(g, Array.isArray(key) ? [key] : LINES$4[key]);
 		if (!s || !s[0]) return;
 		g.bub = {
 			text: s[0],
@@ -92747,7 +92748,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			sound.up(g.sauce);
 			if (g.sauce > 4) sound.honk();
 		});
-		at$5(g, t + 1.75, () => say$2(g, LINES$3.level[g.sauce]));
+		at$5(g, t + 1.75, () => say$2(g, LINES$4.level[g.sauce]));
 		end(g, t + 3.6);
 	}
 	var end = (g, t) => at$5(g, t, () => {
@@ -93252,7 +93253,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var SERIF = "\"Bodoni 72\",\"Didot\",\"Bodoni MT\",\"Playfair Display\",Georgia,\"Liberation Serif\",serif";
 	var HEAVY = "Impact,\"Haettenschweiler\",\"Arial Narrow Bold\",\"Arial Black\",\"Liberation Sans Narrow\",sans-serif";
 	var LINE = 46;
-	function text(c, s, x, y, size, col, o = {}) {
+	function text$1(c, s, x, y, size, col, o = {}) {
 		c.save();
 		c.translate(x, y);
 		if (o.rot) c.rotate(o.rot);
@@ -93361,7 +93362,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			[-180, 0]
 		], tiny ? "#ff3d2e" : "#fff3e2", 7);
 		pop$1();
-		lines.forEach((s, i) => text(c, s, x, y + (i ? 25 : -24) * k, (i ? 46 : 48) * k, tiny ? "#ffffff" : p.ink, { rot: -.04 }));
+		lines.forEach((s, i) => text$1(c, s, x, y + (i ? 25 : -24) * k, (i ? 46 : 48) * k, tiny ? "#ffffff" : p.ink, { rot: -.04 }));
 	}
 	function bubble$2(c, b, p, t, dodge) {
 		const a = b.age;
@@ -93468,15 +93469,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			[800 - m, y + 18],
 			[800 - m - 8, y]
 		], p.ink, 0);
-		text(c, s, 800, y + 1, 27, "#fff3e2");
+		text$1(c, s, 800, y + 1, 27, "#fff3e2");
 	}
 	function hud$4(c, g) {
 		const { p } = g.her.S, t = g.t, hop = (k) => 1 + .5 * exp(-k * 6) * cos$5(k * 22);
-		text(c, "HER SAUCE", 56, 62, 36, "#fff3e2", {
+		text$1(c, "HER SAUCE", 56, 62, 36, "#fff3e2", {
 			align: "left",
 			edge: p.ink
 		});
-		text(c, "YOUR NERVE", 1544, 62, 36, "#fff3e2", {
+		text$1(c, "YOUR NERVE", 1544, 62, 36, "#fff3e2", {
 			align: "right",
 			edge: p.ink
 		});
@@ -93485,7 +93486,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.beginPath();
 			c.roundRect(LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 14);
 			c.fill();
-			text(c, "LEAVE", LEAVE.x, LEAVE.y + 1, 27, "#fff3e2");
+			text$1(c, "LEAVE", LEAVE.x, LEAVE.y + 1, 27, "#fff3e2");
 		}
 		for (let i = 0; i < g.top; i++) {
 			const on = g.sauce > i || g.mode === "over" && g.won;
@@ -93577,7 +93578,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.arc(x, y, 54, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
 		c.stroke();
 		dot(x, y, 42, 42, "#fffaf0");
-		text(c, String(h.n), x, 715, 62, p.ink, { rot: sin$5(g.t * 30) * .08 });
+		text$1(c, String(h.n), x, 715, 62, p.ink, { rot: sin$5(g.t * 30) * .08 });
 	}
 	/** Her pupils as a meter: big and calm while it is safe, tiny and red when it is time to let go. Also used by the kitchen dare. */
 	function eyeMeter(c, x, y, tell, t, o = {}) {
@@ -93618,8 +93619,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return m > room ? z * room / m : z;
 		};
 		const top = o.top || (hot ? "TINY PUPILS!" : "BIG PUPILS"), bot = o.bot || (hot ? "LET GO NOW!" : "KEEP HOLDING");
-		text(c, top, tx, -21, fit(top, 34), "#fff3e2", { edge: ink });
-		text(c, bot, tx, 22, fit(bot, hot ? 44 : 38), hot ? "#ffe14d" : "#fff3e2", { edge: ink });
+		text$1(c, top, tx, -21, fit(top, 34), "#fff3e2", { edge: ink });
+		text$1(c, bot, tx, 22, fit(bot, hot ? 44 : 38), hot ? "#ffe14d" : "#fff3e2", { edge: ink });
 		c.restore();
 	}
 	/** The button you are holding, pressed in while you hold it. */
@@ -93635,17 +93636,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.beginPath();
 		c.roundRect(-110, -34 + d, 220, 68 - d, 14);
 		c.fill();
-		text(c, "SPACE", 0, 2 + d / 2, 40, ink);
-		text(c, g.down ? "HOLDING" : "HOLD ME", 0, 76, 30, "#fff3e2", { edge: ink });
+		text$1(c, "SPACE", 0, 2 + d / 2, 40, ink);
+		text$1(c, g.down ? "HOLDING" : "HOLD ME", 0, 76, 30, "#fff3e2", { edge: ink });
 		c.restore();
 	}
 	function holdHud(c, g) {
 		const { p } = g.her.S, t = g.t, hop = (k) => 1 + .5 * exp(-k * 6) * cos$5(k * 22);
-		text(c, "HER SAUCE", 56, 62, 36, "#fff3e2", {
+		text$1(c, "HER SAUCE", 56, 62, 36, "#fff3e2", {
 			align: "left",
 			edge: p.ink
 		});
-		text(c, "YOUR NERVE", 1544, 62, 36, "#fff3e2", {
+		text$1(c, "YOUR NERVE", 1544, 62, 36, "#fff3e2", {
 			align: "right",
 			edge: p.ink
 		});
@@ -93654,7 +93655,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.beginPath();
 			c.roundRect(LEAVE.x - LEAVE.w / 2, LEAVE.y - LEAVE.h / 2, LEAVE.w, LEAVE.h, 14);
 			c.fill();
-			text(c, "LEAVE", LEAVE.x, LEAVE.y + 1, 27, "#fff3e2");
+			text$1(c, "LEAVE", LEAVE.x, LEAVE.y + 1, 27, "#fff3e2");
 		}
 		for (let i = 0; i < g.top; i++) {
 			const on = g.sauce > i || g.mode === "over" && g.won;
@@ -93742,7 +93743,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			bot: "HOLD TO COOK"
 		} : void 0);
 		if (cooking || mine) keyCap(c, g, 1318, 740);
-		if (mine) text(c, "HOLD " + ((1 - clamp$6(h.t / HOLD)) * HOLD).toFixed(1), 1318, 600, 80, "#ffe14d", {
+		if (mine) text$1(c, "HOLD " + ((1 - clamp$6(h.t / HOLD)) * HOLD).toFixed(1), 1318, 600, 80, "#ffe14d", {
 			edge: p.ink,
 			rot: sin$5(t * 20) * .03
 		});
@@ -93750,7 +93751,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (say) pill(c, say, 866, p);
 	}
 	// src/ui/encora/kitchen.js
-	var MAX$5 = window.MAX, ui$5 = MAX$5.ui, K$6 = ui$5.kit, { OUT: OUT$12, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
+	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$6 = ui$6.kit, { OUT: OUT$12, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
 	/** Her card, in 1600x900 units. The combo badge ends at y 450; the pause button starts at y 846. */
 	var CARD = {
 		x: 1446,
@@ -93760,15 +93761,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	};
 	var SHELF = 44;
 	var ZOOM = .4;
-	var FPS = 15;
+	var FPS$1 = 15;
 	var GAP$2 = 24;
-	var on = () => MAX$5.save.get("settings").encora !== false;
-	var wanted = () => on() && !MAX$5.headless && !!MAX$5.story && (K$6.bot() || ui$5.demo || MAX$5.story.around("encora"));
+	var on = () => MAX$6.save.get("settings").encora !== false;
+	var wanted = () => on() && !MAX$6.headless && !!MAX$6.story && (K$6.bot() || ui$6.demo || MAX$6.story.around("encora"));
 	var live = () => {
-		const g = MAX$5.game;
-		return wanted() && !!g && !!g.level && (g.mode === "play" || g.mode === "pause") && !ui$5.screen;
+		const g = MAX$6.game;
+		return wanted() && !!g && !!g.level && (g.mode === "play" || g.mode === "pause") && !ui$6.screen;
 	};
-	var daresOk = () => !K$6.bot() && !ui$5.demo || !!MAX$5.encora.botDares;
+	var daresOk = () => !K$6.bot() && !ui$6.demo || !!MAX$6.encora.botDares;
 	var skip = 0;
 	var cam = 0;
 	var S = null;
@@ -93795,27 +93796,27 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			hold: 1.2
 		});
 	}
-	var line$2 = (ev) => MAX$5.save.get("settings").barks !== false && MAX$5.story ? MAX$5.story.lineOf("encora", ev) : null;
-	for (const ev of EVENTS) MAX$5.on(ev, (d) => {
+	var line$2 = (ev) => MAX$6.save.get("settings").barks !== false && MAX$6.story ? MAX$6.story.lineOf("encora", ev) : null;
+	for (const ev of EVENTS) MAX$6.on(ev, (d) => {
 		if (!wanted()) return;
 		const want = her().on(ev, d || {});
 		if (want && live()) talk$1(line$2(want));
 	});
-	MAX$5.on("shiftstart", () => {
+	MAX$6.on("shiftstart", () => {
 		say$1 = null;
 		dare = null;
 		cool = 12;
 		dares = 0;
 	});
-	MAX$5.on("shiftend", () => {
+	MAX$6.on("shiftend", () => {
 		dare = null;
 	});
-	MAX$5.on("cookstage", (d) => {
-		const g = MAX$5.game;
-		if (!d || d.stage !== "max" || dare || cool > 0 || !live() || !daresOk() || g.maxT > 0 || g.over || !(g.timeLeft > 10 || g.endless || MAX$5.sim.noClock())) return;
+	MAX$6.on("cookstage", (d) => {
+		const g = MAX$6.game;
+		if (!d || d.stage !== "max" || dare || cool > 0 || !live() || !daresOk() || g.maxT > 0 || g.over || !(g.timeLeft > 10 || g.endless || MAX$6.sim.noClock())) return;
 		if (Math.random() > (dares ? .3 + her().sauce * .08 : .65)) return;
 		const st = g.stations.find((s) => s.x === d.x && s.y === d.y);
-		if (!st || !MAX$5.sim.dare(st)) return;
+		if (!st || !MAX$6.sim.dare(st)) return;
 		dare = {
 			st,
 			f: st.item,
@@ -93826,16 +93827,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		her().react("dare");
 		talk$1(line$2("dare") || "One more second...", null, { whisper: true });
 		try {
-			MAX$5.audio.sfx("ready");
+			MAX$6.audio.sfx("ready");
 		} catch (e) {}
 	});
-	MAX$5.on("maxstart", () => {
+	MAX$6.on("maxstart", () => {
 		if (dare) {
-			MAX$5.sim.dare(dare.st, false);
+			MAX$6.sim.dare(dare.st, false);
 			dare = null;
 		}
 	});
-	MAX$5.on("pull", (d) => {
+	MAX$6.on("pull", (d) => {
 		if (!d || !d.dare || !dare) return;
 		const won = d.dared;
 		dare = null;
@@ -93843,21 +93844,21 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		her().react(won ? "dareWon" : "dareSafe");
 		talk$1(line$2(won ? "dare_won" : "dare_safe"));
 		if (won) {
-			MAX$5.fx.text("ONE MORE SECOND! x2", d.x, d.y - 40, {
+			MAX$6.fx.text("ONE MORE SECOND! x2", d.x, d.y - 40, {
 				size: 44,
 				color: C$3.yellow,
 				life: 1.6
 			});
-			MAX$5.fx.burst("confetti", d.x, d.y, { n: 24 });
+			MAX$6.fx.burst("confetti", d.x, d.y, { n: 24 });
 		}
 	});
-	MAX$5.on("burnt", (d) => {
+	MAX$6.on("burnt", (d) => {
 		if (!d || !d.dare) return;
 		dare = null;
 		if (!live()) return;
 		her().react("dareBurnt");
 		talk$1(line$2("dare_burnt"));
-		MAX$5.fx.text(MAX$5.game.diff && MAX$5.game.diff.noLose ? "CHARRED! NO FIRE ON CHILL" : "TOO LONG! IT BURNED", d.x, d.y - 40, {
+		MAX$6.fx.text(MAX$6.game.diff && MAX$6.game.diff.noLose ? "CHARRED! NO FIRE ON CHILL" : "TOO LONG! IT BURNED", d.x, d.y - 40, {
 			size: 32,
 			color: "#fff",
 			life: 1.6
@@ -93867,7 +93868,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function dareTell() {
 		const f = dare && dare.f;
 		if (!f) return 0;
-		const { WIN, DARE_P } = MAX$5.sim;
+		const { WIN, DARE_P } = MAX$6.sim;
 		return f.p >= DARE_P ? 1 : .45 * clamp((f.p - WIN.max) / (DARE_P - WIN.max), 0, 1);
 	}
 	function update$1(dt, g) {
@@ -93923,7 +93924,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			floor: 172,
 			ghost: 0
 		});
-		if (MAX$5.xmas && MAX$5.xmas.on) MAX$5.xmas.hatAt(c, "encora", {
+		if (MAX$6.xmas && MAX$6.xmas.on) MAX$6.xmas.hatAt(c, "encora", {
 			x: hd.x * ZOOM,
 			y: (hd.y - 172) * ZOOM,
 			s: hd.s * ZOOM,
@@ -93953,7 +93954,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.roundRect(9, 9, CARD.w - 18, ih - 18, 13);
 		c.stroke();
 	}
-	var shelfN = () => new Set(MAX$5.game && MAX$5.game.upgrades || []).size;
+	var shelfN = () => new Set(MAX$6.game && MAX$6.game.upgrades || []).size;
 	function bubble$1(c) {
 		if (!say$1) return;
 		const room = CARD.w - 14, x = CARD.x + CARD.w / 2;
@@ -93992,7 +93993,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function dareSign(c) {
 		if (!dare) return;
 		const st = dare.st, tell = dareTell(), ripe = tell >= 1, y = st.y + 70 > 860 ? st.y - 112 : st.y + 70, x = clamp(st.x, 280, 1320), k = backOut$3(Math.min(1, dare.t / .3));
-		at$4(c, x, y, 0, Math.max(.01, k * .5), () => eyeMeter(c, 0, 0, ripe ? 1 : 0, ui$5.t, ripe ? {
+		at$4(c, x, y, 0, Math.max(.01, k * .5), () => eyeMeter(c, 0, 0, ripe ? 1 : 0, ui$6.t, ripe ? {
 			top: "TINY PUPILS!",
 			bot: "GRAB IT! x2"
 		} : {
@@ -94006,14 +94007,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			last = -1;
 			return;
 		}
-		const dt = last < 0 ? 0 : clamp(ui$5.t - last, 0, .1);
-		last = ui$5.t;
+		const dt = last < 0 ? 0 : clamp(ui$6.t - last, 0, .1);
+		last = ui$6.t;
 		if (g.mode === "play" && !g.frozen) update$1(dt, g);
 		const m = c.getTransform(), z = Math.min(2, Math.hypot(m.a, m.b) || 1);
 		skip++;
-		if (picT < 0 || ui$5.t - picT >= 1 / FPS && skip > 1 || ui$5.t < picT || z !== picZ) {
+		if (picT < 0 || ui$6.t - picT >= 1 / FPS$1 && skip > 1 || ui$6.t < picT || z !== picZ) {
 			picture(z);
-			picT = ui$5.t;
+			picT = ui$6.t;
 			picZ = z;
 			skip = 0;
 		}
@@ -94024,15 +94025,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** The owned upgrades, on a shelf under her. True when she drew them (so ui.js does not). */
 	function shelf(c, g) {
 		if (!live()) return false;
-		const ids = [...new Set(g.upgrades || [])].filter((id) => MAX$5.UPGRADES[id]);
+		const ids = [...new Set(g.upgrades || [])].filter((id) => MAX$6.UPGRADES[id]);
 		if (!ids.length) return true;
 		const y = CARD.y + CARD.h - SHELF / 2 - 2, n = ids.length > 4 ? 3 : ids.length;
 		rr$1(c, CARD.x + 4, y - SHELF / 2 + 2, CARD.w - 8, SHELF - 4, 14, "rgba(43,16,48,.82)");
-		ids.slice(0, n).forEach((id, i) => icon(c, MAX$5.UPGRADES[id].icon, CARD.x + 26 + i * 34, y, 30));
+		ids.slice(0, n).forEach((id, i) => icon(c, MAX$6.UPGRADES[id].icon, CARD.x + 26 + i * 34, y, 30));
 		if (ids.length > n) txt$3(c, "+" + (ids.length - n), CARD.x + CARD.w - 26, y, 22, { max: 40 });
 		return true;
 	}
-	MAX$5.encora = {
+	MAX$6.encora = {
 		wanted,
 		live,
 		say: (text, mood) => talk$1(text, mood),
@@ -95360,35 +95361,35 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	})();
 	// src/ui/dare.js
-	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$3, story: story$3 } = MAX$4, K$5 = ui$4.kit, { C: C$2, OUT: OUT$11, SCREENS: SCREENS$3, BACK: BACK$2, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
+	var MAX$5 = window.MAX, { ui: ui$5, vn: vn$3, story: story$3 } = MAX$5, K$5 = ui$5.kit, { C: C$2, OUT: OUT$11, SCREENS: SCREENS$3, BACK: BACK$2, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
 	/** Opens the duel under the wipe, and calls back(result) under the same wipe when it closes. result is null when the player left early. */
 	function launch(o, back) {
 		K$5.go(null, null, () => {
 			let result = null;
-			ui$4.show("duel");
+			ui$5.show("duel");
 			try {
-				MAX$4.audio.music("map");
+				MAX$5.audio.music("map");
 			} catch (e) {}
-			const duel = MAX$4.modes.oneMoreSecond.start(Object.assign({
+			const duel = MAX$5.modes.oneMoreSecond.start(Object.assign({
 				music: true,
 				seed: 1 + Math.floor(Math.random() * 1e6),
 				done: (r) => result = r,
 				leave: () => {
-					MAX$4.modes.running = null;
-					MAX$4.input.clear();
+					MAX$5.modes.running = null;
+					MAX$5.input.clear();
 					back(result);
 				}
 			}, o));
-			MAX$4.modes.running = duel;
+			MAX$5.modes.running = duel;
 		});
 	}
-	var open$3 = () => launch({}, () => ui$4.show("title", { from: "oms" }));
+	var open$3 = () => launch({}, () => ui$5.show("title", { from: "oms" }));
 	SCREENS$3.duel = (c) => {
 		c.fillStyle = OUT$11;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** Her face in a round frame, for the button on the title. Drawn once per mood. */
-	var face = (c, x, y, r, on) => at$3(c, x, y, on && !reduced$1() ? Math.sin(ui$4.t * 9) * .06 : -.04, 1, () => {
+	var face = (c, x, y, r, on) => at$3(c, x, y, on && !reduced$1() ? Math.sin(ui$5.t * 9) * .06 : -.04, 1, () => {
 		const d = r * 2 + 16;
 		c.translate(-d / 2, -d / 2);
 		cached(c, "omsface/" + r + on, d, d, (g) => vn$3.face(g, "encora", d / 2, d / 2, r, {
@@ -95396,9 +95397,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			mood: on ? "smug" : "neutral"
 		}));
 	});
-	var due$3 = () => !story$3.silent() && story$3.seen("0-1-post") && !story$3.seen("dare") && !story$3.seen("boss-0-in") && MAX$4.progress.stars(0, 2) === 0;
-	story$3.mapFirst.push((d) => d.world === 0 && d.shift === 1 && !story$3.seen("dare") && !story$3.seen("boss-0-in") && MAX$4.progress.stars(0, 2) === 0);
-	MAX$4.overworld.people.push(() => due$3() ? Object.assign(MAX$4.overworld.inTheWay(), {
+	var due$3 = () => !story$3.silent() && story$3.seen("0-1-post") && !story$3.seen("dare") && !story$3.seen("boss-0-in") && MAX$5.progress.stars(0, 2) === 0;
+	story$3.mapFirst.push((d) => d.world === 0 && d.shift === 1 && !story$3.seen("dare") && !story$3.seen("boss-0-in") && MAX$5.progress.stars(0, 2) === 0);
+	MAX$5.overworld.people.push(() => due$3() ? Object.assign(MAX$5.overworld.inTheWay(), {
 		id: "dare",
 		who: "encora",
 		mood: "smug",
@@ -95407,17 +95408,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		say: "Psst. A little dare, chef?",
 		fn: () => {
 			story$3.book().seen.dare = 1;
-			MAX$4.save.commit();
+			MAX$5.save.commit();
 			K$5.go("dare", { say: "ask" });
 		}
 	}) : null);
 	var toMap$1 = () => K$5.go("map");
-	var later = () => ui$4.show("dare", { say: "later" });
+	var later = () => ui$5.show("dare", { say: "later" });
 	var accept = () => launch({
 		top: 1,
 		nerve: 2,
 		once: true
-	}, (r) => ui$4.show("dare", { say: r ? r.won ? "win" : "lose" : "later" }));
+	}, (r) => ui$5.show("dare", { say: r ? r.won ? "win" : "lose" : "later" }));
 	var MOOD$1 = {
 		ask: "smug",
 		win: "shocked",
@@ -95425,10 +95426,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		later: "smug"
 	};
 	SCREENS$3.dare = (c) => {
-		const s = ui$4.data.say || "ask", line = MAX$4.STORY.dare[s], asks = s === "ask", k = backOut$2((ui$4.age - .1) / .4), talk = ui$4.age > .3 && ui$4.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$4.t * 24) : 0;
+		const s = ui$5.data.say || "ask", line = MAX$5.STORY.dare[s], asks = s === "ask", k = backOut$2((ui$5.age - .1) / .4), talk = ui$5.age > .3 && ui$5.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$5.t * 24) : 0;
 		rays$1(c, "#e86aa4", "#ee85b5", 1130, 480);
 		at$3(c, 1140, 960 + (1 - Math.min(1, k)) * 200, 0, 1.62, () => vn$3.person(c, "encora", {
-			t: ui$4.t,
+			t: ui$5.t,
 			mood: MOOD$1[s],
 			talk
 		}));
@@ -95437,7 +95438,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lw: 22,
 			max: 720
 		}));
-		at$3(c, 430, 350, 0, Math.max(.01, backOut$2((ui$4.age - .25) / .35)), () => {
+		at$3(c, 430, 350, 0, Math.max(.01, backOut$2((ui$5.age - .25) / .35)), () => {
 			const tail = () => {
 				c.beginPath();
 				c.moveTo(330, -46);
@@ -95481,13 +95482,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		txt$2(c, "Just for fun. You can duel her any time from the title screen.", 430, 820, 24, { max: 720 });
 	};
 	BACK$2.dare = toMap$1;
-	MAX$4.duel = {
+	MAX$5.duel = {
 		open: open$3,
 		face,
 		due: due$3
 	};
 	// src/ui/minis.js
-	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$2, story: story$2 } = MAX$3, K$4 = ui$3.kit, { C: C$1, OUT: OUT$10, SCREENS: SCREENS$2, BACK: BACK$1, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
+	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { C: C$1, OUT: OUT$10, SCREENS: SCREENS$2, BACK: BACK$1, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
 	var MINIS = {
 		doris: {
 			mode: "dorisDelivery",
@@ -95540,7 +95541,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var key = (id) => "mini-" + id;
 	var nextOf = (m) => m.shift === 2 ? [m.world + 1, 0] : [m.world, m.shift + 1];
 	/** Its shift is cleared and the one after it is not played yet. */
-	var between = (m) => MAX$3.progress.stars(m.world, m.shift) > 0 && MAX$3.progress.stars(...nextOf(m)) === 0;
+	var between = (m) => MAX$4.progress.stars(m.world, m.shift) > 0 && MAX$4.progress.stars(...nextOf(m)) === 0;
 	/** Due on the map: right after its shift, before the next one is played, never for bots, once per save. */
 	function due$2(id) {
 		const m = MINIS[id];
@@ -95548,13 +95549,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	for (const id of Object.keys(MINIS)) {
 		const m = MINIS[id];
-		story$2.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story$2.silent() && !story$2.seen(key(id)) && MAX$3.progress.stars(...nextOf(m)) === 0);
+		story$2.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story$2.silent() && !story$2.seen(key(id)) && MAX$4.progress.stars(...nextOf(m)) === 0);
 	}
 	var TEASE = {
 		doris: "Breaker breaker! Got a minute?",
 		mangia: "You look THIN. Come here."
 	};
-	for (const id of Object.keys(MINIS)) MAX$3.overworld.people.push(() => due$2(id) ? Object.assign(MAX$3.overworld.inTheWay(), {
+	for (const id of Object.keys(MINIS)) MAX$4.overworld.people.push(() => due$2(id) ? Object.assign(MAX$4.overworld.inTheWay(), {
 		id: "mini-" + id,
 		who: MINIS[id].who,
 		mood: "happy",
@@ -95563,7 +95564,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		say: TEASE[id],
 		fn: () => {
 			story$2.book().seen[key(id)] = 1;
-			MAX$3.save.commit();
+			MAX$4.save.commit();
 			K$4.go("mini", {
 				id,
 				say: "ask"
@@ -95574,19 +95575,19 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function open$2(id, back) {
 		const m = MINIS[id];
 		K$4.go(null, null, () => {
-			ui$3.show("minigame");
+			ui$4.show("minigame");
 			try {
-				MAX$3.audio.music(m.music);
+				MAX$4.audio.music(m.music);
 			} catch (e) {}
-			const run = MAX$3.modes[m.mode].start({
+			const run = MAX$4.modes[m.mode].start({
 				rival: (story$2.road().flags || {})[RIVAL[id]] === "rival",
 				leave: (r) => {
-					MAX$3.modes.running = null;
-					MAX$3.input.clear();
+					MAX$4.modes.running = null;
+					MAX$4.input.clear();
 					back(r);
 				}
 			});
-			MAX$3.modes.running = run;
+			MAX$4.modes.running = run;
 		});
 	}
 	SCREENS$2.minigame = (c) => {
@@ -95594,16 +95595,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.fillRect(0, 0, 1600, 900);
 	};
 	var toMap = () => K$4.go("map");
-	var play = (id) => open$2(id, (r) => ui$3.show("mini", {
+	var play = (id) => open$2(id, (r) => ui$4.show("mini", {
 		id,
 		say: !r ? "skip" : r.won ? "win" : "ok",
 		result: r
 	}));
 	SCREENS$2.mini = (c) => {
-		const id = ui$3.data.id, m = MINIS[id], s = ui$3.data.say || "ask", rival = s === "ask" && (story$2.road().flags || {})[RIVAL[id]] === "rival", line = m.say[rival ? "rival" : s], asks = s === "ask", k = backOut$1((ui$3.age - .1) / .4), talk = ui$3.age > .3 && ui$3.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$3.t * 24) : 0;
+		const id = ui$4.data.id, m = MINIS[id], s = ui$4.data.say || "ask", rival = s === "ask" && (story$2.road().flags || {})[RIVAL[id]] === "rival", line = m.say[rival ? "rival" : s], asks = s === "ask", k = backOut$1((ui$4.age - .1) / .4), talk = ui$4.age > .3 && ui$4.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$4.t * 24) : 0;
 		rays(c, m.col[0], m.col[1], 1130, 480);
 		at$2(c, 1150, 960 + (1 - Math.min(1, k)) * 200, 0, 1.5, () => vn$2.person(c, m.who, {
-			t: ui$3.t,
+			t: ui$4.t,
 			mood: MOOD[rival ? "rival" : s],
 			talk
 		}));
@@ -95612,7 +95613,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lw: 22,
 			max: 760
 		}));
-		at$2(c, 450, 340, 0, Math.max(.01, backOut$1((ui$3.age - .25) / .35)), () => {
+		at$2(c, 450, 340, 0, Math.max(.01, backOut$1((ui$4.age - .25) / .35)), () => {
 			const tail = () => {
 				c.beginPath();
 				c.moveTo(330, -46);
@@ -95635,7 +95636,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		});
 		if (!asks) {
-			if (ui$3.data.result) txt$1(c, ui$3.data.result.rank, 450, 540, 44, {
+			if (ui$4.data.result) txt$1(c, ui$4.data.result.rank, 450, 540, 44, {
 				fill: "#fff",
 				max: 720
 			});
@@ -95655,7 +95656,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 		button(c, "skip", "SKIP", 450, 730, 300, 80, C$1.purple, {
 			delay: .5,
-			fn: () => ui$3.show("mini", {
+			fn: () => ui$4.show("mini", {
 				id,
 				say: "skip"
 			})
@@ -95663,13 +95664,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		txt$1(c, "Just for fun. Skipping costs nothing.", 450, 818, 24, { max: 720 });
 	};
 	BACK$1.mini = toMap;
-	MAX$3.minis = {
+	MAX$4.minis = {
 		MINIS,
 		open: open$2,
 		due: due$2
 	};
 	// src/ui/showdown.js
-	var MAX$2 = window.MAX, { ui: ui$2, vn: vn$1, story: story$1 } = MAX$2, K$3 = ui$2.kit, { OUT: OUT$9, SCREENS: SCREENS$1 } = K$3;
+	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$1, story: story$1 } = MAX$3, K$3 = ui$3.kit, { OUT: OUT$9, SCREENS: SCREENS$1 } = K$3;
 	var BOSS = [
 		"brenda",
 		"dj",
@@ -95682,16 +95683,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** Opens the showdown under the wipe, and calls back(result) when it closes. The game below stands still. */
 	function open$1(world, o, back) {
 		K$3.go(null, null, () => {
-			ui$2.show("showdown");
+			ui$3.show("showdown");
 			try {
-				MAX$2.audio.music("boss");
+				MAX$3.audio.music("boss");
 			} catch (e) {}
-			const run = MAX$2.modes.showdown.start(Object.assign({ world }, o, { leave: (r) => {
-				MAX$2.modes.running = null;
-				MAX$2.input.clear();
+			const run = MAX$3.modes.showdown.start(Object.assign({ world }, o, { leave: (r) => {
+				MAX$3.modes.running = null;
+				MAX$3.input.clear();
 				still$1(() => back(r || null));
 			} }));
-			MAX$2.modes.running = run;
+			MAX$3.modes.running = run;
 		});
 	}
 	SCREENS$1.showdown = (c) => {
@@ -95701,13 +95702,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** The finishing move, then on with the story. */
 	function finisher(world, then) {
 		open$1(world, {}, (r) => {
-			MAX$2.emit("showdown", {
+			MAX$3.emit("showdown", {
 				world,
 				rival: false,
 				result: r
 			});
 			try {
-				MAX$2.audio.music("results");
+				MAX$3.audio.music("results");
 			} catch (e) {}
 			then(r);
 		});
@@ -95731,19 +95732,19 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		open$1(w, { rival: true }, (r) => {
 			const how = !r ? "skip" : r.won ? "win" : "lose", b = story$1.book();
 			b.duels[who] = how;
-			MAX$2.save.commit();
-			MAX$2.emit("showdown", {
+			MAX$3.save.commit();
+			MAX$3.emit("showdown", {
 				world: w,
 				rival: true,
 				result: r
 			});
-			const said = line$1(((MAX$2.STORY.duels || {})[who] || {})[how]);
+			const said = line$1(((MAX$3.STORY.duels || {})[who] || {})[how]);
 			if (!said) {
 				K$3.go(null, null, then);
 				return;
 			}
 			K$3.go(null, null, () => {
-				ui$2.show("scene");
+				ui$3.show("scene");
 				vn$1.play([said], Object.assign({}, stage, {
 					key: "duel-" + who,
 					goal: null,
@@ -95752,14 +95753,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		});
 	}
-	MAX$2.showdown = {
+	MAX$3.showdown = {
 		open: open$1,
 		finisher,
 		rematch,
 		BOSS
 	};
 	// src/ui/concert.js
-	var MAX$1 = window.MAX, { ui: ui$1, vn, story } = MAX$1, K$2 = ui$1.kit, { OUT: OUT$8, SCREENS } = K$2, G = MAX$1.PANTHEON;
+	var MAX$2 = window.MAX, { ui: ui$2, vn, story } = MAX$2, K$2 = ui$2.kit, { OUT: OUT$8, SCREENS } = K$2, G = MAX$2.PANTHEON;
 	var LOOKS = {
 		encora: "stage",
 		midnight: "stage",
@@ -95790,7 +95791,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}, () => {
 			const b = book();
 			b.seen[key] = 1;
-			MAX$1.save.commit();
+			MAX$2.save.commit();
 			then();
 		});
 	}
@@ -95803,26 +95804,26 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			then();
 		};
 		K$2.go(null, null, () => {
-			ui$1.show("scene");
+			ui$2.show("scene");
 			scene$1("concert-pre", "The reunion", () => K$2.go(null, null, () => {
-				ui$1.show("concert");
-				const run = MAX$1.modes.concert.start({ leave: (r) => {
-					MAX$1.modes.running = null;
-					MAX$1.input.clear();
+				ui$2.show("concert");
+				const run = MAX$2.modes.concert.start({ leave: (r) => {
+					MAX$2.modes.running = null;
+					MAX$2.input.clear();
 					const b = book();
 					b.seen["concert-encore"] = 1;
 					if (r) b.concert = Math.max(b.concert || 0, r.score);
-					MAX$1.save.commit();
-					MAX$1.emit("concert", { result: r });
+					MAX$2.save.commit();
+					MAX$2.emit("concert", { result: r });
 					still(() => K$2.go(null, null, () => {
-						ui$1.show("scene");
+						ui$2.show("scene");
 						try {
-							MAX$1.audio.music("results");
+							MAX$2.audio.music("results");
 						} catch (e) {}
 						scene$1("concert-post", "After the show", done);
 					}));
 				} });
-				MAX$1.modes.running = run;
+				MAX$2.modes.running = run;
 			}));
 		});
 	}
@@ -95831,10 +95832,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.fillRect(0, 0, 1600, 900);
 	};
 	story.on("map", () => {
-		if (ui$1.age < .9 || K$2.wiping() || vn.active || !due$1()) return;
+		if (ui$2.age < .9 || K$2.wiping() || vn.active || !due$1()) return;
 		open(() => K$2.go("map"));
 	});
-	MAX$1.concert = {
+	MAX$2.concert = {
 		due: due$1,
 		open
 	};
@@ -96214,16 +96215,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var H$2 = 900;
 	var OUT$6 = "#2b1030";
 	var TAU = Math.PI * 2;
-	var hash = (i, k) => {
+	var hash$1 = (i, k) => {
 		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
 		return x - Math.floor(x);
 	};
 	var BACK = 110;
 	var FRONT = 12;
 	function flakeAt(i, k, t, speed) {
-		const x0 = hash(i, k) * (W$2 + 200) - 100, y0 = hash(i, k + 1) * (H$2 + 80), v = speed * (.7 + hash(i, k + 2) * .6), ph = hash(i, k + 3) * TAU;
+		const x0 = hash$1(i, k) * (W$2 + 200) - 100, y0 = hash$1(i, k + 1) * (H$2 + 80), v = speed * (.7 + hash$1(i, k + 2) * .6), ph = hash$1(i, k + 3) * TAU;
 		const y = (y0 + t * v) % (H$2 + 80) - 40;
-		return [((x0 + Math.sin(t * (.6 + hash(i, k + 4)) + ph) * 26 + t * 9 * (k === 7 ? 1.4 : 1)) % (W$2 + 200) + W$2 + 200) % (W$2 + 200) - 100, y];
+		return [((x0 + Math.sin(t * (.6 + hash$1(i, k + 4)) + ph) * 26 + t * 9 * (k === 7 ? 1.4 : 1)) % (W$2 + 200) + W$2 + 200) % (W$2 + 200) - 100, y];
 	}
 	/** Small soft flakes. a: strength 0..1. */
 	function back(c, t, a = 1) {
@@ -96231,7 +96232,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.globalAlpha = .78 * a;
 		c.fillStyle = "#fff";
 		for (let i = 0; i < BACK; i++) {
-			const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash(i, 6) * 4.5;
+			const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash$1(i, 6) * 4.5;
 			c.beginPath();
 			c.arc(x, y, r, 0, TAU);
 			c.fill();
@@ -96269,7 +96270,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.globalAlpha = .92 * a;
 		for (let i = 0; i < FRONT; i++) {
 			const [x, y] = flakeAt(i, 7, t, 34);
-			star(c, x, y, 13 + hash(i, 8) * 9, t * (hash(i, 9) - .5) * 1.6 + i);
+			star(c, x, y, 13 + hash$1(i, 8) * 9, t * (hash$1(i, 9) - .5) * 1.6 + i);
 		}
 		c.restore();
 	}
@@ -96301,7 +96302,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.restore();
 	}
 	// src/ui/xmas/index.js
-	var MAX = window.MAX, ui = MAX.ui, K$1 = ui.kit, { OUT: OUT$5, C, at: at$1, txt, reduced } = K$1, art = MAX.art;
+	var MAX$1 = window.MAX, ui$1 = MAX$1.ui, K$1 = ui$1.kit, { OUT: OUT$5, C, at: at$1, txt, reduced } = K$1, art = MAX$1.art;
 	var SEEN = "max-cooking-xmas";
 	var wrapped = /* @__PURE__ */ new Set();
 	function hatAll() {
@@ -96325,7 +96326,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	hatAll();
 	/** The round faces (barks, friends): a little hat on the rim, outside the circle, so it is never cut off. */
 	function hatFaces() {
-		const V = MAX.vn;
+		const V = MAX$1.vn;
 		if (!V || !V.face || V.face.xmas) return;
 		const f = V.face;
 		V.face = function(c, who, x, y, r, o) {
@@ -96335,7 +96336,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.translate(x + r * .1, y - r * .68);
 			c.rotate(.22);
 			c.scale(r / 215, r / 215);
-			santaHat(c, reduced() ? 0 : Math.sin(ui.t * 2.1));
+			santaHat(c, reduced() ? 0 : Math.sin(ui$1.t * 2.1));
 			c.restore();
 		};
 		V.face.xmas = true;
@@ -96343,7 +96344,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	hatFaces();
 	var added = [];
 	function barks(on) {
-		const B = MAX.STORY && MAX.STORY.barks;
+		const B = MAX$1.STORY && MAX$1.STORY.barks;
 		if (!B) return;
 		for (const [list, s] of added.splice(0)) {
 			const i = list.indexOf(s);
@@ -96432,10 +96433,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	function props() {
-		const P = MAX.vn && MAX.vn.PROPS;
+		const P = MAX$1.vn && MAX$1.vn.PROPS;
 		if (!P) return;
-		P.xmas_present = (c) => present(c, reduced() ? 0 : ui.t);
-		P.xmas_goose = (c) => goose(c, reduced() ? 0 : ui.t);
+		P.xmas_present = (c) => present(c, reduced() ? 0 : ui$1.t);
+		P.xmas_goose = (c) => goose(c, reduced() ? 0 : ui$1.t);
 	}
 	props();
 	var seen = () => {
@@ -96452,25 +96453,25 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	};
 	var played = false;
 	function due() {
-		return season.on && season.again && !played && !MAX.headless && !ui.demo && !!MAX.vn && !MAX.vn.active && ui.screen === "title" && !K$1.wiping() && ui.age > 1.1 && !(MAX.splash && MAX.splash.active);
+		return season.on && season.again && !played && !MAX$1.headless && !ui$1.demo && !!MAX$1.vn && !MAX$1.vn.active && ui$1.screen === "title" && !K$1.wiping() && ui$1.age > 1.1 && !(MAX$1.splash && MAX$1.splash.active);
 	}
 	function scene() {
-		if (!MAX.vn || MAX.vn.active) return;
+		if (!MAX$1.vn || MAX$1.vn.active) return;
 		played = true;
 		mark();
-		K$1.go(null, null, () => MAX.vn.play(sceneLines(), {
+		K$1.go(null, null, () => MAX$1.vn.play(sceneLines(), {
 			key: SCENE.key,
 			bg: "diner",
 			tone: "night",
 			place: SCENE.place,
 			title: SCENE.title,
-			weather: (c) => back(c, reduced() ? 0 : ui.t, .9)
+			weather: (c) => back(c, reduced() ? 0 : ui$1.t, .9)
 		}));
 	}
 	/** layer: 'back' (behind everything), 'bank' (a drift for the chefs to stand in), 'front' (a few big flakes over the menu). */
 	function snow(c, layer, t) {
 		if (!season.on) return;
-		const tt = reduced() ? 0 : t == null ? ui.t : t;
+		const tt = reduced() ? 0 : t == null ? ui$1.t : t;
 		if (layer === "back") back(c, tt, 1);
 		else if (layer === "front") front(c, tt, 1);
 		else if (layer === "bank") bank(c);
@@ -96482,9 +96483,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	};
 	function sticker(c, x, y) {
 		if (!season.on) return;
-		const t = reduced() ? 0 : ui.t, fresh = !seen(), s = K$1.hit("xmas", x - STICKER.w / 2, y - STICKER.h / 2, STICKER.w, STICKER.h + 30, { fn: scene }), on = K$1.focus() === "xmas";
+		const t = reduced() ? 0 : ui$1.t, fresh = !seen(), s = K$1.hit("xmas", x - STICKER.w / 2, y - STICKER.h / 2, STICKER.w, STICKER.h + 30, { fn: scene }), on = K$1.focus() === "xmas";
 		const wig = fresh && !reduced() ? Math.sin(t * 9) * .08 * Math.max(0, Math.sin(t * 1.7)) : 0;
-		at$1(c, x, y, -.06 + Math.sin(t * 2) * .02 + s.f * .02, Math.max(.01, K$1.backOut((ui.age - .6) / .4)) * (1 + K$1.beat() * .03 + s.f * .07 - s.p * .06), () => {
+		at$1(c, x, y, -.06 + Math.sin(t * 2) * .02 + s.f * .02, Math.max(.01, K$1.backOut((ui$1.age - .6) / .4)) * (1 + K$1.beat() * .03 + s.f * .07 - s.p * .06), () => {
 			c.beginPath();
 			c.roundRect(-128, -38, 340, 76, 38);
 			c.fillStyle = OUT$5;
@@ -96516,7 +96517,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (due()) scene();
 	}
 	season.watch((s) => barks(s.on));
-	MAX.xmas = {
+	MAX$1.xmas = {
 		get on() {
 			return season.on;
 		},
@@ -96528,6 +96529,1198 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		hat: santaHat,
 		hatAt: (c, who, h, t) => hatOn(c, who, h, reduced() ? 0 : t || 0)
 	};
+	// src/ui/clip/ring.js
+	/** Removes stretches with no video (a pause) from both tracks, so the clip runs straight on. frame: the length a gap becomes. */
+	function squeeze(video, audio, maxGap = 15e4, frame = 33333) {
+		const cuts = [];
+		for (let i = 1; i < video.length; i++) {
+			const g = video[i].t - video[i - 1].t;
+			if (g > maxGap) cuts.push([video[i - 1].t + frame, g - frame]);
+		}
+		const map = (t) => {
+			let s = 0;
+			for (const [at, n] of cuts) if (t >= at) s += Math.min(n, t - at);
+			return t - s;
+		};
+		const v = [];
+		let prev = -1e400;
+		for (const c of video) {
+			let t = Math.round(map(c.t) / frame) * frame;
+			if (t <= prev) t = prev + frame;
+			prev = t;
+			v.push({
+				t: Math.round(t),
+				d: c.d,
+				key: c.key,
+				data: c.data
+			});
+		}
+		for (let i = 0; i < v.length; i++) v[i].d = i + 1 < v.length ? v[i + 1].t - v[i].t : v[i].d || frame;
+		const a = [];
+		let end = -1e400;
+		for (const c of audio) {
+			const t = map(c.t);
+			if (t < end - 2e3) continue;
+			a.push({
+				t,
+				d: c.d,
+				key: true,
+				data: c.data
+			});
+			end = t + c.d;
+		}
+		return {
+			video: v,
+			audio: a
+		};
+	}
+	function ring$1(keep = 1e7) {
+		let v = [], a = [];
+		/** Drops what is older than the last keyframe that is at least `keep` back. */
+		function prune() {
+			const last = v[v.length - 1];
+			if (!last) return;
+			let cut = 0;
+			for (let i = 0; i < v.length; i++) {
+				if (v[i].t > last.t - keep) break;
+				if (v[i].key) cut = i;
+			}
+			if (cut > 0) v = v.slice(cut);
+			const from = v[0].t - 1e5;
+			let j = 0;
+			while (j < a.length && a[j].t < from) j++;
+			if (j) a = a.slice(j);
+		}
+		return {
+			video(c) {
+				if (!v.length && !c.key) return;
+				v.push(c);
+				prune();
+			},
+			audio(c) {
+				a.push(c);
+				if (a.length > 2e3) a = a.slice(-1500);
+			},
+			clear() {
+				v = [];
+				a = [];
+			},
+			get seconds() {
+				return v.length > 1 ? (v[v.length - 1].t - v[0].t) / 1e6 : 0;
+			},
+			get bytes() {
+				let n = 0;
+				for (const c of v) n += c.data.length;
+				for (const c of a) n += c.data.length;
+				return n;
+			},
+			get last() {
+				return v[v.length - 1] || null;
+			},
+			/** The clip: from the newest keyframe at least `keep` back (or the oldest one there is), times from 0, gaps squeezed. */
+			take(len = keep) {
+				if (!v.length) return null;
+				const last = v[v.length - 1];
+				let s = 0;
+				for (let i = 0; i < v.length; i++) {
+					if (v[i].t > last.t - len) break;
+					if (v[i].key) s = i;
+				}
+				const vs = v.slice(s), t0 = vs[0].t;
+				const q = squeeze(vs, a.filter((c) => c.t >= t0 && c.t <= last.t + last.d));
+				const z = q.video[0].t;
+				for (const c of q.video) c.t -= z;
+				for (const c of q.audio) c.t -= z;
+				return {
+					video: q.video,
+					audio: q.audio.filter((c) => c.t >= 0)
+				};
+			}
+		};
+	}
+	// src/ui/clip/mux.js
+	function concat(parts) {
+		let n = 0;
+		for (const p of parts) n += p.length;
+		const out = new Uint8Array(n);
+		let o = 0;
+		for (const p of parts) {
+			out.set(p, o);
+			o += p.length;
+		}
+		return out;
+	}
+	var u8 = (...a) => new Uint8Array(a);
+	var u16 = (v) => u8(v >> 8 & 255, v & 255);
+	var u24 = (v) => u8(v >> 16 & 255, v >> 8 & 255, v & 255);
+	var u32 = (v) => {
+		const b = /* @__PURE__ */ new Uint8Array(4);
+		new DataView(b.buffer).setUint32(0, Math.max(0, Math.round(v)) >>> 0);
+		return b;
+	};
+	var i16 = (v) => {
+		const b = /* @__PURE__ */ new Uint8Array(2);
+		new DataView(b.buffer).setInt16(0, v);
+		return b;
+	};
+	var str = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255);
+	var zeros = (n) => new Uint8Array(n);
+	var bytes = (d) => d instanceof Uint8Array ? d : d ? new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset || 0, (d.byteOffset || 0) + d.byteLength) : d) : /* @__PURE__ */ new Uint8Array(0);
+	/** Opus identification header (RFC 7845), used as WebM CodecPrivate; MP4 carries the same numbers in dOps. */
+	function opusHead(channels, sampleRate, preSkip = 312) {
+		const b = /* @__PURE__ */ new Uint8Array(19), v = new DataView(b.buffer);
+		b.set(str("OpusHead"));
+		b[8] = 1;
+		b[9] = channels;
+		v.setUint16(10, preSkip, true);
+		v.setUint32(12, sampleRate, true);
+		v.setInt16(16, 0, true);
+		b[18] = 0;
+		return b;
+	}
+	var isOpus = (a) => /^opus$/i.test(a.codec);
+	var box = (type, ...parts) => {
+		const body = concat(parts);
+		return concat([
+			u32(body.length + 8),
+			str(type),
+			body
+		]);
+	};
+	var full = (type, version, flags, ...parts) => box(type, u8(version), u24(flags), ...parts);
+	var MATRIX = concat([
+		u32(65536),
+		u32(0),
+		u32(0),
+		u32(0),
+		u32(65536),
+		u32(0),
+		u32(0),
+		u32(0),
+		u32(0x40000000)
+	]);
+	/** Durations in a track's timescale that never drift: each is the difference of two rounded ends. */
+	function ticks(samples, scale) {
+		return samples.map((s) => Math.round((s.t + s.d) * scale / 1e6) - Math.round(s.t * scale / 1e6));
+	}
+	function stts(deltas) {
+		const runs = [];
+		for (const d of deltas) {
+			const r = runs[runs.length - 1];
+			if (r && r[1] === d) r[0]++;
+			else runs.push([1, d]);
+		}
+		return full("stts", 0, 0, u32(runs.length), ...runs.flatMap(([n, d]) => [u32(n), u32(d)]));
+	}
+	function esds(asc, bitrate) {
+		const dsi = concat([u8(5, asc.length), asc]);
+		const dcd = concat([
+			u8(64, 21),
+			u24(0),
+			u32(bitrate),
+			u32(bitrate),
+			dsi
+		]);
+		const es = concat([
+			u16(0),
+			u8(0),
+			u8(4, dcd.length),
+			dcd,
+			u8(6, 1, 2)
+		]);
+		return full("esds", 0, 0, u8(3, es.length), es);
+	}
+	function sampleEntry(tr, kind) {
+		if (kind === "v") {
+			const desc = bytes(tr.description);
+			if (!desc.length) throw new Error("H.264 needs its avcC description");
+			return box("avc1", zeros(6), u16(1), zeros(16), u16(tr.width), u16(tr.height), u32(4718592), u32(4718592), u32(0), u16(1), zeros(32), u16(24), i16(-1), box("avcC", desc));
+		}
+		const head = concat([
+			zeros(6),
+			u16(1),
+			zeros(8),
+			u16(tr.channels),
+			u16(16),
+			u16(0),
+			u16(0),
+			u32(Math.min(65535, tr.sampleRate) * 65536)
+		]);
+		if (isOpus(tr)) return box("Opus", head, box("dOps", u8(0, tr.channels), u16(tr.preSkip || 312), u32(tr.sampleRate), i16(0), u8(0)));
+		return box("mp4a", head, esds(bytes(tr.description), tr.bitrate || 128e3));
+	}
+	function trak(tr, id, kind, scale, offsets, movieMs, startMs) {
+		const s = tr.samples, d = ticks(s, scale), dur = d.reduce((a, b) => a + b, 0), ms = Math.round(dur / scale * 1e3);
+		const keys = [];
+		s.forEach((q, i) => {
+			if (q.key) keys.push(i + 1);
+		});
+		const stbl = box("stbl", full("stsd", 0, 0, u32(1), sampleEntry(tr, kind)), stts(d), ...kind === "v" && keys.length < s.length ? [full("stss", 0, 0, u32(keys.length), ...keys.map(u32))] : [], full("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1)), full("stsz", 0, 0, u32(0), u32(s.length), ...s.map((q) => u32(q.data.length))), full("stco", 0, 0, u32(s.length), ...offsets.map(u32)));
+		const minf = box("minf", kind === "v" ? full("vmhd", 0, 1, zeros(8)) : full("smhd", 0, 0, zeros(4)), box("dinf", full("dref", 0, 0, u32(1), full("url ", 0, 1))), stbl);
+		const mdia = box("mdia", full("mdhd", 0, 0, u32(0), u32(0), u32(scale), u32(dur), u16(21956), u16(0)), full("hdlr", 0, 0, u32(0), str(kind === "v" ? "vide" : "soun"), zeros(12), str(kind === "v" ? "Video\0" : "Sound\0")), minf);
+		const edts = startMs > 0 ? [box("edts", full("elst", 0, 0, u32(2), u32(startMs), u32(0xffffffff), u16(1), u16(0), u32(ms), u32(0), u16(1), u16(0)))] : [];
+		return box("trak", full("tkhd", 0, 3, u32(0), u32(0), u32(id), u32(0), u32(Math.min(movieMs, startMs + ms)), zeros(8), i16(0), i16(kind === "v" ? 0 : 1), u16(kind === "v" ? 0 : 256), u16(0), MATRIX, u32(kind === "v" ? tr.width * 65536 : 0), u32(kind === "v" ? tr.height * 65536 : 0)), ...edts, mdia);
+	}
+	function mp4({ video, audio }) {
+		const V = video, A = audio && audio.samples.length ? audio : null, vScale = 9e4, aScale = A ? isOpus(A) ? 48e3 : A.sampleRate : 1;
+		const all = V.samples.map((s) => ({
+			s,
+			k: "v"
+		})).concat(A ? A.samples.map((s) => ({
+			s,
+			k: "a"
+		})) : []).sort((x, y) => x.s.t - y.s.t || (x.k === "v" ? -1 : 1));
+		const end = (tr) => {
+			const l = tr.samples[tr.samples.length - 1];
+			return l ? l.t + l.d : 0;
+		};
+		const movieMs = Math.round(Math.max(end(V), A ? end(A) : 0) / 1e3), aStart = A ? Math.round(A.samples[0].t / 1e3) : 0;
+		const moov = (vo, ao) => box("moov", full("mvhd", 0, 0, u32(0), u32(0), u32(1e3), u32(movieMs), u32(65536), u16(256), zeros(10), MATRIX, zeros(24), u32(A ? 3 : 2)), trak(V, 1, "v", vScale, vo, movieMs, Math.round(V.samples[0].t / 1e3)), ...A ? [trak(A, 2, "a", aScale, ao, movieMs, aStart)] : []);
+		const ftyp = box("ftyp", str("isom"), u32(512), str("isomiso2avc1mp41"));
+		const place = (base) => {
+			const vo = [], ao = [];
+			let o = base;
+			for (const q of all) {
+				(q.k === "v" ? vo : ao).push(o);
+				o += q.s.data.length;
+			}
+			return [vo, ao];
+		};
+		const size = moov(...place(0)).length, [vo, ao] = place(ftyp.length + size + 8);
+		const payload = all.map((q) => bytes(q.s.data)), n = payload.reduce((a, p) => a + p.length, 0);
+		return concat([
+			ftyp,
+			moov(vo, ao),
+			u32(n + 8),
+			str("mdat"),
+			...payload
+		]);
+	}
+	function idBytes(id) {
+		const out = [];
+		while (id > 0) {
+			out.unshift(id & 255);
+			id = Math.floor(id / 256);
+		}
+		return new Uint8Array(out);
+	}
+	function vint(n) {
+		for (let len = 1; len <= 8; len++) if (n < 2 ** (7 * len) - 1) {
+			const b = new Uint8Array(len);
+			let v = n;
+			for (let i = len - 1; i >= 0; i--) {
+				b[i] = v & 255;
+				v = Math.floor(v / 256);
+			}
+			b[0] |= 1 << 8 - len;
+			return b;
+		}
+		throw new Error("element too large");
+	}
+	var el = (id, ...parts) => {
+		const body = concat(parts);
+		return concat([
+			idBytes(id),
+			vint(body.length),
+			body
+		]);
+	};
+	var uint = (id, v) => {
+		const out = [];
+		v = Math.round(v);
+		do {
+			out.unshift(v & 255);
+			v = Math.floor(v / 256);
+		} while (v > 0);
+		return el(id, new Uint8Array(out));
+	};
+	var float = (id, v) => {
+		const b = /* @__PURE__ */ new Uint8Array(8);
+		new DataView(b.buffer).setFloat64(0, v);
+		return el(id, b);
+	};
+	var text = (id, s) => el(id, str(s));
+	function block(track, rel, key, data) {
+		const h = /* @__PURE__ */ new Uint8Array(4);
+		h[0] = 128 | track;
+		new DataView(h.buffer).setInt16(1, rel);
+		h[3] = key ? 128 : 0;
+		return el(163, h, bytes(data));
+	}
+	function webm({ video, audio }) {
+		const V = video, A = audio && audio.samples.length ? audio : null, ms = (t) => Math.round(t / 1e3);
+		const end = (tr) => {
+			const l = tr.samples[tr.samples.length - 1];
+			return l ? l.t + l.d : 0;
+		};
+		const vCodec = /^vp09|^vp9/i.test(V.codec) ? "V_VP9" : /^av01/i.test(V.codec) ? "V_AV1" : "V_VP8";
+		const tracks = [el(174, uint(215, 1), uint(29637, 1), uint(131, 1), text(134, vCodec), el(224, uint(176, V.width), uint(186, V.height)))];
+		if (A) {
+			const head = bytes(A.description), priv = head.length >= 8 && String.fromCharCode(...head.slice(0, 8)) === "OpusHead" ? head : opusHead(A.channels, A.sampleRate, A.preSkip);
+			tracks.push(el(174, uint(215, 2), uint(29637, 2), uint(131, 2), text(134, "A_OPUS"), el(25506, priv), uint(22186, Math.round((A.preSkip || 312) / 48e3 * 1e9)), uint(22203, 8e7), el(225, float(181, A.sampleRate), uint(159, A.channels))));
+		}
+		const all = V.samples.map((s) => ({
+			s,
+			n: 1
+		})).concat(A ? A.samples.map((s) => ({
+			s,
+			n: 2
+		})) : []).sort((x, y) => x.s.t - y.s.t || x.n - y.n);
+		const clusters = [];
+		let cur = null;
+		for (const q of all) {
+			const t = ms(q.s.t);
+			if (!cur || q.n === 1 && q.s.key || t - cur.t > 3e4) {
+				cur = {
+					t,
+					parts: []
+				};
+				clusters.push(cur);
+			}
+			cur.parts.push(block(q.n, t - cur.t, q.n === 2 || q.s.key, q.s.data));
+		}
+		const segment = el(408125543, el(357149030, uint(2807729, 1e6), text(19840, "MAX COOKING"), text(22337, "MAX COOKING"), float(17545, Math.max(ms(end(V)), A ? ms(end(A)) : 0))), el(374648427, ...tracks), ...clusters.map((c) => el(524531317, uint(231, c.t), ...c.parts)));
+		return concat([el(440786851, uint(17030, 1), uint(17143, 1), uint(17138, 4), uint(17139, 8), text(17026, "webm"), uint(17031, 4), uint(17029, 2)), segment]);
+	}
+	// src/ui/clip/recorder.js
+	var VW = 1280;
+	var VH = 720;
+	var FPS = 30;
+	var KEEP = 1e7;
+	var us = () => Math.round(performance.now() * 1e3);
+	var VIDEO = [
+		{
+			codec: "avc1.4d0028",
+			box: "mp4"
+		},
+		{
+			codec: "avc1.42e01f",
+			box: "mp4"
+		},
+		{
+			codec: "vp8",
+			box: "webm"
+		},
+		{
+			codec: "vp09.00.10.08",
+			box: "webm"
+		}
+	];
+	var AUDIO = {
+		mp4: ["mp4a.40.2", "opus"],
+		webm: ["opus"]
+	};
+	var hasCodecs = () => typeof VideoEncoder === "function" && typeof VideoFrame === "function" && typeof isSecureContext !== "undefined" && isSecureContext;
+	var hasRecorder = () => typeof MediaRecorder === "function" && typeof HTMLCanvasElement !== "undefined" && !!HTMLCanvasElement.prototype.captureStream;
+	function recorder() {
+		let way = null, cv = null, sc = null, sx = null, venc = null, aenc = null, buf = null, vcfg = null, acfg = null, box = "mp4";
+		let adesc = null, audioTry = 0, off = 0, pausedAt = null, lastCap = -1e9, frames = 0, nextKey = 0, toCard = null, holding = false, shift = 0, mr = null, audio = null, probe = null;
+		const stats = {
+			frames: 0,
+			dropped: 0,
+			ms: 0,
+			worst: 0
+		};
+		/** Which codecs this browser has; asked once, before the first shift. */
+		async function choose() {
+			if (!hasCodecs()) return hasRecorder() ? "recorder" : "still";
+			for (const v of VIDEO) try {
+				const c = {
+					codec: v.codec,
+					width: VW,
+					height: VH,
+					bitrate: 4e6,
+					framerate: FPS,
+					latencyMode: "realtime"
+				};
+				if (v.box === "mp4") c.avc = { format: "avc" };
+				if ((await VideoEncoder.isConfigSupported(c)).supported) {
+					vcfg = c;
+					box = v.box;
+					break;
+				}
+			} catch (e) {}
+			if (!vcfg) return hasRecorder() ? "recorder" : "still";
+			return "codecs";
+		}
+		async function chooseAudio(rate, ch) {
+			if (typeof AudioEncoder !== "function") return null;
+			for (const codec of AUDIO[box]) {
+				const c = {
+					codec,
+					sampleRate: rate,
+					numberOfChannels: ch,
+					bitrate: 128e3
+				};
+				try {
+					if ((await AudioEncoder.isConfigSupported(c)).supported) return c;
+				} catch (e) {}
+			}
+			return null;
+		}
+		function startVideo() {
+			buf = ring$1(KEEP);
+			let desc = null;
+			venc = new VideoEncoder({
+				output: (chunk, meta) => {
+					if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = new Uint8Array(meta.decoderConfig.description.buffer || meta.decoderConfig.description).slice();
+					const data = new Uint8Array(chunk.byteLength);
+					chunk.copyTo(data);
+					const c = {
+						t: chunk.timestamp,
+						d: chunk.duration || 1e6 / FPS,
+						key: chunk.type === "key",
+						data
+					};
+					if (toCard) toCard.push(c);
+					else buf.video(c);
+				},
+				error: (e) => {
+					console.warn("[clip] video encoder stopped:", e.message);
+					venc = null;
+				}
+			});
+			venc.configure(vcfg);
+			venc.desc = () => desc;
+			sc = document.createElement("canvas");
+			sc.width = VW;
+			sc.height = VH;
+			sx = sc.getContext("2d", { alpha: false });
+		}
+		/** Game audio: the mix's last node also feeds a MediaStream, read frame by frame and encoded beside the video. */
+		async function startAudio() {
+			const A = window.MAX && window.MAX.audio, ac = A && A.context, out = A && A.output;
+			if (typeof MediaStreamTrackProcessor !== "function") {
+				audioTry = 1e400;
+				return;
+			}
+			if (!ac || !out || !ac.createMediaStreamDestination || audio) return;
+			const ch = 2;
+			acfg = await chooseAudio(ac.sampleRate, ch);
+			if (!acfg) {
+				audioTry = 1e400;
+				return;
+			}
+			if (way !== "codecs" || audio) return;
+			const dest = ac.createMediaStreamDestination();
+			dest.channelCount = ch;
+			out.connect(dest);
+			const track = dest.stream.getAudioTracks()[0], reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
+			aenc = new AudioEncoder({
+				output: (chunk, meta) => {
+					if (meta && meta.decoderConfig && meta.decoderConfig.description) adesc = new Uint8Array(meta.decoderConfig.description.buffer || meta.decoderConfig.description).slice();
+					const data = new Uint8Array(chunk.byteLength);
+					chunk.copyTo(data);
+					if (!toCard && buf) buf.audio({
+						t: chunk.timestamp,
+						d: chunk.duration || 2e4,
+						key: true,
+						data
+					});
+				},
+				error: (e) => {
+					console.warn("[clip] audio encoder stopped:", e.message);
+					aenc = null;
+				}
+			});
+			aenc.configure(acfg);
+			audio = {
+				dest,
+				out,
+				track,
+				reader,
+				t: null,
+				rate: ac.sampleRate
+			};
+			(async () => {
+				for (;;) {
+					let r;
+					try {
+						r = await reader.read();
+					} catch (e) {
+						return;
+					}
+					if (r.done) return;
+					const ad = r.value;
+					try {
+						if (!aenc || holding || !live()) {
+							audio && (audio.t = null);
+							continue;
+						}
+						const n = ad.numberOfFrames, nc = Math.min(ch, ad.numberOfChannels), now = clock(), len = Math.round(n / ad.sampleRate * 1e6);
+						if (audio.t == null || Math.abs(audio.t + len - now) > 12e4) audio.t = now - len;
+						const data = new Float32Array(n * ch);
+						for (let i = 0; i < ch; i++) ad.copyTo(data.subarray(i * n, (i + 1) * n), {
+							planeIndex: Math.min(i, nc - 1),
+							format: "f32-planar"
+						});
+						const f = new AudioData({
+							format: "f32-planar",
+							sampleRate: ad.sampleRate,
+							numberOfFrames: n,
+							numberOfChannels: ch,
+							timestamp: audio.t,
+							data
+						});
+						audio.t += len;
+						aenc.encode(f);
+						f.close();
+					} catch (e) {} finally {
+						ad.close();
+					}
+				}
+			})();
+		}
+		let live = () => false;
+		/** Called every animation frame while armed. Cheap when it is not a capture frame. */
+		/** The recording clock: page time minus the time nothing was live (a pause, a scene), so 10 s means 10 s of cooking. */
+		const clock = () => us() - off + shift;
+		function frame(now) {
+			if (holding || !live()) {
+				if (pausedAt == null) pausedAt = now;
+				return;
+			}
+			if (pausedAt != null) {
+				off += Math.max(0, now - pausedAt - 1e3 / FPS) * 1e3;
+				pausedAt = null;
+			}
+			if (way === "codecs" && !audio && now - audioTry > 2e3) {
+				audioTry = now;
+				startAudio().catch(() => {});
+			}
+			if (!venc) {
+				if (way !== "codecs" && now - lastCap > 500) {
+					lastCap = now;
+					if (!sc) {
+						sc = document.createElement("canvas");
+						sc.width = VW / 2;
+						sc.height = VH / 2;
+						sx = sc.getContext("2d", { alpha: false });
+					}
+					sx.drawImage(cv, 0, 0, sc.width, sc.height);
+				}
+				return;
+			}
+			const fps = window.MAX && window.MAX.view && window.MAX.view.level > 0 ? 20 : FPS;
+			if (now - lastCap < 1e3 / fps - 4) return;
+			if (venc.encodeQueueSize > 3) {
+				stats.dropped++;
+				return;
+			}
+			const t0 = performance.now();
+			lastCap = now;
+			sx.drawImage(cv, 0, 0, VW, VH);
+			const t = clock(), key = t >= nextKey;
+			if (key) nextKey = t + 1e6;
+			const vf = new VideoFrame(sc, {
+				timestamp: t,
+				duration: Math.round(1e6 / FPS)
+			});
+			venc.encode(vf, { keyFrame: key });
+			vf.close();
+			const ms = performance.now() - t0;
+			stats.frames++;
+			stats.ms += (ms - stats.ms) * .05;
+			if (ms > stats.worst) stats.worst = ms;
+			frames++;
+		}
+		/** The last 10 s plus the end card, as a file. */
+		async function saveCodecs(card) {
+			holding = true;
+			try {
+				await venc.flush();
+				if (aenc) await aenc.flush().catch(() => {});
+				const clip = buf.take(KEEP);
+				if (!clip || clip.video.length < 2) return null;
+				let end = [];
+				if (card) {
+					toCard = [];
+					const end1 = document.createElement("canvas");
+					end1.width = VW;
+					end1.height = VH;
+					end1.getContext("2d").drawImage(card, 0, 0, VW, VH);
+					const t = clock();
+					for (const [dt, key] of [[0, true], [19e5, false]]) {
+						const vf = new VideoFrame(end1, {
+							timestamp: t + dt,
+							duration: 1e5
+						});
+						venc.encode(vf, { keyFrame: key });
+						vf.close();
+					}
+					await venc.flush();
+					end = toCard;
+					toCard = null;
+					shift += 21e5;
+					nextKey = 0;
+					const last = clip.video[clip.video.length - 1], z = last.t + last.d;
+					end.forEach((c, i) => {
+						c.t = z + (i ? 19e5 : 0);
+						c.d = i ? 1e5 : 19e5;
+					});
+				}
+				const video = {
+					codec: vcfg.codec,
+					width: VW,
+					height: VH,
+					description: venc.desc(),
+					samples: clip.video.concat(end)
+				};
+				const aud = aenc && clip.audio.length ? {
+					codec: acfg.codec,
+					sampleRate: acfg.sampleRate,
+					channels: acfg.numberOfChannels,
+					bitrate: acfg.bitrate,
+					preSkip: 312,
+					description: acfg.codec === "opus" ? opusHead(acfg.numberOfChannels, acfg.sampleRate) : adesc,
+					samples: clip.audio
+				} : null;
+				const bytes = box === "mp4" ? mp4({
+					video,
+					audio: aud
+				}) : webm({
+					video,
+					audio: aud
+				});
+				return {
+					blob: new Blob([bytes], { type: box === "mp4" ? "video/mp4" : "video/webm" }),
+					ext: box,
+					seconds: (clip.video[clip.video.length - 1].t + clip.video[clip.video.length - 1].d) / 1e6,
+					card: end.length ? 2 : 0,
+					audio: !!aud
+				};
+			} finally {
+				toCard = null;
+				holding = false;
+			}
+		}
+		function startRecorder() {
+			const stream = cv.captureStream(FPS), A = window.MAX && window.MAX.audio;
+			try {
+				if (A && A.context && A.output) {
+					const d = A.context.createMediaStreamDestination();
+					A.output.connect(d);
+					stream.addTrack(d.stream.getAudioTracks()[0]);
+					mr = { dest: d };
+				}
+			} catch (e) {}
+			const type = [
+				"video/mp4",
+				"video/webm;codecs=vp8,opus",
+				"video/webm"
+			].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+			const make = () => {
+				const r = {
+					parts: [],
+					since: performance.now(),
+					rec: new MediaRecorder(stream, type ? {
+						mimeType: type,
+						videoBitsPerSecond: 4e6
+					} : {})
+				};
+				r.rec.ondataavailable = (e) => {
+					if (e.data && e.data.size) r.parts.push(e.data);
+				};
+				r.rec.start(1e3);
+				return r;
+			};
+			mr = Object.assign(mr || {}, {
+				stream,
+				make,
+				type: type || "video/webm",
+				pair: [make(), null],
+				timer: null
+			});
+			mr.timer = setInterval(() => {
+				const now = performance.now();
+				if (!mr.pair[1] && mr.pair[0] && now - mr.pair[0].since > 1e4) mr.pair[1] = make();
+				mr.pair.forEach((r, i) => {
+					if (r && now - r.since > 2e4) {
+						r.rec.stop();
+						mr.pair[i] = make();
+					}
+				});
+			}, 500);
+		}
+		async function saveRecorder() {
+			const r = mr.pair.filter(Boolean).sort((a, b) => a.since - b.since)[0];
+			if (!r) return null;
+			const secs = (performance.now() - r.since) / 1e3;
+			await new Promise((ok) => {
+				r.rec.onstop = ok;
+				r.rec.stop();
+			});
+			mr.pair[mr.pair.indexOf(r)] = mr.make();
+			const ext = /mp4/.test(mr.type) ? "mp4" : "webm";
+			return {
+				blob: new Blob(r.parts, { type: mr.type.split(";")[0] }),
+				ext,
+				seconds: secs,
+				audio: !!mr.dest
+			};
+		}
+		return {
+			stats,
+			get way() {
+				return way;
+			},
+			get seconds() {
+				return buf ? buf.seconds : mr ? (performance.now() - Math.min(...mr.pair.filter(Boolean).map((r) => r.since))) / 1e3 : 0;
+			},
+			get bytes() {
+				return buf ? buf.bytes : 0;
+			},
+			get snapshot() {
+				return sc;
+			},
+			/** Starts recording the canvas while live() is true. Resolves to the way it records ('codecs', 'recorder') or null. */
+			async arm(canvas, isLive) {
+				cv = canvas;
+				live = isLive;
+				if (probe == null) probe = await choose();
+				way = probe;
+				if (way === "codecs") {
+					startVideo();
+					audioTry = performance.now();
+					startAudio().catch(() => {});
+				} else if (way === "recorder") startRecorder();
+				return way;
+			},
+			frame,
+			/** Lets go of everything: encoders, streams, the buffer. */
+			disarm() {
+				live = () => false;
+				const v = venc, a = aenc;
+				venc = aenc = null;
+				buf = null;
+				sc = sx = null;
+				toCard = null;
+				holding = false;
+				try {
+					if (v && v.state !== "closed") v.close();
+				} catch (e) {}
+				try {
+					if (a && a.state !== "closed") a.close();
+				} catch (e) {}
+				if (audio) {
+					try {
+						audio.reader.cancel();
+						audio.track.stop();
+						audio.out.disconnect(audio.dest);
+					} catch (e) {}
+					audio = null;
+				}
+				if (mr) {
+					clearInterval(mr.timer);
+					for (const r of mr.pair) if (r && r.rec.state !== "inactive") r.rec.stop();
+					if (mr.dest) try {
+						window.MAX.audio.output.disconnect(mr.dest);
+					} catch (e) {}
+					for (const t of mr.stream.getVideoTracks()) t.stop();
+					mr = null;
+				}
+				way = null;
+				frames = 0;
+			},
+			/** Resolves to { blob, ext, seconds, audio } or null when there is nothing yet. card: a canvas shown for 2 s at the end. */
+			async save(card) {
+				if (way === "codecs" && venc && buf) return saveCodecs(card);
+				if (way === "recorder" && mr) return saveRecorder();
+				return null;
+			}
+		};
+	}
+	// src/ui/clip/captions.js
+	var LINES$3 = {
+		fire: [
+			"Everything is under control. Mostly.",
+			"The smoke alarm is just applause",
+			"Chef? More like controlled burn",
+			"POV: you said \"one more second\" again"
+		],
+		max: [
+			"Nobody: / Me, waiting for MAX!!!:",
+			"They said pull it at GOOD. I did not pull it at GOOD.",
+			"Patience is a flavour",
+			"Tell me you cook greedy without telling me you cook greedy"
+		],
+		streak: [
+			"Combo so long it needs a passport",
+			"Streak? I live here now",
+			"Main character energy, x5"
+		],
+		boss: [
+			"Fed the boss. Boss is now my fan.",
+			"Giant customer, giant tip energy",
+			"Big appetite. Bigger chef."
+		],
+		bossLost: ["The boss is still hungry. So am I. For revenge.", "Round one goes to the tummy"],
+		lost: [
+			"Customer service, but make it chaos",
+			"Some customers simply had to go",
+			"Rate my kitchen. Wrong answers only."
+		],
+		taco: ["TACO TIME waits for no one", "The golden taco chose me"],
+		duo: ["Two chefs, one brain cell, zero regrets", "Co-op? More like co-OOPS"],
+		good: [
+			"Chef's kiss, but louder",
+			"Me: one more shift. Also me, at 3 a.m.:",
+			"Main course. Main character.",
+			"This kitchen runs on vibes and MAX"
+		],
+		rough: [
+			"It's fine. The kitchen is fine.",
+			"Learning experience: medium-rare",
+			"Next shift is the one. Trust."
+		]
+	};
+	var hash = (n) => {
+		let h = Math.imul((n | 0) ^ 0x5bd1e995, 0x9e3779b1);
+		h ^= h >>> 15;
+		return h >>> 0;
+	};
+	function caption(s) {
+		const st = s && s.stats || {}, n = (k) => +st[k] || 0;
+		const pool = s.boss ? s.won ? LINES$3.boss : LINES$3.bossLost : n("burnt") >= 3 ? LINES$3.fire : n("dish_max") >= 3 ? LINES$3.max : n("bestCombo") >= 8 ? LINES$3.streak : s.taco ? LINES$3.taco : n("lost") >= 3 ? LINES$3.lost : s.players === 2 ? LINES$3.duo : s.won || n("served") >= 3 ? LINES$3.good : LINES$3.rough;
+		return pool[hash((s.score || 0) + n("served") * 131 + n("burnt") * 17) % pool.length];
+	}
+	Object.values(LINES$3).flat();
+	// src/ui/clip/card.js
+	var CW = 1280;
+	var CH = 720;
+	function card(info, still) {
+		const MAX = window.MAX, { C, OUT, WORLDS, txt, para, rr, panel, at, star, rays } = MAX.ui.kit;
+		const cv = document.createElement("canvas");
+		cv.width = CW;
+		cv.height = CH;
+		const c = cv.getContext("2d");
+		const w = WORLDS[info.world || 0] || WORLDS[0], line = caption(info);
+		c.save();
+		c.scale(CW / 1600, CH / 900);
+		rays(c, w.a, w.b, 1180, 520);
+		c.restore();
+		at(c, 410, 372, -.035, 1, () => {
+			rr(c, -352, -198, 728, 460, 10, "rgba(30,8,36,.45)");
+			rr(c, -364, -214, 728, 460, 10, "#fffaf0", 5);
+			if (still) c.drawImage(still, -344, -194, 688, 387);
+			else rr(c, -344, -194, 688, 387, 4, "#3a1f48");
+			c.lineWidth = 3;
+			c.strokeStyle = OUT;
+			c.strokeRect(-344, -194, 688, 387);
+			const where = info.endless ? "ENDLESS, WAVE " + (info.wave || 1) : info.boss ? "BOSS: " + w.name : w.name + "  " + ((info.world || 0) + 1) + "-" + ((info.shift || 0) + 1);
+			txt(c, where, 0, 220, 26, {
+				body: true,
+				fill: OUT,
+				max: 660
+			});
+		});
+		at(c, 410, 92, -.02, 1, () => {
+			panel(c, -380, -66, 760, 132, "#fff", {
+				r: 20,
+				drop: 8
+			});
+			const parts = line.split(" / ");
+			if (parts.length === 2) {
+				txt(c, parts[0], -350, -22, 34, {
+					fill: OUT,
+					lw: 0,
+					align: "left",
+					max: 700
+				});
+				txt(c, parts[1], -350, 24, 34, {
+					fill: C.pink,
+					lw: 0,
+					align: "left",
+					max: 700
+				});
+			} else para(c, line, 0, 0, 40, 700, {
+				body: false,
+				fill: OUT,
+				lw: 0,
+				lines: 2,
+				middle: true,
+				lh: 1.08
+			});
+		});
+		const ids = (info.chefs && info.chefs.length ? info.chefs : [0]).slice(0, info.players === 2 ? 2 : 1), mood = info.won === false ? "sad" : "happy";
+		ids.forEach((k, i) => {
+			const ch = MAX.CHEFS && MAX.CHEFS[k] || { key: "max" }, x = ids.length === 2 ? i ? 1180 : 960 : 1070, s = ids.length === 2 ? .72 : .86;
+			at(c, x, ids.length === 2 ? 600 : 640, 0, s, () => {
+				if (i === 1) c.scale(-1, 1);
+				if (MAX.vn && MAX.vn.person) MAX.vn.person(c, ch.key, {
+					t: 2,
+					mood,
+					talk: 0
+				});
+			});
+		});
+		at(c, 1050, 578, .03, 1, () => {
+			panel(c, -190, -62, 380, 124, C.cream, {
+				r: 24,
+				drop: 10
+			});
+			txt(c, "SCORE", 0, -34, 22, {
+				fill: C.orange,
+				max: 330
+			});
+			txt(c, Math.round(info.score || 0).toLocaleString(), 0, 14, 62, {
+				fill: C.yellow,
+				max: 340
+			});
+			if (info.stars != null) for (let i = 0; i < 3; i++) at(c, -150 + i * 46, -70, -.1, 1, () => star(c, 0, 0, 22, i < info.stars ? C.yellow : "#d9c7b0", 5));
+		});
+		const who = ids.map((k) => (MAX.CHEFS && MAX.CHEFS[k] || { name: "MAX" }).name).join(" + ");
+		at(c, 1050, 672, .03, 1, () => {
+			rr(c, -170, -24, 340, 48, 14, OUT);
+			txt(c, "CHEF " + who, 0, 1, 26, {
+				fill: "#fff",
+				lw: 0,
+				max: 310
+			});
+		});
+		at(c, 1140, 74, .04, 1, () => {
+			rr(c, -126, -44, 252, 88, 18, C.purple, 6, OUT);
+			txt(c, "MAX", 0, -12, 40, {
+				fill: C.yellow,
+				max: 220
+			});
+			txt(c, "COOKING", 0, 24, 28, {
+				fill: "#fff",
+				max: 220
+			});
+		});
+		txt(c, "free, open source, in your browser", 1140, 136, 18, {
+			body: true,
+			fill: "#fff",
+			max: 260
+		});
+		return cv;
+	}
+	// src/ui/clip/index.js
+	var MAX = window.MAX;
+	var ui = MAX.ui;
+	if (ui && ui.kit && typeof document !== "undefined") install();
+	function install() {
+		const K = ui.kit, { C, SCREENS, txt, rr, at, backOut, sfx } = K, R = recorder(), q = typeof location !== "undefined" ? location.search : "";
+		let armed = false, gen = 0, raf = 0, busy = false, flash = null, padWas = false;
+		const forced = /[?&]clips=1/.test(q);
+		const off = () => /[?&]clips=0/.test(q) || MAX.save && MAX.save.get("settings").clips === false;
+		const bots = () => !forced && (ui.demo || !!(MAX.bot && MAX.bot.active));
+		const under = () => (ui.back || []).includes("pause");
+		/** Screens that keep the buffer: the kitchen itself, its pause menu (and what that opens), and the results. */
+		const keeps = () => !ui.screen || ui.screen === "pause" || ui.screen === "results" || under();
+		const live = () => !ui.screen && !K.wiping() && !!MAX.game && MAX.game.mode !== "pause" && !(MAX.vn && MAX.vn.active) && !(MAX.modes && MAX.modes.running) && !document.hidden;
+		function tick(now) {
+			if (!armed) {
+				raf = 0;
+				return;
+			}
+			raf = requestAnimationFrame(tick);
+			if (!keeps()) {
+				disarm();
+				return;
+			}
+			R.frame(now);
+			pad();
+		}
+		async function arm() {
+			disarm();
+			if (off() || bots()) return;
+			const my = ++gen, cv = document.getElementById("game");
+			if (!cv) return;
+			armed = true;
+			const way = await R.arm(cv, live).catch(() => null);
+			if (my !== gen) return;
+			if (!way) {
+				armed = false;
+				R.disarm();
+				return;
+			}
+			if (!raf) raf = requestAnimationFrame(tick);
+		}
+		function disarm() {
+			gen++;
+			if (armed || R.way) R.disarm();
+			armed = false;
+		}
+		const stamp = () => {
+			const d = /* @__PURE__ */ new Date(), p = (n) => String(n).padStart(2, "0");
+			return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+		};
+		function download(blob, name) {
+			const url = URL.createObjectURL(blob), a = document.createElement("a");
+			a.href = url;
+			a.download = name;
+			a.style.display = "none";
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 6e4);
+		}
+		/** What the card says: from the results when they are up, otherwise the shift as it is now. */
+		function info() {
+			const g = MAX.game || {}, d = ui.screen === "results" ? ui.data : null, st = d && d.stats || g.stats || {};
+			return {
+				score: d ? d.score : g.score,
+				stars: d && !d.endless ? d.starsN : null,
+				won: d && !d.endless ? d.starsN > 0 : null,
+				boss: !!g.boss,
+				world: g.world,
+				shift: g.shift,
+				endless: !!g.endless,
+				wave: g.wave,
+				players: g.players,
+				chefs: (g.chefs || []).map((h) => h.cook != null ? h.cook : h.id),
+				stats: st,
+				taco: (st.tacos || 0) > 0
+			};
+		}
+		async function save() {
+			if (busy) return;
+			if (!armed) {
+				if (ui.screen === "results") toastNo();
+				return;
+			}
+			busy = true;
+			flash = {
+				t: 0,
+				busy: true
+			};
+			sfx("stamp");
+			try {
+				const pic = card(info(), R.snapshot), name = "max-cooking-" + stamp();
+				const clip = await R.save(pic).catch((e) => {
+					console.warn("[clip]", e && e.message);
+					return null;
+				});
+				const png = await new Promise((ok) => pic.toBlob(ok, "image/png"));
+				if (clip) download(clip.blob, name + "-clip." + clip.ext);
+				if (png) download(png, name + "-card.png");
+				MAX.clip.last = {
+					video: clip ? name + "-clip." + clip.ext : null,
+					card: name + "-card.png",
+					seconds: clip ? +clip.seconds.toFixed(2) : 0,
+					audio: !!(clip && clip.audio),
+					bytes: clip ? clip.blob.size : 0
+				};
+				flash = {
+					t: 0,
+					pic,
+					ok: !!clip,
+					secs: clip ? Math.round(clip.seconds) : 0
+				};
+				MAX.emit && MAX.emit("clip", { ok: !!clip });
+			} finally {
+				busy = false;
+				if (flash && flash.busy) flash = null;
+			}
+		}
+		const toastNo = () => {
+			flash = {
+				t: 0,
+				none: true
+			};
+		};
+		addEventListener("keydown", (e) => {
+			if (e.code !== "KeyC" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+			if (ui.screen === "results" && ui.data.name && !ui.data.saved) return;
+			if (MAX.vn && MAX.vn.active || MAX.modes && MAX.modes.running) return;
+			save();
+		});
+		function pad() {
+			const l = navigator.getGamepads ? navigator.getGamepads() : [];
+			let down = false;
+			for (const p of l) if (p && p.connected && p.buttons[8] && p.buttons[8].pressed) down = true;
+			if (down && !padWas) save();
+			padWas = down;
+		}
+		const baseDraw = ui.draw;
+		ui.draw = function(c) {
+			baseDraw.apply(this, arguments);
+			if (flash) drawFlash(c);
+		};
+		/** A polaroid of the card in the bottom left corner, away from the pass and the tickets, for three seconds. */
+		function drawFlash(c) {
+			const f = flash, life = f.busy ? 99 : f.none ? 2 : 3.2, now = performance.now();
+			if (f.at == null) f.at = now;
+			f.t = (now - f.at) / 1e3;
+			if (f.t > life) {
+				flash = null;
+				return;
+			}
+			const k = backOut(f.t / .3), out = Math.max(0, (f.t - life + .35) / .35);
+			at(c, 138, 800 + out * 240, -.05, Math.max(.01, k) * .82, () => {
+				if (f.pic) {
+					rr(c, -128, -96, 256, 166, 8, "#fffaf0", 5);
+					c.drawImage(f.pic, -118, -86, 236, 133);
+				}
+				const s = f.busy ? "SAVING CLIP..." : f.none ? "NO CLIP HERE" : f.ok ? "CLIP SAVED! " + f.secs + " s" : "CARD SAVED!";
+				const sub = f.busy ? "one moment" : f.none ? "clips record in a shift" : f.ok ? "in your Downloads" : "this browser cannot film";
+				at(c, 0, f.pic ? 78 : 0, .04, 1, () => {
+					rr(c, -134, -32, 268, 64, 14, f.none ? C.grey : C.pink, 4);
+					txt(c, s, 0, -9, 24, { max: 244 });
+					txt(c, sub, 0, 17, 17, {
+						body: true,
+						fill: "#fff",
+						max: 244
+					});
+				});
+			});
+		}
+		const baseResults = SCREENS.results;
+		if (baseResults) SCREENS.results = function(c) {
+			baseResults.apply(this, arguments);
+			const d = ui.data;
+			if (!armed || d.name && !d.saved) return;
+			const when = K.tallyEnd ? K.tallyEnd() - .3 : 3.3, k = backOut((ui.age - when) / .35);
+			if (k <= 0) return;
+			const R0 = 50, X = 62, Y = 62, s = K.hit("clip", 12, 12, 100, 116, { fn: save }), on = K.focus() === "clip";
+			at(c, X, Y, -.1 + s.f * -.06, k * (1 + s.f * .08 - s.p * .08), () => {
+				c.beginPath();
+				c.arc(4, 7, 54, 0, Math.PI * 2);
+				c.fillStyle = "rgba(30,8,36,.45)";
+				c.fill();
+				c.beginPath();
+				c.arc(0, 0, R0, 0, Math.PI * 2);
+				c.fillStyle = "#fff";
+				c.fill();
+				c.lineWidth = 5;
+				c.strokeStyle = K.OUT;
+				c.stroke();
+				c.beginPath();
+				c.arc(0, 0, 41, 0, Math.PI * 2);
+				c.fillStyle = on ? C.yellow : C.pink;
+				c.fill();
+				c.beginPath();
+				c.arc(0, -22, 7, 0, Math.PI * 2);
+				c.fillStyle = on ? C.red : "#fff";
+				c.fill();
+				txt(c, "CLIP IT", 0, 4, 21, { max: 74 });
+				K.keycap(c, "C", 0, 48, 30);
+			});
+		};
+		MAX.on("shiftstart", () => {
+			if (!MAX.headless) arm();
+		});
+		MAX.clip = {
+			save,
+			card: (i) => card(Object.assign(info(), i), R.snapshot),
+			stats: R.stats,
+			last: null,
+			get on() {
+				return armed && (R.way === "codecs" || R.way === "recorder");
+			},
+			get way() {
+				return R.way;
+			},
+			get seconds() {
+				return R.seconds;
+			},
+			get bytes() {
+				return R.bytes;
+			}
+		};
+	}
 	// src/app/bot.js
 	(function() {
 		"use strict";
@@ -97669,7 +98862,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			x: HER.x + hd.x * HER.z,
 			y: HER.y + (hd.y + 110 * hd.s) * HER.z
 		});
-		for (const l of labels()) text(c, ...l);
+		for (const l of labels()) text$1(c, ...l);
 		countdown(c, g);
 		edges(c, g);
 		bigWords(c, g);
