@@ -6,7 +6,7 @@ import * as G from './gl.js';
 import * as Wk from '../overworld/walk.js';
 import { kitchen, bubble, helpArrow, BASE } from '../overworld/art.js';
 import { drawHud, prompt, bust, crate, drawStreet } from '../overworld/street.js';
-import { PROPS, propArt, SKY } from './props.js';
+import { PROPS, propArt, SKY, POKE } from './props.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
@@ -43,6 +43,9 @@ function town() {
   b.ground(D.x0, 446, D.x1, 580, '#f3dcc0', 0.2); b.ground(D.x0, 580, D.x1, 592, '#c98f74', 0.4); b.ground(D.x0, 592, D.x1, 668, '#a87686', 0.3); b.ground(D.x0, 668, D.x1, 678, '#c98f74', 0.4);
   b.ground(D.x0, 678, D.x1, 1900, '#7fcf5a', 0.2); // the park
   for (let x = D.x0; x < D.x1; x += 70) b.ground(x, 446, x + 3, 580, '#e2c4a6', 0.5); // paving lines
+  // five districts: each kitchen's block of pavement has its own colour and its own kerb
+  const PAVE = ['#ffd6e0', '#d9ccff', '#ffe0b8', '#e3f0c8', '#d6e6ff'], KERB = ['#ff8fb0', '#8a6cff', '#ff9a4a', '#8ccf5a', '#6f9cff'];
+  for (let w = 0; w < 5; w++) { const x0 = w ? (KX[w - 1] + KX[w]) / 2 : D.x0, x1 = w < 4 ? (KX[w] + KX[w + 1]) / 2 : D.x1; b.ground(x0 + 4, 300, x1 - 4, 576, PAVE[w], 0.3); b.box(x0 + 4, 0, 574, x1 - 4, 5, 584, KERB[w]); for (let x = x0 + 40; x < x1 - 20; x += 70) b.ground(x, 446, x + 3, 574, KERB[w], 0.5); }
   for (let x = D.x0 + 20; x < D.x1; x += 120) b.ground(x, 627, x + 60, 633, '#fff3c4', 0.5); // the lane's dashes
   // depth behind each kitchen's paper front
   const H = [150, 236, 150, 128, 0], W = [128, 112, 132, 104, 0], COL = ['#e04a6a', '#45209a', '#c84c12', '#e8dcc8', '#c9c9e0'];
@@ -172,11 +175,27 @@ function render(c, S, t, dt) {
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
     if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, { sx: 0.85, board: true }); continue; }
+    if (o.p.poke != null) { drawPoke(o.p, t); continue; }
     const p = o.p, bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3), talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
     const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1;
     cut(personTex(p), p.x, p.y, p.stroller ? 150 : 170, p.stroller ? 156 : 177, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
   c.drawImage(R.cv, 0, 0, 1600, 900);
+}
+/** A district's silly thing, and what it does when poked (k: seconds since). */
+function drawPoke(p, t) {
+  const q = POKE[p.poke], k = p.said == null ? 9 : p.said, a = Math.max(0, 1 - k / 1.2), tx = cutTex('poke/' + q.kind, q.w, q.h, q.draw), still = reduced();
+  const o = { board: true, ry: facing(p.x, p.y), lift: 0, sx: 1, rz: 0 };
+  if (!still && a > 0) {
+    if (q.kind === 'shake') o.sx = Math.cos(k * 18); // spins like a top
+    if (q.kind === 'cat') o.rz = Math.sin(k * 30) * 0.25 * a;
+    if (q.kind === 'pinata') o.rz = Math.sin(k * 9) * 0.6 * a;
+    if (q.kind === 'pot') { o.lift = Math.abs(Math.sin(k * 14)) * 30 * a; o.sx = 1 + Math.sin(k * 28) * 0.08 * a; }
+    if (q.kind === 'rocket') o.lift = Math.sin(Math.min(1, k / 1.2) * Math.PI) * 320;
+  } else if (!still && q.kind === 'cat') o.rz = Math.sin(t * 4) * 0.06; // it never stops waving
+  cut(tx, p.x, p.y, q.w * 0.7, q.h * 0.7, o);
+  if (p.said != null && !p.burst) { p.burst = true; const s = project(p.x, p.y, q.h * 0.45); if (MAX.fx && s.w > 0) MAX.fx.burst(q.kind === 'pinata' ? 'confetti' : 'stars', s.x, s.y, { n: 36 }); K.sfx('trick'); }
+  if (p.said == null) p.burst = false;
 }
 /** Cardboard standees spin round when somebody talks to them and when a passer-by turns back: 1 -> -1 -> 1 across the width. */
 const spins = new Map();
@@ -204,7 +223,7 @@ function overlay(c, S, t) {
   for (const p of Wk.STOPS) { const s = project(p.x, p.y), id = 'st' + p.w + p.s; if (s.w <= 0) continue; const sz = clamp(60000 / s.w, 30, 110); hit(id, s.x - sz, s.y - sz * 0.55, sz * 2, sz * 1.1, { fn: () => S.goStop(p) }); if (focusId === id) hover = p; }
   for (const p of S.crowd) { const a = project(p.x, p.y), b = project(p.x, p.y, p.stroller ? 140 : 170); if (a.w <= 0) continue; const w = Math.max(40, (a.y - b.y) * 0.6); hit('p_' + p.id, a.x - w / 2, b.y, w, a.y - b.y, { fn: () => S.goPerson(p) }); }
   for (const p of S.crowd) {
-    const top = project(p.x, p.y, p.stroller ? 150 : p.shade ? 95 : 185); if (top.w <= 0 || top.x < -200 || top.x > 1800) continue;
+    const top = project(p.x, p.y, p.poke != null ? POKE[p.poke].h * 0.7 + 10 : p.stroller ? 150 : p.shade ? 95 : 185); if (top.w <= 0 || top.x < -200 || top.x > 1800) continue;
     if (p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - me.x, (p.y - me.y) * 1.6) < 150;
     if (p.said != null && p.line) bubble(c, p.line, top.x, top.y - 6, 22, { max: 460, k: backOut(p.said / 0.25) });
@@ -212,7 +231,7 @@ function overlay(c, S, t) {
   }
   const ask = S.crowd.find((q) => q.block);
   if (!S.hop) { const a = ask ? project(ask.x, ask.y, 215) : project(n.x, n.y, n.s === 2 ? 110 : 60); if (a.w > 0) helpArrow(c, a.x, a.y, t, !ask && P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
-  if (!S.hop && !K.wiping()) { const h = project(me.x, me.y, 150); prompt(c, S, t, h.x, h.y); }
+  if (!S.hop && !K.wiping()) { const h = project(me.x, me.y + 40, 0); prompt(c, S, t, h.x, h.y + 22); } // under his feet: speech bubbles live up top
   return hover;
 }
 
@@ -226,6 +245,7 @@ function render3d(c, S) {
   const hover = overlay(c, S, t); drawHud(c, S, hover);
 }
 if (MAX.overworld && !off() && !MAX.headless) {
+  MAX.overworld.people.push(() => (R ? POKE.map((q, w) => ({ id: 'poke-' + q.kind, poke: w, x: q.x, y: q.y, r: 44, lines: q.lines })) : null));
   MAX.overworld.renderer = render3d;
   MAX.overworld.screenOf = (x, y, h = 0) => (R ? project(x, y, h) : { x, y: y - h });
   Object.defineProperty(MAX.overworld, 'three', { get: () => !!R });
