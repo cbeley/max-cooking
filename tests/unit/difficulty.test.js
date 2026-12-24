@@ -32,7 +32,8 @@ describe('difficulty', () => {
     expect(on('banana').g.difficulty).toBe('chill');
   });
   test.each(others)('%s: customer patience follows the table', (d) => {
-    expect(on(d).S.patienceFor('smash') / on('cook').S.patienceFor('smash')).toBeCloseTo(TABLE[d].patience, 5);
+    const rush = (x) => TABLE[x].rush || 1; // MAX-061: COOK and MAX customers in world 1 wait less (opened on world 0 here)
+    expect(on(d).S.patienceFor('smash') / on('cook').S.patienceFor('smash')).toBeCloseTo((TABLE[d].patience * rush(d)) / rush('cook'), 5);
   });
   test.each(others)('%s: every doneness stage lasts as long as the table says, cooking time does not change', (d) => {
     const time = (dd) => {

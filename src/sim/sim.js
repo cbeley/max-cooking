@@ -10,6 +10,7 @@
   const TAP = 0.22, HOLD = 0.34, BUF = 0.16; // grab: shorter than TAP is a tap, longer winds up a throw (HOLD when it just placed something); early presses wait BUF
   const BEAT = 0.42, CHEF_R = 25, FLAMMABLE = { counter: 1, board: 1, pan: 1, pot: 1, grill: 1, fryer: 1, oven: 1 };
   // patience / win (seconds in each doneness stage) / fire (spread) / boss (appetite) / score are multipliers.
+  // rush (MAX-061): x patience of customers in normal shifts on top of patience in world 1 (easing to x1 by world 5), so the first minute on COOK and MAX has something at stake.
   // noLose (chill): customers sigh and order again instead of leaving, a finished shift is always worth a star, and bosses have no clock.
   // Chill reaches MAX sooner and holds it far longer, so waiting for MAX is exciting and safe.
   // story (MAX-116): for reading the story. One-minute shifts, at most two simple orders at once, food that takes ages to burn,
@@ -18,8 +19,8 @@
   const DIFFICULTY = {
     story: { patience: 2.6, win: { good: 0.7, perfect: 0.7, max: 9 }, fire: 0, boss: 0.45, score: 1, spawn: 0.8, noLose: true, story: { duration: 60, cook: 1.6, orders: 2, tier: 2, meter: 2, autoMax: 1.2, hungry: { from: 25, every: 10, bite: 0.35 } } },
     chill: { patience: 1.7, win: { good: 0.7, perfect: 0.7, max: 4.5 }, fire: 0, boss: 0.6, score: 1, spawn: 1.1, noLose: true },
-    cook: { patience: 1, win: { good: 1, perfect: 1, max: 1 }, fire: 1, boss: 1, score: 1, spawn: 1 },
-    max: { patience: 0.8, win: { good: 0.85, perfect: 0.85, max: 0.85 }, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95 },
+    cook: { patience: 1, win: { good: 1, perfect: 1, max: 1 }, fire: 1, boss: 1, score: 1, spawn: 1, rush: 0.55 },
+    max: { patience: 0.8, win: { good: 0.85, perfect: 0.85, max: 0.85 }, fire: 1.6, boss: 1.25, score: 1.5, spawn: 0.95, rush: 0.55 },
   }, EASIEST_FIRST = ['story', 'chill', 'cook', 'max'];
   const BOSS_CLOCK = 31; // with noLose the boss clock stops here: above every last-seconds alarm, so nothing ever says hurry
   const VERB = { pan: 'FRY IT', pot: 'BOIL IT', grill: 'GRILL IT', fryer: 'DEEP-FRY IT', oven: 'BAKE IT', chopped: 'CHOP IT' };
@@ -591,7 +592,24 @@
     let i = (rnd() * g.bag.length) | 0; for (let k = 0; k < 4 && live(g.bag[i]) > 0; k++) i = (i + 1) % g.bag.length;
     return g.bag.splice(i, 1)[0];
   }
-  function patienceFor(id) { return MAX.RECIPES[id].time * g.level.patience * (g.players === 1 ? 1.25 : 1) * g.mods.patience * g.diff.patience * (g.endless ? Math.max(0.55, Math.pow(0.965, g.wave - 1)) : 1); }
+  /** MAX-061: rush in world 1, easing to none by world 5, where patience is already tight (the early levels are generous on purpose). */
+  const rushOf = (d) => (d.rush && !g.boss && !g.endless ? d.rush + ((1 - d.rush) * Math.min(4, g.world || 0)) / 4 : 1);
+  /**
+   * MAX-083: the star goals of this shift. STORY (dishes) and CHILL use the level's goals as they are.
+   * MAX: the 2nd and 3rd star ask 3% more per upgrade carried (at most +30%), so a drafted build has to be used. (On COOK the
+   * average bot scores no more with upgrades than without, so COOK's goals stay as they are.)
+   * MAX: its score counts x1.5, so the 2nd and 3rd star ask x1.5; the 3rd also asks MAX3[world][shift] more: what an expert MAX run in
+   * that kitchen really scores (the expert bot's 60th percentile over 20 runs, divided by 1.5x the goal, rounded down; never below 1),
+   * so 3 stars on MAX come to fewer than half of an expert's shifts (DESIGN.md). Bosses are won by feeding them: 1. The 1st star never moves.
+   */
+  const MAX3 = [[3, 2.7, 1], [4, 3, 1], [2.6, 1.4, 1], [3.3, 1.5, 1], [1, 1.1, 1]];
+  function goalsFor(base) {
+    if (g.endless || !(g.difficulty === 'cook' || g.difficulty === 'max')) return base;
+    const n = (g.upgrades || []).filter((id) => MAX.UPGRADES && MAX.UPGRADES[id]).length, mx = g.difficulty === 'max', up = mx ? 1 + Math.min(0.3, 0.03 * n) : 1;
+    return base.map((v, i) => (i === 0 ? v : Math.round((v * up * (mx ? 1.5 : 1) * (mx && i === 2 ? (MAX3[g.world] && MAX3[g.world][g.shift]) || 1 : 1)) / 50) * 50));
+  }
+  MAX.goalsFor = goalsFor;
+  function patienceFor(id) { return MAX.RECIPES[id].time * g.level.patience * (g.players === 1 ? 1.25 : 1) * g.mods.patience * g.diff.patience * rushOf(g.diff) /* MAX-061: COOK and MAX customers in normal shifts mean it */ * (g.endless ? Math.max(0.55, Math.pow(0.965, g.wave - 1)) : 1); }
   /** DOUBLE DARE: from the second kitchen on, some customers pay x3 for an all-MAX plate. */
   const dareOk = (id) => (g.endless || g.world > 0 || g.shift > 0) && MAX.RECIPES[id].parts.some((k) => !/\.(raw|chopped)$/.test(k));
   function spawnCustomer() {
@@ -602,6 +620,9 @@
     g.customers.push(c); MAX.emit('customer_in', { x, y: 200, recipe: c.recipe || c.order, uid: c.uid, dare: c.dare, special: c.special || null });
   }
   const SIGHS = ['*SIGH* SAME AGAIN, PLEASE', '*SIGH* I LIVE HERE NOW', '*SIGH* NO RUSH. I BROUGHT A BOOK', '*SIGH* MY TUMMY IS SINGING'];
+  /** MAX-061: on COOK and MAX a customer at half patience says so, once (the renderer makes them hop). Nothing changes but the warning. */
+  const HUFFS = ['TICK TOCK!', 'HELLO? FOOD?', 'ANY DAY NOW...', 'MY STOMACH IS TALKING', 'IS THE CHEF ON BREAK?'];
+  function huff(c) { c.huff = 1; say(HUFFS[c.uid % HUFFS.length], c.x, 236, '#ffd28a'); MAX.emit('impatient', { x: c.x, y: 210, uid: c.uid, recipe: c.recipe }); }
   /** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
   function reorder(c) {
     c.sighs = (c.sighs || 0) + 1; c.patienceLeft = c.maxPatience; c.patience = c.mood = 1; g.stats.sighs++;
@@ -617,7 +638,7 @@
       c.t += dt; const k = c.special && MAX.regulars ? MAX.regulars.step(g, c, dt) : 1; // how fast a regular's patience drains
       if (c.boss) { if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } } continue; }
       if (c.state === 'enter') { c.x = approach(c.x, c.tx, 430 * dt); c.walk += dt * 10; active++; if (c.x === c.tx) c.state = 'wait'; }
-      else if (c.state === 'wait') { active++; if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
+      else if (c.state === 'wait') { active++; if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patience < 0.5 && !c.huff && !g.diff.noLose && !c.special) huff(c); if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
       else if (c.state === 'eat') { c.eatT += dt; c.eat = Math.min(1, c.eatT / 0.25); if (c.eatT > 1.1 && !(c.special && MAX.regulars && MAX.regulars.eaten(g, c))) { c.state = 'leave'; c.eat = 0; } }
       else { const out = c.tx < 800 ? -90 : 1690; c.x = approach(c.x, out, (c.state === 'angry' ? 380 : 300) * dt); c.walk += dt * 10; if (c.x === out) g.customers.splice(g.customers.indexOf(c), 1); }
     }
@@ -639,7 +660,7 @@
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
     g.stations = lv.stations; g.grid = lv.grid; { const ps = lv.stations.filter((s) => s.type === 'pass'); g.passX = ps.reduce((a, s) => a + s.x, 0) / (ps.length || 1); } for (const s of g.stations) if (s.type === 'extinguisher') s.item = { uid: uid++, kind: 'ext' };
     const cooks = MAX.cleanChefs(opts.chefs, g.players); g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y, cooks[i]));
-    g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
+    g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime; g.stars = goalsFor(lv.stars); g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
     g.dishes = []; g.goalEnd = 0; g.dishGoal = g.diff.story && !g.endless ? (lv.boss ? MAX.dishGoal.bossNeed(Math.max(0.05, g.bossHp)) : MAX.dishGoal.N) : 0; // MAX-144
@@ -661,7 +682,7 @@
     const d = DIFFICULTY[id], was = g.diff; if (!d || !was || g.over || EASIEST_FIRST.indexOf(id) >= EASIEST_FIRST.indexOf(g.difficulty)) return false;
     g.difficulty = id; g.diff = d;
     if (d.story && !g.endless && !g.dishGoal) { g.dishGoal = g.boss ? MAX.dishGoal.bossNeed(g.boss.hp) : MAX.dishGoal.N; g.dishes = []; } // the clock stops here; three more dishes
-    for (const c of g.customers) { c.patienceLeft *= d.patience / was.patience; c.maxPatience *= d.patience / was.patience; }
+    const k = (d.patience * rushOf(d)) / (was.patience * rushOf(was)); for (const c of g.customers) { c.patienceLeft *= k; c.maxPatience *= k; } g.stars = goalsFor(g.level.stars); // MAX-061/083: an easier mode's patience and goals
     if (g.boss) { g.boss.hpMax *= d.boss / was.boss; g.boss.hpLeft *= d.boss / was.boss; }
     MAX.emit('difficulty', { difficulty: id }); return true;
   };

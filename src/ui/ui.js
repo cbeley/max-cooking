@@ -214,7 +214,7 @@
   function rankName(list, d, g) {
     const tm = MAX.FLAVOR && MAX.FLAVOR.tokenMaxxer; if (tm && ((d.stats && d.stats.maxModes) || 0) >= tm.maxModes && (d.stars || 0) >= tm.stars) return tm.name; // MAX-124
     if (!list || !list.length) return ['DISHWASHER', 'LINE COOK', 'SOUS CHEF', 'MAX CHEF'][d.stars || 0];
-    const goal = (g.stars && g.stars[2]) || 1, i = clamp(Math.floor(((d.score || 0) / goal) * (list.length - 1) * 0.85), 0, list.length - 1), r = list[i]; return typeof r === 'object' ? r.name || r.title : r;
+    const goal = (g.stars && g.stars[2]) || 1, top = g.endless ? list.length - 1 : Math.min(list.length - 1, 5 + (g.world || 0) * 2 + (g.shift || 0)), i = clamp(Math.floor(((d.score || 0) / goal) * (list.length - 1) * 0.85), 0, top), r = list[i]; // MAX-061: the big names wait for the later kitchens (1-1 tops out at Sizzle Sergeant, GOD OF MAX from 5-2) return typeof r === 'object' ? r.name || r.title : r;
   }
 
   // ================= UPDATE + INPUT =================
