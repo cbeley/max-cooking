@@ -67,7 +67,7 @@ function intro(c, g) {
 export function draw(c, g) {
   const sh = g.shake; c.save(); if (sh) c.translate(sin(g.t * 83) * sh * 0.5, cos(g.t * 97) * sh * 0.5);
   backdrop(c, g); people(c, g); pan(c, g); bar(c, g); order(c, g); drawBits(c, g); drawPops(c, g);
-  if (g.st === 'full') { shout(c, 'FULL!!!', 600, 560, 170, g.stT - 0.1, '#ffd42e'); }
+  if (g.st === 'full' && g.phase !== 'stamp') shout(c, 'FULL!!!', 630, 330, 150, g.stT - 0.1, '#ffd42e'); // above the pan, clear of both faces and her last word
   c.restore(); if (g.flash > 0) { c.globalAlpha = g.flash * 0.6; c.fillStyle = '#fffaf0'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } hud(c, g); intro(c, g);
   if (g.result) { const r = g.result, q = r.bites.length ? r.bites.map((b) => b.toUpperCase()).join(' + ') : 'no bites'; stamp(c, g, r.rank, (r.maxes ? r.maxes + ' x MAX!!!  ' : '') + q, r.won ? '#2fae4a' : '#ff3b3b'); }
 }

@@ -30,7 +30,7 @@ function rematch(who, stage, then) {
   open(w, { rival: true }, (r) => {
     const how = !r ? 'skip' : r.won ? 'win' : 'lose', b = story.book(); b.duels[who] = how; MAX.save.commit(); MAX.emit('showdown', { world: w, rival: true, result: r });
     const said = line(((MAX.STORY.duels || {})[who] || {})[how]); if (!said) { K.go(null, null, then); return; }
-    K.go(null, null, () => { ui.show('scene'); vn.play([said], Object.assign({}, stage, { goal: null, hold: true }), () => then()); });
+    K.go(null, null, () => { ui.show('scene'); vn.play([said], Object.assign({}, stage, { key: 'duel-' + who, goal: null, hold: true }), () => then()); }); // the line has its own key, so the scene before it is not counted twice
   });
 }
 MAX.showdown = { open, finisher, rematch, BOSS };
