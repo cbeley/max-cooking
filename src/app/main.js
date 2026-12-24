@@ -67,6 +67,7 @@ import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the st
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
+import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';

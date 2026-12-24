@@ -34,7 +34,7 @@ describe('the concert', () => {
   });
   test('a sharp player brings all six on before the blackout; a slow one on STORY still brings most', () => {
     const sharp = run({ help: false }, player(0.01)), slow = run({ help: true }, player(0.07, 4)), slowCook = run({ help: false }, player(0.07, 4));
-    console.log('concert sharp COOK', sharp.result, '\nslow STORY', slow.result, '\nslow COOK', slowCook.result);
+    const full = (g) => Object.values(g.joinT).map((t) => (t / 60 * g.bpm / 4).toFixed(0)).join(' '); console.log('concert: sharp COOK', sharp.result.rank, 'band complete at bar', full(sharp), '| slow STORY earned', slow.result.earned, slow.result.rank, '| slow COOK earned', slowCook.result.earned, slowCook.result.rank, 'at bars', full(slowCook), '| slow STORY at bars', full(slow));
     expect(sharp.result.won).toBe(true); expect(sharp.result.rank).toBe('ENCORE! ENCORE!');
     expect(slow.result.earned).toBeGreaterThanOrEqual(4); expect(slow.result.earned).toBeGreaterThanOrEqual(slowCook.result.earned);
   });

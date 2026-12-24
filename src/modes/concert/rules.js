@@ -9,8 +9,11 @@ export const ORDER = ['hangry', 'umami', 'mise', 'midnight', 'flambe', 'encora']
 export const COL = { hangry: '#1f6fd6', umami: '#2f7a4b', mise: '#8bbf3a', midnight: '#2b3470', flambe: '#ff6a1f', encora: '#d94fc0' };
 /** Seconds from the beat: MAX!!!, PERFECT, GOOD; later than GOOD up to `burnt` is a burnt plate. STORY and CHILL are wider. */
 export const WIN = { help: { max: 0.085, perfect: 0.14, good: 0.21, burnt: 0.34 }, hard: { max: 0.055, perfect: 0.1, good: 0.16, burnt: 0.3 } };
-/** MAX!!! plates it takes to bring the next woman on stage (on STORY and CHILL a PERFECT counts too). */
-export const NEED = { help: 2, hard: 3 };
+/** Plates it takes to bring the next woman on stage; later ones take more. */
+export const NEED = { help: 3, hard: 5 };
+export const needOf = (g) => (g.help ? NEED.help + Math.floor(g.band.length / 2) : NEED.hard + g.band.length);
+/** What a plate is worth towards the next woman: a MAX!!! a whole one, a PERFECT half (STORY and CHILL: a PERFECT whole, a GOOD half). */
+const CREDIT = { help: { max: 1, perfect: 1, good: 0.5 }, hard: { max: 1, perfect: 0.5, good: 0 } };
 export const POINTS = { max: 100, perfect: 60, good: 30 };
 export const LINES = {
   hangry: 'DRUMS! I HAVE HAD LUNCH!', umami: 'I was here the whole time.', mise: 'Keys: ready. As planned.', midnight: 'Lights low, gorgeous. Voices up.',
@@ -38,7 +41,7 @@ export function newGame(o = {}) {
 /** Seconds between the song now and a beat (positive: the beat has passed). */
 const late = (g, b) => (g.pos - b) * 60 / g.bpm;
 export function shout(g, who, text) { g.says = { who, text }; g.sayT = 0; }
-function join(g, who, earned) { if (g.band.includes(who)) return; g.band.push(who); g.joinT[who] = g.t; g.fed = 0; if (earned) { g.earned++; g.score += 250; } shout(g, who, LINES[who]); burst(g, 800, 420, 40, ['#ffd42e', '#ff6f9a', '#fff']); }
+function join(g, who, earned) { if (g.band.includes(who)) return; g.band.push(who); g.joinT[who] = g.t; g.fed = 0; g.need = needOf(g); if (earned) { g.earned++; g.score += 250; } shout(g, who, LINES[who]); burst(g, 800, 420, 40, ['#ffd42e', '#ff6f9a', '#fff']); }
 
 /** One press of the button. Judges the earliest plate that is close enough; too early is a fumble, too late burns it. */
 export function act(g, k, down) {
@@ -52,7 +55,7 @@ export function act(g, k, down) {
   if (q === 'max') g.maxes++; else if (q === 'perfect') g.perfects++; else g.goods++;
   pop(g, q === 'max' ? 'MAX!!!' : q === 'perfect' ? 'PERFECT' : 'GOOD', 300, 690, q === 'max' ? '#ffd42e' : q === 'perfect' ? '#ff6f9a' : '#8ee53f', q === 'max' ? 64 : 46);
   const next = ORDER[g.band.length]; g.served.push({ to: next || ORDER[Math.floor(g.rng() * ORDER.length)], t: 0, q });
-  if (next && g.pos < g.dark[0] && (q === 'max' || (g.help && q === 'perfect')) && ++g.fed >= g.need) join(g, next, true);
+  if (next && g.pos < g.dark[0] && (g.fed += CREDIT[g.help ? 'help' : 'hard'][q]) >= g.need - 1e-9) join(g, next, true);
 }
 
 export function tick(g, dt) {
