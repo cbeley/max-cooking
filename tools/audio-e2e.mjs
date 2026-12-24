@@ -1,7 +1,9 @@
 // Plays the REAL game with real key presses through a whole evening and listens to every bus on the audio thread, at several device sample rates:
 // title, map, shift, MAX MODE, TACO TIME, last seconds, results, pause, mute, sound taken away by the browser, boss, boss defeat, results. Then the jukebox page.
-// usage: node tools/audio-e2e.mjs [--rates 44100,48000,96000] [--no-jukebox] ; exit 1 on a wrong track, silence, a gap, clipping, NaN or any console error.
+// usage: node tools/audio-e2e.mjs [--rates 44100,48000,96000] [--no-jukebox] [--press-only: just time first press to title music, one rate at a time is the fair way] ; exit 1 on a wrong track, silence, a gap, clipping, NaN or any console error.
 import { open, tap, take, rms, peak, gap, loud } from './music-tap.mjs';
+// A sound server left running in the container (PulseAudio with a null sink) delays the start of sound by about 300 ms: measure without it (MAX-111).
+if (process.platform === 'linux') process.env.PULSE_SERVER = 'unix:/nonexistent';
 const i = process.argv.indexOf('--rates'), rates = (i > 0 ? process.argv[i + 1] : '44100,48000,96000').split(',').map(Number);
 async function game(rate) {
   const out = [], bad = [], say = (s) => out.push(s), fail = (s) => { bad.push(s); say('  FAIL ' + s); };
@@ -18,13 +20,29 @@ async function game(rate) {
     if (!(m > .01)) err.push('music is silent'); if (want.mute ? o > .0005 : !(o > .02)) err.push(want.mute ? 'mute leaks' : 'output is silent'); if (!(p < .97)) err.push('output peak ' + p); if (hot > .002) err.push(`output clips (${(hot * 100).toFixed(2)}% of samples)`); if (g > (want.gap || .5)) err.push(`gap of ${g.toFixed(2)} s`);
     say(`${err.length ? 'FAIL' : 'ok  '} ${rate} ${name.padEnd(22)} ${String(st.track).padEnd(8)} music ${loud(M, rate).toFixed(1).padStart(6)}  sfx ${loud(S, rate).toFixed(1).padStart(6)}  out ${(o > .0005 ? loud(O, rate) : -99).toFixed(1).padStart(6)} LUFS  peak ${p.toFixed(2)}  longest gap ${g.toFixed(2)} s`); err.forEach((e) => fail(name + ': ' + e)); return { m: loud(M, rate), o: loud(O, rate) };
   };
-  await zz(1200); await pg.keyboard.press('ArrowDown'); await zz(700);
+  // The first screen is the splash: the browser keeps the sound off until a press, and that one press must start the title song within about 100 ms.
+  await zz(1200);
+  const pre = await ev(() => ({ splash: MAX.splash && MAX.splash.state, ctx: MAX.audio.context && MAX.audio.context.state, track: MAX.music.track }));
+  if (pre.splash !== 'wait' || pre.ctx !== 'suspended') fail('before the first press: expected the splash waiting and sound suspended, got ' + JSON.stringify(pre)); await tap(pg); // recording from before the press, on the audio thread
+  await ev(() => { window.__press = null; addEventListener('keydown', (e) => { window.__press = window.__press || { stamp: e.timeStamp, now: performance.now() }; }, true); });
+  await pg.keyboard.press('Space'); await zz(1800);
+  { const [M, S, O] = await take(pg), at = (x, th) => { const i = x.findIndex((v) => Math.abs(v) > th); return i < 0 ? -1 : i / rate; }, tM = at(M, .003), tO = at(O, .002);
+    const k = await ev(() => { const a = MAX.audio.context.getOutputTimestamp(); return { ...window.__press, ctx: a.contextTime, perf: a.performanceTime, state: MAX.audio.context.state, splash: MAX.splash.state, track: MAX.music.track, how: MAX.splash.how }; });
+    // sample 0 is the first block rendered after the browser started the context (context time 0); output timestamps map context time to when it is heard
+    // 150 ms here. Hosted CI machines are slower and shared (162 ms measured on GitHub, MAX-111), so there the limit only catches music that is clearly late or missing.
+    const limit = process.env.CI ? 300 : 150;
+    const heard = tM < 0 ? NaN : k.perf + (tM - k.ctx) * 1000 - Math.min(k.stamp, k.now);
+    say(`${heard < limit ? 'ok  ' : 'FAIL'} ${rate} first press to title music: ${Number.isNaN(heard) ? 'never' : Math.round(heard) + ' ms'} until the music bus carries sound (first sound ${tM < 0 ? 'never' : Math.round(tM * 1000) + ' ms after the context started'}; output ${tO < 0 ? 'never' : Math.round(tO * 1000) + ' ms'}, it includes the stamp sound), splash ${k.splash}, track ${k.track}, by ${k.how}`);
+    if (!(heard < limit)) fail('title music did not become audible within ' + limit + ' ms of the first press: ' + heard); if (k.track !== 'title' || k.state !== 'running') fail('after the press: ' + JSON.stringify(k)); }
+  if (process.argv.includes('--press-only')) { await b.close(); return { out, bad }; }
+  await ev(() => { MAX.ui.go('title'); }); await zz(400); await pg.keyboard.press('ArrowDown'); await zz(700);
   if (await ev(() => MAX.audio.context && MAX.audio.context.sampleRate) !== rate) fail('context does not run at the asked rate');
   // Beat watch: a busy page may skip ticks, so the beat may move on by the time that really passed.
   await ev(() => { window.seen = {}; window.beats = []; const E = MAX.emit; MAX.emit = function (e, d) { seen[e] = (seen[e] || 0) + 1; return E.apply(this, arguments); }; let last = MAX.music.beat, at = performance.now(); setInterval(() => { const b = MAX.music.beat, t = performance.now(), due = (t - at) / 60000 * MAX.music.bpm; if (b < last - .3 || b > last + due + 1.3) beats.push({ from: last, to: b, track: MAX.music.track, ms: Math.round(t - at) }); if (t - at > 400) window.stall = Math.max(window.stall || 0, t - at); last = b; at = t; }, 30); });
-  await tap(pg); await hear('title', 2.5, { track: 'title' });
+  await hear('title', 2.5, { track: 'title' });
   await ev(() => MAX.ui.go('map')); await until('map music', () => MAX.music.track === 'map'); await zz(600); await hear('map', 3, { track: 'map' });
   // Into a shift by pressing Enter like a player.
+  await ev(() => { const b = MAX.save.get('story'); for (const k of MAX.STORY.order) b.seen[k] = 1; MAX.save.set('difficulty', 'chill'); MAX.save.commit(); }); // somebody who has seen the story: this test is about sound, tools/e2e.mjs plays the scenes. CHILL: a shift with a clock, for the last seconds (STORY has none, MAX-144)
   for (let k = 0; k < 8 && !(await ev(() => MAX.game.mode === 'play' && !MAX.ui.screen)); k++) { await pg.keyboard.press('Enter'); await zz(900); }
   if (!(await until('shift started from the map', () => MAX.game.mode === 'play' && !MAX.ui.screen, 3000))) await ev(() => { MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1 }); });
   await ev(() => MAX.bot.start()); await until('countdown over', () => !MAX.game.frozen); await hear('shift', 5, { track: 'diner', max: false, taco: false });
@@ -48,6 +66,13 @@ async function game(rate) {
   await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hpLeft = Math.min(g.boss.hpLeft, .5); } return window.seen.boss_defeat; }, 60000);
   await hear('boss defeated', 2.2, { gap: 1 }); await until('results after boss', () => MAX.music.track === 'results' && MAX.music.section, 12000); await zz(1000); await hear('results after boss', 3, { track: 'results', gap: 1.5 });
   await ev(() => MAX.ui.go('map')); await until('back on the map', () => MAX.music.track === 'map'); await zz(600); await hear('map again', 2, { track: 'map' });
+  // The reunion concert (MAX-071): its own song, started by a real Space press; first only the crowd and a whistled tune, then the whole band on the beat.
+  await ev(() => { MAX.ui.show('concert'); MAX.modes.running = MAX.modes.concert.start({ help: true, leave: () => { MAX.modes.running = null; } }); }); await zz(900); await pg.keyboard.press('Space');
+  await until('concert music', () => MAX.music.track === 'concert' && MAX.music.pos != null, 4000); await zz(4500); const c0 = await hear('concert, crowd only', 3, { track: 'concert' });
+  await ev(() => { const g = MAX.modes.running.g; for (const w of ['hangry', 'umami', 'mise', 'midnight', 'flambe', 'encora']) { g.band.push(w); g.joinT[w] = g.t; } }); await zz(700); const c1 = await hear('concert, whole band', 4, { track: 'concert' });
+  if (c0 && c1 && !(c1.m > c0.m + 2)) fail(`the band joining is not heard: crowd ${c0.m.toFixed(1)}, band ${c1.m.toFixed(1)} LUFS`);
+  const sync = await ev(() => MAX.modes.running.g.pos - MAX.music.pos); if (!(Math.abs(sync) < 0.1)) fail('the plates are off the music by ' + sync.toFixed(3) + ' beats'); else say(`     concert plates on the music within ${Math.abs(sync).toFixed(3)} beats`);
+  await pg.keyboard.press('Escape'); await until('concert closed', () => !MAX.modes.running, 3000); await ev(() => MAX.ui.go('map')); await until('map after the concert', () => MAX.music.track === 'map'); await zz(600); await hear('map after the concert', 2, { track: 'map' });
   const j = await ev(() => window.beats), stall = await ev(() => window.stall); if (stall) say(`     note: the page itself froze for up to ${Math.round(stall)} ms; the music bus kept playing`); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };
 }
 async function jukebox(rate) {

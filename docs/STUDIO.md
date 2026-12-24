@@ -20,6 +20,7 @@ These outrank older text anywhere in the repository. The integrator rejects bran
 7. Say plainly what is untested. Never tune a test or a bot to make a number look good.
 8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. Alcohol jokes stay cartoonish.
 9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
+10. Never pkill/killall browsers or node globally: other workers' tests share this machine. Stop only processes you started (keep their PIDs). (MAX-143)
 
 ## Commands
 The game itself needs none of this: double-click `index.html`. These are for development, after `./tools/setup.sh`.
@@ -31,7 +32,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 | `node tools/golden.mjs` | Does the game still play exactly as recorded? `--quick --against REF` per commit and `--full --against REF` per step during MAX-034. After a deliberate change of rules or numbers: `--update`, and say so in the commit. Never `--update` while code is being moved |
 | `npm run test:e2e` | Builds, then runs the browser tests, `tests/e2e/**/*.spec.js` (Playwright, from file://) |
 | `npm run check` | Everything that must pass before a merge |
-| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 3.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 24 steps must pass |
+| `node tools/e2e.mjs` | Plays the game with real keyboard, mouse and a fake gamepad, title to results, reload, 2 players. About 4.5 minutes, so it is **not** in `npm run check`. Run it before every release and at the end of each MAX-034 migration step. Add `--shot DIR` for screenshots, `--only NAME` for one step. All 40 steps must pass |
 
 - A filed but unfixed bug gets a `knownBug('MAX-000', ...)` test. It turns red the moment the bug is fixed: change it to `test(...)` and it guards the fix.
 - Add a script to the game by importing it in `src/app/main.js`. `index.html` is built: never edit it, and never commit it from a branch. On a branch, open `dist/max-cooking.html` (`npm run build`). The integrator rebuilds `index.html` on main with `node tools/build.mjs --release`.
@@ -40,6 +41,7 @@ The game itself needs none of this: double-click `index.html`. These are for dev
 - Versions are exact and locked. Vitest stays on 4.x while we use Node 20 (5.x needs Node 22). The build engineer owns `package.json` and the config files; ask before adding a dependency.
 - `.github/workflows/check.yml` runs the checks on GitHub. `pages.yml` publishes the built game and the tracker board to GitHub Pages on every push to main; it needs only the build and the browser tests to pass, so a red `check` does not stop a release.
 - Changes can also reach main on GitHub (the client's cloud agent merges pull requests there). The integrator fetches GitHub's main at the start of every ping and reviews it like any branch. No agent pushes.
+- The making-of page, `docs/making-of/index.html`: to add a moment, edit `docs/making-of/moments.json` only. GitHub publishes it from there. `node tools/making-of.mjs` refreshes the copy you open by double click (the release build does it too).
 - `node tools/media.mjs` takes every README picture again from the real game. Run it after art, story or menu changes, look at the results, then commit `docs/media`.
 
 ## Where things are
@@ -56,8 +58,9 @@ Client → **Manager** (the main session: priorities, decisions, talking to the 
 ## Fuel: never run dry (the client does not babysit us)
 `python3 tools/fuel.py` estimates how much of the 5-hour usage window we have burned, learned from the times we really hit the limit. It cannot see usage outside this project, so leave a margin.
 - **GREEN:** work. At most 5 workers at once; ten empty the tank in about 25 minutes.
-- **AMBER (55%):** start nothing new. Running workers finish the issue they are on.
-- **RED (75%):** the manager tells every worker to commit, write its tracker note and stop; updates HANDOFF.md; pushes; schedules the restart for just after the reset.
+- **AMBER (70%):** start nothing new. Running workers finish the issue they are on.
+- **RED (88%):** the manager tells every worker to commit, write its tracker note and stop; updates HANDOFF.md; pushes; schedules the restart for just after the reset.
+- When the client tells us their real usage meter, run `python3 tools/fuel.py --real N` (N in percent). The gauge learns the size of the tank from it (`tools/fuel-tank.json`).
 - The manager keeps `python3 tools/fuel.py --watch` running in the background (it ends, and so wakes the manager, when the colour gets worse), plus a background timer for the reset. Work then resumes without the client.
 - Workers commit at least every 10 to 15 minutes and keep their tracker note current, so that a sudden stop costs minutes.
 - Resuming an old worker re-reads its whole history. Past roughly 250k tokens of context, start a fresh worker from its notes instead.

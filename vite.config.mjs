@@ -1,4 +1,6 @@
 // Dev server (app.html) and one-file build of the game. Build with `npm run build` (tools/build.mjs), which also stamps the time and an id into the page.
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vite';
 
 const OUT = 'max-cooking.html';
@@ -50,12 +52,16 @@ function singleFile() {
         // These would end or confuse an inline script element.
         const bad = /.*(<\/script|<!--).*/i.exec(code);
         if (bad) this.error(`the code contains "${bad[1]}"; split the string so it can be inlined: ${bad[0].slice(0, 200)}`);
+        // The recorded instruments (1.6 MB of text) come in a second script after the game, so the title draws while they arrive (MAX-131).
+        const late = fs.readFileSync(path.join(import.meta.dirname, 'src/audio/samples.js'), 'utf8');
+        if (/<\/script|<!--/i.test(late)) this.error('src/audio/samples.js contains "</script" or "<!--"');
         const html = page.source
           .replace(/<script type="module"[^>]*><\/script>\n?/, '')
+          .replace(/<script src="[^"]*samples\.js" data-late[^>]*><\/script>(<!--.*?-->)?\n?/, '')
           .replace(/<!-- The development page.*?-->/, '<!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->')
           .replace('data-build="dev"', () => `data-build="${process.env.MAX_BUILD || ''}"`)
-          .replace('</body>', () => `<script>\n${code}</script>\n</body>`);
-        if (/<script[^>]*\ssrc=|<script type="module"|<link[^>]*\shref=/i.test(html.replace(code, ''))) this.error('the page still loads a separate file');
+          .replace('</body>', () => `<script>\n${code}</script>\n<script>\n${late}</script>\n</body>`);
+        if (/<script[^>]*\ssrc=|<script type="module"|<link[^>]*\shref=/i.test(html.replace(code, '').replace(late, ''))) this.error('the page still loads a separate file');
         for (const name of Object.keys(bundle)) delete bundle[name];
         this.emitFile({ type: 'asset', fileName: OUT, source: html });
         this.emitFile({ type: 'asset', fileName: OUT.replace('.html', '.js'), source: code });

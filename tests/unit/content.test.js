@@ -164,6 +164,8 @@ describe('words fit where they are shown', () => {
     ['tips', 110],
     ['newspaper', 70],
     ['ranks', 30],
+    ['doze', 40],
+    ['refreshed', 24],
   ];
   test.each(lists)('%s: at least 8 lines, no repeats, none over %i characters', (name, max) => {
     const a = [...FLAVOR[name]];
@@ -172,8 +174,9 @@ describe('words fit where they are shown', () => {
     a.forEach((s) => fits(s, max, name));
   });
   test('every list of lines in the game has a limit here', () => {
-    expect(Object.keys(FLAVOR).filter((k) => k !== 'bosses' && !lists.some(([n]) => n === k))).toEqual([]);
+    expect(Object.keys(FLAVOR).filter((k) => !['bosses', 'tokenMaxxer'].includes(k) && !lists.some(([n]) => n === k))).toEqual([]);
   });
+  test('the TOKEN MAXXER rank fits beside the others', () => fits(FLAVOR.tokenMaxxer.name, 30, 'tokenMaxxer'));
   test.each(worldIds)('the boss of %s has a name, an entrance, taunts and a last word', (w) => {
     const b = FLAVOR.bosses[w];
     fits(b.name, 30, 'name');
@@ -187,6 +190,7 @@ describe('words fit where they are shown', () => {
     expect(u.id).toBe(id);
     fits(u.name, 26, 'name');
     fits(u.desc, 100, 'description');
+    if (u.friend) { expect(u.rarity).toBe('friend'); expect(u.max, 'a friend perk is never drafted').toBe(0); return; } // src/sim/bonds.js
     expect(['common', 'rare', 'epic']).toContain(u.rarity);
     expect(u.max).toBeGreaterThanOrEqual(1);
   });

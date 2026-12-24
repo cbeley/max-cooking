@@ -1,5 +1,5 @@
 # MAX COOKING story bible (MAX-027)
-The script is `js/data/story.js` (format at the top of the file). This file says why. If they disagree, the script wins. Research: `docs/research/characters.md`.
+The script is `src/content/story.js` (format at the top of the file). This file says why. If they disagree, the script wins. Research: `docs/research/characters.md`.
 Read the script as a play: `node tools/validate-story.mjs --print all`
 
 ## Premise
@@ -61,23 +61,30 @@ Small, immaculate, beige, kind as a locked door. She founded Just Enough.
 ## The arc
 | Scene slot | 1 Diner | 2 Neon | 3 Inferno | 4 Volcano | 5 Orbit |
 |---|---|---|---|---|---|
-| x-1 before | Two geese | Bandit's home town | Rosa in disguise | The napkin swans | Minnie steals four knobs with a coat check ticket |
+| x-1 before | **The intro**: who, what is wrong, what to do, two geese | Bandit's home town | Rosa in disguise | The napkin swans | Minnie steals four knobs with a coat check ticket |
 | x-1 after | Ethel orders for two | Dennis wants to be asked | Sir Loin's quest | Gerald is real | **Encora confesses and leaves** |
 | x-2 before | Minnie's free biscuit | Colette's one-word review | La Cuchara | Minnie warns Encora | Nobody says "one more second" |
-| x-2 after | The five knobs | Bandit's secret, and a key | The Turn It Down Act | Baron's secret | **The plate by the door** |
+| x-2 after | That was Minnie Mum, and who has the knobs | Bandit's secret, and a key | The Turn It Down Act | Baron's secret | **The plate by the door** |
 | Boss | Brenda | Slurpquake | Scorchard | Nonna | Glorbulon, invited to eat the Great Stove |
 | After | Knob 1, the truck | Knob 2, Minnie on the radio | Knob 3, the sign is Gran's | Knob 4, Minnie was chef 41 | The finale |
 
 **Finale, in order:** `4-2-post` (the apology), `ending-second` (Minnie's one second), `ending-regulars`, `ending` (the first plate goes to the goddess who always comes second).
 **Endless hook:** DJ offered free seconds on galaxy radio. The queue goes twice round Saturn, Minnie hands out the tickets, and Encora has blessed the clock: the shift ends when nobody is hungry. So, never.
 
-## For whoever builds it (MAX-028)
+## How it plays (MAX-094)
+The stage is `src/ui/vn.js`, the director `src/ui/story.js`. Look at any scene: `index.html?scene=boss-1-in`. Pictures: `node tools/story-shots.mjs out-dir`. Whole campaign: `node tools/story-campaign.mjs`.
+- **The first twenty seconds:** PLAY on a fresh save goes straight into `intro`, then straight into shift 1-1. So the intro names the five knobs and Minnie Mum at once, and there is no scene `0-0-pre`. That Minnie is the polite lady with the biscuit is still a surprise, in `0-1-post`.
 - All four crew members appear in scenes whoever the player picked. The player's chef needs no special lines.
-- Boss shifts have no separate "pre" scene, so nobody reads two scenes back to back. `boss-N-down` plays before the results, `N-2-post` after.
-- "After" scenes assume a cleared shift. On a loss, play only a `lose` bark. They are always kind.
-- One press advances a line, one button skips the scene. Each scene plays by itself once, then can be replayed from the map. Tell the player nothing essential here: controls and rules stay in the how-to and tips.
-- Barks: at most one on screen, with a pause of several seconds; never during a boss warning unless it is the `boss_warn` bark. Encora can bark from world 1. Bosses only after they join, Minnie only after the ending.
-- Keep plain text readable with the sound off. The DJ's lower case and Glorbulon's capitals are deliberate; do not restyle them.
+- Never two scenes back to back: boss shifts have no "pre", `boss-N-down` plays before the results and `N-2-post` after them, and if a scene would follow another one directly the map comes in between. Only the finale runs on.
+- "After" scenes belong to a cleared shift. After a loss there is only a `lose` bark on the results screen. They are always kind.
+- One press finishes a line, the next one goes on; holding runs through; holding Esc skips. Every scene plays by itself once and can be watched again on the STORY screen. A save that is already further on can watch what it missed there.
+- After each scene a card says the goal in one line; the map always shows it ("Knob 2 of 5: feed DJ Slurpquake"). The wording is `goalAt` in `src/ui/story.js`.
+- **The dare (MAX-106):** once, on the map after 1-2, Encora challenges the player to a best of three in ONE MORE SECOND (`src/ui/dare.js`, words in `S.dare`). It can be refused or lost without any cost. Saves that have already met Brenda never see it; the title screen has the full duel for everybody.
+- Tell the player nothing about controls in a scene: that stays in the how-to and tips.
+- `endless` plays the first time Endless is opened **after the ending**. Endless opens earlier than that, but Minnie handing out tickets would give the ending away.
+- Stage directions in the script: `[look:apron]`, `[show:knobs]`, `[close]`. See the top of `src/content/story.js`.
+- Barks: at most one on screen, with a pause of several seconds; never during a boss warning unless it is the `boss_warn` bark. Encora barks from the intro, but not between `4-0-post` and `4-1-post`, when she has left. Bosses only after they join, Minnie and Glorbulon only after the ending. They stand in the left margin, and say nothing when a customer is ordering there. SETTINGS has a switch.
+- Keep plain text readable with the sound off. The DJ's lower case and Glorbulon's capitals are deliberate; do not restyle them. Other words in capitals are shown in pink.
 
 ## Art needed
 **New characters (2), full body about 120 tall, plus portrait:**
@@ -87,8 +94,11 @@ Small, immaculate, beige, kind as a locked door. She founded Just Enough.
 **Portrait moods:** neutral, happy, angry, sad, shocked, smug, tipsy, love. `tipsy` is used only by Encora. All eight for Encora; seven for the four crew; the rest only need the moods the script gives them, and the existing art can cover most with brows, mouth, tears and blush.
 **Props:** gravy boat, five stove knobs, the chipped blue-rim plate, beige biscuit, two geese, the Great Stove with its dial.
 
+## Choices and endings
+What the player decides, what it changes, and the eight endings (all built on the truth above): `docs/story/choices.md` (MAX-123). Option 1 of every choice is the script as it stands, so this bible still describes the canon road.
+
 ## Encora's old band
-The Five Courses, their manager and the reunion: `docs/story/pantheon.md`, `js/data/pantheon.js`. It happens around and after the campaign and changes nothing above.
+The Five Courses, their manager and the reunion: `docs/story/pantheon.md`, `src/content/pantheon.js`. It happens around and after the campaign and changes nothing above.
 
 ## House rules for new lines
 One idea per line. Under 60 characters if you can, never over 90 (barks 45). Plain ASCII, no real brands, no jokes that need a meme explained. The joke is never somebody's body, accent or poverty. Run `node tools/validate-story.mjs`.

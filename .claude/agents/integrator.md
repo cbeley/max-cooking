@@ -16,3 +16,5 @@ Handle one branch at a time:
 3. Run `tools/check-all.sh` (not needed when a merge touches only `docs/` or `tracker/`). If a visible thing changed, take a screenshot of the real game and look at it.
 4. Good: `node tools/tracker.mjs done ID --note ...`, remove the worktree and branch, commit the tracker and add a line to the HANDOFF.md status log. Bad: undo your own unpushed merge, then message the worker with exact failures and move on.
 Never push, never discard unmerged work, and leave the client's own files alone (for example next-promp.md). Report to the manager only for decisions, with a short summary when your queue is empty.
+
+Never pkill/killall browsers or node globally: other workers' tests share this machine. Stop only processes you started (keep their PIDs). (MAX-143)

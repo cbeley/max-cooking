@@ -6,36 +6,46 @@ const on = (difficulty, o) => openKitchen({ difficulty, ...o }),
   others = ['chill', 'max'];
 
 describe('difficulty', () => {
-  test('there are three: chill is kinder than cook, and max is harsher, in every way', () => {
-    expect(Object.keys(TABLE)).toEqual(['chill', 'cook', 'max']);
+  test('there are four: story below chill, chill is kinder than cook, and max is harsher, in every way', () => {
+    expect(Object.keys(TABLE)).toEqual(['story', 'chill', 'cook', 'max']);
+    const { story } = TABLE;
+    expect(story.noLose).toBe(true);
+    expect(story.patience).toBeGreaterThan(TABLE.chill.patience);
+    expect(story.win.max).toBeGreaterThan(TABLE.chill.win.max);
+    expect(story.boss).toBeLessThan(TABLE.chill.boss);
+    expect(story.fire).toBe(0);
     const { chill, cook, max } = TABLE;
-    for (const key of ['patience', 'win', 'spawn']) {
+    for (const key of ['patience', 'spawn']) {
       expect(chill[key], key).toBeGreaterThan(cook[key]);
       expect(cook[key], key).toBeGreaterThan(max[key]);
     }
+    expect(chill.win.max).toBeGreaterThan(cook.win.max);
+    for (const stage of ['good', 'perfect', 'max']) expect(cook.win[stage], stage).toBeGreaterThan(max.win[stage]);
+    expect([chill.noLose, cook.noLose, max.noLose].map(Boolean)).toEqual([true, false, false]);
     for (const key of ['fire', 'boss']) {
       expect(chill[key], key).toBeLessThan(cook[key]);
       expect(cook[key], key).toBeLessThan(max[key]);
     }
   });
-  test('cook is the default, also for nonsense', () => {
-    expect(openKitchen().g.difficulty).toBe('cook');
-    expect(on('banana').g.difficulty).toBe('cook');
+  test('chill is the default, also for nonsense', () => {
+    expect(on(undefined).g.difficulty).toBe('chill');
+    expect(on('banana').g.difficulty).toBe('chill');
   });
   test.each(others)('%s: customer patience follows the table', (d) => {
     expect(on(d).S.patienceFor('smash') / on('cook').S.patienceFor('smash')).toBeCloseTo(TABLE[d].patience, 5);
   });
-  test.each(others)('%s: cooking windows follow the table, cooking time does not change', (d) => {
+  test.each(others)('%s: every doneness stage lasts as long as the table says, cooking time does not change', (d) => {
     const time = (dd) => {
         const k = on(dd),
-          s = k.cook('grill', 'beef', 0),
-          cook = k.until(() => s.item.p >= 1);
-        return [cook, k.until(() => s.item.burnt)];
+          s = k.cook('grill', 'beef', 0);
+        return [1, 1.35, 1.6, 1.78].map((p) => k.until(() => s.item.p >= p));
       },
-      [c, w] = time(d),
-      [c0, w0] = time('cook');
-    expect(c).toBeCloseTo(c0, 1);
-    expect(w / w0).toBeCloseTo(TABLE[d].win, 1);
+      mine = time(d),
+      cook = time('cook');
+    expect(mine[0]).toBeCloseTo(cook[0], 1);
+    ['good', 'perfect', 'max'].forEach((stage, i) =>
+      expect(mine[i + 1] / cook[i + 1], stage).toBeCloseTo(TABLE[d].win[stage], 1),
+    );
   });
   test('chill: fire never spreads and dies out by itself', () => {
     const k = on('chill');
@@ -58,17 +68,6 @@ describe('difficulty', () => {
   });
   test.each(others)('%s: score follows the table', (d) => {
     expect(Math.abs(on(d).serve('smash', 'max') / on('cook').serve('smash', 'max') - TABLE[d].score)).toBeLessThan(0.1);
-  });
-  test('help arrows: always on chill, first two shifts on cook, never on max', () => {
-    const guide = (d, world, shift) => on(d, { world, shift }).g.guide;
-    expect([guide('chill', 0, 0), guide('chill', 4, 2)]).toEqual([true, true]);
-    expect([guide('cook', 0, 0), guide('cook', 0, 1), guide('cook', 0, 2), guide('cook', 1, 0)]).toEqual([
-      true,
-      true,
-      false,
-      false,
-    ]);
-    expect([guide('max', 0, 0), guide('max', 4, 2)]).toEqual([false, false]);
   });
   test('following the arrows takes a beginner from the crate to a served dish', () => {
     const k = openKitchen({ shift: 0, customers: true });
@@ -101,5 +100,144 @@ describe('difficulty', () => {
     k.MAX.nextStep(0);
     k.MAX.nextStep(1);
     expect(snap()).toBe(before);
+  });
+});
+
+describe('chill cannot be lost', () => {
+  const chill = (o) => on('chill', o);
+  test('an ordinary shift is worth at least one star, even when nothing was served; more must still be earned', () => {
+    for (const [score, stars] of [
+      [0, 1],
+      [(g) => g.stars[1], 2],
+      [(g) => g.stars[2], 3],
+    ]) {
+      const k = chill();
+      k.g.score = typeof score === 'function' ? score(k.g) : score;
+      k.g.timeLeft = 0.1;
+      k.run(1);
+      expect(k.events('shiftend')[0].stars).toBe(stars);
+    }
+  });
+  test('a customer who waits too long sighs and orders the same again: nobody leaves and the combo lives', () => {
+    const k = chill(),
+      c = k.customer('smash', { patienceLeft: 0.1 });
+    k.g.streak = 4;
+    k.run(1);
+    expect(c.state).toBe('wait');
+    expect(c.recipe).toBe('smash');
+    expect(c.patienceLeft).toBeGreaterThan(50);
+    expect(k.g.streak).toBe(4);
+    expect(k.g.stats).toMatchObject({ lost: 0, sighs: 1 });
+    expect(k.events('reorder')[0]).toMatchObject({ uid: c.uid, n: 1 });
+    expect(k.count('customer_lost') + k.count('combobreak')).toBe(0);
+  });
+  test('being quick still pays: no speed tip after a sigh', () => {
+    expect(chill().serve('smash', 'good', { sighs: 1 })).toBeLessThan(chill().serve('smash', 'good'));
+  });
+  test('endless stays open however slow you are', () => {
+    const k = chill({ endless: true, customers: true });
+    k.run(400);
+    expect(k.g.mode).toBe('play');
+    expect(k.g.lives).toBe(3);
+    expect(k.g.stats.sighs).toBeGreaterThan(3);
+  });
+  test('a boss has no time-out and no last-seconds alarm; it gets hungrier, and then every bite counts for more', () => {
+    const bite = (wait) => {
+        const k = chill({ shift: 2, customers: true });
+        k.run(wait);
+        expect(k.g.mode).toBe('play');
+        k.standAt('pass');
+        k.chef.stun = 0;
+        k.chef.item = k.dish(k.g.customers.find((c) => c.boss).recipe, 'good');
+        const price = k.MAX.RECIPES[k.chef.item.dish].price;
+        k.tap('grab');
+        return [k.events('boss_hit')[0].dmg / price, k];
+      },
+      [early] = bite(5),
+      [late, k] = bite(400);
+    expect(late).toBeGreaterThan(early * 2);
+    expect(k.count('boss_hungry')).toBeGreaterThan(5);
+    expect(k.count('tick')).toBe(0);
+    expect(k.g.stats.lost).toBe(0);
+    expect(k.g.boss.hp).toBeLessThan(1);
+  });
+  test('a hit never knocks the food out of your hands', () => {
+    const k = chill({ shift: 2 }),
+      item = (k.chef.item = k.food('bun'));
+    expect(k.S.stunChef(k.chef, 1, 0, 0)).toBe(true);
+    expect(k.chef.item).toBe(item);
+  });
+});
+
+describe('changing difficulty during a shift', () => {
+  test('easier starts at once and is fair to everybody already waiting', () => {
+    const k = on('cook', { shift: 2 });
+    k.run(6);
+    k.g.boss.hpLeft = k.g.boss.hpMax * 0.4;
+    k.g.boss.hp = 0.4;
+    const c = k.customer('smash', { patienceLeft: 10 });
+    expect(k.MAX.setDifficulty('chill')).toBe(true);
+    expect(k.g.difficulty).toBe('chill');
+    expect(c.patienceLeft).toBeCloseTo(17, 5);
+    expect(k.g.boss.hpLeft / k.g.boss.hpMax).toBeCloseTo(0.4, 5);
+    k.g.timeLeft = 0.5;
+    k.run(5);
+    expect(k.g.mode, 'the clock no longer ends it').toBe('play');
+  });
+  test('harder waits for the next shift, so a crown cannot be had by switching at the last second', () => {
+    const k = on('chill');
+    expect(k.MAX.setDifficulty('max')).toBe(false);
+    expect(k.MAX.setDifficulty('chill')).toBe(false);
+    expect(k.MAX.setDifficulty('banana')).toBe(false);
+    expect(k.g.difficulty).toBe('chill');
+  });
+  test('TAKE IT EASIER carries on where a boss was lost', () => {
+    const k = on('chill', { shift: 2, bossHp: 0.3 });
+    expect(k.g.boss.hp).toBeCloseTo(0.3, 5);
+    expect(k.g.boss.hpLeft / k.g.boss.hpMax).toBeCloseTo(0.3, 5);
+  });
+});
+
+// MAX-116: for a player who is here for the story. The proof that it is about a minute is in arrows.test.js.
+describe('STORY', () => {
+  test('the menu is paced on a one-minute shift (no clock since MAX-144: tests/unit/story-goal.test.js), and there are never more than two orders', () => {
+    const k = on('story', { customers: true });
+    expect(k.g.duration).toBe(60);
+    expect(on('story', { shift: 2 }).g.duration).toBeGreaterThan(60);
+    let most = 0;
+    for (let i = 0; i < 55; i++) {
+      k.run(1);
+      most = Math.max(most, k.g.customers.filter((c) => c.state === 'wait' || c.state === 'enter').length);
+    }
+    expect(most).toBe(2);
+  });
+  test('only the simple dishes are ordered, and the menu opens in the shorter time', () => {
+    const k = on('story', { world: 0, shift: 2 - 1, customers: true }),
+      seen = new Set();
+    k.MAX.on('customer_in', (d) => seen.add(d.recipe));
+    k.run(58);
+    for (const id of seen) expect(k.MAX.RECIPES[id].tier, id).toBeLessThanOrEqual(2);
+    expect(seen.size).toBeGreaterThan(1);
+  });
+  test('a full meter goes off by itself: every shift gets its MAX MODE', () => {
+    const k = on('story');
+    k.g.meter = 1;
+    k.run(2);
+    expect(k.count('maxstart')).toBe(1);
+    const c = on('chill');
+    c.g.meter = 1;
+    c.run(2);
+    expect(c.count('maxstart'), 'only in STORY').toBe(0);
+  });
+  test('the boss has no legendary dish to wait for', () => {
+    const k = on('story', { shift: 2 });
+    k.g.boss.hpLeft = k.g.boss.hpMax * 0.3;
+    k.g.boss.hp = 0.3;
+    k.run(20);
+    expect(k.count('boss_legend')).toBe(0);
+  });
+  test('any mode can step down to STORY mid-shift, and nothing steps down from it', () => {
+    expect(on('chill').MAX.setDifficulty('story')).toBe(true);
+    expect(on('story').MAX.setDifficulty('chill')).toBe(false);
   });
 });

@@ -1,9 +1,12 @@
 // Starts the game: imports every part, in the order the game has always loaded them. app.html loads this file in development;
 // `npm run build` bundles it into one file. Parts that still hang themselves on window.MAX need this exact order (docs/ARCHITECTURE.md).
+import '../core/save.js';
+import '../core/season.js'; // MAX CHRISTMAS: is it the season? (MAX-141)
 import '../art/core.js';
 import '../content/food.js';
 import '../content/flavor.js';
 import '../content/story.js';
+import '../content/regulars.js';
 import '../content/bonds.js';
 import '../content/pantheon.js';
 import '../art/foodA.js';
@@ -11,20 +14,75 @@ import '../art/foodB.js';
 import '../art/dishes.js';
 import '../art/stations.js';
 import '../art/people.js';
+import '../art/crew.js'; // Baron and Bandit in the kitchen, after people.js (MAX-085)
 import '../art/portraits.js';
+import '../art/encora/index.js'; // after portraits.js: adds the live Encora to the cast
+import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same way
+import '../art/cast/max/index.js';
+import '../art/cast/minnie/index.js';
+import '../art/cast/colette/index.js';
+import '../art/cast/bandit/index.js';
+import '../art/cast/baron/index.js';
+import '../art/cast/brenda/index.js';
+import '../art/cast/dj/index.js';
+import '../art/cast/scorchard/index.js';
+import '../art/cast/nonna/index.js';
+import '../art/cast/glorbulon/index.js';
+import '../art/cast/ethel/index.js';
+import '../art/cast/gerald/index.js';
+import '../art/cast/dennis/index.js';
+import '../art/cast/loin/index.js';
+import '../art/cast/mayor/index.js';
+import '../art/courses/midnight/index.js'; // the Five Courses, the band (MAX-070)
+import '../art/courses/umami/index.js';
+import '../art/courses/hangry/index.js';
+import '../art/courses/flambe/index.js';
+import '../art/courses/mise/index.js';
 import '../art/cast-memes.js';
 import '../art/scenery.js';
 import '../audio/audio.js';
 import '../audio/music.js';
 import '../sim/mods.js';
+import '../sim/chefs.js'; // who each player cooks as, and their perks (MAX-085)
 import '../sim/levels.js';
 import './input.js';
+import '../sim/goal.js'; // STORY's three dishes (MAX-144)
 import '../sim/sim.js';
+import '../sim/guide.js';
+import '../sim/regulars.js';
+import '../sim/events.js';
+import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
 import '../render/render.js';
+import '../render/regulars.js';
 import '../render/fx.js';
+import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
+import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';
+import '../ui/overworld/index.js'; // the map is FIVE STOVE STREET (MAX-126); before story.js, which draws the goal on top of it
+import '../ui/overworld3d/index.js'; // THE BIG TOWN: the street in 3D when WebGL is there (MAX-142)
+import '../ui/splash.js';
+import '../ui/chefs.js'; // PICK YOUR CHEF (MAX-085)
+import '../ui/choice.js'; // the tickets of a story choice (MAX-123)
+import '../ui/vn.js';
+import '../ui/story.js';
+import '../ui/plates.js'; // STORY's three plates on the HUD (MAX-144)
+import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
+import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
+import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
+import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
+import '../ui/dare.js';
+import '../ui/minis.js'; // mini-games between shifts (MAX-125)
+import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
+import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
+import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
 import './bot.js';
+import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
+import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
+import '../modes/doris-delivery/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=doris
+import '../modes/mangia/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=mangia
+import '../modes/showdown/index.js'; // MAX-132, the finishing move of a boss fight, opened by ui/showdown.js, or with ?mode=showdown
+import '../modes/concert/index.js'; // MAX-071, the reunion concert, opened by ui/concert.js, or with ?mode=concert
 import './build-tag.js';

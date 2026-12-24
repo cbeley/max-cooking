@@ -3,7 +3,7 @@
 The later you pull it, the more you score. Everything is loud, juicy, fast, funny. Solo or 2P local co-op.
 
 ## Hard rules
-- Must run by double-clicking `index.html` (file://) on a Mac, offline. So the built `index.html` is **one file with one classic script: no fetch(), no CDN, no binary assets.** Source files in `src/` are ES modules. All art is procedural Canvas 2D; all audio is WebAudio synthesis.
+- Must run by double-clicking `index.html` (file://) on a Mac, offline. So the built `index.html` is **one file with one classic script: no fetch(), no CDN, no separate asset files.** Source files in `src/` are ES modules. All art is procedural Canvas 2D; audio is WebAudio synthesis plus a small pack of CC0 instrument recordings embedded as text (`src/audio/samples.js`, under 2 MB for now, see `docs/CREDITS.md`; MAX-131 and MAX-130 make them load later and cost less).
 - One global: `window.MAX`. Every file is an IIFE in strict mode attaching to it. Load order is in `src/app/main.js`; `index.html` is built from it.
 - **Only edit files you own.** Need a change elsewhere? Message the owner/manager (SendMessage). Never `git commit`.
 - 60fps on a laptop. No per-frame allocation storms, no `shadowBlur`/`filter` in per-frame drawing (fine inside cached sprites).
@@ -73,7 +73,7 @@ MAX.startShift({world:0..4, shift:0..2, players:1|2, endless:bool, upgrades:[ids
 MAX.input = { p:[{x,y,grab,action,dash,max}, ...], override:null|fn }    // bot plugs into override
 MAX.on(evt, fn) / MAX.emit(evt, data)
 ```
-Events: `grab drop throw catch chop chopdone cookstart cookstage{stage,x,y} pull{q,x,y} burnt fire extinguish plate serve{q,score,combo,trick,x,y} wrong customer_in customer_lost combo{n} combobreak maxready maxstart maxend boss_in boss_hit boss_attack{kind} boss_defeat gimmick{kind} tick{left} shiftstart shiftend{stars,score,stats} step dash bump`
+Events: `grab drop throw catch chop chopdone cookstart cookstage{stage,x,y} pull{q,x,y} burnt fire extinguish plate serve{q,score,combo,trick,x,y} wrong customer_in customer_lost combo{n} combobreak maxready maxstart maxend boss_in boss_hit boss_attack{kind} boss_defeat boss_hungry{n} reorder{n} difficulty gimmick{kind} tick{left} shiftstart shiftend{stars,score,stats} step dash bump`
 All positional events carry logical x,y. FX, UI and audio react **only** to events and read-only `MAX.game`.
 
 ## FX/UI (Agent 7 owns `src/ui/*`, `src/render/fx.js`, `src/content/upgrades.js`, `src/app/bot.js`), Audio (Agent 6 owns `src/audio/*`)
@@ -97,17 +97,23 @@ MAX.bot  // src/app/bot.js: plays via MAX.input.override; attract mode on title 
 - Visuals may read `MAX.music.beat` so things bob in time; guard for absence.
 
 ## For everyone: difficulty (client: "people amazing at games, people terrible at games, they gotta enjoy this HARD")
-`startShift({difficulty:'chill'|'cook'|'max'})`, default `cook`, mirrored at `MAX.game.difficulty`. Chosen before a run, changeable between any two shifts, never shaming; stars and unlocks are shared by all modes.
-| | chill "Just vibes" | cook "The real deal" | max "Bring pain" |
-|---|---|---|---|
-| patience | x1.7 | x1 | x0.8 |
-| good/perfect/MAX windows | x1.5 | x1 | x0.85 |
-| fire | never spreads, dies out by itself | normal | spreads faster |
-| boss appetite | x0.46 | x1 | x1.25 |
-| score | x1 | x1 | x1.5, and a 3-star clear earns a crown for that shift |
-| help | next-step arrows always on | arrows fade after shift 1-2 | none |
-These stack with upgrades. Numbers are starting points; tune to the targets.
-**Targets (solo, no upgrades), measured with three bot skill profiles:** novice (slow reactions, pulls at GOOD, regular mistakes) on chill: clears every normal shift with 1+ star and wins 70%+ of bosses. Average on cook: the boss targets already set. Expert (pulls at MAX, uses dash, throws and MAX MODE) on max: wins but is stretched, 3 stars in fewer than half of shifts.
+`startShift({difficulty:'story'|'chill'|'cook'|'max'})`, default `chill` (a new save offers `story` first), mirrored at `MAX.game.difficulty`. Shown and changeable on the title, the map, the pause menu, the settings and the results; stars and unlocks are shared by all modes. Never called easy, never shaming.
+| | story "Here for the story" (MAX-116) | chill "Just vibes" | cook "The real deal" | max "Bring pain" |
+|---|---|---|---|---|
+| losing | **impossible**, as chill | **impossible**: a finished shift is worth at least 1 star, customers sigh and order again, bosses have no clock and endless closes when you close it | possible | possible |
+| patience | x2.6 | x1.7 | x1 | x0.8 |
+| seconds at GOOD / PERFECT / MAX | x0.7 / x0.7 / x9: very slow burning | x0.7 / x0.7 / x4.5: MAX comes sooner and waits for you | x1 | x0.85 |
+| fire | as chill | never spreads, dies out by itself | normal | spreads faster |
+| boss appetite | x0.45, no legendary dish; hungrier from 25 s on, every 10 s, +35% a bite: fed in about a minute | x0.6; from 60 s on it gets hungrier every 25 s and each bite counts 25% more | x1 | x1.25 |
+| being hit | you keep what you carry | you keep what you carry | you drop it | you drop it |
+| score | x1 | x1 | x1 | x1.5, and a 3-star clear earns a crown for that shift |
+| shift | 60 s (bosses: until fed), at most 2 orders at once, tier 1-2 dishes only, recipes unlock in proportion; meter fills x2 and MAX MODE fires by itself; arrows always on | as the level | as the level | as the level |
+
+These stack with upgrades. `MAX.setDifficulty(id)` changes a running shift, but only to an easier mode; a harder one waits for the next shift (so a crown cannot be had by switching late). Losing on cook or max offers RETRY and TAKE IT EASIER (chill at once; a boss stays as full as it was).
+
+**Help arrows** (`MAX.nextStep(i)` in `src/sim/guide.js`) are on at full strength in every mode, shift, boss and endless until the player turns off `settings.arrows`. One next thing per chef, in plain words, never somewhere that cannot be reached. `tests/unit/arrows.test.js` has a lost player who does only what the arrow says, up to 1.5 s late, and must finish the campaign.
+
+**Targets (solo, no upgrades), measured with three bot skill profiles:** novice on chill never fails anything. Average on cook: the boss targets already set. Expert (pulls at MAX, uses dash, throws and MAX MODE) on max: wins but is stretched, 3 stars in fewer than half of shifts.
 
 ## TACO TIME
 Once per normal shift (from 1-2 on), at a random moment in the middle half, a **golden taco** flies across the kitchen for ~7s on a wobbling path. Touch it, or hit it with a throw, and it is TACO TIME: 10s of x2 score (stacks with MAX MODE), taco confetti, mariachi-flavoured musical takeover. Missing it costs nothing. Not during bosses or the last 15s.

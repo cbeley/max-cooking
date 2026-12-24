@@ -1,0 +1,10 @@
+// Scripted moments of the duel. node docs/pitches/final/duel.mjs out.png cols scale '[{"seed":5,"sauce":0,"round":1,"at":[2,6.8,"tell+.2","pull+.5","pull+2"],"pull":"tell+.4"}]'
+import { open } from './shot.mjs';
+const [out, cols, z, spec] = process.argv.slice(2), L = await open('docs/pitches/final/index.html', 1280, 720); await L.p.goto(L.url('f=neutral')); await L.p.waitForFunction('window.ready');
+const [w, h] = await L.p.evaluate(async ([cols, z, spec]) => {
+  const R = await import('/src/modes/one-more-second/rules.js'), M = await import('/src/modes/one-more-second/index.js'), n = spec.reduce((a, q) => a + q.at.length, 0), W = 1600 * z, H = 900 * z; lab.cv.width = W * cols; lab.cv.height = H * Math.ceil(n / cols); let k = 0;
+  for (const q of spec) {
+    const g = R.newDuel({ seed: q.seed || 5, sauce: q.sauce || 0 }), T = {}, dt = 1 / 60; for (let i = 0; i < 90; i++) R.tick(g, dt); if (q.round) { R.button(g); g.rounds = q.round - 1; g.learned = !!q.learned; R.newRound(g); if (q.set) Object.assign(g, q.set); } const t0 = g.t, key = (s) => { const m = /^([a-z]*)\+?([\d.]+)$/.exec(String(s)); return m[1] ? (T[m[1]] == null ? 1e9 : T[m[1]] + +m[2]) : t0 + +m[2]; }; const left = q.at.slice(); let pulled = false;
+    for (let i = 0; i < 60 * 40 && left.length; i++) { R.tick(g, dt); if (g.tell > 0 && T.tell == null) T.tell = g.t; if (g.mode === 'hold' && T.pull == null) T.pull = g.t; if (g.mode === 'result' && T.end == null) T.end = g.t; if (q.pull != null && !pulled && g.mode === 'cook' && g.t >= key(q.pull)) { pulled = true; R.pull(g, 1); } if (q.gag && g.mode === 'hold') g.hands = { [R.GAGS.join('|')]: { left: [q.gag], last: null } };
+      while (left.length && g.t >= key(left[0])) { left.shift(); const c = lab.c; c.save(); c.setTransform(z, 0, 0, z, (k % cols) * W, Math.floor(k / cols) * H); c.beginPath(); c.rect(0, 0, 1600, 900); c.clip(); M.draw(c, g); c.restore(); k++; } } } return [lab.cv.width, lab.cv.height];
+}, [+cols, +z, JSON.parse(spec)]); await L.p.setViewportSize({ width: w, height: h }); await L.p.screenshot({ path: out, type: out.endsWith('jpg') ? 'jpeg' : 'png' }); await L.close();

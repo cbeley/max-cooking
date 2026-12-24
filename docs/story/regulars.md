@@ -1,6 +1,6 @@
 # The Regulars: friendship (MAX-046)
 Cook for the cast, hear their stories. The words and all numbers live in `js/data/bonds.js` (format at the top of the file). Read it as a play: `node tools/validate-bonds.mjs --print all`, or `--print rosa`.
-**Not built yet.** The engine and UI work is a separate issue, "Regulars: engine and UI".
+**Built in MAX-082:** rules in `src/sim/bonds.js` (`MAX.bonds`), screens in `src/ui/friends.js`, tests in `tests/unit/bonds.test.js`, pace at bot speed with `node tools/friends-pace.mjs`. After a shift the order is results, campaign scene, "X wants a word" (LISTEN or LATER), the heart scene and its gift, then the upgrades.
 
 ## The promise
 - Every finished shift moves three friendship bars, win or lose.
@@ -38,6 +38,9 @@ Worst case, a friend who likes nothing on the menu still gets +2 a shift, so the
 - The longest wait for a new scene was two sittings with nothing. The novice gets 3 hearts from the very first shift. The expert bot gets none there, because it is slow on MAX, then 3 in the second.
 
 People are not bots. Watch real players before trusting the last two hearts.
+
+## The band (MAX-133)
+The Five Courses (Midnight, Umami, Hangry, Flambe, Mise) are friends too, with the same rules, from `MAX.PANTHEON.bonds` (`src/content/pantheon.js`; design in `pantheon.md`, part 4). The difference: each must be **met** first. After her shift is cleared she knocks ("Somebody new"), her meet scene plays, and only then can she sit, drop in or open a heart. A heart also waits while a band member who speaks in it has not been met. Met means `story.met` in the save, so no new save field. 18 friends, 90 scenes. At bot pace (`tools/friends-pace.mjs`, average on cook) 30 open during the campaign and all 90 by sitting 36.
 
 ## With the campaign
 Each friend has `joins` (when they can be seated) and each heart has `after` (a spoiler gate). Both name a shift that must be cleared; `''` means from the start.
@@ -94,7 +97,7 @@ These values are **not play-tested**. Run `tools/upgrade-ab.mjs` on each once th
 
 **Perks need no engine work.** Register each as `MAX.UPGRADES[id]` with `max: 0`, which keeps it out of the draft, and add the saved friend's perk id to `upgrades` when calling `startShift`, in the campaign and in Endless. Do not store it in `run.upgrades`.
 
-**Save:** one new field in `fresh()`. Old saves lack it and get the default, so the version stays 1. Check the contents on load (whole numbers of 0 or more, known ids).
+**Save:** one new field, `bonds`. The save went to VERSION 2 with `MIGRATE[1]` (docs/SAVES.md). Check the contents on load (whole numbers of 0 or more, known ids).
 ```js
 bonds: {
   pts: {},      // who -> total points, never reduced

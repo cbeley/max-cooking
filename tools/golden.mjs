@@ -31,13 +31,13 @@ if (has('against') && (!against || against.startsWith('--'))) {
 }
 
 const RUNS = [
-  { name: 'diner, one player', seconds: 140, shift: { world: 0, shift: 1, players: 1, seed: 101 } },
+  { name: 'diner, one player', seconds: 140, shift: { world: 0, shift: 1, players: 1, seed: 101, difficulty: 'cook' } },
   {
     name: 'neon, two players, chill',
     seconds: 75,
     shift: { world: 1, shift: 1, players: 2, seed: 202, difficulty: 'chill' },
   },
-  { name: 'inferno boss, one player', seconds: 90, shift: { world: 2, shift: 2, players: 1, seed: 303 } },
+  { name: 'inferno boss, one player', seconds: 90, shift: { world: 2, shift: 2, players: 1, seed: 303, difficulty: 'cook' } },
   {
     name: 'volcano, two players, MAX',
     seconds: 140,
@@ -51,6 +51,7 @@ const RUNS = [
       shift: 2,
       players: 2,
       seed: 505,
+      difficulty: 'cook',
       bossLosses: 1,
       upgrades: ['cannon', 'stickyhands', 'meteor', 'overdrive', 'robochop'],
     },
@@ -63,6 +64,7 @@ const RUNS = [
       shift: 0,
       players: 1,
       seed: 606,
+      difficulty: 'cook',
       endless: true,
       upgrades: ['skyhigh', 'insurance', 'charcoal', 'backdraft', 'preheat'],
     },
@@ -237,7 +239,8 @@ async function look(browser, file, full) {
       const st = window.setTimeout;
       window.setTimeout = (f, ms) => (ms > 20 ? 0 : st(f, ms));
     }, clock);
-    await page.goto(pathToFileURL(file).href);
+    // no splash: newer Chromium refuses sound without a press, and the splash would wait for one forever. Builds without a splash ignore it
+    await page.goto(pathToFileURL(file).href + '?splash=0&xmas=0'); // xmas=0: the Christmas season (MAX-141) is never part of the comparison
     Object.assign(
       pictures,
       await page.evaluate(
@@ -315,6 +318,7 @@ async function look(browser, file, full) {
             MAX.fx.reset();
             MAX.ui.show(null);
             MAX.startShift({ players: 1, seed: 4242, ...shift });
+            MAX.ui.cardGo = true; // the shift card waits for a press since MAX-119: press at once. Builds without it ignore this
             MAX.bot.start('average');
             MAX.bot.active = false;
             const g = MAX.game;

@@ -12,7 +12,8 @@ ROOT = os.path.expanduser('~/.claude/projects/-Users-cbeley-projects-max-cooking
 WINDOW = dt.timedelta(hours=5)
 WEIGHT = {'in': 1, 'write': 2, 'read': 0.1, 'out': 5}          # relative cost of each kind of token
 MODEL = (('haiku', 0.2), ('sonnet', 0.6), ('', 1.0))           # relative cost of each model
-AMBER, RED = 0.55, 0.75
+AMBER, RED = 0.70, 0.88                                         # raised 18 Dec: the client's real meter read 50% when this gauge read 62%
+CAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fuel-tank.json')   # client readings: python3 tools/fuel.py --real 50
 
 def when(s): return dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
 calls, hits = {}, []
@@ -43,6 +44,14 @@ full = sorted(w['cost'] for w in windows if w['hit'])
 now = dt.datetime.now(dt.timezone.utc)
 cur = windows[-1] if windows and now < windows[-1]['start'] + WINDOW else {'start': now, 'cost': 0, 'hit': False}
 tank = full[len(full) // 2] if full else 12e6                  # the median tank we emptied; the margins below 100% cover the spread
+if '--real' in sys.argv:                                        # the client read their real usage meter: learn the tank from it
+    pct = float(sys.argv[sys.argv.index('--real') + 1]) / 100
+    old = json.load(open(CAL)) if os.path.exists(CAL) else []
+    old.append({'at': now.isoformat(timespec='minutes'), 'real': pct, 'cost': round(cur['cost'])})
+    json.dump(old, open(CAL, 'w'), indent=1)
+if os.path.exists(CAL):
+    seen = [r['cost'] / r['real'] for r in json.load(open(CAL)) if r['real'] >= 0.2]
+    if seen: tank = sorted(seen)[len(seen) // 2]                # the client's own meter beats our guess
 used = cur['cost'] / tank
 rate = sum(c for t, c in calls if now - t < dt.timedelta(minutes=10)) / 10
 left = max(0, RED * tank - cur['cost']) / rate if rate else None

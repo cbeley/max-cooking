@@ -2,9 +2,10 @@
 // Check with: node tools/validate-pantheon.mjs    Read as a play: node tools/validate-pantheon.mjs --print all
 // Data only: nothing here touches the game by itself. Loads after story.js and bonds.js and changes neither.
 //
-// MAX.PANTHEON = { order, cast, bonds, scenes, play, barks, song }
+// MAX.PANTHEON = { order, friends, cast, bonds, scenes, play, barks, song }
 //
 // order       the ids, in the order the player meets them
+// friends     the ones the Regulars can seat now (MAX-133). Al joins once he has a portrait
 // cast[id]    same as MAX.STORY.cast: { name, title, color, voice, art }. Scene speakers come from both casts.
 //             Extra: course = her place on the menu
 // bonds[id]   same shape as MAX.BONDS, so the Regulars system can take it as it is (Object.assign(MAX.BONDS, MAX.PANTHEON.bonds)):
@@ -13,6 +14,7 @@
 //   favourite '<recipe id>'      secret until served once; the book shows `hint` instead
 //   likes     ['<recipe id>'...] 3 or 4 other dishes
 //   hint, found                  what they say while it is secret, and when it is first served. At most 90 characters
+//   knock                        the teaser while she waits to be met ("Somebody new" after a shift, and in FRIENDS). At most 90 characters
 //   hearts    5 of { need, after, scene:[{who,mood,text}], reward:{type,id,name,desc,...} }
 //             need  = total friendship points (same numbers as MAX.BOND_RULES.need)
 //             after = earliest campaign point, the same 'world-shift' form. Points still count while it waits.
@@ -34,7 +36,7 @@
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
-  const G = (MAX.PANTHEON = { order: ['midnight', 'umami', 'al', 'hangry', 'flambe', 'mise'], cast: {}, bonds: {}, scenes: {}, play: [], barks: {}, song: null });
+  const G = (MAX.PANTHEON = { order: ['midnight', 'umami', 'al', 'hangry', 'flambe', 'mise'], friends: ['midnight', 'umami', 'hangry', 'flambe', 'mise'], cast: {}, bonds: {}, scenes: {}, play: [], barks: {}, song: null });
   const NEED = MAX.BOND_RULES ? MAX.BOND_RULES.need : [6, 16, 32, 55, 85]; // bonds.js loads first, so the numbers always match
   const say = (l) => { const m = l.match(/^(\w+) (\w+): ([\s\S]+)$/); return m ? { who: m[1], mood: m[2], text: m[3] } : { who: '?', mood: '?', text: l }; };
   const cast = (id, name, title, course, color, voice) => { G.cast[id] = { name, title, course, color, voice, art: 'new' }; };
@@ -61,6 +63,7 @@
     'midnight happy: Rosa. The cold lasagne is behind the milk. I hid it from the fox for you.',
     'rosa love: ...She can stay.');
   friend('midnight', {
+    knock: 'The fridge light is on. Nobody has opened the fridge.',
     joins: '0-2', favourite: 'margherita', likes: ['cheesefries', 'onigiri', 'lavacake'],
     hint: 'It is better the next day. Cold. Standing up. You know the one.',
     found: 'You made it HOT? For me? ...I had no idea it did that.',
@@ -133,6 +136,7 @@
     'bandit neutral: She minds.',
     'umami sad: I have been waiting for a menu since Tuesday.');
   friend('umami', {
+    knock: 'Somebody has been in the back booth for days. Nobody noticed. She noticed.',
     joins: '1-2', favourite: 'tempuraudon', likes: ['soba', 'onigiri', 'cacio'],
     hint: 'All drama on the surface. Underneath, something warm you did not expect.',
     found: 'You worked it out. Nobody told you? You just... paid attention? ...Excuse me.',
@@ -206,6 +210,7 @@
     'al sad: I am missing all six.',
     'bandit neutral: Pal. Have you READ your poster?');
   friend('al', {
+    knock: 'A man in a good suit is standing in the doorway. Not in. Not out.',
     joins: '1-2', needs: ['midnight', 'umami'], favourite: 'arrabbiata', likes: ['cacio', 'focaccia', 'wellington'],
     hint: 'Pasta. Angry. Nine minutes. If you say "ten" to me, I will have to sit down.',
     found: 'Nine minutes exactly. ...Do you do this for everyone? No. Do not answer. I have a tie on.',
@@ -277,6 +282,7 @@
     'hangry happy: Hangry. Goddess of the Hour Before Lunch. Sorry about your door, petal.',
     'baron neutral: What door?');
   friend('hangry', {
+    knock: 'Something at the back door is growling. It is either a bear, or nearly lunch.',
     joins: '2-2', favourite: 'hotchicken', likes: ['alpastor', 'horseshoe', 'parm'],
     hint: 'A SANDWICH. One that fights back. I left a very good job for one like it.',
     found: 'That is the one. That is the one I went out for. ...No, pumpkin, it is only the chilies.',
@@ -349,6 +355,7 @@
     'flambe love: ...HI.',
     'dj love: hi.');
   friend('flambe', {
+    knock: 'One of the old ovens has started humming love songs. Nobody has lit it in years.',
     joins: '3-2', favourite: 'elote', likes: ['lavacake', 'croquembouche', 'arrabbiata'],
     hint: 'YOU HOLD IT LIKE THIS! Sorry. Like a microphone. And then you bite the microphone.',
     found: 'IS THIS ON? Sorry. I know it is corn. I just always wanted to ask.',
@@ -423,13 +430,14 @@
     'bandit neutral: Lady, we are in space.',
     'mise angry: Then it is a VERY good drawer.');
   friend('mise', {
+    knock: 'Somebody has labelled everything in the kitchen. Even Bandit. His says FOX: SUSPICIOUS.',
     joins: '4-2', favourite: 'guac', likes: ['dragonroll', 'volauvent', 'margherita'],
     hint: 'Everything in one bowl, touching. No order. No system. ...Do not tell anybody I asked.',
     found: 'Verdict: disgraceful. Structure: none. Request: the rest of it. All of it. Now.',
     power: { name: 'Already Done', rule: 'Whatever you are about to need, she has chopped.', misfire: 'She also prepares for things that will not happen. There is soup for a wedding between two bees.' },
     chat: [
       'Breathe in. Good. I have the next one ready.',
-      'Compliments: top drawer. Take one. You look as if you need a blue.',
+      'Compliments: top drawer. Take one. Not the gold ones. Those are for Encora.',
       'I iron my tea towels. I iron my receipts. I am completely fine.',
       'Umbrella: packed. Second umbrella: packed. Rain: late.',
       'You may flirt with me between 4:10 and 4:15. Come prepared.',

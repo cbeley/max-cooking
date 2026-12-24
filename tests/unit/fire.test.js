@@ -79,6 +79,9 @@ describe('fire', () => {
     expect(s.item.kind).toBe('ext');
     const ext = s.item;
     k.tap('grab');
+    expect(k.chef.item, 'nothing burns: it stays on the hook').toBeNull(); // MAX-053: the first press of every new player used to grab it
+    k.S.ignite(k.station('grill'));
+    k.tap('grab');
     expect(k.chef.item).toBe(ext);
     k.tap('grab');
     expect(s.item).toBe(ext);
