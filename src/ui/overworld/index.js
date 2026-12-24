@@ -76,7 +76,7 @@ function goPerson(p) { go({ x: p.x + (me.x < p.x ? -60 : 60), y: p.y + 4 }, { pe
 function zip() { for (let i = 0; i < 400 && me.auto; i++) if (react(Wk.step(me, 1 / 60, { x: 0, y: 0 }, crowd))) break; }
 function act() {
   if (hop || K.wiping()) return; idle = 0;
-  if (me.auto) return zip();
+  if (me.auto) { if (me.auto.why) return zip(); me.auto = null; } // running to a plate or a person: get there now. Just walking to a spot: ENTER still means the next shift (MAX-152)
   const p = Wk.standing(me); if (p) return enter(p);
   const f = crowd.find((q) => q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80); if (f && f.fn) return talk(f);
   goNext();

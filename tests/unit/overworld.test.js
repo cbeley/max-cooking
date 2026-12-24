@@ -77,6 +77,16 @@ describe('the map screen is the street', () => {
       for (const p of MAX.overworld.crowd) if (!p.stroller) expect(Math.abs(p.x - sg.x) >= 140 || Math.abs(p.y - sg.y) >= 80, n + ' stars: ' + p.id + ' at ' + p.x).toBe(true);
     }
   });
+  test('walking to a clicked spot, ENTER still starts the next shift; a click is what was under the press (MAX-152)', () => {
+    const MAX = loadVet(); const st = MAX.save.get('stars'); st['0-0'] = 2; MAX.save.commit();
+    MAX.ui.show('map'); tick(MAX, 0.5); const me = MAX.overworld.me;
+    MAX.ui.onPointer('move', 900, 618); MAX.ui.onPointer('down', 900, 618);
+    const w = MAX.overworld.crowd.find((q) => q.stroller); w.x = 900; w.y = 700; w.stop = 9; tick(MAX, 1 / 30); // a passer-by steps in under the pointer
+    MAX.ui.onPointer('up', 900, 618); expect(me.auto && me.auto.to).toMatchObject({ x: 900, y: 618 });
+    tick(MAX, 0.1); expect(me.auto).toBeTruthy(); key(MAX, 'Enter'); key(MAX, 'Enter', false);
+    let t = 0; while (MAX.ui.screen && t < 3) { tick(MAX, 0.1); t += 0.1; }
+    expect(MAX.ui.screen).toBe(null); expect([MAX.game.world, MAX.game.shift]).toEqual([0, 1]);
+  });
   test('a locked plate says so and stays on the map', () => {
     const MAX = loadVet(); MAX.ui.show('map'); tick(MAX, 0.3); const p = Wk.stopAt(3, 1), me = MAX.overworld.me; me.x = p.x; me.y = p.y;
     key(MAX, 'Enter'); tick(MAX, 1.5); expect(MAX.ui.screen).toBe('map');

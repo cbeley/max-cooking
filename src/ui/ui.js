@@ -90,7 +90,7 @@
   function heading(c, s, sub) { const k = backOut(ui.age / 0.35); at(c, 800, 74, -0.02, k, () => { txt(c, s, 0, 0, 72, { fill: C.yellow, lw: 20, max: 1100 }); if (sub) txt(c, sub, 0, 56, 26, { max: 1200 }); }); }
 
   // ================= WIDGETS =================
-  let widgets = [], prev = [], focus = null, mouseDown = null, mouse = { x: -1, y: -1 }, usedMouse = false;
+  let widgets = [], prev = [], focus = null, mouseDown = null, downAt = { x: 0, y: 0 }, mouse = { x: -1, y: -1 }, usedMouse = false;
   const springs = new Map();
   const spring = (id) => { let s = springs.get(id); if (!s) springs.set(id, (s = { f: 0, v: 0, p: 0 })); return s; };
   /** Register a hit area. o: {fn, adj(dir), disabled, first}. Returns its spring. */
@@ -270,8 +270,10 @@
     if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (onPauseButton(x, y) && MAX.game.mode === 'play' && !endT) pause(); else if (ui.countdown > 2.15) cardGo(); } return; }
     const w = findAt(x, y); usedMouse = true;
     if (type === 'move') { if (mouseDown && mouseDown.o.drag) mouseDown.o.drag(x); else if (w && !w.o.disabled) setFocus(w.id); }
-    if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
-    if (type === 'up') { const m = mouseDown; mouseDown = null; if (m && w && w.id === m.id && !w.o.drag) activate(w); }
+    if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; downAt = { x, y }; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
+    // A click is what was under the press. If the pointer barely moved, it counts even when something walked in under it before the release
+    // (MAX-152: a passer-by on the street ate clicks on the ground); dragging off a button still cancels it.
+    if (type === 'up') { const m = mouseDown; mouseDown = null; if (m && !m.o.drag && ((w && w.id === m.id) || Math.hypot(x - downAt.x, y - downAt.y) < 16)) activate(m); }
   }
   const BACK = {
     title() {}, players: () => go('title'), map: () => go('title'), endless: () => go('title'), howto: pop, cookbook: pop, settings: pop, pause: resume,

@@ -74,9 +74,9 @@ function shadow(c, id, x, y) { c.save(); c.globalAlpha = 0.35; dish(c, id, x, y,
 
 /** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 export function prompt(c, model, t, x, y) {
-  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : S.me.auto ? 'GO GO GO!' : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
+  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
   at(c, clamp(x, 130, 1300), y + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
-    if (S.me.auto) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; }
+    if (S.me.auto && S.me.auto.why) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; } // on a walk to a spot, ENTER still goes to the next shift
     const w = K.keycap(c, 'ENTER', -70, 0, 40); txt(c, s, -70 + w / 2 + 10, 0, 26, { align: 'left', fill: here || !p ? C.yellow : '#fff', lw: 7, max: 300 });
   });
 }
