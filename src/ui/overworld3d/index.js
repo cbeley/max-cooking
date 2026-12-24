@@ -13,13 +13,14 @@ const P = MAX.progress;
 const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
 
 // ================= SET-UP =================
-let R = null, failed = false; // R: the GL state, made on first use
+let R = null, failed = false, lost = 0; // R: the GL state, made on first use
 const Q = 1.5; // texture pixels per street unit
 const SCALE = 0.8; // the 3D picture is drawn a little smaller than the screen and stretched: it is soft and flat-coloured anyway, and copying it costs less
 /** A canvas w x h (street units) drawn by fn(g) at Q pixels a unit. */
 function canvas(w, h, fn) { const cv = document.createElement('canvas'); cv.width = Math.ceil(w * Q); cv.height = Math.ceil(h * Q); const g = cv.getContext('2d'); g.scale(Q, Q); fn(g); return cv; }
 function setup() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const g = G.open(cv); if (!g) return null;
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); R = null; lost++; }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
   const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: G.mesh(g, town()), cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
   return r;
 }
@@ -75,7 +76,7 @@ function camera(S, t, dt) {
   if (door) { const q = clamp(hop.t / 0.3, 0, 1); fx = door.x; fz = door.y; back = 760 - 520 * q; up = 540 - 400 * q; roll = reduced() ? 0 : 0.12 * q; }
   R.swoop = Math.max(0, R.swoop - dt / 0.9); const s = reduced() ? 0 : R.swoop * R.swoop; up += s * 900; back += s * 300; roll += s * 0.25;
   const want = { x: fx, z: fz, back, up, roll }; if (!R.cam) R.cam = Object.assign({}, want);
-  for (const key in want) R.cam[key] += (want[key] - R.cam[key]) * (door ? 1 : k);
+  for (const key in want) R.cam[key] += (want[key] - R.cam[key]) * (door ? Math.min(1, dt * 14) : k);
   const c = R.cam, eye = [c.x, c.up, c.z + c.back], look = [c.x, 60, c.z - 70];
   R.view = G.lookAt(eye, look, c.roll); R.proj = G.perspective(0.62, 1600 / 900, 20, 6000); R.vp = G.mul(R.proj, R.view.m); R.eye = eye;
 }
@@ -93,7 +94,7 @@ const facing = (x, y) => Math.atan2(R.eye[0] - x, R.eye[2] - y);
 // ================= PICTURES =================
 function frontTex(w, open, t) { // the kitchen's 2D art becomes its pop-up front; redrawn a few times a second so the neon still flickers
   const key = 'front' + w + open, slot = R.front[w] || (R.front[w] = {});
-  if (slot.key !== key || t - (slot.t || 0) > 0.25) {
+  if (slot.key !== key || (t - (slot.t || 0) > 0.25 && R.redraws-- > 0)) { // at most one flicker redraw a frame
     slot.cv = slot.cv || document.createElement('canvas'); const cv = slot.cv; cv.width = 340 * Q; cv.height = 340 * Q; const g = cv.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 340, 340);
     g.translate(170 - KX[w], 330 - BASE); kitchen(g, w, open, t);
     if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.key = key; slot.t = t;
@@ -144,7 +145,7 @@ function popUp(id, x, y, near, dt) {
 }
 
 function render(c, S, t, dt) {
-  const { gl } = R.g, me = S.me, n = S.next(); camera(S, t, dt);
+  const { gl } = R.g, me = S.me, n = S.next(); camera(S, t, dt); R.redraws = 1;
   const pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE, W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
   gl.viewport(0, 0, W, H); gl.clearColor(1, 0.72, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(R.g.U.uVP, false, R.vp);
@@ -238,9 +239,9 @@ function overlay(c, S, t) {
 // ================= THE RENDERER =================
 let lastT = 0;
 function render3d(c, S) {
-  if (!R && !failed) { try { R = setup(); } catch (e) { R = null; console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
+  if (!R && !failed && lost < 3) { try { R = setup(); } catch (e) { R = null; console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
   if (!R) return drawStreet(c, S);
-  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; if (ui.age < 0.05) R.swoop = 1;
+  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
   try { render(c, S, t, dt); } catch (e) { failed = true; R = null; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
   const hover = overlay(c, S, t); drawHud(c, S, hover);
 }
@@ -248,5 +249,6 @@ if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.people.push(() => (R ? POKE.map((q, w) => ({ id: 'poke-' + q.kind, poke: w, x: q.x, y: q.y, r: 44, lines: q.lines })) : null));
   MAX.overworld.renderer = render3d;
   MAX.overworld.screenOf = (x, y, h = 0) => (R ? project(x, y, h) : { x, y: y - h });
+  MAX.overworld.groundOf = (sx, sy) => (R ? unproject(sx, sy) : { x: sx, y: sy });
   Object.defineProperty(MAX.overworld, 'three', { get: () => !!R });
 }
