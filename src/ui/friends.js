@@ -204,7 +204,7 @@
     E.seats(st(), E.ctx, E.menuOf(n.world, n.shift, false)).forEach((who, i) => { if (who && who !== busy && B[who].chat.length) out.push(Object.assign(MAX.overworld.inThePark(i + 1), { id: 'seat-' + who, who, look: lookOf(who), mood: 'neutral', lines: B[who].chat, r: 40 })); });
     return out;
   });
-  S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1330, 64, 300, 76, '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : knock() ? 'Somebody new is here!' : null, fn: () => K.push('friends') }));
+  S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1196, 64, 276, 76, /* shares the row with TODAY'S SPECIAL, src/ui/onemore.js */ '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : knock() ? 'Somebody new is here!' : null, fn: () => K.push('friends') }));
 
   // ================= RESULTS: the three bars =================
   S.on('results', (c) => {

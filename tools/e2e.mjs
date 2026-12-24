@@ -486,6 +486,32 @@ await step('STORY (MAX-144): no clock, three plates fill by hand with real keys,
   must(r.stars >= 1 && String(r.goals[0]).includes('SERVE'), JSON.stringify(r)); await p.context().close(); return `${r.t} s of shift, dishes ${r.dishes}, ${r.stars} stars`;
 });
 
+// =============== JUST ONE MORE SHIFT (MAX-048) ===============
+await step("JUST ONE MORE (MAX-048): today's special from the title, a stamp, R for again; hold R in a shift; R on the pause menu and on results", async () => {
+  const p = await newSession(); await mouseToShift(p, { diff: 'story' }); await press(p, 'Escape'); await p.waitForTimeout(500); await click(p, 520, 696);
+  await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 5000, 'title'); await p.waitForTimeout(1200);
+  await snap(p, '40-title-daily'); await click(p, 1462, 64); await waitFor(p, () => MAX.ui.screen === 'daily', null, 4000, "today's special"); await p.waitForTimeout(800); await snap(p, '41-daily');
+  const day = await p.evaluate(() => MAX.oneMore.today()); await press(p, 'Enter'); await waitGo(p);
+  const g0 = await p.evaluate(() => ({ daily: MAX.game.daily, seed: MAX.game.seed, world: MAX.game.world, ups: MAX.game.upgrades.map((u) => u.id || u) }));
+  must(g0.daily === day.key && g0.seed === day.seed && g0.world === day.world, 'not the day\'s shift: ' + JSON.stringify([g0, day]));
+  await play(p, { maxMs: 240000 }); await waitFor(p, () => MAX.ui.screen === 'dailyres', null, 15000, "today's results"); await p.waitForTimeout(2600); await snap(p, '42-daily-results');
+  const r = await p.evaluate((k) => ({ best: MAX.progress.daily(k), stamps: MAX.progress.stamps(), total: MAX.progress.total(), served: MAX.game.stats.served }), day.key);
+  must(r.best && r.stamps === 1 && r.total === 0, 'daily not kept, or it counted for the campaign: ' + JSON.stringify(r));
+  await press(p, 'KeyR'); await waitGo(p); must(await p.evaluate((s) => MAX.game.daily && MAX.game.seed === s, day.seed), 'R did not start the same special');
+  // hold R in the kitchen: half a second, then the same shift starts over
+  await p.waitForTimeout(1500); await p.keyboard.down('KeyR'); await p.waitForTimeout(250); const early = await p.evaluate(() => MAX.game.t); await p.waitForTimeout(700); await p.keyboard.up('KeyR');
+  await waitGo(p); const late = await p.evaluate(() => ({ t: MAX.game.t, seed: MAX.game.seed })); must(late.t < early && late.seed === day.seed, 'holding R did not start again: ' + JSON.stringify([early, late]));
+  // a tap of R does nothing in the kitchen
+  await p.waitForTimeout(800); await press(p, 'KeyR', 80); await p.waitForTimeout(900); const tap = await p.evaluate(() => MAX.game.t); must(tap > 1.4, 'a tap of R restarted: ' + tap);
+  await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 3000, 'pause'); await press(p, 'KeyR'); await waitGo(p); must(await p.evaluate(() => MAX.game.t < 1.5 && !!MAX.game.daily), 'R on the pause menu did not restart');
+  // a campaign shift: R on the results, before the tally is done, is straight back in
+  await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 3000, 'pause'); await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900);
+  await clickStop(p, 0, 0); await skipScene(p); await waitGo(p); await play(p, { maxMs: 240000 }); await waitFor(p, () => MAX.ui.screen === 'results', null, 15000, 'results'); await p.waitForTimeout(700);
+  await press(p, 'KeyR'); await waitFor(p, () => !MAX.ui.screen || MAX.ui.screen === 'draft' || MAX.ui.screen === 'scene' || MAX.vn.active, null, 6000, 'R on results');
+  const where = await p.evaluate(() => MAX.ui.screen || (MAX.vn.active ? 'scene' : 'kitchen'));
+  await p.context().close(); return `day ${day.key} ${day.name}, world ${day.world}, specials ${day.specials}; best ${r.best.s}, ${r.best.n} stars, ${r.served} served; R on campaign results -> ${where}`;
+});
+
 // =============== ONE MORE SECOND ===============
 /** Plays the duel to its end with the space bar like a person who watches her pupils: hold to cook, let go once they are tiny (MAX-118). Returns true for a win. */
 async function duel(pg) {
@@ -620,7 +646,7 @@ await step('friends: cook 1-1 by hand until a heart fills, LISTEN with Enter, re
   must((await p.evaluate((w) => MAX.save.get('bonds').opened[w], who)) === 1, 'heart not opened');
   await press(p, 'Enter'); await waitFor(p, () => ['draft', 'map'].includes(MAX.ui.screen) || !MAX.ui.screen, null, 8000, 'the upgrades after the heart');
   await p.reload(); await p.waitForTimeout(1200); must((await p.evaluate((w) => MAX.save.get('bonds').opened[w], who)) === 1, 'heart lost on reload');
-  await click(p, 1330, 64); await waitFor(p, () => MAX.ui.screen === 'friends', null, 4000, 'FRIENDS'); await p.waitForTimeout(900); await snap(p, 'f6-friends');
+  await click(p, 1196, 64); await waitFor(p, () => MAX.ui.screen === 'friends', null, 4000, 'FRIENDS'); await p.waitForTimeout(900); await snap(p, 'f6-friends');
   await press(p, 'ArrowRight'); await p.waitForTimeout(300); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 4000, 'back to the title');
   return who + ' heart 1, ' + lines + ' lines, ' + tries + ' shift(s)';
 });
