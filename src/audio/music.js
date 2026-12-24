@@ -716,7 +716,7 @@ function buildBar(song, secT, bar, st) {
   const leadBar = lead ? lead[bar % lead.length] : [];
   song.parts.forEach((p, pi) => {
     const on = pick(p.on, sec); if (on == null) return;
-    if (sd.only && !sd.only.includes(p.who)) return; if (band && ((p.who && p.who !== 'crowd' && !band.has(p.who)) || (p.without && band.has(p.without)))) return;
+    if (sd.only && !sd.only.includes(p.who)) return; if ((band && p.who && p.who !== 'crowd' && !band.has(p.who)) || (p.without && (!band || band.has(p.without)))) return;
     let w = 1; const lo = p.lo || 0;
     if (lo) {
       const was = st.lay[pi]; st.lay[pi] = was ? I > lo - .07 : I > lo + .01; w = st.lay[pi] ? clamp(.7 + (I - lo) * 1.1, .7, 1) : 0;

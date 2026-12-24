@@ -74,4 +74,5 @@ import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mo
 import '../modes/doris-delivery/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=doris
 import '../modes/mangia/index.js'; // MAX-125, opened by ui/minis.js, or with ?mode=mangia
 import '../modes/showdown/index.js'; // MAX-132, the finishing move of a boss fight, opened by ui/showdown.js, or with ?mode=showdown
+import '../modes/concert/index.js'; // MAX-071, the reunion concert, opened by ui/concert.js, or with ?mode=concert
 import './build-tag.js';
