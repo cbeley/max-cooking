@@ -2,12 +2,12 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "154",
+   "value": "159",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "441",
+   "value": "442",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "17 bursts of cooking, 16 naps in between, 16 glorious comebacks"
    },
    {
-    "value": "43 min",
+    "value": "48 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 791,
+   "cook": 821,
    "nap": 8702
   },
   "log": [
@@ -201,9 +201,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
-    "mins": 43,
-    "commits": 15,
-    "last": "Release: the Five Courses as live characters (MAX-070)",
+    "mins": 73,
+    "commits": 16,
+    "last": "Release: the mini-games DORIS DELIVERY and MANGIA! (MAX-125)",
     "napAfter": null
    }
   ]
@@ -636,6 +636,21 @@ window.MAKING_OF = {
    "title": "The night shift",
    "studio": "While the client slept the crew woke itself twice on the alarm and shipped the whole cast redrawn, meme customers, Mom Calls, CHOICES HAVE CONSEQUENCES with seven endings, and the MAX PROMO PAGE.",
    "stamp": "Nobody asked",
+   "tag": "tokens"
+  },
+  {
+   "when": "2026-12-18 14:05",
+   "title": "The coma",
+   "client": "Yikes, we are cooking so hard we used nearly my entire week's tokens! Greedy Dario is making us wait until Wednesday at 12PM, so guess we gotta update the timer and go into a coma",
+   "studio": "Five days of sleep after a day that shipped the whole cast, meme customers, Mom Calls, seven endings, the promo page, the goddess band and two mini-games.",
+   "sticker": {
+    "src": "media/stickers/baron-shocked.webp",
+    "size": [
+     330,
+     423
+    ]
+   },
+   "stamp": "Coma",
    "tag": "tokens"
   }
  ]
