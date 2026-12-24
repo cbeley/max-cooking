@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped the street click and ENTER fix (MAX-152). e2e 44/44. Added the overworld research note docs/research/overworld-danganronpa.md.
 - 2026-12-24: Integrator stopped near RED. Merge order after the 10:08 reset: 1) max-152-street-enter (MAX-152, c854f2f; diff read, small: a click counts for what was under the press, ENTER on a walk to a spot still goes to the shift), 2) max-148-hats-chill (MAX-150, MAX-038, save v5), 3) worktree-agent-aa42038b872c67065 (MAX-036; check the encore still plays, MAX-151). Each: check, golden, full e2e.
 - 2026-12-24: Shipped the Town 3D/2D setting and slow-frame fallback (MAX-146). e2e 44/44. Stopped at AMBER. Still in review, not merged: branch max-148-hats-chill (MAX-150 toppers + MAX-038 ORDERS WAIT, save v5; contains MAX-048, diff read, looks fine) then worktree-agent-aa42038b872c67065 (MAX-036 clip capture; after merging check the encore still plays, see MAX-151). Each needs check, golden, full e2e. Known flake: e2e steps that wait on the shift card (overworld ENTER, story: PLAY) can time out under machine load; they pass alone.
 - 2026-12-24: Shipped just one more shift (MAX-048): TODAY'S SPECIAL, instant retry with R, NEXT goal line, save v4. e2e 43/44 under load, the failing step passed alone (card-wait flake, like the overworld ENTER step).

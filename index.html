@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T15:32Z 1aa7ad4"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T18:37Z d1af988"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -81440,7 +81440,10 @@
 				if (sub) txt(c, sub, 0, 56, 26, { max: 1200 });
 			});
 		}
-		let widgets = [], prev = [], focus = null, mouseDown = null, mouse = {
+		let widgets = [], prev = [], focus = null, mouseDown = null, downAt = {
+			x: 0,
+			y: 0
+		}, mouse = {
 			x: -1,
 			y: -1
 		}, usedMouse = false;
@@ -82104,6 +82107,10 @@
 					return;
 				}
 				mouseDown = w;
+				downAt = {
+					x,
+					y
+				};
 				if (w) {
 					spring(w.id).p = 1;
 					if (w.o.drag) w.o.drag(x);
@@ -82112,7 +82119,7 @@
 			if (type === "up") {
 				const m = mouseDown;
 				mouseDown = null;
-				if (m && w && w.id === m.id && !w.o.drag) activate(w);
+				if (m && !m.o.drag && (w && w.id === m.id || Math.hypot(x - downAt.x, y - downAt.y) < 16)) activate(m);
 			}
 		}
 		const BACK = {
@@ -85452,9 +85459,9 @@
 	/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 	function prompt(c, model, t, x, y) {
 		S$1 = model;
-		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : S$1.me.auto ? "GO GO GO!" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
+		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
 		at$7(c, clamp$4(x, 130, 1300), y + (reduced$5() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
-			if (S$1.me.auto) {
+			if (S$1.me.auto && S$1.me.auto.why) {
 				txt$5(c, "ENTER: skip", 0, 0, 22, {
 					fill: "#fff",
 					lw: 6
@@ -85757,7 +85764,10 @@
 	function act$4() {
 		if (hop || K$9.wiping()) return;
 		idle$1 = 0;
-		if (me.auto) return zip();
+		if (me.auto) {
+			if (me.auto.why) return zip();
+			me.auto = null;
+		}
 		const p = standing(me);
 		if (p) return enter(p);
 		const f = crowd$1.find((q) => q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80);
