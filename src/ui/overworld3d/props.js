@@ -12,7 +12,7 @@ export function SKY(g) {
 }
 
 // Each kind: [width, height, draw(g)] in street units, drawn with its bottom middle at (w/2, h).
-const KIND = {
+export const KIND = {
   tree: [130, 190, (g) => { g.beginPath(); g.roundRect(56, 110, 18, 80, 6); ink(g, '#a0684a'); for (const [x, y, r] of [[65, 70, 52], [35, 95, 34], [97, 92, 34]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); ink(g, '#5fc14a'); } g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(48, 50, 12, 0, TAU); g.fill(); }],
   lamp: [60, 200, (g) => { g.beginPath(); g.roundRect(26, 40, 8, 160, 4); ink(g, '#4a3a5a'); g.beginPath(); g.arc(30, 32, 20, 0, TAU); ink(g, '#fff3a0'); g.beginPath(); g.moveTo(8, 22); g.lineTo(52, 22); g.lineTo(42, 8); g.lineTo(18, 8); g.closePath(); ink(g, '#4a3a5a'); }],
   bush: [110, 70, (g) => { for (const [x, y, r] of [[30, 45, 24], [55, 34, 30], [82, 46, 24]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); ink(g, '#4fb52f'); } for (const [x, y] of [[40, 30], [70, 40], [55, 52]]) { g.beginPath(); g.arc(x, y, 6, 0, TAU); ink(g, '#ff7fb0', 3); } }],

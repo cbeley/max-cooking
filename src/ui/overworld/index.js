@@ -96,6 +96,7 @@ function react(r) {
 const NAV = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS']);
 KEYS_OF.map = (code) => {
   if (!me) return false;
+  const hook = MAX.overworld.keyHook; if (hook && hook(code)) return true; // a renderer may read keys first (PAPER TOWN, MAX-153: poke, map, rooms)
   if (NAV.has(code)) { idle = 0; return true; } // walking reads the held keys every frame
   if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space' || code === 'KeyE') { act(); return true; }
   if (code === 'Tab') { K.go('board'); return true; }
@@ -104,7 +105,7 @@ KEYS_OF.map = (code) => {
 function wants() {
   const h = MAX.input.holding; let x = (h('ArrowRight') || h('KeyD') ? 1 : 0) - (h('ArrowLeft') || h('KeyA') ? 1 : 0), y = (h('ArrowDown') || h('KeyS') ? 1 : 0) - (h('ArrowUp') || h('KeyW') ? 1 : 0);
   for (const gp of MAX.input.pads()) { const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.hypot(ax, ay) > 0.3) { x = ax; y = ay; } if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1; }
-  return { x, y };
+  const st = MAX.overworld.steer; return st ? st({ x, y }) : { x, y }; // a renderer may turn the keys into walking (first person turns and walks forward, MAX-153)
 }
 
 // ================= UPDATE =================
@@ -134,7 +135,7 @@ function follow(dt) {
 // ================= THE SCREEN =================
 // The model: everything a renderer needs to show the street and everything it may do. Read-only state through getters; actions are functions.
 const model = { get me() { return me; }, get hop() { return hop; }, get nope() { return nope; }, get crowd() { return crowd; }, get sign() { return sign; }, puffs, buddy, IDLE,
-  next, open, label, two, go, goStop, goPerson, goNext, act };
+  next, open, label, two, go, goStop, goPerson, goNext, act, enter, talk };
 SCREENS.map = (c) => {
   place(); const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; if (ui.age > 0.05) update(dt);
   (MAX.overworld.renderer || drawStreet)(c, model);

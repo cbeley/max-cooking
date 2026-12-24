@@ -8,37 +8,27 @@ import { kitchen, bubble, helpArrow, BASE } from '../overworld/art.js';
 import { drawHud, prompt, bust, crate, drawStreet } from '../overworld/street.js';
 import { PROPS, propArt, SKY, POKE } from './props.js';
 import { slowMeter } from './slow.js';
+import { ST, M, tex, cutTex, cut, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
+import * as Paper from './paper.js';
+import { drawShow } from './show.js';
+import { DRESS } from './roomart.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
 // MAX-146: Settings > Town. settings.town is '3d', '2d', or unset (3D, and it may fold itself flat when frames run slow). Only an unset town
 // folds by itself: somebody who picked 3D in Settings keeps it, slow or not.
-const town3d = () => MAX.save.get('settings').town !== '2d';
 
 // ================= SET-UP =================
-let R = null, failed = false, lost = 0; // R: the GL state, made on first use
-const Q = 1.5; // texture pixels per street unit
+let failed = false, lost = 0; // ST.R: the GL state (core.js), made on first use
+let R = null; const setR = (r) => { R = ST.R = r; };
 const SCALE = 0.8; // the 3D picture is drawn a little smaller than the screen and stretched: it is soft and flat-coloured anyway, and copying it costs less
-/** A canvas w x h (street units) drawn by fn(g) at Q pixels a unit. */
-function canvas(w, h, fn) { const cv = document.createElement('canvas'); cv.width = Math.ceil(w * Q); cv.height = Math.ceil(h * Q); const g = cv.getContext('2d'); g.scale(Q, Q); fn(g); return cv; }
 function setup() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const g = G.open(cv); if (!g) return null;
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { R = null; lost++; } }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
-  const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: G.mesh(g, town()), cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
-  return r;
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { setR(null); lost++; } }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
+  const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: null, cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
+  setR(r); r.town = G.mesh(g, town()); return r;
 }
-/** The sticker look: the picture again, with a white die-cut rim round it. Returns a new canvas (or draws into `into`). */
-function dieCut(src, into) {
-  const r = Math.round(4 * Q), cv = into || document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
-  const sil = rim(src); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r); } g.drawImage(src, 0, 0); return cv;
-}
-let rimCv = null; function rim(src) { rimCv = rimCv || document.createElement('canvas'); rimCv.width = src.width; rimCv.height = src.height; const g = rimCv.getContext('2d'); g.clearRect(0, 0, src.width, src.height); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, src.width, src.height); g.globalCompositeOperation = 'source-over'; return rimCv; }
-/** A cutout texture: drawn once per key, die-cut. */
-function cutTex(key, w, h, fn) { let t = R.tex.get(key); if (!t) { t = G.texture(R.g, dieCut(canvas(w, h, fn))); R.tex.set(key, t); } return t; }
-/** A texture made once per key. */
-function tex(key, w, h, fn) { let t = R.tex.get(key); if (!t) { t = G.texture(R.g, canvas(w, h, fn)); t.w = w; t.h = h; R.tex.set(key, t); if (R.tex.size > 300) { const k0 = R.tex.keys().next().value; R.g.gl.deleteTexture(R.tex.get(k0)); R.tex.delete(k0); } } return t; }
-
 // ================= THE TOWN (one static mesh) =================
 const KX = Wk.KX, D = { x0: -900, x1: 2500 };
 const HOUSE = ['#ff8fb0', '#ffd27a', '#9fd8ff', '#c9a0ff', '#8ee5a0', '#ffb36b', '#f7a6d8'];
@@ -81,20 +71,8 @@ function camera(S, t, dt) {
   R.swoop = Math.max(0, R.swoop - dt / 0.9); const s = reduced() ? 0 : R.swoop * R.swoop; up += s * 900; back += s * 300; roll += s * 0.25;
   const want = { x: fx, z: fz, back, up, roll }; if (!R.cam) R.cam = Object.assign({}, want);
   for (const key in want) R.cam[key] += (want[key] - R.cam[key]) * (door ? Math.min(1, dt * 14) : k);
-  const c = R.cam, eye = [c.x, c.up, c.z + c.back], look = [c.x, 60, c.z - 70];
-  R.view = G.lookAt(eye, look, c.roll); R.proj = G.perspective(0.62, 1600 / 900, 20, 6000); R.vp = G.mul(R.proj, R.view.m); R.eye = eye;
+  const c = R.cam; setCamera([c.x, c.up, c.z + c.back], [c.x, 60, c.z - 70], c.roll, 0.62, 20);
 }
-/** Street point (x, y on the ground, h up) to screen. */
-function project(x, y, h = 0) { const m = R.vp, X = x, Y = h, Z = y, w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; return { x: ((m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w + 1) * 800, y: (1 - (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w) * 450, w }; }
-/** Screen point to the street (the ground plane). */
-function unproject(sx, sy) {
-  const v = R.view, th = Math.tan(0.31), nx = (sx / 800 - 1) * th * (1600 / 900), ny = (1 - sy / 450) * th;
-  const d = [v.f[0] + v.r[0] * nx + v.up[0] * ny, v.f[1] + v.r[1] * nx + v.up[1] * ny, v.f[2] + v.r[2] * nx + v.up[2] * ny]; if (d[1] >= -1e-4) return null;
-  const k = -R.eye[1] / d[1]; return { x: R.eye[0] + d[0] * k, y: R.eye[2] + d[2] * k };
-}
-/** Facing the camera (around the vertical axis only), like a standee turned towards you. */
-const facing = (x, y) => Math.atan2(R.eye[0] - x, R.eye[2] - y);
-
 // ================= PICTURES =================
 function frontTex(w, open, t) { // the kitchen's 2D art becomes its pop-up front; redrawn a few times a second so the neon still flickers
   const key = 'front' + w + open, slot = R.front[w] || (R.front[w] = {});
@@ -114,7 +92,6 @@ function plateTex(p, o) { // a plate seen from above: number, stars, a glow for 
     if (o.crown) icon(g, 'crown', 34, -36, 30);
   });
 }
-const shadowTex = () => tex('shadow', 64, 32, (g) => { const r = g.createRadialGradient(32, 16, 2, 32, 16, 30); r.addColorStop(0, 'rgba(30,8,36,.45)'); r.addColorStop(1, 'rgba(30,8,36,0)'); g.fillStyle = r; g.save(); g.scale(1, 0.5); g.beginPath(); g.arc(32, 32, 30, 0, TAU); g.restore(); g.fill(); });
 /** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. */
 function chefTex(slot, id, dir, walk, t) {
   const frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id;
@@ -134,61 +111,64 @@ const personTex = (p) => cutTex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.w
 });
 
 // ================= DRAWING =================
-const M = new Float32Array(16);
-const EDGE = [0.42, 0.27, 0.2, 1]; // the brown of cardboard seen edge-on
-function cut(t, x, y, w, h, o = {}) {
-  const ry = o.ry == null ? facing(x, y) : o.ry, sx = w * (o.sx == null ? 1 : o.sx);
-  if (o.board) { const bx = -Math.sin(ry) * 4 + Math.cos(ry) * 3, bz = -Math.cos(ry) * 4 - Math.sin(ry) * 3; G.place(x + bx, (o.lift || 0) - 2, y + bz, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: EDGE }); }
-  G.place(x, o.lift || 0, y, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: o.tint, cut: o.cut });
-}
-function shadow(x, y, w) { R.g.gl.depthMask(false); G.place(x, 0.8, y + w * 0.25, w, w * 0.5, 0, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: shadowTex(), lit: 0, cut: 0.01 }); R.g.gl.depthMask(true); }
 /** A pop-up-book prop: lies flat until Max comes near, then springs up with a wobble. */
 function popUp(id, x, y, near, dt) {
   let s = R.pop.get(id); if (!s) R.pop.set(id, (s = { a: near ? 1 : 0, v: 0 })); const want = near || reduced() ? 1 : 0;
   s.v += (want - s.a) * 160 * dt; s.v *= Math.max(0, 1 - 11 * dt); s.a += s.v * dt; if (reduced()) s.a = want; return s.a;
 }
 
-function render(c, S, t, dt) {
-  const { gl } = R.g, me = S.me, n = S.next(); camera(S, t, dt); R.redraws = 1;
-  const pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE, W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
-  gl.viewport(0, 0, W, H); gl.clearColor(1, 0.72, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+/** One frame of the 3D picture. fp: first person (PAPER TOWN), else the chase camera behind Max. */
+function render(c, S, t, dt, fp) {
+  const { gl } = R.g; R.redraws = 1;
+  if (fp) { Paper.update(S, t, dt); Paper.camera(S, t); } else camera(S, t, dt);
+  const room = fp && Paper.PT.area === 'room', pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE * (Paper.PT.lite ? 0.8 : 1), W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
+  const bg = room ? rgb(DRESS[Paper.PT.w].ceil) : [1, 0.72, 0.6];
+  gl.viewport(0, 0, W, H); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(R.g.U.uVP, false, R.vp);
-  // the sky, the town, the kitchens' fronts
+  if (room) Paper.drawRoom(S, t, dt, personTex); else street(S, t, dt, fp);
+  c.drawImage(R.cv, 0, 0, 1600, 900);
+}
+function street(S, t, dt, fp) {
+  const me = S.me, n = S.next(), hot = Paper.isHot;
+  if (fp) { Paper.streetTargets(S, PROPS); Paper.streetPeople(S); }
+  // the sky, the town, the kitchens' fronts (in first person they fold up, nearest first, when you come out onto the street)
   G.place(800, -400, -2600, 9000, 3400, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: tex('sky', 256, 128, SKY), lit: 0 });
   G.draw(R.g, R.town, G.IDENT, { lit: 1 });
-  for (let w = 0; w < 5; w++) { const open = P.unlocked(w, 0); cut(frontTex(w, open, t), KX[w], BASE + 1, 340, 340, { ry: 0, lift: -10 }); }
+  for (let w = 0; w < 5; w++) { const open = P.unlocked(w, 0), a = fp ? Paper.unfold(Paper.PT.streetBorn, Math.abs(KX[w] - me.x) / 2600) : 1; cut(frontTex(w, open, t), KX[w], BASE + 1, 340, 340, { ry: 0, lift: -10, rx: -(1 - a) * Math.PI / 2 }); }
   // folding doors: each boss door opens like a pop-up book when Max comes close, and wide when he hops in
   for (let w = 0; w < 5; w++) {
-    const p = Wk.stopAt(w, 2), d = Math.hypot(me.x - p.x, me.y - p.y), hopIn = S.hop && S.hop.p === p ? 1 : 0, a = Math.max(hopIn, P.unlocked(w, 2) ? clamp(1 - (d - 90) / 120, 0, 1) * 0.55 : 0);
+    const p = Wk.stopAt(w, 2), d = Math.hypot(me.x - p.x, me.y - p.y), hopIn = S.hop && S.hop.p === p ? 1 : 0, a = Math.max(hopIn, fp && hot('door' + w) && P.unlocked(w, 0) ? 0.3 : 0, P.unlocked(w, 2) ? clamp(1 - (d - 90) / 120, 0, 1) * 0.55 : 0);
     if (a <= 0.01) continue; const y0 = BASE + 2 + (w === 4 ? -26 : 0), col = ['#ff2f7e', '#2fd6ff', '#8a3a1a', '#4fb52f', '#3a54cf'][w], hy = w === 4 ? 26 : 0;
     const dark = tex('doorway', 8, 8, (g) => { g.fillStyle = '#2b1030'; g.fillRect(0, 0, 8, 8); }), leaf = tex('door' + w, 32, 84, (g) => { g.fillStyle = col; g.fillRect(0, 0, 32, 84); g.lineWidth = 5; g.strokeStyle = OUT; g.strokeRect(2.5, 2.5, 27, 79); g.fillStyle = '#bdf0ff'; g.fillRect(8, 10, 16, 26); });
     G.place(KX[w], hy, y0 + 0.5, 60, 84, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: dark, lit: 0 });
     for (const side of [-1, 1]) { const ang = side * a * 1.9; G.place(KX[w] + side * 30 - side * 15 * Math.cos(ang), hy, y0 + 1 + 15 * Math.abs(Math.sin(ang)), 30, 84, -ang, 0, 0, M); G.draw(R.g, R.quad, M, { tex: leaf, lit: 0 }); }
   }
-  // plates on the pavement (flat on the ground)
+  // plates on the pavement (flat on the ground); in first person their tickets stand on sticks behind them, at eye height
   for (const p of Wk.STOPS) { const o = { open: S.open(p), next: p === n, on: Wk.standing(me) === p, stars: P.stars(p.w, p.s), crown: P.crown(p.w, p.s) }; G.place(p.x, 0.9, p.y + 48, 96, 96, 0, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: plateTex(p, o), lit: 0 }); }
-  // pop-up props
-  // pop-up props: things beside and behind Max stand up as he comes near; things between him and the camera fold down flat out of the way
+  if (fp) Paper.drawStopSigns(S, t);
+  // pop-up props: things beside and behind Max stand up as he comes near; things between him and the camera fold down flat out of the way.
+  // In first person everything near you stands (nothing is between you and your eyes), and a poked one wobbles.
   for (const q of PROPS) {
-    const front = q.y > me.y + 60, near = !front && Math.hypot(q.x - me.x, q.y - me.y) < 560, a = popUp(q.id, q.x, q.y, near, dt);
-    cut(propArt(R, cutTex, q), q.x, q.y, q.w, q.h, { board: a > 0.3, ry: a > 0.02 ? facing(q.x, q.y) * 0.5 : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
+    const front = !fp && q.y > me.y + 60, near = !front && Math.hypot(q.x - me.x, q.y - me.y) < (fp ? 900 : 560), a = popUp(q.id, q.x, q.y, near, dt), k = fp && hot(q.id) ? 1.07 : 1, wob = fp ? Paper.wobble(q.id) : 0;
+    cut(propArt(R, cutTex, q), q.x, q.y, q.w * k, q.h * k, { board: a > 0.3, rz: wob, ry: a > 0.02 ? facing(q.x, q.y) * 0.5 : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
   }
-  // everybody: shadows first, then the cutouts
-  const all = S.crowd.map((p) => ({ p, x: p.x, y: p.y })); all.push({ me: true, x: me.x, y: me.y }); if (S.two() && S.buddy.x) all.push({ buddy: true, x: S.buddy.x, y: S.buddy.y });
+  // everybody: shadows first, then the cutouts (in first person you are the camera, so Max is not drawn)
+  const all = S.crowd.map((p) => ({ p, x: p.x, y: p.y })); if (!fp) all.push({ me: true, x: me.x, y: me.y }); if (S.two() && S.buddy.x) all.push({ buddy: true, x: S.buddy.x, y: S.buddy.y });
   for (const o of all) shadow(o.x, o.y, o.me || o.buddy ? 60 : 80);
   all.sort((a, b) => a.y - b.y);
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
     if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, { sx: 0.85, board: true }); continue; }
-    if (o.p.poke != null) { drawPoke(o.p, t); continue; }
+    if (o.p.poke != null) { drawPoke(o.p, t, fp && hot('p_' + o.p.id)); continue; }
     const p = o.p, bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3), talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
-    const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1;
-    cut(personTex(p), p.x, p.y, p.stroller ? 150 : 170, p.stroller ? 156 : 177, { lift: bob, sx: flip * sp * (1 + talk), board: true });
+    const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1, k = fp && hot('p_' + p.id) ? 1.06 : 1;
+    cut(personTex(p), p.x, p.y, (p.stroller ? 150 : 170) * k, (p.stroller ? 156 : 177) * k, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
-  c.drawImage(R.cv, 0, 0, 1600, 900);
+  if (fp) Paper.drawWords(dt);
 }
 /** A district's silly thing, and what it does when poked (k: seconds since). */
-function drawPoke(p, t) {
+function drawPoke(p, t, hot) {
   const q = POKE[p.poke], k = p.said == null ? 9 : p.said, a = Math.max(0, 1 - k / 1.2), tx = cutTex('poke/' + q.kind, q.w, q.h, q.draw), still = reduced();
   const o = { board: true, ry: facing(p.x, p.y), lift: 0, sx: 1, rz: 0 };
   if (!still && a > 0) {
@@ -198,7 +178,7 @@ function drawPoke(p, t) {
     if (q.kind === 'pot') { o.lift = Math.abs(Math.sin(k * 14)) * 30 * a; o.sx = 1 + Math.sin(k * 28) * 0.08 * a; }
     if (q.kind === 'rocket') o.lift = Math.sin(Math.min(1, k / 1.2) * Math.PI) * 320;
   } else if (!still && q.kind === 'cat') o.rz = Math.sin(t * 4) * 0.06; // it never stops waving
-  cut(tx, p.x, p.y, q.w * 0.7, q.h * 0.7, o);
+  cut(tx, p.x, p.y, q.w * 0.7 * (hot ? 1.07 : 1), q.h * 0.7 * (hot ? 1.07 : 1), o);
   if (p.said != null && !p.burst) { p.burst = true; const s = project(p.x, p.y, q.h * 0.45); if (MAX.fx && s.w > 0) MAX.fx.burst(q.kind === 'pinata' ? 'confetti' : 'stars', s.x, s.y, { n: 36 }); K.sfx('trick'); }
   if (p.said == null) p.burst = false;
 }
@@ -242,7 +222,7 @@ function overlay(c, S, t) {
 
 // ================= THE RENDERER =================
 /** Let the town go: its GPU memory too. Not counted as a lost context. */
-function drop() { const r = R; R = null; if (!r) return; try { const x = r.g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* it goes anyway */ } }
+function drop() { const r = R; setR(null); Paper.PT.active = false; if (!r) return; try { const x = r.g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* it goes anyway */ } }
 // Too slow? Fold the town flat, once, and Max says so.
 let meter = slowMeter(), lastNow = 0, folded = null;
 const FOLDED = 'Phew! This computer was huffing and puffing, so I folded the town flat. Want it back in 3D? Settings, then Town.';
@@ -260,17 +240,30 @@ function foldNote(c, S, dt) { // Max's bubble, a few seconds after the town fold
     K.para(c, FOLDED, 0, -h / 2 + 15 + size * 0.6, size, w - 40, { middle: false, align: 'center', fill: OUT });
   }); c.restore();
 }
-let lastT = 0;
+// Settings > Town: PAPER (first person, the default), CHASE (the camera behind Max) or 2D. Unset: PAPER, and it may lighten itself, then fold.
+const mode = () => { const v = MAX.save.get('settings').town; return v === '2d' ? '2d' : v === 'chase' ? 'chase' : 'paper'; };
+let lastT = 0, hid = null;
 function render3d(c, S) {
-  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t;
-  if (!town3d()) { if (R) drop(); drawStreet(c, S); foldNote(c, S, dt); return; }
-  if (!R && !failed && lost < 3) { try { R = setup(); } catch (e) { R = null; console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
-  if (!R) return drawStreet(c, S);
-  if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
-  try { render(c, S, t, dt); } catch (e) { failed = true; R = null; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
-  const hover = overlay(c, S, t); drawHud(c, S, hover);
+  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; const m = mode();
+  if (m === '2d') { if (R) drop(); drawStreet(c, S); foldNote(c, S, dt); return; }
+  if (!R && !failed && lost < 3) { try { setup(); } catch (e) { setR(null); console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
+  if (!R) { Paper.PT.active = false; return drawStreet(c, S); }
+  const fp = m === 'paper', PT = Paper.PT; PT.active = fp;
+  if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; if (fp) fresh(S); } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
+  try { render(c, S, t, dt, fp); } catch (e) { failed = true; setR(null); PT.active = false; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
+  if (fp) { Paper.overlay(c, S, t, dt); drawHud(c, S, null); if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; } } // the fork is the cursor
+  else { const hover = overlay(c, S, t); drawHud(c, S, hover); }
+  drawShow(c, dt);
   const now = performance.now(), gap = now - lastNow; lastNow = now;
-  if (MAX.save.get('settings').town == null && meter.tick(gap)) fold();
+  if (MAX.save.get('settings').town == null && meter.tick(gap)) { if (fp && !PT.lite) { PT.lite = true; meter = slowMeter(); console.info('[overworld3d] frames ran slow: simple transitions, smaller picture'); } else fold(); } // first lighter, then flat
+}
+setInterval(() => { if (hid && (ui.screen !== 'map' || !Paper.PT.active)) { hid.style.cursor = ''; hid = null; } }, 200); // the system cursor comes back off the street
+/** A fresh visit to the street (the game opened it, or a shift is over): into the street facing the next shift, or back in the room if the next shift is cooked there. */
+function fresh(S) {
+  const PT = Paper.PT, n = S.next();
+  if (PT.area === 'room' && n.w === PT.w && S.open(n)) { PT.born = ui.t; PT.me = Object.assign(PT.me, { auto: null, vx: 0, vy: 0 }); PT.yaw = 0; return; }
+  if (PT.area === 'room') { PT.area = 'street'; }
+  PT.streetBorn = ui.t; Paper.lookDown(S); // down the street, the next shift in view
 }
 /** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
 let can = null;
@@ -286,4 +279,9 @@ if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.groundOf = (sx, sy) => (R ? unproject(sx, sy) : { x: sx, y: sy });
   Object.defineProperty(MAX.overworld, 'three', { get: () => !!R });
   MAX.overworld.can3d = can3d;
+  MAX.overworld.keyHook = (code) => Paper.keys(code, MAX.overworld.model); // PAPER TOWN reads E, Q, 1-5 and, in a room, ENTER and Esc (MAX-153)
+  MAX.overworld.steer = Paper.steer;
+  /** For tests: where you are in PAPER TOWN, and what you could poke. */
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; },
+    targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.5); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };
 }
