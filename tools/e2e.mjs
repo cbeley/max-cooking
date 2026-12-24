@@ -47,7 +47,7 @@ async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
 async function walkInto(pg, id) { await waitFor(pg, (id) => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping() && MAX.overworld.crowd.some((q) => q.id === id), id, 8000, id + ' in the street'); await pg.waitForTimeout(500); await press(pg, 'Enter'); }
 const inStreet = (pg, id) => pg.evaluate((id) => MAX.overworld.crowd.some((q) => q.id === id), id);
 /** A shift's plate (or the boss's door) on FIVE STOVE STREET (MAX-126), read from the running game; a click walks Max there and starts it. */
-async function clickStop(pg, w, s) { const [x, y] = await pg.evaluate(([w, s]) => { const p = MAX.overworld.walk.stopAt(w, s); return [p.x, p.y]; }, [w, s]); await click(pg, x, y); }
+async function clickStop(pg, w, s) { const [x, y] = await pg.evaluate(([w, s]) => { const p = MAX.overworld.walk.stopAt(w, s), q = MAX.overworld.screenOf ? MAX.overworld.screenOf(p.x, p.y) : p; return [q.x, q.y]; }, [w, s]); await click(pg, x, y); } // screenOf: the same spot in the 3D town (MAX-142)
 async function click(pg, lx, ly) { // logical 1600x900 coords -> real mouse events
   const r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
   const x = r.l + (lx / 1600) * r.w, y = r.t + (ly / 900) * r.h;
@@ -310,7 +310,7 @@ await step('overworld (MAX-126): arrows walk Max, a click walks him, ENTER runs 
   await pg.keyboard.down('ArrowRight'); await pg.waitForTimeout(450); await pg.keyboard.up('ArrowRight'); await pg.waitForTimeout(200); const b = await at(); must(b[0] > a[0] + 60, 'ArrowRight: ' + a + ' -> ' + b);
   await pg.keyboard.down('KeyW'); await pg.waitForTimeout(250); await pg.keyboard.up('KeyW'); await pg.waitForTimeout(200); const c = await at(); must(c[1] < b[1] - 30, 'W: ' + b + ' -> ' + c);
   const to = await pg.evaluate(() => { const L = MAX.overworld.walk.LANE; for (let x = 300; x < 1400; x += 50) if (!MAX.overworld.crowd.some((q) => Math.hypot(q.x - x, (q.y - L) * 1.6) < 140)) return [x, L]; return [800, L]; }); // a clear spot in the street: walking into somebody is a chat
-  await click(pg, to[0], to[1]); await waitFor(pg, (to) => Math.hypot(MAX.overworld.me.x - to[0], MAX.overworld.me.y - to[1]) < 12, to, 3000, 'Max to walk to the click'); await snap(pg, '14-street');
+  const on = await pg.evaluate((to) => { const q = MAX.overworld.screenOf ? MAX.overworld.screenOf(to[0], to[1]) : { x: to[0], y: to[1] }; return [q.x, q.y]; }, to); await click(pg, on[0], on[1]); await waitFor(pg, (to) => Math.hypot(MAX.overworld.me.x - to[0], MAX.overworld.me.y - to[1]) < 12, to, 3000, 'Max to walk to the click'); await snap(pg, '14-street');
   const want = await pg.evaluate(() => MAX.progress.next()), t0 = Date.now(); await press(pg, 'Enter');
   await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'the next shift from ENTER'); const ms = Date.now() - t0, got = await pg.evaluate(() => ({ world: MAX.game.world, shift: MAX.game.shift }));
   must(got.world === want.world && got.shift === want.shift, 'ENTER started ' + JSON.stringify(got) + ', next was ' + JSON.stringify(want)); await waitGo(pg);
