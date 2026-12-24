@@ -553,7 +553,7 @@
     FLOATERS.forEach((f, i) => { const a = (i / FLOATERS.length) * TAU + t * 0.1, x = 580 + Math.cos(a) * 505, y = 418 + Math.sin(a) * 352; at(c, x, y, Math.sin(t + i) * 0.3, 1, () => food(c, f, 0, 0, 112)); });
     logo(c, 580, 380, Math.max(0.01, backOut(ui.age / 0.5))); if (X) X.snow(c, 'bank');
     at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, { t, id: 0, dir: 'down', walk: 0, act: 0 })); at(c, 960, 884, 0, 1.75, () => MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: 'down', walk: 0, act: 0, max: true }));
-    if (X) { X.snow(c, 'front'); X.sticker(c, 320, 112); } // MAX CHRISTMAS (src/ui/xmas): big flakes in front of the art, behind the buttons
+    if (X) { X.snow(c, 'front'); X.sticker(c, 330, 112); } // MAX CHRISTMAS (src/ui/xmas): big flakes in front of the art, behind the buttons
     const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
     button(c, 'play', n ? 'CONTINUE' : 'PLAY', x, 200, 400, 122, C.pink, { first: ui.data.from !== 'oms', rot: -0.03, delay: 0.15, size: 58, fn: () => MAX.story && MAX.story.begin() || go('players', { next: 'map' }) });
     button(c, 'oms', 'ONE MORE SECOND', x, 338, 440, 106, '#d8246e', { first: ui.data.from === 'oms', rot: 0.015, delay: 0.2, face: true, size: 34, sub: 'Dare the goddess. One button!', fn: () => MAX.duel.open() });

@@ -1,8 +1,7 @@
 // MAX CHRISTMAS (MAX-141): the season, laid over the game while MAX.season.on (src/core/season.js): from 20 December to 2 January, or ?xmas=1.
-//   snow on the splash and the title (ui.js and splash.js call MAX.xmas.snow), a Santa hat on every live portrait, festive barks mixed into the story's,
-//   two props for the stage, and one short holiday scene with Encora that plays once a season on the title (skippable like any scene).
-// Nothing here touches the simulation: it draws, it talks, and it remembers that the scene was seen in its own small localStorage entry.
-// The scene waits for a title reached through the splash, so tools that open the game with ?splash=0 (e2e, screenshots) never meet it; ?xmas=again plays it anyway.
+//   snow on the splash and the title (ui.js and splash.js call MAX.xmas.snow), a Santa hat on every live portrait and round face, festive barks mixed
+//   into the story's, two props for the stage, and a present on the title that opens one short holiday scene with Encora (skippable like any scene).
+// Nothing here touches the simulation: it draws, it talks, and it remembers that the present was opened in its own small localStorage entry.
 import { season } from '../../core/season.js';
 import { BARKS, SCENE, sceneLines } from '../../content/xmas.js';
 import { hatOn, santaHat } from './hat.js';
@@ -25,7 +24,7 @@ hatAll();
 /** The round faces (barks, friends): a little hat on the rim, outside the circle, so it is never cut off. */
 function hatFaces() {
   const V = MAX.vn; if (!V || !V.face || V.face.xmas) return; const f = V.face;
-  V.face = function (c, who, x, y, r, o) { f(c, who, x, y, r, o); if (!season.on || !art.portrait || !art.portrait[who]) return; c.save(); c.translate(x + r * 0.12, y - r * 0.8); c.rotate(0.22); c.scale(r / 200, r / 200); santaHat(c, reduced() ? 0 : Math.sin(ui.t * 2.1)); c.restore(); };
+  V.face = function (c, who, x, y, r, o) { f(c, who, x, y, r, o); if (!season.on || !art.portrait || !art.portrait[who]) return; c.save(); c.translate(x + r * 0.1, y - r * 0.68); c.rotate(0.22); c.scale(r / 215, r / 215); santaHat(c, reduced() ? 0 : Math.sin(ui.t * 2.1)); c.restore(); };
   V.face.xmas = true;
 }
 hatFaces();
@@ -43,7 +42,7 @@ function barks(on) {
 }
 
 // ---- Props for the stage: [show:xmas_present] and [show:xmas_goose] ----------------------------------------------------------------
-function present(c, t) {
+function present(c, t, tag = true) {
   c.save(); c.lineJoin = 'round'; c.rotate(Math.sin(t * 2.4) * 0.05);
   const box = (x, y, w, h, col) => { c.beginPath(); c.roundRect(x, y, w, h, 10); c.fillStyle = col; c.fill(); c.lineWidth = 9; c.strokeStyle = OUT; c.stroke(); };
   box(-120, -40, 240, 170, '#21a35a'); c.fillStyle = '#17803f'; c.fillRect(30, -36, 86, 162);
@@ -53,7 +52,7 @@ function present(c, t) {
   for (const s of [-1, 1]) { c.save(); c.scale(s, 1); c.beginPath(); c.moveTo(0, -88); c.bezierCurveTo(30, -150, 100, -150, 82, -104); c.bezierCurveTo(70, -84, 30, -86, 0, -88); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 9; c.strokeStyle = OUT; c.stroke(); c.restore(); }
   c.beginPath(); c.arc(0, -90, 20, 0, Math.PI * 2); c.fillStyle = C.orange; c.fill(); c.stroke();
   // the tag
-  at(c, 118, 40, 0.22, 1, () => { c.beginPath(); c.roundRect(-8, -30, 104, 60, 12); c.fillStyle = '#fff6e8'; c.fill(); c.lineWidth = 7; c.stroke(); txt(c, 'x2', 44, 2, 40, { fill: C.pink, lw: 8, max: 90 }); });
+  if (tag) at(c, 118, 40, 0.22, 1, () => { c.beginPath(); c.roundRect(-8, -30, 104, 60, 12); c.fillStyle = '#fff6e8'; c.fill(); c.lineWidth = 7; c.stroke(); txt(c, 'x2', 44, 2, 40, { fill: C.pink, lw: 8, max: 90 }); });
   c.restore();
 }
 function goose(c, t) {
@@ -66,19 +65,14 @@ function props() {
 }
 props();
 
-// ---- The holiday scene: once a season, on a title reached through the splash -------------------------------------------------------
+// ---- The holiday scene: a present on the title opens it; it wiggles until it has been opened once this season -------------------
+// It never starts by itself: whoever drives the title (players, tools, the attract mode) is never interrupted. ?xmas=again plays it on load, for a look.
 const seen = () => { try { return localStorage.getItem(SEEN) === season.key; } catch (e) { return false; } };
-const mark = () => { try { localStorage.setItem(SEEN, season.key); } catch (e) { /* private window: it may play again, that is all */ } };
+const mark = () => { try { localStorage.setItem(SEEN, season.key); } catch (e) { /* private window: the present keeps wiggling, that is all */ } };
 let played = false;
-const search = () => { try { return location.search || ''; } catch (e) { return ''; } };
-function due() {
-  if (!season.on || played || MAX.headless || ui.demo || !MAX.vn || MAX.vn.active || ui.screen !== 'title' || K.wiping() || ui.age < 1.1) return false;
-  if (MAX.splash && MAX.splash.active) return false;
-  if (season.again) return true;
-  return !/[?&](splash=0|bot=1)\b/.test(search()) && !seen();
-}
+function due() { return season.on && season.again && !played && !MAX.headless && !ui.demo && !!MAX.vn && !MAX.vn.active && ui.screen === 'title' && !K.wiping() && ui.age > 1.1 && !(MAX.splash && MAX.splash.active); }
 function scene() {
-  played = true; mark();
+  if (!MAX.vn || MAX.vn.active) return; played = true; mark();
   K.go(null, null, () => MAX.vn.play(sceneLines(), { key: SCENE.key, bg: 'diner', tone: 'night', place: SCENE.place, title: SCENE.title, weather: (c) => back(c, reduced() ? 0 : ui.t, 0.9) }));
 }
 
@@ -88,14 +82,17 @@ function snow(c, layer, t) {
   if (!season.on) return; const tt = reduced() ? 0 : t == null ? ui.t : t;
   if (layer === 'back') back(c, tt, 1); else if (layer === 'front') front(c, tt, 1); else if (layer === 'bank') bank(c);
 }
-/** A sticker on the title: MERRY MAX-MAS. */
+/** The present on the title: MERRY MAX-MAS, and a box that opens the holiday scene. A button like the others (mouse, keys, pad). */
+const STICKER = { w: 400, h: 96 };
 function sticker(c, x, y) {
-  if (!season.on) return; const t = reduced() ? 0 : ui.t;
-  at(c, x, y, -0.1 + Math.sin(t * 2) * 0.03, Math.max(0.01, K.backOut((ui.age - 0.6) / 0.4)) * (1 + K.beat() * 0.04), () => {
-    c.beginPath(); c.roundRect(-190, -40, 380, 80, 40); c.fillStyle = OUT; c.fill(); c.beginPath(); c.roundRect(-182, -46, 364, 80, 36); c.fillStyle = '#e8283c'; c.fill();
-    c.lineWidth = 6; c.strokeStyle = '#fff'; c.setLineDash([16, 12]); c.lineDashOffset = -t * 20; c.stroke(); c.setLineDash([]);
-    txt(c, 'MERRY MAX-MAS!', 0, -6, 40, { fill: '#fff', lw: 10, max: 330 });
-    c.save(); c.translate(-170, -44); c.rotate(-0.35); c.scale(0.24, 0.24); santaHat(c, Math.sin(t * 2)); c.restore();
+  if (!season.on) return; const t = reduced() ? 0 : ui.t, fresh = !seen(), s = K.hit('xmas', x - STICKER.w / 2, y - STICKER.h / 2, STICKER.w, STICKER.h + 30, { fn: scene }), on = K.focus() === 'xmas';
+  const wig = fresh && !reduced() ? Math.sin(t * 9) * 0.08 * Math.max(0, Math.sin(t * 1.7)) : 0;
+  at(c, x, y, -0.06 + Math.sin(t * 2) * 0.02 + s.f * 0.02, Math.max(0.01, K.backOut((ui.age - 0.6) / 0.4)) * (1 + K.beat() * 0.03 + s.f * 0.07 - s.p * 0.06), () => {
+    c.beginPath(); c.roundRect(-128, -38, 340, 76, 38); c.fillStyle = OUT; c.fill(); c.beginPath(); c.roundRect(-124, -44, 332, 76, 34); c.fillStyle = on ? C.yellow : '#e8283c'; c.fill();
+    c.lineWidth = 5; c.strokeStyle = on ? OUT : '#fff'; c.setLineDash([14, 11]); c.lineDashOffset = -t * 20; c.stroke(); c.setLineDash([]);
+    txt(c, 'MERRY MAX-MAS!', 52, -6, 36, { fill: on ? OUT : '#fff', lw: on ? 0 : 9, max: 270 });
+    at(c, -168, 8, wig - 0.12, 0.42, () => present(c, t, false));
+    at(c, 60, 54, 0.03, 1, () => txt(c, fresh ? 'A PRESENT! OPEN ME!' : 'OPEN IT AGAIN!', 0, 0, 22, { fill: C.yellow, lw: 7, max: 290 }));
   });
 }
 
