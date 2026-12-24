@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T12:09Z 10a73b7"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T14:19Z d49105d"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -77977,12 +77977,40 @@
 			drawItem(c, l.item, l.fly ? 54 : 48);
 			c.restore();
 		}
-		const cu = {};
-		function bubble(c, o, x, y, r) {
+		const cu = {}, CUST_K = 1.35, CUST_FEET = 274, BUB = MAX.custLook = {
+			k: CUST_K,
+			feet: CUST_FEET,
+			bx: 96,
+			by: 168,
+			br: 38
+		};
+		const SEAT = MAX.SEAT_COLORS = [
+			"#37c8ff",
+			"#ff9a1f",
+			"#7ee04a",
+			"#ff5fb4",
+			"#ffd21f",
+			"#b07cff"
+		];
+		MAX.seatTag = function(c, slot, x, y, r) {
+			if (slot == null) return;
+			c.save();
+			c.translate(x, y);
+			MAX.art.blob(c, 0, 0, r, r, SEAT[slot % SEAT.length], r * .22);
+			txt(c, String(slot + 1), 0, r * .06, r * 1.25, "#fff", r * .3);
+			c.restore();
+		};
+		const carried = (g, id) => g.chefs.some((h) => h.item && h.item.dish === id);
+		function bubble(c, o, x, y, r, hot) {
 			const a = arrive.get(o.uid), p = o.patience, low = p < .28, shake = low ? Math.sin(now * 34) * 2.4 : 0, k = a == null ? Math.min(1, o.t * 5) : backOut((now - a) * 3.5), leg = MAX.RECIPES[o.recipe] && MAX.RECIPES[o.recipe].legendary;
 			c.save();
 			c.translate(x + shake, y);
 			c.scale(k, k);
+			if (hot) {
+				const q = 1 + .06 * Math.sin(now * 12);
+				c.scale(q, q);
+				MAX.art.blob(c, 0, 0, r + 9, r + 9, "#b6ff4a", 4);
+			}
 			if (!o.boss) {
 				c.beginPath();
 				c.moveTo(-r * .95, r * .15);
@@ -78000,6 +78028,7 @@
 			c.stroke();
 			MAX.drawDish(c, o.recipe, r * 1.34);
 			if (low) txt(c, "!", r * .8, -r * .75, 26, "#ff4a3a");
+			if (!o.boss) MAX.seatTag(c, o.slot, r * .82, r * .72, 14);
 			if (o.dare) {
 				star(c, -r * .75, -r * .8, 17, 8, .66, COL.max, 3, now);
 				txt(c, "x3", -r * .75, -r * .8, 13, "#fff", 3);
@@ -78028,17 +78057,20 @@
 				if (o.boss) continue;
 				if (R) R.before(c, g, o);
 				c.save();
-				const walking = o.state === "enter" || o.state === "leave" || o.state === "angry";
-				c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0));
+				const walking = o.state === "enter" || o.state === "leave" || o.state === "angry", wait = o.state === "wait";
+				const lean = wait ? clamp((.4 - o.patience) / .3, 0, 1) : 0, hot = wait && !!o.recipe && carried(g, o.recipe), k = CUST_K * (1 + .12 * lean + (hot ? .04 : 0));
+				c.translate(o.x + (lean ? Math.sin(now * 9 + o.uid) * 5 * lean : 0), CUST_FEET + 14 * lean + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : hot ? -Math.abs(Math.sin(now * 7)) * 6 : 0));
 				if (walking) c.rotate(Math.sin(o.walk) * .05);
-				if (o.state === "wait") {
+				else if (lean) c.rotate(Math.sin(now * 14 + o.uid) * .05 * lean);
+				c.scale(k, k);
+				if (wait) {
 					if (!arrive.has(o.uid)) {
 						if (arrive.size > 80) arrive.clear();
 						arrive.set(o.uid, now);
 					}
-					const k = (now - arrive.get(o.uid)) / .5;
-					if (k < 1) {
-						const q = Math.sin(k * Math.PI * 3) * (1 - k) * .17;
+					const q0 = (now - arrive.get(o.uid)) / .5;
+					if (q0 < 1) {
+						const q = Math.sin(q0 * Math.PI * 3) * (1 - q0) * .17;
 						c.scale(1 + q, 1 - q);
 					}
 				}
@@ -78048,13 +78080,13 @@
 				cu.angry = o.state === "angry" || o.patience < .2;
 				MAX.drawCustomer(c, o.type, cu);
 				c.restore();
-				if (o.state === "wait" && o.recipe) bubble(c, o, o.x + 68, 184, 37);
+				if (wait && o.recipe) bubble(c, o, o.x + BUB.bx, BUB.by, BUB.br, hot);
 				else if (o.state === "eat") {
 					c.save();
-					c.translate(o.x + 4, 228);
-					MAX.drawDish(c, o.recipe, 60 * (1 - clamp((o.eatT - .5) * 1.6, 0, .9)));
+					c.translate(o.x + 4, 232);
+					MAX.drawDish(c, o.recipe, 76 * (1 - clamp((o.eatT - .5) * 1.6, 0, .9)));
 					c.restore();
-					txt(c, o.dishQ === "max" ? "♥♥♥" : o.dishQ === "perfect" ? "♥♥" : "♥", o.x, 136 - o.eatT * 10, 26, "#ff5a8a");
+					txt(c, o.dishQ === "max" ? "♥♥♥" : o.dishQ === "perfect" ? "♥♥" : "♥", o.x + 70, 150 - o.eatT * 14, 30, "#ff5a8a");
 				}
 			}
 			if (b) {
@@ -78564,7 +78596,11 @@
 			}));
 			c.restore();
 		}
-		const PX = 68, PY = 236;
+		const PY = 236, look = () => MAX.custLook || {
+			k: 1,
+			feet: 254,
+			bx: 68
+		};
 		const pills = {
 			chad(c, o, x) {
 				pill(c, x, PY, 108, 34, "#1d1233");
@@ -78668,7 +78704,7 @@
 		}
 		/** The blogger before she orders: a scroll of story in place of the order bubble. */
 		function story(c, o) {
-			const x = o.x + 70, y = 180, w = 128, h = 64;
+			const x = o.x + look().bx, y = 172, w = 128, h = 64;
 			c.save();
 			c.beginPath();
 			c.roundRect(x - w / 2, y - h / 2, w, h, 14);
@@ -78680,21 +78716,22 @@
 			c.clip();
 			c.font = "700 13px " + BODY;
 			const L = wrap(c, o.storyLine || "...", 112, 6), off = (6 - o.story) * 9 % (L.length * 16 + 40);
-			L.forEach((s, i) => txt(c, s, x, 164 + i * 16 - off + 10, 13, "#5a4a6a", {
+			L.forEach((s, i) => txt(c, s, x, 156 + i * 16 - off + 10, 13, "#5a4a6a", {
 				body: true,
 				flat: true
 			}));
 			c.restore();
-			txt(c, "...", x + 40, 204 + Math.sin(now * 6) * 2, 18, OUT, { flat: true });
+			txt(c, "...", x + 40, 196 + Math.sin(now * 6) * 2, 18, OUT, { flat: true });
 		}
 		const ro = {};
 		/** Behind the customer: Rita, when she came with Wendell. */
 		function before(c, g, o) {
 			if (o.duo !== "rita" || !MAX.art.customer.rita) return;
 			const walking = o.state === "enter" || o.state === "leave" || o.state === "angry";
+			const L = look();
 			c.save();
-			c.translate(o.x - 74, o.y + 4 + (walking ? -Math.abs(Math.sin(o.walk + 1.4)) * 9 : 0));
-			c.scale(.92, .92);
+			c.translate(o.x - 74 * L.k, L.feet + 4 + (walking ? -Math.abs(Math.sin(o.walk + 1.4)) * 9 : 0));
+			c.scale(.92 * L.k, .92 * L.k);
 			ro.t = now + o.uid * 1.7;
 			ro.mood = o.winner === "wendell" ? .15 : o.mood;
 			ro.eat = o.eat;
@@ -78710,7 +78747,7 @@
 				return;
 			}
 			if (o.state === "wait" && !o.recipe) story(c, o);
-			if ((o.state === "wait" || o.state === "enter" && o.x === o.tx) && pills[o.special]) pills[o.special](c, o, o.x + PX);
+			if ((o.state === "wait" || o.state === "enter" && o.x === o.tx) && pills[o.special]) pills[o.special](c, o, o.x + look().bx);
 			if (o.line) speech(c, o.line, o.x - 4, 160, { left: true });
 			if (o.line2) speech(c, o.line2, o.x - 52, 168, {
 				left: true,
@@ -81926,7 +81963,7 @@
 			if (!ui.screen) {
 				if (type === "down") {
 					if (ui.demo) leave("title");
-					else if (x > 1480 && y > 832 && MAX.game.mode === "play" && !endT) pause();
+					else if (onPauseButton(x, y) && MAX.game.mode === "play" && !endT) pause();
 					else if (ui.countdown > 2.15) cardGo();
 				}
 				return;
@@ -82162,11 +82199,11 @@
 		const ticketH = 118, cellW = (p) => steps(p).length > 1 ? 64 : 49, ticketW = (r) => r.parts.reduce((n, p) => n + cellW(p), 98);
 		function layoutTickets(list) {
 			if (MAX.game.boss) {
-				const m = layoutSpan(list.filter((u) => u.x < 800), 172, 452, 0);
+				const m = layoutSpan(list.filter((u) => u.x < 800), TICK0, 632 - TICK0, 0);
 				for (const [k, v] of layoutSpan(list.filter((u) => u.x >= 800), 976, 452, 1)) m.set(k, v);
 				return m;
 			}
-			return layoutSpan(list, 172, 1256);
+			return layoutSpan(list, TICK0, 1428 - TICK0);
 		}
 		/** align: 0 left, 0.5 centre, 1 right. Boss tickets hug the outer edges to leave room beside the boss. */
 		function layoutSpan(list, x0, span, align) {
@@ -82234,9 +82271,11 @@
 			c.translate(-6, -3);
 			cached(c, "tick/" + r.id + (u.dare ? "/dare" : ""), w + 12, 124, (g) => ticketFace(g, r, u.dare));
 			c.restore();
-			rr(c, 9, 102, w - 18, 11, 5, "#5b4668", 2.5);
-			const bw = (w - 21) * pt;
-			if (bw > 4) rr(c, 10.5, 103.5, bw, 8, 4, pt > .55 ? "#63d13e" : pt > .28 ? "#ffb81f" : C.red);
+			const tag = MAX.seatTag && !u.boss && u.slot != null, bx = tag ? 30 : 9;
+			rr(c, bx, 102, w - 9 - bx, 11, 5, "#5b4668", 2.5);
+			const bw = (w - 12 - bx) * pt;
+			if (bw > 4) rr(c, bx + 1.5, 103.5, bw, 8, 4, pt > .55 ? "#63d13e" : pt > .28 ? "#ffb81f" : C.red);
+			if (tag) MAX.seatTag(c, u.slot, 12, 106, 17);
 			c.restore();
 		}
 		const STAMP_HIT = .14, stampLife = (q) => q.big ? 1.5 : .95;
@@ -82346,6 +82385,25 @@
 				});
 			});
 		}
+		const PB = {
+			x: 210,
+			y: 58,
+			w: 80,
+			h: 88
+		}, TICK0 = PB.x + PB.w / 2 + 12;
+		const onPauseButton = (x, y) => Math.abs(x - PB.x) < PB.w / 2 + 8 && Math.abs(y - PB.y) < PB.h / 2 + 8;
+		function pauseButton(c, g) {
+			if (g.mode !== "play" || endT) return;
+			const hov = onPauseButton(mouse.x, mouse.y);
+			at(c, PB.x, PB.y, .03, hov ? 1.08 : 1, () => {
+				panel(c, -PB.w / 2, -PB.h / 2, PB.w, PB.h, hov ? C.pink : C.purple, {
+					r: 20,
+					drop: 5
+				});
+				for (const bx of [-13, 13]) rr(c, bx - 8, -30, 16, 40, 5, "#fff", 4);
+				txt(c, "ESC", 0, 27, 18, { max: PB.w - 14 });
+			});
+		}
 		function hud(c) {
 			const g = MAX.game;
 			if (!g || !g.level && !g.stations.length) return;
@@ -82411,10 +82469,7 @@
 				drawTip(c);
 			}
 			tacoBar(c, g);
-			rr(c, 1516, 846, 66, 42, 12, "rgba(43,16,48,.7)");
-			c.fillStyle = "#fff";
-			c.fillRect(1538, 856, 8, 22);
-			c.fillRect(1552, 856, 8, 22);
+			if (!ui.demo) pauseButton(c, g);
 			if (ui.demo) {
 				const b = .5 + .5 * Math.sin(ui.t * 4);
 				at(c, 800, 842, -.015, 1 + b * .03, () => {
@@ -82463,9 +82518,15 @@
 				c.lineTo(97, y + h * i / 4);
 				c.stroke();
 			}
-			if (full) at(c, 74, 806, 0, 1 + .1 * pu, () => {
-				keycap(c, "Q", 0, 0, 50, { fill: C.yellow });
-				if (g.players > 1) keycap(c, ".", 52, 0, 40, { fill: C.yellow });
+			if (full) at(c, 74, 812, 0, 1 + .1 * pu, () => {
+				const two = g.players > 1;
+				panel(c, -64, -50, 128, 100, C.pink, {
+					r: 20,
+					drop: 5
+				});
+				txt(c, "PRESS", 0, -30, 17, { max: 110 });
+				keycap(c, "Q", two ? -28 : 0, 12, 52, { fill: C.yellow });
+				if (two) keycap(c, ".", 30, 12, 52, { fill: C.yellow });
 			});
 		}
 		function comboBadge(c, g) {
@@ -82534,7 +82595,7 @@
 				lw: 6
 			});
 			if (bossLine && ui.countdown <= 0) {
-				let lx = 172, rx = 1428;
+				let lx = TICK0, rx = 1428;
 				const busy = {};
 				for (const t of tickets.values()) {
 					if (t.x == null) continue;
@@ -82799,6 +82860,18 @@
 				"Q"
 			],
 			[
+				"maxsoon",
+				(g) => g.meter >= .45 && !MAX.save.get("learned").maxready,
+				"Good serves fill the MAX meter. When it is full, press Q for MAX MODE!",
+				"Q"
+			],
+			[
+				"dash",
+				(g) => g.chefs.some((h) => (walked[h.id] || 0) > 1.1),
+				"Long way to go? Dash!",
+				"SHIFT"
+			],
+			[
 				"dare",
 				(g) => g.customers.some((u) => u.dare),
 				"DOUBLE DARE ticket: every cooked part at MAX pays triple.",
@@ -82823,12 +82896,6 @@
 				"E"
 			],
 			[
-				"dash",
-				(g) => g.stats.served >= 1,
-				"Dash to cross the kitchen faster.",
-				"SHIFT"
-			],
-			[
 				"throw",
 				(g) => g.stats.served >= 3 && g.chefs.some((h) => h.item),
 				"While carrying, hold then let go to throw. Aim at a station!",
@@ -82842,7 +82909,9 @@
 			]
 		];
 		let tip = null, tipGap = 0;
+		const walked = [];
 		function updateTips(g, dt) {
+			for (const h of g.chefs) walked[h.id] = h.moving && !h.dashing && !g.frozen ? (walked[h.id] || 0) + dt : 0;
 			if (tip) {
 				if ((tip.t += dt) > 6) {
 					tip = null;
@@ -82850,7 +82919,7 @@
 				}
 				return;
 			}
-			if ((tipGap -= dt) > 0 || bot() || g.frozen || g.over || !g.stats) return;
+			if ((tipGap -= dt) > 0 || bot() || g.frozen || g.over || !g.stats || goal) return;
 			const L = MAX.save.get("learned");
 			for (const [id, when, s, key] of TIPS) if (!L[id] && when(g)) {
 				L[id] = 1;
@@ -84091,7 +84160,7 @@
 			if (!under()) rays(c, "#5a2b9c", "#6a38b0", 800, 460);
 			heading(c, "SETTINGS");
 			const s = MAX.save.get("settings"), d = ui.data;
-			panel(c, 330, 150, 940, 606, C.cream, {
+			panel(c, 330, 150, 940, 614, C.cream, {
 				r: 34,
 				drop: 14
 			});
@@ -84102,12 +84171,12 @@
 				const x0 = 700, w = 420, v = s[key], set = (n) => {
 					s[key] = clamp(Math.round(n * 20) / 20, 0, 1);
 					commit();
-				}, sp = hit(id, 360, y - 27, 880, 54, {
+				}, sp = hit(id, 360, y - 25, 880, 50, {
 					first,
 					adj: (k) => set(s[key] + k * .1),
 					drag: (x) => set((x - x0) / w)
 				});
-				if (focus === id) rr(c, 352, y - 27, 896, 54, 20, "#ffe08a");
+				if (focus === id) rr(c, 352, y - 25, 896, 50, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
@@ -84125,7 +84194,7 @@
 				txt(c, Math.round(v * 100), 1194, y, 26, { body: true });
 			};
 			const toggle = (id, label, y, get, set) => {
-				const sp = hit(id, 360, y - 27, 880, 54, {
+				const sp = hit(id, 360, y - 25, 880, 50, {
 					fn: () => {
 						set(!get());
 						commit();
@@ -84135,39 +84204,39 @@
 						commit();
 					}
 				}), v = get();
-				if (focus === id) rr(c, 352, y - 27, 896, 54, 20, "#ffe08a");
+				if (focus === id) rr(c, 352, y - 25, 896, 50, 20, "#ffe08a");
 				txt(c, label, 384, y, 30, {
 					body: true,
 					align: "left",
 					max: 400
 				});
-				rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : "#c9b7a0", 5);
+				rr(c, 1012, y - 22, 106, 44, 22, v ? C.lime : "#c9b7a0", 5);
 				c.beginPath();
-				c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU);
+				c.arc(v ? 1095 : 1035, y, 18 + sp.f * 3, 0, TAU);
 				c.fillStyle = "#fff";
 				c.fill();
 				c.stroke();
 				txt(c, v ? "ON" : "OFF", 1194, y, 26, { body: true });
 			};
-			slider("mus", "Music", 182, "music", true);
-			slider("sfx", "Sound effects", 234, "sfx");
-			slider("shk", "Screen shake", 286, "shake");
-			toggle("mut", "Mute everything", 338, () => !!s.mute, (v) => s.mute = v);
-			toggle("red", "Reduced motion and flashes", 390, () => reduced(), (v) => s.reduced = v);
-			toggle("arr", "Help arrows", 442, arrowsSaved, setArrows);
-			toggle("brk", "Friends and bosses talk", 494, chatterOn, (v) => s.barks = v);
-			toggle("enc", "Encora in the kitchen", 546, () => s.encora !== false, (v) => s.encora = v);
-			const cy = SCREENS.chefs ? 660 : 620, ry = SCREENS.chefs ? 724 : 698;
+			slider("mus", "Music", 180, "music", true);
+			slider("sfx", "Sound effects", 230, "sfx");
+			slider("shk", "Screen shake", 280, "shake");
+			toggle("mut", "Mute everything", 330, () => !!s.mute, (v) => s.mute = v);
+			toggle("red", "Reduced motion and flashes", 380, () => reduced(), (v) => s.reduced = v);
+			toggle("arr", "Help arrows", 430, arrowsSaved, setArrows);
+			toggle("brk", "Friends and bosses talk", 480, chatterOn, (v) => s.barks = v);
+			toggle("enc", "Encora in the kitchen", 530, () => s.encora !== false, (v) => s.encora = v);
+			const cy = SCREENS.chefs ? 642 : 610, ry = SCREENS.chefs ? 714 : 694;
 			if (SCREENS.chefs) {
-				const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(" + "), sp = hit("chefs", 360, 571, 880, 54, { fn: () => push("chefs") });
-				if (focus === "chefs") rr(c, 352, 571, 896, 54, 20, "#ffe08a");
-				txt(c, ui.players === 2 ? "Chefs" : "Chef", 384, 598, 30, {
+				const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(" + "), sp = hit("chefs", 360, 555, 880, 50, { fn: () => push("chefs") });
+				if (focus === "chefs") rr(c, 352, 555, 896, 50, 20, "#ffe08a");
+				txt(c, ui.players === 2 ? "Chefs" : "Chef", 384, 580, 30, {
 					body: true,
 					align: "left",
 					max: 290
 				});
-				rr(c, 790, 577 - sp.f * 2, 400, 42, 21, "#2fb5a6", 4);
-				txt(c, names + "  >", 990, 598 - sp.f * 2, 24, { max: 370 });
+				rr(c, 790, 559 - sp.f * 2, 400, 42, 21, "#2fb5a6", 4);
+				txt(c, names + "  >", 990, 580 - sp.f * 2, 24, { max: 370 });
 			}
 			txt(c, "Difficulty", 384, cy, 30, {
 				body: true,
