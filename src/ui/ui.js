@@ -255,7 +255,7 @@
       if (code === 'Backspace') { d.slot = Math.max(0, d.slot - 1); focus = 'ini' + d.slot; return true; }
     }
     if (ui.screen === 'results' && ui.age < tallyEnd() && (code === 'Enter' || code === 'Space')) { ui.age = tallyEnd(); return true; }
-    if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true; // a screen that reads each player's keys itself (src/ui/chefs.js)
+    if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true; // a screen that reads keys itself (src/ui/chefs.js; the overworld, MAX-126)
     if (NAV[code]) { moveFocus(NAV[code][0], NAV[code][1]); return true; }
     if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { if (!focus) moveFocus(0, 1); activate(prev.find((w) => w.id === focus)); return true; }
     if (ui.screen === 'draft' && /^(Digit|Numpad)[123]$/.test(code)) { activate(prev.find((w) => w.id === 'card' + (+code.slice(-1) - 1))); return true; }
@@ -732,6 +732,6 @@
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   /** What splash.js, vn.js and story.js draw with. */
-  ui.kit = { KEYS_OF, logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
+  ui.kit = { KEYS_OF, logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();

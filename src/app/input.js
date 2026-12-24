@@ -23,6 +23,8 @@
     /** Track a physical key in every mode. */
     finger(code, isDown) { if (isDown) held.add(code); else held.delete(code); },
     lift() { held.clear(); input.clear(); },
+    /** Is this physical key down right now (any mode)? The overworld walks with it (MAX-126). */
+    holding(code) { return held.has(code); },
     /** Back from a pause: directions still held down keep walking; buttons need a fresh press. */
     regrip() { for (const c of held) if (MOVE.has(c)) down.add(c); },
     /** The sim is frozen (countdown): forget taps so they do not all fire at GO. */

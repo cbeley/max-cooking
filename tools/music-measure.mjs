@@ -20,7 +20,7 @@ await pg.evaluate(() => {
   window.fft = (re, im) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]];[im[i], im[j]] = [im[j], im[i]]; } } for (let l = 2; l <= n; l <<= 1) { const w = -2 * Math.PI / l, h = l / 2; for (let k = 0; k < h; k++) { const c = Math.cos(w * k), s = Math.sin(w * k); for (let i = k; i < n; i += l) { const x = re[i + h] * c - im[i + h] * s, y = re[i + h] * s + im[i + h] * c; re[i + h] = re[i] - x; im[i + h] = im[i] - y; re[i] += x; im[i] += y; } } } };
 });
 const only = opt('only', '').split(',').filter(Boolean), sec = +opt('sec', 24), worlds = ['diner', 'neon', 'inferno', 'volcano', 'orbit'];
-const list = [...['title', 'map', ...worlds, 'results'].map((t) => [t, {}]), ...worlds.map((w) => ['boss', { world: w }])].filter(([t, o]) => !only.length || only.includes(t) || only.includes(t + ':' + o.world));
+const list = [...['title', 'map', ...worlds, 'results', 'concert'].map((t) => [t, {}]), ...worlds.map((w) => ['boss', { world: w }])].filter(([t, o]) => !only.length || only.includes(t) || only.includes(t + ':' + o.world));
 if (a.includes('--seams')) { // loop points: how sharp is the waveform where the form wraps round, against the ordinary section changes (same fill, crash and kick)?
   for (const [t, o] of list) { const r = await pg.evaluate(async ([t, o]) => {
     const M = MAX.music, s = M._.songFor(t, o), bars = (f) => { const k = f.split('+')[0]; return (s.secs[k] || s.secs[k.replace(/\d+$/, '')]).ch.split('|').length; }, bar = 240 / s.bpm, starts = []; let n = 0; for (const f of s.form) { starts.push(n); n += bars(f); }
@@ -34,7 +34,7 @@ const modes = a.includes('--quick') ? [['high', { intensity: .9 }]] : [['low', {
 console.log('track          mode  peak   rms  loud small  crest  width  sub%  bass%  mid%  pres%  air%  silence  jump@      voices drop  xRT  bent%');
 for (const [t, o] of list) for (const [mn, m] of modes) {
   const r = await pg.evaluate(([t, s, o]) => measure(t, s, o), [t, sec, { ...o, ...m }]); const f = (x, w, d = 1) => x.toFixed(d).padStart(w);
-  if (r.nan || r.pk > -1 || r.sil > .6) bad++;
+  if (r.nan || r.pk > -1 || r.sil > (t === 'concert' ? 4.5 : .6)) bad++; // the concert's blackout is two bars of silence on purpose (docs/story/pantheon.md, part 5)
   console.log((t + (o.world ? ':' + o.world : '')).padEnd(14), mn.padEnd(4), f(r.pk, 5), f(r.rms, 6), f(r.lufs, 5), f(r.small, 5), f(r.crest, 5), f(r.width, 6, 2), ...r.bands.map((x) => f(x, 6)), f(r.sil, 7, 2), f(r.jump, 6, 2) + '@' + f(r.jt, 5), String(r.voices).padStart(5), String(r.dropped).padStart(4), f(r.rt, 6, 0), f(r.hot, 6, 2), r.nan ? 'NaN!' : '');
 }
 await b.close(); process.exit(bad ? 1 : 0);
