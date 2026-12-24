@@ -84,22 +84,29 @@ if (ui && ui.kit && typeof document !== 'undefined') {
   function drawFlash(c) {
     const f = flash, life = f.busy ? 99 : f.none ? 2 : 3.2, now = performance.now(); if (f.at == null) f.at = now; f.t = (now - f.at) / 1000; if (f.t > life) { flash = null; return; }
     const k = backOut(f.t / 0.3), out = Math.max(0, (f.t - life + 0.35) / 0.35);
-    at(c, 150, 790 + out * 220, -0.05, Math.max(0.01, k), () => {
-      if (f.pic) { rr(c, -128, -86, 256, 172, 8, '#fffaf0', 5); c.drawImage(f.pic, -118, -76, 236, 133); }
-      else rr(c, -128, -50, 256, 100, 14, f.none ? C.grey : C.cream, 5);
+    at(c, 138, 800 + out * 240, -0.05, Math.max(0.01, k) * 0.82, () => {
+      if (f.pic) { rr(c, -128, -96, 256, 166, 8, '#fffaf0', 5); c.drawImage(f.pic, -118, -86, 236, 133); }
       const s = f.busy ? 'SAVING CLIP...' : f.none ? 'NO CLIP HERE' : f.ok ? 'CLIP SAVED! ' + f.secs + ' s' : 'CARD SAVED!';
-      at(c, 0, f.pic ? 80 : 0, 0.04, 1, () => { rr(c, -122, -22, 244, 44, 12, f.none ? C.grey : C.pink, 4); txt(c, s, 0, 1, 22, { max: 222 }); });
-      if (f.pic) txt(c, f.ok ? 'in your Downloads' : 'this browser cannot film', 0, -100, 18, { body: true, max: 250, fill: '#fff' });
+      const sub = f.busy ? 'one moment' : f.none ? 'clips record in a shift' : f.ok ? 'in your Downloads' : 'this browser cannot film';
+      at(c, 0, f.pic ? 78 : 0, 0.04, 1, () => { rr(c, -134, -32, 268, 64, 14, f.none ? C.grey : C.pink, 4); txt(c, s, 0, -9, 24, { max: 244 }); txt(c, sub, 0, 17, 17, { body: true, fill: '#fff', max: 244 }); });
     });
   }
-  // CLIP IT on the results, bottom left, clear of RETRY, the map and the difficulty buttons. Only when there is a buffer to save.
+  // CLIP IT on the results: a round sticker in the top left corner. The bottom left is taken on a lost shift (a friend's kind word),
+  // the rest of the bottom by ui.js's buttons. It comes with those buttons, so their first one keeps the focus.
   const baseResults = SCREENS.results;
   if (baseResults) SCREENS.results = function (c) {
     baseResults.apply(this, arguments); const d = ui.data; if (!armed || (d.name && !d.saved)) return;
-    const x = d.endless ? 200 : 118, y = d.endless ? 780 : 850, k = backOut((ui.age - 1) / 0.35); if (k <= 0) return;
-    K.button(c, 'clip', 'CLIP IT!', x, y, 196, 80, C.cyan, { delay: 1, sub: 'or press C', fn: save });
+    const when = K.tallyEnd ? K.tallyEnd() - 0.3 : 3.3, k = backOut((ui.age - when) / 0.35); if (k <= 0) return;
+    const R0 = 50, X = 62, Y = 62, s = K.hit('clip', X - R0, Y - R0, R0 * 2, R0 * 2 + 16, { fn: save }), on = K.focus() === 'clip';
+    at(c, X, Y, -0.1 + s.f * -0.06, k * (1 + s.f * 0.08 - s.p * 0.08), () => {
+      c.beginPath(); c.arc(4, 7, R0 + 4, 0, Math.PI * 2); c.fillStyle = 'rgba(30,8,36,.45)'; c.fill();
+      c.beginPath(); c.arc(0, 0, R0, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = K.OUT; c.stroke();
+      c.beginPath(); c.arc(0, 0, R0 - 9, 0, Math.PI * 2); c.fillStyle = on ? C.yellow : C.pink; c.fill();
+      c.beginPath(); c.arc(0, -22, 7, 0, Math.PI * 2); c.fillStyle = on ? C.red : '#fff'; c.fill(); // the REC light
+      txt(c, 'CLIP IT', 0, 4, 21, { max: R0 * 2 - 26 }); K.keycap(c, 'C', 0, R0 - 2, 30);
+    });
   };
 
   MAX.on('shiftstart', () => { if (!MAX.headless) arm(); });
-  MAX.clip = { save, stats: R.stats, last: null, get on() { return armed && !!R.way; }, get way() { return R.way; }, get seconds() { return R.seconds; }, get bytes() { return R.bytes; } };
+  MAX.clip = { save, card: (i) => card(Object.assign(info(), i), R.snapshot), stats: R.stats, last: null, get on() { return armed && !!R.way; }, get way() { return R.way; }, get seconds() { return R.seconds; }, get bytes() { return R.bytes; } };
 }

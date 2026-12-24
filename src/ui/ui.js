@@ -750,6 +750,6 @@
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   /** What splash.js, vn.js and story.js draw with. */
-  ui.kit = { KEYS_OF, logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
+  ui.kit = { tallyEnd, KEYS_OF, logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();

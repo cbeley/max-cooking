@@ -55,7 +55,7 @@ for (const f of files) {
   if (/\.(mp4|webm)$/.test(f)) try {
     const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,nb_read_frames,sample_rate,channels:format=duration', '-count_frames', '-of', 'json', f]).toString());
     console.log('  ffprobe: ' + p.streams.map((s) => s.codec_name + (s.width ? ` ${s.width}x${s.height} ${s.nb_read_frames} frames` : ` ${s.sample_rate} Hz x${s.channels}`)).join(', ') + `, ${(+p.format.duration).toFixed(2)} s`);
-    execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-']); console.log('  ffmpeg decodes it without errors');
+    execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-'], { stdio: 'pipe' }); console.log('  ffmpeg decodes it without errors');
   } catch (e) { if (e.code === 'ENOENT') console.log('  (no ffprobe here)'); else { bad++; console.log('  FAIL ffprobe/ffmpeg: ' + (e.stderr || e.message).toString().slice(0, 400)); } }
 }
 if (files.length < 2) { bad++; console.log('FAIL: expected a clip and a card, got ' + files.length); }

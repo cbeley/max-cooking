@@ -84,7 +84,8 @@ export function recorder() {
   /** Called every animation frame while armed. Cheap when it is not a capture frame. */
   function frame(now) {
     if (!venc || holding || !live()) return;
-    if (now - lastCap < 1000 / FPS - 4) return;
+    const fps = window.MAX && window.MAX.view && window.MAX.view.level > 0 ? 20 : FPS; // the frame governor has had to step in: film less often
+    if (now - lastCap < 1000 / fps - 4) return;
     if (venc.encodeQueueSize > 3) { stats.dropped++; return; } // the encoder is behind: skip a frame rather than queue them up
     const t0 = performance.now(); lastCap = now;
     sx.drawImage(cv, 0, 0, VW, VH);
@@ -108,7 +109,7 @@ export function recorder() {
       const video = { codec: vcfg.codec, width: VW, height: VH, description: venc.desc(), samples: clip.video.concat(end) };
       const aud = aenc && clip.audio.length ? { codec: acfg.codec, sampleRate: acfg.sampleRate, channels: acfg.numberOfChannels, bitrate: acfg.bitrate, preSkip: 312, description: acfg.codec === 'opus' ? opusHead(acfg.numberOfChannels, acfg.sampleRate) : adesc, samples: clip.audio } : null;
       const bytes = box === 'mp4' ? mp4({ video, audio: aud }) : webm({ video, audio: aud });
-      return { blob: new Blob([bytes], { type: box === 'mp4' ? 'video/mp4' : 'video/webm' }), ext: box, seconds: clip.video[clip.video.length - 1].t / 1e6 + (end.length ? 2 : 0), audio: !!aud };
+      return { blob: new Blob([bytes], { type: box === 'mp4' ? 'video/mp4' : 'video/webm' }), ext: box, seconds: (clip.video[clip.video.length - 1].t + clip.video[clip.video.length - 1].d) / 1e6, card: end.length ? 2 : 0, audio: !!aud };
     } finally { toCard = null; holding = false; }
   }
 

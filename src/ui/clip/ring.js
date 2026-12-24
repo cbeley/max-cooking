@@ -9,7 +9,8 @@ export function squeeze(video, audio, maxGap = 150000, frame = 33333) {
   const cuts = []; // [after this time, take away this much]
   for (let i = 1; i < video.length; i++) { const g = video[i].t - video[i - 1].t; if (g > maxGap) cuts.push([video[i - 1].t + frame, g - frame]); }
   const map = (t) => { let s = 0; for (const [at, n] of cuts) if (t >= at) s += Math.min(n, t - at); return t - s; };
-  const v = video.map((c) => ({ t: map(c.t), d: c.d, key: c.key, data: c.data }));
+  // frames land on a steady 30 fps grid (a few social sites dislike uneven frame times); never two on one step
+  const v = []; let prev = -Infinity; for (const c of video) { let t = Math.round(map(c.t) / frame) * frame; if (t <= prev) t = prev + frame; prev = t; v.push({ t: Math.round(t), d: c.d, key: c.key, data: c.data }); }
   for (let i = 0; i < v.length; i++) v[i].d = i + 1 < v.length ? v[i + 1].t - v[i].t : v[i].d || frame;
   const a = []; let end = -Infinity;
   for (const c of audio) { const t = map(c.t); if (t < end - 2000) continue; a.push({ t, d: c.d, key: true, data: c.data }); end = t + c.d; } // audio made inside a gap would overlap: dropped
