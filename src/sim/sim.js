@@ -195,7 +195,7 @@
     if (g.dishGoal) g.dishes.push({ q, burnt: !!burnt, recipe: plate.dish }); // STORY's three plates (MAX-144)
     if (who.boss) { g.customers.splice(g.customers.indexOf(who), 1); MAX.bossSim.hit(g, rec, q, trick, burnt); }
     else { who.state = 'eat'; who.eatT = 0; who.mood = 1; }
-    if (g.dishGoal && !who.boss && g.dishes.length >= g.dishGoal) endShift();
+    if (g.dishGoal && !who.boss && g.dishes.length >= g.dishGoal && !g.goalEnd) g.goalEnd = GOAL_BEAT; // the shift ends a beat after its last dish
     return true;
   }
 
@@ -566,7 +566,7 @@
   }
 
   // ---- Customers --------------------------------------------------------------------------------------
-  const STORY_GAP = 2.5; // STORY: the second order comes a moment after the first, and a free spot on the board fills at once
+  const STORY_GAP = 2.5, GOAL_BEAT = 0.9; // GOAL_BEAT: the last dish gets its cheer before ALL SERVED! // STORY: the second order comes a moment after the first, and a free spot on the board fills at once
   const SLOTS = 6, slotX = (i) => OX + ((i + 0.5) * COLS * T) / SLOTS;
   const FALLBACK_FOLK = ['a', 'b', 'c', 'd'];
   function unlocked() {
@@ -633,7 +633,7 @@
     g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
-    g.dishes = []; g.dishGoal = g.diff.story && !g.endless ? (lv.boss ? MAX.dishGoal.bossNeed(Math.max(0.05, g.bossHp)) : MAX.dishGoal.N) : 0; // MAX-144
+    g.dishes = []; g.goalEnd = 0; g.dishGoal = g.diff.story && !g.endless ? (lv.boss ? MAX.dishGoal.bossNeed(Math.max(0.05, g.bossHp)) : MAX.dishGoal.N) : 0; // MAX-144
     setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); if (MAX.regulars) MAX.regulars.init(g, opts); if (MAX.memeEvents) MAX.memeEvents.init(g); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
     if (g.meter >= 1) MAX.emit('maxready', {});
     return g;
@@ -663,6 +663,7 @@
     for (const ch of g.chefs) { const i = players[ch.id] || NO_INPUT, p = ch.prev; p.grab = !!i.grab; p.action = !!i.action; p.dash = !!i.dash; p.max = !!i.max; }
     if (g.chefs.length > 1) chefPairs();
     stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
+    if (g.goalEnd > 0 && (g.goalEnd -= dt) <= 0) { endShift(); return; } // STORY (MAX-144)
     if (!g.dishGoal && !(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt;
     if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);
     const s = Math.ceil(g.timeLeft); if (s !== g.lastTick) { g.lastTick = s; if (s > 0 && s <= 30 && !g.endless) MAX.emit('tick', { left: s }); }

@@ -11,7 +11,7 @@
   ];
   const RARITY = { common: '#2fb8e6', rare: '#b04dff', epic: '#ff8a1f' };
   const DIFFS = [
-    { id: 'story', name: 'STORY', tag: 'Here for the story', desc: 'One-minute shifts, two orders at a time. Arrows always on.', col: '#9b5de5' },
+    { id: 'story', name: 'STORY', tag: 'Here for the story', desc: 'No clock: serve 3 dishes and the shift is done. Arrows always on.', col: '#9b5de5' },
     { id: 'chill', name: 'CHILL', tag: 'Just vibes', desc: 'Nobody walks out. Bosses wait for you. All of the glory.', col: '#22b8a0' },
     { id: 'cook', name: 'COOK', tag: 'The real deal', desc: 'Customers can walk out. Hot, fast, fair.', col: '#ff8a1f' },
     { id: 'max', name: 'MAX', tag: 'Bring pain', desc: 'Scores x1.5. Three stars here earn a crown.', col: '#e02a5a' },
@@ -170,13 +170,13 @@
     on('shiftstart', () => {
       const g = MAX.game; tickets.clear(); toasts = []; banner = null; bossLine = null; lost = []; shown = { score: 0, meter: 0, comboPop: 0, goalPop: 0, combo: g.combo || 1, hp: null }; endT = null;
       if (!ui.demo) { ui.countdown = ui.quick ? 2.15 : g.level && g.boss ? 5.2 : 3.6; ui.quick = false; g.frozen = true; ui.lastBeat = 9; } tip = null; tipGap = 2; ui.cardT = 0; ui.cardGo = false;
-      stamps = []; goal = !ui.demo && !g.endless && !g.boss && g.stars && g.stars[0] ? { t: 0, n: g.stars[0] } : null; // MAX-057
+      stamps = []; goal = !ui.demo && !g.endless && (g.dishGoal || (!g.boss && g.stars && g.stars[0])) ? { t: 0, n: g.dishGoal ? 0 : g.stars[0] } : null; // MAX-057; STORY: the dishes (MAX-144)
     });
     on('customer_in', (d) => { if (d.uid != null) stamps.push({ uid: d.uid, t: 0, big: !stamps.length, done: false });
     });
     on('shiftend', (d) => {
       if (ui.demo) { leave('title'); return; }
-      endT = { t: 0, d }; banner = { s: MAX.game.endless ? 'KITCHEN CLOSED!' : MAX.game.boss && d.stars ? 'SERVED!' : "TIME'S UP!", t: 0, life: 1.8 };
+      endT = { t: 0, d }; banner = { s: MAX.game.endless ? 'KITCHEN CLOSED!' : MAX.game.boss && d.stars ? 'SERVED!' : MAX.game.dishGoal ? 'ALL SERVED!' : "TIME'S UP!", t: 0, life: 1.8, y: MAX.game.dishGoal && !MAX.game.boss ? 660 : null }; // STORY: under the last dish's cheer
     });
     on('serve', (d) => { const r = d.recipe; if (!r || bot() || !recipe(r)) return; const n = MAX.progress.served(r, d.q, d.allMax); if (n.recipe) toast('NEW RECIPE!', recipe(r).name, r); if (n.fact) toast('SECRET FACT FOUND', 'Read it in the cookbook', r); });
     on('combo', () => { shown.comboPop = 1; });
@@ -201,7 +201,7 @@
     if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
-    go('results', { score: d.score || 0, starsN: d.stars || 0, crown: d.stars === 3 && g.difficulty === 'max', stats: d.stats || {}, goals: (g.stars || []).slice(), world: g.world, shift: g.shift, players: g.players, newBest: rec.newBest, draft: rec.draft, head: headline(F.newspaper, d, g), rankName: rankName(F.ranks, d, g), boss: !!g.boss, bossHp: g.boss ? g.boss.hp : 1, mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0 });
+    go('results', { score: d.score || 0, starsN: d.stars || 0, crown: d.stars === 3 && g.difficulty === 'max', stats: d.stats || {}, goals: g.dishGoal ? MAX.dishGoal.LABELS.slice() : (g.stars || []).slice(), world: g.world, shift: g.shift, players: g.players, newBest: rec.newBest, draft: rec.draft, head: headline(F.newspaper, d, g), rankName: rankName(F.ranks, d, g), boss: !!g.boss, bossHp: g.boss ? g.boss.hp : 1, mercy: g.boss && !d.stars && !bot() ? Math.min(30, MAX.progress.bossLosses(g.world) * 10) : 0 });
   }
   function headline(list, d, g) {
     if (list && g.players === 1) list = list.filter((q) => !/\b(two|both) chefs\b/i.test(typeof q === 'string' ? q : q.text || q.headline || q.head || '')); // a solo chef shares the front page with nobody
@@ -396,9 +396,9 @@
   /** The goal sits on the emptiest kitchen row near the bottom, never the top two rows (the pass), so it hides no crate or cooker. */
   function goalY(g, w) { let best = 836, low = 1e9; [7, 5, 6, 4].forEach((r, i) => { const cy = 300 + r * 80, n = g.stations.filter((s) => !BARE.has(s.type) && Math.abs(s.y - cy) < 60 && Math.abs(s.x - 800) < w / 2 + 40).length * 10 + g.chefs.filter((h) => Math.abs(h.y - 30 - cy) < 70 && Math.abs(h.x - 800) < w / 2).length + i * 0.5; if (n < low) { low = n; best = cy - 24; } }); return best; }
   function drawGoal(c, g) {
-    if (!goal || ui.countdown > 0 || endT) return; const t = goal.t, fly = easeOut((t - GOAL_FLY) / 0.55), s = goal.n.toLocaleString() + ' POINTS = A STAR!', w = Math.min(640, measure(c, s, '900 38px ' + LOUD) + 150);
+    if (!goal || ui.countdown > 0 || endT) return; const t = goal.t, fly = easeOut((t - GOAL_FLY) / 0.55), s = g.dishGoal ? 'SERVE ' + g.dishGoal + ' DISHES!' : goal.n.toLocaleString() + ' POINTS = A STAR!', w = Math.min(640, measure(c, s, '900 38px ' + LOUD) + 150);
     if (goal.y == null) goal.y = goalY(g, w);
-    const k = t < GOAL_FLY ? backOut(t / 0.3) * (1 + (reduced() ? 0 : 0.025 * Math.sin(t * 7))) : 1 - fly * 0.8, x = 800 + (1515 - 800) * fly, y = goal.y + (40 - goal.y) * fly; // then it flies into the score box
+    const k = t < GOAL_FLY ? backOut(t / 0.3) * (1 + (reduced() ? 0 : 0.025 * Math.sin(t * 7))) : 1 - fly * 0.8, x = 800 + ((g.dishGoal ? 82 : 1515) - 800) * fly, y = goal.y + (40 - goal.y) * fly; // then it flies into the score box
     at(c, x, y, -0.02, Math.max(0.01, k), () => {
       panel(c, -w / 2, -40, w, 80, C.purple, { r: 22, drop: 6 }); star(c, -w / 2 + 52, 0, 28, C.yellow, 6);
       rr(c, -w / 2 + 14, -62, 96, 34, 12, C.yellow, 4); txt(c, 'GOAL', -w / 2 + 62, -45, 22, { fill: OUT, lw: 0, max: 84 });
@@ -412,7 +412,7 @@
     drawStamps(c);
     // timer
     const left = Math.max(0, g.timeLeft || 0), urgent = left < 15 && left > 0 && !g.frozen, beat = urgent && !red ? 1 + 0.08 * Math.max(0, Math.sin(ui.t * 10)) : 1;
-    at(c, 82, 64, -0.03, beat, () => {
+    if (g.dishGoal && MAX.storyPlates) MAX.storyPlates.hud(c, g); else at(c, 82, 64, -0.03, beat, () => { // STORY: plates, not a clock (MAX-144)
       panel(c, -72, -52, 144, 104, urgent ? C.red : C.purple, { r: 20, drop: 5 }); if (g.boss && MAX.sim.noClock()) { txt(c, 'NO', 0, -18, 40, { max: 124 }); txt(c, 'RUSH', 0, 20, 34, { max: 124 }); } else txt(c, Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'), 0, g.endless ? -14 : 2, 46, { max: 124 });
       if (g.endless) txt(c, 'WAVE ' + (g.wave || 1), 0, 28, 20, { fill: C.yellow, max: 120 });
     });
@@ -421,6 +421,7 @@
       panel(c, -76, -52, 152, 104, C.pink, { r: 20, drop: 5 }); txt(c, Math.round(shown.score).toLocaleString(), 0, -16, 42, { max: 132 });
       if (g.endless && g.diff.noLose) txt(c, 'OPEN LATE', 0, 27, 22, { max: 126, fill: C.yellow });
       else if (g.endless) { for (let i = 0; i < Math.max(g.lives, 3); i++) icon(c, 'heart', -34 + i * 34, 27, i < g.lives ? 30 : 14); }
+      else if (g.dishGoal && MAX.storyPlates) { const n = MAX.storyPlates.starsNow(g); for (let i = 0; i < 3; i++) star(c, -40 + i * 40, 24, 14, i < n ? C.yellow : '#7c3157', 5); }
       else { const s = g.stars || []; for (let i = 0; i < 3; i++) star(c, -40 + i * 40, 20, 14, g.score >= s[i] && s[i] ? C.yellow : '#7c3157', 5); const i = s.findIndex((v) => g.score < v); if (i >= 0 && s[i]) { const lo = i ? s[i - 1] : 0; rr(c, -58, 37, 116, 8, 4, '#7c3157'); rr(c, -58, 37, Math.max(6, 116 * clamp((g.score - lo) / (s[i] - lo), 0, 1)), 8, 4, C.yellow); } }
     });
     meterTube(c, g); comboBadge(c, g); ownedIcons(c, g); if (MAX.encora) MAX.encora.draw(c, g); if (g.boss) bossBar(c, g);
@@ -475,7 +476,7 @@
         if (g.boss && b) { txt(c, b.name || 'THE BOSS', 0, -58, 72, { max: 780 }); txt(c, b.title || '', 0, 0, 26, { max: 780, fill: C.cream }); para(c, '"' + (b.intro || 'Feed me.') + '"', 0, 68, 28, 740, { fill: '#fff', lines: 3, middle: true }); }
         else {
           txt(c, (g.level && g.level.name) || wname(g.world), 0, -56, 68, { max: 780 });
-          const s = g.stars || []; if (!g.endless && s[0]) for (let i = 0; i < 3; i++) { const x = (i - 1) * 230; star(c, x - 52, 28, 26, C.yellow); txt(c, s[i].toLocaleString(), x - 14, 28, 32, { align: 'left', max: 130 }); }
+          const s = g.stars || []; if (g.dishGoal && MAX.storyPlates) MAX.storyPlates.card(c, g, 10); else if (!g.endless && s[0]) for (let i = 0; i < 3; i++) { const x = (i - 1) * 230; star(c, x - 52, 28, 26, C.yellow); txt(c, s[i].toLocaleString(), x - 14, 28, 32, { align: 'left', max: 130 }); }
           const m = (g.menu && g.menu.length ? g.menu : (g.level && g.level.recipes) || []).slice(0, 7); m.forEach((id, i) => dish(c, id, (i - (m.length - 1) / 2) * 104, 112, 88));
         }
       });

@@ -62,6 +62,7 @@ import '../ui/splash.js';
 import '../ui/choice.js'; // the tickets of a story choice (MAX-123)
 import '../ui/vn.js';
 import '../ui/story.js';
+import '../ui/plates.js'; // STORY's three plates on the HUD (MAX-144)
 import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)

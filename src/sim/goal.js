@@ -9,7 +9,7 @@
   MAX.dishGoal = {
     N,
     /** What each star asks for, in the words of the shift card and the results. */
-    LABELS: ['SERVE 3', 'NONE BURNT', '1 PERFECT'],
+    LABELS: ['SERVE 3', 'NONE BURNT', 'PERFECT OR MAX'],
     /** Stars for the dishes served so far ({ q, burnt } each), when the shift needed `need` of them. */
     stars(dishes, need = N) {
       const d = (dishes || []).slice(0, need);
