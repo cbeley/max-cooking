@@ -17,7 +17,7 @@ const P = MAX.progress;
 export const EYE = 128, FOV = 1.08, BACK = 84;
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
-export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0,
+export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
   mouse: { x: -1, y: -1, t: -99 }, aim: null, hot: null, say: null, words: [], seen: {}, hello: false, lastHop: null, doorNope: 0 };
 const inRoom = () => PT.area === 'room';
 const pop = (a) => (a <= 0 ? 0 : a >= 1 ? 1 : backOut(a));
@@ -82,7 +82,7 @@ export function update(S, t, dt) {
   const mouseOn = t - PT.mouse.t < 1.5 && m.y > 160 && m.y < 760; // the mouse at the left or right edge turns you, while it is in use
   if (!busy && mouseOn && (m.x < 90 || m.x > 1510)) PT.yaw += (m.x < 90 ? -1 : 1) * 1.7 * dt;
   if (me.auto && Math.hypot(me.vx, me.vy) > 60) PT.yaw += Rm.turnTo(PT.yaw, Math.atan2(me.vx, -me.vy)) * Math.min(1, dt * 8); // a run looks where it goes
-  idle(dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || busy);
+  idle(dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || busy); hudFade(S, dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || me.moving);
   if (Case.update(dt)) { banner('COLD CASE', 'no harm done', '#8d7b99'); heckle('cold', { force: true }); }
   if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
   if (!PT.hello && ui.age > 1.2) { PT.hello = true; heckle('hello'); }
@@ -279,7 +279,17 @@ export function overlay(c, S, t, dt) {
   }
   Case.drawHud(c);
   if (!S.hop && !K.wiping()) prompt(c, S, t, room);
-  cursor(c, t, mouseOn, hot, aim);
+  PT.fork = { mouseOn, hot, aim };
+}
+/** The fork, drawn last of all, over the HUD too. */
+export function drawCursor(c, t) { const f = PT.fork; if (f) cursor(c, t, f.mouseOn, f.hot, f.aim); }
+/** How strongly the 2D HUD shows (MAX-155): faint while you walk or turn, back in full when you stand still, the mouse goes near it, or a key
+ *  moves onto one of its buttons. Nothing is ever turned off: every button works at any strength. */
+function hudFade(S, dt, moving) {
+  const m = K.mouse(), f = K.focus(), near = ui.t - PT.mouse.t < 2 && (m.y < 190 || m.y > 760);
+  PT.still = moving ? 0 : PT.still + dt;
+  const want = K.bot() || near || PT.still > 0.7 || S.hop || (f && !f.startsWith('pk_') && f !== 'ground') ? 1 : 0.28;
+  PT.hudA = reduced() ? want : PT.hudA + (want - PT.hudA) * Math.min(1, dt * (want > PT.hudA ? 10 : 5));
 }
 /** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 function prompt(c, S, t, room) {

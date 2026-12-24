@@ -14,7 +14,7 @@ import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
 
-const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
+const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
 // MAX-146: Settings > Town. settings.town is '3d', '2d', or unset (3D, and it may fold itself flat when frames run slow). Only an unset town
@@ -252,9 +252,12 @@ function render3d(c, S) {
   const fp = m === 'paper', PT = Paper.PT; PT.active = fp;
   if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; if (fp) fresh(S); } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
   try { render(c, S, t, dt, fp); } catch (e) { failed = true; setR(null); PT.active = false; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
-  if (fp) { Paper.overlay(c, S, t, dt); drawHud(c, S, null); if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; } } // the fork is the cursor
-  else { const hover = overlay(c, S, t); drawHud(c, S, hover); }
+  if (fp) { // the fork is the cursor; the HUD is slim and fades while you walk (MAX-155), the goal and the counter after it too (see below)
+    Paper.overlay(c, S, t, dt); c.globalAlpha = PT.hudA; drawHud(c, S, null, PT.area === 'room' ? WORLDS[PT.w].name.toUpperCase() : 'FIVE STOVE STREET'); c.globalAlpha = 1;
+    if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; }
+  } else { const hover = overlay(c, S, t); drawHud(c, S, hover); }
   drawShow(c, dt);
+  if (fp) c.globalAlpha = PT.hudA; // for what story.js and friends.js draw on the map after this; set back to 1 below
   const now = performance.now(), gap = now - lastNow; lastNow = now;
   if (MAX.save.get('settings').town == null && meter.tick(gap)) { if (fp && !PT.lite) { PT.lite = true; meter = slowMeter(); console.info('[overworld3d] frames ran slow: simple transitions, smaller picture'); } else fold(); } // first lighter, then flat
 }
@@ -282,6 +285,9 @@ if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.can3d = can3d;
   MAX.overworld.keyHook = (code) => Paper.keys(code, MAX.overworld.model); // PAPER TOWN reads E, Q, 1-5 and, in a room, ENTER and Esc (MAX-153)
   MAX.overworld.steer = Paper.steer;
+  Object.defineProperty(MAX.overworld, 'slim', { get: () => !!(R && Paper.PT.active) }); // PAPER TOWN's slim HUD (friends.js asks)
+  // after every file has hung its drawing on the map (story.js: the goal, friends.js: the counter): full strength again, and the fork on top
+  setTimeout(() => { const base = K.SCREENS.map; K.SCREENS.map = (c) => { base(c); c.globalAlpha = 1; if (R && Paper.PT.active && !K.wiping()) Paper.drawCursor(c, ui.t); }; }, 0);
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
   MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, face(y) { Paper.PT.yaw = y; },
     targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };

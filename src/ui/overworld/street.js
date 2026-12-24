@@ -63,14 +63,20 @@ function drawPerson(c, p, t) {
 }
 
 /** The card at the bottom: whatever plate Max is on, or the mouse is over, or else the next shift. */
-function infoCard(c, q) {
+function infoCard(c, q, slim) {
   const best = P.best(q.w, q.s), rs = recipesOf(WORLDS[q.w].id), ok = P.unlocked(q.w, q.s);
+  const name = q.s === 2 ? 'BOSS: ' + bossName(q.w) : WORLDS[q.w].name + ' - Shift ' + (q.s + 1), note = !ok ? 'Locked' : best ? 'Best ' + best.toLocaleString() : 'Not cleared yet';
+  if (slim) { // PAPER TOWN (MAX-155): one low strip, so the 3D town has room to breathe
+    panel(c, 30, 818, 760, 70, C.cream, { r: 22, drop: 5 }); txt(c, name, 52, 840, 24, { align: 'left', max: 340, fill: C.yellow }); txt(c, note, 52, 868, 17, { align: 'left', body: true, max: 340 });
+    rs.slice(0, 6).forEach((r, i) => { const x = 428 + i * 58; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 853, 44); else shadow(c, r.id, x, 853, 42); });
+    return;
+  }
   panel(c, 30, 770, 760, 118, C.cream, { r: 26, drop: 7 });
-  txt(c, q.s === 2 ? 'BOSS: ' + bossName(q.w) : WORLDS[q.w].name + ' - Shift ' + (q.s + 1), 60, 806, 30, { align: 'left', max: 470, fill: C.yellow });
-  txt(c, !ok ? 'Locked' : best ? 'Best ' + best.toLocaleString() : 'Not cleared yet', 760, 806, 22, { align: 'right', body: true, max: 220 });
+  txt(c, name, 60, 806, 30, { align: 'left', max: 470, fill: C.yellow });
+  txt(c, note, 760, 806, 22, { align: 'right', body: true, max: 220 });
   rs.slice(0, 6).forEach((r, i) => { const x = 92 + i * 116; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 852, 64); else shadow(c, r.id, x, 852); });
 }
-function shadow(c, id, x, y) { c.save(); c.globalAlpha = 0.35; dish(c, id, x, y, 60); c.restore(); txt(c, '?', x, y, 24); }
+function shadow(c, id, x, y, z = 60) { c.save(); c.globalAlpha *= 0.35; dish(c, id, x, y, z); c.restore(); txt(c, '?', x, y, z * 0.4); }
 
 /** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 export function prompt(c, model, t, x, y) {
@@ -110,16 +116,25 @@ export function drawStreet(c, model) {
 };
 /** Everything that is not the street itself: title, difficulty, stars, LIST, the card of the plate in question, upgrades, BACK and FRESH RUN.
  *  hover: the plate under the mouse, or null. Shared by every renderer, so the buttons are always in the same place. */
-export function drawHud(c, model, hover) {
+export function drawHud(c, model, hover, slim) {
   S = model; const d = ui.data, n = S.next(), focusId = K.focus();
   const sel = Wk.standing(S.me) || hover || n; d.sel = { w: sel.w, s: sel.s };
-  K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96);
+  // slim (PAPER TOWN, MAX-155): the name of where you are as a small tag instead of the big heading, a smaller difficulty button and low
+  // strips at the bottom. Every button stays where the keys and the mouse expect it.
+  if (slim) { at(c, 800, 52, -0.02, 1, () => txt(c, slim, 0, 0, 44, { fill: C.yellow, lw: 13, max: 760 })); K.diffButton(c, 150, 56, 250, 72); }
+  else { K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96); }
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
   button(c, 'list', 'LIST', 1470, 138, 150, 50, C.purple, { size: 24, fn: () => K.go('board') }); K.keycap(c, 'TAB', 1366, 138, 34);
   // bottom: the card, the upgrades, back
-  infoCard(c, sel);
-  const run = MAX.save.get('run').upgrades; panel(c, 1120, 770, 280, 118, C.purple, { r: 24, drop: 7 }); txt(c, 'YOUR UPGRADES', 1260, 796, 20, { max: 250, fill: C.yellow });
-  if (run.length) [...new Set(run)].slice(0, 5).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1162 + i * 49, 848, 42)); else txt(c, 'Clear shifts to earn some', 1260, 846, 20, { body: true, fill: '#fff', max: 250 });
-  button(c, 'back', 'BACK', 1495, 796, 160, 56, C.pink, { fn: BACK.map });
-  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, 858, 160, 52, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
+  infoCard(c, sel, !!slim);
+  const run = MAX.save.get('run').upgrades, ups = [...new Set(run)].slice(0, 5);
+  if (slim) {
+    panel(c, 1120, 818, 280, 70, C.purple, { r: 22, drop: 5 }); txt(c, 'YOUR UPGRADES', 1260, 836, 16, { max: 250, fill: C.yellow });
+    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1172 + i * 44, 864, 32)); else txt(c, 'Clear shifts to earn some', 1260, 864, 17, { body: true, fill: '#fff', max: 250 });
+  } else {
+    panel(c, 1120, 770, 280, 118, C.purple, { r: 24, drop: 7 }); txt(c, 'YOUR UPGRADES', 1260, 796, 20, { max: 250, fill: C.yellow });
+    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1162 + i * 49, 848, 42)); else txt(c, 'Clear shifts to earn some', 1260, 846, 20, { body: true, fill: '#fff', max: 250 });
+  }
+  button(c, 'back', 'BACK', 1495, slim ? 816 : 796, 160, slim ? 48 : 56, C.pink, { fn: BACK.map });
+  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, slim ? 866 : 858, 160, slim ? 44 : 52, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
 };

@@ -68,11 +68,12 @@ export function leftWall(w) {
 export function rightWall(w) {
   const d = DRESS[w], W = 840, rs = Object.values(MAX.RECIPES || {}).filter((r) => r.world === WORLDS[w].id).slice(0, 5);
   return (g) => {
-    wallBase(g, d, W); box(g, 180, 30, 480, 170, '#2b1030', 12, 7); word(g, 'MENU', 420, 62, 36, '#ffd42e', { lw: 8 });
-    g.textBaseline = 'middle'; rs.forEach((r, i) => { g.font = 'bold 17px ' + (K.BODY || 'sans-serif'); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.fillText(r.name.slice(0, 26), 210, 96 + i * 21); g.textAlign = 'right'; g.fillStyle = '#ffd42e'; g.fillText('$' + (r.price || 9), 630, 96 + i * 21); });
-    box(g, 40, 120, 110, 12, '#a0684a', 3, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(50 + i * 34, 90, 24, 30, 5); ink(g, ['#e8343a', '#ffd23f', '#8ee53f'][i], 3); }
-    box(g, 690, 120, 110, 12, '#a0684a', 3, 3); g.beginPath(); g.arc(745, 98, 20, 0, TAU); ink(g, '#fff6e0', 4); g.beginPath(); g.moveTo(745, 98); g.lineTo(745, 84); g.moveTo(745, 98); g.lineTo(756, 102); ink(g, null, 3);
-    if (w === 2) { papel(g, 0, 175); papel(g, 665, W); } // not over the menu
+    // the menu hangs at the back end of the wall (texture x 0 is the pass), where you see it whole from the door (MAX-155)
+    wallBase(g, d, W); box(g, 18, 30, 300, 176, '#2b1030', 12, 7); word(g, 'MENU', 168, 58, 30, '#ffd42e', { lw: 7 });
+    g.textBaseline = 'middle'; rs.forEach((r, i) => { g.font = 'bold 16px ' + (K.BODY || 'sans-serif'); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; let s = r.name; while (s.length > 6 && g.measureText(s).width > 214) s = s.slice(0, -1); if (s !== r.name) s = s.trimEnd() + '.'; g.fillText(s, 34, 92 + i * 23); g.textAlign = 'right'; g.fillStyle = '#ffd42e'; g.fillText('$' + (r.price || 9), 302, 92 + i * 23); });
+    box(g, 420, 120, 110, 12, '#a0684a', 3, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(430 + i * 34, 90, 24, 30, 5); ink(g, ['#e8343a', '#ffd23f', '#8ee53f'][i], 3); }
+    box(g, 640, 120, 110, 12, '#a0684a', 3, 3); g.beginPath(); g.arc(695, 98, 20, 0, TAU); ink(g, '#fff6e0', 4); g.beginPath(); g.moveTo(695, 98); g.lineTo(695, 84); g.moveTo(695, 98); g.lineTo(706, 102); ink(g, null, 3);
+    if (w === 2) papel(g, 335, W); // not over the menu
   };
 }
 /** The front wall: the street door (glass, OPEN sign) and two windows. */

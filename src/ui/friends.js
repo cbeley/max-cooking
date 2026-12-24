@@ -179,10 +179,10 @@
 
   // ================= THE COUNTER on the map and the Endless card =================
   /** Three small faces; a press opens FRIENDS. Says "X wants a word" when a heart is waiting. */
-  function counter(c, x, y, world, shift, endless) {
+  function counter(c, x, y, world, shift, endless, z = 1) { // z: smaller (PAPER TOWN's slim bottom row, MAX-155)
     const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), door = !word && knock(), w = 300, h = 96;
-    const s = hit('friends', x - w / 2, y - h / 2, w, h, { fn: () => (word ? offer(() => K.go('map'), word) : door ? K.go('word', { who: door, meet: true, then: () => K.go('map') }) : K.push('friends')) }), on = K.focus() === 'friends';
-    at(c, x, y, -0.01 + s.f * -0.02, 1 + s.f * 0.06, () => {
+    const s = hit('friends', x - (w * z) / 2, y - (h * z) / 2, w * z, h * z, { fn: () => (word ? offer(() => K.go('map'), word) : door ? K.go('word', { who: door, meet: true, then: () => K.go('map') }) : K.push('friends')) }), on = K.focus() === 'friends';
+    at(c, x, y, -0.01 + s.f * -0.02, z * (1 + s.f * 0.06), () => {
       panel(c, -w / 2, -h / 2, w, h, on ? C.yellow : word ? C.pink : C.purple, { r: 24, drop: 8 });
       if (word) { const k = reduced() ? 1 : 1 + Math.sin(ui.t * 6) * 0.06; vn.face(c, word, -w / 2 + 48, 0, 32, { mood: 'happy', look: lookOf(word) }); at(c, -w / 2 + 74, 24, 0, k, () => heartMeter(c, 0, 0, 13, 1, { fill: C.yellow })); txt(c, nameOf(word).toUpperCase(), 40, -16, 26, { fill: on ? OUT : C.yellow, lw: on ? 0 : undefined, max: 196 }); txt(c, 'WANTS A WORD!', 40, 16, 24, { max: 196 }); return; }
       if (door) { vn.face(c, door, -w / 2 + 48, 0, 32, { mood: 'smug' }); txt(c, 'SOMEBODY NEW', 40, -16, 26, { fill: on ? OUT : C.yellow, lw: on ? 0 : undefined, max: 196 }); txt(c, 'IS HERE!', 40, 16, 24, { max: 196 }); return; }
@@ -190,7 +190,7 @@
       seats.forEach((who, i) => { const fx0 = -90 + i * 90; if (!who) { c.beginPath(); c.arc(fx0, 10, 26, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); return; } vn.face(c, who, fx0, 10, 26, { mood: 'neutral', look: lookOf(who) }); heartMeter(c, fx0 + 24, 28, 10, progress(who)); });
     });
   }
-  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(); counter(c, 955, 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false); });
+  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(), slim = MAX.overworld && MAX.overworld.slim; counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? 0.73 : 1); });
   S.on('endless', (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
   // On FIVE STOVE STREET (MAX-126) a friend with a full heart, or somebody new at the door, stands in the park below the next kitchen. Walk up to hear them.
   if (MAX.overworld) MAX.overworld.people.push(() => {
