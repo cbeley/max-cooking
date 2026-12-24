@@ -518,22 +518,22 @@ S.results = { // a victory lap, a tone above the title: the MAX motif is the cal
 const SEAT = {
   V: '2. 2a4 1a4 1a4 2c5 2a4 2d5! 4.|1c5 1c5 2a4 2c5 2d5! 2c5 2a4 4g4|2. 2a4 1a4 1c5 2d5 2f5! 2e5 4d5|1d5 1d5 2c5 2a4 2f5! 2e5 2c5 4c5',
   L: '2. 2f4 2g4 2a4 4bb4! 4.|2. 2g4 2a4 2bb4 4c5! 4.|2. 2a4 2c5 2d5 2e5! 2d5 2c5 2a4|2bb4 2a4 2g4 4c5! 6.',
-  C: '2a4! 1a4 1c5 8f5!^ 4.|2bb4! 1bb4 1d5 8g5!^ 4.|2a4! 1a4 1c5 8f5! 4.|2bb4! 1bb4 1db5 8g5!_ 4.|2a5! 1g5 1f5 4e5! 2g5 1f5 1e5 4d5!|1c5 1d5 2f5 4g5! 2f5 2e5 4c5|4c5! 12g5!^|16.|2. 2a4 2c5 2d5 2f5! 2d5 2c5 2a4|4bb4! 4a4 4g4 4.',
+  C: '2a4! 1a4 1c5 8f5!^ 4.|2bb4! 1bb4 1d5 8g5!^ 4.|2a4! 1a4 1c5 8f5! 4.|2bb4! 1bb4 1db5 8g5!_ 4.|2a5! 1g5 1f5 4e5! 2g5 1f5 1e5 4d5!|1c5 1d5 2f5 4g5! 2f5 2e5 4c5|4c5! 12g5!^|16.',
   B: '2. 1c5 1c5 2d5 2c5 8a4|2. 1c5 1c5 2d5 2c5 8d5|2. 1d5 1d5 2f5 2e5 8d5|2. 1c5 1c5 2bb4 2g4 4f4 4.',
   E: '8. 2c5 2d5 4f5!|4a5! 12g5!|16f5!|16.', '*': null,
 };
 S.concert = {
   bpm: 116, key: 'F', scale: 'maj', spb: 16, swing: .06, gain: 1.15, feel: { back: .006, bass: .003, lead: .008 }, form: ['I', 'V', 'L', 'C', 'B', 'X', 'C3+2', 'E+2', 'Z'], loop: 8, max: 'C', hook: 'C', rest: .8, drummer: 'hangry',
   secs: {
-    I: { ch: 'F|Fmaj7', stop: 1 }, V: { ch: 'Dm7|G7|Dm7|Bbmaj7 C7' }, L: { ch: 'Bbmaj7|C/Bb|Am7 Dm7|Gm7 C7s4' }, C: { ch: 'F|Gm7|Bbmaj7|Bbm6|Am7 Dm7|Gm7 C7|C7s4|F|Dm7|Gm7 C7' },
-    B: { ch: 'Dm7|Bbmaj7|Gm7|C7s4', stop: 1 }, X: { ch: 'C7s4|C7s4|C7s4|C7', stop: 1, only: ['crowd'] }, E: { ch: 'Bbmaj7|C7s4|F|F', stop: 1 }, Z: { ch: 'F', stop: 1, only: [] },
+    I: { ch: 'F|Fmaj7', stop: 1 }, V: { ch: 'Dm7|G7|Dm7|Bbmaj7 C7' }, L: { ch: 'Bbmaj7|C/Bb|Am7 Dm7|Gm7 C7s4' }, C: { ch: 'F|Gm7|Bbmaj7|Bbm6|Am7 Dm7|Gm7 C7|C7s4|F' },
+    B: { ch: 'Dm7|Bbmaj7|Gm7|C7s4', stop: 1 }, X: { ch: 'C7s4|C7s4|C7s4|C7s4|C7s4|C7', stop: 1, only: ['crowd'] }, E: { ch: 'Bbmaj7|C7s4|F|F', stop: 1 }, Z: { ch: 'F', stop: 1, only: [] },
   },
   parts: [
     // the room: a fridge hums one note, the door opens on a full chord; the crowd claps, shouts and answers
     { i: 'organ', v: .55, c: 62, on: { '*': null, I: '16f3|12f3 4.', B: '16x' } }, { i: 'pad', v: .62, c: 62, on: { '*': null, I: '16.|16x', B: '16x' } }, { i: 'bell', v: .55, on: { '*': null, I: '16.|2f5! 2a5 2c6 10e6' } },
-    { d: 'clap', who: 'crowd', v: .62, on: { '*': '....X.......X...', I: null, B: null, E: null, X: '................|................|X.x.....X.x.....|X...X...X...X...' } },
-    { d: 'hey', who: 'crowd', v: .5, on: { '*': null, C: '................|................|................|................|................|................|................|X.X.X.X.........|................|................', X: '................|................|X.x.....X.x.....|X...X...X...X...' } },
-    { i: 'vox', who: 'crowd', v: .75, chart: 1, on: { '*': null, C: '16.|16.|16.|16.|16.|16.|16.|2g5! 2c5 2g5! 6c5! 4.|16.|16.', X: '16.|16.|2g4 2c4 4. 2g4 2c4 4.|4g4! 4c4! 4g4! 4c4!' } },
+    { d: 'clap', who: 'crowd', v: .62, on: { '*': '....X.......X...', I: null, B: null, E: null, X: '................|................|................|................|X.x.....X.x.....|X...X...X...X...' } },
+    { d: 'hey', who: 'crowd', v: .5, on: { '*': null, C: '................|................|................|................|................|................|................|X.X.X.X.........', X: '................|................|................|................|X.x.....X.x.....|X...X...X...X...' } },
+    { i: 'vox', who: 'crowd', v: .75, chart: 1, on: { '*': null, C: '16.|16.|16.|16.|16.|16.|16.|2g5! 2c5 2g5! 6c5! 4.', X: '16.|16.|16.|16.|2g4 2c4 4. 2g4 2c4 4.|4g4! 4c4! 4g4! 4c4!' } },
     // the tune: whistled from the crowd until Encora sings it; her strings an octave up
     { i: 'oca', lead: 1, without: 'encora', v: .85, on: SEAT }, { i: 'saxA', lead: 1, who: 'encora', v: 1.05, on: SEAT }, { i: 'vln', who: 'encora', v: .75, dbl: 12, on: { '*': null, C: 1, E: 1 } },
     // Hangry: drums
@@ -549,7 +549,7 @@ S.concert = {
     { i: 'choir', who: 'midnight', v: .45, c: 65, on: { '*': null, L: '16x', C: '16x', B: '16x' } }, { i: 'vox', who: 'midnight', v: .5, harm: 3, on: { '*': null, L: 1, C: 1 } },
     // Flambe: chicken-scratch guitar, and a lick after every SEAT and PLATE
     { i: 'scratch', who: 'flambe', v: .8, c: 67, on: { '*': '1x 1. 1x! 1x 2. 1x 1x 1. 1x! 2. 1x 1x 2x', I: null, B: null, E: null } },
-    { i: 'twang', who: 'flambe', v: .9, on: { '*': null, C: '12. 2c6 2a5|12. 2d6 2bb5|12. 2c6 2f5|12. 2db6 2bb5|16.|16.|16.|16.|8. 2a5 2c6 4f6!^|16.', L: '16.|16.|16.|10. 2g5 2bb5 2c6&' } },
+    { i: 'twang', who: 'flambe', v: .9, on: { '*': null, C: '12. 2c6 2a5|12. 2d6 2bb5|12. 2c6 2f5|12. 2db6 2bb5|16.|16.|16.|12. 2a5 2c6&', L: '16.|16.|16.|10. 2g5 2bb5 2c6&' } },
     // the last line: five lines of five notes, all at once, stacking into one chord; then everybody sings MORE!
     { i: 'trpA', who: 'hangry', v: .8, on: { '*': null, E: '4. 2a4 2c5 4d5! 4.|4c5 12d5!|16c5!|16.' } }, { i: 'tbnA', who: 'umami', v: .9, on: { '*': null, E: '2. 2d4 4f4! 4. 4f4|4g4 12bb4!|16f4!|16.' } },
     { i: 'pianoM', who: 'mise', v: .8, c: 65, on: { '*': null, E: '2d5! 2d5 2d5 2. 4bb4! 4.|4. 12g4!|16x|16.' } }, { i: 'vox', who: 'midnight', v: .8, on: { '*': null, E: '8. 4bb4 4c5|2d5 2c5 12f5!|16a4!|16.' } },
