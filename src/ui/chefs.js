@@ -98,7 +98,8 @@
     let n = 0;
     MAX.on('perk', (e) => {
       if (MAX.headless || !MAX.fx || !MAX.fx.text) return; const L = KITCHEN[e.kind]; if (!L) return;
-      MAX.fx.text(L[n++ % L.length], e.x, e.y - (e.kind === 'heist' ? 70 : 132), { size: e.kind === 'heist' ? 46 : 24, color: R[e.cook] ? R[e.cook].col : '#fff', life: 1.1, rise: 30, rot: e.kind === 'heist' ? -0.06 : 0.04 });
+      const h = MAX.game.chefs[e.id], x = e.kind === 'heist' || !h ? e.x : h.x + (h.x > 1150 ? -175 : 175), y = e.kind === 'heist' || !h ? e.y - 70 : h.y - 50; // beside him: the PERFECT! sits over the cooker and the help arrow over his head
+      MAX.fx.text(L[n++ % L.length], Math.min(1450, Math.max(150, x)), y, { size: e.kind === 'heist' ? 46 : 28, color: '#ffffff', life: 1.3, rise: 26, rot: e.kind === 'heist' ? -0.06 : 0.04 });
       if (MAX.audio && MAX.audio.sfx) { try { MAX.audio.sfx(e.kind === 'heist' ? 'trick' : 'combosave'); } catch (err) { /* audio is optional */ } }
     });
     MAX.on('chefswap', (e) => { if (!MAX.headless && MAX.fx && MAX.fx.burst) MAX.fx.burst('confetti', e.x, e.y - 60, { n: 24 }); });
