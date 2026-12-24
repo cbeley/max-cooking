@@ -1,6 +1,7 @@
 // FIVE STOVE STREET, the overworld (MAX-126): Max walks, the auto-walk is fast, friends with a question stand in the way, and ENTER always gets you cooking.
 import { describe, expect, test } from 'vitest';
 import * as Wk from '../../src/ui/overworld/walk.js';
+import { slowMeter, SLOW } from '../../src/ui/overworld3d/slow.js';
 import { loadGame, makeContext } from '../helpers/load.mjs';
 
 const DT = 1 / 60;
@@ -69,8 +70,28 @@ describe('the map screen is the street', () => {
       MAX.ui.show('map'); tick(MAX, 1); expect(MAX.ui.screen).toBe('map'); expect(MAX.overworld.crowd.length).toBeGreaterThan(0);
     }
   });
+  test('nobody who stands still stands in front of the signpost, fresh save to the end (MAX-146)', () => {
+    for (let n = 0; n <= 15; n++) {
+      const MAX = loadGame({ reactions: true }), st = MAX.save.get('stars'); for (let i = 0; i < n; i++) st[((i / 3) | 0) + '-' + (i % 3)] = 2; MAX.save.commit();
+      MAX.ui.show('map'); tick(MAX, 1); const sg = MAX.overworld.model.sign;
+      for (const p of MAX.overworld.crowd) if (!p.stroller) expect(Math.abs(p.x - sg.x) >= 140 || Math.abs(p.y - sg.y) >= 80, n + ' stars: ' + p.id + ' at ' + p.x).toBe(true);
+    }
+  });
   test('a locked plate says so and stays on the map', () => {
     const MAX = loadVet(); MAX.ui.show('map'); tick(MAX, 0.3); const p = Wk.stopAt(3, 1), me = MAX.overworld.me; me.x = p.x; me.y = p.y;
     key(MAX, 'Enter'); tick(MAX, 1.5); expect(MAX.ui.screen).toBe('map');
+  });
+});
+
+describe('the 3D town folds flat when it runs slow (MAX-146)', () => {
+  const run = (m, ms, secs) => { let hit = 0; for (let t = 0; t < secs * 1000; t += ms) if (m.tick(ms)) hit++; return hit; };
+  test('smooth frames, 60 or 30 a second, never fold it', () => { expect(run(slowMeter(), 16.7, 60)).toBe(0); expect(run(slowMeter(), 33.3, 60)).toBe(0); });
+  test('slow frames fold it once, after about three seconds', () => {
+    const m = slowMeter(); let t = 0; while (!m.tick(60) && t < 20000) t += 60;
+    expect(t / 1000).toBeGreaterThan(SLOW.for); expect(t / 1000).toBeLessThan(SLOW.for + 1.2); expect(run(m, 60, 10)).toBe(0);
+  });
+  test('a few hiccups, a stall or a screen change do not add up', () => {
+    const m = slowMeter(); for (let i = 0; i < 40; i++) { run(m, 16.7, 1); run(m, 80, 0.3); } expect(m.slow).toBeLessThan(SLOW.for);
+    const m2 = slowMeter(); for (let i = 0; i < 20; i++) { run(m2, 60, 2); m2.tick(5000); } expect(run(m2, 16.7, 1)).toBe(0);
   });
 });

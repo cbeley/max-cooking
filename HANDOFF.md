@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped just one more shift (MAX-048): TODAY'S SPECIAL, instant retry with R, NEXT goal line, save v4. e2e 43/44 under load, the failing step passed alone (card-wait flake, like the overworld ENTER step).
 - 2026-12-24: Shipped bigger customers with seat tags (MAX-058) and the pause button and first-need tips (MAX-063). e2e 43/43. Filed MAX-148, MAX-149.
 - 2026-12-24: Shipped THE BIG TOWN, the 3D overworld (MAX-142). The 3D path has NEVER run on a real GPU (only WebKit software GL); all our checks ran the 2D fallback (e2e 43/43). `?ow=2d` forces the 2D street. WebKit title clip filed as MAX-147.
 - 2026-12-24: Shipped STORY = three dishes, no clock (MAX-144) and STORY for a slow player (MAX-145). e2e 43/43, campaign OK on COOK and STORY.

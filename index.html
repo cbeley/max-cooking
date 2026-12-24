@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T14:19Z d49105d"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T15:06Z c167241"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -23,7 +23,7 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 3;
+		const VERSION = 4;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -53,7 +53,15 @@
 						duels: {}
 					})
 				});
-			}
+			},
+			/** 4: TODAY'S SPECIAL, the daily shift (MAX-048). No days played yet; nothing else moves. */
+			3: (s) => Object.assign({}, s, {
+				version: 4,
+				daily: {
+					days: {},
+					stamps: 0
+				}
+			})
 		};
 		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
 		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -100,6 +108,10 @@
 				endings: {},
 				cook: {},
 				duels: {}
+			},
+			daily: {
+				days: {},
+				stamps: 0
 			},
 			bonds: {
 				pts: {},
@@ -161,6 +173,23 @@
 				title: word(b.title) || ""
 			};
 		}
+		/** TODAY'S SPECIAL (MAX-048): days that look like dates, with a score, stars and a known difficulty; the newest 60. */
+		function cleanDaily(src) {
+			const b = obj(src) ? src : {}, days = {};
+			const keys = obj(b.days) ? own(b.days).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && obj(b.days[k])).sort().slice(-60) : [];
+			for (const k of keys) {
+				const e = b.days[k];
+				days[k] = {
+					s: num(e.s) && e.s >= 0 ? e.s : 0,
+					n: int(e.n, 0, 3) || 0,
+					d: /^(story|chill|cook|max)$/.test(e.d) ? e.d : "story"
+				};
+			}
+			return {
+				days,
+				stamps: Math.max(count(b.stamps) || 0, keys.length)
+			};
+		}
 		/** Any parsed save at the right version and epoch -> a complete, safe save object. */
 		function clean(s, version, epoch) {
 			const d = defaults(version, epoch);
@@ -198,6 +227,7 @@
 				duels: table(st.duels, (v) => /^(win|lose|skip)$/.test(v) ? v : null)
 			});
 			d.bonds = cleanBonds(s.bonds);
+			d.daily = cleanDaily(s.daily);
 			return d;
 		}
 		/** What a save text says about itself, or null when it cannot be read. Saves from before epochs have no `epoch` (epoch 1) and call the version `v`. */
@@ -430,6 +460,27 @@
 			endlessRank: (score) => {
 				const i = data.endless.findIndex((e) => score > e.score);
 				return i >= 0 ? i : data.endless.length < 10 ? data.endless.length : -1;
+			},
+			/** TODAY'S SPECIAL (MAX-048). The best try of day `day` ('YYYY-MM-DD'), or null. */
+			daily: (day) => data.daily.days[day] || null,
+			stamps: () => data.daily.stamps,
+			/** Record a finished daily shift. Returns { newBest, stamp } (stamp: the first try of this day, which earns a stamp). Missing a day costs nothing. */
+			recordDaily(day, score, stars, difficulty) {
+				const was = data.daily.days[day], stamp = !was, newBest = !was || score > was.s;
+				data.daily.days[day] = {
+					s: Math.max(score, was ? was.s : 0),
+					n: Math.max(stars, was ? was.n : 0),
+					d: newBest ? difficulty : was.d
+				};
+				if (stamp) data.daily.stamps++;
+				const keys = Object.keys(data.daily.days).sort();
+				while (keys.length > 60) delete data.daily.days[keys.shift()];
+				data.totals.shifts++;
+				save.commit();
+				return {
+					newBest,
+					stamp
+				};
 			},
 			addEndless(e) {
 				data.endless.push(e);
@@ -73377,6 +73428,61 @@
 			}
 		};
 	})();
+	// src/sim/daily.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const pad = (n) => String(n).padStart(2, "0");
+		/** FNV-1a: a stable 32-bit number from text. */
+		const hash = (s) => {
+			let h = 0x811c9dc5;
+			for (let i = 0; i < s.length; i++) {
+				h ^= s.charCodeAt(i);
+				h = Math.imul(h, 16777619);
+			}
+			return h >>> 0;
+		};
+		const rng = (seed) => {
+			let s = seed >>> 0 || 1;
+			return () => (s = Math.imul(s, 1664525) + 0x3c6ef35f >>> 0) / 4294967296;
+		};
+		/** House specials: upgrades a newcomer can enjoy. No fire tricks, nothing epic. */
+		const specialsPool = () => Object.keys(MAX.UPGRADES || {}).filter((id) => {
+			const u = MAX.UPGRADES[id];
+			return u.tag !== "fire" && (u.rarity === "common" || u.rarity === "rare");
+		});
+		const NAMES = [
+			"MONDAY MELTDOWN",
+			"TACO TUESDAY",
+			"WOKS WEDNESDAY",
+			"THUNDER THURSDAY",
+			"FRY-DAY",
+			"SIZZLE SATURDAY",
+			"SUNDAY ROAST"
+		];
+		function key(date) {
+			const d = date || /* @__PURE__ */ new Date();
+			return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+		}
+		function of(k) {
+			const seed = hash("max-cooking:" + k) || 1, r = rng(seed), world = Math.floor(r() * 5), pool = specialsPool(), specials = [];
+			while (specials.length < 2 && pool.length) specials.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+			const [y, m, d] = k.split("-").map(Number), day = new Date(y, m - 1, d).getDay();
+			return {
+				key: k,
+				seed,
+				world,
+				shift: 1,
+				specials,
+				name: NAMES[(day + 6) % 7]
+			};
+		}
+		MAX.daily = {
+			key,
+			of,
+			hash
+		};
+	})();
 	// src/sim/goal.js
 	(function() {
 		"use strict";
@@ -75207,6 +75313,7 @@
 			b.diff = DIFFICULTY[b.difficulty];
 			b.bossLosses = opts.bossLosses || 0;
 			b.bossHp = opts.bossHp || 1;
+			b.daily = opts.daily || null;
 			b.upgrades = (opts.upgrades || []).slice();
 			for (const id of b.upgrades) {
 				const u = MAX.UPGRADES && MAX.UPGRADES[id];
@@ -81767,6 +81874,10 @@
 				});
 				return;
 			}
+			if (g.daily && MAX.oneMore) {
+				MAX.oneMore.finish(g, d);
+				return;
+			}
 			const rec = bot() ? {
 				newBest: false,
 				draft: false
@@ -81867,6 +81978,7 @@
 		}
 		Object.defineProperty(ui, "cardWaits", { get: () => !ui.screen && ui.countdown > 2.15 && !ui.cardGo });
 		const KEYS_OF = {};
+		let wantR = false;
 		const NAV = {
 			ArrowLeft: [-1, 0],
 			KeyA: [-1, 0],
@@ -81928,6 +82040,18 @@
 			if (ui.screen === "results" && ui.age < tallyEnd() && (code === "Enter" || code === "Space")) {
 				ui.age = tallyEnd();
 				return true;
+			}
+			if (code === "KeyR" && (ui.screen === "results" || ui.screen === "pause")) {
+				const r = prev.find((w) => w.id === (ui.screen === "pause" ? "re" : d.endless ? "again" : "retry"));
+				if (r) {
+					activate(r);
+					return true;
+				}
+				if (ui.screen === "results" && !d.endless) {
+					ui.age = tallyEnd();
+					wantR = true;
+					return true;
+				}
 			}
 			if (KEYS_OF[ui.screen] && KEYS_OF[ui.screen](code)) return true;
 			if (NAV[code]) {
@@ -83962,16 +84086,19 @@
 					delay: tallyEnd() - .3,
 					fn: onward(d, () => next ? play(next) : go("map"), next)
 				});
-				button(c, "retry", "RETRY", 1082, 806, 190, 84, C.orange, { fn: onward(d, () => play({
-					world: d.world,
-					shift: d.shift
-				})) });
+				button(c, "retry", "RETRY", 1082, 806, 190, 84, C.orange, {
+					sub: "or press R",
+					fn: onward(d, () => play({
+						world: d.world,
+						shift: d.shift
+					}, { quick: true }))
+				});
 				button(c, "map", "MAP", 900, 806, 130, 84, C.purple, { fn: onward(d, () => go("map")) });
 			}
 			if (ready && !win) {
 				button(c, "retry", "RETRY", 1002, 806, 296, 112, C.orange, {
 					first: true,
-					sub: "Same again, right now",
+					sub: "Same again, now. Or press R",
 					fn: onward(d, () => play({
 						world: d.world,
 						shift: d.shift
@@ -83991,6 +84118,13 @@
 				button(c, "map", "MAP", 740, 856, 140, 62, C.purple, { fn: onward(d, () => go("map")) });
 			}
 			if (ready) diffButton(c, win ? 440 : 400, 850, win ? 380 : 340, 80);
+			if (wantR) {
+				wantR = false;
+				onward(d, () => play({
+					world: d.world,
+					shift: d.shift
+				}, { quick: true }))();
+			}
 		};
 		const STAT = [
 			["served", "Served"],
@@ -90320,7 +90454,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		/** A shift is about to start. True = a scene plays first and then calls start. */
 		function before(cfg, start) {
-			if (cfg.endless || silent()) return false;
+			if (cfg.endless || cfg.daily || silent()) return false;
 			const key = cfg.shift === 2 ? `boss-${cfg.world}-in` : cfg.world || cfg.shift ? `${cfg.world}-${cfg.shift}-pre` : "intro";
 			if (!due(key)) return false;
 			if (ui.screen === "scene") {
@@ -90939,6 +91073,283 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			hud,
 			card,
 			starsNow
+		};
+	})();
+	// src/ui/onemore.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, D = MAX.daily, P = MAX.progress;
+		if (!ui || !ui.kit || !D || !P) return;
+		const K = ui.kit, { C, OUT, WORLDS, SCREENS, BACK, KEYS_OF, backOut, easeOut, clamp, sfx, txt, para, rr, panel, at, star, icon, button, heading, rays, diffButton, measure, go, play } = K;
+		const BODY = K.BODY;
+		const on = (name, fn) => {
+			const base = SCREENS[name];
+			SCREENS[name] = (c) => {
+				base(c);
+				fn(c);
+			};
+		};
+		const today = () => D.of(D.key());
+		const shiftOf = (d) => ({
+			world: d.world,
+			shift: d.shift,
+			seed: d.seed,
+			upgrades: d.specials.slice(),
+			daily: d.key
+		});
+		const DNAME = {
+			story: "STORY",
+			chill: "CHILL",
+			cook: "COOK",
+			max: "MAX"
+		};
+		on("title", (c) => {
+			if (MAX.story && !MAX.story.seen("intro")) return;
+			const d = today(), best = P.daily(d.key);
+			button(c, "daily", "TODAY'S SPECIAL", 1462, 64, 260, 76, C.yellow, {
+				rot: -.02,
+				delay: .45,
+				size: 27,
+				sub: best ? "Best today: " + best.s.toLocaleString() : "New every day!",
+				fn: () => go("daily")
+			});
+		});
+		BACK.daily = () => go("title");
+		/** The stamp card: one stamp a day played, seven to a card. Gaps are fine. */
+		function stamps(c, x, y, n, fresh) {
+			const full = Math.floor(n / 7), on7 = n % 7 || (n && fresh ? 7 : 0);
+			rr(c, x - 330, y - 62, 660, 124, 18, "#fff7e6", 5);
+			txt(c, "STAMP CARD", x - 300, y - 38, 22, {
+				align: "left",
+				fill: OUT,
+				lw: 0
+			});
+			txt(c, full ? full + " full card" + (full > 1 ? "s" : "") : "a stamp for every day you cook", x + 300, y - 38, 20, {
+				align: "right",
+				body: true,
+				fill: OUT,
+				lw: 0
+			});
+			for (let i = 0; i < 7; i++) {
+				const sx = x - 270 + i * 90, got = i < on7, pop = fresh && i === on7 - 1 ? backOut(clamp((ui.age - 1.2) / .3, 0, 1)) : 1;
+				c.save();
+				c.translate(sx, y + 18);
+				c.strokeStyle = "#d9c7b0";
+				c.lineWidth = 4;
+				c.setLineDash([6, 6]);
+				c.beginPath();
+				c.arc(0, 0, 32, 0, Math.PI * 2);
+				c.stroke();
+				c.setLineDash([]);
+				c.restore();
+				if (got && pop > .01) at(c, sx, y + 18, -.2 + i * .07, pop, () => {
+					c.fillStyle = C.pink;
+					c.beginPath();
+					c.arc(0, 0, 32, 0, Math.PI * 2);
+					c.fill();
+					c.lineWidth = 4;
+					c.strokeStyle = OUT;
+					c.stroke();
+					star(c, 0, 0, 18, C.yellow, 4);
+				});
+			}
+		}
+		SCREENS.daily = (c) => {
+			const d = today(), w = WORLDS[d.world], best = P.daily(d.key);
+			rays(c, w.a, w.b, 800, 450);
+			heading(c, "TODAY'S SPECIAL", d.name + " - the same shift for everybody today");
+			panel(c, 250, 170, 1100, 500, C.cream, {
+				r: 34,
+				drop: 14
+			});
+			txt(c, w.name.toUpperCase(), 800, 225, 46, {
+				fill: OUT,
+				lw: 0,
+				max: 1e3
+			});
+			txt(c, "On the house today:", 800, 278, 24, {
+				body: true,
+				fill: OUT,
+				lw: 0
+			});
+			d.specials.forEach((id, i) => {
+				const u = MAX.UPGRADES[id], x = 525 + i * 550;
+				if (!u) return;
+				rr(c, x - 255, 300, 510, 150, 18, "#fff", 4);
+				icon(c, u.icon, x - 190, 375, 80);
+				txt(c, u.name, x - 130, 340, 28, {
+					align: "left",
+					fill: OUT,
+					lw: 0,
+					max: 370
+				});
+				para(c, u.desc, x - 130, 372, 20, 370, {
+					align: "left",
+					fill: OUT,
+					lw: 0,
+					lines: 3
+				});
+			});
+			txt(c, best ? "Your best today: " + best.s.toLocaleString() + " on " + DNAME[best.d] : "Not cooked yet today. Any result earns a stamp.", 800, 486, 26, {
+				body: true,
+				fill: OUT,
+				lw: 0,
+				max: 1e3
+			});
+			if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : "#d9c7b0", 4);
+			stamps(c, 800, 590, P.stamps(), false);
+			button(c, "cook", "COOK TODAY'S SPECIAL", 1100, 786, 500, 110, C.pink, {
+				first: true,
+				size: 36,
+				fn: () => play(shiftOf(d))
+			});
+			button(c, "back", "BACK", 380, 786, 200, 84, C.purple, { fn: () => go("title") });
+			diffButton(c, 680, 786, 320, 92);
+		};
+		/** A daily shift is over: keep its best, stamp the card, show how it went. Never counts for the campaign. */
+		function finish(g, end) {
+			const bot = K.bot(), d = D.of(g.daily), rec = bot ? {
+				newBest: false,
+				stamp: false
+			} : P.recordDaily(d.key, end.score || 0, end.stars || 0, g.difficulty);
+			go("dailyres", {
+				day: d.key,
+				score: end.score || 0,
+				stars: end.stars || 0,
+				stats: end.stats || {},
+				newBest: rec.newBest,
+				stamp: rec.stamp,
+				best: P.daily(d.key),
+				cfg: shiftOf(d)
+			});
+		}
+		BACK.dailyres = () => go("title");
+		KEYS_OF.dailyres = (code) => {
+			if (code !== "KeyR" || ui.age < .4) return false;
+			play(ui.data.cfg, { quick: true });
+			return true;
+		};
+		SCREENS.dailyres = (c) => {
+			const r = ui.data, d = D.of(r.day), w = WORLDS[d.world], t = ui.age;
+			rays(c, w.a, w.b, 800, 450);
+			heading(c, r.newBest && r.score > 0 ? "NEW BEST TODAY!" : "TODAY'S SPECIAL", d.name);
+			panel(c, 300, 160, 1e3, 520, C.cream, {
+				r: 34,
+				drop: 14
+			});
+			txt(c, Math.round(r.score * easeOut(t / 1.1)).toLocaleString(), 800, 250, 104, {
+				fill: C.yellow,
+				max: 800
+			});
+			for (let i = 0; i < 3; i++) {
+				const x = 800 + (i - 1) * 110, got = i < r.stars && t > .9 + i * .25;
+				star(c, x, 350, 40, got ? C.yellow : "#d9c7b0", 8);
+			}
+			txt(c, r.best ? "Best today: " + r.best.s.toLocaleString() + ". A new special tomorrow." : "A new special tomorrow.", 800, 420, 26, {
+				body: true,
+				fill: OUT,
+				lw: 0,
+				max: 900
+			});
+			stamps(c, 800, 540, P.stamps(), r.stamp);
+			if (r.stamp && t > 1.3) at(c, 1180, 470, .12, backOut(clamp((t - 1.3) / .3, 0, 1)), () => {
+				rr(c, -86, -24, 172, 48, 12, C.pink, 5);
+				txt(c, "STAMPED!", 0, 0, 24, { max: 160 });
+			});
+			button(c, "again", "AGAIN", 1e3, 776, 380, 110, C.pink, {
+				first: true,
+				sub: "or press R",
+				size: 46,
+				fn: () => play(r.cfg, { quick: true })
+			});
+			button(c, "title", "TITLE", 560, 776, 260, 90, C.purple, { fn: () => go("title") });
+		};
+		/** The goals in reach after results data `d`, nearest first. Plain words, no pressure. */
+		function goals(d) {
+			const out = [], g = MAX.game || {}, diff = MAX.save.get("difficulty"), R = MAX.RECIPES || {};
+			if (!d.boss && d.starsN < 3) {
+				if (g.dishGoal) out.push(d.starsN === 0 ? "Serve 3 dishes here for a star" : d.starsN === 1 ? "No burnt dishes here = 2 stars" : "A PERFECT or MAX dish here = 3 stars");
+				else {
+					const need = d.goals && d.goals[d.starsN];
+					if (need > d.score) out.push((need - d.score).toLocaleString() + " more points here = " + (d.starsN + 1) + (d.starsN ? " stars" : " star"));
+				}
+			}
+			if (!P.endlessUnlocked()) out.push("Feed the first boss to open ENDLESS");
+			for (let w = 1; w < 5; w++) if (!P.unlocked(w, 0)) {
+				out.push("Feed boss " + w + " to open " + WORLDS[w].name.toUpperCase());
+				break;
+			}
+			const facts = Object.keys(R).filter((id) => !(MAX.save.get("facts") || {})[id]).length;
+			if (facts) out.push(facts + " secret facts left: serve all-MAX dishes");
+			if (!P.daily(D.key())) out.push("Today's special is waiting on the title");
+			if (diff === "max" && d.starsN === 3 && !P.crown(d.world, d.shift)) out.push("3 stars on MAX difficulty earn a crown");
+			return out;
+		}
+		on("results", (c) => {
+			const d = ui.data;
+			if (!d || d.endless || d.world == null || K.bot()) return;
+			const t = ui.age - 3.2;
+			if (t <= 0) return;
+			const list = goals(d);
+			if (!list.length) return;
+			const s = "NEXT: " + list[0], w = Math.min(1100, measure(c, s, "bold 28px " + BODY) + 90);
+			at(c, 800, 30, 0, backOut(clamp(t / .3, 0, 1)), () => {
+				rr(c, -w / 2, -24, w, 48, 16, C.yellow, 5);
+				txt(c, s, 0, 0, 26, {
+					fill: OUT,
+					lw: 0,
+					body: true,
+					max: w - 40
+				});
+			});
+		});
+		const HOLD = .5;
+		let held = 0, down = false, padDown = false, last = 0, told = false;
+		window.addEventListener("keydown", (e) => {
+			if (e.code === "KeyR" && !e.repeat) down = true;
+		}, true);
+		window.addEventListener("keyup", (e) => {
+			if (e.code === "KeyR") down = false;
+		}, true);
+		window.addEventListener("blur", () => {
+			down = false;
+		});
+		function tick(now) {
+			const dt = Math.min(.1, (now - (last || now)) / 1e3);
+			last = now;
+			const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+			padDown = false;
+			for (const p of pads) if (p && p.buttons[8] && p.buttons[8].pressed) padDown = true;
+			const g = MAX.game;
+			if (!ui.screen && !ui.demo && g && g.mode === "play" && !g.over && ui.last && !(MAX.vn && MAX.vn.active) && !K.wiping() && !K.bot() && (down || padDown)) {
+				if (!told && MAX.fx && MAX.fx.text) {
+					told = true;
+					MAX.fx.text("KEEP HOLDING: START AGAIN", 800, 420, {
+						size: 34,
+						color: "#ffd42e",
+						life: .8,
+						screen: true
+					});
+				}
+				held += dt;
+				if (held >= HOLD) {
+					held = 0;
+					down = false;
+					told = false;
+					sfx("ui_ok");
+					play(ui.last, { quick: true });
+				}
+			} else {
+				held = 0;
+				told = false;
+			}
+			requestAnimationFrame(tick);
+		}
+		requestAnimationFrame(tick);
+		MAX.oneMore = {
+			finish,
+			goals,
+			today
 		};
 	})();
 	// src/ui/encora/rules.js
@@ -93973,7 +94384,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 			return out;
 		});
-		S.on("title", (c) => button(c, "friends", "FRIENDS", 1330, 64, 300, 76, "#e0458f", {
+		S.on("title", (c) => button(c, "friends", "FRIENDS", 1196, 64, 276, 76, "#e0458f", {
 			delay: .5,
 			size: 32,
 			rot: .02,

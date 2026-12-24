@@ -7,10 +7,14 @@ import * as Wk from '../overworld/walk.js';
 import { kitchen, bubble, helpArrow, BASE } from '../overworld/art.js';
 import { drawHud, prompt, bust, crate, drawStreet } from '../overworld/street.js';
 import { PROPS, propArt, SKY, POKE } from './props.js';
+import { slowMeter } from './slow.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
+// MAX-146: Settings > Town. settings.town is '3d', '2d', or unset (3D, and it may fold itself flat when frames run slow). Only an unset town
+// folds by itself: somebody who picked 3D in Settings keeps it, slow or not.
+const town3d = () => MAX.save.get('settings').town !== '2d';
 
 // ================= SET-UP =================
 let R = null, failed = false, lost = 0; // R: the GL state, made on first use
@@ -20,7 +24,7 @@ const SCALE = 0.8; // the 3D picture is drawn a little smaller than the screen a
 function canvas(w, h, fn) { const cv = document.createElement('canvas'); cv.width = Math.ceil(w * Q); cv.height = Math.ceil(h * Q); const g = cv.getContext('2d'); g.scale(Q, Q); fn(g); return cv; }
 function setup() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const g = G.open(cv); if (!g) return null;
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); R = null; lost++; }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { R = null; lost++; } }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
   const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: G.mesh(g, town()), cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
   return r;
 }
@@ -237,13 +241,43 @@ function overlay(c, S, t) {
 }
 
 // ================= THE RENDERER =================
+/** Let the town go: its GPU memory too. Not counted as a lost context. */
+function drop() { const r = R; R = null; if (!r) return; try { const x = r.g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* it goes anyway */ } }
+// Too slow? Fold the town flat, once, and Max says so.
+let meter = slowMeter(), lastNow = 0, folded = null;
+const FOLDED = 'Phew! This computer was huffing and puffing, so I folded the town flat. Want it back in 3D? Settings, then Town.';
+function fold() {
+  const s = MAX.save.get('settings'); s.town = '2d'; MAX.save.commit(); drop(); folded = { t: 0 }; K.sfx('whoosh');
+  console.info('[overworld3d] frames ran slow, the 2D street it is (Settings > Town brings 3D back)');
+}
+function foldNote(c, S, dt) { // Max's bubble, a few seconds after the town folded
+  if (!folded) return; folded.t += dt; if (folded.t > 7 || ui.screen !== 'map') { folded = null; return; }
+  const size = 24, w = 470, lines = K.wrap(c, FOLDED, size, w - 40, true), h = lines.length * size * 1.25 + 30, hx = S.me.x, hy = S.me.y - 150; // above the key prompt over his head
+  const x = clamp(hx, w / 2 + 16, 1600 - w / 2 - 16), y = hy - 22 - h / 2, k = reduced() ? 1 : backOut(Math.min(1, folded.t / 0.3)), gone = clamp((7 - folded.t) / 0.4, 0, 1);
+  c.save(); c.globalAlpha = gone; at(c, x, y, 0, Math.max(0.01, k), () => {
+    const tx = clamp(hx - x, -w / 2 + 30, w / 2 - 30); c.beginPath(); c.moveTo(tx - 14, h / 2 - 3); c.lineTo(tx, h / 2 + 20); c.lineTo(tx + 14, h / 2 - 3); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke();
+    K.rr(c, -w / 2, -h / 2, w, h, 26, '#fff', 5); c.beginPath(); c.moveTo(tx - 11, h / 2 - 4); c.lineTo(tx, h / 2 + 14); c.lineTo(tx + 11, h / 2 - 4); c.fill();
+    K.para(c, FOLDED, 0, -h / 2 + 15 + size * 0.6, size, w - 40, { middle: false, align: 'center', fill: OUT });
+  }); c.restore();
+}
 let lastT = 0;
 function render3d(c, S) {
+  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t;
+  if (!town3d()) { if (R) drop(); drawStreet(c, S); foldNote(c, S, dt); return; }
   if (!R && !failed && lost < 3) { try { R = setup(); } catch (e) { R = null; console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
   if (!R) return drawStreet(c, S);
-  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
+  if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
   try { render(c, S, t, dt); } catch (e) { failed = true; R = null; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
   const hover = overlay(c, S, t); drawHud(c, S, hover);
+  const now = performance.now(), gap = now - lastNow; lastNow = now;
+  if (MAX.save.get('settings').town == null && meter.tick(gap)) fold();
+}
+/** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
+let can = null;
+function can3d() {
+  if (R) return true; if (failed || lost >= 3) return false;
+  if (can == null) { can = false; try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl'); can = !!gl; const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { can = false; } }
+  return can;
 }
 if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.people.push(() => (R ? POKE.map((q, w) => ({ id: 'poke-' + q.kind, poke: w, x: q.x, y: q.y, r: 44, lines: q.lines })) : null));
@@ -251,4 +285,5 @@ if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.screenOf = (x, y, h = 0) => (R ? project(x, y, h) : { x, y: y - h });
   MAX.overworld.groundOf = (sx, sy) => (R ? unproject(sx, sy) : { x: sx, y: sy });
   Object.defineProperty(MAX.overworld, 'three', { get: () => !!R });
+  MAX.overworld.can3d = can3d;
 }
