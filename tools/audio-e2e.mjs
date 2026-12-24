@@ -66,6 +66,13 @@ async function game(rate) {
   await until('boss_defeat', () => { const g = MAX.game; if (g.boss && g.boss.hp > 0 && g.mode === 'play') { g.boss.hpLeft = Math.min(g.boss.hpLeft, .5); } return window.seen.boss_defeat; }, 60000);
   await hear('boss defeated', 2.2, { gap: 1 }); await until('results after boss', () => MAX.music.track === 'results' && MAX.music.section, 12000); await zz(1000); await hear('results after boss', 3, { track: 'results', gap: 1.5 });
   await ev(() => MAX.ui.go('map')); await until('back on the map', () => MAX.music.track === 'map'); await zz(600); await hear('map again', 2, { track: 'map' });
+  // The reunion concert (MAX-071): its own song, started by a real Space press; first only the crowd and a whistled tune, then the whole band on the beat.
+  await ev(() => { MAX.ui.show('concert'); MAX.modes.running = MAX.modes.concert.start({ help: true, leave: () => { MAX.modes.running = null; } }); }); await zz(900); await pg.keyboard.press('Space');
+  await until('concert music', () => MAX.music.track === 'concert' && MAX.music.pos != null, 4000); await zz(4500); const c0 = await hear('concert, crowd only', 3, { track: 'concert' });
+  await ev(() => { const g = MAX.modes.running.g; for (const w of ['hangry', 'umami', 'mise', 'midnight', 'flambe', 'encora']) { g.band.push(w); g.joinT[w] = g.t; } }); await zz(700); const c1 = await hear('concert, whole band', 4, { track: 'concert' });
+  if (c0 && c1 && !(c1.m > c0.m + 2)) fail(`the band joining is not heard: crowd ${c0.m.toFixed(1)}, band ${c1.m.toFixed(1)} LUFS`);
+  const sync = await ev(() => MAX.modes.running.g.pos - MAX.music.pos); if (!(Math.abs(sync) < 0.1)) fail('the plates are off the music by ' + sync.toFixed(3) + ' beats'); else say(`     concert plates on the music within ${Math.abs(sync).toFixed(3)} beats`);
+  await pg.keyboard.press('Escape'); await until('concert closed', () => !MAX.modes.running, 3000); await ev(() => MAX.ui.go('map')); await until('map after the concert', () => MAX.music.track === 'map'); await zz(600); await hear('map after the concert', 2, { track: 'map' });
   const j = await ev(() => window.beats), stall = await ev(() => window.stall); if (stall) say(`     note: the page itself froze for up to ${Math.round(stall)} ms; the music bus kept playing`); if (j.length) fail('beat counter jumps: ' + JSON.stringify(j.slice(0, 4))); await b.close(); return { out, bad };
 }
 async function jukebox(rate) {
