@@ -93,7 +93,7 @@
     const side = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : 0, windup = h.charging && h.chargeT > 0.16 ? 1 : 0;
     const held = () => { if (!h.item) return; c.save(); c.translate(side * 5 - h.fx * 16 * windup * h.charge, -114 - windup * 8 * h.charge + (h.moving ? Math.abs(Math.sin(h.walk)) * -4 : 0)); if (windup) c.rotate(Math.sin(now * 40) * 0.07 * h.charge); drawItem(c, h.item, 50); c.restore(); };
     co.t = now; co.id = h.cook == null ? h.id : h.cook; co.player = h.id; co.charge = windup * h.charge; co.dir = h.dir; co.walk = h.moving ? h.walk : 0; co.carry = !!h.item; co.act = h.chopT; co.dash = h.dashing; co.max = g.maxT > 0; co.sad = h.sad > 0 || h.stun > 0;
-    MAX.drawChef(c, co.id, co); if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h); held(); if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
+    MAX.drawChef(c, co.id, co); if (MAX.oneMore && !ghost) MAX.oneMore.onChef(c, h, now); /* MAX-150: the topper won with a full stamp card */ if (MAX.drawRegulars && !h.item) MAX.drawRegulars.hat(c, h); held(); if (MAX.drawRegulars && h.item) MAX.drawRegulars.hat(c, h);
     if (h.stun > 0.2) for (let i = 0; i < 3; i++) { const a = now * 7 + (i * TAU) / 3; star(c, Math.cos(a) * 30, -112 + Math.sin(a) * 9, 9, 5, 0.5, '#ffd21f', 2.5); }
     if (h.spray) { c.globalAlpha = 0.8; for (let i = 0; i < 6; i++) { const d = 40 + ((now * 420 + i * 27) % 130); MAX.art.blob(c, h.fx * d + Math.sin(i * 9 + now * 20) * d * 0.14, h.fy * d - 36, 6 + d * 0.09, 6 + d * 0.08, '#f4fbff', 0); } }
     c.restore();
