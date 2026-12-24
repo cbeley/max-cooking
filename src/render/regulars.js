@@ -31,7 +31,7 @@
   }
 
   // ---- The quirk pill: one glance says what this regular wants -------------------------------------------------------------
-  const PX = 68, PY = 236; // under the order bubble (render.js draws it at x+68, y 184, r 37)
+  const PY = 236, look = () => MAX.custLook || { k: 1, feet: 254, bx: 68 }; // under the order bubble; render.js says where it is (MAX.custLook)
   const pills = {
     chad(c, o, x) {
       pill(c, x, PY, 108, 34, '#1d1233'); const k = o.tip || 1, up = MAX.regulars.chart(o, o.t) >= MAX.regulars.chart(o, o.t - 0.2);
@@ -64,7 +64,7 @@
 
   /** The blogger before she orders: a scroll of story in place of the order bubble. */
   function story(c, o) {
-    const x = o.x + 70, y = 180, w = 128, h = 64; c.save(); c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 14); c.fillStyle = '#fff8e4'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+    const x = o.x + look().bx, y = 172, w = 128, h = 64; c.save(); c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 14); c.fillStyle = '#fff8e4'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
     c.clip(); c.font = '700 13px ' + BODY; const L = wrap(c, o.storyLine || '...', w - 16, 6), off = ((6 - o.story) * 9) % (L.length * 16 + 40);
     L.forEach((s, i) => txt(c, s, x, y - h / 2 + 16 + i * 16 - off + 10, 13, '#5a4a6a', { body: true, flat: true })); c.restore();
     txt(c, '...', x + 40, y + 24 + Math.sin(now * 6) * 2, 18, OUT, { flat: true });
@@ -74,14 +74,14 @@
   /** Behind the customer: Rita, when she came with Wendell. */
   function before(c, g, o) {
     if (o.duo !== 'rita' || !MAX.art.customer.rita) return; const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry';
-    c.save(); c.translate(o.x - 74, o.y + 4 + (walking ? -Math.abs(Math.sin(o.walk + 1.4)) * 9 : 0)); c.scale(0.92, 0.92);
+    const L = look(); c.save(); c.translate(o.x - 74 * L.k, L.feet + 4 + (walking ? -Math.abs(Math.sin(o.walk + 1.4)) * 9 : 0)); c.scale(0.92 * L.k, 0.92 * L.k);
     ro.t = now + o.uid * 1.7; ro.mood = o.winner === 'wendell' ? 0.15 : o.mood; ro.eat = o.eat; ro.angry = o.state === 'angry' || o.winner === 'wendell'; MAX.drawCustomer(c, 'rita', ro); c.restore();
   }
   /** On top: the pill, the story scroll and their lines. */
   function after(c, g, o) {
     if (!o.special) { if (o.line) speech(c, o.line, o.x - 4, 160, { left: true }); if (g.hush && o.state === 'wait') dots(c, o); return; }
     if (o.state === 'wait' && !o.recipe) story(c, o);
-    if ((o.state === 'wait' || (o.state === 'enter' && o.x === o.tx)) && pills[o.special]) pills[o.special](c, o, o.x + PX);
+    if ((o.state === 'wait' || (o.state === 'enter' && o.x === o.tx)) && pills[o.special]) pills[o.special](c, o, o.x + look().bx);
     if (o.line) speech(c, o.line, o.x - 4, 160, { left: true }); // left of the head: the order bubble is on the right
     if (o.line2) speech(c, o.line2, o.x - 52, 168, { left: true, fill: '#ffe1ec' });
     if (g.hush && o.state === 'wait') dots(c, o);
