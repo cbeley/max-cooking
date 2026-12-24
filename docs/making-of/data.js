@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "500",
+   "value": "511",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "515",
+   "value": "528",
    "label": "story points done",
-   "small": "of 673 on the board"
+   "small": "of 678 on the board"
   },
   {
-   "value": "107",
+   "value": "108",
    "label": "issues closed",
    "small": "37 still open"
   },
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "20 bursts of cooking, 19 naps in between, 19 glorious comebacks"
    },
    {
-    "value": "48 min",
+    "value": "59 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 1012,
+   "cook": 1057,
    "nap": 16351
   },
   "log": [
@@ -218,16 +218,16 @@ window.MAKING_OF = {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
     "mins": 140,
-    "commits": 36,
+    "commits": 40,
     "last": "Handoff: fuel RED, all of review shipped",
     "napAfter": 163
    },
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 40,
-    "commits": 8,
-    "last": "Release: choose your chef (MAX-085)",
+    "mins": 85,
+    "commits": 15,
+    "last": "Merge FIVE STOVE STREET: the walkable overworld (MAX-126)",
     "napAfter": null
    }
   ]
