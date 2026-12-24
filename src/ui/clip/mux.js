@@ -6,7 +6,6 @@
 //   audio: sampleRate, channels, description (AudioSpecificConfig for AAC, or an OpusHead), preSkip (Opus)
 // audio may be null. Samples are in decode order; the encoders are run without B-frames, so that is also display order.
 
-const enc = new TextEncoder();
 function concat(parts) {
   let n = 0; for (const p of parts) n += p.length;
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
@@ -16,7 +15,7 @@ const u16 = (v) => u8((v >> 8) & 255, v & 255);
 const u24 = (v) => u8((v >> 16) & 255, (v >> 8) & 255, v & 255);
 const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, Math.max(0, Math.round(v)) >>> 0); return b; };
 const i16 = (v) => { const b = new Uint8Array(2); new DataView(b.buffer).setInt16(0, v); return b; };
-const str = (s) => enc.encode(s);
+const str = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255); // names and tags are ASCII
 const zeros = (n) => new Uint8Array(n);
 const bytes = (d) => (d instanceof Uint8Array ? d : d ? new Uint8Array(d.buffer ? d.buffer.slice(d.byteOffset || 0, (d.byteOffset || 0) + d.byteLength) : d) : new Uint8Array(0));
 

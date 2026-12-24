@@ -243,6 +243,22 @@ await step('mute: M key toggles and persists in settings', async () => {
   const out = await pg.evaluate(() => MAX.audio.master ? (MAX.audio.master.gain.value) : 'n/a'); await press(pg, 'KeyM'); await pg.waitForTimeout(150);
   must((await pg.evaluate(() => !!MAX.save.get('settings').mute)) === m0, 'second M did not restore'); return 'master gain while muted=' + out;
 });
+/** CLIP IT (MAX-036): does what `act` does make the browser download a clip and a card? Keeps them in --shot. */
+async function clipSaved(pg, act, minSecs) {
+  const got = []; const take = (d) => got.push(d); pg.on('download', take);
+  try {
+    await pg.evaluate(() => { MAX.clip.last = null; }); await act();
+    await waitFor(pg, () => MAX.clip.last, null, 20000, 'the clip to be saved');
+    for (let i = 0; i < 50 && got.length < 2; i++) await pg.waitForTimeout(100);
+  } finally { pg.off('download', take); }
+  const last = await pg.evaluate(() => MAX.clip.last), names = got.map((d) => d.suggestedFilename());
+  must(names.some((n) => /^max-cooking-\d{8}-\d{6}-clip\.(mp4|webm)$/.test(n)), 'no clip downloaded: ' + JSON.stringify(names));
+  must(names.some((n) => /-card\.png$/.test(n)), 'no share card downloaded: ' + JSON.stringify(names));
+  must(last.seconds >= minSecs && last.bytes > 100000, 'clip too short or empty: ' + JSON.stringify(last));
+  for (const d of got) { const f = await d.path(); must(f && fs.statSync(f).size > 10000, d.suggestedFilename() + ' is empty'); if (shotDir) await d.saveAs(path.join(shotDir, d.suggestedFilename())); }
+  return last.seconds + ' s, ' + Math.round(last.bytes / 1024) + ' KB' + (last.audio ? ', with sound' : ', no sound');
+}
+await step('clip (MAX-036): C in a shift saves the last seconds as a video and a share card', async () => clipSaved(pg, () => press(pg, 'KeyC'), 8));
 await step('play the shift out by hand to SHIFT END -> results screen', async () => {
   await play(pg, { maxMs: 180000 });
   await waitFor(pg, () => MAX.ui.screen === 'results', null, 30000, 'results screen'); await pg.waitForTimeout(500); await snap(pg, '07-results-early');
@@ -250,6 +266,10 @@ await step('play the shift out by hand to SHIFT END -> results screen', async ()
   return `score ${r.score}, stars ${r.stars}`;
 });
 let starsAfter = 0;
+await step('clip (MAX-036): the CLIP IT sticker on the results (mouse) saves the end of the shift', async () => {
+  await click(pg, 800, 450); await waitFor(pg, () => MAX.ui.age > 4, null, 6000, 'the tally'); await snap(pg, '07b-results-clip');
+  return clipSaved(pg, () => click(pg, 62, 62), 8);
+});
 await step('results: tally can be skipped with the mouse, then CONTINUE (mouse): story, then the draft', async () => {
   await click(pg, 800, 450); await pg.waitForTimeout(1200); await snap(pg, '08-results');
   const d = await pg.evaluate(() => ({ stars: MAX.ui.data.starsN, draft: MAX.ui.data.draft, win: MAX.ui.data.starsN > 0 }));
