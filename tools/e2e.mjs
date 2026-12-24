@@ -492,6 +492,29 @@ await step("JUST ONE MORE (MAX-048): today's special from the title, a stamp, R 
   await p.context().close(); return `day ${day.key} ${day.name}, world ${day.world}, specials ${day.specials}; best ${r.best.s}, ${r.best.n} stars, ${r.served} served; R on campaign results -> ${where}`;
 });
 
+await step('ORDERS WAIT (MAX-038) on the CHILL pause menu, and a topper for a full stamp card (MAX-150)', async () => {
+  const p = await newSession(); await mouseToShift(p, { diff: 'chill' }); await waitGo(p); await p.waitForTimeout(3000);
+  await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 3000, 'pause'); await p.waitForTimeout(500); await snap(p, '50-pause-calm');
+  await click(p, 520, 806); must(await p.evaluate(() => MAX.save.get('settings').calm === true && MAX.game.calm === true), 'ORDERS WAIT did not switch on');
+  await press(p, 'Escape'); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 3000, 'resume');
+  const p0 = await p.evaluate(() => MAX.game.customers.filter((c) => c.state === 'wait').map((c) => [c.uid, c.patience]));
+  await p.waitForTimeout(6000); const p1 = await p.evaluate(() => MAX.game.customers.filter((c) => c.state === 'wait').map((c) => [c.uid, c.patience, c.waited || 0]));
+  must(p1.length && p1.every((c) => { const was = p0.find((q) => q[0] === c[0]); return !was || c[1] === was[1]; }) && p1.some((c) => c[2] > 3), 'patience moved: ' + JSON.stringify([p0, p1]));
+  // by keys: down to the switch, Enter turns it off again
+  await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'pause', null, 3000, 'pause'); await p.waitForTimeout(400);
+  for (let i = 0; i < 8 && (await p.evaluate(() => MAX.ui.kit.focus())) !== 'calm'; i++) await press(p, 'ArrowDown');
+  await press(p, 'Enter'); must(await p.evaluate(() => MAX.save.get('settings').calm === false && MAX.game.calm === false), 'Enter on ORDERS WAIT did not switch it off');
+  // the topper: a full card (set in the save: nobody plays seven days in a test), then wear it from TODAY'S SPECIAL
+  await click(p, 520, 696); await waitFor(p, () => MAX.ui.screen === 'map', null, 5000, 'map'); await p.waitForTimeout(900); await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'title', null, 5000, 'title');
+  await p.evaluate(() => { MAX.save.data.daily.stamps = 7; MAX.save.commit(); }); await p.waitForTimeout(900);
+  await click(p, 1462, 64); await waitFor(p, () => MAX.ui.screen === 'daily', null, 4000, "today's special"); await p.waitForTimeout(700);
+  must(await p.evaluate(() => MAX.oneMore.worn() === ''), 'wearing something already'); await click(p, 1018, 610); await p.waitForTimeout(300); await snap(p, '51-toppers');
+  must(await p.evaluate(() => MAX.oneMore.worn() === 'cherry'), 'the cherry was not put on: ' + (await p.evaluate(() => MAX.progress.wear())));
+  await click(p, 1106, 610); must(await p.evaluate(() => MAX.oneMore.worn() === 'cherry'), 'a locked topper could be worn');
+  await click(p, 1120, 786); await waitGo(p); await p.waitForTimeout(800); await snap(p, '52-cherry-in-kitchen'); const worn = await p.evaluate(() => MAX.oneMore.worn());
+  await p.context().close(); must(worn === 'cherry', 'the topper came off on the way in: ' + worn); return `ORDERS WAIT on by mouse, off by keys; ${worn} worn`;
+});
+
 // =============== ONE MORE SECOND ===============
 /** Plays the duel to its end with the space bar like a person who watches her pupils: hold to cook, let go once they are tiny (MAX-118). Returns true for a win. */
 async function duel(pg) {

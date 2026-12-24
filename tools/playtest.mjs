@@ -1,5 +1,5 @@
 // Bot plays every shift headlessly at high speed; proof that the game is winnable.
-// usage: node tools/playtest.mjs [--daily 14 --from 2027-01-01] [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
+// usage: node tools/playtest.mjs [--daily 14 --from 2027-01-01] [--calm (CHILL's ORDERS WAIT, MAX-038)] [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
 //   --skill novice|average|expert   --difficulty chill|cook|max   --chefs 3,2 (who players 1 and 2 cook as; MAX-085)
 //   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
@@ -41,7 +41,7 @@ else {
   const owned = Array.from({ length: runs }, () => []);
   for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
     if (only && only !== w + '-' + s) continue; const l = [];
-    for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: s, players, difficulty, chefs, seed: 1000 + i * 77 + w * 10 + s, skill, upgrades: has('draft') ? owned[i] : [] }); l.push(r); if (has('draft') && r.stars > 0) owned[i].push(await pg.evaluate(([o, sd]) => { const c = MAX.draftUpgrades(o, 3, MAX.art.rng(sd)); return c[0].id; }, [owned[i], w * 100 + s * 10 + i + 1])); }
+    for (let i = 0; i < runs; i++) { const r = await play({ calm: has('calm'), world: w, shift: s, players, difficulty, chefs, seed: 1000 + i * 77 + w * 10 + s, skill, upgrades: has('draft') ? owned[i] : [] }); l.push(r); if (has('draft') && r.stars > 0) owned[i].push(await pg.evaluate(([o, sd]) => { const c = MAX.draftUpgrades(o, 3, MAX.art.rng(sd)); return c[0].id; }, [owned[i], w * 100 + s * 10 + i + 1])); }
     for (const q of l) if (q.hp == null) { tot.n++; tot.ok += q.stars > 0; tot.three += q.stars === 3; } else { tot.b++; tot.bw += q.stars > 0; }
     const locks = l.reduce((n, r) => n + r.locks.length, 0); allLocks += locks;
     console.log(`${w + 1}-${s + 1}  ${pad(Math.round(avg(l, (r) => r.score)), 9)}   ${pad(l[0].goals.join('/'), 18)}  ${pad(l.map((r) => r.stars).join(','), 9)}  ${pad(avg(l, (r) => r.st.served).toFixed(1), 6)} ${pad(avg(l, (r) => r.st.lost).toFixed(1), 4)} ${pad(avg(l, (r) => r.st.wrong).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.burnt).toFixed(1), 5)} ${pad(avg(l, (r) => r.st.fires).toFixed(1), 5)} ${pad(avg(l, (r) => r.stuck).toFixed(1), 5)} ${pad(locks, 5)} ${l[0].hp == null ? '' : l.map((r) => r.hp.toFixed(2)).join(',')}`);
