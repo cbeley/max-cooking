@@ -622,7 +622,7 @@
   const SIGHS = ['*SIGH* SAME AGAIN, PLEASE', '*SIGH* I LIVE HERE NOW', '*SIGH* NO RUSH. I BROUGHT A BOOK', '*SIGH* MY TUMMY IS SINGING'];
   /** MAX-061: on COOK and MAX a customer at half patience says so, once (the renderer makes them hop). Nothing changes but the warning. */
   const HUFFS = ['TICK TOCK!', 'HELLO? FOOD?', 'ANY DAY NOW...', 'MY STOMACH IS TALKING', 'IS THE CHEF ON BREAK?'];
-  function huff(c) { c.huff = 1; say(HUFFS[c.uid % HUFFS.length], c.x, 236, '#ffd28a'); MAX.emit('impatient', { x: c.x, y: 210, uid: c.uid, recipe: c.recipe }); }
+  function huff(c) { c.huff = 1; say(HUFFS[c.uid % HUFFS.length], c.x, 300, '#ffd28a'); MAX.emit('impatient', { x: c.x, y: 210, uid: c.uid, recipe: c.recipe }); }
   /** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
   function reorder(c) {
     c.sighs = (c.sighs || 0) + 1; c.patienceLeft = c.maxPatience; c.patience = c.mood = 1; g.stats.sighs++;
