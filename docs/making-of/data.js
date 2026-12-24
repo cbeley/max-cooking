@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "475",
+   "value": "489",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "496",
+   "value": "502",
    "label": "story points done",
-   "small": "of 654 on the board"
+   "small": "of 673 on the board"
   },
   {
-   "value": "104",
+   "value": "106",
    "label": "issues closed",
-   "small": "37 still open"
+   "small": "38 still open"
   },
   {
    "value": "9",
@@ -40,12 +40,12 @@ window.MAKING_OF = {
  "tokens": {
   "stats": [
    {
-    "value": "8",
+    "value": "9",
     "label": "active cooking days",
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "11.2",
+    "value": "11.4",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,9 +55,9 @@ window.MAKING_OF = {
     "small": "from Friday 5:52 PM to Wednesday 7:02 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "18",
+    "value": "19",
     "label": "times we ran dry and came back",
-    "small": "19 bursts of cooking, 18 naps in between, 18 glorious comebacks"
+    "small": "20 bursts of cooking, 19 naps in between, 19 glorious comebacks"
    },
    {
     "value": "48 min",
@@ -66,8 +66,8 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 928,
-   "nap": 16188
+   "cook": 991,
+   "nap": 16351
   },
   "log": [
    {
@@ -217,9 +217,17 @@ window.MAKING_OF = {
    {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
-    "mins": 96,
-    "commits": 19,
-    "last": "Release: boss showdowns and rematches, MANGIA! fix; making-of moment: King Dario's gift (MAX-132, 139, 140)",
+    "mins": 140,
+    "commits": 28,
+    "last": "Handoff: fuel RED, all of review shipped",
+    "napAfter": 163
+   },
+   {
+    "start": "2026-12-24 00:05",
+    "startAt": 29967845,
+    "mins": 19,
+    "commits": 5,
+    "last": "Tracker notes",
     "napAfter": null
    }
   ]
