@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "465",
+   "value": "475",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "493",
+   "value": "496",
    "label": "story points done",
    "small": "of 654 on the board"
   },
   {
-   "value": "103",
+   "value": "104",
    "label": "issues closed",
-   "small": "38 still open"
+   "small": "37 still open"
   },
   {
    "value": "9",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 900,
+   "cook": 928,
    "nap": 16188
   },
   "log": [
@@ -217,9 +217,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
-    "mins": 68,
-    "commits": 9,
-    "last": "Release: the goddess band as friends (MAX-133)",
+    "mins": 96,
+    "commits": 19,
+    "last": "Release: boss showdowns and rematches, MANGIA! fix; making-of moment: King Dario's gift (MAX-132, 139, 140)",
     "napAfter": null
    }
   ]
