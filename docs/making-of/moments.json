@@ -286,6 +286,14 @@
       "sticker": "max-happy",
       "stamp": "2X",
       "tag": "tokens"
+    },
+    {
+      "when": "2026-12-24 12:30",
+      "title": "The raccoon in the comments",
+      "studio": "A worker wrote a comment saying NO RACCOONS next to the TWIST! dogs. The making-of page's raccoon counter dutifully counted it, and for a few minutes the live page said 1 raccoon. The comment was reworded and the counter went back to 0. The rule stands.",
+      "stamp": "0 again",
+      "tag": "raccoons",
+      "sticker": "bandit-shocked"
     }
   ]
 }
