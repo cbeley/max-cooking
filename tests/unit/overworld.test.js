@@ -63,6 +63,12 @@ describe('the map screen is the street', () => {
     let t = 0; while (MAX.ui.screen && t < 3) { tick(MAX, 0.1); t += 0.1; }
     expect([MAX.game.world, MAX.game.shift]).toEqual([0, 0]);
   });
+  test('the street draws at every point of the campaign, with whoever is standing in it, fresh save to the end', () => {
+    for (let n = 0; n <= 15; n++) {
+      const MAX = loadGame({ reactions: true }), st = MAX.save.get('stars'); for (let i = 0; i < n; i++) st[((i / 3) | 0) + '-' + (i % 3)] = 2; MAX.save.commit();
+      MAX.ui.show('map'); tick(MAX, 1); expect(MAX.ui.screen).toBe('map'); expect(MAX.overworld.crowd.length).toBeGreaterThan(0);
+    }
+  });
   test('a locked plate says so and stays on the map', () => {
     const MAX = loadVet(); MAX.ui.show('map'); tick(MAX, 0.3); const p = Wk.stopAt(3, 1), me = MAX.overworld.me; me.x = p.x; me.y = p.y;
     key(MAX, 'Enter'); tick(MAX, 1.5); expect(MAX.ui.screen).toBe('map');

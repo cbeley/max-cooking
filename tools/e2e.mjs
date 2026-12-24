@@ -297,6 +297,20 @@ await step('keyboard-only menu: Enter through title/players/map reaches a shift'
   await waitGo(pg); await press(pg, 'Escape'); await pg.waitForTimeout(500); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown'); await press(pg, 'Enter');
   await waitFor(pg, () => MAX.ui.screen === 'map' || MAX.ui.screen === 'title', null, 5000, 'quit via keyboard menu');
 });
+await step('overworld (MAX-126): arrows walk Max, a click walks him, ENTER runs to the next shift and starts it', async () => {
+  for (let i = 0; i < 3 && (await screen(pg)) !== 'title'; i++) { await press(pg, 'Escape'); await pg.waitForTimeout(800); }
+  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'players', null, 3000, 'players'); await pg.waitForTimeout(700); await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 3000, 'map'); await pg.waitForTimeout(600);
+  const at = () => pg.evaluate(() => [Math.round(MAX.overworld.me.x), Math.round(MAX.overworld.me.y)]), a = await at();
+  await pg.keyboard.down('ArrowRight'); await pg.waitForTimeout(450); await pg.keyboard.up('ArrowRight'); await pg.waitForTimeout(200); const b = await at(); must(b[0] > a[0] + 60, 'ArrowRight: ' + a + ' -> ' + b);
+  await pg.keyboard.down('KeyW'); await pg.waitForTimeout(250); await pg.keyboard.up('KeyW'); await pg.waitForTimeout(200); const c = await at(); must(c[1] < b[1] - 30, 'W: ' + b + ' -> ' + c);
+  const to = await pg.evaluate(() => { const L = MAX.overworld.walk.LANE; for (let x = 300; x < 1400; x += 50) if (!MAX.overworld.crowd.some((q) => Math.hypot(q.x - x, (q.y - L) * 1.6) < 140)) return [x, L]; return [800, L]; }); // a clear spot in the street: walking into somebody is a chat
+  await click(pg, to[0], to[1]); await waitFor(pg, (to) => Math.hypot(MAX.overworld.me.x - to[0], MAX.overworld.me.y - to[1]) < 12, to, 3000, 'Max to walk to the click'); await snap(pg, '14-street');
+  const want = await pg.evaluate(() => MAX.progress.next()), t0 = Date.now(); await press(pg, 'Enter');
+  await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'the next shift from ENTER'); const ms = Date.now() - t0, got = await pg.evaluate(() => ({ world: MAX.game.world, shift: MAX.game.shift }));
+  must(got.world === want.world && got.shift === want.shift, 'ENTER started ' + JSON.stringify(got) + ', next was ' + JSON.stringify(want)); await waitGo(pg);
+  await press(pg, 'Escape'); await pg.waitForTimeout(500); for (let i = 0; i < 4; i++) await press(pg, 'ArrowDown'); await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map' || MAX.ui.screen === 'title', null, 5000, 'quit via keyboard menu');
+  return 'ENTER to the shift in ' + ms + ' ms';
+});
 await step('quit to title ends the run and title is interactive again', async () => {
   for (let i = 0; i < 3 && (await screen(pg)) !== 'title'; i++) { await pg.waitForTimeout(800); await press(pg, 'Escape'); await pg.waitForTimeout(800); }
   must((await screen(pg)) === 'title', 'screen=' + await screen(pg)); must((await pg.evaluate(() => MAX.game.mode)) !== 'play', 'game still in play mode behind title');

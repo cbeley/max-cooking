@@ -35,7 +35,7 @@ const open = (p) => P.unlocked(p.w, p.s);
 const askers = [];
 let crowd = [];
 function people() {
-  const out = []; for (const f of askers) for (const p of [].concat(f() || [])) { while (out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60)) p.x += p.x > 1400 ? -100 : 100; out.push(p); } // two in one place stand side by side
+  const out = []; for (const f of askers) for (const p of [].concat(f() || [])) { const dir = p.x > 800 ? -1 : 1; for (let k = 0; k < 16 && out.some((q) => Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 60); k++) p.x += dir * 100; out.push(p); } // two in one place stand side by side
   return out.concat(strollers);
 }
 // Passers-by: customers out for a walk. They stroll the park, stop when bumped and say something.
@@ -55,7 +55,7 @@ function stroll(dt) {
 /** Where somebody with a question for Max stands: in the way to the next shift. */
 const inTheWay = () => { const n = P.next(); return Wk.inTheWay(n); };
 /** Where a friend who just wants a word stands: in the park below the next kitchen, off the way. */
-const inThePark = (k = 0) => { const n = next(); return { x: clamp(n.x + 170 + k * 110, 90, 1510), y: 712 }; };
+const inThePark = (k = 0) => { const n = next(), x = n.x + 170 + k * 110; return { x: x <= 1500 ? x : n.x - 170 - k * 110, y: 712 }; };
 /** Keep contact state across frames: the same person keeps the same object. */
 function sync() {
   const now = people(), byId = new Map(crowd.map((p) => [p.id, p]));
@@ -82,8 +82,8 @@ function act() {
   goNext();
 }
 function talk(p) {
-  idle = 0; me.vx = me.vy = 0; if (p.fn) { sfx('ui_ok'); p.fn(); return; }
-  if (p.lines && p.lines.length) { p.n = ((p.n == null ? Math.floor(Math.random() * p.lines.length) : p.n) + 1) % p.lines.length; p.line = p.lines[p.n]; } p.said = 0.001; p.stop = 3; sfx('ui_move');
+  idle = 0; me.vx = me.vy = 0; if (p.fn) { sfx('ui_ok'); p.fn(); return; } sfx('bump');
+  if (p.lines && p.lines.length) { p.n = ((p.n == null ? Math.floor(Math.random() * p.lines.length) : p.n) + 1) % p.lines.length; p.line = p.lines[p.n]; } p.said = 0.001; p.stop = 3;
 }
 /** What a step reported. True when it should stop a fast-forward. */
 function react(r) {
@@ -115,6 +115,7 @@ function update(dt) {
   const busy = K.wiping() || (MAX.vn && MAX.vn.active), inp = busy ? { x: 0, y: 0 } : wants();
   if (inp.x || inp.y) idle = 0; else idle += dt;
   const r = Wk.step(me, dt, inp, crowd); react(r);
+  if (me.moving && (me.stepT = (me.stepT || 0) - dt) <= 0) { me.stepT = me.auto ? 0.11 : 0.26; sfx('step'); } // pitter-patter
   if (me.auto && !reduced() && Math.random() < dt * 30) puffs.push({ x: me.x - Math.sign(me.vx || 1) * 18, y: me.y - 4, t: 0, r: 8 + Math.random() * 8 });
   for (const p of crowd) if (p.said != null) { p.said += dt; if (p.said > 3) p.said = null; }
   stroll(dt); if (!me.auto && !me.moving) me.idle = (me.idle || 0) + dt; else me.idle = 0;

@@ -198,6 +198,12 @@
     return Object.assign(MAX.overworld.inThePark(), { id: 'word-' + who, who, look: lookOf(who), mood: 'happy', shade: !!door, badge: word ? '♥' : '?', badgeCol: word ? C.pink : C.yellow, say: word ? nameOf(who) + ' wants a word!' : 'Somebody new is here!',
       fn: () => (word ? offer(() => K.go('map'), word) : K.go('word', { who: door, meet: true, then: () => K.go('map') })) });
   });
+  // ...and the friends who will sit at the counter for the next shift hang about in the park. Bump into one for a line of chat.
+  if (MAX.overworld) MAX.overworld.people.push(() => {
+    if (silent()) return null; const n = P.next(), busy = next() || knock(), out = [];
+    E.seats(st(), E.ctx, E.menuOf(n.world, n.shift, false)).forEach((who, i) => { if (who && who !== busy && B[who].chat.length) out.push(Object.assign(MAX.overworld.inThePark(i + 1), { id: 'seat-' + who, who, look: lookOf(who), mood: 'neutral', lines: B[who].chat, r: 40 })); });
+    return out;
+  });
   S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1330, 64, 300, 76, '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : knock() ? 'Somebody new is here!' : null, fn: () => K.push('friends') }));
 
   // ================= RESULTS: the three bars =================
