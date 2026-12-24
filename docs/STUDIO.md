@@ -20,6 +20,7 @@ These outrank older text anywhere in the repository. The integrator rejects bran
 7. Say plainly what is untested. Never tune a test or a bot to make a number look good.
 8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. Alcohol jokes stay cartoonish.
 9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
+10. Never pkill/killall browsers or node globally: other workers' tests share this machine. Stop only processes you started (keep their PIDs). (MAX-143)
 
 ## Commands
 The game itself needs none of this: double-click `index.html`. These are for development, after `./tools/setup.sh`.
