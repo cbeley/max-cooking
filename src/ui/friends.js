@@ -190,8 +190,14 @@
       seats.forEach((who, i) => { const fx0 = -90 + i * 90; if (!who) { c.beginPath(); c.arc(fx0, 10, 26, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); return; } vn.face(c, who, fx0, 10, 26, { mood: 'neutral', look: lookOf(who) }); heartMeter(c, fx0 + 24, 28, 10, progress(who)); });
     });
   }
-  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(); counter(c, 1395, 606, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false); });
+  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(); counter(c, 955, 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false); });
   S.on('endless', (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
+  // On FIVE STOVE STREET (MAX-126) a friend with a full heart, or somebody new at the door, stands in the park below the next kitchen. Walk up to hear them.
+  if (MAX.overworld) MAX.overworld.people.push(() => {
+    if (silent()) return null; const word = next(), door = !word && knock(), who = word || door; if (!who) return null;
+    return Object.assign(MAX.overworld.inThePark(), { id: 'word-' + who, who, look: lookOf(who), mood: 'happy', shade: !!door, badge: word ? '♥' : '?', badgeCol: word ? C.pink : C.yellow, say: word ? nameOf(who) + ' wants a word!' : 'Somebody new is here!',
+      fn: () => (word ? offer(() => K.go('map'), word) : K.go('word', { who: door, meet: true, then: () => K.go('map') })) });
+  });
   S.on('title', (c) => button(c, 'friends', 'FRIENDS', 1330, 64, 300, 76, '#e0458f', { delay: 0.5, size: 32, rot: 0.02, sub: next() ? nameOf(next()) + ' wants a word!' : knock() ? 'Somebody new is here!' : null, fn: () => K.push('friends') }));
 
   // ================= RESULTS: the three bars =================

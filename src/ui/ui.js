@@ -249,6 +249,7 @@
       return false;
     }
     const d = ui.data;
+    if (KEYS[ui.screen] && KEYS[ui.screen](code)) return true; // a screen that takes keys itself (the overworld, MAX-126)
     if (ui.screen === 'results' && d.name && !d.saved) {
       const m = /^Key([A-Z])$/.exec(code); if (m) { d.name[d.slot] = m[1]; d.slot = Math.min(3, d.slot + 1); focus = d.slot < 3 ? 'ini' + d.slot : 'save'; sfx('ui_move'); return true; }
       if (code === 'Backspace') { d.slot = Math.max(0, d.slot - 1); focus = 'ini' + d.slot; return true; }
@@ -269,6 +270,7 @@
     if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
     if (type === 'up') { const m = mouseDown; mouseDown = null; if (m && w && w.id === m.id && !w.o.drag) activate(w); }
   }
+  const KEYS = {}; // screen -> fn(code): true when the screen used the key
   const BACK = {
     title() {}, players: () => go('title'), map: () => go('title'), endless: () => go('title'), howto: pop, cookbook: pop, settings: pop, pause: resume,
     results: () => { if (!ui.data.name || ui.data.saved) onward(ui.data, () => go(ui.data.endless ? 'endless' : 'map', null, null))(); }, draft() {},
@@ -726,6 +728,6 @@
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
   };
   /** What splash.js, vn.js and story.js draw with. */
-  ui.kit = { logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
+  ui.kit = { logo, W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, KEYS, diffButton, LOUD, BODY, clamp, lerp, backOut, easeOut, pick, reduced, sfx, beat, measure, txt, wrap, para, rr, panel, at, star, keycap, padCap, cached, icon, food, dish, rays, heading, button, hit, thumb, push, pop, go, play, toast, bot, rawBoss, tickets, focus: () => focus, mouse: () => mouse, wiping: () => !!wipe };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wire); else wire();
 })();
