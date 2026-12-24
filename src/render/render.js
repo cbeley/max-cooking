@@ -107,7 +107,7 @@
   // ---- Dining side --------------------------------------------------------------------------------------------------
   // Customers are the cast: drawn big, chest-up behind the counter (MAX-058). Each seat has a colour and number shared with its ticket.
   // regulars.js reads MAX.custLook to put its pills and partners in the right place.
-  const cu = {}, CUST_K = 1.4, CUST_FEET = 270, BUB = (MAX.custLook = { k: CUST_K, feet: CUST_FEET, bx: 96, by: 168, br: 38 });
+  const cu = {}, CUST_K = 1.35, CUST_FEET = 274, BUB = (MAX.custLook = { k: CUST_K, feet: CUST_FEET, bx: 96, by: 168, br: 38 });
   const SEAT = (MAX.SEAT_COLORS = ['#37c8ff', '#ff9a1f', '#7ee04a', '#ff5fb4', '#ffd21f', '#b07cff']);
   MAX.seatTag = function (c, slot, x, y, r) { if (slot == null) return; c.save(); c.translate(x, y); MAX.art.blob(c, 0, 0, r, r, SEAT[slot % SEAT.length], r * 0.22); txt(c, String(slot + 1), 0, r * 0.06, r * 1.25, '#fff', r * 0.3); c.restore(); };
   const carried = (g, id) => g.chefs.some((h) => h.item && h.item.dish === id);
