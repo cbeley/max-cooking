@@ -650,7 +650,14 @@ function tacoSong(W) {
   };
 }
 Object.keys(S).forEach((k) => { S[k].name = k; });
-const songFor = (name, o) => name === 'boss' ? bossSong(typeof (o && o.world) === 'number' ? WORLDS[o.world] : (o && o.world) || 'inferno') : S[name];
+// MAX CHRISTMAS (MAX-141): while MAX.season.on the title song wears a Santa hat: sleigh bells all the way through, and the bells answer each chorus with a jingle.
+let xmasTitle = null;
+const xmas = () => xmasTitle || (xmasTitle = Object.assign({}, S.title, { parts: S.title.parts.concat([
+  { d: 'tamb', lo: .2, v: 1.1, on: { I: '................|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.', B: 'x...x...x...x...', '*': 'X.x.x.x.X.x.x.x.' } },
+  { i: 'bell', lo: .2, v: .5, on: { C: '4b5 4b5 8b5|4b5 4b5 8b5|16.|16.|4b5 4b5 8b5|4b5 4b5 8b5|16.|16.', '*': null } },
+]) }));
+const seasonal = (name) => name === 'title' && !!(MAX.season && MAX.season.on);
+const songFor = (name, o) => name === 'boss' ? bossSong(typeof (o && o.world) === 'number' ? WORLDS[o.world] : (o && o.world) || 'inferno') : seasonal(name) ? xmas() : S[name];
 
 const FILL = {
   16: { snare: ['........x.xxX.XX', '........xxoxxoXX', '............XXXX', '........X..X..X.'], tom: ['..............X.', '..........x..x..', '........X.x.....', '.........xx.xx.X'] },
@@ -1014,7 +1021,7 @@ function foresee() {
   if (ui.screen === 'map' && ui.data && ui.data.sel) { w = WORLDS[ui.data.sel.w] || w; boss = ui.data.sel.s === 2; } else if (t === 'title' || t === 'results') nx();
   const shift = boss ? 'boss' : w, next = { title: ['map', shift], map: [shift, 'title'], results: ['map', shift], boss: ['results', 'map'] }[t] || ['results', 'map'];
   const names = [t === 'boss' ? 'boss' : t, ...next], key = names.join() + w; if (key === planKey) return; planKey = key;
-  plan(names.map((n) => (n === 'boss' ? bossSong(w) : S[n])));
+  plan(names.map((n) => (n === 'boss' ? bossSong(w) : songFor(n))));
 }
 function subscribe() {
   if (subbed || typeof MAX.on !== 'function') return; subbed = true;
@@ -1031,5 +1038,5 @@ function subscribe() {
   on('star', (d) => st('star', { n: d.n || d.i || 1 }));
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', subscribe);
-plan([S.title]); // the title song first; the director plans the rest as screens and worlds change
+plan([songFor('title')]); // the title song first; the director plans the rest as screens and worlds change
 })();

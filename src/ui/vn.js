@@ -9,6 +9,7 @@
 //   o.met(who) -> true the first time somebody is ever seen: they get a name card
 //   o.goal   { text, sub, knobs, gain, lost, head } card after the last line: what to do now
 //   o.hold   keep the last picture up after done(), until the next screen covers it (ui.show closes it)
+//   o.weather(c)  drawn over the world, behind the people: the Christmas snow (src/ui/xmas)
 // Portraits: MAX.art.portrait[who](ctx, { t, mood, talk, look }), bottom centre at 0,0, about 420 wide and 520 tall, facing right.
 // They are drawn every frame, never cached. One with `live = true` moves by itself, so the stage leaves out its own breathing.
 (function () {
@@ -378,6 +379,7 @@
     c.save(); c.globalAlpha = a; if (!r.o.bg) { c.fillStyle = 'rgba(30,8,36,.62)'; c.fillRect(0, 0, W, H); } else { c.fillStyle = OUT; c.fillRect(0, 0, W, H); }
     const px = clamp(m.x, W / 2 / m.z, W - W / 2 / m.z), py = clamp(m.y, H / 2 / m.z, H - H / 2 / m.z), view = () => { c.translate(W / 2 + Math.sin(ui.t * 61) * kick, H / 2 + Math.cos(ui.t * 53) * kick); c.scale(m.z, m.z); c.translate(-px, -py); };
     if (r.o.bg) background(c); // the camera moves the people only, which gives the stage some depth
+    if (r.o.weather) r.o.weather(c); // o.weather(c): snow and the like, behind the people (MAX-141)
     c.save(); c.beginPath(); c.rect(0, 0, W, r.goal ? H : PANEL.y + 91); c.clip(); view(); if (r.goal) c.translate(0, 136 * easeOut(Math.min(1, r.goal / 0.3))); people(c); c.restore(); drawShow(c);
     if (r.flash > 0 && !reduced()) { c.fillStyle = `rgba(255,255,255,${(r.flash * 0.5).toFixed(3)})`; c.fillRect(0, 0, W, H); }
     nameCard(c); if (!r.goal) { textBox(c); if (r.ch) MAX.choiceUI.draw(c); buttons(c); caption(c); } else goalCard(c); if (MAX.choiceUI) { if (!r.ch) MAX.choiceUI.draw(c); MAX.choiceUI.drawToast(c); } if (r.goal && MAX.fx) MAX.fx.drawOver(c); if (r.log) drawLog(c); c.restore();

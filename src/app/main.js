@@ -1,6 +1,7 @@
 // Starts the game: imports every part, in the order the game has always loaded them. app.html loads this file in development;
 // `npm run build` bundles it into one file. Parts that still hang themselves on window.MAX need this exact order (docs/ARCHITECTURE.md).
 import '../core/save.js';
+import '../core/season.js'; // MAX CHRISTMAS: is it the season? (MAX-141)
 import '../art/core.js';
 import '../content/food.js';
 import '../content/flavor.js';
@@ -67,6 +68,7 @@ import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the st
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
+import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
