@@ -44,6 +44,7 @@ import '../audio/music.js';
 import '../sim/mods.js';
 import '../sim/levels.js';
 import './input.js';
+import '../sim/goal.js'; // STORY's three dishes (MAX-144)
 import '../sim/sim.js';
 import '../sim/guide.js';
 import '../sim/regulars.js';

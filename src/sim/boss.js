@@ -112,13 +112,13 @@
       if (b.state === 'enter') { b.rise = Math.min(1, b.t / 1.1); if (b.t > 1.6) b.state = 'idle'; else return; }
       if (b.state === 'defeat') { b.defT += dt; g.hazards.length = 0; if (b.defT > 2.4) S.endShift(); return; }
       // orders: the boss always wants several things at once
-      const want = g.players === 1 ? g.level.maxSolo : g.level.maxDuo, mine = g.customers.filter((c) => c.boss);
+      const want = Math.min(g.players === 1 ? g.level.maxSolo : g.level.maxDuo, g.dishGoal ? Math.min(g.diff.story.orders, g.dishGoal - g.dishes.length) : 9), mine = g.customers.filter((c) => c.boss);
       b.orderT -= dt;
       if (mine.length < want && b.orderT <= 0) {
         b.orderT = 0.9; const recs = g.level.recipes; let id; const leg = recs.find((r) => MAX.RECIPES[r].legendary);
         const easy = g.diff.story; // STORY: no legendary dish, and only the simple ones
         if (leg && !easy && b.hp < 0.5 && !b.legend) { id = leg; b.legend = true; MAX.emit('boss_legend', { recipe: id }); }
-        else { const early = b.t < 25, open = recs.filter((r) => r !== leg && (MAX.RECIPES[r].tier < 3 || (!early && !easy)) && !mine.some((c) => c.recipe === r)); id = pick(g, open); }
+        else { const early = b.t < 25, open = recs.filter((r) => r !== leg && (MAX.RECIPES[r].tier < 3 || (!early && !easy)) && !mine.some((c) => c.recipe === r)), quick = g.dishGoal ? open.filter((r) => MAX.RECIPES[r].tier === 1) : null; id = pick(g, quick && quick.length ? quick : open); } // STORY: three quick dishes (MAX-144)
         if (g.menu.indexOf(id) < 0) g.menu.push(id);
         const slots = [1, 4, 0, 5].filter((s) => !mine.some((c) => c.slot === s)), slot = slots[0], p = S.patienceFor(id) * (id === leg ? 1.3 : 1);
         const c = { uid: S.uid(), type: 'boss', recipe: id, slot, x: S.slotX(slot), y: 254, tx: S.slotX(slot), state: 'wait', patience: 1, patienceLeft: p, maxPatience: p, mood: 1, eat: 0, eatT: 0, t: 0, walk: 0, boss: true }; g.customers.push(c);
@@ -135,7 +135,7 @@
     },
     hit(g, rec, q, trick, burnt) {
       const b = g.boss; if (b.state === 'defeat') return;
-      const dmg = (rec.price / 10) * DMG[q] * (trick ? 1.25 : 1) * (1 + 0.06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? 0.5 : 1) * g.mods.bossDmg * (S.noClock() ? 1 + hungry(g).bite * b.hunger : 1);
+      const dmg = g.dishGoal ? b.hpMax / MAX.dishGoal.N + 1e-9 : (rec.price / 10) * DMG[q] * (trick ? 1.25 : 1) * (1 + 0.06 * (g.combo - 1)) * (g.maxT > 0 ? 1.4 : 1) * (burnt ? 0.5 : 1) * g.mods.bossDmg * (S.noClock() ? 1 + hungry(g).bite * b.hunger : 1);
       b.hpLeft = Math.max(0, b.hpLeft - dmg); b.hp = b.hpLeft / b.hpMax; b.hurt = 1; b.eat = 1; b.orderT = Math.max(b.orderT, 0.7);
       MAX.emit('boss_hit', { x: 800, y: 190, dmg: Math.round(dmg), hp: b.hp, q });
       if (b.hp <= 0) { b.state = 'defeat'; b.defT = 0; g.hazards.length = 0; g.customers = g.customers.filter((c) => !c.boss); const bonus = Math.round(g.timeLeft) * 10; g.score += bonus; b.bonus = bonus; MAX.emit('boss_defeat', { x: 800, y: 190, world: b.world, bonus }); }
