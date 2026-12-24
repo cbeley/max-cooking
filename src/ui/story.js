@@ -170,11 +170,12 @@
     const g = MAX.game; if (ui.screen || vn.active || !g || g.mode === 'pause') return; hush = Math.max(0, hush - dt); bossTalk = Math.max(0, bossTalk - dt); if (g.frozen || ui.countdown > 0) return;
     if (waiting) { const ev = waiting; waiting = null; bark(ev); } pal.t += dt; if (pal.swap != null && pal.swap < 1) pal.swap = Math.min(1, pal.swap + dt * 4); if (pal.t > 4.5) pal.mood = 'neutral'; if (say) { if ((say.t += dt) > say.life) say = null; } else quiet += dt;
   }
+  let box = null; // where the bubble is this frame, so others keep out of it (MAX-149)
   function draw(c) {
-    const g = MAX.game; if (ui.screen || !wanted() || !g || !g.level || !(g.mode === 'play' || g.mode === 'results')) return; const { x, y, r } = FACE, k = pal.swap == null ? 1 : backOut(pal.swap), hop = reduced() || pal.t > 0.5 ? 0 : -Math.abs(Math.sin(pal.t * 12)) * 8, talk = say && say.t < say.text.length / 22 ? 0.5 + 0.5 * Math.sin(say.t * 24) : 0;
+    box = null; const g = MAX.game; if (ui.screen || !wanted() || !g || !g.level || !(g.mode === 'play' || g.mode === 'results')) return; const { x, y, r } = FACE, k = pal.swap == null ? 1 : backOut(pal.swap), hop = reduced() || pal.t > 0.5 ? 0 : -Math.abs(Math.sin(pal.t * 12)) * 8, talk = say && say.t < say.text.length / 22 ? 0.5 + 0.5 * Math.sin(say.t * 24) : 0;
     at(c, x, y + hop, 0, Math.max(0.2, k) * (1 + beat() * 0.015), () => vn.face(c, pal.who, 0, 0, r, { mood: pal.mood, talk, look: wears(pal.who) }));
     if (!say || !roomToTalk()) return; const room = 262; let z = 25, ln = wrap(c, say.text, z, room - 34, true); while ((ln.length > 3 || ln.some((s) => measure(c, s, 'bold ' + z + 'px ' + BODY) > room - 30)) && z > 16) { z--; ln = wrap(c, say.text, z, room - 34, true); }
-    const bw = Math.min(room, Math.max(...ln.map((s) => measure(c, s, 'bold ' + z + 'px ' + BODY))) + 36), bh = ln.length * z * 1.14 + 20, bx = 160, by = 188, a = Math.max(0.01, backOut(say.t / 0.22) * clamp((say.life - say.t) / 0.15, 0, 1));
+    const bw = Math.min(room, Math.max(...ln.map((s) => measure(c, s, 'bold ' + z + 'px ' + BODY))) + 36), bh = ln.length * z * 1.14 + 20, bx = 160, by = 188, a = Math.max(0.01, backOut(say.t / 0.22) * clamp((say.life - say.t) / 0.15, 0, 1)); box = { x0: bx - 20, y0: by - bh / 2, x1: bx + bw, y1: by + bh / 2 };
     at(c, bx - 14, by, 0, a, () => { c.translate(14, 0); const tail = () => { c.beginPath(); c.moveTo(4, -10); c.lineTo(-18, 6); c.lineTo(4, 14); c.closePath(); }; tail(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = OUT; c.stroke(); rr(c, 0, -bh / 2, bw, bh, 18, '#fff', 5); tail(); c.fillStyle = '#fff'; c.fill(); ln.forEach((s, i) => txt(c, s, bw / 2, (i - (ln.length - 1) / 2) * z * 1.14 + 1, z, { body: true })); });
   }
   const hear = (ev, when) => MAX.on(ev, (d) => { if (!when || when(d || {})) bark(ev); });
@@ -186,5 +187,5 @@
 
   /** One of who's lines for ev, not one of the last ten said. */
   const lineOf = (who, ev) => { const all = (S.barks[who] || {})[ev]; if (!all) return null; const fresh = all.filter((s) => !recent.includes(s)), text = K.pick(fresh.length ? fresh : all); recent.push(text); if (recent.length > 10) recent.shift(); return text; };
-  MAX.story = { road, pick, run, routed, ended, stage, worldOf, autopick: null, get lastEnding() { return lastEnding; }, around, lineOf, begin, before, down, after, mapFirst, toMap, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); } };
+  MAX.story = { road, pick, run, routed, ended, stage, worldOf, autopick: null, get lastEnding() { return lastEnding; }, around, lineOf, begin, before, down, after, mapFirst, toMap, replay, goal, seen, book, silent, on, update, draw, bark, get barking() { return say && Object.assign({ who: pal.who }, say); }, get bubble() { return box; } };
 })();

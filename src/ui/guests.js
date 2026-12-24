@@ -40,7 +40,9 @@
   function tag(c) {
     const g = MAX.game; if (!now || now.served || ui.screen || !g || g.mode !== 'play' || MAX.vn.active) return; const u = (g.customers || []).find((x) => x.uid === now.uid && (x.state === 'wait' || x.state === 'enter')); if (!u) return;
     const name = (MAX.STORY.cast[now.g.who] || {}).name || now.g.who, w = measure(c, name.toUpperCase(), '900 22px ' + LOUD) + 74, bob = reduced() ? 0 : Math.sin(ui.t * 3) * 2;
-    at(c, u.x, 234 + bob, -0.03, 1, () => { rr(c, -w / 2, -17, w, 34, 17, C.yellow, 5); txt(c, name.toUpperCase(), 14, 1, 22, { fill: OUT, lw: 0, max: w - 50 }); MAX.vn.face(c, now.g.who, -w / 2 + 14, 0, 22, { mood: 'happy' }); });
+    const b = St.bubble, over = b && u.x + w / 2 > b.x0 - 8 && u.x - w / 2 < b.x1 + 8 && 234 + 20 > b.y0 && 234 - 20 < b.y1; // the friend in the corner is talking right there:
+    const dt = clamp(ui.t - (now.ht == null ? ui.t : now.ht), 0, 0.05); now.ht = ui.t; now.hide = clamp((now.hide || 0) + (over ? 1 : -1) * dt / 0.15, 0, 1); if (now.hide >= 1) return; // the tag steps aside until the bubble is gone (MAX-149)
+    c.save(); c.globalAlpha *= 1 - now.hide; at(c, u.x, 234 + bob, -0.03, 1, () => { rr(c, -w / 2, -17, w, 34, 17, C.yellow, 5); txt(c, name.toUpperCase(), 14, 1, 22, { fill: OUT, lw: 0, max: w - 50 }); MAX.vn.face(c, now.g.who, -w / 2 + 14, 0, 22, { mood: 'happy' }); }); c.restore();
   }
   const base = St.draw; St.draw = (c) => { base(c); tag(c); };
   // Colette's word, stamped on the results of her shift
