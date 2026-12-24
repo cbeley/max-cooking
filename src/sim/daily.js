@@ -13,7 +13,7 @@
   const rng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
   /** House specials: upgrades a newcomer can enjoy. No fire tricks, nothing epic. */
   const specialsPool = () => Object.keys(MAX.UPGRADES || {}).filter((id) => { const u = MAX.UPGRADES[id]; return u.tag !== 'fire' && (u.rarity === 'common' || u.rarity === 'rare'); });
-  const NAMES = ['MONDAY MELTDOWN', 'TACO TUESDAY', 'WOKS WEDNESDAY', 'THIRSTY THURSDAY', 'FRY-DAY', 'SIZZLE SATURDAY', 'SUNDAY ROAST'];
+  const NAMES = ['MONDAY MELTDOWN', 'TACO TUESDAY', 'WOKS WEDNESDAY', 'THUNDER THURSDAY', 'FRY-DAY', 'SIZZLE SATURDAY', 'SUNDAY ROAST'];
   function key(date) { const d = date || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function of(k) {
     const seed = hash('max-cooking:' + k) || 1, r = rng(seed), world = Math.floor(r() * 5), pool = specialsPool(), specials = [];
