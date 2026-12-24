@@ -20,6 +20,7 @@ Both songs share one idea: the call never changes, and the answer leaps higher e
 | diner | 3 chromatic slide down | comic | funny once |
 | diner | 4 the old climbing arpeggio | no repeated notes, no rest | no room for an answer |
 | results | "Victory lap": the MAX motif A C# E F# E A on the title's 3+3+2, answers leap to B, C#, then E# over C#7 | a tone above the title, the same call-and-growing-answer idea | **chosen** (MAX-108): it is the game's motif, and it reads as the title song taking a bow |
+| concert | "Save me a seat" (MAX-071): A A C F, then B flat B flat D G, the same shape a step higher; "I know I'm late" twice, the second over a borrowed B flat minor; "One more?" rises C to G and the crowd answers G to C | x x, a third, a leap of a fourth or a sixth onto the long note; within the octave A4 to A5 | **chosen**: a child can sing it after one chorus, and the crowd's answer works alone as a jingle. Measured: -16.0 LUFS over the whole show offline (blackout included), -21.5 LUFS on the music bus with the whole band in the real game, like the title (-21.0) and the diner (-21.2) |
 
 ## What installs and runs (CPU only, all under `~/.cache/max-cooking/ears`)
 | Listener | Source | Licence | What it gives |

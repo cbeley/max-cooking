@@ -7,7 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
-import { playMini, playShowdown } from './minis-player.mjs';
+import { playMini, playShowdown, playConcert } from './minis-player.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
 const { chromium } = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -466,6 +466,22 @@ await step('mini-games: Brenda asks after 2-1 and DORIS DELIVERY is played to it
   await click(p, 104, 52); await waitFor(p, () => !MAX.modes.running && MAX.ui.screen === 'mini' && MAX.ui.data.say === 'skip' && !MAX.ui.kit.wiping(), null, 6000, 'her word after SKIP'); await p.waitForTimeout(700); await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 6000, 'the map');
   await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(2200); must((await screen(p)) === 'map', 'a mini-game was asked for again after a reload'); await p.close();
   return 'DORIS DELIVERY ' + r.score + ' points, ' + r.rank;
+});
+
+// =============== THE ENCORE (MAX-071): after the ending, with the five Courses met, the map starts the reunion concert; played with the space bar ===============
+await step('the encore: the ending seen and the five Courses met, the map plays concert-pre, the CONCERT with the space bar to its stamp (song and band joining), concert-post, then the map; once', async () => {
+  const p = await newSession(); await p.evaluate(() => { window.__keys = []; MAX.on('scene_start', (d) => window.__keys.push(d.key)); window.__band = []; const sb = MAX.music.setBand; MAX.music.setBand = (l) => { window.__band.push(l ? l.length : -1); sb(l); }; // observers only
+    const S = MAX.STORY, st = MAX.save.get('story'), d = MAX.save.get('stars'); S.order.forEach((k) => { st.seen[k] = 1; }); st.seen.dare = 1; st.endings.seconds = 1; for (const w of MAX.PANTHEON.friends) st.met[w] = 1; for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) d[a + '-' + b] = 2; MAX.save.commit(); MAX.ui.go('map'); }); // set-up only: a save that has seen the ending and met the band
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'concert-pre'); await p.waitForTimeout(800); await snap(p, 'encore-pre');
+  for (let n = 0; n < 40 && !(await p.evaluate(() => MAX.modes.running)); n++) { await press(p, 'Space'); await p.waitForTimeout(220); }
+  const r = await playConcert(p, { snap: (n) => snap(p, 'encore-' + n), shots: [12, 30, 52, 70] }); await p.waitForTimeout(300);
+  const music = await p.evaluate(() => [MAX.music.track, window.__band.join()]); must(r && r.plates > 60 && r.maxes + r.perfects + r.goods > r.plates * 0.6, 'the show by keys: ' + JSON.stringify(r)); must(/^0,1,2,3,4,5,6/.test(music[1]), 'the band never came on one by one: ' + music[1]);
+  await waitFor(p, () => MAX.vn.active && !MAX.ui.kit.wiping(), null, 8000, 'concert-post'); await p.waitForTimeout(900); await snap(p, 'encore-post');
+  for (let n = 0; n < 40 && (await p.evaluate(() => MAX.vn.active)); n++) { await press(p, 'Space'); await p.waitForTimeout(220); }
+  await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'the map'); const keys = await p.evaluate(() => window.__keys.join()), seen = await p.evaluate(() => MAX.save.get('story').seen);
+  must(/concert-pre.*concert-post/.test(keys) && seen['concert-post'] && seen['concert-encore'], 'scenes ' + keys);
+  await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(2500); must((await screen(p)) === 'map' && !(await p.evaluate(() => MAX.vn.active || MAX.modes.running)), 'the concert came again after a reload'); await p.close();
+  return r.rank + ', ' + r.score + ' points, ' + r.maxes + ' MAX!!! of ' + r.plates + ', band joins ' + music[1] + ', music after the show: ' + music[0];
 });
 
 // =============== RIVAL REMATCH (MAX-132): pick "Rematch!" in Brenda's last word, play the short duel on COOK with real keys, hear her line ===============
