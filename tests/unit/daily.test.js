@@ -69,10 +69,10 @@ describe("TODAY'S SPECIAL", () => {
     const M = loadGame();
     const r = M.save.evaluate(JSON.stringify({ version: 3, epoch: M.save.EPOCH, stars: { '0-0': 2 } }));
     expect(r.status).toBe('migrated');
-    expect(r.data.daily).toEqual({ days: {}, stamps: 0 });
+    expect(r.data.daily).toEqual({ days: {}, stamps: 0, wear: '' });
     expect(r.data.stars['0-0']).toBe(2);
     const bad = M.save.evaluate(JSON.stringify({ version: 4, epoch: M.save.EPOCH, daily: { days: { nope: { s: 5 }, '2027-01-02': { s: -4, n: 9, d: 'hard' }, '2027-01-03': 7 }, stamps: 'x' } }));
-    expect(bad.data.daily).toEqual({ days: { '2027-01-02': { s: 0, n: 3, d: 'story' } }, stamps: 1 });
+    expect(bad.data.daily).toEqual({ days: { '2027-01-02': { s: 0, n: 3, d: 'story' } }, stamps: 1, wear: '' });
   });
 });
 
