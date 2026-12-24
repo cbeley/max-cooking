@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T21:38Z dd8cac9"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T22:09Z daf063a"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -74649,7 +74649,8 @@
 				fire: 1,
 				boss: 1,
 				score: 1,
-				spawn: 1
+				spawn: 1,
+				rush: .55
 			},
 			max: {
 				patience: .8,
@@ -74661,7 +74662,8 @@
 				fire: 1.6,
 				boss: 1.25,
 				score: 1.5,
-				spawn: .95
+				spawn: .95,
+				rush: .55
 			}
 		}, EASIEST_FIRST = [
 			"story",
@@ -76222,8 +76224,51 @@
 			for (let k = 0; k < 4 && live(g.bag[i]) > 0; k++) i = (i + 1) % g.bag.length;
 			return g.bag.splice(i, 1)[0];
 		}
+		/** MAX-061: rush in world 1, easing to none by world 5, where patience is already tight (the early levels are generous on purpose). */
+		const rushOf = (d) => d.rush && !g.boss && !g.endless ? d.rush + (1 - d.rush) * Math.min(4, g.world || 0) / 4 : 1;
+		/**
+		* MAX-083: the star goals of this shift. STORY (dishes) and CHILL use the level's goals as they are.
+		* MAX: the 2nd and 3rd star ask 3% more per upgrade carried (at most +30%), so a drafted build has to be used. (On COOK the
+		* average bot scores no more with upgrades than without, so COOK's goals stay as they are.)
+		* MAX: its score counts x1.5, so the 2nd and 3rd star ask x1.5; the 3rd also asks MAX3[world][shift] more: what an expert MAX run in
+		* that kitchen really scores (the expert bot's 60th percentile over 20 runs, divided by 1.5x the goal, rounded down; never below 1),
+		* so 3 stars on MAX come to fewer than half of an expert's shifts (DESIGN.md). Bosses are won by feeding them: 1. The 1st star never moves.
+		*/
+		const MAX3 = [
+			[
+				3,
+				2.7,
+				1
+			],
+			[
+				4,
+				3,
+				1
+			],
+			[
+				2.6,
+				1.4,
+				1
+			],
+			[
+				3.3,
+				1.5,
+				1
+			],
+			[
+				1,
+				1.1,
+				1
+			]
+		];
+		function goalsFor(base) {
+			if (g.endless || !(g.difficulty === "cook" || g.difficulty === "max")) return base;
+			const n = (g.upgrades || []).filter((id) => MAX.UPGRADES && MAX.UPGRADES[id]).length, mx = g.difficulty === "max", up = mx ? 1 + Math.min(.3, .03 * n) : 1;
+			return base.map((v, i) => i === 0 ? v : Math.round(v * up * (mx ? 1.5 : 1) * (mx && i === 2 ? MAX3[g.world] && MAX3[g.world][g.shift] || 1 : 1) / 50) * 50);
+		}
+		MAX.goalsFor = goalsFor;
 		function patienceFor(id) {
-			return MAX.RECIPES[id].time * g.level.patience * (g.players === 1 ? 1.25 : 1) * g.mods.patience * g.diff.patience * (g.endless ? Math.max(.55, Math.pow(.965, g.wave - 1)) : 1);
+			return MAX.RECIPES[id].time * g.level.patience * (g.players === 1 ? 1.25 : 1) * g.mods.patience * g.diff.patience * rushOf(g.diff) * (g.endless ? Math.max(.55, Math.pow(.965, g.wave - 1)) : 1);
 		}
 		/** DOUBLE DARE: from the second kitchen on, some customers pay x3 for an all-MAX plate. */
 		const dareOk = (id) => (g.endless || g.world > 0 || g.shift > 0) && MAX.RECIPES[id].parts.some((k) => !/\.(raw|chopped)$/.test(k));
@@ -76270,6 +76315,24 @@
 			"*SIGH* NO RUSH. I BROUGHT A BOOK",
 			"*SIGH* MY TUMMY IS SINGING"
 		];
+		/** MAX-061: on COOK and MAX a customer at half patience says so, once (the renderer makes them hop). Nothing changes but the warning. */
+		const HUFFS = [
+			"TICK TOCK!",
+			"HELLO? FOOD?",
+			"ANY DAY NOW...",
+			"MY STOMACH IS TALKING",
+			"IS THE CHEF ON BREAK?"
+		];
+		function huff(c) {
+			c.huff = 1;
+			say(HUFFS[c.uid % HUFFS.length], c.x, 300, "#ffd28a");
+			MAX.emit("impatient", {
+				x: c.x,
+				y: 210,
+				uid: c.uid,
+				recipe: c.recipe
+			});
+		}
 		/** MAX-038: ORDERS WAIT, a CHILL switch. Orders never run out (no bars going down, no sighs); the speed tip still counts the time waited (c.waited). */
 		const waits = () => g.calm && g.difficulty === "chill" && !g.endless;
 		/** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
@@ -76335,6 +76398,7 @@
 					else if (!g.dishGoal) c.patienceLeft -= dt * (max ? .4 : 1) * k * (g.hush ? 0 : 1) * g.tw.drain;
 					c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1);
 					c.mood = c.patience;
+					if (c.patience < .5 && !c.huff && !g.diff.noLose && !c.special) huff(c);
 					if (c.patienceLeft <= 0) {
 						if (g.diff.noLose) reorder(c);
 						else lose(c);
@@ -76406,7 +76470,7 @@
 			const cooks = MAX.cleanChefs(opts.chefs, g.players);
 			g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y, cooks[i]));
 			g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime;
-			g.stars = lv.stars;
+			g.stars = goalsFor(lv.stars);
 			g.meter = g.mods.startMeter;
 			g.saves = g.mods.combosave;
 			g.lives = 3;
@@ -76514,10 +76578,12 @@
 				g.dishGoal = g.boss ? MAX.dishGoal.bossNeed(g.boss.hp) : MAX.dishGoal.N;
 				g.dishes = [];
 			}
+			const k = d.patience * rushOf(d) / (was.patience * rushOf(was));
 			for (const c of g.customers) {
-				c.patienceLeft *= d.patience / was.patience;
-				c.maxPatience *= d.patience / was.patience;
+				c.patienceLeft *= k;
+				c.maxPatience *= k;
 			}
+			g.stars = goalsFor(g.level.stars);
 			if (g.boss) {
 				g.boss.hpMax *= d.boss / was.boss;
 				g.boss.hpLeft *= d.boss / was.boss;
@@ -79057,6 +79123,9 @@
 		MAX.on("shiftstart", () => {
 			anim.clear();
 			arrive.clear();
+		});
+		MAX.on("impatient", (d) => {
+			if (d && arrive.size < 80) arrive.set(d.uid, now);
 		});
 		function bounce(d) {
 			const s = d && typeof d.x === "number" && S.stationAt(d.x, d.y);
@@ -84257,8 +84326,8 @@
 				"SOUS CHEF",
 				"MAX CHEF"
 			][d.stars || 0];
-			const goal = g.stars && g.stars[2] || 1, r = list[clamp(Math.floor((d.score || 0) / goal * (list.length - 1) * .85), 0, list.length - 1)];
-			return typeof r === "object" ? r.name || r.title : r;
+			const goal = g.stars && g.stars[2] || 1, top = g.endless ? list.length - 1 : Math.min(list.length - 1, 5 + (g.world || 0) * 2 + (g.shift || 0));
+			list[clamp(Math.floor((d.score || 0) / goal * (list.length - 1) * .85), 0, top)];
 		}
 		const padPrev = {};
 		function pollPads() {

@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "590",
+   "value": "598",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "610",
+   "value": "616",
    "label": "story points done",
    "small": "of 705 on the board"
   },
   {
-   "value": "123",
+   "value": "125",
    "label": "issues closed",
-   "small": "31 still open"
+   "small": "29 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1785,
+   "cook": 1790,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 813,
-    "commits": 94,
-    "last": "Release: TWIST! cards and the Tasteburst Judge (MAX-044)",
+    "mins": 818,
+    "commits": 102,
+    "last": "Merge COOK/MAX balance: minute-one pressure, star goals that know the difficulty (MAX-083, MAX-061)",
     "napAfter": null
    }
   ]
