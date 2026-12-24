@@ -116,7 +116,12 @@
    "perk-scorchard",
    "perk-nonna",
    "perk-glorbulon",
-   "perk-minnie"
+   "perk-minnie",
+   "perk-midnight",
+   "perk-umami",
+   "perk-hangry",
+   "perk-flambe",
+   "perk-mise"
   ],
   "customers": [
    "grandma",
@@ -158,7 +163,7 @@
    ],
    "result": {
     "mode": "results",
-    "score": 2415,
+    "score": 2340,
     "wave": 0,
     "boss": null,
     "stats": {
@@ -194,22 +199,22 @@
      "catPush": 1
     },
     "checkpoints": [
-     "10s score 0 5d2fc30e1637",
-     "20s score 150 0a5b175b22d4",
-     "30s score 295 d85b56099cc9",
-     "40s score 295 c23530143db6",
-     "50s score 590 8da71c160711",
-     "60s score 590 1dce0a328dc5",
-     "70s score 860 a1e815384363",
-     "80s score 1350 4fb67d844226",
-     "90s score 1350 52c30c4711ce",
-     "100s score 1640 cf814e77720b",
-     "110s score 2415 e5a492a52147",
-     "120s score 2415 643103109352",
-     "130s score 2415 16afa20f3cc2",
-     "135s score 2415 0f7e4e380adb"
+     "10s score 0 9f72f2e86322",
+     "20s score 145 ea77193f2034",
+     "30s score 290 a6f4b81939dc",
+     "40s score 290 6c6a23123ccb",
+     "50s score 575 efaee5b4b946",
+     "60s score 575 bfabac6eff4b",
+     "70s score 835 0c0e267b22f3",
+     "80s score 1305 30e1e18b33e2",
+     "90s score 1305 617153ea7d90",
+     "100s score 1580 cf077d05c7ce",
+     "110s score 2340 cd20467790af",
+     "120s score 2340 735d1893350c",
+     "130s score 2340 2ae531efe156",
+     "135s score 2340 f389f769d282"
     ],
-    "end": "9525112ebf5cfa81"
+    "end": "416b445d46697e48"
    }
   },
   {
@@ -353,7 +358,7 @@
    ],
    "result": {
     "mode": "results",
-    "score": 17530,
+    "score": 17380,
     "wave": 0,
     "boss": null,
     "stats": {
@@ -391,22 +396,22 @@
      "catPush": 1
     },
     "checkpoints": [
-     "10s score 0 8907eed9b8de",
-     "20s score 165 8e5e75505cb9",
-     "30s score 700 835c2b1697c3",
-     "40s score 1025 cfc7106d563f",
-     "50s score 1505 82213c0a910c",
-     "60s score 2295 3837ea7ff835",
-     "70s score 2295 cc64b8cbe70a",
-     "80s score 4800 4b0ea3b7a8db",
-     "90s score 8510 e1a5f6a950b8",
-     "100s score 8510 7febe632e4dc",
-     "110s score 10630 9fbb1d3d053b",
-     "120s score 12410 fe922d0eeda8",
-     "130s score 17530 492b9ff995ca",
-     "135s score 17530 a27dfb0ce004"
+     "10s score 0 595cf6be678e",
+     "20s score 165 5dffdbad71cc",
+     "30s score 695 f2f0957f48ca",
+     "40s score 1015 047757d48d97",
+     "50s score 1490 aa05a8a09e6a",
+     "60s score 2270 edeae417666f",
+     "70s score 2270 761c5b1829cb",
+     "80s score 4745 3d8536a71859",
+     "90s score 8435 cabd6ffb44a1",
+     "100s score 8435 067b07838a47",
+     "110s score 10535 6f89f0287092",
+     "120s score 12290 a56536f934ee",
+     "130s score 17380 96b6e8d137ff",
+     "135s score 17380 27a1a1fb69e7"
     ],
-    "end": "1e02a4c2041a626e"
+    "end": "6b8e8e04292abdb1"
    }
   },
   {
