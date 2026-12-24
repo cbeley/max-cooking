@@ -179,7 +179,7 @@
     g.streak += 1 + (trick ? m.throwCombo : 0); setCombo();
     const fires = g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
     let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
-    pts += rec.price * 0.4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult; // no speed tip from somebody who had to sigh
+    pts += rec.price * 0.4 * (who.sighs ? 0 : clamp(waits() ? 1 - (who.waited || 0) / who.maxPatience : who.patience, 0, 1)) * m.tipMult; // no speed tip from somebody who had to sigh
     pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1) * g.tw.score * (q === 'max' ? g.tw.maxPay : 1); // TWIST! (MAX-044)
     if (MAX.memeEvents) MAX.memeEvents.served(g, chef);
     if (g.twist && MAX.twists) { const say = MAX.twists.served(g, q); if (say) MAX.emit('twist', { what: 'pay', id: g.twist.id, text: say, x: who.boss ? x : who.x, y: 150 }); }
@@ -604,6 +604,8 @@
     g.customers.push(c); MAX.emit('customer_in', { x, y: 200, recipe: c.recipe || c.order, uid: c.uid, dare: c.dare, special: c.special || null });
   }
   const SIGHS = ['*SIGH* SAME AGAIN, PLEASE', '*SIGH* I LIVE HERE NOW', '*SIGH* NO RUSH. I BROUGHT A BOOK', '*SIGH* MY TUMMY IS SINGING'];
+  /** MAX-038: ORDERS WAIT, a CHILL switch. Orders never run out (no bars going down, no sighs); the speed tip still counts the time waited (c.waited). */
+  const waits = () => g.calm && g.difficulty === 'chill' && !g.endless;
   /** noLose: patience ran out, so they sigh and order the same thing again. Nothing is lost except the speed tip. */
   function reorder(c) {
     c.sighs = (c.sighs || 0) + 1; c.patienceLeft = c.maxPatience; c.patience = c.mood = 1; g.stats.sighs++;
@@ -617,9 +619,9 @@
     let active = 0; const max = g.maxT > 0;
     for (const c of g.customers.slice()) {
       c.t += dt; const k = c.special && MAX.regulars ? MAX.regulars.step(g, c, dt) : 1; // how fast a regular's patience drains
-      if (c.boss) { if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } } continue; }
+      if (c.boss) { if (!g.dishGoal && !waits()) c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } } continue; }
       if (c.state === 'enter') { c.x = approach(c.x, c.tx, 430 * dt); c.walk += dt * 10; active++; if (c.x === c.tx) c.state = 'wait'; }
-      else if (c.state === 'wait') { active++; if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1) * g.tw.drain; c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
+      else if (c.state === 'wait') { active++; if (waits()) c.waited = (c.waited || 0) + dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1) * g.tw.drain; else if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1) * g.tw.drain; c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
       else if (c.state === 'eat') { c.eatT += dt; c.eat = Math.min(1, c.eatT / 0.25); if (c.eatT > 1.1 && !(c.special && MAX.regulars && MAX.regulars.eaten(g, c))) { c.state = 'leave'; c.eat = 0; } }
       else { const out = c.tx < 800 ? -90 : 1690; c.x = approach(c.x, out, (c.state === 'angry' ? 380 : 300) * dt); c.walk += dt * 10; if (c.x === out) g.customers.splice(g.customers.indexOf(c), 1); }
     }
@@ -635,7 +637,7 @@
 
   // ---- Shift lifecycle -----------------------------------------------------------------------------------
   MAX.startShift = function (opts) {
-    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'chill'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.bossHp = opts.bossHp || 1; b.daily = opts.daily || null; /* TODAY'S SPECIAL (MAX-048): the day's key */ b.upgrades = (opts.upgrades || []).slice();
+    opts = opts || {}; const b = MAX.blankGame(); b.world = opts.world || 0; b.shift = opts.shift || 0; b.players = opts.players === 2 ? 2 : 1; b.endless = !!opts.endless; b.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'chill'; b.diff = DIFFICULTY[b.difficulty]; b.bossLosses = opts.bossLosses || 0; b.bossHp = opts.bossHp || 1; b.daily = opts.daily || null; b.calm = !!opts.calm; /* MAX-038: CHILL's ORDERS WAIT, see waits() */ /* TODAY'S SPECIAL (MAX-048): the day's key */ b.upgrades = (opts.upgrades || []).slice();
     for (const id of b.upgrades) { const u = MAX.UPGRADES && MAX.UPGRADES[id]; if (u) { try { u.apply(b.mods); } catch (e) { console.error('[upgrade ' + id + ']', e); } } }
     const lv = MAX.buildLevel(b.world, b.shift, b.endless, b.players); b.level = lv; b.worldId = lv.worldId; b.seed = opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0); b.rng = makeRng(b.seed);
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
@@ -658,6 +660,8 @@
     g.mode = 'results'; MAX.emit('shiftend', { stars, score: g.score, stats: g.stats, thresholds: g.stars, boss: g.boss ? g.boss.hp <= 0 : null, endless: g.endless, difficulty: g.difficulty, wave: g.wave, world: g.world, shift: g.shift });
   }
   const noClock = () => !!g.dishGoal || (!!g.boss && !!g.diff.noLose);
+  /** MAX-038: switch ORDERS WAIT for the shift being played (it only acts on CHILL). */
+  MAX.setCalm = function (v) { if (g) g.calm = !!v; };
   /** Change difficulty during a shift. Only an easier one is taken at once; a harder one waits for the next shift. Returns true when it was applied. */
   MAX.setDifficulty = function (id) {
     const d = DIFFICULTY[id], was = g.diff; if (!d || !was || g.over || EASIEST_FIRST.indexOf(id) >= EASIEST_FIRST.indexOf(g.difficulty)) return false;

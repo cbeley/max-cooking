@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "546",
+   "value": "550",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "566",
+   "value": "568",
    "label": "story points done",
-   "small": "of 690 on the board"
+   "small": "of 703 on the board"
   },
   {
-   "value": "115",
+   "value": "116",
    "label": "issues closed",
    "small": "37 still open"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1393,
+   "cook": 1578,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 421,
-    "commits": 50,
-    "last": "Release: just one more shift (MAX-048)",
+    "mins": 606,
+    "commits": 54,
+    "last": "Merge street clicks and ENTER fix (MAX-152)",
     "napAfter": null
    }
   ]
