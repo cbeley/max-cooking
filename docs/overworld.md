@@ -5,13 +5,13 @@ Client, 2026-12-16: *"an over-world... go to the big world to get to the mini wo
 The map screen is one street on one screen: the five kitchens in a row (diner, noodle house, taqueria, Nonna's house under the volcano, a rocket). In front of each kitchen, two plates on the pavement are shifts 1 and 2; the front door is the boss. Max walks the pavement, the street and the park below it. Code: `src/ui/overworld/`: `walk.js` where things are and how Max moves (no drawing, no DOM); `index.js` the street's state, people, actions and input (no drawing); `street.js` draws it in 2D from `MAX.overworld.model`; `art.js` the pictures. A 3D renderer (MAX-142) replaces only the drawing: set `MAX.overworld.renderer = (c, model) => ...`, read the model, and call its actions (`goNext`, `goStop`, `goPerson`, `go`, `act`). It replaces `SCREENS.map`, so everything other files hang on the map (the goal strip, the friends counter, the music) still works.
 
 ## Fast players: one key
-- **ENTER / SPACE / pad A** anywhere: Max runs to the next shift by himself and it starts. The run never takes more than 0.85 s, whatever the distance; ENTER again skips the rest of it. From the results, the next shift is two presses away, as before.
+- **ENTER / SPACE / pad A** anywhere: Max runs to the next shift by himself and it starts. The run never takes more than 0.85 s, whatever the distance; ENTER again skips the rest of it. If Max is only walking to a spot somebody clicked, ENTER still means the next shift (MAX-152). From the results, the next shift is two presses away, as before.
 - On a plate (walked there by hand): ENTER cooks that shift. A locked plate wobbles and says what to clear first.
 - Coming back from a shift, Max stands *beside* the plate he played, never on it, so ENTER always means "next".
 - **Tab** or the LIST button: the old card list, for anybody who would rather pick from a list. **Esc / pad B**: title.
 
 ## Slow players: walk about
-- Arrows / WASD / stick / D-pad walk. Mouse: click the ground to walk there, a plate to go and cook it, a person to go and talk.
+- Arrows / WASD / stick / D-pad walk. Mouse: click the ground to walk there, a plate to go and cook it, a person to go and talk. A click is what was under the press: a passer-by who walks under the pointer before the release does not eat it.
 - Help is always on: a bouncing arrow over the next plate (or over the friend who is in the way), a signpost in the park pointing at the next shift (a click on it is the auto-walk), and a key prompt over Max's head that says what ENTER will do. Nobody who stands still stands in front of the signpost, and it is drawn by depth, so strollers pass behind it.
 
 ## People in the street

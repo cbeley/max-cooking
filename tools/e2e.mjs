@@ -309,8 +309,12 @@ await step('overworld (MAX-126): arrows walk Max, a click walks him, ENTER runs 
   const at = () => pg.evaluate(() => [Math.round(MAX.overworld.me.x), Math.round(MAX.overworld.me.y)]), a = await at();
   await pg.keyboard.down('ArrowRight'); await pg.waitForTimeout(450); await pg.keyboard.up('ArrowRight'); await pg.waitForTimeout(200); const b = await at(); must(b[0] > a[0] + 60, 'ArrowRight: ' + a + ' -> ' + b);
   await pg.keyboard.down('KeyW'); await pg.waitForTimeout(250); await pg.keyboard.up('KeyW'); await pg.waitForTimeout(200); const c = await at(); must(c[1] < b[1] - 30, 'W: ' + b + ' -> ' + c);
-  const to = await pg.evaluate(() => { const L = MAX.overworld.walk.LANE; for (let x = 300; x < 1400; x += 50) if (!MAX.overworld.crowd.some((q) => Math.hypot(q.x - x, (q.y - L) * 1.6) < 140)) return [x, L]; return [800, L]; }); // a clear spot in the street: walking into somebody is a chat
-  const on = await pg.evaluate((to) => { const q = MAX.overworld.screenOf ? MAX.overworld.screenOf(to[0], to[1]) : { x: to[0], y: to[1] }; return [q.x, q.y]; }, to); await click(pg, on[0], on[1]); await waitFor(pg, (to) => Math.hypot(MAX.overworld.me.x - to[0], MAX.overworld.me.y - to[1]) < 12, to, 3000, 'Max to walk to the click'); await snap(pg, '14-street');
+  // A clear spot in the street: nobody within 170 px along it. A person in front of the lane has a click area that reaches up over it, and passers-by keep walking, so a
+  // spot near one can turn the click into "go and talk to them"; then the run passes the spot and ENTER only skips to the chat (MAX-152).
+  const to = await pg.evaluate(() => { const L = MAX.overworld.walk.LANE; for (let x = 300; x < 1400; x += 25) if (!MAX.overworld.crowd.some((q) => q.y > L - 10 && Math.abs(q.x - x) < 170)) return [x, L]; return null; }); // (people behind the lane are drawn, and clicked, above it)
+  must(to, 'no clear spot in the street: ' + JSON.stringify(await pg.evaluate(() => MAX.overworld.crowd.map((q) => [q.id, Math.round(q.x)]))));
+  const on = await pg.evaluate((to) => { const q = MAX.overworld.screenOf ? MAX.overworld.screenOf(to[0], to[1]) : { x: to[0], y: to[1] }; return [q.x, q.y]; }, to); await click(pg, on[0], on[1]);
+  await waitFor(pg, (to) => !MAX.overworld.me.auto && Math.hypot(MAX.overworld.me.x - to[0], MAX.overworld.me.y - to[1]) < 12, to, 3000, 'Max to walk to the click and stop there'); await snap(pg, '14-street');
   const want = await pg.evaluate(() => MAX.progress.next()), t0 = Date.now(); await press(pg, 'Enter');
   await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'the next shift from ENTER'); const ms = Date.now() - t0, got = await pg.evaluate(() => ({ world: MAX.game.world, shift: MAX.game.shift }));
   must(got.world === want.world && got.shift === want.shift, 'ENTER started ' + JSON.stringify(got) + ', next was ' + JSON.stringify(want)); await waitGo(pg);
