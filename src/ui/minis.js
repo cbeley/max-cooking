@@ -21,7 +21,9 @@ const between = (m) => MAX.progress.stars(m.world, m.shift) > 0 && MAX.progress.
 /** Due on the map: right after its shift, before the next one is played, never for bots, once per save. */
 function due(id) { const m = MINIS[id]; return !story.silent() && !story.seen(key(id)) && story.seen(m.world + '-' + m.shift + '-post') && between(m); }
 for (const id of Object.keys(MINIS)) { const m = MINIS[id]; story.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story.silent() && !story.seen(key(id)) && MAX.progress.stars(...nextOf(m)) === 0); }
-story.on('map', () => { if (ui.age < 0.9 || K.wiping() || vn.active) return; for (const id of Object.keys(MINIS)) if (due(id)) { story.book().seen[key(id)] = 1; MAX.save.commit(); K.go('mini', { id, say: 'ask' }); return; } });
+// On FIVE STOVE STREET (MAX-126) the friend stands in the way to the next shift; walking into her (or ENTER, which walks there) is the ask.
+const TEASE = { doris: 'Breaker breaker! Got a minute?', mangia: 'You look THIN. Come here.' };
+for (const id of Object.keys(MINIS)) MAX.overworld.people.push(() => (due(id) ? Object.assign(MAX.overworld.inTheWay(), { id: 'mini-' + id, who: MINIS[id].who, mood: 'happy', block: true, badge: '!', say: TEASE[id], fn: () => { story.book().seen[key(id)] = 1; MAX.save.commit(); K.go('mini', { id, say: 'ask' }); } }) : null));
 
 /** Opens a mini-game under the wipe, and calls back(result) under the same wipe when it closes. */
 function open(id, back) {
