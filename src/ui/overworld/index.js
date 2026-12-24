@@ -13,7 +13,8 @@ const bossName = (w) => ((MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[W
 const label = (w, s) => (s === 2 ? 'BOSS ' + (w + 1) : w + 1 + '-' + (s + 1));
 
 // The old card list stays, one key away, for anybody who would rather pick from a list.
-SCREENS.board = SCREENS.map; BACK.board = () => K.go('map');
+const list = SCREENS.map; BACK.board = () => K.go('map');
+SCREENS.board = (c) => { const b = BACK.map; BACK.map = BACK.board; try { list(c); } finally { BACK.map = b; } }; // its BACK button comes back to the street
 
 // ================= STATE =================
 let me = null, sign = null, placed = -1, shifts = 0, lastT = 0, hop = null, nope = 0, idle = 0;
@@ -128,26 +129,29 @@ function drawMax(c, t) {
     c.beginPath(); c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill();
     c.translate(0, -jump); c.rotate(lean + (nope ? Math.sin(nope * 40) * 0.12 : 0)); c.scale(0.86 / sq, 0.86 * sq);
     if (auto && !reduced()) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = -30 - i * 26, x0 = -Math.sign(me.vx || 1) * (50 + i * 10); c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 - Math.sign(me.vx || 1) * 40, y); c.stroke(); } }
-    MAX.drawChef(c, 0, { t, id: 0, dir: me.dir, walk: me.moving ? me.walk * (auto ? 1.6 : 1) : 0, carry: (me.idle || 0) > IDLE, act: 0, dash: auto, max: false, sad: false });
+    MAX.drawChef(c, 0, { t, id: 0, dir: me.dir, walk: me.moving ? me.walk * (auto ? 1.6 : 1) : 0, carry: false, act: 0, dash: auto, max: false, sad: false });
     if ((me.idle || 0) > IDLE && !hop) pancake(c, me.idle - IDLE);
   });
 }
 /** Left alone, Max gets out a pan and flips a pancake. Higher. HIGHER. */
 const IDLE = 5;
 function pancake(c, t) {
-  const n = Math.floor(t / 1.1), k = (t % 1.1) / 1.1, h = 70 + (n % 4) * 70, y = -118 - Math.sin(k * Math.PI) * h, spin = k * Math.PI * 2 * (1 + (n % 4));
-  c.save(); c.translate(0, -112); c.beginPath(); c.ellipse(0, 0, 34, 10, 0, 0, TAU); c.fillStyle = '#4a4a5a'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
-  c.save(); c.translate(0, y); c.scale(1, Math.cos(spin) * 0.9 + 0.1 * Math.sign(Math.cos(spin) || 1)); c.beginPath(); c.ellipse(0, 0, 26, 9, 0, 0, TAU); c.fillStyle = '#f2b75b'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
-  if (n % 4 === 3 && k > 0.4 && k < 0.6) txt(c, 'HIGHER!', 0, y - 40, 26, { fill: C.yellow, lw: 7 });
+  const n = Math.floor(t / 1.1), k = (t % 1.1) / 1.1, h = 70 + (n % 4) * 70, y = -78 - Math.sin(k * Math.PI) * h, spin = k * Math.PI * 2 * (1 + (n % 4));
+  c.save(); c.translate(26, -70); c.beginPath(); c.moveTo(-6, 4); c.lineTo(-30, 16); c.lineWidth = 9; c.strokeStyle = OUT; c.lineCap = 'round'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#8a5a3a'; c.stroke();
+  c.beginPath(); c.ellipse(14, 0, 26, 9, 0, 0, TAU); c.fillStyle = '#4a4a5a'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
+  c.save(); c.translate(40, y); c.scale(1, Math.cos(spin) * 0.9 + 0.1 * Math.sign(Math.cos(spin) || 1)); c.beginPath(); c.ellipse(0, 0, 26, 9, 0, 0, TAU); c.fillStyle = '#f2b75b'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
+  if (n % 4 === 3 && k > 0.4 && k < 0.6) txt(c, 'HIGHER!', 40, y - 40, 26, { fill: C.yellow, lw: 7 });
 }
 // Two players: the second chef tags along a few steps behind.
 const two = () => ui.players === 2, trail = [], buddy = { x: 0, y: 0, dir: 'down', walk: 0, moving: false };
 function follow(dt) {
   if (!trail.length || Math.hypot(trail[trail.length - 1].x - me.x, trail[trail.length - 1].y - me.y) > 6) trail.push({ x: me.x, y: me.y }); while (trail.length > 14) trail.shift();
   const q = trail[0], d = Math.hypot(q.x - buddy.x, q.y - buddy.y); if (!buddy.x) Object.assign(buddy, { x: me.x - 60, y: me.y });
-  buddy.moving = d > 4; if (buddy.moving) { const s = Math.min(d, Math.max(300, d * 8) * dt); buddy.x += ((q.x - buddy.x) / d) * s; buddy.y += ((q.y - buddy.y) / d) * s; buddy.walk += dt * 12; buddy.dir = Math.abs(q.x - buddy.x) > Math.abs(q.y - buddy.y) ? (q.x < buddy.x ? 'left' : 'right') : q.y < buddy.y ? 'up' : 'down'; }
+  buddy.moving = d > 4 && Math.hypot(me.x - buddy.x, me.y - buddy.y) > 56; if (buddy.moving) { const s = Math.min(d, Math.max(300, d * 8) * dt); buddy.x += ((q.x - buddy.x) / d) * s; buddy.y += ((q.y - buddy.y) / d) * s; buddy.walk += dt * 12; buddy.dir = Math.abs(q.x - buddy.x) > Math.abs(q.y - buddy.y) ? (q.x < buddy.x ? 'left' : 'right') : q.y < buddy.y ? 'up' : 'down'; }
 }
 function drawBuddy(c, t) { at(c, buddy.x, buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, 1, { t: t + 1, id: 1, dir: buddy.dir, walk: buddy.moving ? buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
+/** A friend from the waist up, small, drawn once per mood and outfit (a full portrait costs milliseconds). */
+function bust(c, who, mood, look) { c.translate(-120, -220); K.cached(c, 'ow/p/' + who + '/' + mood + '/' + (look || ''), 240, 230, (g) => { g.translate(120, 220); g.scale(0.2, 0.2); MAX.vn.person(g, who, { t: 2, mood, talk: 0, look }); }); }
 /** Everybody in the street pops out of a produce crate. inside() draws whoever is in it. */
 function crate(c, inside) {
   inside(); c.beginPath(); c.roundRect(-40, -42, 80, 42, 6); c.fillStyle = '#d99a5b'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke();
@@ -168,7 +172,7 @@ function drawPerson(c, p, t) {
     const bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * -6;
     if (p.shade) { // somebody new: only two eyes in the dark of a crate
       crate(c, () => { c.fillStyle = '#2b1030'; c.beginPath(); c.ellipse(0, -44, 30, 16, 0, 0, TAU); c.fill(); const blink = Math.sin(t * 2.3) > 0.95 ? 0.15 : 1; for (const x of [-11, 11]) { c.beginPath(); c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); } });
-    } else crate(c, () => at(c, 0, -30 + bob, 0, 0.2, () => MAX.vn.person(c, p.who, { t, mood: p.mood || 'happy', talk: p.said != null && p.said < 1.4 ? 0.5 + 0.5 * Math.sin(t * 24) : 0, look: p.look })));
+    } else { const talk = p.said != null && p.said < 1.4 && !reduced() ? Math.abs(Math.sin(t * 18)) * 0.05 : 0; crate(c, () => at(c, 0, -30 + bob, 0, 1, () => { c.scale(1 - talk, 1 + talk); bust(c, p.who, p.mood || 'happy', p.look); })); }
     if (p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, 40, p.shade ? -80 : -150, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
   });
   const near = Math.hypot(p.x - me.x, (p.y - me.y) * 1.6) < 150;
@@ -187,8 +191,8 @@ function infoCard(c, q) {
 function shadow(c, id, x, y) { c.save(); c.globalAlpha = 0.35; dish(c, id, x, y, 60); c.restore(); txt(c, '?', x, y, 24); }
 
 function hints(c, t, sel) {
-  const p = Wk.standing(me), n = next(), here = p && p === n, s = p ? (open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : me.auto ? 'GO GO GO!' : 'GO TO ' + label(n.w, n.s);
-  at(c, clamp(me.x, 130, 1300), me.y + 44 + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
+  const p = Wk.standing(me), n = next(), here = p && p === n, ask = crowd.find((q) => q.block), s = p ? (open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : me.auto ? 'GO GO GO!' : ask ? 'SAY HI' : 'GO TO ' + label(n.w, n.s);
+  at(c, clamp(me.x, 130, 1300), me.y - 128 + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
     if (me.auto) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; }
     const w = K.keycap(c, 'ENTER', -70, 0, 40); txt(c, s, -70 + w / 2 + 10, 0, 26, { align: 'left', fill: here || !p ? C.yellow : '#fff', lw: 7, max: 300 });
   });
@@ -213,12 +217,14 @@ SCREENS.map = (c) => {
   const all = crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: me.y, f: () => drawMax(c, t) }], two() && buddy.x ? [{ y: buddy.y, f: () => drawBuddy(c, t) }] : []).sort((a, b) => a.y - b.y);
   for (const p of crowd) hit('p_' + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => goPerson(p) });
   for (const o of all) o.f();
-  if (!hop) helpArrow(c, n.x, n.y - (n.s === 2 ? 150 : 46), t, P.next().world === n.w && P.total() < 45 ? 'NEXT' : '');
+  const ask = crowd.find((q) => q.block); // somebody with a question stands in front of the next stop: the arrow points at her
+  if (!hop) { if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, ''); else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
   if (!hop && !K.wiping()) hints(c, t);
   // top: difficulty, title, stars
   const sel = Wk.standing(me) || hover || n; d.sel = { w: sel.w, s: sel.s };
   K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96);
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
+  button(c, 'list', 'LIST', 1470, 138, 150, 50, C.purple, { size: 24, fn: () => K.go('board') }); K.keycap(c, 'TAB', 1366, 138, 34);
   // bottom: the card, the upgrades, back
   infoCard(c, sel);
   const run = MAX.save.get('run').upgrades; panel(c, 1120, 770, 280, 118, C.purple, { r: 24, drop: 7 }); txt(c, 'YOUR UPGRADES', 1260, 796, 20, { max: 250, fill: C.yellow });
