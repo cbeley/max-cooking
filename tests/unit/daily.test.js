@@ -75,3 +75,31 @@ describe("TODAY'S SPECIAL", () => {
     expect(bad.data.daily).toEqual({ days: { '2027-01-02': { s: 0, n: 3, d: 'story' } }, stamps: 1 });
   });
 });
+
+describe('NEXT: the nearest goal on the results of a campaign shift', () => {
+  const res = (o) => ({ score: 700, starsN: 1, goals: [500, 1000, 1500], world: 0, shift: 0, boss: false, ...o });
+  test('a points shift names the points to the next star first', () => {
+    const M = loadGame();
+    M.startShift({ world: 0, shift: 0, difficulty: 'cook', seed: 3 });
+    const g = M.oneMore.goals(res());
+    expect(g[0]).toBe('300 more points here = 2 stars');
+    expect(g).toContain('Feed the first boss to open ENDLESS');
+    expect(g).toContain("Today's special is waiting on the title");
+  });
+  test('a STORY shift names the next dish goal, in plain words', () => {
+    const M = loadGame();
+    M.startShift({ world: 0, shift: 0, difficulty: 'story', seed: 3 });
+    expect(M.oneMore.goals(res({ starsN: 0 }))[0]).toBe('Serve 3 dishes here for a star');
+    expect(M.oneMore.goals(res({ starsN: 1 }))[0]).toBe('No burnt dishes here = 2 stars');
+    expect(M.oneMore.goals(res({ starsN: 2 }))[0]).toBe('A PERFECT or MAX dish here = 3 stars');
+  });
+  test('goals already reached are not named; the next kitchen is', () => {
+    const M = loadGame(), P = M.progress;
+    P.record(0, 0, 3, 2000, 'cook'); P.record(0, 1, 3, 2000, 'cook'); P.record(0, 2, 3, 2000, 'cook');
+    P.recordDaily(M.daily.key(), 10, 1, 'cook');
+    M.startShift({ world: 0, shift: 0, difficulty: 'cook', seed: 3 });
+    const g = M.oneMore.goals(res({ starsN: 3, score: 2000 }));
+    expect(g[0]).toBe('Feed boss 2 to open TAQUERIA INFERNO');
+    expect(g.join()).not.toMatch(/ENDLESS|special|NEON/);
+  });
+});

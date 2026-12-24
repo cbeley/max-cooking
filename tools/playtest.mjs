@@ -1,5 +1,5 @@
 // Bot plays every shift headlessly at high speed; proof that the game is winnable.
-// usage: node tools/playtest.mjs [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
+// usage: node tools/playtest.mjs [--daily 14 --from 2027-01-01] [--runs 3] [--players 1] [--draft] [--only 0-2] [--greed 1.42] [--endless] [--json]
 //   --skill novice|average|expert   --difficulty chill|cook|max   --chefs 3,2 (who players 1 and 2 cook as; MAX-085)
 //   --draft   carries upgrades from shift to shift the way a campaign does (otherwise none)
 import { createRequire } from 'module'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
@@ -26,7 +26,16 @@ const play = (o) => pg.evaluate((o) => {
   return { score: g.score, goals: g.stars, stars, hp: g.boss ? Math.max(0, g.boss.hp) : null, st: Object.assign({}, g.stats), t: Math.round(g.t), wave: g.wave, locks, lost, burns, stuck: MAX.bot.stuck, ended: g.mode !== 'play', seed: g.seed, name: g.level.name };
 }, o);
 const runs = +opt('runs', 3), players = +opt('players', 1), only = opt('only', null), skill = Object.assign({ name: opt('skill', 'average') }, has('greed') ? { greed: +opt('greed') } : {}), difficulty = opt('difficulty', 'cook'), chefs = opt('chefs', null) ? opt('chefs').split(',').map(Number) : undefined, rows = [], pad = (v, n) => String(v).padStart(n), avg = (l, f) => l.reduce((n, r) => n + f(r), 0) / l.length; let allLocks = 0; const tot = { n: 0, ok: 0, three: 0, b: 0, bw: 0 };
-if (has('endless')) { for (let w = 0; w < 5; w++) for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: 1, players, endless: true, difficulty, seed: 1000 + i * 77, skill, cap: 900 }); console.log(`endless w${w + 1} seed ${1000 + i * 77}: wave ${r.wave}, score ${r.score}, ${r.t}s, served ${r.st.served}, locks ${r.locks.length}`); } }
+if (has('daily')) { // TODAY'S SPECIAL (MAX-048): --daily N plays N days from --from YYYY-MM-DD (default 2027-01-01), each set up as the game does
+  const n = +opt('daily', 14), [y, m, d0] = opt('from', '2027-01-01').split('-').map(Number), days = [];
+  console.log(`TODAY'S SPECIAL: ${n} days from ${y}-${m}-${d0}, skill ${skill.name}, difficulty ${difficulty}, players ${players}\nday         world specials                stars score   served lost burnt  time`);
+  for (let i = 0; i < n; i++) {
+    const day = await pg.evaluate(([y, m, d]) => MAX.daily.of(MAX.daily.key(new Date(y, m - 1, d))), [y, m, d0 + i]);
+    const r = await play({ world: day.world, shift: day.shift, seed: day.seed, upgrades: day.specials, daily: day.key, players, difficulty, chefs, skill }); days.push(r); for (const k of r.locks) allLocks++;
+    console.log(`${day.key}  ${day.world + 1}     ${pad(day.specials.join(','), 22)}  ${r.stars}     ${pad(r.score, 7)} ${pad(r.st.served, 6)} ${pad(r.st.lost || 0, 4)} ${pad(r.st.burnt || 0, 5)}  ${r.t}s${r.locks.length ? ' LOCKS ' + r.locks.length : ''}${r.ended ? '' : ' NEVER ENDED'}`);
+  }
+  console.log(`days with 1+ star: ${days.filter((r) => r.stars > 0).length}/${n}, 3 stars: ${days.filter((r) => r.stars === 3).length}/${n}; soft-locks: ${allLocks}`);
+} else if (has('endless')) { for (let w = 0; w < 5; w++) for (let i = 0; i < runs; i++) { const r = await play({ world: w, shift: 1, players, endless: true, difficulty, seed: 1000 + i * 77, skill, cap: 900 }); console.log(`endless w${w + 1} seed ${1000 + i * 77}: wave ${r.wave}, score ${r.score}, ${r.t}s, served ${r.st.served}, locks ${r.locks.length}`); } }
 else {
   console.log(`players ${players}, runs ${runs}, skill ${skill.name}${has('greed') ? ' greed ' + skill.greed : ''}, difficulty ${difficulty}, upgrades ${has('draft') ? 'drafted' : 'none'}\nshift   score(avg)  goals               stars      served lost wrong burnt fires stuck LOCKS boss-hp`);
   const owned = Array.from({ length: runs }, () => []);
