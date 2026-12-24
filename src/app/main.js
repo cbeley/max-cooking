@@ -59,6 +59,7 @@ import '../content/upgrades.js';
 import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';
 import '../ui/splash.js';
+import '../ui/chefs.js'; // PICK YOUR CHEF (MAX-085)
 import '../ui/choice.js'; // the tickets of a story choice (MAX-123)
 import '../ui/vn.js';
 import '../ui/story.js';
