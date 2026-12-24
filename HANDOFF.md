@@ -25,6 +25,8 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-23 (fuel RED, next wake-up about 00:05): Everything in review is shipped (MAX-133, 132, 139, 140, 141 live). Open, in progress: the overworld (MAX-126), the reunion concert (MAX-071), choose your chef (MAX-085). Kept old sketch worktrees: MAX-088 pitch B and the first MAX-070 sketches.
+- 2026-12-23: Shipped MAX CHRISTMAS (MAX-141): on by the date from 20 Dec to 2 Jan, ?xmas=1 or ?xmas=0 to force it. e2e 39/39 with the season on and off; golden always runs with it off.
 - 2026-12-23: Shipped the boss FINISHING MOVE (SHOWDOWN) with the rivals' rematches, and the MANGIA! layout fix (MAX-132, 139, 140). e2e 39/39, story-campaign OK on both routes. Next: MAX CHRISTMAS (MAX-141), before Christmas.
 - 2026-12-23: Shipped the goddess band as friends (MAX-133); e2e 38/38.
 - 2026-12-23: Back from the weekly pause. Shipped the first-ten-seconds hook and the cooker dial (MAX-057, 060); e2e 38/38. Removed six merged worktrees; kept the old MAX-088 and MAX-070 sketch worktrees (unmerged).

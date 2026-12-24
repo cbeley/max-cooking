@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T04:38Z d117a05"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T05:14Z 58793c8"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -428,6 +428,73 @@
 			}
 		};
 	})();
+	// src/core/season.js
+	/** True from 20 December to 2 January, both included. `date` is any Date. */
+	function inSeason(date) {
+		const m = date.getMonth(), d = date.getDate();
+		return m === 11 && d >= 20 || m === 0 && d <= 2;
+	}
+	/** The year of the season's December: 2 January 2027 belongs to the 2026 season. */
+	var seasonKey = (date) => String(date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear());
+	/** What the page asked for and what day it is. search: location.search. Returns { on, key, again }. */
+	function seasonFor(search, date) {
+		const m = /[?&]xmas=([^&#]*)/.exec(search || ""), v = m ? m[1] : null, key = seasonKey(date);
+		if (v === "0" || v === "off") return {
+			on: false,
+			key,
+			again: false
+		};
+		if (v === "again") return {
+			on: true,
+			key,
+			again: true
+		};
+		if (v !== null) return {
+			on: true,
+			key,
+			again: false
+		};
+		return {
+			on: inSeason(date),
+			key,
+			again: false
+		};
+	}
+	var listeners = [];
+	var season = {
+		on: false,
+		key: "",
+		again: false,
+		/** true / false, or a Date, or { on, key, again }. Tells everything that listens. */
+		force(v) {
+			const s = v instanceof Date ? seasonFor("", v) : v && typeof v === "object" ? v : {
+				on: !!v,
+				key: season.key || "2026",
+				again: false
+			};
+			Object.assign(season, {
+				on: !!s.on,
+				key: s.key || season.key,
+				again: !!s.again
+			});
+			for (const f of listeners) f(season);
+			return season;
+		},
+		/** f(season) now and whenever it changes. */
+		watch(f) {
+			listeners.push(f);
+			f(season);
+		}
+	};
+	if (typeof window !== "undefined") {
+		const MAX = window.MAX = window.MAX || {};
+		let search = "";
+		try {
+			search = window.location && window.location.search || "";
+		} catch (e) {}
+		Object.assign(season, seasonFor(search, /* @__PURE__ */ new Date()));
+		MAX.season = season;
+	}
 	// src/art/core.js
 	(function() {
 		"use strict";
@@ -19671,7 +19738,7 @@
 		});
 	})();
 	// src/art/encora/ink.js
-	var TAU = Math.PI * 2;
+	var TAU$1 = Math.PI * 2;
 	var clamp$2 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 	var lerp$2 = (a, b, k) => a + (b - a) * k;
 	var ease = (k) => {
@@ -20087,13 +20154,13 @@
 			];
 		}), col || ink, 0, seg);
 	}
-	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU), Math.sin(i / 36 * TAU)]);
+	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$1), Math.sin(i / 36 * TAU$1)]);
 	function dot(x, y, rx, ry, fill, lw, rot) {
 		ry = ry == null ? rx : ry;
 		const r = next(), big = rx > 150, st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0;
 		let n = 0;
 		for (let i = 0; i < 36; i += big ? .5 : st) {
-			const g = i / 36 * TAU, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
+			const g = i / 36 * TAU$1, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
 			r.a[n++] = o[0];
 			r.a[n++] = o[1];
 		}
@@ -20540,11 +20607,11 @@
 		if (!p.ghost) {
 			gather(p.ink, 0, () => {
 				for (let i = 0; i < 12; i++) {
-					const a = i / 12 * TAU, b = i % 3 ? .68 : .58;
+					const a = i / 12 * TAU$1, b = i % 3 ? .68 : .58;
 					brush([[sin$68(a) * r * b, -cos$45(a) * r * b], [sin$68(a) * r * .82, -cos$45(a) * r * .82]], i % 3 ? 2 : 3, p.ink, .9, .9, 1);
 				}
 			});
-			const a = v.clk * TAU;
+			const a = v.clk * TAU$1;
 			brush([[0, 0], [sin$68(a) * r * .74, -cos$45(a) * r * .74]], 4.2 * clamp$2((pu - .2) * 1.5, .22, 1), p.ink, 1, .4, 1);
 			const b = a / 12 + v.clk * 4;
 			brush([[0, 0], [sin$68(b) * r * .5, -cos$45(b) * r * .5]], 5.4 * clamp$2((pu - .2) * 1.5, .22, 1), p.ink, 1, .6, 1);
@@ -20972,7 +21039,7 @@
 			}
 		};
 		gather("#fff6ea", 1, () => each((x, y, r, i, q) => loop(Array.from({ length: 10 }, (_, j) => {
-			const a = j / 10 * TAU + i + sin$67(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
+			const a = j / 10 * TAU$1 + i + sin$67(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
 			return [x + cos$44(a) * r * k, y + sin$67(a) * r * k];
 		}), 0, 5.5, 4)));
 		if (!p.ghost) gather("#ffb7cf", 0, () => each((x, y, r, i) => {
@@ -21085,14 +21152,14 @@
 	}
 	/** A gear that moves once a second, and settles. */
 	function gear(x, y, r, n, t, dir, fill, lw) {
-		const a = dir * (Math.floor(t) + backOut$4(t % 1 * 4)) * TAU / n, P = [];
+		const a = dir * (Math.floor(t) + backOut$4(t % 1 * 4)) * TAU$1 / n, P = [];
 		for (let i = 0; i < n; i++) for (const [u, k] of [
 			[0, 1],
 			[.42, 1],
 			[.52, .78],
 			[.92, .78]
 		]) {
-			const g = a + (i + u) / n * TAU;
+			const g = a + (i + u) / n * TAU$1;
 			P.push([x + cos$44(g) * r * k, y + sin$67(g) * r * k]);
 		}
 		shard(P, fill, lw || 0);
@@ -21145,7 +21212,7 @@
 					const b = 30 + i * 47 % 230, a = sin$67(i * 12.9) * (edge$1(b) - 12);
 					if (b < neck(a) + 12) continue;
 					const k = .5 + .5 * sin$67(t * 4 + i * 2.1);
-					i % 3 ? dot(a, b, 1.6 + k * 1.4, 1.6 + k * 1.4) : star(a, b, 5 + k * 8, p.cloth2);
+					i % 3 ? dot(a, b, 1.6 + k * 1.4, 1.6 + k * 1.4) : star$1(a, b, 5 + k * 8, p.cloth2);
 				}
 			});
 		} else if (!p.ghost) checks(s);
@@ -21396,7 +21463,7 @@
 			[24, 80]
 		], p.cloth2, 4);
 	}
-	function star(x, y, r, col) {
+	function star$1(x, y, r, col) {
 		loop([
 			[
 				x,
@@ -21864,7 +21931,7 @@
 		dot(3, 0, 12.5, 12.5, p.gold, 4);
 		dot(3, 0, 8.6, 8.6, p.white);
 		if (!p.ghost) {
-			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU;
+			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$1;
 			brush([[3, 0], [3 + sin$67(a) * 7, -cos$44(a) * 7]], 3, p.ink, 1, .7, 1);
 		}
 		pop$1();
@@ -24232,7 +24299,7 @@
 		pop$1();
 	}
 	/** A goose. There are always two. honk opens the beak. */
-	function goose(p, pts, face, honk, z) {
+	function goose$1(p, pts, face, honk, z) {
 		const n = pts.length;
 		tube(pts.map((q, i) => [
 			q[0],
@@ -24298,7 +24365,7 @@
 			const T = (t - i * .5 + 2) % 8, k = T < 4.6 ? backOut$4(T * 2.2) : 1 - ease((T - 4.6) * 3);
 			if (k > .02) {
 				const x = i ? 36 : -30, q = sin$66(t * 2.3 + i * 2) * 5, look = v.gx + (i ? -.35 : .2) > 0 ? 1 : -1;
-				goose(p, [
+				goose$1(p, [
 					[x, -60],
 					[x - 6, -60 - 34 * k],
 					[x + 6 + q, -60 - 58 * k],
@@ -24414,7 +24481,7 @@
 		dot(-2, -42, 20, 20, p.ink);
 		dot(-3, -43, 16.5, 16.5, p.white);
 		if (!p.ghost) for (let i = 0; i < 2; i++) {
-			const a = (Math.floor(t) + backOut$4(t % 1 * 5)) * TAU / 60 * (i ? 1 : 5) + i;
+			const a = (Math.floor(t) + backOut$4(t % 1 * 5)) * TAU$1 / 60 * (i ? 1 : 5) + i;
 			brush([[-3, -43], [-3 + sin$66(a) * (i ? 13 : 8), -43 - cos$43(a) * (i ? 13 : 8)]], i ? 3 : 4.6, i ? p.spot : p.ink, 1, .7, 1);
 		}
 		pop$1();
@@ -25934,7 +26001,7 @@
 		setInk(old);
 		if (op > .02) for (const h of [-1, 1]) {
 			const k = clamp$2(op * 1.1 - (h > 0 ? .1 : 0), 0, 1.15), q = sin$64(t * 5 + h) * 5;
-			goose(p, [
+			goose$1(p, [
 				[h * 8, 40],
 				[h * 14, -60 * k],
 				[h * (22 + 50 * k), -70 - 60 * k],
@@ -26102,7 +26169,7 @@
 		if (o.part !== "front") {
 			if (s.guest > 0 && !p.ghost) {
 				const g = s.guest, k = clamp$2(g < 1.6 ? backOut$4(g * 2.2) : g < 2.9 ? 1 - (g - 1.6) * 5 : g < 4 ? backOut$4((g - 2.9) * 3) * .75 : .75 - (g - 4) * 5, 0, 1.15), q = sin$64(s.t * 2.6) * 6, x = 246 + v.x;
-				if (k > .02) goose(p, [
+				if (k > .02) goose$1(p, [
 					[x - 130, 20],
 					[x - 60, 40 - 70 * k],
 					[x + 10 + 30 * k, 50 - 130 * k],
@@ -26300,6 +26367,17 @@
 		});
 	}
 	portrait.live = true;
+	/** Where her head is now, in portrait units (x, y, s, a), for things worn on top such as the Christmas hat (MAX-141). */
+	portrait.head = () => {
+		if (!her$1) return null;
+		const h = headAt$1(her$1.S.v);
+		return {
+			x: -6 + h.x * SCALE,
+			y: -172 * SCALE + h.y * SCALE,
+			s: h.s * SCALE,
+			a: h.a
+		};
+	};
 	var encora = {
 		create,
 		MOODS: MOODS$1,
@@ -27227,6 +27305,17 @@
 				], Math.ceil(density(c) * 10) / 10, n, { ink: S.p.ink }, (q) => her.draw(q, at))) return;
 			}
 			her.draw(c, at);
+		};
+		/** Where the head is now, in portrait units (x, y, s, a), for things worn on top such as the Christmas hats (MAX-141). */
+		portrait.head = () => {
+			if (!her) return null;
+			const h = headAt(her.S);
+			return {
+				x: h.x * K,
+				y: -BUST * K + (D.foot || 0) + h.y * K,
+				s: h.s * K,
+				a: h.a
+			};
 		};
 		portrait.live = true;
 		const out = {
@@ -28183,7 +28272,7 @@
 	var curl = (x, y, r, a, dir, w, col, turns = .8) => {
 		const q = [];
 		for (let i = 0; i < 6; i++) {
-			const u = i / 5, g = a + dir * u * turns * TAU, R = r * (1 - u * .78);
+			const u = i / 5, g = a + dir * u * turns * TAU$1, R = r * (1 - u * .78);
 			q.push([x + cos$39(g) * R, y + sin$62(g) * R]);
 		}
 		brush(q, w, col, .2, .5, 3);
@@ -28200,7 +28289,7 @@
 		[166, 152],
 		[158, 190]
 	];
-	var BACK$4 = [
+	var BACK$5 = [
 		[170, -60],
 		[198, -4],
 		[204, 54],
@@ -28238,7 +28327,7 @@
 			]
 		},
 		{
-			pts: BACK$4,
+			pts: BACK$5,
 			w: [
 				36,
 				40,
@@ -28248,7 +28337,7 @@
 			]
 		},
 		{
-			pts: flip(BACK$4),
+			pts: flip(BACK$5),
 			w: [
 				36,
 				40,
@@ -28394,7 +28483,7 @@
 			f(x * h + (b1.x * .35 + b2.x * .3) * l + w, (y + 40) * h - 40 + (b1.y * .35 + b2.y * .3) * l, r, i);
 		});
 		gather(p.hair, 1, () => each((x, y, r) => loop(Array.from({ length: 8 }, (_, j) => {
-			const a = j / 8 * TAU;
+			const a = j / 8 * TAU$1;
 			return [x + cos$38(a) * r, y + sin$61(a) * r * .96];
 		}), 0, 6, r > 99 ? 4 : 3)));
 		const in2 = (i) => i === 11, ang = (x, y) => Math.atan2(y + 40, x), dir = (x) => x < 0 ? -1 : 1;
@@ -28488,7 +28577,7 @@
 			pop$1();
 		}
 		for (let i = 0; i < 5; i++) {
-			push(0, 0, i * TAU / 5 + .3);
+			push(0, 0, i * TAU$1 / 5 + .3);
 			loop([
 				[-5, -4],
 				[-27, -32],
@@ -30969,7 +31058,7 @@
 	}
 	// src/art/cast/max/figure.js
 	var { sin: sin$57, cos: cos$36, abs: abs$47, max: max$41, min: min$39 } = Math;
-	var BACK$3 = [
+	var BACK$4 = [
 		[
 			-84,
 			34,
@@ -31027,7 +31116,7 @@
 			22
 		]
 	];
-	var FRONT$2 = [
+	var FRONT$3 = [
 		[
 			-78,
 			-90,
@@ -31627,7 +31716,7 @@
 			fat: 1.16
 		}, held = v.prop > .5 ? () => spatula(s) : null;
 		frame(m, b);
-		spikes(s, BACK$3);
+		spikes(s, BACK$4);
 		unframe();
 		torso$19(s);
 		for (const A of [AL, AR]) if (A.over) {
@@ -31644,7 +31733,7 @@
 		ear$6(s, 1);
 		faceShape$14(s);
 		features$19(s);
-		spikes(s, FRONT$2, 1);
+		spikes(s, FRONT$3, 1);
 		hat$1(s);
 		brow$13(s, -1);
 		brow$13(s, 1);
@@ -43546,7 +43635,7 @@
 		let g = 77;
 		const rn = () => (g = g * 16807 % 0x7fffffff) / 0x7fffffff;
 		for (let i = 0; i < 30; i++) {
-			const a = rn() * TAU, r = sqrt$6(rn()) * 138;
+			const a = rn() * TAU$1, r = sqrt$6(rn()) * 138;
 			STARS.push([
 				cos$22(a) * r,
 				18 + sin$31(a) * r,
@@ -43560,7 +43649,7 @@
 	function contour$5(v) {
 		const J = v.jaw, k = v.cheek * 16 + max$22(0, v.mw - 1) * 6, q = [];
 		for (let i = 0; i < 18; i++) {
-			const a = -PI$4 / 2 + i / 18 * TAU, x = cos$22(a), y = sin$31(a), lo = max$22(0, y), side = abs$27(x) * max$22(0, .6 - abs$27(y - .25));
+			const a = -PI$4 / 2 + i / 18 * TAU$1, x = cos$22(a), y = sin$31(a), lo = max$22(0, y), side = abs$27(x) * max$22(0, .6 - abs$27(y - .25));
 			q.push([x * (150 + k * side * 1.6) * v.fw, 18 + y * 150 + lo * lo * J * 60]);
 		}
 		return q;
@@ -43826,7 +43915,7 @@
 				for (let i = 0; i < 5; i++) {
 					const q = [];
 					for (let j = 0; j < 10; j++) {
-						const u = j / 9, g = i * TAU / 5 + u * 5, r = 6 + u * (w + o) * .6;
+						const u = j / 9, g = i * TAU$1 / 5 + u * 5, r = 6 + u * (w + o) * .6;
 						q.push([cos$22(g) * r, sin$31(g) * r * .75]);
 					}
 					brush(q, 16 * k, [
@@ -43878,7 +43967,7 @@
 		push(X, Y + 2, a, 1, 1 - k * .5);
 		fade(.18, () => dot(0, 0, r, r, "#e8f6ff"));
 		tube(Array.from({ length: 17 }, (_, i) => {
-			const g = i / 16 * TAU;
+			const g = i / 16 * TAU$1;
 			return [
 				cos$22(g) * r,
 				sin$31(g) * r,
@@ -43973,7 +44062,7 @@
 		BANDS.forEach((b, i) => tube(arc(-18 + i * 12, 6.5), p[b], 0, 5));
 		brush(arc(-20, 3).map(([x, y]) => [x, y - 6]), 4, "#fff", .2, .2, 4);
 		for (let i = 0; i < 7; i++) {
-			const g = (ph + i * TAU / 7) % TAU;
+			const g = (ph + i * TAU$1 / 7) % TAU$1;
 			if (g < PI$4 === back) continue;
 			const [x, y] = ringAt(g, (i % 3 - 1) * 12), r = 5 + i % 3 * 3;
 			if (i % 2) starShape(x, y, r * 1.5, "#fff", 0, t * 3 + i, .35);
@@ -44886,7 +44975,7 @@
 		];
 	}
 	/** The set: a cloud of curls, every one of them pinned. back = the part behind the face. */
-	var BACK$2 = [
+	var BACK$3 = [
 		[
 			-118,
 			-20,
@@ -44943,7 +45032,7 @@
 			52
 		]
 	];
-	var FRONT$1 = [
+	var FRONT$2 = [
 		[
 			-84,
 			-100,
@@ -44981,7 +45070,7 @@
 		]
 	];
 	function hair$2(s, back) {
-		const { v, p, t, b1, b2 } = s, e = v.hair, L = back ? BACK$2 : FRONT$1, each = (f) => L.forEach(([x, y, r], i) => {
+		const { v, p, t, b1, b2 } = s, e = v.hair, L = back ? BACK$3 : FRONT$2, each = (f) => L.forEach(([x, y, r], i) => {
 			const k = (y + 150) / 250;
 			f(x + (b1.x * .18 + b2.x * .12) * (1 - k) + (x > 0 ? 1 : -1) * e * 14 * (1 - k), y - e * 26 * (1 - k) + b1.y * .15 * (1 - k), r * (1 + e * .08), i);
 		});
@@ -45195,7 +45284,7 @@
 			push(q * 48 * v.fw + T * 22, y, q * k * .05);
 			fade(.22, () => dot(0, 0, 46, 44, p.lens));
 			tube(Array.from({ length: 19 }, (_, i) => {
-				const g = i / 18 * TAU;
+				const g = i / 18 * TAU$1;
 				return [
 					cos$20(g) * 46,
 					sin$28(g) * 44,
@@ -47157,7 +47246,7 @@
 		push(X, Y, 0, es, es);
 		fade(.3, () => dot(0, 0, 34, 40 * max$16(.4, min$17(e, 1.2)), c));
 		if (v.load > .4) for (let i = 0; i < 8; i++) {
-			const g = i / 8 * TAU + t * 6;
+			const g = i / 8 * TAU$1 + t * 6;
 			fade((i + 1) / 8, () => dot(cos$16(g) * 18, sin$22(g) * 18, 5, 5, c));
 		}
 		else if (v.heart > .3) heart$1(0, 2, 2.2 + .2 * sin$22(t * 10), p.heart, 0);
@@ -52062,7 +52151,7 @@
 		48,
 		30
 	];
-	var FRONT = [
+	var FRONT$1 = [
 		[-112, 70],
 		[-132, 170],
 		[-142, 270],
@@ -52086,7 +52175,7 @@
 			w: SW
 		},
 		{
-			pts: FRONT,
+			pts: FRONT$1,
 			w: FW,
 			front: 1
 		}
@@ -69179,7 +69268,27 @@
 		Object.keys(S).forEach((k) => {
 			S[k].name = k;
 		});
-		const songFor = (name, o) => name === "boss" ? bossSong(typeof (o && o.world) === "number" ? WORLDS[o.world] : o && o.world || "inferno") : S[name];
+		let xmasTitle = null;
+		const xmas = () => xmasTitle || (xmasTitle = Object.assign({}, S.title, { parts: S.title.parts.concat([{
+			d: "tamb",
+			lo: .2,
+			v: 1.1,
+			on: {
+				I: "................|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.",
+				B: "x...x...x...x...",
+				"*": "X.x.x.x.X.x.x.x."
+			}
+		}, {
+			i: "bell",
+			lo: .2,
+			v: .5,
+			on: {
+				C: "4b5 4b5 8b5|4b5 4b5 8b5|16.|16.|4b5 4b5 8b5|4b5 4b5 8b5|16.|16.",
+				"*": null
+			}
+		}]) }));
+		const seasonal = (name) => name === "title" && !!(MAX.season && MAX.season.on);
+		const songFor = (name, o) => name === "boss" ? bossSong(typeof (o && o.world) === "number" ? WORLDS[o.world] : o && o.world || "inferno") : seasonal(name) ? xmas() : S[name];
 		const FILL = {
 			16: {
 				snare: [
@@ -70662,7 +70771,7 @@
 			const names = [t === "boss" ? "boss" : t, ...next], key = names.join() + w;
 			if (key === planKey) return;
 			planKey = key;
-			plan(names.map((n) => n === "boss" ? bossSong(w) : S[n]));
+			plan(names.map((n) => n === "boss" ? bossSong(w) : songFor(n)));
 		}
 		function subscribe() {
 			if (subbed || typeof MAX.on !== "function") return;
@@ -70742,7 +70851,7 @@
 			on("star", (d) => st("star", { n: d.n || d.i || 1 }));
 		}
 		if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", subscribe);
-		plan([S.title]);
+		plan([songFor("title")]);
 	})();
 	// src/sim/mods.js
 	(function() {
@@ -80365,6 +80474,7 @@
 				if (wipe.t >= 1) wipe = null;
 			}
 			if (ui.screen === "title" && !talking()) {
+				if (MAX.xmas) MAX.xmas.update();
 				if ((idle += dt) > 25 && !wipe) {
 					idle = 0;
 					startDemo();
@@ -81299,12 +81409,14 @@
 		}
 		SCREENS.title = (c) => {
 			rays(c, "#ff4f6d", "#ff6f5a", 580, 400);
-			const t = ui.t;
+			const t = ui.t, X = MAX.xmas;
+			if (X) X.snow(c, "back");
 			FLOATERS.forEach((f, i) => {
 				const a = i / FLOATERS.length * TAU + t * .1, x = 580 + Math.cos(a) * 505, y = 418 + Math.sin(a) * 352;
 				at(c, x, y, Math.sin(t + i) * .3, 1, () => food(c, f, 0, 0, 112));
 			});
 			logo(c, 580, 380, Math.max(.01, backOut(ui.age / .5)));
+			if (X) X.snow(c, "bank");
 			at(c, 190, 884, 0, 1.75, () => MAX.drawChef(c, 0, {
 				t,
 				id: 0,
@@ -81320,6 +81432,10 @@
 				act: 0,
 				max: true
 			}));
+			if (X) {
+				X.snow(c, "front");
+				X.sticker(c, 330, 112);
+			}
 			const x = 1330, n = MAX.progress.total(), eu = MAX.progress.endlessUnlocked();
 			button(c, "play", n ? "CONTINUE" : "PLAY", x, 200, 400, 122, C.pink, {
 				first: ui.data.from !== "oms",
@@ -82734,10 +82850,13 @@
 		function body(c, K, calm) {
 			const t = calm ? 0 : T, ph = T * 2 % 1, pulse = calm ? 0 : Math.pow(1 - ph, 3), { C, txt, at } = K;
 			K.rays(c, "#ff4f6d", "#ff6f5a", 800, 430);
+			const X = MAX.xmas;
+			if (X) X.snow(c, "back", t);
 			FLOATERS.forEach((f, i) => {
 				const a = i / FLOATERS.length * TAU + t * .22, x = 800 + Math.cos(a) * 690, y = 450 + Math.sin(a) * 372;
 				at(c, x, y, Math.sin(t * 1.3 + i) * .35, 1, () => K.food(c, f, 0, 0, 118));
 			});
+			if (X) X.snow(c, "bank");
 			for (const [x, id] of [[150, 0], [1450, 1]]) at(c, x, 888, 0, 1.55, () => MAX.drawChef(c, id, {
 				t: T + id,
 				id,
@@ -82748,6 +82867,7 @@
 			}));
 			const land = calm ? 1 : .9 + .1 * Math.min(1, K.backOut(Math.min(1, T / .45)));
 			K.logo(c, 800, 335, .84 * land * (1 + pulse * .02));
+			if (X) X.snow(c, "front", t);
 			at(c, 800, 668, calm ? 0 : Math.sin(T * 3) * .012, 1 + pulse * .07 + (calm ? 0 : Math.sin(T * 6) * .015), () => {
 				txt(c, "PRESS ANYTHING TO COOK", 0, 7, 74, {
 					fill: "#2b1030",
@@ -84699,6 +84819,7 @@
 				c.translate(-px, -py);
 			};
 			if (r.o.bg) background(c);
+			if (r.o.weather) r.o.weather(c);
 			c.save();
 			c.beginPath();
 			c.rect(0, 0, W, r.goal ? H : PANEL.y + 91);
@@ -86302,7 +86423,7 @@
 		age: 0,
 		life: life || 1.1
 	});
-	var at$3 = (g, t, fn) => g.script.push({
+	var at$4 = (g, t, fn) => g.script.push({
 		t: g.t + t,
 		fn
 	});
@@ -86414,7 +86535,7 @@
 		g.script = [];
 		if (!h) {
 			face$1(g, "mindblown", { antic: .05 });
-			at$3(g, 1.15, () => {
+			at$4(g, 1.15, () => {
 				face$1(g, "soot");
 				say$2(g, "both");
 			});
@@ -86422,13 +86543,13 @@
 			takeSauce(g, 2.9);
 		} else if (h.who === 0) {
 			face$1(g, "mindblown", { antic: .05 });
-			at$3(g, 1.2, () => face$1(g, "soot"));
-			at$3(g, 1.75, () => say$2(g, "sheBurns"));
+			at$4(g, 1.2, () => face$1(g, "soot"));
+			at$4(g, 1.75, () => say$2(g, "sheBurns"));
 			takeSauce(g, 3.2);
 		} else {
 			face$1(g, "scandal", { antic: .05 });
 			hurtYou(g, .5);
-			at$3(g, 1.1, () => {
+			at$4(g, 1.1, () => {
 				face$1(g, "laugh");
 				say$2(g, "youBurn");
 				sound.laugh();
@@ -86438,7 +86559,7 @@
 				"dizzy",
 				"passout"
 			]);
-			at$3(g, 2.7, () => {
+			at$4(g, 2.7, () => {
 				face$1(g, gag);
 				if (gag !== "wink") {
 					kick(g, 12);
@@ -86472,7 +86593,7 @@
 			word(g, "SHE HELD", "gold", 150, 1);
 			if (g.gag === "geese") {
 				face$1(g, "thrilled", { antic: .2 });
-				at$3(g, .5, () => {
+				at$4(g, .5, () => {
 					g.fly.forEach((f, i) => {
 						f.eat = 0;
 						f.d = i * .2;
@@ -86482,7 +86603,7 @@
 					});
 					sound.honk();
 				});
-				at$3(g, 1.02, () => {
+				at$4(g, 1.02, () => {
 					g.fly = [];
 					kick(g, 14);
 					sound.chomp();
@@ -86490,31 +86611,31 @@
 					face$1(g, "deadpan");
 					word(g, "HONK", "hairH", 170, 1);
 				});
-				at$3(g, 1.75, () => say$2(g, "geese"));
-				at$3(g, 2.5, () => face$1(g, "rage"));
-				at$3(g, 3.5, () => face$1(g, "cry"));
+				at$4(g, 1.75, () => say$2(g, "geese"));
+				at$4(g, 2.5, () => face$1(g, "rage"));
+				at$4(g, 3.5, () => face$1(g, "cry"));
 				end(g, 4.6);
 				return;
 			}
 			if (g.gag === "specs") {
 				face$1(g, "bite", { antic: .2 });
-				at$3(g, .4, () => g.fly.forEach((f, i) => {
+				at$4(g, .4, () => g.fly.forEach((f, i) => {
 					f.eat = 0;
 					f.d = i * .12;
 					f.sx = f.x1;
 					f.sy = f.y1;
 					f.to = "eyes";
 				}));
-				at$3(g, .82, () => {
+				at$4(g, .82, () => {
 					g.fly = [];
 					g.specs = 2.1;
 					kick(g, 16);
 					sound.chomp();
 					face$1(g, "deadpan", { antic: .02 });
 				});
-				at$3(g, 1.5, () => say$2(g, "specs"));
+				at$4(g, 1.5, () => say$2(g, "specs"));
 				hurtYou(g, 2, true);
-				at$3(g, 3, () => {
+				at$4(g, 3, () => {
 					face$1(g, "tongue");
 					sound.gulp();
 				});
@@ -86522,13 +86643,13 @@
 				return;
 			}
 			face$1(g, "bite", { antic: .2 });
-			at$3(g, .35, () => g.fly.forEach((f, i) => {
+			at$4(g, .35, () => g.fly.forEach((f, i) => {
 				f.eat = 0;
 				f.d = i * .16;
 				f.sx = f.x1;
 				f.sy = f.y1;
 			}));
-			at$3(g, .82, () => {
+			at$4(g, .82, () => {
 				face$1(g, "smug", {
 					mod: {
 						cheek: 1.6,
@@ -86540,14 +86661,14 @@
 				sound.chomp();
 				g.fly = [];
 			});
-			at$3(g, 1.02, () => {
+			at$4(g, 1.02, () => {
 				jolt(g, { cheek: 9 });
 				sound.chomp();
 			});
-			at$3(g, 1.55, () => face$1(g, "bliss"));
-			at$3(g, 1.7, () => say$2(g, "sheWins"));
+			at$4(g, 1.55, () => face$1(g, "bliss"));
+			at$4(g, 1.7, () => say$2(g, "sheWins"));
 			hurtYou(g, 2.4, true);
-			at$3(g, 3.1, () => face$1(g, "kiss"));
+			at$4(g, 3.1, () => face$1(g, "kiss"));
 			end(g, 4.5);
 		} else {
 			g.lost = 0;
@@ -86555,12 +86676,12 @@
 			g.why = "SHE PULLED TOO SOON, AND YOU HELD ON. WELL DONE";
 			word(g, "YOU HELD", "lidH", 150, 1);
 			face$1(g, "scandal");
-			at$3(g, .95, () => {
+			at$4(g, .95, () => {
 				face$1(g, "cry");
 				say$2(g, "youWin");
 				sound.sad();
 			});
-			at$3(g, 2.3, () => {
+			at$4(g, 2.3, () => {
 				face$1(g, "rage");
 				kick(g, 14);
 			});
@@ -86568,7 +86689,7 @@
 		}
 	}
 	function hurtYou(g, t, soft) {
-		at$3(g, t, () => {
+		at$4(g, t, () => {
 			g.nerve--;
 			g.nerveAge = 0;
 			if (!soft) for (let i = 0; i < 6; i++) g.splat.push({
@@ -86584,10 +86705,10 @@
 	}
 	function takeSauce(g, t) {
 		if (g.sauce >= g.top) {
-			at$3(g, t, () => over(g, true));
+			at$4(g, t, () => over(g, true));
 			return;
 		}
-		at$3(g, t, () => {
+		at$4(g, t, () => {
 			face$1(g, "chug");
 			say$2(g, "chug", {
 				life: 1.5,
@@ -86595,14 +86716,14 @@
 			});
 			sound.gulp();
 		});
-		for (let i = 1; i < 5; i++) at$3(g, t + .25 * i, () => {
+		for (let i = 1; i < 5; i++) at$4(g, t + .25 * i, () => {
 			jolt(g, {
 				sq: i % 2 ? 2.6 : -2.4,
 				cheek: 8
 			});
 			sound.gulp();
 		});
-		at$3(g, t + 1.25, () => {
+		at$4(g, t + 1.25, () => {
 			g.sauce++;
 			g.sauceAge = 0;
 			g.flash = .6;
@@ -86619,10 +86740,10 @@
 			sound.up(g.sauce);
 			if (g.sauce > 4) sound.honk();
 		});
-		at$3(g, t + 1.75, () => say$2(g, LINES$2.level[g.sauce]));
+		at$4(g, t + 1.75, () => say$2(g, LINES$2.level[g.sauce]));
 		end(g, t + 3.6);
 	}
-	var end = (g, t) => at$3(g, t, () => {
+	var end = (g, t) => at$4(g, t, () => {
 		if (g.nerve <= 0) over(g, false);
 		else newRound(g);
 	});
@@ -86637,7 +86758,7 @@
 		if (won) {
 			g.wins++;
 			face$1(g, "dizzy");
-			at$3(g, 1, () => {
+			at$4(g, 1, () => {
 				face$1(g, "passout");
 				say$2(g, "overWin", { life: 5 });
 			});
@@ -86646,7 +86767,7 @@
 			face$1(g, "thrilled");
 			say$2(g, "overLose", { life: 5 });
 			word(g, "SHE WINS", "spot", 200, 9);
-			at$3(g, 2.4, () => face$1(g, "dare"));
+			at$4(g, 2.4, () => face$1(g, "dare"));
 		}
 		if (g.done) g.done({
 			won,
@@ -86675,7 +86796,7 @@
 						.72,
 						1.4,
 						1.62
-					]) at$3(g, d, () => {
+					]) at$4(g, d, () => {
 						kick(g, 9);
 						sound.knock();
 						jolt(g, { sq: -3 });
@@ -86708,7 +86829,7 @@
 			if (c === "bluff") {
 				face$1(g, "reach");
 				say$2(g, "bluff");
-				at$3(g, 1, () => face$1(g, "smug"));
+				at$4(g, 1, () => face$1(g, "smug"));
 				g.next = 2.1;
 			}
 			if (c === "blow") {
@@ -86717,7 +86838,7 @@
 					lowR: 0,
 					gy: .9
 				} });
-				for (const d of [.4, .75]) at$3(g, d, () => {
+				for (const d of [.4, .75]) at$4(g, d, () => {
 					g.fireAt -= .55;
 					jolt(g, {
 						lp: 12,
@@ -86727,8 +86848,8 @@
 					kick(g, 5);
 					sound.blow();
 				});
-				at$3(g, .85, () => say$2(g, "blow"));
-				at$3(g, 1.6, () => face$1(g, "innocent"));
+				at$4(g, .85, () => say$2(g, "blow"));
+				at$4(g, 1.6, () => face$1(g, "innocent"));
 				g.next = 3;
 			}
 			if (c === "gravy") {
@@ -86745,7 +86866,7 @@
 				kick(g, 14);
 				say$2(g, "fake");
 				sound.hurt();
-				at$3(g, 1, () => face$1(g, "smug"));
+				at$4(g, 1, () => face$1(g, "smug"));
 				g.next = 2.2;
 			}
 			return;
@@ -87093,7 +87214,7 @@
 			y1: 760
 		});
 		face$1(g, "laugh");
-		at$3(g, .6, () => {
+		at$4(g, .6, () => {
 			g.fly.forEach((f, i) => {
 				f.eat = 0;
 				f.d = i * .16;
@@ -87101,12 +87222,12 @@
 				f.sy = f.y1;
 			});
 		});
-		at$3(g, 1.05, () => {
+		at$4(g, 1.05, () => {
 			face$1(g, "bliss");
 			g.fly = [];
 			sound.chomp();
 		});
-		at$3(g, 1.5, () => say$2(g, "sheWins"));
+		at$4(g, 1.5, () => say$2(g, "sheWins"));
 		hurtYou(g, 2.2, true);
 		end(g, 4);
 	}
@@ -87622,7 +87743,7 @@
 		if (say) pill(c, say, 866, p);
 	}
 	// src/ui/encora/kitchen.js
-	var MAX$3 = window.MAX, ui$3 = MAX$3.ui, K$4 = ui$3.kit, { OUT: OUT$7, C: C$2, BODY, clamp, backOut: backOut$3, reduced: reduced$1, txt: txt$2, wrap, measure, rr: rr$1, at: at$2, icon } = K$4;
+	var MAX$4 = window.MAX, ui$4 = MAX$4.ui, K$5 = ui$4.kit, { OUT: OUT$10, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$3, icon } = K$5;
 	/** Her card, in 1600x900 units. The combo badge ends at y 450; the pause button starts at y 846. */
 	var CARD = {
 		x: 1446,
@@ -87634,13 +87755,13 @@
 	var ZOOM = .4;
 	var FPS = 15;
 	var GAP$2 = 24;
-	var on = () => MAX$3.save.get("settings").encora !== false;
-	var wanted = () => on() && !MAX$3.headless && !!MAX$3.story && (K$4.bot() || ui$3.demo || MAX$3.story.around("encora"));
+	var on = () => MAX$4.save.get("settings").encora !== false;
+	var wanted = () => on() && !MAX$4.headless && !!MAX$4.story && (K$5.bot() || ui$4.demo || MAX$4.story.around("encora"));
 	var live = () => {
-		const g = MAX$3.game;
-		return wanted() && !!g && !!g.level && (g.mode === "play" || g.mode === "pause") && !ui$3.screen;
+		const g = MAX$4.game;
+		return wanted() && !!g && !!g.level && (g.mode === "play" || g.mode === "pause") && !ui$4.screen;
 	};
-	var daresOk = () => !K$4.bot() && !ui$3.demo || !!MAX$3.encora.botDares;
+	var daresOk = () => !K$5.bot() && !ui$4.demo || !!MAX$4.encora.botDares;
 	var skip = 0;
 	var cam = 0;
 	var S = null;
@@ -87667,27 +87788,27 @@
 			hold: 1.2
 		});
 	}
-	var line$1 = (ev) => MAX$3.save.get("settings").barks !== false && MAX$3.story ? MAX$3.story.lineOf("encora", ev) : null;
-	for (const ev of EVENTS) MAX$3.on(ev, (d) => {
+	var line$2 = (ev) => MAX$4.save.get("settings").barks !== false && MAX$4.story ? MAX$4.story.lineOf("encora", ev) : null;
+	for (const ev of EVENTS) MAX$4.on(ev, (d) => {
 		if (!wanted()) return;
 		const want = her().on(ev, d || {});
-		if (want && live()) talk$1(line$1(want));
+		if (want && live()) talk$1(line$2(want));
 	});
-	MAX$3.on("shiftstart", () => {
+	MAX$4.on("shiftstart", () => {
 		say$1 = null;
 		dare = null;
 		cool = 12;
 		dares = 0;
 	});
-	MAX$3.on("shiftend", () => {
+	MAX$4.on("shiftend", () => {
 		dare = null;
 	});
-	MAX$3.on("cookstage", (d) => {
-		const g = MAX$3.game;
-		if (!d || d.stage !== "max" || dare || cool > 0 || !live() || !daresOk() || g.maxT > 0 || g.over || !(g.timeLeft > 10 || g.endless || MAX$3.sim.noClock())) return;
+	MAX$4.on("cookstage", (d) => {
+		const g = MAX$4.game;
+		if (!d || d.stage !== "max" || dare || cool > 0 || !live() || !daresOk() || g.maxT > 0 || g.over || !(g.timeLeft > 10 || g.endless || MAX$4.sim.noClock())) return;
 		if (Math.random() > (dares ? .3 + her().sauce * .08 : .65)) return;
 		const st = g.stations.find((s) => s.x === d.x && s.y === d.y);
-		if (!st || !MAX$3.sim.dare(st)) return;
+		if (!st || !MAX$4.sim.dare(st)) return;
 		dare = {
 			st,
 			f: st.item,
@@ -87696,40 +87817,40 @@
 		dares++;
 		cool = GAP$2;
 		her().react("dare");
-		talk$1(line$1("dare") || "One more second...", null, { whisper: true });
+		talk$1(line$2("dare") || "One more second...", null, { whisper: true });
 		try {
-			MAX$3.audio.sfx("ready");
+			MAX$4.audio.sfx("ready");
 		} catch (e) {}
 	});
-	MAX$3.on("maxstart", () => {
+	MAX$4.on("maxstart", () => {
 		if (dare) {
-			MAX$3.sim.dare(dare.st, false);
+			MAX$4.sim.dare(dare.st, false);
 			dare = null;
 		}
 	});
-	MAX$3.on("pull", (d) => {
+	MAX$4.on("pull", (d) => {
 		if (!d || !d.dare || !dare) return;
 		const won = d.dared;
 		dare = null;
 		if (!live()) return;
 		her().react(won ? "dareWon" : "dareSafe");
-		talk$1(line$1(won ? "dare_won" : "dare_safe"));
+		talk$1(line$2(won ? "dare_won" : "dare_safe"));
 		if (won) {
-			MAX$3.fx.text("ONE MORE SECOND! x2", d.x, d.y - 40, {
+			MAX$4.fx.text("ONE MORE SECOND! x2", d.x, d.y - 40, {
 				size: 44,
-				color: C$2.yellow,
+				color: C$3.yellow,
 				life: 1.6
 			});
-			MAX$3.fx.burst("confetti", d.x, d.y, { n: 24 });
+			MAX$4.fx.burst("confetti", d.x, d.y, { n: 24 });
 		}
 	});
-	MAX$3.on("burnt", (d) => {
+	MAX$4.on("burnt", (d) => {
 		if (!d || !d.dare) return;
 		dare = null;
 		if (!live()) return;
 		her().react("dareBurnt");
-		talk$1(line$1("dare_burnt"));
-		MAX$3.fx.text(MAX$3.game.diff && MAX$3.game.diff.noLose ? "CHARRED! NO FIRE ON CHILL" : "TOO LONG! IT BURNED", d.x, d.y - 40, {
+		talk$1(line$2("dare_burnt"));
+		MAX$4.fx.text(MAX$4.game.diff && MAX$4.game.diff.noLose ? "CHARRED! NO FIRE ON CHILL" : "TOO LONG! IT BURNED", d.x, d.y - 40, {
 			size: 32,
 			color: "#fff",
 			life: 1.6
@@ -87739,10 +87860,10 @@
 	function dareTell() {
 		const f = dare && dare.f;
 		if (!f) return 0;
-		const { WIN, DARE_P } = MAX$3.sim;
+		const { WIN, DARE_P } = MAX$4.sim;
 		return f.p >= DARE_P ? 1 : .45 * clamp((f.p - WIN.max) / (DARE_P - WIN.max), 0, 1);
 	}
-	function update(dt, g) {
+	function update$1(dt, g) {
 		const s = her();
 		cool -= dt;
 		if (dare && (dare.st.item !== dare.f || dare.f.burnt)) dare = null;
@@ -87750,7 +87871,7 @@
 		if (say$1 && (say$1.t += dt) > say$1.life) say$1 = null;
 		const lips = say$1 && say$1.t * 24 < say$1.text.length ? Math.max(0, Math.sin(say$1.t * 24)) * .8 : 0;
 		const want = s.update(dt, g, dare ? { tell: dareTell() } : null, lips);
-		if (want) talk$1(line$1(want));
+		if (want) talk$1(line$2(want));
 	}
 	/** Draws her picture into a small canvas FPS times a second, at the screen's own resolution, so the HUD only copies it. */
 	function picture(z) {
@@ -87776,7 +87897,7 @@
 		c.beginPath();
 		const cx = CARD.w / 2, cy = 150;
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * Math.PI * 2 + (reduced$1() ? 0 : s.t * .15), r = 420;
+			const a = i / 12 * Math.PI * 2 + (reduced$2() ? 0 : s.t * .15), r = 420;
 			c.moveTo(cx, cy);
 			c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
 			c.lineTo(cx + Math.cos(a + .26) * r, cy + Math.sin(a + .26) * r);
@@ -87795,6 +87916,12 @@
 			floor: 172,
 			ghost: 0
 		});
+		if (MAX$4.xmas && MAX$4.xmas.on) MAX$4.xmas.hatAt(c, "encora", {
+			x: hd.x * ZOOM,
+			y: (hd.y - 172) * ZOOM,
+			s: hd.s * ZOOM,
+			a: hd.a
+		}, s.t);
 		c.restore();
 		for (let i = 0; i < 5; i++) {
 			const on = s.sauce > i, x = 18 + i * 15;
@@ -87806,11 +87933,11 @@
 			c.fillStyle = on ? p.hairM : "rgba(255,243,226,.45)";
 			c.fill();
 			c.lineWidth = 2.5;
-			c.strokeStyle = OUT$7;
+			c.strokeStyle = OUT$10;
 			c.stroke();
 		}
 		c.lineWidth = 6;
-		c.strokeStyle = OUT$7;
+		c.strokeStyle = OUT$10;
 		clip();
 		c.stroke();
 		c.lineWidth = 3;
@@ -87819,7 +87946,7 @@
 		c.roundRect(9, 9, CARD.w - 18, ih - 18, 13);
 		c.stroke();
 	}
-	var shelfN = () => new Set(MAX$3.game && MAX$3.game.upgrades || []).size;
+	var shelfN = () => new Set(MAX$4.game && MAX$4.game.upgrades || []).size;
 	function bubble$1(c) {
 		if (!say$1) return;
 		const room = CARD.w - 14, x = CARD.x + CARD.w / 2;
@@ -87829,7 +87956,7 @@
 			ln = wrap(c, say$1.text, z, room - 18, true);
 		}
 		const bh = ln.length * z * 1.12 + 18, y = CARD.y + 34, a = Math.max(.01, backOut$3(say$1.t / .22) * clamp((say$1.life - say$1.t) / .15, 0, 1)), fill = say$1.whisper ? "#ffd1ea" : "#fff";
-		at$2(c, x, y + bh, 0, a, () => {
+		at$3(c, x, y + bh, 0, a, () => {
 			c.translate(-x, -y - bh);
 			const tail = () => {
 				c.beginPath();
@@ -87841,15 +87968,15 @@
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 8;
-			c.strokeStyle = OUT$7;
+			c.strokeStyle = OUT$10;
 			c.stroke();
 			rr$1(c, CARD.x + 7, y, room, bh, 16, fill, 5);
 			tail();
 			c.fillStyle = fill;
 			c.fill();
-			ln.forEach((s, i) => txt$2(c, s, x, y + bh / 2 + (i - (ln.length - 1) / 2) * z * 1.12 + 1, z, {
+			ln.forEach((s, i) => txt$3(c, s, x, y + bh / 2 + (i - (ln.length - 1) / 2) * z * 1.12 + 1, z, {
 				body: true,
-				fill: say$1.whisper ? "#8a1452" : OUT$7,
+				fill: say$1.whisper ? "#8a1452" : OUT$10,
 				lw: 0
 			}));
 		});
@@ -87858,7 +87985,7 @@
 	function dareSign(c) {
 		if (!dare) return;
 		const st = dare.st, tell = dareTell(), ripe = tell >= 1, y = st.y + 70 > 860 ? st.y - 112 : st.y + 70, x = clamp(st.x, 280, 1320), k = backOut$3(Math.min(1, dare.t / .3));
-		at$2(c, x, y, 0, Math.max(.01, k * .5), () => eyeMeter(c, 0, 0, ripe ? 1 : 0, ui$3.t, ripe ? {
+		at$3(c, x, y, 0, Math.max(.01, k * .5), () => eyeMeter(c, 0, 0, ripe ? 1 : 0, ui$4.t, ripe ? {
 			top: "TINY PUPILS!",
 			bot: "GRAB IT! x2"
 		} : {
@@ -87872,14 +87999,14 @@
 			last = -1;
 			return;
 		}
-		const dt = last < 0 ? 0 : clamp(ui$3.t - last, 0, .1);
-		last = ui$3.t;
-		if (g.mode === "play" && !g.frozen) update(dt, g);
+		const dt = last < 0 ? 0 : clamp(ui$4.t - last, 0, .1);
+		last = ui$4.t;
+		if (g.mode === "play" && !g.frozen) update$1(dt, g);
 		const m = c.getTransform(), z = Math.min(2, Math.hypot(m.a, m.b) || 1);
 		skip++;
-		if (picT < 0 || ui$3.t - picT >= 1 / FPS && skip > 1 || ui$3.t < picT || z !== picZ) {
+		if (picT < 0 || ui$4.t - picT >= 1 / FPS && skip > 1 || ui$4.t < picT || z !== picZ) {
 			picture(z);
-			picT = ui$3.t;
+			picT = ui$4.t;
 			picZ = z;
 			skip = 0;
 		}
@@ -87890,15 +88017,15 @@
 	/** The owned upgrades, on a shelf under her. True when she drew them (so ui.js does not). */
 	function shelf(c, g) {
 		if (!live()) return false;
-		const ids = [...new Set(g.upgrades || [])].filter((id) => MAX$3.UPGRADES[id]);
+		const ids = [...new Set(g.upgrades || [])].filter((id) => MAX$4.UPGRADES[id]);
 		if (!ids.length) return true;
 		const y = CARD.y + CARD.h - SHELF / 2 - 2, n = ids.length > 4 ? 3 : ids.length;
 		rr$1(c, CARD.x + 4, y - SHELF / 2 + 2, CARD.w - 8, SHELF - 4, 14, "rgba(43,16,48,.82)");
-		ids.slice(0, n).forEach((id, i) => icon(c, MAX$3.UPGRADES[id].icon, CARD.x + 26 + i * 34, y, 30));
-		if (ids.length > n) txt$2(c, "+" + (ids.length - n), CARD.x + CARD.w - 26, y, 22, { max: 40 });
+		ids.slice(0, n).forEach((id, i) => icon(c, MAX$4.UPGRADES[id].icon, CARD.x + 26 + i * 34, y, 30));
+		if (ids.length > n) txt$3(c, "+" + (ids.length - n), CARD.x + CARD.w - 26, y, 22, { max: 40 });
 		return true;
 	}
-	MAX$3.encora = {
+	MAX$4.encora = {
 		wanted,
 		live,
 		say: (text, mood) => talk$1(text, mood),
@@ -89191,35 +89318,35 @@
 		};
 	})();
 	// src/ui/dare.js
-	var MAX$2 = window.MAX, { ui: ui$2, vn: vn$2, story: story$2 } = MAX$2, K$3 = ui$2.kit, { C: C$1, OUT: OUT$6, SCREENS: SCREENS$2, BACK: BACK$1, at: at$1, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced, txt: txt$1 } = K$3;
+	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$2, story: story$2 } = MAX$3, K$4 = ui$3.kit, { C: C$2, OUT: OUT$9, SCREENS: SCREENS$2, BACK: BACK$2, at: at$2, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$4;
 	/** Opens the duel under the wipe, and calls back(result) under the same wipe when it closes. result is null when the player left early. */
 	function launch(o, back) {
-		K$3.go(null, null, () => {
+		K$4.go(null, null, () => {
 			let result = null;
-			ui$2.show("duel");
+			ui$3.show("duel");
 			try {
-				MAX$2.audio.music("map");
+				MAX$3.audio.music("map");
 			} catch (e) {}
-			const duel = MAX$2.modes.oneMoreSecond.start(Object.assign({
+			const duel = MAX$3.modes.oneMoreSecond.start(Object.assign({
 				music: true,
 				seed: 1 + Math.floor(Math.random() * 1e6),
 				done: (r) => result = r,
 				leave: () => {
-					MAX$2.modes.running = null;
-					MAX$2.input.clear();
+					MAX$3.modes.running = null;
+					MAX$3.input.clear();
 					back(result);
 				}
 			}, o));
-			MAX$2.modes.running = duel;
+			MAX$3.modes.running = duel;
 		});
 	}
-	var open$2 = () => launch({}, () => ui$2.show("title", { from: "oms" }));
+	var open$2 = () => launch({}, () => ui$3.show("title", { from: "oms" }));
 	SCREENS$2.duel = (c) => {
-		c.fillStyle = OUT$6;
+		c.fillStyle = OUT$9;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** Her face in a round frame, for the button on the title. Drawn once per mood. */
-	var face = (c, x, y, r, on) => at$1(c, x, y, on && !reduced() ? Math.sin(ui$2.t * 9) * .06 : -.04, 1, () => {
+	var face = (c, x, y, r, on) => at$2(c, x, y, on && !reduced$1() ? Math.sin(ui$3.t * 9) * .06 : -.04, 1, () => {
 		const d = r * 2 + 16;
 		c.translate(-d / 2, -d / 2);
 		cached(c, "omsface/" + r + on, d, d, (g) => vn$2.face(g, "encora", d / 2, d / 2, r, {
@@ -89227,22 +89354,22 @@
 			mood: on ? "smug" : "neutral"
 		}));
 	});
-	var due$1 = () => !story$2.silent() && story$2.seen("0-1-post") && !story$2.seen("dare") && !story$2.seen("boss-0-in") && MAX$2.progress.stars(0, 2) === 0;
-	story$2.mapFirst.push((d) => d.world === 0 && d.shift === 1 && !story$2.seen("dare") && !story$2.seen("boss-0-in") && MAX$2.progress.stars(0, 2) === 0);
+	var due$2 = () => !story$2.silent() && story$2.seen("0-1-post") && !story$2.seen("dare") && !story$2.seen("boss-0-in") && MAX$3.progress.stars(0, 2) === 0;
+	story$2.mapFirst.push((d) => d.world === 0 && d.shift === 1 && !story$2.seen("dare") && !story$2.seen("boss-0-in") && MAX$3.progress.stars(0, 2) === 0);
 	story$2.on("map", () => {
-		if (ui$2.age > .9 && !K$3.wiping() && !vn$2.active && due$1()) {
+		if (ui$3.age > .9 && !K$4.wiping() && !vn$2.active && due$2()) {
 			story$2.book().seen.dare = 1;
-			MAX$2.save.commit();
-			K$3.go("dare", { say: "ask" });
+			MAX$3.save.commit();
+			K$4.go("dare", { say: "ask" });
 		}
 	});
-	var toMap$1 = () => K$3.go("map");
-	var later = () => ui$2.show("dare", { say: "later" });
+	var toMap$1 = () => K$4.go("map");
+	var later = () => ui$3.show("dare", { say: "later" });
 	var accept = () => launch({
 		top: 1,
 		nerve: 2,
 		once: true
-	}, (r) => ui$2.show("dare", { say: r ? r.won ? "win" : "lose" : "later" }));
+	}, (r) => ui$3.show("dare", { say: r ? r.won ? "win" : "lose" : "later" }));
 	var MOOD$1 = {
 		ask: "smug",
 		win: "shocked",
@@ -89250,19 +89377,19 @@
 		later: "smug"
 	};
 	SCREENS$2.dare = (c) => {
-		const s = ui$2.data.say || "ask", line = MAX$2.STORY.dare[s], asks = s === "ask", k = backOut$2((ui$2.age - .1) / .4), talk = ui$2.age > .3 && ui$2.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$2.t * 24) : 0;
+		const s = ui$3.data.say || "ask", line = MAX$3.STORY.dare[s], asks = s === "ask", k = backOut$2((ui$3.age - .1) / .4), talk = ui$3.age > .3 && ui$3.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$3.t * 24) : 0;
 		rays$1(c, "#e86aa4", "#ee85b5", 1130, 480);
-		at$1(c, 1140, 960 + (1 - Math.min(1, k)) * 200, 0, 1.62, () => vn$2.person(c, "encora", {
-			t: ui$2.t,
+		at$2(c, 1140, 960 + (1 - Math.min(1, k)) * 200, 0, 1.62, () => vn$2.person(c, "encora", {
+			t: ui$3.t,
 			mood: MOOD$1[s],
 			talk
 		}));
-		at$1(c, 430, 110, -.03, Math.max(.01, k), () => txt$1(c, asks ? "A DARE FROM ABOVE!" : s === "win" ? "GODDESS DOWN!" : s === "lose" ? "SO CLOSE!" : "ANOTHER TIME", 0, 0, 76, {
-			fill: C$1.yellow,
+		at$2(c, 430, 110, -.03, Math.max(.01, k), () => txt$2(c, asks ? "A DARE FROM ABOVE!" : s === "win" ? "GODDESS DOWN!" : s === "lose" ? "SO CLOSE!" : "ANOTHER TIME", 0, 0, 76, {
+			fill: C$2.yellow,
 			lw: 22,
 			max: 720
 		}));
-		at$1(c, 430, 350, 0, Math.max(.01, backOut$2((ui$2.age - .25) / .35)), () => {
+		at$2(c, 430, 350, 0, Math.max(.01, backOut$2((ui$3.age - .25) / .35)), () => {
 			const tail = () => {
 				c.beginPath();
 				c.moveTo(330, -46);
@@ -89273,7 +89400,7 @@
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$6;
+			c.strokeStyle = OUT$9;
 			c.stroke();
 			panel$1(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -89285,34 +89412,34 @@
 			});
 		});
 		if (!asks) {
-			button$1(c, "on", "ON WITH THE SHOW", 430, 640, 480, 110, C$1.pink, {
+			button$1(c, "on", "ON WITH THE SHOW", 430, 640, 480, 110, C$2.pink, {
 				first: true,
 				delay: .4,
 				fn: toMap$1
 			});
 			return;
 		}
-		button$1(c, "dare", "BRING IT ON!", 430, 596, 480, 116, C$1.pink, {
+		button$1(c, "dare", "BRING IT ON!", 430, 596, 480, 116, C$2.pink, {
 			first: true,
 			delay: .4,
 			size: 50,
 			sub: "Best of three",
 			fn: accept
 		});
-		button$1(c, "later", "NOT NOW", 430, 734, 300, 80, C$1.purple, {
+		button$1(c, "later", "NOT NOW", 430, 734, 300, 80, C$2.purple, {
 			delay: .5,
 			fn: later
 		});
-		txt$1(c, "Just for fun. You can duel her any time from the title screen.", 430, 820, 24, { max: 720 });
+		txt$2(c, "Just for fun. You can duel her any time from the title screen.", 430, 820, 24, { max: 720 });
 	};
-	BACK$1.dare = toMap$1;
-	MAX$2.duel = {
+	BACK$2.dare = toMap$1;
+	MAX$3.duel = {
 		open: open$2,
 		face,
-		due: due$1
+		due: due$2
 	};
 	// src/ui/minis.js
-	var MAX$1 = window.MAX, { ui: ui$1, vn: vn$1, story: story$1 } = MAX$1, K$2 = ui$1.kit, { C, OUT: OUT$5, SCREENS: SCREENS$1, BACK, at, backOut: backOut$1, button, panel, para, rays, txt } = K$2;
+	var MAX$2 = window.MAX, { ui: ui$2, vn: vn$1, story: story$1 } = MAX$2, K$3 = ui$2.kit, { C: C$1, OUT: OUT$8, SCREENS: SCREENS$1, BACK: BACK$1, at: at$1, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$3;
 	var MINIS = {
 		doris: {
 			mode: "dorisDelivery",
@@ -89323,7 +89450,7 @@
 			shift: 0,
 			music: "diner",
 			col: ["#ff8a1f", "#ffa64d"],
-			rays: C.pink,
+			rays: C$1.pink,
 			say: {
 				ask: "BREAKER BREAKER! Doris has a breakfast run and no plate-flinger. Hop in the back, buddy!",
 				rival: "Rematch on wheels, buddy! I drive, you fling. Fling faster than I talk. Ha!",
@@ -89341,7 +89468,7 @@
 			shift: 2,
 			music: "volcano",
 			col: ["#ff6a3d", "#ff8a5e"],
-			rays: C.red,
+			rays: C$1.red,
 			say: {
 				ask: "You go to bring my girl home? On an EMPTY stomach? Sit. No, stand. Open. MANGIA!",
 				rival: "You said it did not need salt. Fine. Then you eat it ALL, plain. Open!",
@@ -89365,22 +89492,22 @@
 	var key = (id) => "mini-" + id;
 	var nextOf = (m) => m.shift === 2 ? [m.world + 1, 0] : [m.world, m.shift + 1];
 	/** Its shift is cleared and the one after it is not played yet. */
-	var between = (m) => MAX$1.progress.stars(m.world, m.shift) > 0 && MAX$1.progress.stars(...nextOf(m)) === 0;
+	var between = (m) => MAX$2.progress.stars(m.world, m.shift) > 0 && MAX$2.progress.stars(...nextOf(m)) === 0;
 	/** Due on the map: right after its shift, before the next one is played, never for bots, once per save. */
-	function due(id) {
+	function due$1(id) {
 		const m = MINIS[id];
 		return !story$1.silent() && !story$1.seen(key(id)) && story$1.seen(m.world + "-" + m.shift + "-post") && between(m);
 	}
 	for (const id of Object.keys(MINIS)) {
 		const m = MINIS[id];
-		story$1.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story$1.silent() && !story$1.seen(key(id)) && MAX$1.progress.stars(...nextOf(m)) === 0);
+		story$1.mapFirst.push((d) => d.world === m.world && d.shift === m.shift && !story$1.silent() && !story$1.seen(key(id)) && MAX$2.progress.stars(...nextOf(m)) === 0);
 	}
 	story$1.on("map", () => {
-		if (ui$1.age < .9 || K$2.wiping() || vn$1.active) return;
-		for (const id of Object.keys(MINIS)) if (due(id)) {
+		if (ui$2.age < .9 || K$3.wiping() || vn$1.active) return;
+		for (const id of Object.keys(MINIS)) if (due$1(id)) {
 			story$1.book().seen[key(id)] = 1;
-			MAX$1.save.commit();
-			K$2.go("mini", {
+			MAX$2.save.commit();
+			K$3.go("mini", {
 				id,
 				say: "ask"
 			});
@@ -89390,46 +89517,46 @@
 	/** Opens a mini-game under the wipe, and calls back(result) under the same wipe when it closes. */
 	function open$1(id, back) {
 		const m = MINIS[id];
-		K$2.go(null, null, () => {
-			ui$1.show("minigame");
+		K$3.go(null, null, () => {
+			ui$2.show("minigame");
 			try {
-				MAX$1.audio.music(m.music);
+				MAX$2.audio.music(m.music);
 			} catch (e) {}
-			const run = MAX$1.modes[m.mode].start({
+			const run = MAX$2.modes[m.mode].start({
 				rival: (story$1.road().flags || {})[RIVAL[id]] === "rival",
 				leave: (r) => {
-					MAX$1.modes.running = null;
-					MAX$1.input.clear();
+					MAX$2.modes.running = null;
+					MAX$2.input.clear();
 					back(r);
 				}
 			});
-			MAX$1.modes.running = run;
+			MAX$2.modes.running = run;
 		});
 	}
 	SCREENS$1.minigame = (c) => {
-		c.fillStyle = OUT$5;
+		c.fillStyle = OUT$8;
 		c.fillRect(0, 0, 1600, 900);
 	};
-	var toMap = () => K$2.go("map");
-	var play = (id) => open$1(id, (r) => ui$1.show("mini", {
+	var toMap = () => K$3.go("map");
+	var play = (id) => open$1(id, (r) => ui$2.show("mini", {
 		id,
 		say: !r ? "skip" : r.won ? "win" : "ok",
 		result: r
 	}));
 	SCREENS$1.mini = (c) => {
-		const id = ui$1.data.id, m = MINIS[id], s = ui$1.data.say || "ask", rival = s === "ask" && (story$1.road().flags || {})[RIVAL[id]] === "rival", line = m.say[rival ? "rival" : s], asks = s === "ask", k = backOut$1((ui$1.age - .1) / .4), talk = ui$1.age > .3 && ui$1.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$1.t * 24) : 0;
+		const id = ui$2.data.id, m = MINIS[id], s = ui$2.data.say || "ask", rival = s === "ask" && (story$1.road().flags || {})[RIVAL[id]] === "rival", line = m.say[rival ? "rival" : s], asks = s === "ask", k = backOut$1((ui$2.age - .1) / .4), talk = ui$2.age > .3 && ui$2.age < .3 + line.length / 34 ? .5 + .5 * Math.sin(ui$2.t * 24) : 0;
 		rays(c, m.col[0], m.col[1], 1130, 480);
-		at(c, 1150, 960 + (1 - Math.min(1, k)) * 200, 0, 1.5, () => vn$1.person(c, m.who, {
-			t: ui$1.t,
+		at$1(c, 1150, 960 + (1 - Math.min(1, k)) * 200, 0, 1.5, () => vn$1.person(c, m.who, {
+			t: ui$2.t,
 			mood: MOOD[rival ? "rival" : s],
 			talk
 		}));
-		at(c, 450, 110, -.03, Math.max(.01, k), () => txt(c, asks ? m.title + "!" : s === "win" ? "LEGENDARY!" : s === "ok" ? "NICE ONE!" : "NEXT TIME!", 0, 0, 80, {
-			fill: C.yellow,
+		at$1(c, 450, 110, -.03, Math.max(.01, k), () => txt$1(c, asks ? m.title + "!" : s === "win" ? "LEGENDARY!" : s === "ok" ? "NICE ONE!" : "NEXT TIME!", 0, 0, 80, {
+			fill: C$1.yellow,
 			lw: 22,
 			max: 760
 		}));
-		at(c, 450, 340, 0, Math.max(.01, backOut$1((ui$1.age - .25) / .35)), () => {
+		at$1(c, 450, 340, 0, Math.max(.01, backOut$1((ui$2.age - .25) / .35)), () => {
 			const tail = () => {
 				c.beginPath();
 				c.moveTo(330, -46);
@@ -89440,7 +89567,7 @@
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$5;
+			c.strokeStyle = OUT$8;
 			c.stroke();
 			panel(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -89452,11 +89579,11 @@
 			});
 		});
 		if (!asks) {
-			if (ui$1.data.result) txt(c, ui$1.data.result.rank, 450, 540, 44, {
+			if (ui$2.data.result) txt$1(c, ui$2.data.result.rank, 450, 540, 44, {
 				fill: "#fff",
 				max: 720
 			});
-			button(c, "on", "ON WITH THE SHOW", 450, 660, 480, 110, C.pink, {
+			button(c, "on", "ON WITH THE SHOW", 450, 660, 480, 110, C$1.pink, {
 				first: true,
 				delay: .4,
 				fn: toMap
@@ -89470,23 +89597,23 @@
 			sub: m.how,
 			fn: () => play(id)
 		});
-		button(c, "skip", "SKIP", 450, 730, 300, 80, C.purple, {
+		button(c, "skip", "SKIP", 450, 730, 300, 80, C$1.purple, {
 			delay: .5,
-			fn: () => ui$1.show("mini", {
+			fn: () => ui$2.show("mini", {
 				id,
 				say: "skip"
 			})
 		});
-		txt(c, "Just for fun. Skipping costs nothing.", 450, 818, 24, { max: 720 });
+		txt$1(c, "Just for fun. Skipping costs nothing.", 450, 818, 24, { max: 720 });
 	};
-	BACK.mini = toMap;
-	MAX$1.minis = {
+	BACK$1.mini = toMap;
+	MAX$2.minis = {
 		MINIS,
 		open: open$1,
-		due
+		due: due$1
 	};
 	// src/ui/showdown.js
-	var MAX = window.MAX, { ui, vn, story } = MAX, K$1 = ui.kit, { OUT: OUT$4, SCREENS } = K$1;
+	var MAX$1 = window.MAX, { ui: ui$1, vn, story } = MAX$1, K$2 = ui$1.kit, { OUT: OUT$7, SCREENS } = K$2;
 	var BOSS = [
 		"brenda",
 		"dj",
@@ -89495,42 +89622,42 @@
 		"glorbulon"
 	];
 	/** The wipe that opened the showdown stood still with the game while it ran; what comes next waits until it has finished, or its own wipe would be refused. */
-	var still = (fn) => K$1.wiping() ? requestAnimationFrame(() => still(fn)) : fn();
+	var still = (fn) => K$2.wiping() ? requestAnimationFrame(() => still(fn)) : fn();
 	/** Opens the showdown under the wipe, and calls back(result) when it closes. The game below stands still. */
 	function open(world, o, back) {
-		K$1.go(null, null, () => {
-			ui.show("showdown");
+		K$2.go(null, null, () => {
+			ui$1.show("showdown");
 			try {
-				MAX.audio.music("boss");
+				MAX$1.audio.music("boss");
 			} catch (e) {}
-			const run = MAX.modes.showdown.start(Object.assign({ world }, o, { leave: (r) => {
-				MAX.modes.running = null;
-				MAX.input.clear();
+			const run = MAX$1.modes.showdown.start(Object.assign({ world }, o, { leave: (r) => {
+				MAX$1.modes.running = null;
+				MAX$1.input.clear();
 				still(() => back(r || null));
 			} }));
-			MAX.modes.running = run;
+			MAX$1.modes.running = run;
 		});
 	}
 	SCREENS.showdown = (c) => {
-		c.fillStyle = OUT$4;
+		c.fillStyle = OUT$7;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** The finishing move, then on with the story. */
 	function finisher(world, then) {
 		open(world, {}, (r) => {
-			MAX.emit("showdown", {
+			MAX$1.emit("showdown", {
 				world,
 				rival: false,
 				result: r
 			});
 			try {
-				MAX.audio.music("results");
+				MAX$1.audio.music("results");
 			} catch (e) {}
 			then(r);
 		});
 	}
 	/** 'who mood: text' -> a script line. */
-	var line = (s) => {
+	var line$1 = (s) => {
 		const m = /^(\w+) (\w+): ([\s\S]+)$/.exec(s || "");
 		return m && {
 			who: m[1],
@@ -89548,19 +89675,19 @@
 		open(w, { rival: true }, (r) => {
 			const how = !r ? "skip" : r.won ? "win" : "lose", b = story.book();
 			b.duels[who] = how;
-			MAX.save.commit();
-			MAX.emit("showdown", {
+			MAX$1.save.commit();
+			MAX$1.emit("showdown", {
 				world: w,
 				rival: true,
 				result: r
 			});
-			const said = line(((MAX.STORY.duels || {})[who] || {})[how]);
+			const said = line$1(((MAX$1.STORY.duels || {})[who] || {})[how]);
 			if (!said) {
-				K$1.go(null, null, then);
+				K$2.go(null, null, then);
 				return;
 			}
-			K$1.go(null, null, () => {
-				ui.show("scene");
+			K$2.go(null, null, () => {
+				ui$1.show("scene");
 				vn.play([said], Object.assign({}, stage, {
 					key: "duel-" + who,
 					goal: null,
@@ -89569,11 +89696,701 @@
 			});
 		});
 	}
-	MAX.showdown = {
+	MAX$1.showdown = {
 		open,
 		finisher,
 		rematch,
 		BOSS
+	};
+	// src/content/xmas.js
+	/** barks[who][event]: added to MAX.STORY.barks[who][event] while the season is on, and taken out again when it is not. */
+	var BARKS = {
+		max: {
+			shiftstart: ["Christmas rush! Bells on! Let's GO!"],
+			max: ["That one is for Santa! And Gran!", "Merry MAX-mas, everybody!"],
+			burnt: ["Extra crispy. Like Gran's cookies."],
+			maxstart: ["MAXIMUM CHRISTMAS!"],
+			win: ["Best Christmas shift EVER!"]
+		},
+		rosa: {
+			shiftstart: ["Hats on. Yes, the red ones. Move."],
+			max: ["Now THAT goes on the good plates."],
+			fire: ["That is NOT a Yule log!"],
+			win: ["Good. Now everybody hug. Quickly."]
+		},
+		baron: {
+			shiftstart: ["I dreamt of sugarplums. Then soup."],
+			max: ["Festive. Exquisite. I may nap."]
+		},
+		bandit: {
+			shiftstart: ["I came down the chimney. Force of habit."],
+			max: ["Wrapped and delivered. No receipt."],
+			catch: ["Early present! Mine now!"]
+		},
+		encora: {
+			shiftstart: ["Merry Christmas! Twice! It is a rule!", "Ho ho ho! That is three hos. Bonus ho!"],
+			max: ["A Christmas miracle! Do it AGAIN!", "That is going on top of the tree!"],
+			burnt: ["Roasted! Very festive! TOO festive!"],
+			fire: ["That is a Yule log now. Well done."],
+			combo: ["Seconds for everyone! It is Christmas!"],
+			taco_catch: ["A golden taco! Santa DOES love me!"],
+			win: ["Best present ever! I will rewrap it!"]
+		},
+		nonna: { max: ["Christmas! You look thin! EAT THAT!"] },
+		glorbulon: { max: ["MERRY BRUNCHMAS, SMALL COOKS."] },
+		dj: { combo: ["JINGLE! BELL! REMIX!"] }
+	};
+	/** The holiday scene: 'who mood [stage]: text', like the story's scripts. */
+	var SCENE = {
+		key: "xmas",
+		title: "A Very MAX Christmas",
+		place: "Max's Diner, Christmas Eve",
+		lines: [
+			"encora love [show:xmas_present]: Darlings! I wrapped you a present! Twice! It is the same present!",
+			"max happy: For me?! Can I open it? One more second... NOW?",
+			"encora smug [show:xmas_goose]: Better than a present! A Christmas GOOSE! Alive! In a tiny hat!",
+			"rosa shocked: Encora. We are NOT cooking the goose.",
+			"encora shocked: COOK him? He is the GUEST, darling! He ordered seconds of everything!",
+			"bandit smug: For the record, I did not steal the goose. This time.",
+			"encora tipsy [close]: Merry Christmas! And a merry SECOND Christmas! I invented it! It is tomorrow!"
+		]
+	};
+	/** 'encora love [show:x close]: text' -> { who, mood, text, show, close } */
+	function line(l) {
+		const m = /^(\w+) (\w+)(?: \[([^\]]*)\])?: ([\s\S]+)$/.exec(l);
+		if (!m) return {
+			who: "?",
+			mood: "neutral",
+			text: l
+		};
+		const o = {
+			who: m[1],
+			mood: m[2],
+			text: m[4]
+		};
+		for (const q of (m[3] || "").split(" ").filter(Boolean)) {
+			const [k, v] = q.split(":");
+			o[k] = v || true;
+		}
+		return o;
+	}
+	var sceneLines = () => SCENE.lines.map(line);
+	// src/ui/xmas/hat.js
+	var OUT$6 = "#2b1030";
+	var RED = "#e8283c";
+	var RED_S = "#a3102c";
+	var RED_H = "#ff6a6a";
+	var FUR = "#fffaf2";
+	var FUR_S = "#d9e4f2";
+	/** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
+	var HATS = {
+		_: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		encora: {
+			dx: -6,
+			dy: -180,
+			rot: .26,
+			z: .9
+		},
+		max: {
+			dx: 4,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		rosa: {
+			dx: 0,
+			dy: -165,
+			rot: -.22,
+			z: .88,
+			flip: true
+		},
+		minnie: {
+			dx: 0,
+			dy: -138,
+			rot: .14,
+			z: .85
+		},
+		colette: {
+			dx: 0,
+			dy: -142,
+			rot: -.16,
+			z: .9,
+			flip: true
+		},
+		bandit: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		baron: {
+			dx: 0,
+			dy: -150,
+			rot: .08,
+			z: .95
+		},
+		brenda: {
+			dx: 0,
+			dy: -168,
+			rot: -.1,
+			z: 1,
+			flip: true
+		},
+		dj: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .95
+		},
+		scorchard: {
+			dx: 0,
+			dy: -145,
+			rot: .2,
+			z: .95
+		},
+		nonna: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		glorbulon: {
+			dx: 0,
+			dy: -165,
+			rot: .12,
+			z: 1
+		},
+		ethel: {
+			dx: 0,
+			dy: -155,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		gerald: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .9
+		},
+		dennis: {
+			dx: 0,
+			dy: -135,
+			rot: .06,
+			z: .85
+		},
+		loin: {
+			dx: 0,
+			dy: -160,
+			rot: .14,
+			z: .95
+		},
+		mayor: {
+			dx: 0,
+			dy: -150,
+			rot: -.12,
+			z: .9,
+			flip: true
+		},
+		midnight: {
+			dx: 0,
+			dy: -140,
+			rot: .12,
+			z: .95
+		},
+		umami: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		hangry: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		flambe: {
+			dx: 0,
+			dy: -150,
+			rot: -.14,
+			z: .9,
+			flip: true
+		},
+		mise: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		}
+	};
+	var hatOf = (who) => HATS[who] || HATS._;
+	var BAND = [
+		[
+			-128,
+			4,
+			30
+		],
+		[
+			-92,
+			-6,
+			32
+		],
+		[
+			-52,
+			-10,
+			32
+		],
+		[
+			-10,
+			-12,
+			33
+		],
+		[
+			32,
+			-10,
+			32
+		],
+		[
+			74,
+			-6,
+			32
+		],
+		[
+			112,
+			2,
+			31
+		],
+		[
+			138,
+			10,
+			26
+		]
+	];
+	function cone(c) {
+		c.beginPath();
+		c.moveTo(-118, -8);
+		c.bezierCurveTo(-104, -118, -36, -214, 58, -222);
+		c.bezierCurveTo(128, -228, 178, -184, 186, -122);
+		c.bezierCurveTo(156, -158, 116, -168, 96, -150);
+		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
+		c.closePath();
+	}
+	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
+	function santaHat(c, sway = 0) {
+		c.save();
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		c.save();
+		c.translate(58, -200);
+		c.rotate(sway * .08);
+		c.translate(-58, 200);
+		cone(c);
+		c.lineWidth = 20;
+		c.strokeStyle = OUT$6;
+		c.stroke();
+		c.beginPath();
+		c.arc(186, -112, 40, 0, Math.PI * 2);
+		c.fill();
+		c.stroke();
+		cone(c);
+		c.fillStyle = RED;
+		c.fill();
+		c.save();
+		cone(c);
+		c.clip();
+		c.fillStyle = RED_S;
+		c.beginPath();
+		c.moveTo(30, 0);
+		c.bezierCurveTo(70, -90, 90, -150, 130, -190);
+		c.lineTo(220, -160);
+		c.lineTo(200, 10);
+		c.closePath();
+		c.fill();
+		c.strokeStyle = RED_H;
+		c.lineWidth = 12;
+		c.beginPath();
+		c.moveTo(-80, -40);
+		c.bezierCurveTo(-66, -110, -26, -170, 30, -196);
+		c.stroke();
+		c.restore();
+		c.beginPath();
+		c.arc(186, -112, 38, 0, Math.PI * 2);
+		c.fillStyle = FUR;
+		c.fill();
+		c.beginPath();
+		c.arc(196, -100, 22, 0, Math.PI * 2);
+		c.fillStyle = FUR_S;
+		c.fill();
+		c.beginPath();
+		c.arc(176, -124, 12, 0, Math.PI * 2);
+		c.fillStyle = "#fff";
+		c.fill();
+		c.restore();
+		c.fillStyle = OUT$6;
+		for (const [x, y, r] of BAND) {
+			c.beginPath();
+			c.arc(x, y, r + 10, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR;
+		for (const [x, y, r] of BAND) {
+			c.beginPath();
+			c.arc(x, y, r, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR_S;
+		for (const [x, y, r] of BAND) {
+			c.beginPath();
+			c.arc(x + r * .25, y + r * .35, r * .55, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = "#fff";
+		for (const [x, y, r] of BAND) {
+			c.beginPath();
+			c.arc(x - r * .35, y - r * .4, r * .28, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.restore();
+	}
+	/** A hat for `who`, given where the head is (x, y, s, a in the caller's units). t: seconds, for the flop. */
+	function hatOn(c, who, h, t = 0) {
+		const k = hatOf(who);
+		c.save();
+		c.translate(h.x, h.y);
+		c.rotate(h.a || 0);
+		c.scale(h.s, h.s);
+		c.translate(k.dx, k.dy);
+		c.rotate(k.rot);
+		c.scale(k.flip ? -k.z : k.z, k.z);
+		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
+		c.restore();
+	}
+	// src/ui/xmas/snow.js
+	var W$2 = 1600;
+	var H$2 = 900;
+	var OUT$5 = "#2b1030";
+	var TAU = Math.PI * 2;
+	var hash = (i, k) => {
+		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	var BACK = 110;
+	var FRONT = 12;
+	function flakeAt(i, k, t, speed) {
+		const x0 = hash(i, k) * (W$2 + 200) - 100, y0 = hash(i, k + 1) * (H$2 + 80), v = speed * (.7 + hash(i, k + 2) * .6), ph = hash(i, k + 3) * TAU;
+		const y = (y0 + t * v) % (H$2 + 80) - 40;
+		return [((x0 + Math.sin(t * (.6 + hash(i, k + 4)) + ph) * 26 + t * 9 * (k === 7 ? 1.4 : 1)) % (W$2 + 200) + W$2 + 200) % (W$2 + 200) - 100, y];
+	}
+	/** Small soft flakes. a: strength 0..1. */
+	function back(c, t, a = 1) {
+		c.save();
+		c.globalAlpha = .78 * a;
+		c.fillStyle = "#fff";
+		for (let i = 0; i < BACK; i++) {
+			const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash(i, 6) * 4.5;
+			c.beginPath();
+			c.arc(x, y, r, 0, TAU);
+			c.fill();
+		}
+		c.restore();
+	}
+	/** A six-armed sticker flake. */
+	function star(c, x, y, r, rot) {
+		c.save();
+		c.translate(x, y);
+		c.rotate(rot);
+		c.lineCap = "round";
+		for (const [w, col] of [[r * .5, OUT$5], [r * .26, "#fff"]]) {
+			c.strokeStyle = col;
+			c.lineWidth = w;
+			c.beginPath();
+			for (let k = 0; k < 6; k++) {
+				const a = k / 6 * TAU, ex = Math.cos(a) * r, ey = Math.sin(a) * r;
+				c.moveTo(0, 0);
+				c.lineTo(ex, ey);
+				const bx = Math.cos(a) * r * .55, by = Math.sin(a) * r * .55;
+				for (const s of [-1, 1]) {
+					const b = a + s * .7;
+					c.moveTo(bx, by);
+					c.lineTo(bx + Math.cos(b) * r * .34, by + Math.sin(b) * r * .34);
+				}
+			}
+			c.stroke();
+		}
+		c.restore();
+	}
+	/** A few big flakes in front, slow, so the menu stays readable. */
+	function front(c, t, a = 1) {
+		c.save();
+		c.globalAlpha = .92 * a;
+		for (let i = 0; i < FRONT; i++) {
+			const [x, y] = flakeAt(i, 7, t, 34);
+			star(c, x, y, 13 + hash(i, 8) * 9, t * (hash(i, 9) - .5) * 1.6 + i);
+		}
+		c.restore();
+	}
+	/** A snowdrift along the bottom of the screen, from x0 to x1, top at about y (lumpy). */
+	function bank(c, x0 = 0, x1 = W$2, y = 862) {
+		const lump = (x) => y - 16 * Math.sin(x * .013 + 1) - 10 * Math.sin(x * .031 + 2) - 6 * Math.sin(x * .071);
+		const path = () => {
+			c.beginPath();
+			c.moveTo(x0 - 20, H$2 + 20);
+			for (let x = x0 - 20; x <= x1 + 20; x += 20) c.lineTo(x, lump(x));
+			c.lineTo(x1 + 20, H$2 + 20);
+			c.closePath();
+		};
+		c.save();
+		c.lineJoin = "round";
+		path();
+		c.lineWidth = 12;
+		c.strokeStyle = OUT$5;
+		c.stroke();
+		c.fillStyle = "#f4f8ff";
+		c.fill();
+		c.clip();
+		c.fillStyle = "#d6e2f5";
+		for (let x = x0; x <= x1; x += 140) {
+			c.beginPath();
+			c.ellipse(x + 60, lump(x) + 40, 80, 14, 0, 0, TAU);
+			c.fill();
+		}
+		c.restore();
+	}
+	// src/ui/xmas/index.js
+	var MAX = window.MAX, ui = MAX.ui, K$1 = ui.kit, { OUT: OUT$4, C, at, txt, reduced } = K$1, art = MAX.art;
+	var SEEN = "max-cooking-xmas";
+	var wrapped = /* @__PURE__ */ new Set();
+	function hatAll() {
+		const P = art.portrait || {};
+		for (const who of Object.keys(P)) {
+			const f = P[who];
+			if (!f || !f.live || typeof f.head !== "function" || wrapped.has(f)) continue;
+			const w = function(c, o) {
+				f(c, o);
+				if (!season.on || o && o.hat === false) return;
+				const h = f.head();
+				if (h) hatOn(c, who, h, reduced() ? 0 : o && o.t || 0);
+			};
+			w.live = true;
+			w.head = f.head;
+			w.plain = f;
+			wrapped.add(w);
+			P[who] = w;
+		}
+	}
+	hatAll();
+	/** The round faces (barks, friends): a little hat on the rim, outside the circle, so it is never cut off. */
+	function hatFaces() {
+		const V = MAX.vn;
+		if (!V || !V.face || V.face.xmas) return;
+		const f = V.face;
+		V.face = function(c, who, x, y, r, o) {
+			f(c, who, x, y, r, o);
+			if (!season.on || !art.portrait || !art.portrait[who]) return;
+			c.save();
+			c.translate(x + r * .1, y - r * .68);
+			c.rotate(.22);
+			c.scale(r / 215, r / 215);
+			santaHat(c, reduced() ? 0 : Math.sin(ui.t * 2.1));
+			c.restore();
+		};
+		V.face.xmas = true;
+	}
+	hatFaces();
+	var added = [];
+	function barks(on) {
+		const B = MAX.STORY && MAX.STORY.barks;
+		if (!B) return;
+		for (const [list, s] of added.splice(0)) {
+			const i = list.indexOf(s);
+			if (i >= 0) list.splice(i, 1);
+		}
+		if (!on) return;
+		for (const who of Object.keys(BARKS)) {
+			if (!B[who]) continue;
+			for (const ev of Object.keys(BARKS[who])) {
+				const list = B[who][ev] || (B[who][ev] = []);
+				for (const s of BARKS[who][ev]) if (!list.includes(s)) {
+					list.push(s);
+					added.push([list, s]);
+				}
+			}
+		}
+	}
+	function present(c, t, tag = true) {
+		c.save();
+		c.lineJoin = "round";
+		c.rotate(Math.sin(t * 2.4) * .05);
+		const box = (x, y, w, h, col) => {
+			c.beginPath();
+			c.roundRect(x, y, w, h, 10);
+			c.fillStyle = col;
+			c.fill();
+			c.lineWidth = 9;
+			c.strokeStyle = OUT$4;
+			c.stroke();
+		};
+		box(-120, -40, 240, 170, "#21a35a");
+		c.fillStyle = "#17803f";
+		c.fillRect(30, -36, 86, 162);
+		box(-136, -86, 272, 58, "#2fc46c");
+		for (const [x, y, w, h] of [[
+			-20,
+			-86,
+			40,
+			216
+		]]) box(x, y, w, h, C.yellow);
+		for (const s of [-1, 1]) {
+			c.save();
+			c.scale(s, 1);
+			c.beginPath();
+			c.moveTo(0, -88);
+			c.bezierCurveTo(30, -150, 100, -150, 82, -104);
+			c.bezierCurveTo(70, -84, 30, -86, 0, -88);
+			c.fillStyle = C.yellow;
+			c.fill();
+			c.lineWidth = 9;
+			c.strokeStyle = OUT$4;
+			c.stroke();
+			c.restore();
+		}
+		c.beginPath();
+		c.arc(0, -90, 20, 0, Math.PI * 2);
+		c.fillStyle = C.orange;
+		c.fill();
+		c.stroke();
+		if (tag) at(c, 118, 40, .22, 1, () => {
+			c.beginPath();
+			c.roundRect(-8, -30, 104, 60, 12);
+			c.fillStyle = "#fff6e8";
+			c.fill();
+			c.lineWidth = 7;
+			c.stroke();
+			txt(c, "x2", 44, 2, 40, {
+				fill: C.pink,
+				lw: 8,
+				max: 90
+			});
+		});
+		c.restore();
+	}
+	function goose(c, t) {
+		for (const [x, s] of [[-110, 1], [110, -1]]) at(c, x, 20, 0, 1, () => {
+			c.scale(1.7 * s, 1.7);
+			art.prop.goose(c, {
+				t: t + (s > 0 ? 0 : 1.3),
+				honk: Math.max(0, Math.sin(t * 8 + s))
+			});
+			c.translate(30, -50);
+			c.rotate(-.25);
+			c.scale(.12, .12);
+			santaHat(c, Math.sin(t * 3));
+		});
+	}
+	function props() {
+		const P = MAX.vn && MAX.vn.PROPS;
+		if (!P) return;
+		P.xmas_present = (c) => present(c, reduced() ? 0 : ui.t);
+		P.xmas_goose = (c) => goose(c, reduced() ? 0 : ui.t);
+	}
+	props();
+	var seen = () => {
+		try {
+			return localStorage.getItem(SEEN) === season.key;
+		} catch (e) {
+			return false;
+		}
+	};
+	var mark = () => {
+		try {
+			localStorage.setItem(SEEN, season.key);
+		} catch (e) {}
+	};
+	var played = false;
+	function due() {
+		return season.on && season.again && !played && !MAX.headless && !ui.demo && !!MAX.vn && !MAX.vn.active && ui.screen === "title" && !K$1.wiping() && ui.age > 1.1 && !(MAX.splash && MAX.splash.active);
+	}
+	function scene() {
+		if (!MAX.vn || MAX.vn.active) return;
+		played = true;
+		mark();
+		K$1.go(null, null, () => MAX.vn.play(sceneLines(), {
+			key: SCENE.key,
+			bg: "diner",
+			tone: "night",
+			place: SCENE.place,
+			title: SCENE.title,
+			weather: (c) => back(c, reduced() ? 0 : ui.t, .9)
+		}));
+	}
+	/** layer: 'back' (behind everything), 'bank' (a drift for the chefs to stand in), 'front' (a few big flakes over the menu). */
+	function snow(c, layer, t) {
+		if (!season.on) return;
+		const tt = reduced() ? 0 : t == null ? ui.t : t;
+		if (layer === "back") back(c, tt, 1);
+		else if (layer === "front") front(c, tt, 1);
+		else if (layer === "bank") bank(c);
+	}
+	/** The present on the title: MERRY MAX-MAS, and a box that opens the holiday scene. A button like the others (mouse, keys, pad). */
+	var STICKER = {
+		w: 400,
+		h: 96
+	};
+	function sticker(c, x, y) {
+		if (!season.on) return;
+		const t = reduced() ? 0 : ui.t, fresh = !seen(), s = K$1.hit("xmas", x - STICKER.w / 2, y - STICKER.h / 2, STICKER.w, STICKER.h + 30, { fn: scene }), on = K$1.focus() === "xmas";
+		const wig = fresh && !reduced() ? Math.sin(t * 9) * .08 * Math.max(0, Math.sin(t * 1.7)) : 0;
+		at(c, x, y, -.06 + Math.sin(t * 2) * .02 + s.f * .02, Math.max(.01, K$1.backOut((ui.age - .6) / .4)) * (1 + K$1.beat() * .03 + s.f * .07 - s.p * .06), () => {
+			c.beginPath();
+			c.roundRect(-128, -38, 340, 76, 38);
+			c.fillStyle = OUT$4;
+			c.fill();
+			c.beginPath();
+			c.roundRect(-124, -44, 332, 76, 34);
+			c.fillStyle = on ? C.yellow : "#e8283c";
+			c.fill();
+			c.lineWidth = 5;
+			c.strokeStyle = on ? OUT$4 : "#fff";
+			c.setLineDash([14, 11]);
+			c.lineDashOffset = -t * 20;
+			c.stroke();
+			c.setLineDash([]);
+			txt(c, "MERRY MAX-MAS!", 52, -6, 36, {
+				fill: on ? OUT$4 : "#fff",
+				lw: on ? 0 : 9,
+				max: 270
+			});
+			at(c, -168, 8, wig - .12, .42, () => present(c, t, false));
+			at(c, 60, 54, .03, 1, () => txt(c, fresh ? "A PRESENT! OPEN ME!" : "OPEN IT AGAIN!", 0, 0, 22, {
+				fill: C.yellow,
+				lw: 7,
+				max: 290
+			}));
+		});
+	}
+	function update() {
+		if (due()) scene();
+	}
+	season.watch((s) => barks(s.on));
+	MAX.xmas = {
+		get on() {
+			return season.on;
+		},
+		snow,
+		sticker,
+		update,
+		hatAll,
+		scene,
+		hat: santaHat,
+		hatAt: (c, who, h, t) => hatOn(c, who, h, reduced() ? 0 : t || 0)
 	};
 	// src/app/bot.js
 	(function() {
@@ -90297,7 +91114,7 @@
 		c.fillStyle = p.bg2;
 		c.beginPath();
 		for (let i = 0; i < n; i++) {
-			const a = i / n * TAU + t, b = a + TAU / n * (.5 + pulse), q = (u, v) => [cx + cos$3(u) * r * v, cy + sin$3(u) * r * v];
+			const a = i / n * TAU$1 + t, b = a + TAU$1 / n * (.5 + pulse), q = (u, v) => [cx + cos$3(u) * r * v, cy + sin$3(u) * r * v];
 			c.moveTo(cx, cy);
 			c.quadraticCurveTo(...q(a - tw, .5), ...q(a, 1));
 			c.lineTo(...q(b, 1));
@@ -90319,7 +91136,7 @@
 		const arc = (a, b, col) => {
 			const P = [], Q = [];
 			for (let i = 0; i <= 10; i++) {
-				const u = lerp$2(a, b, i / 10) * TAU;
+				const u = lerp$2(a, b, i / 10) * TAU$1;
 				P.push([sin$3(u) * (R - 16), -cos$3(u) * (R - 16)]);
 				Q.unshift([sin$3(u) * (R - 48), -cos$3(u) * (R - 48)]);
 			}
@@ -90331,7 +91148,7 @@
 		dot(0, 0, R - 50, R - 50, hot ? "#ffd9b0" : p.bg, 4);
 		gather(p.ink, 0, () => {
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU, u = sin$3(a), w = -cos$3(a);
+				const a = i / 12 * TAU$1, u = sin$3(a), w = -cos$3(a);
 				for (const k of [-5, 5]) tube([[
 					u * (R - 43) + w * k,
 					w * (R - 43) - u * k,
@@ -90343,7 +91160,7 @@
 				]], 0, 0, 1);
 			}
 		});
-		const A = clamp$2(h, 0, 1.02) * TAU + (hot ? sin$3(g.t * 60) * .012 : 0);
+		const A = clamp$2(h, 0, 1.02) * TAU$1 + (hot ? sin$3(g.t * 60) * .012 : 0);
 		for (const [d, w, col] of [[
 			-.075,
 			15,
@@ -90448,7 +91265,7 @@
 		if (!g.burnt) {
 			const P = [];
 			for (let i = 0; i < 11; i++) {
-				const a = i / 11 * TAU;
+				const a = i / 11 * TAU$1;
 				P.push([x + cos$3(a) * 168 * wb(i) * (1 - sq * .4), ey + sin$3(a) * 36 * wb(i + 3) * (1 + sq)]);
 			}
 			loop(P, h > .75 ? "#ffe9bd" : "#fffaf0", 5);
@@ -90620,7 +91437,7 @@
 		if (g.specs > 0) for (const i of [0, 1]) {
 			const q = g.spot("eyes", i), u = 2.1 - g.specs, k = 1 + .5 * Math.exp(-u * 7) * cos$3(u * 30), d = min$3(40, u * 13), P = [];
 			for (let j = 0; j < 12; j++) {
-				const a = j / 12 * TAU;
+				const a = j / 12 * TAU$1;
 				P.push([q.x + cos$3(a) * 60 * k * (1 + .12 * sin$3(j * 4 + i)), q.y + sin$3(a) * 50 * k * (1 + .14 * sin$3(j * 3 + i)) + (sin$3(a) > .8 ? d : 0)]);
 			}
 			loop(P, "#fffaf0", 5.5);
@@ -90637,7 +91454,7 @@
 		for (const s of g.splat) {
 			const k = clamp$2(s.age * 9), P = [];
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$3(i * 5 + s.s));
+				const a = i / 12 * TAU$1, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$3(i * 5 + s.s));
 				P.push([s.x + cos$3(a) * r, s.y + sin$3(a) * r + (cos$3(a - 1.57) > .8 ? s.age * 50 : 0)]);
 			}
 			fade(clamp$2(4 - s.age), () => {
