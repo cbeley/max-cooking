@@ -5,14 +5,16 @@ import { KX } from '../overworld/walk.js';
 const MAX = window.MAX, K = MAX.ui.kit, { TAU, OUT, C } = K;
 const ink = (g, fill, lw = 5) => { g.lineJoin = 'round'; g.lineCap = 'round'; if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); };
 
-/** The sky behind the town: a sunset gradient with a big soft sun. */
+/** The sky behind the town (MAX-153 pop-art pass): a ketchup-to-mustard sunset, a sunburst, a big sun and halftone dots. 512 x 256. */
 export function SKY(g) {
-  const s = g.createLinearGradient(0, 0, 0, 128); s.addColorStop(0, '#ff7fa8'); s.addColorStop(0.6, '#ffb36b'); s.addColorStop(1, '#ffe08a'); g.fillStyle = s; g.fillRect(0, 0, 256, 128);
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(190, 80, 26, 0, TAU); g.fill(); g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(190, 80, 18, 0, TAU); g.fill();
+  const s = g.createLinearGradient(0, 0, 0, 256); s.addColorStop(0, '#ff5a8a'); s.addColorStop(0.55, '#ff9a5a'); s.addColorStop(1, '#ffd23f'); g.fillStyle = s; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = 'rgba(255,243,196,.22)'; for (let i = 0; i < 18; i += 2) { const a0 = (i / 18) * Math.PI, a1 = ((i + 1) / 18) * Math.PI; g.beginPath(); g.moveTo(380, 170); g.arc(380, 170, 600, Math.PI + a0, Math.PI + a1); g.closePath(); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,.18)'; for (let y = 8; y < 256; y += 10) for (let x = (y / 10) % 2 ? 5 : 0; x < 512; x += 10) { const r = 0.4 + 2.6 * (y / 256) * (y / 256); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(380, 170, 44, 0, TAU); g.fill(); g.lineWidth = 5; g.strokeStyle = '#2b1030'; g.stroke(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(380, 170, 30, 0, TAU); g.fill();
 }
 
 // Each kind: [width, height, draw(g)] in street units, drawn with its bottom middle at (w/2, h).
-const KIND = {
+export const KIND = {
   tree: [130, 190, (g) => { g.beginPath(); g.roundRect(56, 110, 18, 80, 6); ink(g, '#a0684a'); for (const [x, y, r] of [[65, 70, 52], [35, 95, 34], [97, 92, 34]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); ink(g, '#5fc14a'); } g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(48, 50, 12, 0, TAU); g.fill(); }],
   lamp: [60, 200, (g) => { g.beginPath(); g.roundRect(26, 40, 8, 160, 4); ink(g, '#4a3a5a'); g.beginPath(); g.arc(30, 32, 20, 0, TAU); ink(g, '#fff3a0'); g.beginPath(); g.moveTo(8, 22); g.lineTo(52, 22); g.lineTo(42, 8); g.lineTo(18, 8); g.closePath(); ink(g, '#4a3a5a'); }],
   bush: [110, 70, (g) => { for (const [x, y, r] of [[30, 45, 24], [55, 34, 30], [82, 46, 24]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); ink(g, '#4fb52f'); } for (const [x, y] of [[40, 30], [70, 40], [55, 52]]) { g.beginPath(); g.arc(x, y, 6, 0, TAU); ink(g, '#ff7fb0', 3); } }],
