@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T03:18Z a0f2c4b"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-24T03:55Z d5d1519"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -2698,6 +2698,13 @@
 				"flambe",
 				"mise"
 			],
+			friends: [
+				"midnight",
+				"umami",
+				"hangry",
+				"flambe",
+				"mise"
+			],
 			cast: {},
 			bonds: {},
 			scenes: {},
@@ -2800,6 +2807,7 @@
 		cast("midnight", "Midnight", "Goddess of the Fridge Light", "Cheese", "#2b3470", "Low and slow, as if somebody is asleep next door. Short lines. Never judges. Knows what you ate.");
 		scene("meet-midnight", "0-2", ["midnight"], "max neutral: Two in the morning. Just one tiny bit of cheese...", "midnight neutral: Do not turn on the big light.", "max shocked: There is a WOMAN in our FRIDGE!", "midnight smug: Midnight. Goddess of the Fridge Light. We have met. You call me \"cheese\".", "midnight neutral: You eat it by the handful and you tell me about your day. I like Tuesdays.", "rosa angry: Max, who are you talking... oh. Oh, hello.", "midnight happy: Rosa. The cold lasagne is behind the milk. I hid it from the fox for you.", "rosa love: ...She can stay.");
 		friend("midnight", {
+			knock: "The fridge light is on. Nobody has opened the fridge.",
 			joins: "0-2",
 			favourite: "margherita",
 			likes: [
@@ -2839,6 +2847,7 @@
 		cast("umami", "Umami", "Goddess of the Fifth Taste", "Soup", "#2f7a4b", "Cool, slow, amused. Full stops like closing doors. \"I do not mind\" means she minds.");
 		scene("meet-umami", "1-2", ["umami"], "bandit neutral: Back booth is empty. Finally, somewhere to count my alibis.", "umami neutral: Do not get up. Nobody did.", "bandit shocked: WAH! How long have you been there?", "umami smug: Since Tuesday. Umami. Goddess of the Fifth Taste. Go on. Describe me.", "max happy: Easy! You are sort of... salty, but no. Like a brown... no. A hug, with... um.", "umami neutral: Nobody ever can. I do not mind.", "bandit neutral: She minds.", "umami sad: I have been waiting for a menu since Tuesday.");
 		friend("umami", {
+			knock: "Somebody has been in the back booth for days. Nobody noticed. She noticed.",
 			joins: "1-2",
 			favourite: "tempuraudon",
 			likes: [
@@ -2882,6 +2891,7 @@
 			"al"
 		], "rosa neutral: There is a man in our doorway. He is not coming in. He is not going away.", "al neutral: Al Dente. God of Firm Boundaries. I do not cross a line until I am asked.", "rosa smug: Then I am asking. Sit. Put those forearms somewhere I can see them.", "al shocked: Better not. I would only enjoy it.", "al neutral: I manage The Five Courses. I put them down for one minute, thirty years ago.", "max neutral: And now you are missing all five?", "al sad: I am missing all six.", "bandit neutral: Pal. Have you READ your poster?");
 		friend("al", {
+			knock: "A man in a good suit is standing in the doorway. Not in. Not out.",
 			joins: "1-2",
 			needs: ["midnight", "umami"],
 			favourite: "arrabbiata",
@@ -2922,6 +2932,7 @@
 		cast("hangry", "Hangry", "Goddess of the Hour Before Lunch", "Starter", "#1f6fd6", "Two voices. Before a bite: a siege. After a bite: your favourite auntie. It can turn in the middle of a word.");
 		scene("meet-hangry", "2-2", ["hangry"], "baron shocked: Every clock says 11:52. And all the cutlery is facing the door.", "hangry angry: WHICH OF YOU IS THE SANDWICH?", "scorchard shocked: I AM A DRAGON AND I WOULD LIKE TO GO HOME.", "hangry angry: I WILL WEAR THIS KITCHEN AS A HAT! I WILL... is that a pickle?", "rosa neutral: It is. Open.", "hangry love: Oh, that is GORGEOUS. Oh, look at you all. Are you sleeping? Who knitted that?", "hangry happy: Hangry. Goddess of the Hour Before Lunch. Sorry about your door, petal.", "baron neutral: What door?");
 		friend("hangry", {
+			knock: "Something at the back door is growling. It is either a bear, or nearly lunch.",
 			joins: "2-2",
 			favourite: "hotchicken",
 			likes: [
@@ -2961,6 +2972,7 @@
 		cast("flambe", "Flambe", "Goddess of Showing Off", "Dessert", "#ff6a1f", "Starts in CAPITALS, says sorry, then says the true thing quietly. If she is quiet from the start, it matters.");
 		scene("meet-flambe", "3-2", ["flambe"], "nonna neutral: Oven six is the best one. Never needs lighting. At night it hums.", "max neutral: Nonna. Oven six is wearing boots.", "flambe shocked: I AM AN OVEN! ...Sorry. I am an oven.", "nonna shocked: Six YEARS you are in there? And you never said you were HUNGRY?", "flambe sad: I AM FLAMBE! GODDESS OF SHOWING OFF! Sorry. I get shy. It comes out like that.", "dj sad: um. me too. but the other way round.", "flambe love: ...HI.", "dj love: hi.");
 		friend("flambe", {
+			knock: "One of the old ovens has started humming love songs. Nobody has lit it in years.",
 			joins: "3-2",
 			favourite: "elote",
 			likes: [
@@ -3000,6 +3012,7 @@
 		cast("mise", "Mise", "Goddess of Having Everything Ready", "Salad", "#8bbf3a", "Labels things. \"Onions: diced. Nerves: also diced.\" Crisp, commanding. The labels fall off when she is upset.");
 		scene("meet-mise", "4-2", ["mise"], "mise neutral: You are four minutes late. I had planned for five. Well done.", "max shocked: Who are YOU? And why are there a thousand tiny bowls?", "mise smug: Mise. Goddess of Having Everything Ready. Bowl one: salt. Bowl two: more salt.", "mise neutral: Bowl nine hundred and four: your next question.", "max neutral: What is in that drawer? The one that is... scratching?", "mise shocked: Drawer: decorative. Contents: none. Scratching: the wind.", "bandit neutral: Lady, we are in space.", "mise angry: Then it is a VERY good drawer.");
 		friend("mise", {
+			knock: "Somebody has labelled everything in the kitchen. Even Bandit. His says FOX: SUSPICIOUS.",
 			joins: "4-2",
 			favourite: "guac",
 			likes: [
@@ -3016,7 +3029,7 @@
 			},
 			chat: [
 				"Breathe in. Good. I have the next one ready.",
-				"Compliments: top drawer. Take one. You look as if you need a blue.",
+				"Compliments: top drawer. Take one. Not the gold ones. Those are for Encora.",
 				"I iron my tea towels. I iron my receipts. I am completely fine.",
 				"Umbrella: packed. Second umbrella: packed. Rain: late.",
 				"You may flirt with me between 4:10 and 4:15. Come prepared.",
@@ -50672,12 +50685,20 @@
 		}
 	}
 	/** Painted letters on a part: fill, fat plum outline. a = rotation. */
+	/** True while the canvas is drawn mirrored (a portrait on the right of the stage faces left). Words must still read left to right. */
+	function mirrored() {
+		const c = ctx(), m = place();
+		if (!c || !c.getTransform) return false;
+		const t = c.getTransform();
+		return (t.a * t.d - t.b * t.c) * (m[0] * m[3] - m[1] * m[2]) < 0;
+	}
 	function letters(str, x, y, size, fill, a = 0, font = "900 ", o = {}) {
-		const c = ctx(), m = place(), P = pen();
+		const c = ctx(), m = place(), P = pen(), back = mirrored();
 		c.save();
 		c.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
 		c.translate(x, y);
 		c.rotate(a);
+		if (back) c.scale(-1, 1);
 		c.font = font + size + "px \"Arial Black\", Impact, sans-serif";
 		c.textAlign = o.align || "center";
 		c.textBaseline = "middle";
@@ -51030,8 +51051,8 @@
 			p.magnet1,
 			p.magnet2,
 			p.banana
-		];
-		for (let i = 0; i < w.length; i++) letters(w[i], 26 + (i - (w.length - 1) / 2) * 50 + b1.x * .2, -262 + i % 2 * 10 + b1.y * .2, 52, C[i % 3], (i % 2 ? .16 : -.14) + sin$11(t * 1.4 + i) * .03);
+		], back = mirrored();
+		for (let i = 0; i < w.length; i++) letters(w[back ? w.length - 1 - i : i], 26 + (i - (w.length - 1) / 2) * 50 + b1.x * .2, -262 + i % 2 * 10 + b1.y * .2, 52, C[i % 3], (i % 2 ? .16 : -.14) + sin$11(t * 1.4 + i) * .03);
 	}
 	/** The far side of her face goes dark; the side towards the fridge takes the light. */
 	function rim(s, K) {
@@ -79062,15 +79083,27 @@
 	(function() {
 		"use strict";
 		const MAX = window.MAX = window.MAX || {};
-		const R = MAX.BOND_RULES, B = MAX.BONDS || {};
+		const R = MAX.BOND_RULES, G = MAX.PANTHEON, BAND = {};
 		if (!R) return;
+		for (const who of G && G.friends || []) if (G.bonds[who] && !(MAX.BONDS || {})[who]) BAND[who] = G.bonds[who];
+		const B = Object.assign({}, MAX.BONDS || {}, BAND);
 		const ids = Object.keys(B), N = R.need.length;
 		const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-		const realCtx = { cleared: (k) => {
-			const m = /^(\d)-(\d)$/.exec(k || "");
-			return !!m && !!MAX.progress && MAX.progress.stars(+m[1], +m[2]) > 0;
-		} };
+		const book = () => {
+			const b = MAX.save && MAX.save.get("story");
+			return b && b.met || {};
+		};
+		const realCtx = {
+			cleared: (k) => {
+				const m = /^(\d)-(\d)$/.exec(k || "");
+				return !!m && !!MAX.progress && MAX.progress.stars(+m[1], +m[2]) > 0;
+			},
+			met: (who) => !!book()[who]
+		};
 		const cleared = (ctx, k) => !k || (ctx || realCtx).cleared(k);
+		const band = (who) => !!BAND[who];
+		/** Only the band (all of MAX.PANTHEON.cast, Al too) needs meeting. A ctx without met() has met nobody, so old tests and tools never see the band. */
+		const met = (ctx, who) => !(G && G.cast[who]) || !!((ctx || realCtx).met && (ctx || realCtx).met(who));
 		const fresh = () => ({
 			pts: {},
 			opened: {},
@@ -79105,13 +79138,19 @@
 			return st;
 		}
 		const pts = (st, who) => st.pts[who] || 0, opened = (st, who) => st.opened[who] || 0;
-		const joined = (who, ctx) => !!B[who] && cleared(ctx, B[who].joins);
+		/** Her shift is cleared and everybody she needs has been met: she may knock. */
+		const knocks = (who, ctx) => band(who) && cleared(ctx, B[who].joins) && (B[who].needs || []).every((n) => met(ctx, n));
+		const joined = (who, ctx) => !!B[who] && (band(who) ? knocks(who, ctx) && met(ctx, who) : cleared(ctx, B[who].joins));
+		/** Band members waiting at the door, in the order the player meets them. */
+		const due = (ctx) => (G && G.order || []).filter((who) => knocks(who, ctx) && !met(ctx, who));
 		const away = (who, ctx) => {
 			const a = B[who] && B[who].away;
 			return !!a && cleared(ctx, a.from) && !cleared(ctx, a.until);
 		};
 		/** Somebody who speaks in this scene is away (only friends can be). */
 		const speakerAway = (h, ctx) => h.scene.some((l) => B[l.who] && away(l.who, ctx));
+		/** Somebody from the band speaks in this scene and has not been met yet. */
+		const speakerNew = (h, ctx) => h.scene.some((l) => !met(ctx, l.who));
 		const likes = (who, menu) => !menu || menu.includes(B[who].favourite) || B[who].likes.some((r) => menu.includes(r));
 		/** About the next heart of `who`. state: done (all open), ready, filling (needs points), story (gate shut), away (a speaker is gone). */
 		function heart(st, who, ctx) {
@@ -79129,7 +79168,7 @@
 				need,
 				have,
 				prev: n ? B[who].hearts[n - 1].need : 0,
-				state: have < need ? "filling" : !cleared(ctx, h.after) ? "story" : speakerAway(h, ctx) ? "away" : "ready",
+				state: have < need ? "filling" : !cleared(ctx, h.after) || speakerNew(h, ctx) ? "story" : speakerAway(h, ctx) ? "away" : "ready",
 				heart: h
 			};
 		}
@@ -79255,6 +79294,9 @@
 		}
 		MAX.bonds = {
 			ids,
+			all: B,
+			band,
+			due,
 			rules: R,
 			fresh,
 			tidy,
@@ -83165,6 +83207,37 @@
 				side: 1,
 				s: 1.04
 			},
+			midnight: {
+				v: 205,
+				eye: 312,
+				side: 1,
+				s: .92,
+				y: 34
+			},
+			umami: {
+				v: 265,
+				eye: 340,
+				side: 1,
+				s: 1.04
+			},
+			hangry: {
+				v: 200,
+				eye: 342,
+				side: 1,
+				s: 1.08
+			},
+			flambe: {
+				v: 540,
+				eye: 314,
+				side: 1,
+				s: .95
+			},
+			mise: {
+				v: 410,
+				eye: 316,
+				side: 1,
+				s: 1
+			},
 			scorchard: {
 				v: 150,
 				eye: 284,
@@ -84114,7 +84187,7 @@
 		/** Where they stand this frame. */
 		const spot = (p) => ({
 			x: p.x + (p.sh > 0 && !reduced() ? Math.sin(ui.t * 70) * 10 * Math.min(1, p.sh * 3) : 0),
-			y: BASE - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * .6)
+			y: BASE + (actOf(p.who).y || 0) - LIFT * (q.up || 0) + (p.seat === 2 ? -16 : 0) + (reduced() ? 0 : p.hop * .6)
 		});
 		function figure(c, p) {
 			const on = q.on === p.seat && p.gone == null, s = SCALE * (actOf(p.who).s || 1);
@@ -84236,7 +84309,7 @@
 		}
 		/** Manga marks beside the head. */
 		function emote(c, p) {
-			const e = p.emote, d = p.seat ? -1 : 1, s = actOf(p.who).s || 1, x = p.x + d * 205 * s, y = BASE - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / .25), t = reduced() ? 0 : ui.t, line = (col, w) => {
+			const e = p.emote, d = p.seat ? -1 : 1, s = actOf(p.who).s || 1, x = p.x + d * 205 * s, y = BASE + (actOf(p.who).y || 0) - LIFT * (q.up || 0) - 490 * s + p.hop, k = backOut(e.t / .25), t = reduced() ? 0 : ui.t, line = (col, w) => {
 				c.lineCap = c.lineJoin = "round";
 				c.lineWidth = w + 12;
 				c.strokeStyle = OUT;
@@ -87841,7 +87914,10 @@
 		const MAX = window.MAX, E = MAX.bonds, ui = MAX.ui, vn = MAX.vn, S = MAX.story;
 		if (!E || !ui || !vn || !S) return;
 		const K = ui.kit, { W, H, TAU, OUT, C, WORLDS, SCREENS, BACK, clamp, backOut, easeOut, reduced, sfx, txt, para, rr, panel, at, button, hit, dish, heading, rays } = K;
-		const B = MAX.BONDS, R = E.rules, P = MAX.progress, N = R.need.length;
+		const B = E.all, G = MAX.PANTHEON || {
+			cast: {},
+			scenes: {}
+		}, R = E.rules, P = MAX.progress, N = R.need.length;
 		/** Outfits the portraits can already draw. The rest are shown as a card until their art lands. */
 		const DRAWN = { encora: ["apron"] };
 		function st() {
@@ -87856,7 +87932,8 @@
 		}
 		const save = () => MAX.save.commit();
 		const silent = () => !!(MAX.headless || K.bot() || ui.demo);
-		const nameOf = (who) => who === "ethel" ? "Ethel & Gerald" : (MAX.STORY.cast[who] || {}).name || who;
+		const castOf = (who) => MAX.STORY.cast[who] || G.cast[who] || {};
+		const nameOf = (who) => who === "ethel" ? "Ethel & Gerald" : castOf(who).name || who;
 		const her = (who) => ({
 			baron: "him",
 			bandit: "him",
@@ -87866,7 +87943,7 @@
 			glorbulon: "him",
 			ethel: "them"
 		})[who] || "her";
-		const colorOf = (who) => (MAX.STORY.cast[who] || {}).color || C.purple;
+		const colorOf = (who) => castOf(who).color || C.purple;
 		const lookOf = (who) => {
 			const l = st().looks[who];
 			if (l) return l;
@@ -88099,12 +88176,49 @@
 		const after0 = S.after;
 		/** After the campaign scene, before the upgrades: one heart scene, if one is ready. Always by a press. */
 		S.after = (d, fn, then) => after0(d, () => d.endless || !(d.starsN > 0) ? fn() : offer(fn), then);
+		/** Somebody new at the door (a band member to meet), first in meeting order. */
+		const knock = () => E.due(E.ctx)[0] || null;
 		function offer(fn, who) {
+			if (silent()) return fn();
+			const k = !who && knock();
+			if (k) return K.go("word", {
+				who: k,
+				meet: true,
+				then: fn
+			});
 			who = who || next();
-			if (!who || silent()) return fn();
+			if (!who) return fn();
 			K.go("word", {
 				who,
 				then: fn
+			});
+		}
+		/** Her meet scene, at her own kitchen after hours. Playing it to the end (or skipping it) is meeting her. */
+		function meet(who, then) {
+			const key = "meet-" + who, lines = G.scenes[key];
+			if (!lines || !E.due(E.ctx).includes(who)) return then();
+			const w = Math.min(4, +String(B[who].joins)[0] || 0), book = S.book(), had = Object.assign({}, book.met);
+			K.go(null, null, () => {
+				ui.show("scene");
+				vn.play(lines, {
+					key,
+					bg: WORLDS[w].id,
+					world: w,
+					tone: "night",
+					place: "After hours",
+					title: "Somebody new",
+					hold: true,
+					met: (x) => !had[x] && (had[x] = 1)
+				}, () => {
+					book.seen[key] = 1;
+					for (const l of lines) if (l.who) book.met[l.who] = 1;
+					save();
+					K.go("word", {
+						who,
+						joined: true,
+						then
+					});
+				});
 			});
 		}
 		function stage(who, n) {
@@ -88177,11 +88291,15 @@
 			if (!who || !B[who]) return;
 			rays(c, colorOf(who), "#ff6f9a", 800, 470);
 			const k = backOut(t / .45);
+			if (d.meet) {
+				at(c, 470, 900, 0, Math.max(.01, k), () => shadow(c, who));
+				return newcomer(c, d, who, t);
+			}
 			at(c, 470, 900, 0, Math.max(.01, k), () => {
 				c.scale(1.25, 1.25);
 				vn.person(c, who, {
 					t: ui.t,
-					mood: gift ? "love" : "happy",
+					mood: gift || d.joined ? "love" : d.meet ? "smug" : "happy",
 					talk: 0,
 					look: lookOf(who)
 				});
@@ -88194,6 +88312,7 @@
 					});
 				}
 			});
+			if (d.meet || d.joined) return newcomer(c, d, who, t);
 			if (!gift) {
 				const n = E.heart(st(), who, E.ctx).n;
 				at(c, 1130, 210, -.03, Math.max(.01, backOut((t - .15) / .35)), () => {
@@ -88293,10 +88412,111 @@
 			const d = ui.data;
 			if (d.then) d.then();
 		};
+		/** Who is it? Her shape in plum, with a question mark. Drawn on its own canvas, so that only she goes dark. */
+		let dark = null;
+		function shadow(c, who) {
+			const w = 700, h = 760;
+			dark = dark || document.createElement("canvas");
+			dark.width = w;
+			dark.height = h;
+			const g = dark.getContext("2d");
+			g.save();
+			g.translate(w / 2, h);
+			g.scale(1.25, 1.25);
+			vn.person(g, who, {
+				t: ui.t,
+				mood: "neutral",
+				talk: 0
+			});
+			g.restore();
+			g.globalCompositeOperation = "source-in";
+			g.fillStyle = "#3a1446";
+			g.fillRect(0, 0, w, h);
+			g.globalCompositeOperation = "source-over";
+			c.drawImage(dark, -350, -760);
+			const bob = reduced() ? 0 : Math.sin(ui.t * 3) * 8;
+			txt(c, "?", 0, -400 + bob, 190, {
+				fill: C.yellow,
+				lw: 22
+			});
+		}
+		/** "Somebody new": her teaser and LET HER IN. Then, after her scene, "joins the Regulars" with SAVE HER A SEAT. */
+		function newcomer(c, d, who, t) {
+			const b = B[who], k = castOf(who);
+			at(c, 1130, 196, -.03, Math.max(.01, backOut((t - .15) / .35)), () => {
+				txt(c, d.joined ? nameOf(who).toUpperCase() : "SOMEBODY NEW", 0, -40, 70, {
+					fill: C.yellow,
+					lw: 18,
+					max: 760
+				});
+				txt(c, d.joined ? "JOINS THE REGULARS!" : "IS HERE AFTER HOURS", 0, 40, d.joined ? 56 : 52, {
+					lw: 16,
+					max: 760
+				});
+			});
+			at(c, 1130, 400, .012, Math.max(.01, backOut((t - .3) / .35)), () => {
+				panel(c, -390, -86, 780, 172, C.cream, {
+					r: 28,
+					drop: 10
+				});
+				if (d.joined) {
+					txt(c, k.title || "", 0, -44, 28, {
+						fill: C.pink,
+						lw: 0,
+						max: 720
+					});
+					para(c, "\"" + (b.chat[0] || "") + "\"", 0, 22, 27, 700, {
+						fill: OUT,
+						lines: 3,
+						middle: true
+					});
+				} else para(c, b.knock || "", 0, 0, 30, 700, {
+					fill: OUT,
+					lines: 3,
+					middle: true
+				});
+			});
+			if (d.joined) {
+				button(c, "seat", st().seat === who ? "IN YOUR SAVED SEAT" : "SAVE HER A SEAT", 1130, 604, 420, 96, C.orange, {
+					delay: .5,
+					fn: () => {
+						st().seat = who;
+						save();
+						sfx("stamp");
+					}
+				});
+				button(c, "go", "CONTINUE", 1130, 746, 330, 96, C.pink, {
+					first: true,
+					delay: .6,
+					size: 44,
+					fn: () => d.then()
+				});
+				return;
+			}
+			button(c, "listen", "LET HER IN", 1130, 600, 420, 120, C.pink, {
+				first: true,
+				size: 52,
+				delay: .3,
+				sub: "Watch the scene, make a friend",
+				fn: () => meet(who, d.then)
+			});
+			button(c, "later", "LATER", 1130, 756, 300, 84, C.purple, {
+				delay: .4,
+				sub: "She waits in FRIENDS",
+				fn: () => {
+					sfx("ui_back");
+					d.then();
+				}
+			});
+		}
 		/** Three small faces; a press opens FRIENDS. Says "X wants a word" when a heart is waiting. */
 		function counter(c, x, y, world, shift, endless) {
-			const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), w = 300, h = 96;
-			const s = hit("friends", x - w / 2, y - h / 2, w, h, { fn: () => word ? offer(() => K.go("map"), word) : K.push("friends") }), on = K.focus() === "friends";
+			const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), door = !word && knock(), w = 300, h = 96;
+			const s = hit("friends", x - w / 2, y - h / 2, w, h, { fn: () => word ? offer(() => K.go("map"), word) : door ? K.go("word", {
+				who: door,
+				meet: true,
+				then: () => K.go("map")
+			}) : K.push("friends") }), on = K.focus() === "friends";
 			at(c, x, y, -.01 + s.f * -.02, 1 + s.f * .06, () => {
 				panel(c, -150, -48, w, h, on ? C.yellow : word ? C.pink : C.purple, {
 					r: 24,
@@ -88315,6 +88535,16 @@
 						max: 196
 					});
 					txt(c, "WANTS A WORD!", 40, 16, 24, { max: 196 });
+					return;
+				}
+				if (door) {
+					vn.face(c, door, -102, 0, 32, { mood: "smug" });
+					txt(c, "SOMEBODY NEW", 40, -16, 26, {
+						fill: on ? OUT : C.yellow,
+						lw: on ? 0 : void 0,
+						max: 196
+					});
+					txt(c, "IS HERE!", 40, 16, 24, { max: 196 });
 					return;
 				}
 				txt(c, "AT THE COUNTER", 0, -32, 16, {
@@ -88348,7 +88578,7 @@
 			delay: .5,
 			size: 32,
 			rot: .02,
-			sub: next() ? nameOf(next()) + " wants a word!" : null,
+			sub: next() ? nameOf(next()) + " wants a word!" : knock() ? "Somebody new is here!" : null,
 			fn: () => K.push("friends")
 		}));
 		S.on("results", (c) => {
@@ -88403,9 +88633,9 @@
 				max: 800
 			});
 		});
-		const ORDER = E.ids;
+		const ORDER = E.ids, COLS = ORDER.length > 15 ? 4 : 3, GAP = COLS > 3 ? 125 : 170;
 		const status = (who) => {
-			if (!E.joined(who, E.ctx)) return "later";
+			if (!E.joined(who, E.ctx)) return E.due(E.ctx).includes(who) ? "knock" : "later";
 			if (E.away(who, E.ctx)) return "away";
 			return E.heart(st(), who, E.ctx).state;
 		};
@@ -88420,7 +88650,7 @@
 			if (!d.sel || !B[d.sel]) d.sel = st().seat || ORDER[0];
 			panel(c, 40, 140, 520, 720, "#4a1c5c", { r: 28 });
 			ORDER.forEach((who, i) => {
-				const x = 130 + i % 3 * 170, y = 214 + (i / 3 | 0) * 128, id = "f_" + who, s = hit(id, x - 70, y - 60, 140, 122, {
+				const x = 300 - (COLS - 1) * GAP / 2 + i % COLS * GAP, y = 214 + (i / COLS | 0) * 128, id = "f_" + who, s = hit(id, x - GAP / 2 + 6, y - 60, GAP - 12, 122, {
 					first: who === d.sel,
 					fn() {
 						d.sel = who;
@@ -88435,6 +88665,21 @@
 						c.fillStyle = on ? C.yellow : "#fff";
 						c.fill();
 					}
+					if (stt === "knock") {
+						c.beginPath();
+						c.arc(0, -6, 44, 0, TAU);
+						c.fillStyle = colorOf(who);
+						c.fill();
+						c.lineWidth = 6;
+						c.strokeStyle = OUT;
+						c.stroke();
+						txt(c, "?", 0, -6, 52, { fill: C.yellow });
+						txt(c, "Is here!", 0, 52, 17, {
+							fill: C.yellow,
+							max: GAP - 14
+						});
+						return;
+					}
 					if (stt === "later") {
 						c.beginPath();
 						c.arc(0, -6, 44, 0, TAU);
@@ -88447,7 +88692,7 @@
 						txt(c, joinsAt(B[who].joins), 0, 52, 15, {
 							body: true,
 							fill: "#d9c7ef",
-							max: 150
+							max: GAP - 14
 						});
 						return;
 					}
@@ -88493,10 +88738,26 @@
 			panel(c, x0, y0, 970, 640, C.cream, { r: 30 });
 			if (stt === "later") {
 				txt(c, "???", 1075, 400, 80, { fill: "#a585b8" });
-				txt(c, joinsAt(b.joins) + ". Keep cooking!", 1075, 500, 30, {
+				txt(c, (E.band(who) ? joinsAt(b.joins).replace("Joins", "Somebody new") : joinsAt(b.joins)) + ". Keep cooking!", 1075, 500, 30, {
 					body: true,
 					fill: OUT,
 					max: 800
+				});
+				return;
+			}
+			if (stt === "knock") {
+				txt(c, "SOMEBODY NEW", 1075, 340, 70, {
+					fill: C.yellow,
+					max: 800
+				});
+				para(c, b.knock, 1075, 460, 32, 760, {
+					fill: OUT,
+					lines: 3,
+					middle: true
+				});
+				button(c, "listen", "LET HER IN", 1075, 836, 330, 76, C.pink, {
+					sub: "Meet her, then save her a seat",
+					fn: () => meet(who, () => K.go("friends", { sel: who }))
 				});
 				return;
 			}
@@ -88548,7 +88809,10 @@
 				fill: "#8a6a7a",
 				max: 420
 			});
-			const say = stt === "ready" ? "Wants a word with you!" : stt === "story" ? "Something is on " + (her(who) === "him" ? "his" : her(who) === "them" ? "their" : "her") + " mind. Cook on." : stt === "away" ? "Away for now. Back soon." : stt === "done" ? "Old friends now." : "Serve dishes " + (her(who) === "them" ? "they like" : her(who) === "him" ? "he likes" : "she likes") + " while " + her(who) + " at the counter";
+			const say = stt === "ready" ? "Wants a word with you!" : stt === "story" ? "Something is on " + (her(who) === "him" ? "his" : her(who) === "them" ? "their" : "her") + " mind. Cook on." : stt === "away" ? "Away for now. Back soon." : stt === "done" ? "Old friends now." : "Serve dishes " + (her(who) === "them" ? "they like" : her(who) === "him" ? "he likes" : "she likes") + " while " + ({
+				him: "he is",
+				them: "they are"
+			}[her(who)] || "she is") + " at the counter";
 			rr(c, X, 252, 570, 48, 16, stt === "ready" ? C.pink : "#f2dcc2");
 			txt(c, say, 1255, 276, 23, {
 				fill: stt === "ready" ? "#fff" : OUT,
@@ -88618,10 +88882,13 @@
 					max: 560,
 					lw: 4
 				});
-				para(c, L.body, X, ry + 22, 15, 560, {
+				const one = K.wrap(c, L.body, 15, 560, true);
+				txt(c, one[0] + (one.length > 1 ? "..." : ""), X, ry + 22, 15, {
 					align: "left",
+					body: true,
 					fill: OUT,
-					lines: 1
+					lw: 0,
+					max: 580
 				});
 				ry += 46;
 			}
@@ -88667,6 +88934,8 @@
 			offer,
 			listen,
 			replay,
+			meet,
+			knock,
 			state: st,
 			get session() {
 				return ses;

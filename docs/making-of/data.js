@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "449",
+   "value": "457",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "481",
+   "value": "486",
    "label": "story points done",
    "small": "of 654 on the board"
   },
   {
-   "value": "99",
+   "value": "100",
    "label": "issues closed",
-   "small": "42 still open"
+   "small": "41 still open"
   },
   {
    "value": "9",
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "19 bursts of cooking, 18 naps in between, 18 glorious comebacks"
    },
    {
-    "value": "31 min",
+    "value": "34 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 821,
+   "cook": 855,
    "nap": 16199
   },
   "log": [
@@ -202,7 +202,7 @@ window.MAKING_OF = {
     "start": "2026-12-18 12:52",
     "startAt": 29959972,
     "mins": 73,
-    "commits": 21,
+    "commits": 25,
     "last": "Release: the mini-games DORIS DELIVERY and MANGIA! (MAX-125)",
     "napAfter": 227
    },
@@ -217,9 +217,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-23 19:02",
     "startAt": 29967542,
-    "mins": 0,
-    "commits": 1,
-    "last": "Merge the first-ten-seconds hook and the cooker dial (MAX-057, MAX-060)",
+    "mins": 34,
+    "commits": 5,
+    "last": "Tracker notes",
     "napAfter": null
    }
   ]
