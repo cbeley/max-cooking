@@ -308,7 +308,7 @@ await step('overworld (MAX-126): arrows walk Max, a click walks him, ENTER runs 
   const want = await pg.evaluate(() => MAX.progress.next()), t0 = Date.now(); await press(pg, 'Enter');
   await waitFor(pg, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 6000, 'the next shift from ENTER'); const ms = Date.now() - t0, got = await pg.evaluate(() => ({ world: MAX.game.world, shift: MAX.game.shift }));
   must(got.world === want.world && got.shift === want.shift, 'ENTER started ' + JSON.stringify(got) + ', next was ' + JSON.stringify(want)); await waitGo(pg);
-  await press(pg, 'Escape'); await pg.waitForTimeout(500); for (let i = 0; i < 4; i++) await press(pg, 'ArrowDown'); await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'map' || MAX.ui.screen === 'title', null, 5000, 'quit via keyboard menu');
+  await press(pg, 'Escape'); await pg.waitForTimeout(500); await click(pg, 520, 696); await waitFor(pg, () => MAX.ui.screen === 'map', null, 5000, 'the street after QUIT'); // the mouse was used here, so QUIT by mouse
   return 'ENTER to the shift in ' + ms + ' ms';
 });
 await step('quit to title ends the run and title is interactive again', async () => {
