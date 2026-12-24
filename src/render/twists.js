@@ -76,7 +76,7 @@
   function customer(c, g, o, co) { if (!dogsOn(g) || o.boss) return false; dog(c, co, o.uid); return true; }
 
   // ---- The card ---------------------------------------------------------------------------------------------------------------------
-  const W = 640, H = 360, CX = 800, CY = 520, BAN = { x: 76, y: 832, w: 138, h: 124 }; // the banner sits in the left margin, over the scenery, never over the kitchen
+  const W = 640, H = 360, CX = 800, CY = 520, BAN = { x: 76, y: 838, w: 138, h: 118 }; // the banner sits in the left margin, over the scenery, never over the kitchen
   function cardBack(c) {
     const a = A(); a.rr(c, -W / 2, -H / 2, W, H, 28, '#e8344a', 7); c.save(); c.beginPath(); c.roundRect(-W / 2 + 18, -H / 2 + 18, W - 36, H - 36, 18); c.clip();
     for (let i = -12; i < 12; i++) { c.fillStyle = i % 2 ? '#ff5a6a' : '#d42a40'; c.beginPath(); c.moveTo(i * 60, -H); c.lineTo(i * 60 + 30, -H); c.lineTo(i * 60 + 30 + H * 2, H); c.lineTo(i * 60 + H * 2, H); c.closePath(); c.fill(); } c.restore();
