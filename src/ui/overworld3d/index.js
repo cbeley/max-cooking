@@ -23,6 +23,14 @@ function setup() {
   const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: G.mesh(g, town()), cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
   return r;
 }
+/** The sticker look: the picture again, with a white die-cut rim round it. Returns a new canvas (or draws into `into`). */
+function dieCut(src, into) {
+  const r = Math.round(4 * Q), cv = into || document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  const sil = rim(src); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r); } g.drawImage(src, 0, 0); return cv;
+}
+let rimCv = null; function rim(src) { rimCv = rimCv || document.createElement('canvas'); rimCv.width = src.width; rimCv.height = src.height; const g = rimCv.getContext('2d'); g.clearRect(0, 0, src.width, src.height); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, src.width, src.height); g.globalCompositeOperation = 'source-over'; return rimCv; }
+/** A cutout texture: drawn once per key, die-cut. */
+function cutTex(key, w, h, fn) { let t = R.tex.get(key); if (!t) { t = G.texture(R.g, dieCut(canvas(w, h, fn))); R.tex.set(key, t); } return t; }
 /** A texture made once per key. */
 function tex(key, w, h, fn) { let t = R.tex.get(key); if (!t) { t = G.texture(R.g, canvas(w, h, fn)); t.w = w; t.h = h; R.tex.set(key, t); if (R.tex.size > 300) { const k0 = R.tex.keys().next().value; R.g.gl.deleteTexture(R.tex.get(k0)); R.tex.delete(k0); } } return t; }
 
@@ -104,14 +112,14 @@ function chefTex(slot, id, dir, walk, t) {
   const frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id;
   if (!slot.cv) slot.cv = document.createElement('canvas');
   if (frame !== slot.frame && t - (slot.t || -1) > 0.05) {
-    const cv = slot.cv; cv.width = 160 * Q; cv.height = 160 * Q; const g = cv.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, 160);
-    g.translate(80, 152); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false });
-    if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.frame = frame; slot.t = t;
+    const raw = slot.raw || (slot.raw = document.createElement('canvas')); raw.width = 160 * Q; raw.height = 160 * Q; const g = raw.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, 160);
+    g.translate(80, 148); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false });
+    const cv = dieCut(raw, slot.cv); if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.frame = frame; slot.t = t;
   }
   return slot.tex;
 }
-const personTex = (p) => tex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || ''), 240, 250, (g) => {
-  g.translate(120, 246);
+const personTex = (p) => cutTex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || ''), 240, 250, (g) => {
+  g.translate(120, 242);
   if (p.stroller) { g.scale(0.9, 0.9); MAX.drawCustomer(g, p.kind, { t: 1.5, mood: 1, eat: 0, angry: false }); return; }
   if (p.shade) crate(g, () => { g.fillStyle = '#2b1030'; g.beginPath(); g.ellipse(0, -44, 30, 16, 0, 0, TAU); g.fill(); for (const x of [-11, 11]) { g.beginPath(); g.ellipse(x, -48, 6, 7, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); } });
   else crate(g, () => { g.save(); g.translate(0, -30); bust(g, p.who, p.mood || 'happy', p.look); g.restore(); });
@@ -119,7 +127,12 @@ const personTex = (p) => tex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who 
 
 // ================= DRAWING =================
 const M = new Float32Array(16);
-function cut(t, x, y, w, h, o = {}) { G.place(x, o.lift || 0, y, w * (o.sx == null ? 1 : o.sx), h, o.ry == null ? facing(x, y) : o.ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: o.tint, cut: o.cut }); }
+const EDGE = [0.42, 0.27, 0.2, 1]; // the brown of cardboard seen edge-on
+function cut(t, x, y, w, h, o = {}) {
+  const ry = o.ry == null ? facing(x, y) : o.ry, sx = w * (o.sx == null ? 1 : o.sx);
+  if (o.board) { const bx = -Math.sin(ry) * 4 + Math.cos(ry) * 3, bz = -Math.cos(ry) * 4 - Math.sin(ry) * 3; G.place(x + bx, (o.lift || 0) - 2, y + bz, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: EDGE }); }
+  G.place(x, o.lift || 0, y, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: o.tint, cut: o.cut });
+}
 function shadow(x, y, w) { R.g.gl.depthMask(false); G.place(x, 0.8, y + w * 0.25, w, w * 0.5, 0, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: shadowTex(), lit: 0, cut: 0.01 }); R.g.gl.depthMask(true); }
 /** A pop-up-book prop: lies flat until Max comes near, then springs up with a wobble. */
 function popUp(id, x, y, near, dt) {
@@ -150,7 +163,7 @@ function render(c, S, t, dt) {
   // pop-up props: things beside and behind Max stand up as he comes near; things between him and the camera fold down flat out of the way
   for (const q of PROPS) {
     const front = q.y > me.y + 60, near = !front && Math.hypot(q.x - me.x, q.y - me.y) < 560, a = popUp(q.id, q.x, q.y, near, dt);
-    cut(propArt(R, tex, q), q.x, q.y, q.w, q.h, { ry: a > 0.02 ? facing(q.x, q.y) * 0.5 : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
+    cut(propArt(R, cutTex, q), q.x, q.y, q.w, q.h, { board: a > 0.3, ry: a > 0.02 ? facing(q.x, q.y) * 0.5 : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
   }
   // everybody: shadows first, then the cutouts
   const all = S.crowd.map((p) => ({ p, x: p.x, y: p.y })); all.push({ me: true, x: me.x, y: me.y }); if (S.two() && S.buddy.x) all.push({ buddy: true, x: S.buddy.x, y: S.buddy.y });
@@ -158,11 +171,19 @@ function render(c, S, t, dt) {
   all.sort((a, b) => a.y - b.y);
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
-    if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, { sx: 0.85 }); continue; }
+    if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, { sx: 0.85, board: true }); continue; }
     const p = o.p, bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3), talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
-    cut(personTex(p), p.x, p.y, p.stroller ? 150 : 170, p.stroller ? 156 : 177, { lift: bob, sx: (p.stroller && p.dir < 0 ? -1 : 1) * (1 + talk) });
+    const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1;
+    cut(personTex(p), p.x, p.y, p.stroller ? 150 : 170, p.stroller ? 156 : 177, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
   c.drawImage(R.cv, 0, 0, 1600, 900);
+}
+/** Cardboard standees spin round when somebody talks to them and when a passer-by turns back: 1 -> -1 -> 1 across the width. */
+const spins = new Map();
+function spinOf(p, t) {
+  let s = spins.get(p.id); if (!s) spins.set(p.id, (s = { dir: p.dir, said: null, t: -9 }));
+  if (p.said != null && s.said == null) s.t = t; if (p.dir !== s.dir) { s.t = t; s.dir = p.dir; } s.said = p.said;
+  const k = (t - s.t) / 0.45; return k >= 1 || reduced() ? 1 : Math.cos(k * TAU);
 }
 const chefId = (i) => (MAX.chefPick ? MAX.chefPick.ids()[i] : i);
 /** Max: a cardboard standee that spins when he turns round, leans when he runs and jumps into a door. */
@@ -172,7 +193,7 @@ function drawMe(S, t, dt) {
   const hop = S.hop, k = hop ? clamp(hop.t / 0.3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 : 0, sq = hop ? 1 - k * 0.6 : 1;
   const spin = reduced() ? 1 : Math.cos(s.spin * Math.PI); // 1 -> -1 -> 1: the standee turns over
   const tx = chefTex(s, chefId(0), me.dir === 'up' ? 'up' : me.dir === 'down' ? 'down' : 'right', me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t);
-  cut(tx, me.x, me.y, 128, 128, { lift: jump, sx: s.face * Math.abs(spin) * sq * (me.dir === 'up' || me.dir === 'down' ? s.face : 1), rz: me.auto && !reduced() ? -Math.sign(me.vx) * 0.16 : 0 });
+  cut(tx, me.x, me.y, 128, 128, { board: true, lift: jump, sx: s.face * Math.abs(spin) * sq * (me.dir === 'up' || me.dir === 'down' ? s.face : 1), rz: me.auto && !reduced() ? -Math.sign(me.vx) * 0.16 : 0 });
 }
 
 /** The 2D layer over the 3D picture: speech, badges, the help arrow, the key prompt, the click areas. */
@@ -183,7 +204,7 @@ function overlay(c, S, t) {
   for (const p of Wk.STOPS) { const s = project(p.x, p.y), id = 'st' + p.w + p.s; if (s.w <= 0) continue; const sz = clamp(60000 / s.w, 30, 110); hit(id, s.x - sz, s.y - sz * 0.55, sz * 2, sz * 1.1, { fn: () => S.goStop(p) }); if (focusId === id) hover = p; }
   for (const p of S.crowd) { const a = project(p.x, p.y), b = project(p.x, p.y, p.stroller ? 140 : 170); if (a.w <= 0) continue; const w = Math.max(40, (a.y - b.y) * 0.6); hit('p_' + p.id, a.x - w / 2, b.y, w, a.y - b.y, { fn: () => S.goPerson(p) }); }
   for (const p of S.crowd) {
-    const top = project(p.x, p.y, p.stroller ? 150 : 185); if (top.w <= 0 || top.x < -200 || top.x > 1800) continue;
+    const top = project(p.x, p.y, p.stroller ? 150 : p.shade ? 95 : 185); if (top.w <= 0 || top.x < -200 || top.x > 1800) continue;
     if (p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - me.x, (p.y - me.y) * 1.6) < 150;
     if (p.said != null && p.line) bubble(c, p.line, top.x, top.y - 6, 22, { max: 460, k: backOut(p.said / 0.25) });
