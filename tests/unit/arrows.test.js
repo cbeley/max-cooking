@@ -64,7 +64,7 @@ describe('a lost player who only ever does what the arrow says, slowly', () => {
         if (shift === 2) expect(end.boss, `${name}: boss fed`).toBe(true);
         took.push(g.t);
       }
-      // Measured (MAX-144): 0.7 s behind 36-84 s a shift, 14.4 min in all; 1.5 s behind 54-103 s, 18.7 min. The old 60 s clock: 14.6 and 15.1 min.
+      // Measured (MAX-144): 0.7 s behind 42-84 s a shift, 14.5 min in all; 1.5 s behind 55-103 s, 18.8 min. The old 60 s clock: 14.6 and 15.1 min.
       for (let n = 0; n < 15; n++) expect(took[n], `${(n / 3 + 1) | 0}-${(n % 3) + 1} took ${Math.round(took[n])} s`).toBeLessThan(115);
       expect(took.reduce((a, b) => a + b) / 15, 'about a minute a shift on average').toBeLessThan(80);
     },
