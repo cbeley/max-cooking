@@ -7,6 +7,7 @@
   let now = 0; const anim = new Map(), arrive = new Map(); // anim: station id -> bounce time, so placed things pop; arrive: customer uid -> when they reached the counter (MAX-057)
   MAX.on('drop', (d) => bounce(d)); MAX.on('cookstart', (d) => bounce(d)); MAX.on('plate', (d) => bounce(d)); MAX.on('chop', (d) => bounce(d)); MAX.on('chopdone', (d) => bounce(d));
   MAX.on('shiftstart', () => { anim.clear(); arrive.clear(); });
+  MAX.on('impatient', (d) => { if (d && arrive.size < 80) arrive.set(d.uid, now); }); // MAX-061: a hop when they start to lose patience
   function bounce(d) { const s = d && typeof d.x === 'number' && S.stationAt(d.x, d.y); if (s) anim.set(s.id, MAX.game.t); }
   const popScale = (st) => { const t = MAX.game.t - (anim.get(st.id) == null ? -9 : anim.get(st.id)); return t < 0.22 ? 1 + 0.28 * Math.sin((t / 0.22) * Math.PI) : 1; };
 
