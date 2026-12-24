@@ -77,6 +77,7 @@ import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
 import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
+import '../ui/clip/index.js'; // CLIP IT: C saves the last 10 s of a shift and a share card (MAX-036)
 import './bot.js';
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
