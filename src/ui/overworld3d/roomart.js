@@ -50,10 +50,10 @@ export function backWall(w) {
     for (const x of [180, 250, 320, 650, 730, 800]) { g.beginPath(); g.roundRect(x, 150, 40, 22, 6); ink(g, ['#e8343a', '#ffd23f', '#3fc6c0'][x % 3], 3); }
     box(g, 300, 22, 400, 72, d.trim, 18, 7); word(g, d.sign, 500, 60, 54, d.low === '#ffd23f' ? '#ffd23f' : '#fff', { lw: 12 }); // the sign
     for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(320 + i * 60, 24, 7, 0, TAU); ink(g, i % 2 ? '#fff3a0' : '#ff7fb0', 3); }
-    if (w === 2) papel(g, W);
+    if (w === 2) { papel(g, 0, 280); papel(g, 720, 1000); }
   };
 }
-function papel(g, W) { for (let r = 0; r < 2; r++) { g.beginPath(); g.moveTo(0, 8 + r * 70); g.quadraticCurveTo(W / 2, 40 + r * 70, W, 8 + r * 70); ink(g, null, 3); for (let i = 0; i < 14; i++) { const x = 30 + i * 70, y = 14 + r * 70 + Math.sin((i / 13) * Math.PI) * 16; g.beginPath(); g.moveTo(x - 22, y); g.lineTo(x + 22, y); g.lineTo(x + 22, y + 34); g.lineTo(x, y + 44); g.lineTo(x - 22, y + 34); g.closePath(); ink(g, ['#ff2f7e', '#2fd6ff', '#8ee53f', '#ffd42e', '#c9a0ff'][(i + r) % 5], 3); } } }
+function papel(g, X0, X1) { const W = X1 - X0; for (let r = 0; r < 2; r++) { g.beginPath(); g.moveTo(X0, 8 + r * 70); g.quadraticCurveTo(X0 + W / 2, 40 + r * 70, X1, 8 + r * 70); ink(g, null, 3); for (let i = 0; i < Math.floor(W / 70); i++) { const x = X0 + 30 + i * 70, y = 14 + r * 70 + Math.sin(((x - X0) / W) * Math.PI) * 16; g.beginPath(); g.moveTo(x - 22, y); g.lineTo(x + 22, y); g.lineTo(x + 22, y + 34); g.lineTo(x, y + 44); g.lineTo(x - 22, y + 34); g.closePath(); ink(g, ['#ff2f7e', '#2fd6ff', '#8ee53f', '#ffd42e', '#c9a0ff'][(i + r) % 5], 3); } } }
 /** The left wall: windows onto the kitchen's own view, and a framed joke. */
 export function leftWall(w) {
   const d = DRESS[w], W = 840;
@@ -61,7 +61,7 @@ export function leftWall(w) {
     wallBase(g, d, W); view(g, d.view, 70, 50, 220, 150); view(g, d.view, 550, 50, 220, 150);
     box(g, 340, 46, 160, 150, '#fff6e0', 6, 6); box(g, 354, 60, 132, 96, d.trim, 4, 4); word(g, '★', 420, 108, 60, '#ffd42e', { lw: 6 });
     g.font = '900 13px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.fillStyle = OUT; g.fillText(d.art, 420, 170); g.font = 'bold 12px ' + (K.BODY || 'sans-serif'); g.fillText(d.artBy, 420, 186);
-    if (w === 2) papel(g, W);
+    if (w === 2) papel(g, 0, W);
   };
 }
 /** The right wall: the menu board over the counter (this kitchen's real dishes) and the shelf. */
@@ -72,7 +72,7 @@ export function rightWall(w) {
     g.textBaseline = 'middle'; rs.forEach((r, i) => { g.font = 'bold 17px ' + (K.BODY || 'sans-serif'); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.fillText(r.name.slice(0, 26), 210, 96 + i * 21); g.textAlign = 'right'; g.fillStyle = '#ffd42e'; g.fillText('$' + (r.price || 9), 630, 96 + i * 21); });
     box(g, 40, 120, 110, 12, '#a0684a', 3, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(50 + i * 34, 90, 24, 30, 5); ink(g, ['#e8343a', '#ffd23f', '#8ee53f'][i], 3); }
     box(g, 690, 120, 110, 12, '#a0684a', 3, 3); g.beginPath(); g.arc(745, 98, 20, 0, TAU); ink(g, '#fff6e0', 4); g.beginPath(); g.moveTo(745, 98); g.lineTo(745, 84); g.moveTo(745, 98); g.lineTo(756, 102); ink(g, null, 3);
-    if (w === 2) papel(g, W);
+    if (w === 2) papel(g, 0, W);
   };
 }
 /** The front wall: the street door (glass, OPEN sign) and two windows. */
@@ -151,7 +151,7 @@ export function ticketArt(label, o) {
     g.save(); g.translate(55, 50); g.rotate(o.s === 1 ? 0.02 : o.s ? 0.05 : -0.05); g.translate(-55, -50);
     g.beginPath(); g.moveTo(8, 6); g.lineTo(102, 6); g.lineTo(102, 86); for (let x = 102; x > 8; x -= 11.75) { g.lineTo(x - 6, 94); g.lineTo(x - 11.75, 86); } g.closePath(); ink(g, !o.open ? '#c9bfd6' : o.next ? '#fff3a0' : '#fff', 5);
     box(g, 44, 0, 22, 12, '#c9c9e0', 3, 3); word(g, o.s === 2 ? 'BOSS' : 'SHIFT', 55, 28, 15, OUT, { lw: 0 });
-    word(g, label, 55, 56, o.s === 2 ? 22 : 30, !o.open ? '#8d7b99' : o.s === 2 ? '#e8343a' : OUT, { lw: 0 });
+    if (o.s === 2) { g.save(); g.translate(55, 56); MAX.drawIcon(g, 'skull', 34); g.restore(); } else word(g, label, 55, 56, 30, !o.open ? '#8d7b99' : OUT, { lw: 0 });
     for (let q = 0; q < 3; q++) { g.save(); g.translate(31 + q * 24, 78); MAX.fx.starPath(g, 9, 5, 0.52); ink(g, q < o.stars ? '#ffd42e' : 'rgba(43,16,48,.2)', 2.5); g.restore(); }
     if (!o.open) { g.beginPath(); g.arc(88, 18, 12, 0, TAU); ink(g, '#8d7b99', 3); }
     g.restore();

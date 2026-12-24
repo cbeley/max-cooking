@@ -53,10 +53,10 @@ export const touch = () => { idleT = 0; };
 const CUT = 2.1;
 function drawCut(c, dt) {
   if (!cut) return; cut.t += dt; if (cut.t > CUT) { cut = null; return; }
-  const t = cut.t, still = reduced(), k = still ? 1 : backOut(clamp(t / 0.25, 0, 1)), out = clamp((t - (CUT - 0.25)) / 0.25, 0, 1), x = 1600 - 620 * k + out * 700, y = 330;
+  const t = cut.t, still = reduced(), k = still ? 1 : backOut(clamp(t / 0.25, 0, 1)), out = clamp((t - (CUT - 0.25)) / 0.25, 0, 1), x = 1600 - 540 * k + out * 700, y = 300;
   c.save();
   if (!still && t < 0.5) { c.globalAlpha = 1 - t / 0.5; c.strokeStyle = '#fff'; c.lineWidth = 6; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU + t, r0 = 380 + (i % 3) * 40; c.beginPath(); c.moveTo(1180 + Math.cos(a) * r0, 380 + Math.sin(a) * r0 * 0.6); c.lineTo(1180 + Math.cos(a) * (r0 + 300), 380 + Math.sin(a) * (r0 + 300) * 0.6); c.stroke(); } c.globalAlpha = 1; }
-  at(c, x, y, -0.05, 1, () => {
+  at(c, x, y, -0.05, 0.84, () => {
     c.beginPath(); c.moveTo(-10, -150); c.lineTo(660, -180); c.lineTo(660, 150); c.lineTo(30, 170); c.closePath(); c.fillStyle = OUT; c.fill();
     c.beginPath(); c.moveTo(0, -140); c.lineTo(650, -168); c.lineTo(650, 140); c.lineTo(36, 158); c.closePath(); c.fillStyle = C.yellow; c.fill(); c.save(); c.clip(); halftoneBand(c, 330); c.restore();
     // speed lines behind her

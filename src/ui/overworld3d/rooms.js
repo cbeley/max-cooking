@@ -15,15 +15,15 @@ export const TICKETS = [0, 1, 2].map((s) => ({ s, x: (s - 1) * 230, y: -380, h: 
 export const FURN = [
   { kind: 'pass', x: 0, y: -392, ry: 0, w: 900, h: 100, r: 0 },
   { kind: 'counter', x: 352, y: -10, ry: -Math.PI / 2, w: 470, h: 104, r: 0 },
-  ...[-200, 0, 200].map((y, i) => ({ kind: 'booth', x: -420, y, ry: Math.PI / 2, w: 170, h: 150, r: 0, i })),
-  ...[-200, 0, 200].map((y, i) => ({ kind: 'btable', x: -350, y, ry: Math.PI / 2, w: 110, h: 76, r: 0, i })),
+  ...[-140, 40, 220].map((y, i) => ({ kind: 'booth', x: -420, y, ry: Math.PI / 2, w: 170, h: 150, r: 0, i })),
+  ...[-140, 40, 220].map((y, i) => ({ kind: 'btable', x: -350, y, ry: Math.PI / 2, w: 110, h: 76, r: 0, i })),
   ...[-170, -60, 50, 160].map((y, i) => ({ kind: 'stool', x: 300, y, ry: -Math.PI / 2, w: 46, h: 64, r: 0, i })),
   { kind: 'table', x: -40, y: -40, ry: 0, w: 150, h: 80, r: 74 },
 ];
 /** Where people go: booth guests (one per booth), the table, and the counter (the friends who sit there next shift). */
-export const SEATS = { booth: [-200, 0, 200].map((y) => ({ x: -372, y: y + 30 })), table: [{ x: -120, y: -40 }, { x: 40, y: -40 }], counter: [-170, -60, 50, 160].map((y) => ({ x: 262, y })) };
+export const SEATS = { booth: [-140, 40, 220].map((y) => ({ x: -372, y: y + 30 })), table: [{ x: -120, y: -40 }, { x: 40, y: -40 }], counter: [-170, -60, 50, 160].map((y) => ({ x: 262, y })) };
 /** The props each kitchen sets out, by slot: the back corner, the front corner, the end of the counter, and one on the wall. */
-export const SLOTS = [{ x: -400, y: -300 }, { x: -410, y: 330 }, { x: 330, y: -300 }, { x: 300, y: 330 }];
+export const SLOTS = [{ x: -420, y: -318 }, { x: -410, y: 330 }, { x: 330, y: -300 }, { x: 300, y: 330 }];
 
 export const heading = (yaw) => ({ x: Math.sin(yaw), y: -Math.cos(yaw) });
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

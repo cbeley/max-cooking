@@ -10,6 +10,7 @@ import { PROPS, propArt, SKY, POKE } from './props.js';
 import { slowMeter } from './slow.js';
 import { ST, M, tex, cutTex, cut, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
 import * as Paper from './paper.js';
+import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
 
@@ -31,7 +32,7 @@ function setup() {
 }
 // ================= THE TOWN (one static mesh) =================
 const KX = Wk.KX, D = { x0: -900, x1: 2500 };
-const HOUSE = ['#ff8fb0', '#ffd27a', '#9fd8ff', '#c9a0ff', '#8ee5a0', '#ffb36b', '#f7a6d8'];
+const HOUSE = ['#ff7fb0', '#ffd23f', '#3fc6c0', '#9b6dff', '#8ee53f', '#ff8a1f', '#e8343a']; // pop-art: ketchup, mustard, diner teal and friends (MAX-153)
 function town() {
   const b = G.builder();
   b.ground(D.x0, -1800, D.x1, 446, '#e9c9b0'); // the plaza behind the kitchens
@@ -53,7 +54,7 @@ function town() {
   // the rest of the town: houses behind, two rows, so the street is a street in a town
   let i = 0; for (const z of [180, -120]) for (let x = D.x0 + 80; x < D.x1; x += 190, i++) {
     const h = 120 + ((i * 53) % 140) + (z < 0 ? 80 : 0), w = 70 + ((i * 31) % 30), col = HOUSE[i % HOUSE.length];
-    b.box(x - w, 0, z - 60, x + w, h, z + 60, col); b.cone(x, h, z, w * 1.32, 50 + ((i * 17) % 40), ['#d8434f', '#5a2bc4', '#ff8a1f', '#3a54cf'][i % 4], 4);
+    b.box(x - w, 0, z - 60, x + w, h, z + 60, col); b.cone(x, h, z, w * 1.32, 50 + ((i * 17) % 40), ['#2b1030', '#5a2bc4', '#e8343a', '#2a9d98'][i % 4], 4);
     for (let k = 0; k < 2; k++) b.box(x - w + 18 + k * (w - 6), h * 0.45, z + 60, x - w + 48 + k * (w - 6), h * 0.45 + 30, z + 62, '#fff3c4');
   }
   b.box(D.x0, 0, -1800, D.x0 + 20, 0.1, -1790, '#000'); // keeps the bounds honest for the camera, invisible in practice
@@ -133,7 +134,7 @@ function street(S, t, dt, fp) {
   const me = S.me, n = S.next(), hot = Paper.isHot;
   if (fp) { Paper.streetTargets(S, PROPS); Paper.streetPeople(S); }
   // the sky, the town, the kitchens' fronts (in first person they fold up, nearest first, when you come out onto the street)
-  G.place(800, -400, -2600, 9000, 3400, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: tex('sky', 256, 128, SKY), lit: 0 });
+  G.place(800, -400, -2600, 9000, 3400, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: tex('sky', 512, 256, SKY), lit: 0 });
   G.draw(R.g, R.town, G.IDENT, { lit: 1 });
   for (let w = 0; w < 5; w++) { const open = P.unlocked(w, 0), a = fp ? Paper.unfold(Paper.PT.streetBorn, Math.abs(KX[w] - me.x) / 2600) : 1; cut(frontTex(w, open, t), KX[w], BASE + 1, 340, 340, { ry: 0, lift: -10, rx: -(1 - a) * Math.PI / 2 }); }
   // folding doors: each boss door opens like a pop-up book when Max comes close, and wide when he hops in
@@ -151,7 +152,7 @@ function street(S, t, dt, fp) {
   // In first person everything near you stands (nothing is between you and your eyes), and a poked one wobbles.
   for (const q of PROPS) {
     const front = !fp && q.y > me.y + 60, near = !front && Math.hypot(q.x - me.x, q.y - me.y) < (fp ? 900 : 560), a = popUp(q.id, q.x, q.y, near, dt), k = fp && hot(q.id) ? 1.07 : 1, wob = fp ? Paper.wobble(q.id) : 0;
-    cut(propArt(R, cutTex, q), q.x, q.y, q.w * k, q.h * k, { board: a > 0.3, rz: wob, ry: a > 0.02 ? facing(q.x, q.y) * 0.5 : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
+    cut(propArt(R, cutTex, q), q.x, q.y, q.w * k, q.h * k, { board: a > 0.3, rz: wob, ry: a > 0.02 ? facing(q.x, q.y) * (fp ? 1 : 0.5) : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
   }
   // everybody: shadows first, then the cutouts (in first person you are the camera, so Max is not drawn)
   const all = S.crowd.map((p) => ({ p, x: p.x, y: p.y })); if (!fp) all.push({ me: true, x: me.x, y: me.y }); if (S.two() && S.buddy.x) all.push({ buddy: true, x: S.buddy.x, y: S.buddy.y });
@@ -282,6 +283,6 @@ if (MAX.overworld && !off() && !MAX.headless) {
   MAX.overworld.keyHook = (code) => Paper.keys(code, MAX.overworld.model); // PAPER TOWN reads E, Q, 1-5 and, in a room, ENTER and Esc (MAX-153)
   MAX.overworld.steer = Paper.steer;
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
-  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; },
-    targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.5); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, face(y) { Paper.PT.yaw = y; },
+    targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };
 }

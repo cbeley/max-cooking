@@ -14,7 +14,7 @@ import * as Case from './cases.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
-export const EYE = 128, FOV = 1.08, BACK = 64;
+export const EYE = 128, FOV = 1.08, BACK = 84;
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
 export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0,
@@ -63,10 +63,10 @@ export function enter(w, S) {
 }
 /** Look down the street past the next shift (the street is a long corridor: you see the kitchens in a row, the next plate in front). */
 export function lookDown(S) { const n = S.next(), me = S.me, dir = n.x >= me.x || n.x > 1300 ? 1 : -1, tx = n.x + dir * 520, ty = Wk.DOOR_Y - 40; PT.yaw = Math.atan2(tx - me.x, -(ty - me.y)); }
-/** Back out onto the street, in front of the kitchen's door, looking at the park (quick: no banner, a run follows). */
+/** Back out onto the street, below the kitchen's door (clear of anybody waiting on the lane), looking down the street (quick: no banner, a run follows). */
 export function leave(S, quick) {
   if (!inRoom()) return; const w = PT.w; Case.stop(); PT.area = 'street'; PT.say = null; PT.words.length = 0;
-  const b = Wk.besideStop(w, 2), me = S.me; me.x = b.x; me.y = b.y; me.auto = null; me.vx = me.vy = 0; PT.yaw = Math.PI; PT.streetBorn = ui.t;
+  const me = S.me; me.x = Wk.KX[w]; me.y = Wk.LANE + 70; me.auto = null; me.vx = me.vy = 0; lookDown(S); PT.streetBorn = ui.t; // out on the lane, so the street opens up in front of you
   if (!quick) { banner('FIVE STOVE STREET', '', C.pink); K.sfx('whoosh'); }
 }
 
@@ -78,6 +78,7 @@ export function update(S, t, dt) {
   const raw = PT.raw; PT.raw = { x: 0, y: 0 }; const busy = K.wiping() || (MAX.vn && MAX.vn.active) || S.hop;
   const turning = !busy && Math.abs(raw.x) > 0.01, me = inRoom() ? PT.me : S.me;
   if (turning) PT.yaw += raw.x * Rm.TURN * dt;
+  pads(S, dt, busy);
   const mouseOn = t - PT.mouse.t < 1.5 && m.y > 160 && m.y < 760; // the mouse at the left or right edge turns you, while it is in use
   if (!busy && mouseOn && (m.x < 90 || m.x > 1510)) PT.yaw += (m.x < 90 ? -1 : 1) * 1.7 * dt;
   if (me.auto && Math.hypot(me.vx, me.vy) > 60) PT.yaw += Rm.turnTo(PT.yaw, Math.atan2(me.vx, -me.vy)) * Math.min(1, dt * 8); // a run looks where it goes
@@ -91,6 +92,15 @@ export function update(S, t, dt) {
   } else if (!busy && !S.me.auto) { // walking into a kitchen's front door goes in
     const w = Rm.atStreetDoor(S.me, Rm.steerOf(PT.yaw, raw), Wk.KX, Wk.BOX.y0); PT.push = w >= 0 ? PT.push + dt : 0;
     if (PT.push > 0.15) { PT.push = 0; if (P.unlocked(w, 0)) enter(w, S); else nope(S); }
+  }
+}
+/** Gamepads: X pokes what the crosshair is on, Y is the map, the right stick turns too. (A is ENTER and B is back, as everywhere.) */
+const padWas = {};
+function pads(S, dt, busy) {
+  for (const gp of (MAX.input.pads && MAX.input.pads()) || []) {
+    if (!gp) continue; const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), was = padWas[gp.index] || (padWas[gp.index] = {}), rx = gp.axes[2] || 0;
+    if (!busy && Math.abs(rx) > 0.25) { PT.yaw += rx * Rm.TURN * dt; touch(); }
+    if (b(2) && !was.x && !busy) keys('KeyE', S); if (b(3) && !was.y && !busy) keys('KeyQ', S); was.x = b(2); was.y = b(3);
   }
 }
 /** The first-person camera: just behind your eyes, a little bob as you walk, a dive at the plate or ticket of the shift that starts. */
@@ -145,7 +155,7 @@ const CHAT = ['Best booth in town. I have been sitting here since the grand open
 const custIds = () => Object.keys((MAX.art && MAX.art.customer) || {});
 const custTex = (kind) => cutTex('walker/' + kind, 240, 250, (g) => { g.translate(120, 242); g.scale(0.9, 0.9); MAX.drawCustomer(g, kind, { t: 1.5, mood: 1, eat: 0, angry: false }); });
 /** The guests in room w: one per booth, two at the table. */
-function guests(w) { const ids = custIds(); if (!ids.length) return []; return [...Rm.SEATS.booth, ...Rm.SEATS.table].map((p, i) => ({ id: 'cust-' + i, kind: ids[(w * 7 + i * 3 + 2) % ids.length], x: p.x, y: p.y, n: (w + i) % CHAT.length })); }
+function guests(w) { const ids = custIds(); if (!ids.length) return []; return [...Rm.SEATS.booth, ...Rm.SEATS.table].map((p, i) => ({ id: 'cust-' + i, kind: ids[(w * 11 + i * 3 + 2) % ids.length], x: p.x, y: p.y, n: (w + i) % CHAT.length })); }
 
 /** Draws kitchen w's dining room. personTex: how the street draws a friend in a crate (shared, so the friends look the same in here). */
 export function drawRoom(S, t, dt, personTex) {
