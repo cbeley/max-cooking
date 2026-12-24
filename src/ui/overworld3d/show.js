@@ -32,13 +32,14 @@ const LINES = {
   room: ['Ooh, the dining room. Wipe your feet. They are made of paper.', 'Look at all these tables. Imagine them FULL.', 'Smell that? That is opportunity. Also onions.'],
   idle: ['Hello? The big key says ENTER. It is right there.', 'Are we sightseeing or SAUTEEING?', 'Tick tock, chef. The fries are not getting any younger.', 'I have seen statues with more hustle. Lovely statues.'],
   poke: ['Stop poking the furniture. ...Okay, one more.', 'Fork etiquette, darling. Fork etiquette.', 'Everything you poke, I bill to Max.', 'Poke-a-holic. I love it.'],
+  casehint: ['See that case file by the door? An unsolved mystery. Poke it. Twice. I dare you.'],
   case: ['MISSING SPICE! Somebody swiped the house paprika. Find it, detective!'],
   solved: ['CASE CLOSED! I knew it was the jukebox. I did not. But I am thrilled.'],
   cold: ['Cold case. The paprika lives a free life now. Next time, darling.'],
   door: ['Locked! That kitchen is for chefs with more stars. Shine first.'],
 };
 let cut = null, last = -99, idleT = 0;
-const quiet = () => !!(MAX.headless || K.bot() || ui.demo || MAX.save.get('settings').barks === false);
+const quiet = () => !!(MAX.headless || K.bot() || ui.demo || K.wiping() || (MAX.vn && MAX.vn.active) || MAX.save.get('settings').barks === false);
 /** Encora pops in. kind: a key of LINES (or a line of your own with o.line). Returns true when she spoke. o.force: even inside the gap. */
 export function heckle(kind, o = {}) {
   if (quiet()) return false; const now = ui.t; if (!o.force && now - last < 9) return false;

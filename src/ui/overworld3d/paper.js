@@ -59,7 +59,7 @@ export function enter(w, S) {
   Case.stop(); PT.area = 'room'; PT.w = w; PT.me = Rm.roomWalker(); PT.yaw = 0; PT.born = ui.t; PT.say = null; PT.words.length = 0;
   const b = Wk.besideStop(w, 2), me = S.me; me.x = b.x; me.y = b.y; me.auto = null; me.vx = me.vy = 0; // the street keeps him by the door
   banner(WORLDS[w].name.toUpperCase(), 'DINING ROOM', BAND[w]); K.sfx('whoosh');
-  if (!PT.seen[w]) { PT.seen[w] = 1; heckle(w === 0 && !Case.solved() ? 'room' : 'room'); }
+  if (!PT.seen[w]) { PT.seen[w] = 1; heckle(w === 0 && !Case.solved() ? 'casehint' : 'room'); }
 }
 /** Look down the street past the next shift (the street is a long corridor: you see the kitchens in a row, the next plate in front). */
 export function lookDown(S) { const n = S.next(), me = S.me, dir = n.x >= me.x || n.x > 1300 ? 1 : -1, tx = n.x + dir * 520, ty = Wk.DOOR_Y - 40; PT.yaw = Math.atan2(tx - me.x, -(ty - me.y)); }
