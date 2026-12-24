@@ -180,8 +180,9 @@
     const fires = g.stations.reduce((n, s) => n + (s.fire > 0 ? 1 : 0), 0);
     let pts = rec.price * m.priceMult * BASE_Q[q] * qm * (burnt ? Math.min(1, m.burntServe) : 1);
     pts += rec.price * 0.4 * (who.sighs ? 0 : clamp(who.patience, 0, 1)) * m.tipMult; // no speed tip from somebody who had to sigh
-    pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1);
+    pts *= g.combo * (trick ? 1.5 * m.trickMult : 1) * (g.maxT > 0 ? m.maxScore : 1) * (1 + m.fireBonus * fires) * g.diff.score * (g.tacoTime > 0 ? 2 : 1) * g.tw.score * (q === 'max' ? g.tw.maxPay : 1); // TWIST! (MAX-044)
     if (MAX.memeEvents) MAX.memeEvents.served(g, chef);
+    if (g.twist && MAX.twists) { const say = MAX.twists.served(g, q); if (say) MAX.emit('twist', { what: 'pay', id: g.twist.id, text: say, x: who.boss ? x : who.x, y: 150 }); }
     if (who.special && MAX.regulars) pts *= MAX.regulars.serve(g, who, { q, trick: !!trick, allMax }); // the regulars' quirks (MAX-042)
     if (allMax) pts *= 1.5; if (dared) pts *= 3; const seconds = plate.parts.some((f) => f.dared); if (seconds) pts *= 2; // Encora's ONE MORE SECOND, taken (MAX-089)
     pts = Math.round(pts / 5) * 5; g.score += pts;
@@ -293,7 +294,7 @@
     const k = accepts(st, item); if (!k || !FLY_OK[k]) return false;
     return k !== 'serve' || wants(item.dish);
   }
-  function throwRange(charge) { return (170 + charge * 420) * g.mods.throwRange * (g.worldId === 'orbit' ? 1.35 : 1); }
+  function throwRange(charge) { return (170 + charge * 420) * g.mods.throwRange * (g.worldId === 'orbit' ? 1.35 : 1) * g.tw.throw; }
   function aimAt(ch) {
     const rng = throwRange(ch.charge), x = clamp(ch.x + ch.fx * rng, OX + 40, OX + 1240), y = clamp(ch.y + ch.fy * rng, OY + 40, OY + 600);
     const assist = 74 + g.mods.magnet; let lock = null, bs = 1e9, who = null;
@@ -380,13 +381,13 @@
     }
     // movement: snappy acceleration, quick stop
     if (!stunned && ch.dashBuf > 0 && ch.dashCd <= 0 && !ch.charging) {
-      ch.dashBuf = 0; ch.dashT = 0.17; ch.dashCd = 0.6 * m.dashCd * MAX.chefK(ch, 'dashCd'); const l = im > 0.2 ? im : 1, dx = im > 0.2 ? ix / l : ch.fx, dy = im > 0.2 ? iy / l : ch.fy; ch.dx = dx; ch.dy = dy;
+      ch.dashBuf = 0; ch.dashT = 0.17; ch.dashCd = 0.6 * m.dashCd * MAX.chefK(ch, 'dashCd') * g.tw.dashCd; const l = im > 0.2 ? im : 1, dx = im > 0.2 ? ix / l : ch.fx, dy = im > 0.2 ? iy / l : ch.fy; ch.dx = dx; ch.dy = dy;
       MAX.emit('dash', { x: ch.x, y: ch.y, id: ch.id });
     }
-    const top = 345 * m.speed * MAX.chefK(ch, 'speed') * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1); ch.slow = Math.max(0, (ch.slow || 0) - dt);
+    const top = 345 * m.speed * MAX.chefK(ch, 'speed') * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1) * g.tw.speed; ch.slow = Math.max(0, (ch.slow || 0) - dt);
     if (ch.dashT > 0) { ch.dashT -= dt; const v = 880 * m.dashPower * (orbit ? 0.9 : 1); ch.vx = ch.dx * v; ch.vy = ch.dy * v; if (ch.dashT <= 0) { ch.vx = ch.dx * top * 1.15; ch.vy = ch.dy * top * 1.15; } }
     else {
-      const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1), a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
+      const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1) * g.tw.grip, a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
       if (d <= a) { ch.vx = tx; ch.vy = ty; } else { ch.vx += (dx / d) * a; ch.vy += (dy / d) * a; }
     }
     ch.dashing = ch.dashT > 0;
@@ -533,11 +534,11 @@
       const base = COOKERS[st.type]; if (!base) continue;
       st.p = f ? f.p : 0; if (!f || f.burnt) continue;
       const boost = (st.flare > 0 ? 2 : 1), max = g.maxT > 0;
-      if (f.p < 1) f.p = Math.min(1, f.p + (dt / base) * (g.dishGoal ? g.diff.story.cook : 1) * m.cookSpeed * m.cookSpeedBy[st.type] * (1 + m.fireHeat * burning) * boost * (max ? 3.5 : 1));
+      if (f.p < 1) f.p = Math.min(1, f.p + (dt / base) * (g.dishGoal ? g.diff.story.cook : 1) * m.cookSpeed * m.cookSpeedBy[st.type] * (1 + m.fireHeat * burning) * boost * (max ? 3.5 : 1) * g.tw.cook);
       else {
         const slow = (g.level.calm || 1) * g.diff.win[f.p < WIN.perfect ? 'good' : f.p < WIN.max ? 'perfect' : 'max']; let rate;
         if (f.p < WIN.perfect) rate = (WIN.perfect - 1) / (DWELL.good * m.winGood); else if (f.p < WIN.max) rate = (WIN.max - WIN.perfect) / (DWELL.perfect * m.winPerfect); else rate = (WIN.burn - WIN.max) / (DWELL.max * m.winMax);
-        f.p += (rate / slow) * dt * boost * (max && f.p < WIN.max ? 4 : 1); if (max) f.p = Math.min(f.p, 1.69);
+        f.p += (rate / slow) * dt * boost * (max && f.p < WIN.max ? 4 : 1) * g.tw.dwell * (f.p >= WIN.max ? g.tw.maxDwell : 1); if (max) f.p = Math.min(f.p, 1.69);
       }
       st.p = f.p; stage(st, f);
     }
@@ -552,7 +553,7 @@
         const f = l.fly; f.t += dt; const k = Math.min(1, f.t / f.T); l.x = f.x0 + (f.tx - f.x0) * k; l.y = f.y0 + (f.ty - f.y0) * k; l.z = 50 * (1 - k) + 4 * f.h * k * (1 - k);
         for (const ch of g.chefs) {
           if (ch.item || ch.stun > 0 || (ch === f.by && (k < 0.6 || f.lock || hyp(ch.x - f.x0, ch.y - f.y0) < 60)) || (f.lock && k < 0.1)) continue;
-          if (hyp(ch.x - l.x, ch.y - l.y) < 48 * g.mods.catchRadius && l.z < 110) { ch.item = l.item; g.items.splice(g.items.indexOf(l), 1); g.stats.catches++; addMeter(0.02); MAX.emit('catch', { x: ch.x, y: ch.y, id: ch.id }); break; }
+          if (hyp(ch.x - l.x, ch.y - l.y) < 48 * g.mods.catchRadius * g.tw.catch && l.z < 110) { ch.item = l.item; g.items.splice(g.items.indexOf(l), 1); g.stats.catches++; addMeter(0.02); MAX.emit('catch', { x: ch.x, y: ch.y, id: ch.id }); break; }
         }
         if (k >= 1 && g.items.indexOf(l) >= 0) land(l); continue;
       }
@@ -617,13 +618,13 @@
       c.t += dt; const k = c.special && MAX.regulars ? MAX.regulars.step(g, c, dt) : 1; // how fast a regular's patience drains
       if (c.boss) { if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else { g.customers.splice(g.customers.indexOf(c), 1); MAX.bossSim.missed(g, c); } } continue; }
       if (c.state === 'enter') { c.x = approach(c.x, c.tx, 430 * dt); c.walk += dt * 10; active++; if (c.x === c.tx) c.state = 'wait'; }
-      else if (c.state === 'wait') { active++; if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1); c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
+      else if (c.state === 'wait') { active++; if (!g.dishGoal) c.patienceLeft -= dt * (max ? 0.4 : 1) * k * (g.hush ? 0 : 1) * g.tw.drain; c.patience = clamp(c.patienceLeft / c.maxPatience, 0, 1); c.mood = c.patience; if (c.patienceLeft <= 0) { if (g.diff.noLose) reorder(c); else lose(c); } if (g.over) return; } // g.hush: Let It Cook, the room holds its breath
       else if (c.state === 'eat') { c.eatT += dt; c.eat = Math.min(1, c.eatT / 0.25); if (c.eatT > 1.1 && !(c.special && MAX.regulars && MAX.regulars.eaten(g, c))) { c.state = 'leave'; c.eat = 0; } }
       else { const out = c.tx < 800 ? -90 : 1690; c.x = approach(c.x, out, (c.state === 'angry' ? 380 : 300) * dt); c.walk += dt * 10; if (c.x === out) g.customers.splice(g.customers.indexOf(c), 1); }
     }
     if (g.boss) return;
     const L = g.level, solo = g.players === 1, k = g.endless ? 0 : g.t / g.duration, base0 = Math.min(SLOTS, (solo ? L.maxSolo : L.maxDuo) + (g.endless ? Math.floor(g.wave / 4) : 0)), cap = g.diff.story ? Math.min(g.diff.story.orders, base0, g.dishGoal ? g.dishGoal - g.dishes.length : 9) : base0; // STORY: never more orders than the shift still needs
-    g.spawnT -= (dt * g.mods.spawnRate * (active === 1 && !g.diff.noLose ? 1.5 : 1)) / g.diff.spawn; // fast cooks are never left idle
+    g.spawnT -= (dt * g.mods.spawnRate * (active === 1 && !g.diff.noLose ? 1.5 : 1) * g.tw.spawn) / g.diff.spawn; // fast cooks are never left idle
     if (active === 0) g.spawnT = Math.min(g.spawnT, 0.6);
     if (g.spawnT <= 0 && active < cap && (g.endless || g.timeLeft > 12)) {
       const base = solo ? L.spawnSolo : L.spawnDuo; g.spawnT = g.dishGoal ? STORY_GAP : g.endless ? Math.max(solo ? 6.5 : 3.6, base * Math.pow(0.94, g.wave - 1)) : base * (1.15 - 0.3 * k);
@@ -643,7 +644,7 @@
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
     g.dishes = []; g.goalEnd = 0; g.dishGoal = g.diff.story && !g.endless ? (lv.boss ? MAX.dishGoal.bossNeed(Math.max(0.05, g.bossHp)) : MAX.dishGoal.N) : 0; // MAX-144
-    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); if (MAX.regulars) MAX.regulars.init(g, opts); if (MAX.memeEvents) MAX.memeEvents.init(g); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
+    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); if (MAX.regulars) MAX.regulars.init(g, opts); if (MAX.memeEvents) MAX.memeEvents.init(g); g.twist = null; g.tw = MAX.TWIST_NONE; g.twx = null; if (MAX.twists) MAX.twists.init(g, opts); MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
     if (g.meter >= 1) MAX.emit('maxready', {});
     return g;
   };
@@ -671,7 +672,7 @@
     for (const ch of g.chefs) stepChef(ch, players[ch.id] || NO_INPUT, dt);
     for (const ch of g.chefs) { const i = players[ch.id] || NO_INPUT, p = ch.prev; p.grab = !!i.grab; p.action = !!i.action; p.dash = !!i.dash; p.max = !!i.max; }
     if (g.chefs.length > 1) chefPairs();
-    stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
+    stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); if (MAX.twists) MAX.twists.step(g, dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
     if (g.goalEnd > 0 && (g.goalEnd -= dt) <= 0) { endShift(); return; } // STORY (MAX-144)
     if (!g.dishGoal && !(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt;
     if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);

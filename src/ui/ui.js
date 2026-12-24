@@ -142,7 +142,7 @@
   function play(cfg, o) {
     if (MAX.story && MAX.story.before(cfg, () => play(cfg, o))) return;
     const run = MAX.save.get('run');
-    go(null, null, () => { ui.back = []; ui.demo = false; ui.show(null); ui.quick = !!(o && o.quick); MAX.startShift(Object.assign({ players: ui.players, chefs: MAX.chefPick ? MAX.chefPick.ids() : undefined, difficulty: MAX.save.get('difficulty'), upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []) /* + the saved friend's perk, src/ui/friends.js */, bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0 }, cfg)); ui.last = cfg; });
+    go(null, null, () => { ui.back = []; ui.demo = false; ui.show(null); ui.quick = !!(o && o.quick); MAX.startShift(Object.assign({ players: ui.players, chefs: MAX.chefPick ? MAX.chefPick.ids() : undefined, difficulty: MAX.save.get('difficulty'), upgrades: (cfg.endless ? [] : run.upgrades.slice()).concat(MAX.friends ? MAX.friends.perks() : []) /* + the saved friend's perk, src/ui/friends.js */, bossLosses: cfg.shift === 2 && !cfg.endless ? MAX.progress.bossLosses(cfg.world) : 0, twists: true /* TWIST! cards (MAX-044): only the real game deals them, never a replay */ }, cfg)); ui.last = cfg; });
   }
   const diff = () => DIFFS.find((d) => d.id === MAX.save.get('difficulty')) || DIFFS[0];
   const setDiff = (id) => { MAX.save.set('difficulty', id); };

@@ -88,7 +88,7 @@
   function drawChef(c, g, h) {
     c.save(); c.translate(h.x, h.y); if (!ghost) { c.fillStyle = 'rgba(30,8,36,.28)'; c.beginPath(); c.ellipse(0, 0, 30, 13, 0, 0, TAU); c.fill(); }
     if (g.players === 2 || g.maxT > 0) { c.strokeStyle = g.maxT > 0 ? 'hsl(' + ((now * 400) % 360) + ' 100% 60%)' : P_COL[h.id]; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 33, 15, 0, 0, TAU); c.stroke(); }
-    const bob = g.worldId === 'orbit' ? Math.sin(now * 2.4 + h.id * 2) * 4 - 5 : 0; c.translate(0, bob);
+    const bob = (g.worldId === 'orbit' ? Math.sin(now * 2.4 + h.id * 2) * 4 - 5 : 0) + (MAX.drawTwists ? MAX.drawTwists.lift(g, h.id) : 0); /* GRAVITY IS OPTIONAL (MAX-044) */ c.translate(0, bob);
     if (h.stun > 0) { c.rotate(Math.sin(now * 30) * 0.12); }
     const side = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : 0, windup = h.charging && h.chargeT > 0.16 ? 1 : 0;
     const held = () => { if (!h.item) return; c.save(); c.translate(side * 5 - h.fx * 16 * windup * h.charge, -114 - windup * 8 * h.charge + (h.moving ? Math.abs(Math.sin(h.walk)) * -4 : 0)); if (windup) c.rotate(Math.sin(now * 40) * 0.07 * h.charge); drawItem(c, h.item, 50); c.restore(); };
@@ -101,7 +101,7 @@
   function drawLoose(c, l) {
     const s = 1 - clamp(l.z / 400, 0, 0.5); c.save(); c.translate(l.x, l.y); c.fillStyle = 'rgba(30,8,36,' + 0.3 * s + ')'; c.beginPath(); c.ellipse(0, 4, 22 * s, 10 * s, 0, 0, TAU); c.fill();
     if (!l.fly && l.item.burnt && l.age > 6.5 && Math.sin(now * 20) > 0) { c.restore(); return; }
-    c.translate(0, -12 - l.z); c.rotate(l.fly ? (l.item.kind === 'plate' ? Math.sin(l.fly.t * 9) * 0.25 : l.fly.t * 9) : l.spin); drawItem(c, l.item, l.fly ? 54 : 48); c.restore();
+    c.translate(0, -12 - l.z + (!l.fly && MAX.drawTwists ? MAX.drawTwists.lift(MAX.game, l.uid) : 0)); c.rotate(l.fly ? (l.item.kind === 'plate' ? Math.sin(l.fly.t * 9) * 0.25 : l.fly.t * 9) : l.spin); drawItem(c, l.item, l.fly ? 54 : 48); c.restore();
   }
 
   // ---- Dining side --------------------------------------------------------------------------------------------------
@@ -135,7 +135,7 @@
       if (walking) c.rotate(Math.sin(o.walk) * 0.05); else if (lean) c.rotate(Math.sin(now * 14 + o.uid) * 0.05 * lean);
       c.scale(k, k);
       if (wait) { if (!arrive.has(o.uid)) { if (arrive.size > 80) arrive.clear(); arrive.set(o.uid, now); } const q0 = (now - arrive.get(o.uid)) / 0.5; if (q0 < 1) { const q = Math.sin(q0 * Math.PI * 3) * (1 - q0) * 0.17; c.scale(1 + q, 1 - q); } } // lands with a squash and a wobble
-      cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; MAX.drawCustomer(c, o.type, cu); c.restore();
+      cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; if (!(MAX.drawTwists && MAX.drawTwists.customer(c, g, o, cu))) MAX.drawCustomer(c, o.type, cu); /* or a dog (MAX-044) */ c.restore();
       if (wait && o.recipe) bubble(c, o, o.x + BUB.bx, BUB.by, BUB.br, hot);
       else if (o.state === 'eat') { c.save(); c.translate(o.x + 4, 232); MAX.drawDish(c, o.recipe, 76 * (1 - clamp((o.eatT - 0.5) * 1.6, 0, 0.9))); c.restore(); txt(c, o.dishQ === 'max' ? '♥♥♥' : o.dishQ === 'perfect' ? '♥♥' : '♥', o.x + 70, 150 - o.eatT * 14, 30, '#ff5a8a'); }
     }
@@ -201,6 +201,7 @@
   const order = [], TALL = { grill: 1, fryer: 1, oven: 1, pot: 1, crate: 1, extinguisher: 1, pan: 1 };
   const hidden = (g, h) => { for (const dx of [-20, 20]) { const s = S.stationAt(h.x + dx, h.y + 56); if (s && TALL[s.type]) return true; } return false; };
   function world(c, g) {
+    if (MAX.drawTwists) MAX.drawTwists.tick(now);
     MAX.drawBackdrop(c, g.worldId, now); c.save(); c.translate(160, 260); MAX.drawFloor(c, g.worldId); c.restore();
     for (const st of g.stations) if (st.type === 'belt') { c.save(); c.translate(st.x, st.y); so.t = now; so.world = g.worldId; so.dir = st.dir; so.p = 0; so.active = true; so.fire = 0; so.ing = null; MAX.drawStation(c, 'belt', so); c.restore(); }
     const q = g.gimmick; if (q && q.kind === 'conveyor' && !q.on && Math.sin(now * 16) > 0) { c.fillStyle = 'rgba(255,225,77,.35)'; for (const s of g.stations) if (s.type === 'belt') c.fillRect(s.x - 40, s.y - 40, 80, 80); }
@@ -220,7 +221,9 @@
     for (const st of g.stations) if (st.fire > 0) { c.fillStyle = OUT; c.beginPath(); c.roundRect(st.x - 30, st.y - 98, 60, 13, 6); c.fill(); c.fillStyle = '#ff6a1f'; c.beginPath(); c.roundRect(st.x - 27, st.y - 95, 54 * clamp(st.fire, 0.1, 1), 7, 3); c.fill(); }
     for (const h of g.chefs) if (h.charging && h.aim) drawAim(c, h);
     if (g.taco) drawTaco(c, g.taco); if (q && !q.on && q.kind === 'quake') txt(c, 'RUMBLE...', 800 + Math.sin(now * 60) * 4, 540, 54, '#ffd21f');
+    if (MAX.drawTwists) MAX.drawTwists.under(c, g);
     if (MAX.fx && MAX.fx.drawOver) MAX.fx.drawOver(c);
+    if (MAX.drawTwists) MAX.drawTwists.over(c, g); // the TWIST! card (MAX-044)
   }
   let lastT = 0;
   MAX.render = function (c) {

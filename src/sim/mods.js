@@ -77,6 +77,8 @@
   //  customer {uid, type, recipe, slot, x,y, state:'enter'|'wait'|'eat'|'leave'|'angry', patience 0..1, patienceLeft s, maxPatience s, mood 0..1, eat 0..1, boss:bool}
   //  boss     {world, hp 0..1, hpMax, attack 0..1, hurt 0..1, eat 0..1, state, kind, x,y}
   //  hazard   {kind, shape:'circle'|'row'|'col'|'all', x,y,r, t, warn, live, phase:'warn'|'live'}
+  // TWIST! cards (MAX-044): what a live twist multiplies. Every field is exactly 1 (float 0) when no twist runs, so the plain rules are untouched.
+  MAX.TWIST_NONE = Object.freeze({ cook: 1, dwell: 1, maxDwell: 1, drain: 1, spawn: 1, speed: 1, dashCd: 1, grip: 1, throw: 1, catch: 1, score: 1, maxPay: 1, float: 0, dogs: 0 });
   MAX.blankGame = () => ({
     mode: 'title', shift: 0, world: 0, worldId: 'diner', endless: false, players: 1,
     frozen: false,            // ui.js sets true during its countdown; the sim holds still
@@ -91,6 +93,7 @@
     difficulty: 'chill',      // 'chill' | 'cook' | 'max'; g.diff holds its multipliers
     taco: null,               // {x,y,life 1..0} while the golden taco flies
     tacoTime: 0,              // seconds of x2 score left
+    twist: null, tw: MAX.TWIST_NONE, // TWIST! (src/sim/twists.js): the card in play, and what it multiplies
     bossLosses: 0,            // consecutive defeats by this boss; each shrinks it 10%, up to 30%
     stats: {}, mods: MAX.defaultMods(), upgrades: [], level: null,
   });
