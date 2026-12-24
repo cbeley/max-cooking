@@ -2,12 +2,12 @@
 window.MAKING_OF = {
  "numbers": [
   {
-   "value": "285",
+   "value": "301",
    "label": "hours",
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "598",
+   "value": "599",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1790,
+   "cook": 1816,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 818,
-    "commits": 102,
-    "last": "Merge COOK/MAX balance: minute-one pressure, star goals that know the difficulty (MAX-083, MAX-061)",
+    "mins": 844,
+    "commits": 103,
+    "last": "Release: COOK/MAX balance (MAX-083, MAX-061)",
     "napAfter": null
    }
   ]
@@ -691,6 +691,20 @@ window.MAKING_OF = {
    },
    "stamp": "2X",
    "tag": "tokens"
+  },
+  {
+   "when": "2026-12-24 12:30",
+   "title": "The raccoon in the comments",
+   "studio": "A worker wrote a comment saying NO RACCOONS next to the TWIST! dogs. The making-of page's raccoon counter dutifully counted it, and for a few minutes the live page said 1 raccoon. The comment was reworded and the counter went back to 0. The rule stands.",
+   "stamp": "0 again",
+   "tag": "raccoons",
+   "sticker": {
+    "src": "media/stickers/bandit-shocked.webp",
+    "size": [
+     357,
+     387
+    ]
+   }
   }
  ]
 };
