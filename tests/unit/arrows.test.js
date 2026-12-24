@@ -41,7 +41,7 @@ describe('a lost player who only ever does what the arrow says, slowly', () => {
     ['1.5 s behind', { react: 1.5, rest: 2 }],
     ['0.7 s behind', { react: 0.7, rest: 1 }],
   ])(
-    'STORY (MAX-116), %s: every shift is cleared in about a minute, bosses included',
+    'STORY (MAX-116, MAX-144), %s: every shift ends after its 3 dishes, bosses included, well under two minutes',
     (_, slow) => {
       const MAX = loadGame(),
         g = MAX.game,
@@ -58,14 +58,15 @@ describe('a lost player who only ever does what the arrow says, slowly', () => {
         off();
         expect(end, `${name} never ended`).toBeTruthy();
         expect(end.stars, name).toBeGreaterThanOrEqual(1);
-        expect(end.stats.served, `${name}: dishes served`).toBeGreaterThanOrEqual(1);
+        expect(end.stats.served, `${name}: dishes served`).toBe(3);
         expect(end.stats.burnt, `${name}: burnt`).toBe(0);
+        expect(end.stats.fires + end.stats.sighs + end.stats.lost, `${name}: fires, sighs, walk-outs`).toBe(0);
         if (shift === 2) expect(end.boss, `${name}: boss fed`).toBe(true);
         took.push(g.t);
       }
-      for (let n = 0; n < 15; n++) expect(took[n], `${(n / 3 + 1) | 0}-${(n % 3) + 1} took ${Math.round(took[n])} s`).toBeLessThan(n % 3 === 2 ? 95 : 61);
-      const bosses = took.filter((_, n) => n % 3 === 2);
-      expect(bosses.reduce((a, b) => a + b) / 5, 'bosses take about a minute on average').toBeLessThan(75);
+      // Measured (MAX-144): 0.7 s behind 42-84 s a shift, 14.5 min in all; 1.5 s behind 55-103 s, 18.8 min. The old 60 s clock: 14.6 and 15.1 min.
+      for (let n = 0; n < 15; n++) expect(took[n], `${(n / 3 + 1) | 0}-${(n % 3) + 1} took ${Math.round(took[n])} s`).toBeLessThan(115);
+      expect(took.reduce((a, b) => a + b) / 15, 'about a minute a shift on average').toBeLessThan(80);
     },
     120000,
   );

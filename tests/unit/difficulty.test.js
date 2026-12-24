@@ -200,7 +200,7 @@ describe('changing difficulty during a shift', () => {
 
 // MAX-116: for a player who is here for the story. The proof that it is about a minute is in arrows.test.js.
 describe('STORY', () => {
-  test('a shift lasts a minute, bosses keep theirs, and there are never more than two orders', () => {
+  test('the menu is paced on a one-minute shift (no clock since MAX-144: tests/unit/story-goal.test.js), and there are never more than two orders', () => {
     const k = on('story', { customers: true });
     expect(k.g.duration).toBe(60);
     expect(on('story', { shift: 2 }).g.duration).toBeGreaterThan(60);
