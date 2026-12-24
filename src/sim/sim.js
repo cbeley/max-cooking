@@ -126,7 +126,7 @@
   }
   function pullFrom(st, chef) {
     const f = st.item; st.item = null; st.p = 0; st.stage = null;
-    if (f.p >= 1 && !f.burnt) { if (f.dare) f.dared = f.q === 'max' && f.p >= DARE_P; g.stats[f.q]++; MAX.emit('pull', { x: st.x, y: st.y, q: f.q, ing: f.ing, id: chef ? chef.id : -1, dare: !!f.dare, dared: !!f.dared }); if (f.q === 'max') addMeter(0.03); }
+    if (f.p >= 1 && !f.burnt) { const up = MAX.chefRoundUp(chef, f.q, f.p); if (up !== f.q) { f.q = up; MAX.emit('perk', { kind: 'roundup', q: up, x: st.x, y: st.y, id: chef.id, cook: chef.cook }); } if (f.dare) f.dared = f.q === 'max' && f.p >= DARE_P; g.stats[f.q]++; MAX.emit('pull', { x: st.x, y: st.y, q: f.q, ing: f.ing, id: chef ? chef.id : -1, dare: !!f.dare, dared: !!f.dared }); if (f.q === 'max') addMeter(0.03); }
     return f;
   }
   /** The extinguisher stays on its hook until something burns, so a stray press never hands you one. */
@@ -197,8 +197,8 @@
   }
 
   // ---- Chefs --------------------------------------------------------------------------------------
-  const newChef = (id, x, y) => ({
-    id, x, y, vx: 0, vy: 0, fx: 0, fy: 1, dir: 'down', walk: 0, moving: false, item: null, get carry() { return this.item; },
+  const newChef = (id, x, y, cook) => ({
+    id, cook, x, y, vx: 0, vy: 0, fx: 0, fy: 1, dir: 'down', walk: 0, moving: false, item: null, get carry() { return this.item; },
     target: null, targetOk: false, loose: null, actTarget: null, stun: 0, dashT: 0, dashCd: 0, dashing: false, chopT: 0, chopCd: 0, chopping: false,
     charging: false, chargeT: 0, charge: 0, aim: null, buf: 0, used: false, undo: null, spray: 0, stomp: 0, sad: 0, singe: 0, stepAcc: 0, prev: { grab: false, action: false, dash: false, max: false }, offBeat: -9,
   });
@@ -328,7 +328,7 @@
     if (tapped && !onBeat) ch.offBeat = g.t;
     if (onBeat) ch.offBeat = g.t - BEAT * 0.2;
     const crit = onBeat || rnd() < g.mods.chopCrit;
-    f.chop += (crit ? 0.36 : 0.1) * g.mods.chopSpeed * (g.maxT > 0 ? 99 : 1); if (crit) { f.crits++; g.stats.crits++; addMeter(0.008); }
+    f.chop += (crit ? 0.36 : 0.1) * g.mods.chopSpeed * MAX.chefK(ch, 'chopSpeed') * (g.maxT > 0 ? 99 : 1); if (crit) { f.crits++; g.stats.crits++; addMeter(0.008); }
     g.stats.chops++; ch.chopT = 1; MAX.emit('chop', { x: st.x, y: st.y, crit, ing: f.ing, id: ch.id });
     if (f.chop >= 1) finishChop(st, ch);
   }
@@ -369,10 +369,10 @@
     }
     // movement: snappy acceleration, quick stop
     if (!stunned && ch.dashBuf > 0 && ch.dashCd <= 0 && !ch.charging) {
-      ch.dashBuf = 0; ch.dashT = 0.17; ch.dashCd = 0.6 * m.dashCd; const l = im > 0.2 ? im : 1, dx = im > 0.2 ? ix / l : ch.fx, dy = im > 0.2 ? iy / l : ch.fy; ch.dx = dx; ch.dy = dy;
+      ch.dashBuf = 0; ch.dashT = 0.17; ch.dashCd = 0.6 * m.dashCd * MAX.chefK(ch, 'dashCd'); const l = im > 0.2 ? im : 1, dx = im > 0.2 ? ix / l : ch.fx, dy = im > 0.2 ? iy / l : ch.fy; ch.dx = dx; ch.dy = dy;
       MAX.emit('dash', { x: ch.x, y: ch.y, id: ch.id });
     }
-    const top = 345 * m.speed * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1); ch.slow = Math.max(0, (ch.slow || 0) - dt);
+    const top = 345 * m.speed * MAX.chefK(ch, 'speed') * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1); ch.slow = Math.max(0, (ch.slow || 0) - dt);
     if (ch.dashT > 0) { ch.dashT -= dt; const v = 880 * m.dashPower * (orbit ? 0.9 : 1); ch.vx = ch.dx * v; ch.vy = ch.dy * v; if (ch.dashT <= 0) { ch.vx = ch.dx * top * 1.15; ch.vy = ch.dy * top * 1.15; } }
     else {
       const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1), a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
@@ -624,7 +624,7 @@
     const lv = MAX.buildLevel(b.world, b.shift, b.endless, b.players); b.level = lv; b.worldId = lv.worldId; b.seed = opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0); b.rng = makeRng(b.seed);
     for (const k in b) if (k !== 'rng') g[k] = b[k]; g.rng = b.rng; // keep the same object so nobody holds a stale MAX.game
     g.stations = lv.stations; g.grid = lv.grid; { const ps = lv.stations.filter((s) => s.type === 'pass'); g.passX = ps.reduce((a, s) => a + s.x, 0) / (ps.length || 1); } for (const s of g.stations) if (s.type === 'extinguisher') s.item = { uid: uid++, kind: 'ext' };
-    g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y));
+    const cooks = MAX.cleanChefs(opts.chefs, g.players); g.chefs = lv.spawns.slice(0, g.players).map((p, i) => newChef(i, p.x, p.y, cooks[i]));
     g.duration = g.timeLeft = g.endless ? 30 : (g.diff.story && !lv.boss ? g.diff.story.duration : lv.duration) + g.mods.extraTime; g.stars = lv.stars; g.meter = g.mods.startMeter; g.saves = g.mods.combosave; g.lives = 3; g.wave = g.endless ? 1 : 0;
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
@@ -679,11 +679,14 @@
       g.taco = { x: s > 0 ? 100 : 1500, y: mid, life: 1, t: 0, dir: s, mid, ph: rnd() * TAU }; g.tacoAt = Infinity; MAX.emit('taco_in', { x: g.taco.x, y: mid }); return;
     }
     q.t += dt; q.life = 1 - q.t / 7; q.x = q.dir > 0 ? 100 + 200 * q.t : 1500 - 200 * q.t; q.y = clamp(q.mid + Math.sin(q.t * 1.9 + q.ph) * 130 + Math.sin(q.t * 5.3) * 22, 370, 830);
-    let hit = g.chefs.some((c) => c.stun <= 0 && hyp(c.x - q.x, c.y - 45 - q.y) < 78);
-    for (const l of g.items) if (!hit && l.fly && hyp(l.x - q.x, l.y - l.z * 0.5 - q.y) < 74) { hit = true; g.stats.tacoThrow++; }
-    if (hit) { g.taco = null; g.tacoTime = 10; g.stats.tacos++; if (g.endless) g.tacoAt = tacoDue(); MAX.emit('taco_catch', { x: q.x, y: q.y }); } else if (q.life <= 0) { g.taco = null; if (g.endless) g.tacoAt = tacoDue(); MAX.emit('taco_miss', { x: q.x, y: q.y }); }
+    let who = g.chefs.find((c) => c.stun <= 0 && hyp(c.x - q.x, c.y - 45 - q.y) < 78), hit = !!who;
+    for (const l of g.items) if (!hit && l.fly && hyp(l.x - q.x, l.y - l.z * 0.5 - q.y) < 74) { hit = true; who = l.fly.by; g.stats.tacoThrow++; }
+    const heist = (who && MAX.CHEFS[who.cook] && MAX.CHEFS[who.cook].heist) || 0;
+    if (hit) { g.taco = null; g.tacoTime = 10 + heist; g.stats.tacos++; if (g.endless) g.tacoAt = tacoDue(); MAX.emit('taco_catch', { x: q.x, y: q.y }); if (heist) MAX.emit('perk', { kind: 'heist', x: q.x, y: q.y, id: who.id, cook: who.cook, add: heist }); } else if (q.life <= 0) { g.taco = null; if (g.endless) g.tacoAt = tacoDue(); MAX.emit('taco_miss', { x: q.x, y: q.y }); }
   }
 
+  /** Change who the players cook as, now (the chef picker in the pause menu). Returns true when anything changed. */
+  MAX.setChefs = function (list) { const cooks = MAX.cleanChefs(list, g.chefs.length); let n = 0; g.chefs.forEach((ch, i) => { if (ch.cook !== cooks[i]) { ch.cook = cooks[i]; n++; MAX.emit('chefswap', { x: ch.x, y: ch.y, id: ch.id, cook: ch.cook }); } }); return n > 0; };
   MAX.DIFFICULTY = DIFFICULTY;
   MAX.sim = { dare, DARE_P, T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
 })();

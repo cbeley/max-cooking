@@ -13,6 +13,7 @@ import '../art/foodB.js';
 import '../art/dishes.js';
 import '../art/stations.js';
 import '../art/people.js';
+import '../art/crew.js'; // Baron and Bandit in the kitchen, after people.js (MAX-085)
 import '../art/portraits.js';
 import '../art/encora/index.js'; // after portraits.js: adds the live Encora to the cast
 import '../art/cast/rosa/index.js'; // and the rest of the live cast, the same way
@@ -41,6 +42,7 @@ import '../art/scenery.js';
 import '../audio/audio.js';
 import '../audio/music.js';
 import '../sim/mods.js';
+import '../sim/chefs.js'; // who each player cooks as, and their perks (MAX-085)
 import '../sim/levels.js';
 import './input.js';
 import '../sim/sim.js';
