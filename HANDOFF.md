@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped the strict one-file build with a build guard (MAX-151) and the playshot fix (MAX-148). e2e 47/47 and the concert plays on the strict build.
 - 2026-12-24: Shipped CLIP IT clip capture (MAX-036): C saves the last 10 s as video plus a share card. e2e 47/47, the encore still plays.
 - 2026-12-24: Shipped daily stamp-card toppers (MAX-150) and CHILL's ORDERS WAIT switch (MAX-038), save v5. e2e 45/45.
 - 2026-12-24: Shipped the street click and ENTER fix (MAX-152). e2e 44/44. Added the overworld research note docs/research/overworld-danganronpa.md.

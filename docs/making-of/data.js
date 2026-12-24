@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "566",
+   "value": "570",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "581",
+   "value": "584",
    "label": "story points done",
    "small": "of 703 on the board"
   },
   {
-   "value": "119",
+   "value": "121",
    "label": "issues closed",
-   "small": "34 still open"
+   "small": "32 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1630,
+   "cook": 1659,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 658,
-    "commits": 70,
-    "last": "Release: daily toppers and CHILL ORDERS WAIT (MAX-150, MAX-038)",
+    "mins": 687,
+    "commits": 74,
+    "last": "Release: CLIP IT clip capture (MAX-036)",
     "napAfter": null
    }
   ]
