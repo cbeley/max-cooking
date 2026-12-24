@@ -66,3 +66,37 @@ describe('TWIST! cards', () => {
     expect(t.g.twist).toBeNull();
   });
 });
+
+describe('the Tasteburst Judge', () => {
+  const W = { world: 0, shift: 1 }; // the diner's second shift: smash is on the menu
+  test('off unless the shift deals twists; never for less than MAX', () => {
+    const k = openKitchen({ ...W, judge: true });
+    k.serve('smash', 'max');
+    expect(k.g.judge).toBeNull();
+    const j = openKitchen({ ...W, twists: true, judge: true });
+    j.serve('smash', 'perfect');
+    expect(j.g.judge).toBeNull();
+  });
+  test('she tastes a MAX dish: +50% of it, a quarter of the meter, and the room holds still while she has the screen', () => {
+    const k = openKitchen({ ...W, twists: true, judge: true }),
+      plain = openKitchen(W).serve('smash', 'max');
+    const waiting = k.customer('cheesefries'),
+      pay = k.serve('smash', 'max');
+    expect(k.g.judge).not.toBeNull();
+    expect(pay).toBeGreaterThan(plain * 1.4);
+    expect(k.g.meter).toBeGreaterThan(0.25);
+    const p = waiting.patienceLeft,
+      left = k.g.timeLeft;
+    k.run(1);
+    expect(waiting.patienceLeft).toBe(p);
+    expect(k.g.timeLeft).toBe(left);
+    k.run(3);
+    expect(k.g.judge).toBeNull();
+    expect(k.g.tw).toBe(k.MAX.TWIST_NONE);
+    k.serve('smash', 'max');
+    expect(k.g.stats.tastebursts).toBe(1); // once a shift
+  });
+  test('never on a boss or the first shift', () => {
+    for (const o of [{ world: 0, shift: 0 }, { world: 0, shift: 2 }]) expect(openKitchen({ ...o, twists: true, judge: true }).g.jx.on).toBe(false);
+  });
+});

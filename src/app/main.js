@@ -53,12 +53,14 @@ import '../sim/sim.js';
 import '../sim/guide.js';
 import '../sim/regulars.js';
 import '../sim/events.js';
+import '../sim/judge.js'; // the Tasteburst Judge (MAX-044), before twists.js which steps her
 import '../sim/twists.js'; // TWIST! cards (MAX-044)
 import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/regulars.js';
 import '../render/twists.js'; // TWIST! cards (MAX-044)
+import '../render/judge.js'; // the Tasteburst Judge (MAX-044)
 import '../render/fx.js';
 import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';

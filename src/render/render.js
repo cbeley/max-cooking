@@ -201,7 +201,7 @@
   const order = [], TALL = { grill: 1, fryer: 1, oven: 1, pot: 1, crate: 1, extinguisher: 1, pan: 1 };
   const hidden = (g, h) => { for (const dx of [-20, 20]) { const s = S.stationAt(h.x + dx, h.y + 56); if (s && TALL[s.type]) return true; } return false; };
   function world(c, g) {
-    if (MAX.drawTwists) MAX.drawTwists.tick(now);
+    if (MAX.drawTwists) MAX.drawTwists.tick(now); if (MAX.drawJudge) MAX.drawJudge.tick(now);
     MAX.drawBackdrop(c, g.worldId, now); c.save(); c.translate(160, 260); MAX.drawFloor(c, g.worldId); c.restore();
     for (const st of g.stations) if (st.type === 'belt') { c.save(); c.translate(st.x, st.y); so.t = now; so.world = g.worldId; so.dir = st.dir; so.p = 0; so.active = true; so.fire = 0; so.ing = null; MAX.drawStation(c, 'belt', so); c.restore(); }
     const q = g.gimmick; if (q && q.kind === 'conveyor' && !q.on && Math.sin(now * 16) > 0) { c.fillStyle = 'rgba(255,225,77,.35)'; for (const s of g.stations) if (s.type === 'belt') c.fillRect(s.x - 40, s.y - 40, 80, 80); }
@@ -224,6 +224,7 @@
     if (MAX.drawTwists) MAX.drawTwists.under(c, g);
     if (MAX.fx && MAX.fx.drawOver) MAX.fx.drawOver(c);
     if (MAX.drawTwists) MAX.drawTwists.over(c, g); // the TWIST! card (MAX-044)
+    if (MAX.drawJudge) MAX.drawJudge.over(c, g); // the Tasteburst Judge (MAX-044)
   }
   let lastT = 0;
   MAX.render = function (c) {

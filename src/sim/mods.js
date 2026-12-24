@@ -78,7 +78,7 @@
   //  boss     {world, hp 0..1, hpMax, attack 0..1, hurt 0..1, eat 0..1, state, kind, x,y}
   //  hazard   {kind, shape:'circle'|'row'|'col'|'all', x,y,r, t, warn, live, phase:'warn'|'live'}
   // TWIST! cards (MAX-044): what a live twist multiplies. Every field is exactly 1 (float 0) when no twist runs, so the plain rules are untouched.
-  MAX.TWIST_NONE = Object.freeze({ cook: 1, dwell: 1, maxDwell: 1, drain: 1, spawn: 1, speed: 1, dashCd: 1, grip: 1, throw: 1, catch: 1, score: 1, maxPay: 1, float: 0, dogs: 0 });
+  MAX.TWIST_NONE = Object.freeze({ cook: 1, dwell: 1, maxDwell: 1, drain: 1, spawn: 1, speed: 1, dashCd: 1, grip: 1, throw: 1, catch: 1, score: 1, maxPay: 1, clock: 1, float: 0, dogs: 0 }); // clock: the shift clock, MAX MODE and TACO TIME (0 while a card or the judge has the screen)
   MAX.blankGame = () => ({
     mode: 'title', shift: 0, world: 0, worldId: 'diner', endless: false, players: 1,
     frozen: false,            // ui.js sets true during its countdown; the sim holds still

@@ -186,6 +186,7 @@
     if (who.special && MAX.regulars) pts *= MAX.regulars.serve(g, who, { q, trick: !!trick, allMax }); // the regulars' quirks (MAX-042)
     if (allMax) pts *= 1.5; if (dared) pts *= 3; const seconds = plate.parts.some((f) => f.dared); if (seconds) pts *= 2; // Encora's ONE MORE SECOND, taken (MAX-089)
     pts = Math.round(pts / 5) * 5; g.score += pts;
+    if (g.twx && g.twx.on && MAX.judge && !who.boss) MAX.judge.served(g, q, pts, who.x); // the Tasteburst Judge may taste it (MAX-044)
     const s = g.stats; s.served++; s['dish_' + q]++; if (trick) s.tricks++; if (allMax) s.allMax++; s.bestCombo = Math.max(s.bestCombo, g.streak); if (chef) s.byChef[chef.id]++;
     if (m.serveTime) for (const c of g.customers) if (c !== who && c.state === 'wait') c.patienceLeft = Math.min(c.maxPatience, c.patienceLeft + m.serveTime);
     MAX.emit('serve', { x: who.boss ? x : who.x, y: who.boss ? y : y - 30, q, burnt: !!burnt, uid: who.uid, score: pts, combo: g.combo, streak: g.streak, trick: !!trick, recipe: plate.dish, id: chef ? chef.id : -1, boss: !!who.boss, allMax, dare: !!who.dare, dared: !!dared, seconds });
@@ -499,7 +500,7 @@
   function stepMax(dt) {
     const auto = g.diff.story && g.diff.story.autoMax; // STORY: a full meter goes off by itself, a beat after MAX READY
     if (auto && g.maxT <= 0 && g.meter >= 1 && !g.over && g.chefs.length) { if ((g.autoMaxT = (g.autoMaxT || 0) + dt) >= auto) { g.autoMaxT = 0; startMax(g.chefs[0]); } }
-    if (g.maxT <= 0) return; g.maxT -= dt; g.meter = 0;
+    if (g.maxT <= 0) return; g.maxT -= dt * g.tw.clock; g.meter = 0;
     if (g.maxT <= 0) { g.maxT = 0; for (const s of g.stations) if (s.item && COOKERS[s.type] && s.item.p > WIN.max) s.item.p = WIN.max; MAX.emit('maxend', {}); }
   }
 
@@ -674,7 +675,7 @@
     if (g.chefs.length > 1) chefPairs();
     stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); if (MAX.twists) MAX.twists.step(g, dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
     if (g.goalEnd > 0 && (g.goalEnd -= dt) <= 0) { endShift(); return; } // STORY (MAX-144)
-    if (!g.dishGoal && !(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt;
+    if (!g.dishGoal && !(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt * g.tw.clock;
     if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);
     const s = Math.ceil(g.timeLeft); if (s !== g.lastTick) { g.lastTick = s; if (s > 0 && s <= 30 && !g.endless) MAX.emit('tick', { left: s }); }
     if (g.timeLeft <= 0) { if (g.endless) { g.wave++; g.timeLeft = g.duration; MAX.emit('wave', { n: g.wave }); } else { g.timeLeft = 0; endShift(); } }
@@ -691,7 +692,7 @@
   // ---- TACO TIME: once a shift a golden taco wobbles across the kitchen ------------------------------------------
   function tacoDue() { return g.boss || g.level.boss || (!g.endless && g.world === 0 && g.shift === 0) ? Infinity : g.endless ? g.t + 45 + rnd() * 50 : Math.min(g.duration - 23, g.duration * (0.25 + rnd() * 0.5)); }
   function stepTaco(dt) {
-    if (g.tacoTime > 0) { g.tacoTime = Math.max(0, g.tacoTime - dt); if (g.tacoTime <= 0) MAX.emit('taco_end', {}); }
+    if (g.tacoTime > 0) { g.tacoTime = Math.max(0, g.tacoTime - dt * g.tw.clock); if (g.tacoTime <= 0) MAX.emit('taco_end', {}); }
     const q = g.taco;
     if (!q) {
       if (g.t < g.tacoAt) return; const s = rnd() < 0.5 ? 1 : -1, mid = 480 + rnd() * 180;

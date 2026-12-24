@@ -21,8 +21,10 @@
     { id: 'rush', title: 'SURPRISE BUS TOUR', sub: 'Customers arrive twice as fast. Every serve pays +50%.', k: { spawn: 2, score: 1.5 }, pay: 'TOURIST MONEY!', color: '#7ee04a', spicy: true },
     { id: 'soap', title: 'SOMEBODY MOPPED', sub: 'The floor is slippery. Every serve pays +50% STYLE POINTS.', k: { grip: 0.32, score: 1.5 }, pay: 'STYLE POINTS!', color: '#9ff3ff', spicy: true },
   ];
-  const BY = {}; for (const d of LIST) { d.tw = Object.freeze(Object.assign({}, MAX.TWIST_NONE, d.k)); d.card = Object.freeze(Object.assign({}, d.tw, { cook: 0, dwell: 0, drain: 0, spawn: 0 })); BY[d.id] = d; }
+  const BY = {}; for (const d of LIST) { d.tw = Object.freeze(Object.assign({}, MAX.TWIST_NONE, d.k)); d.card = Object.freeze(Object.assign({}, d.tw, { cook: 0, dwell: 0, drain: 0, spawn: 0, clock: 0 })); BY[d.id] = d; }
   const NONE = () => MAX.TWIST_NONE;
+  // While the Tasteburst Judge has the screen (src/sim/judge.js) the room holds still too: the same rule as reading a card.
+  const HOLD = new Map(); HOLD.set(MAX.TWIST_NONE, Object.freeze(Object.assign({}, MAX.TWIST_NONE, { cook: 0, dwell: 0, drain: 0, spawn: 0, clock: 0 }))); for (const d of LIST) { HOLD.set(d.tw, d.card); HOLD.set(d.card, d.card); }
 
   /** Which twists this shift may deal. */
   function pool(g) {
@@ -30,8 +32,8 @@
     return LIST.filter((d) => !(d.spicy && gentle) && !(d.not && d.not.indexOf(g.worldId) >= 0));
   }
   function init(g, opts) {
-    g.twist = null; g.tw = NONE(); g.twx = { at: Infinity, def: null };
-    const o = opts && opts.twists; if (!o) return;
+    g.twist = null; g.tw = NONE(); const o = opts && opts.twists; g.twx = { at: Infinity, def: null, base: NONE(), on: !!o };
+    if (MAX.judge) MAX.judge.init(g, opts); if (!o) return;
     const forced = typeof o === 'string' && BY[o] ? BY[o] : null, rng = rngOf(typeof o === 'number' ? o : g.seed || 1);
     if (g.boss || g.level.boss) return;
     if (!g.endless && g.world === 0 && (g.shift === 0 || g.diff.story)) return; // the first shifts are for learning the kitchen (STORY: the whole diner)
@@ -45,18 +47,21 @@
     if (opts.twistAt != null) g.twx.at = opts.twistAt;
   }
   function step(g, dt) {
-    const x = g.twx; if (!x) return;
+    const x = g.twx; if (!x || !x.on) return;
+    if (MAX.judge) MAX.judge.step(g, dt); turn(g, x, dt); g.tw = g.judge ? HOLD.get(x.base) : x.base;
+  }
+  function turn(g, x, dt) {
     let q = g.twist;
     if (!q) {
       if (!x.def || g.t < x.at || g.over || g.taco || (g.dishGoal && g.dishes.length < 1)) return; // never on top of the flying taco
       if (!g.endless && !g.dishGoal && g.timeLeft < CARD + LIVE + 6) { x.def = null; return; } // too late now: skip it, never rush it
       const d = x.def; x.def = null;
-      q = g.twist = { id: d.id, def: d, phase: 'card', t: 0, left: LIVE, live: LIVE, pays: 0 }; g.tw = d.card;
+      q = g.twist = { id: d.id, def: d, phase: 'card', t: 0, left: LIVE, live: LIVE, pays: 0 }; x.base = d.card;
       g.stats.twists = (g.stats.twists || 0) + 1; MAX.emit('twist', { what: 'card', id: d.id, x: 800, y: 470 }); return;
     }
     q.t += dt;
-    if (q.phase === 'card' && q.t >= CARD) { q.phase = 'live'; q.t = 0; g.tw = q.def.tw; MAX.emit('twist', { what: 'live', id: q.id, x: 800, y: 470 }); }
-    else if (q.phase === 'live') { q.left = Math.max(0, LIVE - q.t); if (q.t >= LIVE || g.over) { q.phase = 'bye'; q.t = 0; g.tw = NONE(); MAX.emit('twist', { what: 'end', id: q.id, pays: q.pays, x: 800, y: 470 }); } }
+    if (q.phase === 'card' && q.t >= CARD) { q.phase = 'live'; q.t = 0; x.base = q.def.tw; MAX.emit('twist', { what: 'live', id: q.id, x: 800, y: 470 }); }
+    else if (q.phase === 'live') { q.left = Math.max(0, LIVE - q.t); if (q.t >= LIVE || g.over) { q.phase = 'bye'; q.t = 0; x.base = NONE(); MAX.emit('twist', { what: 'end', id: q.id, pays: q.pays, x: 800, y: 470 }); } }
     else if (q.phase === 'bye' && q.t >= BYE) { q.phase = 'done'; }
   }
   /** sim.js tells us about each serve while a twist runs, so the card can say what it paid. */
