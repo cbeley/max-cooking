@@ -105,13 +105,20 @@
   }
 
   // ---- Dining side --------------------------------------------------------------------------------------------------
-  const cu = {};
-  function bubble(c, o, x, y, r) {
+  // Customers are the cast: drawn big, chest-up behind the counter (MAX-058). Each seat has a colour and number shared with its ticket.
+  // regulars.js reads MAX.custLook to put its pills and partners in the right place.
+  const cu = {}, CUST_K = 1.35, CUST_FEET = 274, BUB = (MAX.custLook = { k: CUST_K, feet: CUST_FEET, bx: 96, by: 168, br: 38 });
+  const SEAT = (MAX.SEAT_COLORS = ['#37c8ff', '#ff9a1f', '#7ee04a', '#ff5fb4', '#ffd21f', '#b07cff']);
+  MAX.seatTag = function (c, slot, x, y, r) { if (slot == null) return; c.save(); c.translate(x, y); MAX.art.blob(c, 0, 0, r, r, SEAT[slot % SEAT.length], r * 0.22); txt(c, String(slot + 1), 0, r * 0.06, r * 1.25, '#fff', r * 0.3); c.restore(); };
+  const carried = (g, id) => g.chefs.some((h) => h.item && h.item.dish === id);
+  function bubble(c, o, x, y, r, hot) {
     const a = arrive.get(o.uid), p = o.patience, low = p < 0.28, shake = low ? Math.sin(now * 34) * 2.4 : 0, k = a == null ? Math.min(1, o.t * 5) : backOut((now - a) * 3.5), leg = MAX.RECIPES[o.recipe] && MAX.RECIPES[o.recipe].legendary; c.save(); c.translate(x + shake, y); c.scale(k, k);
+    if (hot) { const q = 1 + 0.06 * Math.sin(now * 12); c.scale(q, q); MAX.art.blob(c, 0, 0, r + 9, r + 9, '#b6ff4a', 4); }
     if (!o.boss) { c.beginPath(); c.moveTo(-r * 0.95, r * 0.15); c.lineTo(-r * 1.35, r * 0.75); c.lineTo(-r * 0.45, r * 0.8); c.closePath(); MAX.art.ink(c, '#fffdf4', 4); }
     MAX.art.blob(c, 0, 0, r, r, leg ? '#fff0a8' : low ? '#ffe3dc' : '#fffdf4', 4);
     c.beginPath(); c.arc(0, 0, r - 5, -Math.PI / 2, -Math.PI / 2 + TAU * p); c.strokeStyle = p > 0.55 ? '#4cc94a' : p > 0.28 ? '#ffb31f' : '#ff3b2f'; c.lineWidth = 6.5; c.lineCap = 'round'; c.stroke();
     MAX.drawDish(c, o.recipe, r * 1.34); if (low) txt(c, '!', r * 0.8, -r * 0.75, 26, '#ff4a3a');
+    if (!o.boss) MAX.seatTag(c, o.slot, r * 0.82, r * 0.72, 14);
     if (o.dare) { star(c, -r * 0.75, -r * 0.8, 17, 8, 0.66, COL.max, 3, now); txt(c, 'x3', -r * 0.75, -r * 0.8, 13, '#fff', 3); } c.restore();
   }
   function drawDining(c, g) {
@@ -121,11 +128,16 @@
       MAX.drawBoss(c, b.world, { t: now, hp: b.hp, attack: b.attack, hurt: b.hurt, eat: b.eat }); c.restore();
     }
     for (const o of g.customers) {
-      if (o.boss) continue; if (R) R.before(c, g, o); c.save(); const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry'; c.translate(o.x, o.y + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : 0)); if (walking) c.rotate(Math.sin(o.walk) * 0.05);
-      if (o.state === 'wait') { if (!arrive.has(o.uid)) { if (arrive.size > 80) arrive.clear(); arrive.set(o.uid, now); } const k = (now - arrive.get(o.uid)) / 0.5; if (k < 1) { const q = Math.sin(k * Math.PI * 3) * (1 - k) * 0.17; c.scale(1 + q, 1 - q); } } // lands with a squash and a wobble
+      if (o.boss) continue; if (R) R.before(c, g, o); c.save(); const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry', wait = o.state === 'wait';
+      // Impatient: leans over the counter at you and rocks on the spot. Carrying their dish: they bounce.
+      const lean = wait ? clamp((0.4 - o.patience) / 0.3, 0, 1) : 0, hot = wait && !!o.recipe && carried(g, o.recipe), k = CUST_K * (1 + 0.12 * lean + (hot ? 0.04 : 0));
+      c.translate(o.x + (lean ? Math.sin(now * 9 + o.uid) * 5 * lean : 0), CUST_FEET + 14 * lean + (walking ? -Math.abs(Math.sin(o.walk)) * 9 : hot ? -Math.abs(Math.sin(now * 7)) * 6 : 0));
+      if (walking) c.rotate(Math.sin(o.walk) * 0.05); else if (lean) c.rotate(Math.sin(now * 14 + o.uid) * 0.05 * lean);
+      c.scale(k, k);
+      if (wait) { if (!arrive.has(o.uid)) { if (arrive.size > 80) arrive.clear(); arrive.set(o.uid, now); } const q0 = (now - arrive.get(o.uid)) / 0.5; if (q0 < 1) { const q = Math.sin(q0 * Math.PI * 3) * (1 - q0) * 0.17; c.scale(1 + q, 1 - q); } } // lands with a squash and a wobble
       cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; MAX.drawCustomer(c, o.type, cu); c.restore();
-      if (o.state === 'wait' && o.recipe) bubble(c, o, o.x + 68, 184, 37);
-      else if (o.state === 'eat') { c.save(); c.translate(o.x + 4, 228); MAX.drawDish(c, o.recipe, 60 * (1 - clamp((o.eatT - 0.5) * 1.6, 0, 0.9))); c.restore(); txt(c, o.dishQ === 'max' ? '♥♥♥' : o.dishQ === 'perfect' ? '♥♥' : '♥', o.x, 136 - o.eatT * 10, 26, '#ff5a8a'); }
+      if (wait && o.recipe) bubble(c, o, o.x + BUB.bx, BUB.by, BUB.br, hot);
+      else if (o.state === 'eat') { c.save(); c.translate(o.x + 4, 232); MAX.drawDish(c, o.recipe, 76 * (1 - clamp((o.eatT - 0.5) * 1.6, 0, 0.9))); c.restore(); txt(c, o.dishQ === 'max' ? '♥♥♥' : o.dishQ === 'perfect' ? '♥♥' : '♥', o.x + 70, 150 - o.eatT * 14, 30, '#ff5a8a'); }
     }
     if (b) for (const o of g.customers) if (o.boss) bubble(c, o, o.x, 196, MAX.RECIPES[o.recipe].legendary ? 52 : 45);
   }

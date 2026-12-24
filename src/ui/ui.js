@@ -265,7 +265,7 @@
   function onPointer(type, x, y) {
     idle = 0; mouse.x = x; mouse.y = y; if (type === 'down' && MAX.audio && MAX.audio.unlock) MAX.audio.unlock(); if (wipe) return;
     if (talking()) { MAX.vn.pointer(type, x, y); return; }
-    if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (x > 1480 && y > 832 && MAX.game.mode === 'play' && !endT) pause(); else if (ui.countdown > 2.15) cardGo(); } return; }
+    if (!ui.screen) { if (type === 'down') { if (ui.demo) leave('title'); else if (onPauseButton(x, y) && MAX.game.mode === 'play' && !endT) pause(); else if (ui.countdown > 2.15) cardGo(); } return; }
     const w = findAt(x, y); usedMouse = true;
     if (type === 'move') { if (mouseDown && mouseDown.o.drag) mouseDown.o.drag(x); else if (w && !w.o.disabled) setFocus(w.id); }
     if (type === 'down') { if (ui.screen === 'results' && ui.age < tallyEnd()) { ui.age = tallyEnd(); return; } mouseDown = w; if (w) { spring(w.id).p = 1; if (w.o.drag) w.o.drag(x); } }
@@ -345,8 +345,8 @@
   }
   const ticketH = 118, cellW = (p) => (steps(p).length > 1 ? 64 : 49), ticketW = (r) => r.parts.reduce((n, p) => n + cellW(p), 98);
   function layoutTickets(list) {
-    if (MAX.game.boss) { const m = layoutSpan(list.filter((u) => u.x < 800), 172, 452, 0); for (const [k, v] of layoutSpan(list.filter((u) => u.x >= 800), 976, 452, 1)) m.set(k, v); return m; }
-    return layoutSpan(list, 172, 1256);
+    if (MAX.game.boss) { const m = layoutSpan(list.filter((u) => u.x < 800), TICK0, 632 - TICK0, 0); for (const [k, v] of layoutSpan(list.filter((u) => u.x >= 800), 976, 452, 1)) m.set(k, v); return m; }
+    return layoutSpan(list, TICK0, 1428 - TICK0);
   }
   /** align: 0 left, 0.5 centre, 1 right. Boss tickets hug the outer edges to leave room beside the boss. */
   function layoutSpan(list, x0, span, align) {
@@ -369,7 +369,10 @@
     const sq = squash(u.uid); c.save(); c.translate(t.x + wob, t.y + 6); c.scale(t.sc * (1 + sq), t.sc * (1 - sq * 1.4));
     if (held) rr(c, -5, -5, w + 10, ticketH + 10, 18, C.lime); else if (u.dare) { const p = reduced() ? 5 : 4 + beat() * 2; rr(c, -p, -p, w + p * 2, ticketH + p * 2, 18, reduced() ? C.red : 'hsl(' + ((ui.t * 220) % 360) + ' 100% 60%)'); }
     c.save(); c.translate(-6, -3); cached(c, 'tick/' + r.id + (u.dare ? '/dare' : ''), w + 12, ticketH + 6, (g) => ticketFace(g, r, u.dare)); c.restore();
-    rr(c, 9, 102, w - 18, 11, 5, '#5b4668', 2.5); const bw = (w - 21) * pt; if (bw > 4) rr(c, 10.5, 103.5, bw, 8, 4, pt > 0.55 ? '#63d13e' : pt > 0.28 ? '#ffb81f' : C.red);
+    // Seat tag: same colour and number as the customer's bubble, on the corner nearest the dining side (MAX-058).
+    const tag = MAX.seatTag && !u.boss && u.slot != null, bx = tag ? 30 : 9;
+    rr(c, bx, 102, w - 9 - bx, 11, 5, '#5b4668', 2.5); const bw = (w - 12 - bx) * pt; if (bw > 4) rr(c, bx + 1.5, 103.5, bw, 8, 4, pt > 0.55 ? '#63d13e' : pt > 0.28 ? '#ffb81f' : C.red);
+    if (tag) MAX.seatTag(c, u.slot, 12, 106, 17);
     c.restore();
   }
   // ----- MAX-057: the first seconds of a shift. A stamp slams onto each new ticket, and a goal line says what a star costs -----
@@ -407,6 +410,17 @@
       txt(c, s, 38, 2, 38, { fill: '#fff', max: w - 130 });
     });
   }
+  // Pause: big, top left beside the clock, where mouse players look first (MAX-063). Tickets start to its right.
+  const PB = { x: 210, y: 58, w: 80, h: 88 }, TICK0 = PB.x + PB.w / 2 + 12;
+  const onPauseButton = (x, y) => Math.abs(x - PB.x) < PB.w / 2 + 8 && Math.abs(y - PB.y) < PB.h / 2 + 8;
+  function pauseButton(c, g) {
+    if (g.mode !== 'play' || endT) return; const hov = onPauseButton(mouse.x, mouse.y);
+    at(c, PB.x, PB.y, 0.03, hov ? 1.08 : 1, () => {
+      panel(c, -PB.w / 2, -PB.h / 2, PB.w, PB.h, hov ? C.pink : C.purple, { r: 20, drop: 5 });
+      for (const bx of [-13, 13]) rr(c, bx - 8, -30, 16, 40, 5, '#fff', 4);
+      txt(c, 'ESC', 0, 27, 18, { max: PB.w - 14 });
+    });
+  }
   function hud(c) {
     const g = MAX.game; if (!g || !g.level && !g.stations.length) return; const red = reduced();
     if (g.boss) { rr(c, -30, -30, 662, 162, 24, 'rgba(43,16,48,.72)'); rr(c, 968, -30, 662, 162, 24, 'rgba(43,16,48,.72)'); } else { c.fillStyle = 'rgba(43,16,48,.72)'; c.fillRect(0, 0, W, 130); }
@@ -429,7 +443,7 @@
     meterTube(c, g); comboBadge(c, g); ownedIcons(c, g); if (MAX.encora) MAX.encora.draw(c, g); if (g.boss) bossBar(c, g);
     if (!ui.demo) { drawGoal(c, g); hints(c, g); drawTip(c); } // the arrows outrank the goal line
     tacoBar(c, g);
-    rr(c, 1516, 846, 66, 42, 12, 'rgba(43,16,48,.7)'); c.fillStyle = '#fff'; c.fillRect(1538, 856, 8, 22); c.fillRect(1552, 856, 8, 22);
+    if (!ui.demo) pauseButton(c, g);
     if (ui.demo) { const b = 0.5 + 0.5 * Math.sin(ui.t * 4); at(c, 800, 842, -0.015, 1 + b * 0.03, () => { panel(c, -260, -34, 520, 68, C.pink); txt(c, 'PRESS ANYTHING TO COOK', 0, 0, 30, { max: 480 }); }); }
     if (ui.countdown > 0 && !ui.screen) countdown(c, g);
     if (banner) { const k = backOut(banner.t / 0.3), o = clamp((banner.life - banner.t) / 0.2, 0, 1); at(c, 800, banner.y || 470, -0.05, k, () => { c.globalAlpha = o; txt(c, banner.s, 0, 0, banner.size || 130, { fill: C.yellow, lw: 34, max: 1300 }); c.globalAlpha = 1; }); }
@@ -441,7 +455,8 @@
     c.fillStyle = on ? 'hsl(' + ((ui.t * 260) % 360) + ' 100% 60%)' : full ? C.pink : '#ff6aa8'; c.fillRect(x, y + h - 5 - fh, w, fh); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 11, y + 10, 8, h - 20);
     c.fillStyle = '#ffd42e'; if (v > 0 && v < 1) c.fillRect(x, y + h - 7 - fh, w, 5); c.restore();
     c.strokeStyle = 'rgba(43,16,48,.6)'; c.lineWidth = 4; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x + w - 20, y + (h * i) / 4); c.lineTo(x + w - 5, y + (h * i) / 4); c.stroke(); }
-    if (full) at(c, x + w / 2, 806, 0, 1 + 0.1 * pu, () => { keycap(c, 'Q', 0, 0, 50, { fill: C.yellow }); if (g.players > 1) keycap(c, '.', 52, 0, 40, { fill: C.yellow }); });
+    // Full: a big key on its own panel, above the corner decor, so nobody misses it (MAX-063).
+    if (full) at(c, x + w / 2, 812, 0, 1 + 0.1 * pu, () => { const two = g.players > 1; panel(c, -64, -50, 128, 100, C.pink, { r: 20, drop: 5 }); txt(c, 'PRESS', 0, -30, 17, { max: 110 }); keycap(c, 'Q', two ? -28 : 0, 12, 52, { fill: C.yellow }); if (two) keycap(c, '.', 30, 12, 52, { fill: C.yellow }); });
   }
   function comboBadge(c, g) {
     const n = g.combo || 1, x = 1520, hot = clamp((n - 1) / 4, 0, 1); if (!(g.streak > 1) && n <= 1) return;
@@ -460,7 +475,7 @@
     rr(c, bx, 205, 510, 33, 15, OUT, 9, '#fff'); rr(c, bx, 205, 510, 33, 15, OUT, 4); if (shown.hp > 0.01) rr(c, bx + 5, 210, 500 * shown.hp, 23, 10, '#fff'); if (hp > 0.01) rr(c, bx + 5, 210, 500 * hp, 23, 10, hp > 0.3 ? C.orange : C.red);
     txt(c, (b.name || 'THE BOSS').toUpperCase(), bx + 18, 222, 20, { align: 'left', max: 370, lw: 5 }); txt(c, Math.ceil(hp * 100) + '%', bx + 494, 222, 24, { align: 'right', lw: 6 });
     if (bossLine && ui.countdown <= 0) { // speak from whichever side of the head has more free space between boss and tickets
-      let lx = 172, rx = 1428; const busy = {}; for (const t of tickets.values()) { if (t.x == null) continue; const e = t.x + t.w * t.sc; if (t.u.x < 800) lx = Math.max(lx, e); else rx = Math.min(rx, t.x); if (t.u.slot != null) busy[t.u.slot] = 1; }
+      let lx = TICK0, rx = 1428; const busy = {}; for (const t of tickets.values()) { if (t.x == null) continue; const e = t.x + t.w * t.sc; if (t.u.x < 800) lx = Math.max(lx, e); else rx = Math.min(rx, t.x); if (t.u.slot != null) busy[t.u.slot] = 1; }
       let right = rx - 985 >= 615 - lx, x0 = right ? 985 : lx + 14, x1 = right ? rx - 14 : 615, w = Math.min(300, x1 - x0), cy = 72;
       if (w < 150) { right = !busy[5] || !!busy[0]; w = busy[right ? 5 : 0] ? 196 : 300; x0 = 1588 - w; x1 = 12 + w; cy = 186; } // four orders fill the strip: speak from the side of the dining room
       const bxx = right ? x0 : x1 - w, k = backOut(bossLine.t / 0.25) * clamp((bossLine.life - bossLine.t) / 0.2, 0, 1); let z = 22, ln = wrap(c, bossLine.s, z, w - 24, true); while ((ln.length * z * 1.18 > 104 || ln.some((q) => measure(c, q, 'bold ' + z + 'px ' + BODY) > w - 20)) && z > 13) { z--; ln = wrap(c, bossLine.s, z, w - 24, true); }
@@ -522,18 +537,21 @@
     ['fire', (g) => g.stations.some((s) => s.fire > 0), 'FIRE! Hold ACTION with the extinguisher. No extinguisher? Flap at it bare-handed.', 'E'],
     ['burnt', (g) => g.chefs.some((h) => h.item && h.item.burnt), 'Burnt to a crisp. Drop it in the trash and start again.', null],
     ['maxready', (g) => g.meter >= 1, 'MAX meter full! Instant chops, fast cookers, no burning, double score.', 'Q'],
+    // MAX-063: taught on first need, not on a timer. The meter is explained while it fills; dash the first time somebody walks a long way.
+    ['maxsoon', (g) => g.meter >= 0.45 && !MAX.save.get('learned').maxready, 'Good serves fill the MAX meter. When it is full, press Q for MAX MODE!', 'Q'],
+    ['dash', (g) => g.chefs.some((h) => (walked[h.id] || 0) > 1.1), 'Long way to go? Dash!', 'SHIFT'],
     ['dare', (g) => g.customers.some((u) => u.dare), 'DOUBLE DARE ticket: every cooked part at MAX pays triple.', null],
     ['encoradare', () => !!(MAX.encora && MAX.encora.daring()), 'ENCORA DARES YOU: leave it until her pupils go tiny, then grab it for x2. Or grab it now: no harm done.', null],
     ['greed', (g) => cooking(g, 1), 'It is GOOD already. Wait for PERFECT or MAX to score more. Wait too long and it burns!', null],
     ['chop', (g) => g.chefs.some((h) => h.chopping), 'Hold to chop, or tap in rhythm for crits.', 'E'],
-    ['dash', (g) => g.stats.served >= 1, 'Dash to cross the kitchen faster.', 'SHIFT'],
     ['throw', (g) => g.stats.served >= 3 && g.chefs.some((h) => h.item), 'While carrying, hold then let go to throw. Aim at a station!', 'SPACE'],
     ['trick', (g) => g.stats.served >= 5 && g.chefs.some((h) => h.item && h.item.dish), 'Throw a finished plate at the pass for a TRICK SHOT.', 'SPACE'],
   ];
-  let tip = null, tipGap = 0;
+  let tip = null, tipGap = 0; const walked = [];
   function updateTips(g, dt) {
+    for (const h of g.chefs) walked[h.id] = h.moving && !h.dashing && !g.frozen ? (walked[h.id] || 0) + dt : 0;
     if (tip) { if ((tip.t += dt) > 6) { tip = null; tipGap = 4; } return; }
-    if ((tipGap -= dt) > 0 || bot() || g.frozen || g.over || !g.stats) return; const L = MAX.save.get('learned');
+    if ((tipGap -= dt) > 0 || bot() || g.frozen || g.over || !g.stats || goal /* the goal line has the bottom of the screen first */) return; const L = MAX.save.get('learned');
     for (const [id, when, s, key] of TIPS) if (!L[id] && when(g)) { L[id] = 1; MAX.save.commit(); tip = { s, key, t: 0 }; sfx('ui_ok'); return; }
   }
   function drawTip(c) {
@@ -721,12 +739,12 @@
     const two = ids.length > 7, rh = two ? 62 : 66; ids.slice(0, 14).forEach((id, i) => { const u = MAX.UPGRADES[id], col = two ? (i / 7) | 0 : 0, y = 298 + (i % 7) * rh, px = 876 + col * 295, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, px + 28, y, 46); txt(c, u.name + (n > 1 ? ' x' + n : ''), px + 60, two ? y : y - 13, 24, { body: true, align: 'left', max: two ? 220 : 480 }); if (!two) txt(c, u.desc, px + 60, y + 15, 20, { body: true, align: 'left', max: 490, fill: '#7a6284' }); });
   };
   SCREENS.settings = (c) => {
-    if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 606, C.cream, { r: 34, drop: 14 });
-    const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 27, 880, 54, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
-    const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 27, 880, 54, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 27, 896, 54, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1010, y - 24, 110, 48, 24, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 20 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
-    slider('mus', 'Music', 182, 'music', true); slider('sfx', 'Sound effects', 234, 'sfx'); slider('shk', 'Screen shake', 286, 'shake'); toggle('mut', 'Mute everything', 338, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 390, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 442, arrowsSaved, setArrows); toggle('brk', 'Friends and bosses talk', 494, chatterOn, (v) => (s.barks = v)); toggle('enc', 'Encora in the kitchen', 546, () => s.encora !== false, (v) => (s.encora = v));
-    const cy = SCREENS.chefs ? 660 : 620, ry = SCREENS.chefs ? 724 : 698; // MAX-085: a row for the chef picker
-    if (SCREENS.chefs) { const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(' + '), sp = hit('chefs', 360, 571, 880, 54, { fn: () => push('chefs') }); if (focus === 'chefs') rr(c, 352, 571, 896, 54, 20, '#ffe08a'); txt(c, ui.players === 2 ? 'Chefs' : 'Chef', 384, 598, 30, { body: true, align: 'left', max: 290 }); rr(c, 790, 577 - sp.f * 2, 400, 42, 21, '#2fb5a6', 4); txt(c, names + '  >', 990, 598 - sp.f * 2, 24, { max: 370 }); }
+    if (!under()) rays(c, '#5a2b9c', '#6a38b0', 800, 460); heading(c, 'SETTINGS'); const s = MAX.save.get('settings'), d = ui.data; panel(c, 330, 150, 940, 614, C.cream, { r: 34, drop: 14 });
+    const commit = () => { MAX.save.commit(); applySettings(); }, slider = (id, label, y, key, first) => { const x0 = 700, w = 420, v = s[key], set = (n) => { s[key] = clamp(Math.round(n * 20) / 20, 0, 1); commit(); }, sp = hit(id, 360, y - 25, 880, 50, { first, adj: (k) => set(s[key] + k * 0.1), drag: (x) => set((x - x0) / w) }), on = focus === id; if (on) rr(c, 352, y - 25, 896, 50, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 290 }); rr(c, x0, y - 12, w, 24, 12, '#d9c7b0', 4); if (v > 0.02) rr(c, x0, y - 12, w * v, 24, 12, C.pink, 4); c.beginPath(); c.arc(x0 + w * v, y, 22 + sp.f * 4, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, Math.round(v * 100), 1194, y, 26, { body: true }); };
+    const toggle = (id, label, y, get, set) => { const sp = hit(id, 360, y - 25, 880, 50, { fn: () => { set(!get()); commit(); }, adj: () => { set(!get()); commit(); } }), v = get(); if (focus === id) rr(c, 352, y - 25, 896, 50, 20, '#ffe08a'); txt(c, label, 384, y, 30, { body: true, align: 'left', max: 400 }); rr(c, 1012, y - 22, 106, 44, 22, v ? C.lime : '#c9b7a0', 5); c.beginPath(); c.arc(v ? 1095 : 1035, y, 18 + sp.f * 3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); txt(c, v ? 'ON' : 'OFF', 1194, y, 26, { body: true }); };
+    slider('mus', 'Music', 180, 'music', true); slider('sfx', 'Sound effects', 230, 'sfx'); slider('shk', 'Screen shake', 280, 'shake'); toggle('mut', 'Mute everything', 330, () => !!s.mute, (v) => (s.mute = v)); toggle('red', 'Reduced motion and flashes', 380, () => reduced(), (v) => (s.reduced = v)); toggle('arr', 'Help arrows', 430, arrowsSaved, setArrows); toggle('brk', 'Friends and bosses talk', 480, chatterOn, (v) => (s.barks = v)); toggle('enc', 'Encora in the kitchen', 530, () => s.encora !== false, (v) => (s.encora = v));
+    const cy = SCREENS.chefs ? 642 : 610, ry = SCREENS.chefs ? 714 : 694; // MAX-085: a row for the chef picker. RESET stays well inside the panel
+    if (SCREENS.chefs) { const names = MAX.chefPick.ids().slice(0, ui.players === 2 ? 2 : 1).map((k) => MAX.CHEFS[k].name).join(' + '), sp = hit('chefs', 360, 555, 880, 50, { fn: () => push('chefs') }); if (focus === 'chefs') rr(c, 352, 555, 896, 50, 20, '#ffe08a'); txt(c, ui.players === 2 ? 'Chefs' : 'Chef', 384, 580, 30, { body: true, align: 'left', max: 290 }); rr(c, 790, 559 - sp.f * 2, 400, 42, 21, '#2fb5a6', 4); txt(c, names + '  >', 990, 580 - sp.f * 2, 24, { max: 370 }); }
     txt(c, 'Difficulty', 384, cy, 30, { body: true, align: 'left', max: 290 }); diffButton(c, 990, cy, 400, SCREENS.chefs ? 58 : 72, under() ? { sub: 'see the pause menu for when it starts' } : null);
     if (focus !== 'reset') d.sure = 0; button(c, 'reset', d.sure ? 'REALLY ERASE PROGRESS?' : 'RESET PROGRESS', 800, ry, d.sure ? 600 : 340, SCREENS.chefs ? 48 : 60, d.sure ? C.red : C.orange, { disabled: under(), fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; MAX.save.reset(); toast('PROGRESS ERASED', 'Fresh apron, fresh start. Settings kept'); } });
     button(c, 'back', 'DONE', 800, 822, 280, 84, C.pink, { fn: pop });
