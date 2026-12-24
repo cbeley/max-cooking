@@ -72,7 +72,7 @@ export function rightWall(w) {
     g.textBaseline = 'middle'; rs.forEach((r, i) => { g.font = 'bold 17px ' + (K.BODY || 'sans-serif'); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.fillText(r.name.slice(0, 26), 210, 96 + i * 21); g.textAlign = 'right'; g.fillStyle = '#ffd42e'; g.fillText('$' + (r.price || 9), 630, 96 + i * 21); });
     box(g, 40, 120, 110, 12, '#a0684a', 3, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(50 + i * 34, 90, 24, 30, 5); ink(g, ['#e8343a', '#ffd23f', '#8ee53f'][i], 3); }
     box(g, 690, 120, 110, 12, '#a0684a', 3, 3); g.beginPath(); g.arc(745, 98, 20, 0, TAU); ink(g, '#fff6e0', 4); g.beginPath(); g.moveTo(745, 98); g.lineTo(745, 84); g.moveTo(745, 98); g.lineTo(756, 102); ink(g, null, 3);
-    if (w === 2) papel(g, 0, W);
+    if (w === 2) { papel(g, 0, 175); papel(g, 665, W); } // not over the menu
   };
 }
 /** The front wall: the street door (glass, OPEN sign) and two windows. */
