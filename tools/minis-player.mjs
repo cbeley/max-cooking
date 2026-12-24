@@ -20,3 +20,22 @@ export async function playMini(pg, id, o = {}) {
   const say = await pg.evaluate(() => MAX.ui.data.say); if (say !== (result.won ? 'win' : 'ok')) throw new Error(id + ': last word ' + say + ' for ' + JSON.stringify(result));
   await pg.keyboard.press('Enter'); await until(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping()); return result;
 }
+
+/** The ONE MORE SECOND showdown (MAX-132), with the space bar like a person: hold, watch the needle, let go once it is in MAX!!! (after `late` ms, a
+ *  person's reaction), then press the stamp away. o.skip: press Esc instead. Returns the result (null when skipped). */
+export async function playShowdown(pg, o = {}) {
+  const until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 30 });
+  await until(() => MAX.modes.running && MAX.modes.running.g && MAX.modes.running.g.boss); await pg.waitForTimeout(900); if (o.snap) await o.snap('intro');
+  if (o.skip) { await pg.keyboard.press('Escape'); await until(() => !MAX.modes.running); return null; }
+  const t0 = Date.now(); let held = false, shot = false;
+  for (;;) {
+    if (Date.now() - t0 > 40000) throw new Error('the showdown never reached its stamp');
+    const s = await pg.evaluate(() => { const g = MAX.modes.running && MAX.modes.running.g; return g && { phase: g.phase, st: g.st, hot: g.h >= g.z.max }; });
+    if (!s) throw new Error('the showdown closed before its stamp'); if (s.phase === 'stamp') break;
+    if (!held && (s.phase === 'intro' || s.st === 'ready' || s.st === 'cook')) { await pg.keyboard.down('Space'); held = true; }
+    if (held && s.st === 'cook' && s.hot) { if (!shot && o.snap) { shot = true; await o.snap('max'); } await pg.waitForTimeout(o.late == null ? 120 : o.late); await pg.keyboard.up('Space'); held = false; await pg.waitForTimeout(150); }
+    await pg.waitForTimeout(20);
+  }
+  if (held) await pg.keyboard.up('Space'); await pg.waitForTimeout(1600); if (o.snap) await o.snap('stamp'); const result = await pg.evaluate(() => MAX.modes.running.g.result);
+  await pg.keyboard.press('Space'); await until(() => !MAX.modes.running); return result;
+}

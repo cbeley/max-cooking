@@ -5,9 +5,9 @@ import { rng, clock, burst, sparks, pop, agePops } from '../kit.js';
 
 export const PLAY = 30;
 export const MOUTH = 640;           // the height of Max's mouth: food is caught or missed when it gets here
-export const SPOON = { x: 800, y: 300 };
+export const SPOON = { x: 800, y: 400 };  // the pot's rim: food leaves below Nonna's chin, so her face stays in view (MAX-139)
 export const SIDES = [190, 1410];   // how far Max can run
-const GRAV = 520;                   // a slow, floaty fall: the kitchen is on a volcano and the air is thick with steam
+const GRAV = 300;                   // a slow, floaty fall: the kitchen is on a volcano and the air is thick with steam. Low, so that the arcs peak under Nonna's chin (MAX-139); where and when food lands does not depend on it
 const RUN = 980, ACC = 7000;        // top speed and how fast Max gets there
 const GAP = [0.95, 0.5];            // seconds between throws, start and end
 export const KINDS = { dumpling: 1, meatball: 1, bread: 1, tomato: 1, salad: 0, timpano: 5 };
