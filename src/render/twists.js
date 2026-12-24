@@ -53,21 +53,25 @@
 
   // ---- THE CUSTOMERS ARE DOGS NOW --------------------------------------------------------------------------------------------------------
   // feet at 0,0, chest-up behind the counter like the customers they replace. Five coats, by uid; mood wags the tail and the tongue.
-  const COATS = [['#e7b35e', '#b07a32', '#fff0d0'], ['#fbf6ee', '#3b2a2e', '#fff'], ['#9a5a34', '#5e321a', '#e8b98a'], ['#4a4048', '#2a2230', '#d9a46a'], ['#c9c3cf', '#8a8496', '#ffffff']];
+  // Clearly dogs, never anything with a grey coat or a dark mask round the eyes (NO RACCOONS, the client's first rule):
+  // golden retriever, dalmatian (spots on the crown, cheeks and chest only), chocolate lab, corgi with a white blaze, apricot poodle-ish.
+  const COATS = [['#e7b35e', '#b07a32', '#fff0d0', 'golden'], ['#fbf6ee', '#e0d4c4', '#ffffff', 'dalmatian'], ['#8a4e2c', '#5e321a', '#b47448', 'lab'], ['#f08a2c', '#c45f12', '#ffffff', 'corgi'], ['#f6c58e', '#d9925a', '#fff3e0', 'apricot']];
   function dog(c, o, uid) {
-    const a = A(), [fur, ear, muz] = COATS[(uid >>> 0) % COATS.length], t = o.t || 0, happy = o.mood > 0.45 && !o.angry, wag = Math.sin(t * (happy ? 16 : 5)) * (happy ? 0.6 : 0.2), chomp = o.eat > 0 ? Math.abs(Math.sin(t * 18)) : 0;
+    const a = A(), [fur, ear, muz, kind] = COATS[(uid >>> 0) % COATS.length], t = o.t || 0, happy = o.mood > 0.45 && !o.angry, wag = Math.sin(t * (happy ? 16 : 5)) * (happy ? 0.6 : 0.2), chomp = o.eat > 0 ? Math.abs(Math.sin(t * 18)) : 0;
     c.save(); c.translate(34, -48); c.rotate(-0.6 + wag); a.rr(c, -7, -46, 14, 48, 7, fur, 4); c.restore(); // tail
     a.blob(c, 0, -32, 36, 34, fur, 4); a.blob(c, 0, -22, 20, 22, muz, 0); // chest
     c.beginPath(); c.moveTo(-30, -58); c.quadraticCurveTo(0, -36, 30, -58); c.lineTo(22, -46); c.quadraticCurveTo(0, -28, -22, -46); c.closePath(); a.ink(c, '#e8344a', 3.5); a.blob(c, 0, -40, 6, 6, '#ffd21f', 3); // bandana and tag
     c.save(); c.translate(0, -92 + (happy ? Math.sin(t * 8) * 1.5 : 0)); c.rotate(o.angry ? Math.sin(t * 30) * 0.05 : Math.sin(t * 1.7) * 0.06);
-    for (const d of [-1, 1]) { c.save(); c.translate(d * 26, -14); c.rotate(d * (0.35 + (happy ? Math.sin(t * 9 + d) * 0.12 : 0.05))); a.blob(c, 0, 18, 12, 24, ear, 4); c.restore(); }
-    a.blob(c, 0, 0, 32, 30, fur, 4); if ((uid >>> 0) % 5 === 1) a.blob(c, 14, -6, 12, 11, ear, 0); // a patch
-    a.blob(c, 0, 14, 18, 13, muz, 3.5);
+    for (const d of [-1, 1]) { c.save(); if (kind === 'corgi') { c.translate(d * 18, -22); c.rotate(d * (0.35 + (happy ? Math.sin(t * 9 + d) * 0.08 : 0))); a.poly(c, [[-11, 4], [0, -30], [11, 4]], fur, 4); a.poly(c, [[-5, 0], [0, -18], [5, 0]], '#ffc9a8', 0); } else { c.translate(d * 31, -10); c.rotate(d * (0.5 + (happy ? Math.sin(t * 9 + d) * 0.12 : 0.05))); a.blob(c, 0, 22, 12, 28, ear, 4); } c.restore(); } // long floppy ears, or a corgi's points
+    a.blob(c, 0, 0, 32, 30, fur, 4);
+    if (kind === 'dalmatian') for (const [x, y, r] of [[-14, -20, 4], [10, -24, 3.5], [22, 6, 3.5], [-24, 8, 3]]) a.blob(c, x, y, r, r, OUT, 0); // spots on the crown and the cheeks, never round the eyes
+    if (kind === 'corgi') { c.beginPath(); c.moveTo(-5, -30); c.lineTo(5, -30); c.lineTo(9, 8); c.lineTo(-9, 8); c.closePath(); c.fillStyle = muz; c.fill(); } // the white blaze down the middle
+    a.blob(c, 0, 17, 20, 16, muz, 3.5); a.blob(c, 0, 26, 13, 8, muz, 0); // a long snout
     for (const d of [-1, 1]) { if (o.angry) { a.poly(c, [[d * 6, -10], [d * 22, -16], [d * 22, -11], [d * 8, -6]], OUT, 0); a.blob(c, d * 13, -3, 4.5, 4.5, OUT, 0); } else { a.blob(c, d * 13, -4, 6.5, 7.5, OUT, 0); a.blob(c, d * 11, -7, 2.4, 2.4, '#fff', 0); } }
-    a.blob(c, 0, 7, 7, 5, OUT, 0); a.shine(c, -2, 5, 2.4, 1.4, 0, 0.9);
-    if (chomp > 0) { a.blob(c, 0, 20 + chomp * 3, 8, 3 + chomp * 6, '#8e2338', 2.5); }
-    else if (happy) { c.beginPath(); c.moveTo(-8, 16); c.quadraticCurveTo(0, 22, 8, 16); c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke(); a.rr(c, -5, 19, 10, 13 + Math.sin(t * 10) * 2, 5, '#ff7a9a', 2.5); }
-    else { c.beginPath(); c.moveTo(-7, 20); c.quadraticCurveTo(0, 16, 7, 20); c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke(); }
+    a.blob(c, 0, 12, 7.5, 5.5, OUT, 0); a.shine(c, -2, 10, 2.4, 1.4, 0, 0.9);
+    if (chomp > 0) { a.blob(c, 0, 26 + chomp * 3, 8, 3 + chomp * 6, '#8e2338', 2.5); }
+    else if (happy) { c.beginPath(); c.moveTo(-9, 21); c.quadraticCurveTo(0, 28, 9, 21); c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke(); a.rr(c, -5, 24, 10, 13 + Math.sin(t * 10) * 2, 5, '#ff7a9a', 2.5); }
+    else { c.beginPath(); c.moveTo(-8, 26); c.quadraticCurveTo(0, 22, 8, 26); c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke(); }
     if (o.mood > 0.6 && !o.angry) { c.globalAlpha = 0.45; a.blob(c, -21, 9, 5, 3, '#ff6a8a', 0); a.blob(c, 21, 9, 5, 3, '#ff6a8a', 0); c.globalAlpha = 1; }
     c.restore();
   }
