@@ -61,7 +61,9 @@ function picture(z) {
   c.fillStyle = p.bg2; c.beginPath(); const cx = CARD.w / 2, cy = 150; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + (reduced() ? 0 : s.t * 0.15), r = 420; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.lineTo(cx + Math.cos(a + 0.26) * r, cy + Math.sin(a + 0.26) * r); } c.fill();
   // A camera that keeps her face in the middle of the card, below the speech bubble, whatever she does with the rest of her.
   const lean = s.lean, k = 1 + s.hop * 0.04 + lean * 0.14, hd = s.her.head(), face = ih + 6 + k * ZOOM * (hd.y - 172), want = ih * 0.6 - face; cam += clamp(want - cam, -16, 16);
-  c.translate(CARD.w / 2 + 6 - lean * 8 - hd.x * ZOOM * k, ih + 6 + cam); c.rotate(-lean * 0.05); c.scale(k, k); s.her.draw(c, { x: 0, y: -172 * ZOOM, scale: ZOOM, lw: 1.5, floor: 172, ghost: 0 }); c.restore();
+  c.translate(CARD.w / 2 + 6 - lean * 8 - hd.x * ZOOM * k, ih + 6 + cam); c.rotate(-lean * 0.05); c.scale(k, k); s.her.draw(c, { x: 0, y: -172 * ZOOM, scale: ZOOM, lw: 1.5, floor: 172, ghost: 0 });
+  if (MAX.xmas && MAX.xmas.on) MAX.xmas.hatAt(c, 'encora', { x: hd.x * ZOOM, y: (hd.y - 172) * ZOOM, s: hd.s * ZOOM, a: hd.a }, s.t); // MAX CHRISTMAS (src/ui/xmas)
+  c.restore();
   for (let i = 0; i < 5; i++) { const on = s.sauce > i, x = 18 + i * 15, y = 22; c.beginPath(); c.moveTo(x, y - 10); c.quadraticCurveTo(x + 7, y - 1, x + 6, y + 4); c.arc(x, y + 4, 6, 0, Math.PI); c.quadraticCurveTo(x - 7, y - 1, x, y - 10); c.fillStyle = on ? p.hairM : 'rgba(255,243,226,.45)'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = OUT; c.stroke(); } // her sauce
   c.lineWidth = 6; c.strokeStyle = OUT; clip(); c.stroke(); c.lineWidth = 3; c.strokeStyle = p.gold; c.beginPath(); c.roundRect(9, 9, CARD.w - 18, ih - 18, 13); c.stroke();
 }

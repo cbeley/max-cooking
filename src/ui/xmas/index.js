@@ -22,6 +22,13 @@ function hatAll() {
   }
 }
 hatAll();
+/** The round faces (barks, friends): a little hat on the rim, outside the circle, so it is never cut off. */
+function hatFaces() {
+  const V = MAX.vn; if (!V || !V.face || V.face.xmas) return; const f = V.face;
+  V.face = function (c, who, x, y, r, o) { f(c, who, x, y, r, o); if (!season.on || !art.portrait || !art.portrait[who]) return; c.save(); c.translate(x + r * 0.12, y - r * 0.8); c.rotate(0.22); c.scale(r / 200, r / 200); santaHat(c, reduced() ? 0 : Math.sin(ui.t * 2.1)); c.restore(); };
+  V.face.xmas = true;
+}
+hatFaces();
 
 // ---- Barks: the festive lines join the story's while the season is on, and leave when it is not ----------------------------------
 const added = [];
@@ -72,7 +79,7 @@ function due() {
 }
 function scene() {
   played = true; mark();
-  K.go(null, null, () => MAX.vn.play(sceneLines(), { key: SCENE.key, bg: 'diner', tone: 'night', place: SCENE.place, title: SCENE.title }));
+  K.go(null, null, () => MAX.vn.play(sceneLines(), { key: SCENE.key, bg: 'diner', tone: 'night', place: SCENE.place, title: SCENE.title, weather: (c) => back(c, reduced() ? 0 : ui.t, 0.9) }));
 }
 
 // ---- Snow ------------------------------------------------------------------------------------------------------------------------
@@ -94,4 +101,4 @@ function sticker(c, x, y) {
 
 function update() { if (due()) scene(); }
 season.watch((s) => barks(s.on));
-MAX.xmas = { get on() { return season.on; }, snow, sticker, update, hatAll, scene, hat: santaHat };
+MAX.xmas = { get on() { return season.on; }, snow, sticker, update, hatAll, scene, hat: santaHat, hatAt: (c, who, h, t) => hatOn(c, who, h, reduced() ? 0 : t || 0) };

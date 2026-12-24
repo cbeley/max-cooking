@@ -7,9 +7,9 @@ const OUT = '#2b1030', RED = '#e8283c', RED_S = '#a3102c', RED_H = '#ff6a6a', FU
 /** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
 export const HATS = {
   _: { dx: 0, dy: -150, rot: 0.12, z: 0.9 },
-  encora: { dx: -6, dy: -190, rot: 0.16, z: 1 },
+  encora: { dx: -6, dy: -180, rot: 0.26, z: 0.9 },
   max: { dx: 4, dy: -150, rot: 0.1, z: 0.9 },
-  rosa: { dx: 0, dy: -172, rot: -0.12, z: 0.95, flip: true },
+  rosa: { dx: 0, dy: -165, rot: -0.22, z: 0.88, flip: true },
   minnie: { dx: 0, dy: -138, rot: 0.14, z: 0.85 },
   colette: { dx: 0, dy: -142, rot: -0.16, z: 0.9, flip: true },
   bandit: { dx: 0, dy: -150, rot: 0.1, z: 0.9 },
