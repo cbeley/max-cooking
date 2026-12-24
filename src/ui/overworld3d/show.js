@@ -48,7 +48,7 @@ export function heckle(kind, o = {}) {
 /** The camera's dramatic zoom while she is on: 0..1. */
 export const zoom = () => (cut && !reduced() ? Math.sin(clamp(cut.t / 0.35, 0, 1) * Math.PI) * (cut.t < 0.35 ? 1 : 0) : 0);
 /** Count idle seconds; after a while she says something. Any input resets it. */
-export function idle(dt, active) { if (active) { idleT = 0; return; } idleT += dt; if (idleT > 10) { idleT = heckle('idle') ? -25 : 0; } // then leaves you be for a while }
+export function idle(dt, active) { if (active) { idleT = 0; return; } idleT += dt; if (idleT > 10) idleT = heckle('idle') ? -25 : 0; } // after a nag she leaves you be for a while
 export const touch = () => { idleT = 0; };
 const CUT = 2.1;
 function drawCut(c, dt) {
