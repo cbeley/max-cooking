@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-24: Shipped TWIST! cards and Saffron, the Tasteburst Judge (MAX-044). e2e 47/47. Found MAX-154: story-campaign on COOK cannot clear 5-1 on current main (regression after MAX-048, cause not found yet).
 - 2026-12-24: Shipped PAPER TOWN (MAX-153): first-person street and dining rooms with paper standees. 3D has still NEVER run on a real GPU (town3d.mjs 12/12 in WebKit software GL only); e2e 47/47 on the 2D street.
 - 2026-12-24: Shipped the strict one-file build with a build guard (MAX-151) and the playshot fix (MAX-148). e2e 47/47 and the concert plays on the strict build.
 - 2026-12-24: Shipped CLIP IT clip capture (MAX-036): C saves the last 10 s as video plus a share card. e2e 47/47, the encore still plays.
