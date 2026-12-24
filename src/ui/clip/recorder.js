@@ -17,7 +17,7 @@ const hasRecorder = () => typeof MediaRecorder === 'function' && typeof HTMLCanv
 
 export function recorder() {
   let way = null, cv = null, sc = null, sx = null, venc = null, aenc = null, buf = null, vcfg = null, acfg = null, box = 'mp4';
-  let adesc = null, lastCap = -1e9, frames = 0, nextKey = 0, toCard = null, holding = false, shift = 0, mr = null, audio = null, probe = null;
+  let adesc = null, audioTry = 0, off = 0, pausedAt = null, lastCap = -1e9, frames = 0, nextKey = 0, toCard = null, holding = false, shift = 0, mr = null, audio = null, probe = null;
   const stats = { frames: 0, dropped: 0, ms: 0, worst: 0 };
 
   /** Which codecs this browser has; asked once, before the first shift. */
@@ -58,8 +58,9 @@ export function recorder() {
   /** Game audio: the mix's last node also feeds a MediaStream, read frame by frame and encoded beside the video. */
   async function startAudio() {
     const A = window.MAX && window.MAX.audio, ac = A && A.context, out = A && A.output;
-    if (!ac || !out || typeof MediaStreamTrackProcessor !== 'function' || !ac.createMediaStreamDestination) return;
-    const ch = 2; acfg = await chooseAudio(ac.sampleRate, ch); if (!acfg || way !== 'codecs') return;
+    if (typeof MediaStreamTrackProcessor !== 'function') { audioTry = Infinity; return; } // this browser cannot read the mix: video only
+    if (!ac || !out || !ac.createMediaStreamDestination || audio) return;
+    const ch = 2; acfg = await chooseAudio(ac.sampleRate, ch); if (!acfg) { audioTry = Infinity; return; } if (way !== 'codecs' || audio) return;
     const dest = ac.createMediaStreamDestination(); dest.channelCount = ch; out.connect(dest);
     const track = dest.stream.getAudioTracks()[0], reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
     aenc = new AudioEncoder({ output: (chunk, meta) => { if (meta && meta.decoderConfig && meta.decoderConfig.description) adesc = new Uint8Array(meta.decoderConfig.description.buffer || meta.decoderConfig.description).slice(); const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); if (!toCard && buf) buf.audio({ t: chunk.timestamp, d: chunk.duration || 20000, key: true, data }); }, error: (e) => { console.warn('[clip] audio encoder stopped:', e.message); aenc = null; } });
@@ -71,7 +72,7 @@ export function recorder() {
         try {
           if (!aenc || holding || !live()) { audio && (audio.t = null); continue; }
           // Re-stamped on the page clock, so it lines up with the frames and leaves a gap where they do (a pause).
-          const n = ad.numberOfFrames, nc = Math.min(ch, ad.numberOfChannels), now = us(), len = Math.round((n / ad.sampleRate) * 1e6);
+          const n = ad.numberOfFrames, nc = Math.min(ch, ad.numberOfChannels), now = clock(), len = Math.round((n / ad.sampleRate) * 1e6);
           if (audio.t == null || Math.abs(audio.t + len - now) > 120000) audio.t = now - len;
           const data = new Float32Array(n * ch); for (let i = 0; i < ch; i++) ad.copyTo(data.subarray(i * n, (i + 1) * n), { planeIndex: Math.min(i, nc - 1), format: 'f32-planar' });
           const f = new AudioData({ format: 'f32-planar', sampleRate: ad.sampleRate, numberOfFrames: n, numberOfChannels: ch, timestamp: audio.t, data }); audio.t += len;
@@ -82,8 +83,12 @@ export function recorder() {
   }
   let live = () => false;
   /** Called every animation frame while armed. Cheap when it is not a capture frame. */
+  /** The recording clock: page time minus the time nothing was live (a pause, a scene), so 10 s means 10 s of cooking. */
+  const clock = () => us() - off + shift;
   function frame(now) {
-    if (holding || !live()) return;
+    if (holding || !live()) { if (pausedAt == null) pausedAt = now; return; }
+    if (pausedAt != null) { off += Math.max(0, now - pausedAt - 1000 / FPS) * 1000; pausedAt = null; }
+    if (way === 'codecs' && !audio && now - audioTry > 2000) { audioTry = now; startAudio().catch(() => {}); } // the sound may start after the shift did (no key pressed yet)
     if (!venc) { // without WebCodecs only the card's picture is kept, twice a second
       if (way !== 'codecs' && now - lastCap > 500) { lastCap = now; if (!sc) { sc = document.createElement('canvas'); sc.width = VW / 2; sc.height = VH / 2; sx = sc.getContext('2d', { alpha: false }); } sx.drawImage(cv, 0, 0, sc.width, sc.height); }
       return;
@@ -93,7 +98,7 @@ export function recorder() {
     if (venc.encodeQueueSize > 3) { stats.dropped++; return; } // the encoder is behind: skip a frame rather than queue them up
     const t0 = performance.now(); lastCap = now;
     sx.drawImage(cv, 0, 0, VW, VH);
-    const t = us() + shift, key = t >= nextKey; if (key) nextKey = t + 1e6;
+    const t = clock(), key = t >= nextKey; if (key) nextKey = t + 1e6;
     const vf = new VideoFrame(sc, { timestamp: t, duration: Math.round(1e6 / FPS) }); venc.encode(vf, { keyFrame: key }); vf.close();
     const ms = performance.now() - t0; stats.frames++; stats.ms += (ms - stats.ms) * 0.05; if (ms > stats.worst) stats.worst = ms; frames++;
   }
@@ -105,7 +110,7 @@ export function recorder() {
       const clip = buf.take(KEEP); if (!clip || clip.video.length < 2) return null;
       let end = [];
       if (card) { // two frames of the card make 2 s at the end of the clip; the next live frame is a keyframe again
-        toCard = []; const end1 = document.createElement('canvas'); end1.width = VW; end1.height = VH; end1.getContext('2d').drawImage(card, 0, 0, VW, VH); const t = us() + shift;
+        toCard = []; const end1 = document.createElement('canvas'); end1.width = VW; end1.height = VH; end1.getContext('2d').drawImage(card, 0, 0, VW, VH); const t = clock();
         for (const [dt, key] of [[0, true], [1.9e6, false]]) { const vf = new VideoFrame(end1, { timestamp: t + dt, duration: 1e5 }); venc.encode(vf, { keyFrame: key }); vf.close(); }
         await venc.flush(); end = toCard; toCard = null; shift += 2.1e6; nextKey = 0;
         const last = clip.video[clip.video.length - 1], z = last.t + last.d; end.forEach((c, i) => { c.t = z + (i ? 1.9e6 : 0); c.d = i ? 1e5 : 1.9e6; });
@@ -143,7 +148,7 @@ export function recorder() {
     /** Starts recording the canvas while live() is true. Resolves to the way it records ('codecs', 'recorder') or null. */
     async arm(canvas, isLive) {
       cv = canvas; live = isLive; if (probe == null) probe = await choose(); way = probe;
-      if (way === 'codecs') { startVideo(); startAudio().catch(() => {}); } else if (way === 'recorder') startRecorder();
+      if (way === 'codecs') { startVideo(); audioTry = performance.now(); startAudio().catch(() => {}); } else if (way === 'recorder') startRecorder();
       return way;
     },
     frame,
