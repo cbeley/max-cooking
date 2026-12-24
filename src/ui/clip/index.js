@@ -11,7 +11,10 @@ import { recorder } from './recorder.js';
 import { card } from './card.js';
 
 const MAX = window.MAX, ui = MAX.ui;
-if (ui && ui.kit && typeof document !== 'undefined') {
+// Everything lives inside install(): the bundle is not strict, so a function declared in a block would leak out and could take the
+// name of another module's function (a block-level tick() once replaced the concert's).
+if (ui && ui.kit && typeof document !== 'undefined') install();
+function install() {
   const K = ui.kit, { C, SCREENS, txt, rr, at, backOut, sfx } = K, R = recorder(), q = typeof location !== 'undefined' ? location.search : '';
   let armed = false, gen = 0, raf = 0, busy = false, flash = null, padWas = false;
   const forced = /[?&]clips=1/.test(q);
@@ -20,7 +23,8 @@ if (ui && ui.kit && typeof document !== 'undefined') {
   const under = () => (ui.back || []).includes('pause');
   /** Screens that keep the buffer: the kitchen itself, its pause menu (and what that opens), and the results. */
   const keeps = () => !ui.screen || ui.screen === 'pause' || ui.screen === 'results' || under();
-  const live = () => !ui.screen && !!MAX.game && MAX.game.mode !== 'pause' && !(MAX.vn && MAX.vn.active) && !(MAX.modes && MAX.modes.running) && !document.hidden;
+  // Live: the kitchen itself. Not a pause, a scene, a mini-game, or the wipe to the results (so the clip and its picture end before it).
+  const live = () => !ui.screen && !K.wiping() && !!MAX.game && MAX.game.mode !== 'pause' && !(MAX.vn && MAX.vn.active) && !(MAX.modes && MAX.modes.running) && !document.hidden;
 
   function tick(now) {
     if (!armed) { raf = 0; return; } raf = requestAnimationFrame(tick);
