@@ -9,6 +9,7 @@ import '../content/food.js';
 import '../content/flavor.js';
 import '../content/story.js';
 import '../content/regulars.js';
+import '../content/trophies.js'; // TROPHIES (MAX-029): names and jokes; rules in ui/trophies.js
 import '../content/bonds.js';
 import '../content/pantheon.js';
 import '../art/foodA.js';
@@ -58,12 +59,14 @@ import '../sim/regulars.js';
 import '../sim/events.js';
 import '../sim/judge.js'; // the Tasteburst Judge (MAX-044), before twists.js which steps her
 import '../sim/twists.js'; // TWIST! cards (MAX-044)
+import '../sim/happenings.js'; // walk-in chatter and happenings (MAX-029), after twists.js
 import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
 import '../render/render.js';
 import '../render/regulars.js';
 import '../render/twists.js'; // TWIST! cards (MAX-044)
 import '../render/judge.js'; // the Tasteburst Judge (MAX-044)
+import '../render/happenings.js'; // walk-in bubbles, the birthday hat, the Pigeon Inspector (MAX-029)
 import '../render/fx.js';
 import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
@@ -81,6 +84,7 @@ import '../ui/onemore.js'; // JUST ONE MORE SHIFT: today's special, the next goa
 import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
+import '../ui/trophies.js'; // TROPHIES (MAX-029): unlock toasts and the shelf, after story.js
 import '../ui/links.js'; // Settings: links to the making-of and promo pages, in a new tab (MAX-113)
 import '../ui/padsound.js'; // gamepad players: how to get sound, while the browser keeps it off (MAX-073)
 import '../ui/savefile.js'; // Settings: EXPORT SAVE and IMPORT SAVE, a save file as the last fallback (MAX-157)

@@ -126,6 +126,7 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 
 .clips{--a:#0f7f76;--b:#0c6c64}
 .reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.reel .clip:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 15px)}
 .clip{background:#fff;border:6px solid var(--plum);border-radius:24px;overflow:hidden;box-shadow:9px 9px 0 var(--plum)}
 .clip:nth-child(odd){transform:rotate(-1deg)}.clip:nth-child(even){transform:rotate(1.1deg)}
 .clip video,.clip img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--plum)}
@@ -150,6 +151,7 @@ section{position:relative;padding:80px 0 90px;border-bottom:8px solid var(--plum
 .big h3{font-size:30px}
 .big p{font-size:17px}
 .castnote{text-align:center;margin-top:30px;color:var(--plum);font-weight:800}
+.street{margin:34px 0 0;transform:rotate(-.6deg)}.street img{display:block;width:100%;height:auto;border:6px solid var(--plum);border-radius:28px;box-shadow:9px 9px 0 var(--plum);background:var(--plum)}.street figcaption{text-align:center;margin-top:16px;color:var(--plum);font:900 clamp(20px,2.2vw,28px)/1.1 var(--display)}
 
 .band{--a:#2c46cf;--b:#2438b0;color:#fff}
 .deck{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
@@ -241,7 +243,7 @@ footer a{color:var(--yellow)}
   .launch{align-items:stretch}
   .maxbtn{transform-origin:50% 50%;transform:scale(calc(1 + var(--c) * .06)) rotate(calc(-1deg + var(--c) * 1deg))}
   .maxbtn .stamp{right:6px}
-  .reel,.chat{grid-template-columns:1fr}
+  .reel,.chat{grid-template-columns:1fr}.reel .clip:last-child:nth-child(odd){width:auto}
   .big{grid-column:span 1;grid-row:span 1}
   .big .pic{min-height:320px}
   section{padding:60px 0 70px}
@@ -329,10 +331,16 @@ footer a{color:var(--yellow)}
         <figcaption><b>TACO TIME!!!</b>Touch the flying golden taco, or hit it with a thrown potato. A mariachi band barges into the song.</figcaption></figure>
       <figure class="clip"><video src="media/boss.mp4" poster="media/boss.webp" muted loop playsinline preload="none" aria-label="A boss fight in space: the chefs feed Glorbulon and the screen shouts ALL MAX"></video>
         <figcaption><b>Feed the boss</b>You do not fight bosses. You feed them. Glorbulon, Devourer of Moons, would like brunch.</figcaption></figure>
-      <figure class="clip"><img src="../media/story.webp" width="1280" height="703" loading="lazy" alt="A story scene: Encora grins and says 'FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!'">
+      <figure class="clip"><img src="../media/story.webp" width="1280" height="720" loading="lazy" alt="A story scene: Encora grins and says 'ONE perfect goose!' while a starburst beside her shows two geese">
         <figcaption><b>A story, with a goddess in it</b>Max says "one more second" one time too many and summons Encora. She needs her five stove knobs back. A short scene before and after every shift, skippable with one press.</figcaption></figure>
-      <figure class="clip"><img src="../media/duel.webp" width="1280" height="703" loading="lazy" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU">
+      <figure class="clip"><img src="../media/duel.webp" width="1280" height="720" loading="lazy" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU, and asks if it is warm in here or if she is eternal">
         <figcaption><b>ONE MORE SECOND</b>A one-button duel with Encora over one egg with two yolks. Whoever lets go first loses. Her pupils give her away. Probably.</figcaption></figure>
+      <figure class="clip"><img src="../media/town.webp" width="1280" height="720" loading="lazy" alt="PAPER TOWN: FIVE STOVE STREET in 3D, pop-up kitchens on one side of the road and friends standing in the park as paper cutouts">
+        <figcaption><b>PAPER TOWN</b>Between shifts, walk FIVE STOVE STREET in 3D. Everybody is a paper standee, full body. Poke them. They talk back.</figcaption></figure>
+      <figure class="clip"><img src="../media/case.webp" width="1280" height="720" loading="lazy" alt="Inside the 3D diner a green banner slams across the screen: CASE CLOSED! Solved in a few seconds">
+        <figcaption><b>CASE CLOSED!</b>Every dining room hides a little mystery. Poke for clues, catch the culprit before the clock runs out. It was the jukebox. It is often the jukebox.</figcaption></figure>
+      <figure class="clip"><img src="../media/xmas.webp" width="1280" height="720" loading="lazy" alt="A Christmas shift in Max's Diner: every portrait on the screen wears a Santa hat and the chef in the corner shouts a festive line">
+        <figcaption><b>Merry MAX-mas</b>From 20 December to 2 January everybody wears a Santa hat, the title song jingles and the crew will not stop talking about Gran's cookies.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -341,6 +349,7 @@ footer a{color:var(--yellow)}
   <div class="wrap">
     <div class="head"><h2>The cast</h2><p>Every one of them is drawn live by the game's own code, right here on this page. Poke them. They react. Somebody will be offended.</p></div>
     <div class="crew" id="crew"></div>
+    <figure class="street"><img src="../media/cast.webp" width="1600" height="700" loading="lazy" alt="The street cast in full body on a red sunburst: the regulars and the bosses in the back row; Minnie Mum, Al Dente, the five goddesses of the Five Courses band, Encora and Saffron in front"><figcaption>And this is who you meet on FIVE STOVE STREET, head to heels.</figcaption></figure>
     <p class="castnote">Max and Rosa are playable. Everybody else runs the story, sits at your counter or tries to eat your kitchen.</p>
   </div>
 </section>
