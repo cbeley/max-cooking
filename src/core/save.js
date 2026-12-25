@@ -176,7 +176,7 @@
       /** When the last write happened (ms), 0 if never: the second copy is only taken when it is newer than this. */
       get at() { return Number(get(KEY + '.at')) || 0; },
       /** Take a save text from somewhere else (the second copy, a file): checked like a load. False, and nothing changes, if it cannot be read. */
-      adopt(text) { if (locked) return false; const r = evaluate(text, o); if (r.status === 'reset') return false; data = r.data; write(); return true; },
+      adopt(text, keep) { if (locked) return false; const r = evaluate(text, o); if (r.status === 'reset') return false; if (keep) backup(get(KEY), true); data = r.data; write(); return true; }, // keep: set the old save aside first, as RESET does
       mirror: null,
     };
     return api;

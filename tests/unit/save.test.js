@@ -420,4 +420,9 @@ describe('the second copy (MAX-107)', () => {
     const b = withSave(); expect(b.MAX.save.adopt(text)).toBe(true); expect(b.MAX.progress.best(0, 0)).toBe(4321); expect(b.stored().best['0-0']).toBe(4321);
     expect(b.MAX.save.adopt('{oops')).toBe(false); expect(b.MAX.save.adopt(JSON.stringify(stamp({ epoch: EPOCH + 1, best: { '0-0': 1 } })))).toBe(false); expect(b.MAX.progress.best(0, 0)).toBe(4321);
   });
+  test('adopt with keep sets the old save aside in the backup first (IMPORT SAVE)', () => {
+    const a = withSave(); a.MAX.progress.record(0, 0, 3, 999, 'cook'); const text = a.storage.getItem(KEY);
+    const b = withSave(); b.MAX.progress.record(1, 0, 1, 50, 'cook'); const old = b.storage.getItem(KEY);
+    expect(b.MAX.save.adopt(text, true)).toBe(true); expect(b.backup()).toBe(old); expect(b.MAX.progress.best(0, 0)).toBe(999);
+  });
 });

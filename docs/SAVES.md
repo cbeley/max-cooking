@@ -21,5 +21,8 @@ Settings and valid endless scores are kept, and the title says "New recipe! We r
 ## The second copy (MAX-107)
 Chromium sometimes forgets the last localStorage write of a page opened from a file (double-click play). In the container, a page that saved and quit at once lost it in 6 of 20 browser restarts from `file://`, never over http, and IndexedDB lost nothing in the same runs. So `src/core/save-copy.js` keeps a second copy of every write in IndexedDB. Each write stamps the same time in both places (`max-cooking-save.at` and the copy). At start, a copy newer than localStorage is adopted, checked like any load (`MAX.save.adopt`), and the page reloads once so everything reads it. The title then shows SAVE RESCUED!. Not checked on a real Mac, Safari or Firefox.
 
+## A save file (MAX-157)
+Settings has EXPORT SAVE (downloads `max-cooking-save-YYYY-MM-DD.json`) and IMPORT SAVE (a file picker). An imported file is checked like any load with `MAX.save.adopt(text, true)`: the old save is set aside in the backup first, an older format is migrated, and garbage, another epoch or a newer version is refused ("NOT A SAVE FILE"). Then the page reloads. Both buttons are off when Settings is opened from the pause menu.
+
 ## Do not
 Read or write `localStorage` anywhere else. Use `MAX.save.get/set/commit` (new fields need a default in `defaults()`).
