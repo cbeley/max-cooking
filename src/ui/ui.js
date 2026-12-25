@@ -66,10 +66,11 @@
   function keycap(c, label, x, y, h, o) { o = o || {}; const size = h * 0.46, w = Math.max(h, measure(c, label, '900 ' + size + 'px ' + LOUD) + h * 0.5); rr(c, x - w / 2, y - h / 2 + 4, w, h, 9, OUT); rr(c, x - w / 2, y - h / 2, w, h - 2, 9, o.fill || '#fff', 3.5); txt(c, label, x, y - 1, size, { fill: OUT, lw: 0 }); return w; }
   const padCap = (c, l, x, y, r) => { const col = { A: '#5fce3c', B: '#ff4a4a', X: '#3aa0ff', Y: '#ffc32e' }[l] || '#ddd'; c.beginPath(); c.arc(x, y + 3, r, 0, TAU); c.fillStyle = OUT; c.fill(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OUT; c.stroke(); txt(c, l, x, y, r, { lw: 4 }); };
   // Offscreen cache for static composites (tickets, world thumbnails, silhouettes).
-  const cache = new Map();
+  const cache = new Map(), CACHED_PX = 12 * 1048576; let cachedPx = 0; // 48 MB of bitmaps at most
   function cached(c, key, w, h, fn) {
     const pr = Math.min(2.5, MAX.pixelRatio || 1.5), k = key + '@' + pr; let v = cache.get(k);
-    if (!v) { v = document.createElement('canvas'); v.width = Math.ceil(w * pr); v.height = Math.ceil(h * pr); const g = v.getContext('2d'); g.scale(pr, pr); fn(g); if (cache.size > 160) cache.delete(cache.keys().next().value); cache.set(k, v); }
+    if (!v) { v = document.createElement('canvas'); v.width = Math.ceil(w * pr); v.height = Math.ceil(h * pr); const g = v.getContext('2d'); g.scale(pr, pr); fn(g); cachedPx += v.width * v.height; while ((cache.size > 160 || cachedPx > CACHED_PX) && cache.size) { const k0 = cache.keys().next().value, o = cache.get(k0); cache.delete(k0); cachedPx -= o.width * o.height; o.width = o.height = 0; } cache.set(k, v); } // MAX-081: capped by pixels too (a thumbnail is up to 1 MB), oldest out
+    else { cache.delete(k); cache.set(k, v); } // least recently used goes first
     c.drawImage(v, 0, 0, w, h);
   }
   function icon(c, name, x, y, size) { c.save(); c.translate(x, y); MAX.drawIcon(c, name, size); c.restore(); }

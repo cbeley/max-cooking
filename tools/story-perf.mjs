@@ -10,7 +10,7 @@ for (const key of opt('scenes', 'intro,0-1-post,4-1-post').split(',')) {
   const rows = await pg.evaluate(() => {
     MAX.manual = true; const c = document.getElementById('game').getContext('2d'), out = [], q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
     for (let i = 0; MAX.vn.line && !MAX.vn.line.goal; i++) {
-      const a = [], l = MAX.STORY.scenes[MAX.vn.scene][MAX.vn.line.i]; for (let n = 0; n < 70; n++) { const t = performance.now(); MAX.ui.update(1 / 60); MAX.draw(); c.getImageData(0, 0, 1, 1); a.push(performance.now() - t); }
+      const a = [], l = MAX.STORY.scenes[MAX.vn.scene][MAX.vn.line.i] || { who: '(choice)', mood: '' }; /* a choice node has no line */ for (let n = 0; n < 70; n++) { const t = performance.now(); MAX.ui.update(1 / 60); MAX.draw(); c.getImageData(0, 0, 1, 1); a.push(performance.now() - t); }
       out.push(`${l.who} ${l.mood}`.padEnd(18) + `turn ${q(a.slice(0, 25), 0.5).toFixed(1)}  steady ${q(a.slice(30), 0.5).toFixed(1)}  95% ${q(a.slice(1), 0.95).toFixed(1)}  worst ${Math.max(...a).toFixed(1)}`);
       for (let n = 0; n < 2; n++) { MAX.vn.key('Space'); MAX.vn.keyup('Space'); MAX.ui.update(1 / 60); }
     }
