@@ -3,7 +3,7 @@
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
   const art = MAX.art, W = 1600, H = 900, TAU = Math.PI * 2, OUT = '#2b1030';
-  const LOUD = '"Arial Black","Arial-Black",Impact,"Helvetica Neue",sans-serif', BODY = '"Arial Rounded MT Bold","Trebuchet MS","Helvetica Neue",Arial,sans-serif';
+  const LOUD = '"Archivo Black","Arial Black","Arial-Black",Impact,"Helvetica Neue",sans-serif', BODY = 'Nunito,"Arial Rounded MT Bold","Trebuchet MS","Helvetica Neue",Arial,sans-serif';
   const C = { pink: '#ff2f7e', yellow: '#ffd42e', cyan: '#2fd6ff', lime: '#8ee53f', orange: '#ff8a1f', cream: '#fff6e0', purple: '#6a2fb5', red: '#ff3b3b', grey: '#b9a9c4', white: '#ffffff', ink: OUT };
   const WORLDS = [
     { id: 'diner', name: "Max's Diner", a: '#ff5a7a', b: '#ff7d6b' }, { id: 'neon', name: 'Neon Noodle Alley', a: '#5a2bc4', b: '#7436e0' },
@@ -26,6 +26,7 @@
 
   // ================= TEXT + SHAPES =================
   const widths = new Map();
+  MAX.onFonts = () => { widths.clear(); wraps.clear(); cache.clear(); }; // MAX-075: widths measured before the embedded fonts came in are wrong
   function measure(c, s, font) { const k = font + '|' + s; let w = widths.get(k); if (w == null) { c.font = font; w = c.measureText(s).width; if (widths.size > 3000) widths.clear(); widths.set(k, w); } return w; }
   /** Outlined text that shrinks to fit o.max. Returns the drawn width. */
   function txt(c, s, x, y, size, o) {

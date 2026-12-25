@@ -552,7 +552,7 @@
     if (off) { hose(c, [-90, -88, -152, -80, -166, -22, -150, 18, -104, 26], 30, sl); at(c, -116, 24, 1.4, () => rr(c, -19, -8, 38, 17, 6, '#4fcf95', 6)); hand(c, -78, 34, 1.75, 0.94, CO.skin, 'rest', -1, CO.red); }
     else {
       const ny = -56 + b * 2, nx = -134; hose(c, [-92, -88, -152, -84, -178, -30, -184, 14, nx - 18, ny + 50], 30, sl);
-      at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText(score, 0, -6)); });
+      at(c, nx, ny, -0.14, () => { rr(c, -38, -54, 76, 96, 6, '#fffdf2', LW); for (let i = 0; i < 4; i++) tube(c, -26 + i * 17, -62, -26 + i * 17, -54, -26 + i * 17, -48, 3.5, '#b9c4dc', 3.5); for (let i = 0; i < 2; i++) curve(c, -26, 18 + i * 11, 0, 15 + i * 11, 22 - i * 14, 18 + i * 11, '#b7a9cc', 4); c.fillStyle = CO.red; c.font = '900 34px "Archivo Black", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText(score, 0, -6)); });
       hand(c, nx - 26, ny + 46, 0.6, 0.86, CO.skin, 'rest', -1, CO.red);
     }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.2) * 0.01);
@@ -636,7 +636,7 @@
     if (e.id === 'sad') for (const d of [-1, 1]) { const q = (t * 0.9 + (d > 0 ? 0.5 : 0)) % 1; c.globalAlpha = 1 - q; blob(c, 16 + d * 84, 56 + q * 40, 6, 9, '#7fd8ff', 4); c.globalAlpha = 1; } // the moustache leaks when she cries
     brows(c, BR_FACE, e);
     at(c, -2, -98, -0.05, () => { shape(c, 'M-122,16 C-128,-70 -70,-112 2,-112 C76,-112 130,-70 122,16Z', '#fff4ea', LW, () => { fillP(c, 'M-62,30 C-70,-50 -40,-112 2,-116 C46,-112 74,-50 64,30Z', '#f0374a'); for (let i = -3; i <= 3; i++) { strokeP(c, `M${-140 + i * 22},-110 L${-80 + i * 22},20 M${140 + i * 22},-110 L${80 + i * 22},20`, 'rgba(120,80,130,.25)', 2.5); } fillP(c, 'M70,-120 L140,-120 L140,30 L50,30Z', 'rgba(90,10,60,.2)'); });
-      c.font = '900 41px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 12; c.strokeStyle = OUT; lettering(c, () => { c.strokeText('HUNGRY', 0, -24); c.fillStyle = '#fff'; c.fillText('HUNGRY', 0, -24); });
+      c.font = '900 41px "Archivo Black", "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 12; c.strokeStyle = OUT; lettering(c, () => { c.strokeText('HUNGRY', 0, -24); c.fillStyle = '#fff'; c.fillText('HUNGRY', 0, -24); });
       shape(c, 'M-134,20 C-90,-6 90,-6 142,16 C150,30 130,40 114,34 C60,18 -50,18 -108,38 C-126,42 -146,34 -134,20Z', '#c9203f', LW, () => strokeP(c, 'M-116,18 C-70,4 -20,2 20,3', '#ff8296', 5)); });
     c.restore(); arms(); fx(c, e, t, 4, hy + 20, 150);
   }, tweak({ neutral: { mw: 24, mc: 8, mo: 9, br: 4 }, happy: { mw: 32, mo: 26 }, shocked: { mo: 24 }, angry: { mo: 9 } }));
@@ -673,7 +673,7 @@
     const RD = '#f5402a', RS = '#c4202e', TE = '#1fb8a8', YE = '#ffd23e', PU = '#7436c8', hy = -258 + e.lift * 0.7 + b * 1.8, w = sin(t * 1.7) * 4;
     shape(c, 'M-100,-138 C-176,-104 -200,-20 -206,50 L214,50 C208,-20 186,-104 110,-138Z', PU, LW, () => { fillP(c, 'M-110,-120 C-160,-60 -166,0 -166,60 L174,60 C174,0 168,-60 120,-120Z', '#ffb52e'); fillP(c, 'M80,-140 L230,-140 L230,60 L130,60Z', 'rgba(60,10,90,.3)'); });
     neckOf(c, RD, RS, 44, hy + 54); torso(c, b, 124, -130, RD, RS, () => { strokeP(c, 'M4,-84 L4,60 M-72,-44 C-40,-20 -14,-24 4,-40 C24,-24 52,-20 84,-44', RS, 7); shine(c, -78, -92, 18, 8, -0.5, 0.55); });
-    strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', OUT, 62); strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', '#3a2464', 48); at(c, -8, -62, 0.62, () => { blob(c, 0, 0, 56, 35, YE, LW); blob(c, 0, 0, 43, 24, '#fff0a0', 4); c.fillStyle = '#e0301e'; c.font = '900 28px "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText('HOT!', 0, 10)); });
+    strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', OUT, 62); strokeP(c, 'M-104,-128 C-50,-60 40,-10 130,30', '#3a2464', 48); at(c, -8, -62, 0.62, () => { blob(c, 0, 0, 56, 35, YE, LW); blob(c, 0, 0, 43, 24, '#fff0a0', 4); c.fillStyle = '#e0301e'; c.font = '900 28px "Archivo Black", "Arial Rounded MT Bold", "Arial Black", sans-serif'; c.textAlign = 'center'; lettering(c, () => c.fillText('HOT!', 0, 10)); });
     const Q = { sad: [[-56, -78, 0.6, 'rest'], [66, -70, -0.7, 'rest']], love: [[-60, -104, 0.5, 'rest'], [70, -104, -0.5, 'rest']], shocked: [[-160, -196, -0.1, 'open'], [166, -196, 0.1, 'open']], smug: [[-152, -190, 0.1, 'fist'], [164, -182, 0.1, 'point']] }[e.id] || [[-154, -192, 0.1, 'fist'], [160, -192, -0.1, 'fist']];
     for (const d of [-1, 1]) { const q = Q[d < 0 ? 0 : 1], hx = q[0] - sin(q[2]) * 38, yy = q[1] + 40, sk = d > 0 ? RS : RD; hose(c, [d * 124, -88, d * 168, -84, d * 174, -34, (d * 182 + hx) / 2, (yy - 30) / 2 + 8, hx, yy], 44, sk); at(c, hx, yy - 2, q[2], () => { rr(c, -28, -8, 56, 30, 9, YE, 6); strokeP(c, 'M-20,7 L20,7', '#e09a14', 4); }); hand(c, q[0], q[1] + b * 2, q[2], 1.22, sk, q[3], -d); }
     c.save(); c.translate(2, hy); c.rotate(e.tilt + sin(t * 1.5) * 0.014);

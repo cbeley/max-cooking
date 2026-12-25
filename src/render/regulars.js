@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {}), TAU = Math.PI * 2, OUT = '#2b1030';
-  const FONT = '"Arial Black","Helvetica Neue",Impact,sans-serif', BODY = '"Trebuchet MS","Helvetica Neue",Arial,sans-serif';
+  const FONT = '"Archivo Black","Arial Black","Helvetica Neue",Impact,sans-serif', BODY = 'Nunito,"Trebuchet MS","Helvetica Neue",Arial,sans-serif';
   const GOOD = '#37d67a', BAD = '#ff3b4e', GOLD = '#ffd21f', PINK = '#ff3d9e';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   let now = 0;

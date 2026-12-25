@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {}), S = MAX.sim, TAU = Math.PI * 2, OUT = '#2b1030';
-  const FONT = '"Arial Black","Helvetica Neue",Impact,sans-serif', clamp = S.clamp;
+  const FONT = '"Archivo Black","Arial Black","Helvetica Neue",Impact,sans-serif', clamp = S.clamp;
   const COL = { raw: '#c9b6e0', good: '#63c93c', perfect: '#ffc21f', max: '#ff2f7e', burn: '#ff5a1f' }; // as How To Play shows them
   let now = 0; const anim = new Map(), arrive = new Map(); // anim: station id -> bounce time, so placed things pop; arrive: customer uid -> when they reached the counter (MAX-057)
   MAX.on('drop', (d) => bounce(d)); MAX.on('cookstart', (d) => bounce(d)); MAX.on('plate', (d) => bounce(d)); MAX.on('chop', (d) => bounce(d)); MAX.on('chopdone', (d) => bounce(d));

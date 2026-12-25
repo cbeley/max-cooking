@@ -14,3 +14,13 @@ The game's music is original. Its recorded instruments come from these libraries
 | Trumpet, muted trumpet, trombone, upright piano, violin section (checked 2026-12-16) | VS Chamber Orchestra: Community Edition | Versilian Studios (Sam Gossner, Simon Dalzell) | github.com/sgossner/VSCO-2-CE |
 
 Everything else you hear is computed by the game.
+
+## Fonts
+
+Three small Latin subsets are built into the game file (src/app/fonts.js, made by `node tools/make-fonts.mjs` from assets/fonts), so lettering looks the same on every machine. All three are under the SIL Open Font License 1.1; the licence texts sit beside the font files in `assets/fonts`.
+
+| Font | Used for | Authors | Source |
+|---|---|---|---|
+| Archivo Black | the big lettering (stands in for Arial Black) | The Archivo Black Project Authors (Omnibus-Type) | github.com/Omnibus-Type/ArchivoBlack |
+| Nunito (ExtraBold) | the small rounded text | The Nunito Project Authors | github.com/googlefonts/nunito |
+| Anton | the tall narrow lettering (stands in for Impact) | The Anton Project Authors | github.com/googlefonts/AntonFont |

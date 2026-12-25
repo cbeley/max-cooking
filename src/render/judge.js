@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const MAX = (window.MAX = window.MAX || {}), TAU = Math.PI * 2, OUT = '#2b1030';
-  const FONT = '"Arial Black","Helvetica Neue",Impact,sans-serif';
+  const FONT = '"Archivo Black","Arial Black","Helvetica Neue",Impact,sans-serif';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
   const backOut = (k) => { k = clamp(k, 0, 1) - 1; return 1 + k * k * (2.7 * k + 1.7); };
   const TASTE = 0.45, BURST = 1.3, SPARE = 2.35, OUTT = 3.0;
