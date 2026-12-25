@@ -215,6 +215,7 @@
     for (const o of order) { if (o.type) drawStation(c, g, o); else if (o.prev) drawChef(c, g, o); else drawLoose(c, o); }
     for (const h of g.chefs) if (hidden(g, h)) { ghost = true; c.globalAlpha = 0.55; drawChef(c, g, h); c.globalAlpha = 1; ghost = false; } // never lose the player behind an appliance
     if (MAX.drawRegulars) { for (const o of g.customers) if (o.special || o.line || g.hush) MAX.drawRegulars.after(c, g, o); MAX.drawRegulars.hush(c, g); MAX.drawRegulars.phone(c, g); } // their pills and lines sit over the pass
+    if (MAX.drawHappenings) MAX.drawHappenings.draw(c, g, now); // walk-in bubbles, the birthday hat, the Pigeon Inspector (MAX-029)
     for (const h of g.hazards) hazardAir(c, g, h);
     for (const h of g.chefs) if (h.loose && !h.item) { c.save(); c.translate(h.loose.x, h.loose.y - 8); c.lineWidth = 9; c.strokeStyle = OUT; c.beginPath(); c.arc(0, 0, 31 + Math.sin(now * 9) * 2, 0, TAU); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fffbe0'; c.stroke(); c.restore(); }
     const bo = g.hazards.find((h) => h.kind === 'blackout' && h.phase === 'live'); if (bo) blackout(c, g, clamp(Math.min(bo.lt * 3, (bo.live - bo.lt) * 2), 0, 1));

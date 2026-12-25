@@ -6,7 +6,7 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 5;
+  const VERSION = 6;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -19,6 +19,8 @@
     3: (s) => Object.assign({}, s, { version: 4, daily: { days: {}, stamps: 0 } }),
     /** 5: a topper to wear for every full stamp card (MAX-150), and CHILL's ORDERS WAIT switch (MAX-038). Both start off. */
     4: (s) => { const d = s.daily && typeof s.daily === 'object' && !Array.isArray(s.daily) ? s.daily : {}, st = s.settings && typeof s.settings === 'object' && !Array.isArray(s.settings) ? s.settings : {}; return Object.assign({}, s, { version: 5, daily: Object.assign({}, d, { wear: '' }), settings: Object.assign({}, st, { calm: false }) }); },
+    /** 6: TROPHIES (MAX-029). The shelf starts empty; trophies for progress already made are handed out quietly at the next start. */
+    5: (s) => Object.assign({}, s, { version: 6, trophies: { got: {}, met: {}, seen: 0 } }),
   };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
@@ -43,6 +45,7 @@
     totals: { serves: 0, maxes: 0, shifts: 0 },
     story: { seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} }, // scenes played, people met (src/ui/story.js); choices (MAX-123): picks on this road, every option ever found, endings, kitchen facts, duels
     daily: { days: {}, stamps: 0, wear: '' },  // TODAY'S SPECIAL (MAX-048): 'YYYY-MM-DD' -> { s: best score, n: best stars, d: difficulty }, last 60 days; stamps = days ever played; wear = the topper worn (MAX-150)
+    trophies: { got: {}, met: {}, seen: 0 }, // TROPHIES (src/ui/trophies.js): earned ids, walk-in types heard, how many the shelf has shown
     bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
@@ -93,6 +96,7 @@
     const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes), picks: table(st.picks, word), found: table(st.found, flag), endings: table(st.endings, flag), cook: table(st.cook, (v) => (num(v) ? v : word(v))), duels: table(st.duels, (v) => (/^(win|lose|skip)$/.test(v) ? v : null)) }); // ids are checked against the script by MAX.plot.tidy
     d.bonds = cleanBonds(s.bonds);
     d.daily = cleanDaily(s.daily);
+    const tr = obj(s.trophies) ? s.trophies : {}; d.trophies = { got: table(tr.got, flag), met: table(tr.met, flag), seen: count(tr.seen) || 0 }; // unknown ids are harmless: the shelf only counts its own
     return d;
   }
 
