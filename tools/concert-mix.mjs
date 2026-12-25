@@ -7,6 +7,8 @@ const a = process.argv.slice(2), has = (k) => a.includes('--' + k), opt = (k, d)
 const sec = +opt('sec', 40), rate = +opt('rate', 48000), sloppy = has('sloppy'), sfxVol = opt('sfx', null);
 const errs = [], { b, pg } = await open(rate, 'dist/max-cooking.html?splash=0&mode=concert&help=0&seed=7', (t, m) => { if (t === 'error') errs.push(m); });
 await pg.waitForTimeout(1500);
+await pg.keyboard.press('Space'); await pg.evaluate(() => MAX.audio.unlock()); // the concert takes the key itself, so the sound is switched on here
+for (let i = 0; i < 40 && !(await pg.evaluate(() => MAX.audio.context && MAX.audio.context.state === 'running')); i++) await pg.waitForTimeout(100);
 if (sfxVol != null) await pg.evaluate((v) => MAX.audio.volume('sfx', v), +sfxVol);
 for (let i = 0; i < 40 && !(await pg.evaluate(() => MAX.modes.running && MAX.modes.running.g.phase === 'play')); i++) { await pg.keyboard.press('Space'); await pg.waitForTimeout(250); }
 await tap(pg);
