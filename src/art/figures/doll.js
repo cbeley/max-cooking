@@ -17,7 +17,7 @@ export function eye(c, x, y, f, s, P, lid, k = 1.1) {
   path(c, [[-6, 0], [-3, -4.5], [3, -4.8], [6.5, -1.2], [3, 3.6], [-3, 3.4]]); ink(c, '#fff', 0);
   const look = stage === 1 ? 1.4 : 0, ir = stage === 2 ? 2.3 : 3.4; c.save(); c.clip(); dot(c, look, 0, ir, P.iris); dot(c, look, 0.5, ir * 0.5, OUT); dot(c, look - 1.2, -1.2, 1.1, '#fff');
   if (lid > 0) { c.fillStyle = P.skin; c.fillRect(-8, -6, 16, 6 * lid); } c.restore();
-  const ly = -4.6 + 5 * lid; curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT, 2.8); line(c, [6.4, ly + 1.4 - lid, 9.5, ly - 2.5], OUT, 2.4); line(c, [3.6, ly, 5.6, ly - 3.2], OUT, 1.6);
+  const ly = -4.6 + 5 * lid; curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT, 2.8); if (!P.plain) { line(c, [6.4, ly + 1.4 - lid, 9.5, ly - 2.5], OUT, 2.4); line(c, [3.6, ly, 5.6, ly - 3.2], OUT, 1.6); } // P.plain: no wing, no lash
   curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT, 1.2); c.restore();
 }
 export function brow(c, x, y, f, s, col) {
@@ -25,9 +25,10 @@ export function brow(c, x, y, f, s, col) {
   c.save(); c.translate(x, y); c.scale(s, 1); curve(c, -5, 1 + a, 0, -2.5 + a * 0.4, 6.5, 0.6, col, 2.4); c.restore();
 }
 /** Lips. Happy: an open smile. Impatient: a pout. Furious: open, shouting. Eating: chewing. */
-export function lips(c, f, x, y, col) {
+export function lips(c, f, x, y, col, plain) {
   const { stage, eat, t } = f; c.save(); c.translate(x, y);
   if (eat > 0.05) { const j = abs(sin(t * 13)); soft(c, [[-5, 0], [0, -2.4 + j], [5, 0], [0, 3 - j]], col, 2.2); c.restore(); return; }
+  if (plain && stage < 2) { curve(c, -6, -1, 0, stage === 0 ? 3 + 2 * f.happy : 0, 6, -1, OUT, 2.4); c.restore(); return; } // a plain mouth
   if (stage === 0) {
     const h = 3 + 2.5 * f.happy; path(c, [[-7.5, -1.6], [-3, -1.2], [0, -0.4], [3, -1.2], [7.5, -1.6], [3.5, h + 1], [-3.5, h + 1]]); ink(c, '#8e2338', 2.2);
     c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-7, -2, 14, 2.6); c.restore(); curve(c, -7.5, -1.4, 0, h * 2.2 + 1.5, 7.5, -1.4, col, 2.6); curve(c, -6, -1.8, 0, -3.2, 6, -1.8, col, 1.8);
@@ -64,7 +65,7 @@ function head(c, P, f, S) {
   c.globalAlpha = 0.5; blob(c, -12, -88, 4.5, 2.8, P.blush, 0); blob(c, 12, -88, 4.5, 2.8, P.blush, 0); c.globalAlpha = 1;
   const lid = f.stage === 1 ? 0.45 : f.stage === 2 ? 0.25 : 0;
   eye(c, -8.5, -96, f, -1, P, lid); eye(c, 8.5, -96, f, 1, P, lid); brow(c, -9, -105, f, -1, P.brow); brow(c, 9, -105, f, 1, P.brow);
-  curve(c, 0, -93, 1.5, -89, -0.5, -88.5, P.skinS, 1.6); lips(c, f, 0, -83, P.lip);
+  curve(c, 0, -93, 1.5, -89, -0.5, -88.5, P.skinS, 1.6); lips(c, f, 0, -83, P.lip, P.plain);
 }
 /** Where the right hand goes for a mood. */
 function pose(f, S) {
