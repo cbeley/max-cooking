@@ -1,5 +1,6 @@
 // Starts the game: imports every part, in the order the game has always loaded them. app.html loads this file in development;
 // `npm run build` bundles it into one file. Parts that still hang themselves on window.MAX need this exact order (docs/ARCHITECTURE.md).
+import './fonts.js'; // three embedded OFL fonts, first (MAX-075)
 import '../core/save.js';
 import '../core/save-copy.js'; // a second copy of the save in IndexedDB: file:// pages can lose localStorage (MAX-107)
 import '../core/season.js'; // MAX CHRISTMAS: is it the season? (MAX-141)

@@ -43,7 +43,7 @@
   let last = performance.now();
   MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); MAX.view.draw(ctx); };
   function frame(now) {
-    requestAnimationFrame(frame); if (MAX.manual) { last = now; return; } // tests set MAX.manual to drive time themselves
+    requestAnimationFrame(frame); if (MAX.manual) { last = now; return; } if (MAX.fonts && !MAX.fonts.ready) { last = now; return; } // MAX-075: no frame before the embedded fonts are in // tests set MAX.manual to drive time themselves
     if (!MAX.view.tick(now)) return; // half rate on a fast screen that cannot keep up: src/app/view.js
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
     call('splash', 'update', dt); call('fx', 'update', dt); call('ui', 'update', dt);

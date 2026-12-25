@@ -28,7 +28,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
-  3. max-147-115-101 (MAX-115 Red Pen x0.85; on merge close MAX-101 as verified and MAX-147 as not reproducible)
+  3. DONE: MAX-115 Red Pen shipped; MAX-101 and MAX-147 closed.
   4. mx075-fonts (MAX-075; look at title, map, HUD, results, story for overflow; re-check MAX-147 text in WebKit)
   5. max-figures-cast ad1fd06 (MAX-159) -> max-band-street (MAX-161) -> max-goddess-glam (MAX-162), approved, merge in order, one release
   5b. max-media-refresh (MAX-135), after the figures stack

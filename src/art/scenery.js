@@ -11,7 +11,7 @@
   function flame(c, x, y, w, h, s, col, lw) { c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w * 1.25, y - h * 0.45, x + s * 0.4, y - h * 0.5, x + s, y - h); c.bezierCurveTo(x + w * 0.4 + s * 0.5, y - h * 0.6, x + w * 1.3, y - h * 0.4, x + w, y); c.quadraticCurveTo(x, y + w * 0.5, x - w, y); ink(c, col, lw || 0); }
   function grad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
   function glow(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalAlpha = a; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
-  function text(c, s, x, y, size, fill, o) { c.font = `900 ${size}px Impact, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (o) { c.lineWidth = o; c.strokeStyle = OUT; c.strokeText(s, x, y); } c.fillStyle = fill; c.fillText(s, x, y); c.textBaseline = 'alphabetic'; }
+  function text(c, s, x, y, size, fill, o) { c.font = `900 ${size}px Anton, Impact, "Arial Black", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (o) { c.lineWidth = o; c.strokeStyle = OUT; c.strokeText(s, x, y); } c.fillStyle = fill; c.fillText(s, x, y); c.textBaseline = 'alphabetic'; }
 
   // ---------------------------------------------------------------- floors (cached by core)
   const tiles = (c, fn) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { c.save(); c.translate(x * 80, y * 80); fn(x, y, (x + y) % 2); c.restore(); } };

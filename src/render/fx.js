@@ -3,7 +3,7 @@
   'use strict';
   const MAX = (window.MAX = window.MAX || {});
   const OUT = '#2b1030', TAU = Math.PI * 2, W = 1600, H = 900;
-  const FONT = '"Arial Black","Helvetica Neue",Impact,sans-serif';
+  const FONT = '"Archivo Black","Arial Black","Helvetica Neue",Impact,sans-serif';
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[(Math.random() * a.length) | 0];
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

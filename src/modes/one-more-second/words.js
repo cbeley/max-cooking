@@ -3,7 +3,7 @@ import { clamp, loop, brush, dot, push, pop } from '../../art/encora/ink.js';
 import { HOLD } from './rules.js';
 
 const { sin, cos, exp, min, max, floor } = Math;
-const SAY = 'italic 900 ', SERIF = '"Bodoni 72","Didot","Bodoni MT","Playfair Display",Georgia,"Liberation Serif",serif', HEAVY = 'Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black","Liberation Sans Narrow",sans-serif', LINE = 46;
+const SAY = 'italic 900 ', SERIF = '"Bodoni 72","Didot","Bodoni MT","Playfair Display",Georgia,"Liberation Serif",serif', HEAVY = 'Anton,Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black","Liberation Sans Narrow",sans-serif', LINE = 46;
 export function text(c, s, x, y, size, col, o = {}) { c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.font = (o.serif ? SAY : '900 ') + size + 'px ' + (o.serif ? SERIF : HEAVY); c.textAlign = o.align || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (o.edge) { c.lineWidth = size * 0.22; c.strokeStyle = o.edge; c.strokeText(s, 0, 0); } c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); }
 /** Each letter lands on its own, and everything lands twice. */
 function big(c, w, x, y, size, age, p, t) {

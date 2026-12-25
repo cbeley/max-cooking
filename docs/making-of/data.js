@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "651",
+   "value": "654",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "656",
+   "value": "659",
    "label": "story points done",
-   "small": "of 750 on the board"
+   "small": "of 756 on the board"
   },
   {
-   "value": "141",
+   "value": "145",
    "label": "issues closed",
-   "small": "26 still open"
+   "small": "27 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2409,
+   "cook": 2451,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 153,
+    "commits": 154,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 0,
-    "commits": 2,
-    "last": "Fuel gauge learns early resets: python3 tools/fuel.py --reset",
+    "mins": 42,
+    "commits": 4,
+    "last": "Merge the Red Pen fix (MAX-115)",
     "napAfter": null
    }
   ]
