@@ -21,6 +21,7 @@
     dashCd: 1,           // x dash cooldown (lower is better)
     dashPower: 1,        // x dash speed
     grip: 1,             // x acceleration and friction; also resists lowgrav and belts
+    skates: 0,           // Roller Skates (MAX-064): hold their line and stop like plain shoes (sim.js skate)
     stunTime: 1,         // x time stunned by boss attacks
     reach: 1,            // x interaction distance
     // Chop
