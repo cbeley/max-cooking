@@ -623,7 +623,7 @@
    * that kitchen really scores (the expert bot's 60th percentile over 20 runs, divided by 1.5x the goal, rounded down; never below 1),
    * so 3 stars on MAX come to fewer than half of an expert's shifts (DESIGN.md). Bosses are won by feeding them: 1. The 1st star never moves.
    */
-  const MAX3 = [[3, 2.7, 1], [4, 3, 1], [2.6, 1.4, 1], [3.3, 1.5, 1], [1, 1.1, 1]];
+  const MAX3 = [[2.5, 2.7, 1], [4, 3, 1], [2.6, 1.4, 1], [3.3, 1.5, 1], [1, 1.1, 1]]; // 1-1 re-measured after its tighter map (MAX-059, MAX-098): fewer long throws, so fewer trick bonuses
   function goalsFor(base) {
     if (g.endless || !(g.difficulty === 'cook' || g.difficulty === 'max')) return base;
     const n = (g.upgrades || []).filter((id) => MAX.UPGRADES && MAX.UPGRADES[id]).length, mx = g.difficulty === 'max', up = mx ? 1 + Math.min(0.3, 0.03 * n) : 1;
