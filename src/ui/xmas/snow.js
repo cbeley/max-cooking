@@ -2,6 +2,10 @@
 // so nothing is allocated per frame and nothing random is drawn (Math.random belongs to the game).
 // back(): many small soft flakes behind everything. bank(): a snowdrift along the bottom for the chefs to stand in. front(): a few big sticker flakes.
 
+import { season } from '../../core/season.js';
+import { confetti, bigConfetti, fireworks } from './party.js';
+// MAX NEW YEAR (MAX-174): from 31 December back() and front() throw a party instead (fireworks and confetti, src/ui/xmas/party.js); the drift stays.
+
 const W = 1600, H = 900, OUT = '#2b1030', TAU = Math.PI * 2;
 const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const BACK = 110, FRONT = 12;
@@ -13,6 +17,7 @@ function flakeAt(i, k, t, speed) {
 }
 /** Small soft flakes. a: strength 0..1. */
 export function back(c, t, a = 1) {
+  if (season.newyear) { fireworks(c, t, a); confetti(c, t, a); return; }
   c.save(); c.globalAlpha = 0.78 * a; c.fillStyle = '#fff';
   for (let i = 0; i < BACK; i++) { const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash(i, 6) * 4.5; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
   c.restore();
@@ -29,6 +34,7 @@ function star(c, x, y, r, rot) {
 }
 /** A few big flakes in front, slow, so the menu stays readable. */
 export function front(c, t, a = 1) {
+  if (season.newyear) { bigConfetti(c, t, a); return; }
   c.save(); c.globalAlpha = 0.92 * a;
   for (let i = 0; i < FRONT; i++) { const [x, y] = flakeAt(i, 7, t, 34), r = 13 + hash(i, 8) * 9; star(c, x, y, r, t * (hash(i, 9) - 0.5) * 1.6 + i); }
   c.restore();

@@ -11,8 +11,8 @@
   const K = ui.kit, { C, OUT, WORLDS, SCREENS, BACK, KEYS_OF, backOut, easeOut, clamp, sfx, txt, para, rr, panel, at, star, icon, button, heading, rays, diffButton, measure, go, play } = K;
   const BODY = K.BODY;
   const on = (name, fn) => { const base = SCREENS[name]; SCREENS[name] = (c) => { base(c); fn(c); }; };
-  const today = () => D.of(D.key());
-  const shiftOf = (d) => ({ world: d.world, shift: d.shift, seed: d.seed, upgrades: d.specials.slice(), daily: d.key });
+  const today = () => D.of(D.key(), !!(MAX.season && MAX.season.newyear)); // ?newyear=1 makes today a COUNTDOWN SHIFT too
+  const shiftOf = (d) => ({ world: d.world, shift: d.shift, seed: d.seed, upgrades: d.specials.slice(), daily: d.key, countdown: !!d.countdown }); // MAX-174: the COUNTDOWN SHIFT
   const DNAME = { story: 'STORY', chill: 'CHILL', cook: 'COOK', max: 'MAX' };
 
   // ================= TODAY'S SPECIAL =================
@@ -78,7 +78,7 @@
       rr(c, x - 255, 300, 510, 150, 18, '#fff', 4); icon(c, u.icon, x - 190, 375, 80);
       txt(c, u.name, x - 130, 340, 28, { align: 'left', fill: OUT, lw: 0, max: 370 }); para(c, u.desc, x - 130, 372, 20, 370, { align: 'left', fill: OUT, lw: 0, lines: 3 });
     });
-    txt(c, best ? 'Your best today: ' + best.s.toLocaleString() + ' on ' + DNAME[best.d] : 'Not cooked yet today. Any result earns a stamp.', 800, 486, 26, { body: true, fill: OUT, lw: 0, max: 1000 });
+    txt(c, d.countdown ? 'The crowd counts down the end. The last dish gets FIREWORKS: x2!' + (best ? '  Best: ' + best.s.toLocaleString() : '') : best ? 'Your best today: ' + best.s.toLocaleString() + ' on ' + DNAME[best.d] : 'Not cooked yet today. Any result earns a stamp.', 800, 486, 26, { body: true, fill: d.countdown ? C.pink : OUT, lw: 0, max: 1000 }); // MAX-174: what the COUNTDOWN SHIFT does
     if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : '#d9c7b0', 4);
     stamps(c, 615, 590, P.stamps(), false); shelf(c, 1150, 590);
     // the bottom row sits high enough that a toast (a topper put on, bottom right) slides in under the COOK button, not over it
@@ -89,13 +89,13 @@
 
   /** A daily shift is over: keep its best, stamp the card, show how it went. Never counts for the campaign. */
   function finish(g, end) {
-    const bot = K.bot(), d = D.of(g.daily), rec = bot ? { newBest: false, stamp: false } : P.recordDaily(d.key, end.score || 0, end.stars || 0, g.difficulty);
+    const bot = K.bot(), d = D.of(g.daily, !!g.cd), rec = bot ? { newBest: false, stamp: false } : P.recordDaily(d.key, end.score || 0, end.stars || 0, g.difficulty);
     go('dailyres', { day: d.key, score: end.score || 0, stars: end.stars || 0, stats: end.stats || {}, newBest: rec.newBest, stamp: rec.stamp, best: P.daily(d.key), cfg: shiftOf(d) });
   }
   BACK.dailyres = () => go('title');
   KEYS_OF.dailyres = (code) => { if (code !== 'KeyR' || ui.age < 0.4) return false; play(ui.data.cfg, { quick: true }); return true; };
   SCREENS.dailyres = (c) => {
-    const r = ui.data, d = D.of(r.day), w = WORLDS[d.world], t = ui.age;
+    const r = ui.data, d = D.of(r.day, !!(MAX.season && MAX.season.newyear)), w = WORLDS[d.world], t = ui.age;
     rays(c, w.a, w.b, 800, 450); heading(c, r.newBest && r.score > 0 ? 'NEW BEST TODAY!' : "TODAY'S SPECIAL", d.name);
     panel(c, 300, 160, 1000, 520, C.cream, { r: 34, drop: 14 });
     txt(c, Math.round(r.score * easeOut(t / 1.1)).toLocaleString(), 800, 250, 104, { fill: C.yellow, max: 800 });

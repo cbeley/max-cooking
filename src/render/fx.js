@@ -299,7 +299,7 @@
     boss_attack(d) { fx.shake(0.5); if (XY(d)) { wave(d.x, d.y, { r: 220, w: 20, color: '#ff3d3d' }); burst('smoke', d.x, d.y, { n: 12 }); } },
     boss_defeat() { fx.shake(1); fx.flash('#fff', 0.8); fx.slowmo(1.2, 0.2); text('FULL! K.O.!', 800, 420, { size: 130, rainbow: true, life: 2, rise: 20, screen: true }); for (let i = 0; i < 5; i++) burst('confetti', 260 + i * 270, 260, { n: 44, power: 1.5 }); burst('coins', 800, 220, { n: 50, power: 1.5 }); },
     gimmick(d) { const k = d && d.kind; if (k === 'quake') { fx.shake(0.95); for (let i = 0; i < 8; i++) burst('dust', rnd(180, 1420), rnd(280, 880), { n: 5 }); } if (k === 'flare') { fx.shake(0.2); if (XY(d)) { burst('flames', d.x, d.y - 30, { n: 14, power: 1.4 }); text('FLARE!', d.x, d.y - 90, { size: 34, color: '#ff9a1f' }); } } },
-    tick(d) { if (d && d.left <= 10 && d.left > 0) text(Math.ceil(d.left), 800, 480, { size: 130, color: d.left <= 3 ? '#ff3d3d' : '#ffffff', life: 0.7, rise: 0, screen: true, rot: 0 }); },
+    tick(d) { if (MAX.game && MAX.game.cd) return; /* a COUNTDOWN SHIFT counts in the clock corner instead (MAX-174) */ if (d && d.left <= 10 && d.left > 0) text(Math.ceil(d.left), 800, 480, { size: 130, color: d.left <= 3 ? '#ff3d3d' : '#ffffff', life: 0.7, rise: 0, screen: true, rot: 0 }); },
     shiftstart() { fx.reset(); firsts = {}; },
     shiftend(d) { if (d && d.stars > 0) for (let i = 0; i < 5; i++) burst('confetti', 200 + i * 300, 320, { n: 34, power: 1.3 }); fx.shake(0.3); },
     dash(d) { if (XY(d)) { burst('dust', d.x, d.y, { n: 9, size: 1.2 }); } },
