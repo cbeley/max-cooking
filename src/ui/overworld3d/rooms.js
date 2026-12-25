@@ -3,7 +3,7 @@
 // Room units are street units. x runs left to right, y runs from the kitchen pass (back, negative) to the street door (front, positive).
 // yaw 0 looks at the pass (and, on the street, at the kitchens); yaw grows turning right.
 
-export const ROOM = { w: 1000, d: 840, h: 340, eye: 128 };
+export const ROOM = { w: 1000, d: 840, h: 420, eye: 168 }; // MAX-167: taller (a row of high windows over the old walls), the eye up with the street's
 export const BOUND = { x0: -300, x1: 286, y0: -292, y1: 372 }; // where your feet may go: the booths on the left, the counter on the right
 export const SPAWN = { x: 0, y: 330 }; // just inside the street door, looking at the pass
 export const DOOR = { x: 0, y: ROOM.d / 2, w: 150 }; // the way out, in the front wall
@@ -40,9 +40,11 @@ export function steerOf(yaw, inp) { const f = heading(yaw), fwd = -inp.y; return
 export const roomWalker = () => ({ x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, auto: null, moving: false, push: 0 });
 /**
  * One step in the room. dir: the walking direction in the room (from steerOf), or none. Returns { out: true } once he has pushed into
- * the street door for a moment.
+ * the street door for a moment. people: [{ x, y }] the standees in the room: you keep SPACE from each (MAX-167, nobody in your face);
+ * a click-walk whose end is inside somebody's space stops at its rim.
  */
-export function stepRoom(me, dt, dir) {
+export const SPACE = 84;
+export function stepRoom(me, dt, dir, people = []) {
   const hand = Math.abs(dir.x) + Math.abs(dir.y) > 0.01, res = {}; if (hand) me.auto = null;
   if (me.auto) {
     const a = me.auto, dx = a.x - me.x, dy = a.y - me.y, d = Math.hypot(dx, dy), mv = AUTO * dt;
@@ -53,6 +55,7 @@ export function stepRoom(me, dt, dir) {
     me.x += me.vx * dt; me.y += me.vy * dt;
   }
   for (const f of FURN) if (f.r) { const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy); if (d < f.r) { const n = d || 1; me.x = f.x + (dx / n) * f.r; me.y = f.y + (dy / n) * f.r; } }
+  for (const p of people) { const dx = me.x - p.x, dy = me.y - p.y, d = Math.hypot(dx, dy); if (d < SPACE) { const n = d || 1; me.x = p.x + (dx / n) * SPACE; me.y = p.y + (dy / n) * SPACE; if (me.auto && Math.hypot(me.auto.x - p.x, me.auto.y - p.y) < SPACE) { me.auto = null; me.vx = me.vy = 0; } } }
   const atDoor = Math.abs(me.x - DOOR.x) < DOOR.w / 2 && me.y >= BOUND.y1 - 1;
   me.x = clamp(me.x, BOUND.x0, BOUND.x1); me.y = clamp(me.y, BOUND.y0, BOUND.y1);
   me.push = atDoor && dir.y > 0.3 ? me.push + dt : 0; if (me.push > 0.12) { me.push = 0; res.out = true; }

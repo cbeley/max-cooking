@@ -45,6 +45,23 @@ export function cut(t, x, y, w, h, o = {}) {
   if (o.board) { const bx = -Math.sin(ry) * 4 + Math.cos(ry) * 3, bz = -Math.cos(ry) * 4 - Math.sin(ry) * 3; G.place(x + bx, (o.lift || 0) - 2, y + bz, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: o.edge || EDGE }); }
   G.place(x, o.lift || 0, y, sx, h, ry, o.rx || 0, o.rz || 0, M); G.draw(R.g, R.quad, M, { tex: t, lit: 0, tint: o.tint, cut: o.cut });
 }
+// ================= PERSONAL SPACE (MAX-167) =================
+// A standee that stands right in front of your eyes would fill the screen. Within NEAR of the eye it fades out (down to FAINT at
+// arm's length, still plain to see), and it is drawn after everything else without writing depth, so nobody behind it is cut out. Clicks are not affected.
+export const NEAR = 200, GHOST = 90, FAINT = 0.4;
+const later = [];
+/** How strongly a standee at (x, y) is drawn: 1 beyond NEAR of the eye, down to FAINT at GHOST and nearer. */
+export function presence(x, y) { const e = ST.R.eye, d = Math.hypot(e[0] - x, e[2] - y); return d >= NEAR ? 1 : FAINT + (1 - FAINT) * Math.max(0, (d - GHOST) / (NEAR - GHOST)); }
+/** cut() for a standee: as it is when far, faded and put off till flush() when near. Returns how strongly it is drawn. */
+export function soft(t, x, y, w, h, o = {}) {
+  const a = presence(x, y); if (a >= 1) { cut(t, x, y, w, h, o); return 1; }
+  const e = ST.R.eye; later.push({ t, x, y, w, h, o: Object.assign({}, o, { tint: [1, 1, 1, a], edge: [EDGE[0], EDGE[1], EDGE[2], a], cut: 0.02 }), d: Math.hypot(e[0] - x, e[2] - y) }); return a;
+}
+/** Draws the faded standees, far ones first, without writing depth. Call once, after everything solid. */
+export function flush() {
+  if (!later.length) return; const gl = ST.R.g.gl; gl.depthMask(false); later.sort((p, q) => q.d - p.d);
+  for (const q of later) cut(q.t, q.x, q.y, q.w, q.h, q.o); later.length = 0; gl.depthMask(true);
+}
 const shadowTex = () => tex('shadow', 64, 32, (g) => { const r = g.createRadialGradient(32, 16, 2, 32, 16, 30); r.addColorStop(0, 'rgba(30,8,36,.45)'); r.addColorStop(1, 'rgba(30,8,36,0)'); g.fillStyle = r; g.save(); g.scale(1, 0.5); g.beginPath(); g.arc(32, 32, 30, 0, TAU); g.restore(); g.fill(); });
 /** A soft shadow on the ground under somebody. */
 export function shadow(x, y, w) { const R = ST.R; R.g.gl.depthMask(false); G.place(x, 0.8, y + w * 0.25, w, w * 0.5, 0, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: shadowTex(), lit: 0, cut: 0.01 }); R.g.gl.depthMask(true); }

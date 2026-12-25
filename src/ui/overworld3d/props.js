@@ -12,6 +12,18 @@ export function SKY(g) {
   g.fillStyle = 'rgba(255,255,255,.18)'; for (let y = 8; y < 256; y += 10) for (let x = (y / 10) % 2 ? 5 : 0; x < 512; x += 10) { const r = 0.4 + 2.6 * (y / 256) * (y / 256); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(380, 170, 44, 0, TAU); g.fill(); g.lineWidth = 5; g.strokeStyle = '#2b1030'; g.stroke(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(380, 170, 30, 0, TAU); g.fill();
 }
+/** The view out of town (MAX-167): sky, a far-off paper town and rolling paper hills, with the road running off into them. Stands at both
+ * ends of the street and beyond the park, so wherever you look the town opens out. The horizon (eye height) is near y 212. */
+export function VISTA(g) {
+  const s = g.createLinearGradient(0, 0, 0, 220); s.addColorStop(0, '#ff6f9a'); s.addColorStop(0.6, '#ffae6a'); s.addColorStop(1, '#ffe08a'); g.fillStyle = s; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = 'rgba(255,255,255,.16)'; for (let y = 8; y < 200; y += 10) for (let x = (y / 10) % 2 ? 5 : 0; x < 512; x += 10) { g.beginPath(); g.arc(x, y, 0.4 + 2.2 * (y / 200) * (y / 200), 0, TAU); g.fill(); }
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(150, 176, 20, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#2b1030'; g.stroke();
+  for (const [x, y, k] of [[60, 150, 0.6], [340, 136, 0.7], [440, 166, 0.5]]) { g.fillStyle = '#fff8ec'; g.beginPath(); for (const [dx, dy, r] of [[0, 0, 12], [14, -6, 15], [30, 0, 11]]) g.arc(x + dx * k, y + dy * k, r * k, 0, TAU); g.fill(); } // paper clouds
+  g.fillStyle = '#b07ad0'; for (let x = 196; x < 330; x += 13) { const h = 8 + ((x * 7) % 13); g.fillRect(x, 206 - h, 10, h + 8); } // the next town, far off
+  const hill = (y0, amp, f, ph, col) => { g.beginPath(); g.moveTo(0, 256); for (let x = 0; x <= 512; x += 8) g.lineTo(x, y0 - amp * (0.5 + 0.5 * Math.sin(x * f + ph))); g.lineTo(512, 256); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#2b1030'; g.stroke(); };
+  hill(214, 14, 0.021, 1, '#c98ad8'); hill(222, 12, 0.034, 3, '#ff9fb8'); hill(232, 9, 0.05, 0.5, '#8fd16a');
+  g.fillStyle = '#a87686'; g.beginPath(); g.moveTo(236, 256); g.lineTo(254, 214); g.lineTo(258, 214); g.lineTo(276, 256); g.fill(); // the road out of town
+}
 
 // Each kind: [width, height, draw(g)] in street units, drawn with its bottom middle at (w/2, h).
 export const KIND = {

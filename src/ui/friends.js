@@ -190,7 +190,7 @@
       seats.forEach((who, i) => { const fx0 = -90 + i * 90; if (!who) { c.beginPath(); c.arc(fx0, 10, 26, 0, TAU); c.fillStyle = 'rgba(43,16,48,.35)'; c.fill(); return; } vn.face(c, who, fx0, 10, 26, { mood: 'neutral', look: lookOf(who) }); heartMeter(c, fx0 + 24, 28, 10, progress(who)); });
     });
   }
-  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(), slim = MAX.overworld && MAX.overworld.slim; counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? 0.73 : 1); });
+  S.on('map', (c) => { const d = ui.data, q = d.sel || P.next(), slim = MAX.overworld && MAX.overworld.slim; counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? 0.56 : 1); });
   S.on('endless', (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
   // On FIVE STOVE STREET (MAX-126) a friend with a full heart, or somebody new at the door, stands in the park below the next kitchen. Walk up to hear them.
   if (MAX.overworld) MAX.overworld.people.push(() => {

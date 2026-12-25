@@ -105,10 +105,12 @@
   // ================= WHAT THIS FILE ADDS TO THE SCREENS =================
   const on = (name, fn) => { const base = SCREENS[name]; SCREENS[name] = (c) => { base(c); fn(c); }; };
   function goalStrip(c) {
-    const g = goal(), z = 30, w = Math.min(980, measure(c, g.text, 'bold ' + z + 'px ' + BODY) + 290), x = 800 - w / 2, y = 112, s = hit('story', x, y, w, 46, { fn: () => K.push('story') }), lit = K.focus() === 'story';
-    at(c, 800, y + 23, 0, 1 + s.f * 0.02, () => {
-      c.translate(-800, -y - 23); rr(c, x + 3, y + 5, w, 46, 22, 'rgba(30,8,36,.45)'); rr(c, x, y, w, 46, 22, lit ? C.yellow : C.cream, 6); txt(c, 'GOAL', x + 56, y + 24, 25, { fill: C.yellow, max: 80 }); txt(c, g.text, x + 104, y + 24, z, { body: true, align: 'left', max: w - 262 });
-      rr(c, x + w - 146, y + 5, 140, 36, 17, C.purple, 3.5); txt(c, 'STORY', x + w - 76, y + 24, 24, { max: 110 });
+    // k: smaller in PAPER TOWN's first person, where the town needs the screen (MAX-167)
+    const g = goal(), k = MAX.overworld && MAX.overworld.slim ? 0.72 : 1, z = 30 * k, w = Math.min(980 * k, measure(c, g.text, 'bold ' + z + 'px ' + BODY) + 290 * k), x = 800 - w / 2, y = k < 1 ? 62 : 112, h = 46 * k;
+    const s = hit('story', x, y, w, h, { fn: () => K.push('story') }), lit = K.focus() === 'story';
+    at(c, 800, y + h / 2, 0, 1 + s.f * 0.02, () => {
+      c.translate(-800, -y - h / 2); rr(c, x + 3, y + 5 * k, w, h, 22 * k, 'rgba(30,8,36,.45)'); rr(c, x, y, w, h, 22 * k, lit ? C.yellow : C.cream, 6 * k); txt(c, 'GOAL', x + 56 * k, y + h / 2 + 1, 25 * k, { fill: C.yellow, max: 80 * k }); txt(c, g.text, x + 104 * k, y + h / 2 + 1, z, { body: true, align: 'left', max: w - 262 * k });
+      rr(c, x + w - 146 * k, y + 5 * k, 140 * k, 36 * k, 17 * k, C.purple, 3.5 * k); txt(c, 'STORY', x + w - 76 * k, y + h / 2 + 1, 24 * k, { max: 110 * k });
     });
   }
   on('map', goalStrip);

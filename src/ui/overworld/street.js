@@ -73,8 +73,8 @@ function infoCard(c, q, slim) {
   const best = P.best(q.w, q.s), rs = recipesOf(WORLDS[q.w].id), ok = P.unlocked(q.w, q.s);
   const name = q.s === 2 ? 'BOSS: ' + bossName(q.w) : WORLDS[q.w].name + ' - Shift ' + (q.s + 1), note = !ok ? 'Locked' : best ? 'Best ' + best.toLocaleString() : 'Not cleared yet';
   if (slim) { // PAPER TOWN (MAX-155): one low strip, so the 3D town has room to breathe
-    panel(c, 30, 818, 760, 70, C.cream, { r: 22, drop: 5 }); txt(c, name, 52, 840, 24, { align: 'left', max: 340, fill: C.yellow }); txt(c, note, 52, 868, 17, { align: 'left', body: true, max: 340 });
-    rs.slice(0, 6).forEach((r, i) => { const x = 428 + i * 58; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 853, 44); else shadow(c, r.id, x, 853, 42); });
+    panel(c, 30, 829, 620, 50, C.cream, { r: 18, drop: 4 }); txt(c, name, 48, 845, 19, { align: 'left', max: 300, fill: C.yellow }); txt(c, note, 48, 867, 14, { align: 'left', body: true, max: 300 });
+    rs.slice(0, 6).forEach((r, i) => { const x = 372 + i * 46; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 854, 34); else shadow(c, r.id, x, 854, 32); });
     return;
   }
   panel(c, 30, 770, 760, 118, C.cream, { r: 26, drop: 7 });
@@ -126,8 +126,8 @@ export function drawHud(c, model, hover, slim) {
   S = model; const d = ui.data, n = S.next(), focusId = K.focus();
   const sel = Wk.standing(S.me) || hover || n; d.sel = { w: sel.w, s: sel.s };
   // slim (PAPER TOWN, MAX-155): the name of where you are as a small tag instead of the big heading, a smaller difficulty button and low
-  // strips at the bottom. Every button stays where the keys and the mouse expect it.
-  if (slim) { at(c, 800, 52, -0.02, 1, () => txt(c, slim, 0, 0, 44, { fill: C.yellow, lw: 13, max: 760 })); K.diffButton(c, 150, 56, 250, 72); }
+  // strips at the bottom. Every button stays where the keys and the mouse expect it. MAX-167: slimmer still, so the town has the screen.
+  if (slim) { at(c, 800, 34, -0.02, 1, () => txt(c, slim, 0, 0, 32, { fill: C.yellow, lw: 10, max: 600 })); K.diffButton(c, 124, 40, 210, 56, { size: 22 }); }
   else { K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96); }
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
   button(c, 'list', 'LIST', 1470, 138, 150, 50, C.purple, { size: 24, fn: () => K.go('board') }); K.keycap(c, 'TAB', 1366, 138, 34);
@@ -135,12 +135,12 @@ export function drawHud(c, model, hover, slim) {
   infoCard(c, sel, !!slim);
   const run = MAX.save.get('run').upgrades, ups = [...new Set(run)].slice(0, 5);
   if (slim) {
-    panel(c, 1120, 818, 280, 70, C.purple, { r: 22, drop: 5 }); txt(c, 'YOUR UPGRADES', 1260, 836, 16, { max: 250, fill: C.yellow });
-    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1172 + i * 44, 864, 32)); else txt(c, 'Clear shifts to earn some', 1260, 864, 17, { body: true, fill: '#fff', max: 250 });
+    panel(c, 1150, 829, 236, 50, C.purple, { r: 18, drop: 4 }); txt(c, 'YOUR UPGRADES', 1268, 842, 13, { max: 210, fill: C.yellow });
+    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1188 + i * 40, 864, 24)); else txt(c, 'Clear shifts to earn some', 1268, 864, 14, { body: true, fill: '#fff', max: 210 });
   } else {
     panel(c, 1120, 770, 280, 118, C.purple, { r: 24, drop: 7 }); txt(c, 'YOUR UPGRADES', 1260, 796, 20, { max: 250, fill: C.yellow });
     if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1162 + i * 49, 848, 42)); else txt(c, 'Clear shifts to earn some', 1260, 846, 20, { body: true, fill: '#fff', max: 250 });
   }
-  button(c, 'back', 'BACK', 1495, slim ? 816 : 796, 160, slim ? 48 : 56, C.pink, { fn: BACK.map });
-  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, slim ? 866 : 858, 160, slim ? 44 : 52, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
+  button(c, 'back', 'BACK', 1495, slim ? 834 : 796, slim ? 140 : 160, slim ? 36 : 56, C.pink, { size: slim ? 22 : undefined, fn: BACK.map });
+  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, slim ? 874 : 858, slim ? 140 : 160, slim ? 32 : 52, C.orange, { size: slim ? 18 : undefined, disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
 };

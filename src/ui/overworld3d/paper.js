@@ -6,7 +6,7 @@
 // The street's rules stay in src/ui/overworld (the model); the rooms are this file's own (rooms.js: where things stand; roomart.js: pictures).
 import * as Wk from '../overworld/walk.js';
 import * as Rm from './rooms.js';
-import { ST, tex, cutTex, cut, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
+import { ST, tex, cutTex, cut, soft, flush, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
 import { DRESS, PROP, backWall, leftWall, rightWall, frontWall, floorArt, ceilArt, furnArt, ticketArt } from './roomart.js';
 import { banner, heckle, zoom, idle, touch } from './show.js';
 import { bubble, helpArrow } from '../overworld/art.js';
@@ -16,10 +16,12 @@ import * as Xmas from './xmas.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
-export const EYE = 128, FOV = 1.08, BACK = 84;
+// MAX-167 ("claustrophobic"): the eye was at 128 with a 62 degree view, below the heads of the standees (156 to 177), so everybody
+// loomed. Now the eye is just over their heads, the view is wider, and it tips down a little to keep the ground and plates in view.
+export const EYE = 168, FOV = 1.22, BACK = 84;
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
-export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
+export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.1, space: [], me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
   mouse: { x: -1, y: -1, t: -99 }, aim: null, hot: null, say: null, words: [], seen: {}, hello: false, lastHop: null, doorNope: 0 };
 const inRoom = () => PT.area === 'room';
 const pop = (a) => (a <= 0 ? 0 : a >= 1 ? 1 : backOut(a));
@@ -93,7 +95,7 @@ export function update(S, t, dt) {
   if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; PT.dz = null; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
   if (!PT.hello && ui.age > 1.2) { PT.hello = true; heckle('hello'); }
   if (inRoom()) {
-    const dir = busy ? { x: 0, y: 0 } : Rm.steerOf(PT.yaw, raw), r = Rm.stepRoom(PT.me, dt, dir);
+    const dir = busy ? { x: 0, y: 0 } : Rm.steerOf(PT.yaw, raw), r = Rm.stepRoom(PT.me, dt, dir, PT.space);
     if (r.out) leave(S);
   } else if (!busy && !S.me.auto) { // walking into a kitchen's front door goes in
     const w = Rm.atStreetDoor(S.me, Rm.steerOf(PT.yaw, raw), Wk.KX, Wk.BOX.y0); PT.push = w >= 0 ? PT.push + dt : 0;
@@ -208,7 +210,7 @@ const nameOf = (who) => ((MAX.STORY && MAX.STORY.cast[who]) || {}).name?.toUpper
 function palDraw(o, t, k, personTex) {
   const q = o.q, hot = isHot(q.id), talk = PT.say && PT.say.id === q.id && PT.say.t < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
   target({ id: q.id, x: o.x, y: o.y, lift: 0, w: 150, h: 170, name: nameOf(q.who), friend: true, words: ['HI!', 'OH HEY!', 'HEY CHEF!'], sound: 'ui_ok', fn: (S2, me) => { if (!casePoke(me)) say(me, jokeOf(q.lines, q.n + next(me.id))); } });
-  cut(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
+  soft(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
 }
 
 /** Draws kitchen w's dining room. personTex: how the street draws a friend in a crate (shared, so the friends look the same in here). */
@@ -254,19 +256,21 @@ export function drawRoom(S, t, dt, personTex) {
   const ppl = guests(w).map((g) => ({ g })); if (n.w === w) S.crowd.filter((q) => String(q.id).startsWith('seat-')).slice(0, 4).forEach((q, i) => ppl.push({ q, x: Rm.SEATS.counter[i].x, y: Rm.SEATS.counter[i].y }));
   else (PT.pals || []).forEach((q, i) => ppl.push({ q, pal: true, x: Rm.SEATS.counter[3 - i].x, y: Rm.SEATS.counter[3 - i].y })); // other rooms: the friends who drop in there, from the door end (the end of the counter keeps its prop in view)
   for (const o of ppl) shadow(o.g ? o.g.x : o.x, o.g ? o.g.y : o.y, 70);
+  PT.space = ppl.map((o) => (o.g ? { x: o.g.x, y: o.g.y } : { x: o.x, y: o.y })); // nobody in your face (MAX-167): stepRoom keeps you this side of them
   for (const o of ppl) {
     const born2 = grow(born, 0.5, 0.2);
     if (o.g) {
       const g = o.g, hot = isHot(g.id), talk = PT.say && PT.say.id === g.id && PT.say.t < 1.4 && !reduced() ? Math.sin(t * 18) * 0.05 : 0;
       const tg = target({ id: g.id, x: g.x, y: g.y, lift: 0, w: 90, h: 96, name: 'A REGULAR', words: ['HUH?', 'OH!', 'HEY!'], fn: (S2, me) => { const c = casePoke(me); if (c) return; say(me, jokeOf(g.lines, g.n + next(me.id))); } });
-      cut(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
+      soft(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
     } else {
       const q = o.q; if (o.pal) { palDraw(o, t, born2, personTex); continue; } const hot = isHot('p_' + q.id), talk = q.said != null && q.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
       target({ id: 'p_' + q.id, x: o.x, y: o.y, lift: 0, w: 150, h: 170, name: nameOf(q.who), person: q, friend: true, words: ['HI!', 'OH HEY!'], fn: (S2, me) => { if (!casePoke(me)) S2.talk(q); } });
-      cut(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
+      soft(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
       q.roomX = o.x; q.roomY = o.y; // where the bubble goes
     }
   }
+  flush(); // the standees close to your eyes, faded (MAX-167)
   drawWords(dt);
 }
 function pokeProp(tg, kind, q) {

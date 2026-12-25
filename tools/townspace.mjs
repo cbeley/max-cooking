@@ -4,7 +4,7 @@
 //          replaced by one key colour for a frame (MAX.overworld.town.probe = { no3d: true }) and every pixel that is not the key counts.
 //          Measured standing still, so the HUD is at full strength (it fades to about a quarter while you walk).
 //   near   share of the screen inside the projected boxes of standees (people, guests, friends, the street's silly things) whose feet are
-//          within 2 m (200 units) of the eye, as an upper bound (boxes, not silhouettes); `nearSeen` weighs each box by how opaque it is drawn.
+//          within 2 m (200 units) of the eye (measured along the ground), as an upper bound (boxes, not silhouettes); `nearSeen` weighs each box by how opaque it is drawn.
 // Usage: node tools/townspace.mjs [--shot DIR] [--xmas 0|1]   (prints a table; DIR gets a picture from every spot)
 import { createRequire } from 'module';
 import path from 'path';
@@ -34,6 +34,7 @@ const KEY = [255, 0, 255];
 async function hudShare() {
   await pg.evaluate(() => { MAX.overworld.town.probe = { no3d: true }; }); await sleep(250);
   const buf = await pg.screenshot(); await pg.evaluate(() => { MAX.overworld.town.probe = null; });
+  if (shotDir && !rows.length) fs.writeFileSync(path.join(shotDir, '00-hud-only.png'), buf); // what is counted, from the first spot
   return pg.evaluate(async (b64) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
     const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
