@@ -3,6 +3,7 @@
 // (MAX-142) replaces this file by setting MAX.overworld.renderer = (c, model) => { ... }, and keeps the hit areas for mouse and touch.
 import * as Wk from './walk.js';
 import { ground, clouds, kitchen, stop, signpost, bubble, helpArrow } from './art.js';
+import * as Xmas from './xmas.js'; // MAX CHRISTMAS on the 2D street (MAX-164): draws nothing out of season
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { BACK, C, OUT, WORLDS, TAU, txt, rr, panel, at, star, icon, dish, button, hit, backOut, clamp, reduced } = K;
 const P = MAX.progress;
@@ -20,6 +21,7 @@ function drawMax(c, t) {
     c.translate(0, -jump); c.rotate(lean + (S.nope ? Math.sin(S.nope * 40) * 0.12 : 0)); c.scale(0.86 / sq, 0.86 * sq);
     if (auto && !reduced()) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = -30 - i * 26, x0 = -Math.sign(S.me.vx || 1) * (50 + i * 10); c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 - Math.sign(S.me.vx || 1) * 40, y); c.stroke(); } }
     MAX.drawChef(c, chef(0), { t, id: chef(0), dir: S.me.dir, walk: S.me.moving ? S.me.walk * (auto ? 1.6 : 1) : 0, carry: false, act: 0, dash: auto, max: false, sad: false });
+    Xmas.chefHat(c, S.me.dir, t);
     if ((S.me.idle || 0) > S.IDLE && !S.hop) pancake(c, S.me.idle - S.IDLE);
   });
 }
@@ -31,7 +33,7 @@ function pancake(c, t) {
   c.save(); c.translate(40, y); c.scale(1, Math.cos(spin) * 0.9 + 0.1 * Math.sign(Math.cos(spin) || 1)); c.beginPath(); c.ellipse(0, 0, 26, 9, 0, 0, TAU); c.fillStyle = '#f2b75b'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); c.restore();
   if (n % 4 === 3 && k > 0.4 && k < 0.6) txt(c, 'HIGHER!', 40, y - 40, 26, { fill: C.yellow, lw: 7 });
 }
-function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, chef(1), { t: t + 1, id: chef(1), dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
+function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, chef(1), { t: t + 1, id: chef(1), dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); Xmas.chefHat(c, S.buddy.dir, t + 1); }); }
 /** How big the cast's full-body figures stand in the street, next to the friends in crates (MAX-072). */
 export const FIG_K = 1.15;
 /** A portrait mood as a figure's 0..1 mood: smug is her half-lidded pout, angry steams, the rest smile and wave. */
@@ -99,9 +101,10 @@ const hints = (c, t) => prompt(c, S, t, S.me.x, S.me.y - 128);
 export function drawStreet(c, model) {
   S = model; const t = ui.t;
   const d = ui.data, n = S.next(), focusId = K.focus();
-  ground(c); clouds(c, reduced() ? 0 : t);
+  ground(c); clouds(c, reduced() ? 0 : t); Xmas.tree(c, t); Xmas.ground(c);
   hit('ground', 0, 440, 1600, 320, { fn: () => { const m = K.mouse(); S.go({ x: clamp(m.x, Wk.BOX.x0, Wk.BOX.x1), y: clamp(m.y, Wk.BOX.y0, Wk.BOX.y1) }, null); } });
   for (let w = 0; w < 5; w++) kitchen(c, w, P.unlocked(w, 0), t);
+  Xmas.lights(c, t);
   // the plates
   let hover = null;
   for (const p of Wk.STOPS) {
@@ -116,6 +119,7 @@ export function drawStreet(c, model) {
   const all = S.crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: S.me.y, f: () => drawMax(c, t) }], S.two() && S.buddy.x ? [{ y: S.buddy.y, f: () => drawBuddy(c, t) }] : [], sign).sort((a, b) => a.y - b.y);
   for (const p of S.crowd) hit('p_' + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S.goPerson(p) });
   for (const o of all) o.f();
+  Xmas.falling(c, t);
   if (!S.hop) helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); // always the next shift: a friend with a question stands beside it (MAX-168)
   if (!S.hop && !K.wiping()) hints(c, t);
   drawHud(c, model, hover);
