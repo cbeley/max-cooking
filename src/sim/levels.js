@@ -4,7 +4,8 @@
   const MAX = (window.MAX = window.MAX || {});
   // .  floor      #  counter   B board   P pan   O pot   G grill   F fryer   V oven   D plates   S pass   T trash   E extinguisher
   // > < ^ v belts (walkable)   1-8 crate of crates[n-1]   a b chef spawns   C any cooker this menu needs
-  const TYPE = { '#': 'counter', B: 'board', P: 'pan', O: 'pot', G: 'grill', F: 'fryer', V: 'oven', D: 'plates', S: 'pass', T: 'trash', E: 'extinguisher' };
+  // x  dining nook: solid and out of reach, takes nothing; render.js seats served customers there (MAX-059)
+  const TYPE = { x: 'decor', '#': 'counter', B: 'board', P: 'pan', O: 'pot', G: 'grill', F: 'fryer', V: 'oven', D: 'plates', S: 'pass', T: 'trash', E: 'extinguisher' };
   const DIR = { '>': 'right', '<': 'left', '^': 'up', v: 'down' }, OPP = { right: 'left', left: 'right', up: 'down', down: 'up' };
   const VEC = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
   const WORLDS = (MAX.WORLDS = [
@@ -18,14 +19,14 @@
     [ // ---- Max's Diner -------------------------------------------------------------------------------
       { name: 'Opening Shift', duration: 120, patience: 1.45, calm: 1.25, spawn: [15, 9], max: [3, 4],
         recipes: ['smash', 'cheesefries'], unlock: [0, 22], crates: ['bun', 'beef', 'potato', 'cheese'],
-        map: ['##1#D#TSSST#D#4#',
+        map: ['###1D#TSSST#D4##',
               '................',
-              '................',
-              '..#2GG#..B3FF#..',
-              '................',
+              '...2GG#..B3FF...',
               '................',
               '.....a....b.....',
-              '#####E####E#####'] },
+              '##E##########E##',
+              'xxxxxxxxxxxxxxxx',
+              'xxxxxxxxxxxxxxxx'] },
       { name: 'Lunch Rush', duration: 135, patience: 1.25, calm: 1.15, spawn: [14, 8], max: [3, 5],
         recipes: ['smash', 'cheesefries', 'lucy', 'hotchicken'], unlock: [0, 12, 0, 40], crates: ['bun', 'beef', 'potato', 'cheese', 'chicken', 'chili'],
         map: ['#1#D##TSSS##D#4#',

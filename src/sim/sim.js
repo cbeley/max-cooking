@@ -330,7 +330,8 @@
       // bounce off to the nearest open floor
       let best = null, bd = 1e9; const c0 = st.col, r0 = st.row;
       for (let r = r0 - 2; r <= r0 + 2; r++) for (let c = c0 - 2; c <= c0 + 2; c++) if (!isSolid(c, r)) { const bx = OX + c * T + 40, by = OY + r * T + 40, d = hyp(bx - l.x, by - l.y) + hyp(bx - f.x0, by - f.y0) * 0.15; if (d < bd) { bd = d; best = { x: bx, y: by }; } }
-      if (best) { remove(); launch(l.item, l.x, l.y, best.x + rnd() * 24 - 12, best.y + rnd() * 24 - 12, f.by, null).z = 20; return; }
+      if (!best) { const p = freeSpot(l.x, l.y, f.x0, f.y0); best = { x: OX + Math.floor((p.x - OX) / T) * T + 40, y: OY + Math.floor((p.y - OY) / T) * T + 40 }; } // deep in a solid block (1-1's dining nook): back toward the thrower (MAX-059)
+      remove(); launch(l.item, l.x, l.y, best.x + rnd() * 24 - 12, best.y + rnd() * 24 - 12, f.by, null).z = 20; return;
     }
     const sp = g.worldId === 'orbit' ? 150 : 70, d = hyp(f.tx - f.x0, f.ty - f.y0) || 1; l.vx = ((f.tx - f.x0) / d) * sp; l.vy = ((f.ty - f.y0) / d) * sp; l.spin = rnd() * 0.8 - 0.4;
     MAX.emit('drop', { x: l.x, y: l.y, id: f.by ? f.by.id : -1, station: 'floor' });
