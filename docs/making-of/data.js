@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "733",
+   "value": "737",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "707",
+   "value": "708",
    "label": "story points done",
-   "small": "of 774 on the board"
+   "small": "of 784 on the board"
   },
   {
-   "value": "159",
+   "value": "160",
    "label": "issues closed",
-   "small": "15 still open"
+   "small": "16 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2751,
+   "cook": 2813,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 342,
-    "commits": 40,
-    "last": "Release: ui cache cap (MAX-081 part 2); MAX-102/103 wait for a real Mac",
+    "mins": 404,
+    "commits": 44,
+    "last": "Release: reachable counters and boss balance (MAX-160, MAX-098)",
     "napAfter": null
    }
   ]
