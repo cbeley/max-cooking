@@ -357,17 +357,17 @@ export function overlay(c, S, t, dt) {
     if (!room && p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
     if (p.said != null && p.line) lines.push([p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) }]);
-    else if (!room && p.say && (near || p.block)) lines.push([p.say, clamp(top.x, 220, 1380), top.y - 6, 20, { max: 380 }]);
+    else if (!room && p.say && (near || p.block)) lines.push([p.say, clamp(top.x, 220, 1380), clamp(top.y - 6, 250, 700), 20, { max: 380 }]); // never over the GOAL bar (MAX-168)
   }
   if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) lines.push([s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 480, k: backOut(s.t / 0.25) }]); }
   // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way
   const n = S.next(), ask = S.crowd.find((q) => q.block);
   if (!S.hop) {
-    let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = ask ? project(ask.x, ask.y, 215) : n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
+    let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150); // always the next shift (MAX-168)
     if (a && a.w > 4 && a.x > 40 && a.x < 1560) {
       let ay = clamp(a.y, 190, 700), show = true;
       for (const l of lines) if (overlaps(c, l, a.x, ay)) { if (room) show = false; else ay = Math.max(190, Math.min(ay, l[2] - l[3] - 48)); } // 48: the bubble's height and tail, and a gap
-      if (show) helpArrow(c, a.x, ay, t, room ? 'NEXT' : !ask && P.total() < 45 && n.s < 2 ? 'NEXT' : '');
+      if (show) helpArrow(c, a.x, ay, t, room ? 'NEXT' : P.total() < 45 && n.s < 2 ? 'NEXT' : '');
     }
   }
   for (const l of lines) bubble(c, l[0], l[1], l[2], l[3], l[4]);
@@ -393,9 +393,9 @@ function hudFade(S, dt, moving) {
 /** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 function prompt(c, S, t, room) {
   const n = S.next(), p = !room && Wk.standing(S.me), ask = S.crowd.find((q) => q.block), y = 734 + (reduced() ? 0 : Math.sin(t * 4) * 2);
-  const s = S.me.auto && S.me.auto.why && !room ? 'skip' : p ? (S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : ask ? 'SAY HI' : 'COOK ' + label(n.w, n.s);
+  const s = S.me.auto && S.me.auto.why && !room ? 'skip' : p ? (S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : 'COOK ' + label(n.w, n.s); // ENTER: always the shift (MAX-168)
   let x = 560; x += K.keycap(c, 'ENTER', x, y, 38) / 2 + 8; x += txt(c, s, x, y, 26, { align: 'left', fill: C.yellow, lw: 7, max: 240 }) + 30;
-  if (PT.aim) { const w = K.keycap(c, 'E', x + 18, y, 38); x += w + 6; x += txt(c, 'POKE', x + 8, y, 24, { align: 'left', fill: '#fff', lw: 7 }) + 34; }
+  if (PT.aim || (ask && !room)) { const w = K.keycap(c, 'E', x + 18, y, 38); x += w + 6; x += txt(c, PT.aim && !/^p_/.test(PT.aim.id) ? 'POKE' : 'SAY HI', x + 8, y, 24, { align: 'left', fill: '#fff', lw: 7 }) + 34; } // no aim: E walks to the friend with a question
   const w = K.keycap(c, 'Q', x + 18, y, 38); txt(c, room ? 'STREET' : 'ROOM', x + w + 14, y, 24, { align: 'left', fill: '#fff', lw: 7 });
 }
 /** The fork: where the mouse is while it is in use, else a crosshair in the middle that snaps round what E would poke. */

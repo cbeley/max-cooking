@@ -78,8 +78,14 @@ function act() {
   if (hop || K.wiping()) return; idle = 0;
   if (me.auto) { if (me.auto.why) return zip(); me.auto = null; } // running to a plate or a person: get there now. Just walking to a spot: ENTER still means the next shift (MAX-152)
   const p = Wk.standing(me); if (p) return enter(p);
-  const f = crowd.find((q) => q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80); if (f && f.fn) return talk(f);
-  goNext();
+  goNext(); // ENTER always leads to the next shift, whoever is about (MAX-168); saying hi is E
+}
+/** E: say hi to whoever is next to you; else walk over to the friend with a question; else the same as ENTER. */
+function chat() {
+  if (hop || K.wiping()) return; idle = 0;
+  const f = crowd.find((q) => !q.stroller && (q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80)); if (f) { me.auto = null; return talk(f); }
+  const ask = crowd.find((q) => q.block); if (ask) { goPerson(ask); sfx('whoosh'); return; }
+  act();
 }
 function talk(p) {
   idle = 0; me.vx = me.vy = 0; if (p.fn) { sfx('ui_ok'); p.fn(); return; } sfx('bump');
@@ -98,7 +104,8 @@ KEYS_OF.map = (code) => {
   if (!me) return false;
   const hook = MAX.overworld.keyHook; if (hook && hook(code)) return true; // a renderer may read keys first (PAPER TOWN, MAX-153: poke, map, rooms)
   if (NAV.has(code)) { idle = 0; return true; } // walking reads the held keys every frame
-  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space' || code === 'KeyE') { act(); return true; }
+  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { act(); return true; }
+  if (code === 'KeyE') { chat(); return true; }
   if (code === 'Tab') { K.go('board'); return true; }
   return false;
 };
@@ -135,7 +142,7 @@ function follow(dt) {
 // ================= THE SCREEN =================
 // The model: everything a renderer needs to show the street and everything it may do. Read-only state through getters; actions are functions.
 const model = { get me() { return me; }, get hop() { return hop; }, get nope() { return nope; }, get crowd() { return crowd; }, get sign() { return sign; }, puffs, buddy, IDLE,
-  next, open, label, two, go, goStop, goPerson, goNext, act, enter, talk };
+  next, open, label, two, go, goStop, goPerson, goNext, act, chat, enter, talk };
 SCREENS.map = (c) => {
   place(); const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; if (ui.age > 0.05) update(dt);
   (MAX.overworld.renderer || drawStreet)(c, model);

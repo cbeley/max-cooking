@@ -86,10 +86,11 @@ function shadow(c, id, x, y, z = 60) { c.save(); c.globalAlpha *= 0.35; dish(c, 
 
 /** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 export function prompt(c, model, t, x, y) {
-  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
+  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : 'GO TO ' + S.label(n.w, n.s);
   at(c, clamp(x, 130, 1300), y + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
     if (S.me.auto && S.me.auto.why) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; } // on a walk to a spot, ENTER still goes to the next shift
     const w = K.keycap(c, 'ENTER', -70, 0, 40); txt(c, s, -70 + w / 2 + 10, 0, 26, { align: 'left', fill: here || !p ? C.yellow : '#fff', lw: 7, max: 300 });
+    if (ask) { K.keycap(c, 'E', -70, 40, 32); txt(c, 'SAY HI', -46, 40, 22, { align: 'left', fill: '#fff', lw: 6, max: 200 }); } // a friend with a question: E, never ENTER (MAX-168)
   });
 }
 const hints = (c, t) => prompt(c, S, t, S.me.x, S.me.y - 128);
@@ -115,8 +116,7 @@ export function drawStreet(c, model) {
   const all = S.crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: S.me.y, f: () => drawMax(c, t) }], S.two() && S.buddy.x ? [{ y: S.buddy.y, f: () => drawBuddy(c, t) }] : [], sign).sort((a, b) => a.y - b.y);
   for (const p of S.crowd) hit('p_' + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S.goPerson(p) });
   for (const o of all) o.f();
-  const ask = S.crowd.find((q) => q.block); // somebody with a question stands in front of the next stop: the arrow points at her
-  if (!S.hop) { if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, ''); else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
+  if (!S.hop) helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); // always the next shift: a friend with a question stands beside it (MAX-168)
   if (!S.hop && !K.wiping()) hints(c, t);
   drawHud(c, model, hover);
 };

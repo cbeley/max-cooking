@@ -23,7 +23,7 @@ const face = (c, x, y, r, on) => at(c, x, y, on && !reduced() ? Math.sin(ui.t * 
 // ---- The dare --------------------------------------------------------------------------------------------------
 const due = () => !story.silent() && story.seen('0-1-post') && !story.seen('dare') && !story.seen('boss-0-in') && MAX.progress.stars(0, 2) === 0;
 story.mapFirst.push((d) => d.world === 0 && d.shift === 1 && !story.seen('dare') && !story.seen('boss-0-in') && MAX.progress.stars(0, 2) === 0); // MAX-120: clearing 1-2 leads to the map, where she waits
-// On FIVE STOVE STREET (MAX-126) she stands in the way to the first boss; walking into her (or ENTER, which walks there) is the dare.
+// On FIVE STOVE STREET (MAX-126) she stands beside the way to the first boss; walking into her, or E (MAX-168: ENTER always goes to the shift), is the dare.
 MAX.overworld.people.push(() => (due() ? Object.assign(MAX.overworld.inTheWay(), { id: 'dare', who: 'encora', mood: 'smug', block: true, badge: '!', say: 'Psst. A little dare, chef?', fn: () => { story.book().seen.dare = 1; MAX.save.commit(); K.go('dare', { say: 'ask' }); } }) : null));
 const toMap = () => K.go('map'), later = () => ui.show('dare', { say: 'later' });
 // Best of three: two good pulls put her under the table, two bad ones cost both yolks.

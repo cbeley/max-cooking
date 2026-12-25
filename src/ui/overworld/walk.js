@@ -63,7 +63,7 @@ export function step(me, dt, inp, people = []) {
   }
   me.x = clamp(me.x, BOX.x0, BOX.x1); me.y = clamp(me.y, BOX.y0, BOX.y1);
   for (const p of people) { // nobody walks through a friend: he is pushed out to the rim, and the first touch is a bump
-    if (me.auto && !p.block) continue; // the auto-walk slips past passers-by; only a friend with a question stands in the way
+    if (me.auto) continue; // the auto-walk slips past everybody: ENTER always gets to the shift (MAX-168)
     const dx = me.x - p.x, dy = (me.y - p.y) * 1.6, d = Math.hypot(dx, dy), r = p.r || 46;
     if (d < r) {
       const n = d || 1; me.x = p.x + (dx / n) * r; me.y = p.y + (dy / n) * (r / 1.6);
@@ -74,5 +74,7 @@ export function step(me, dt, inp, people = []) {
   return out;
 }
 
-/** Where a friend who asks for something (the dare, a mini-game) stands: on the lane right in front of the next stop, where every auto-walk turns. */
-export function inTheWay(next) { const p = stopAt(next.world, next.shift); return { x: p.x, y: LANE }; }
+/** Where a friend who asks for something (the dare, a mini-game) stands: beside the next stop, just below the lane, so she is seen on the
+ * way but never stands on the path or under the NEXT arrow (MAX-168: ENTER always goes to the shift; E says hi). */
+export const ASIDE = { dx: 150, y: LANE + 80 };
+export function inTheWay(next) { const p = stopAt(next.world, next.shift); return { x: p.x + (p.x > 1300 ? -ASIDE.dx : ASIDE.dx), y: ASIDE.y }; }
