@@ -67,7 +67,16 @@ describe.each(kitchens)('$name', ({ world, shift, endless, def }) => {
       { touch } = flood(lv.spawns[0]);
     for (const s of lv.stations) {
       if (s.type === 'crate') expect(need.has(s.ing), s.ing).toBe(true);
-      if (s.type !== 'belt' && s.type !== 'counter') expect(touch.has(s), `${s.type} at ${s.col},${s.row}`).toBe(true);
+      // Counters too: anything put or thrown on one must be fetchable (MAX-059). Only the dining nook is out of reach.
+      const known = ({ 'The Dividing Wall': ['3,7', '12,7'], 'The Horseshoe': ['6,5'] }[def.name] || []).includes(s.col + ',' + s.row); // MAX-160: still to fix
+      if (s.type !== 'belt' && s.type !== 'decor' && !known) expect(touch.has(s) || flood(lv.spawns[1]).touch.has(s), `${s.type} at ${s.col},${s.row}`).toBe(true);
+    }
+  });
+  test('the dining nook takes nothing: no hand, throw, fire or regular can leave food out of reach (MAX-059)', () => {
+    const S = MAX.sim, food = S.newFood('bun'), plate = S.newPlate();
+    for (const s of lv.stations.filter((q) => q.type === 'decor')) {
+      for (const it of [food, plate, { kind: 'ext' }]) expect(S.accepts(s, it), `${s.col},${s.row}`).toBeNull();
+      expect(S.canTake(s)).toBe(false);
     }
   });
   test('the menu belongs to this world; legendary dishes are for bosses; something can be ordered from the start', () => {
@@ -110,4 +119,19 @@ describe.each(kitchens)('$name', ({ world, shift, endless, def }) => {
 test('every gimmick has a world and bosses are the last shift of every world', () => {
   expect(WORLDS.map((w) => w.gimmick)).toEqual([null, 'conveyor', 'flare', 'quake', 'lowgrav']);
   for (const w of LEVELS) w.forEach((l, i) => expect(!!l.boss).toBe(i === w.length - 1));
+});
+
+describe('1-1 dining nook (MAX-059)', () => {
+  test.each([1, 3, 6, 9, 12, 14])('a throw into the nook from column %i comes back to floor the chef can reach', async (col) => {
+    const { openKitchen } = await import('../helpers/kitchen.mjs');
+    const k = openKitchen({ shift: 0 }), { S, g } = k, x = S.OX + col * S.T + 40, y = S.OY + 4 * S.T + 40;
+    S.launch(S.newFood('bun'), x, y, x + 10, S.OY + 7 * S.T + 30, k.chef, null);
+    k.run(3);
+    const l = g.items.find((q) => q.item.ing === 'bun');
+    expect(l, 'the bun is still loose on the floor').toBeTruthy();
+    expect(l.fly).toBeFalsy();
+    expect(S.isSolid(Math.floor((l.x - S.OX) / S.T), Math.floor((l.y - S.OY) / S.T)), `${Math.round(l.x)},${Math.round(l.y)}`).toBe(false);
+    expect(l.y).toBeLessThan(S.OY + 5 * S.T);
+    k.close();
+  });
 });

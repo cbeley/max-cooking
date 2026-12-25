@@ -143,6 +143,44 @@
     if (b) for (const o of g.customers) if (o.boss) bubble(c, o, o.x, 196, MAX.RECIPES[o.recipe].legendary ? 52 : 45);
   }
 
+  // ---- Dining nook (MAX-059) -------------------------------------------------------------------------------------------------------
+  // 'x' tiles under a kitchen are a row of booths. Everyone you serve sits down there to finish their dish, so the room fills as you cook.
+  const seated = [], sitC = {};
+  MAX.on('shiftstart', () => (seated.length = 0));
+  function nook(g) {
+    const lv = g.level; if (!lv) return null; if (lv._nook !== undefined) return lv._nook;
+    const ds = g.stations.filter((s) => s.type === 'decor'); if (!ds.length) return (lv._nook = null);
+    const r0 = Math.min(...ds.map((s) => s.row)), r1 = Math.max(...ds.map((s) => s.row)), c0 = Math.min(...ds.map((s) => s.col)), c1 = Math.max(...ds.map((s) => s.col));
+    const x0 = S.OX + c0 * S.T, x1 = S.OX + (c1 + 1) * S.T, y0 = S.OY + r0 * S.T, y1 = S.OY + (r1 + 1) * S.T, n = Math.max(1, Math.floor((x1 - x0 - 120) / 230)), step = (x1 - x0 - 120) / n;
+    const sets = [], seats = []; for (let i = 0; i < n; i++) { const x = x0 + 60 + step * (i + 0.5); sets.push(x); seats.push(x - 30, x + 30); }
+    return (lv._nook = { x0, x1, y0, y1, sets, seats });
+  }
+  MAX.on('serve', (d) => {
+    const g = MAX.game; if (!d || d.boss || !g || !g.level) return; const n = nook(g), o = g.customers.find((q) => q.uid === d.uid); if (!n || !o) return;
+    for (let i = seated.length - 1; i >= 0; i--) if (seated[i].t0 != null && now > seated[i].t0 + seated[i].life) seated.splice(i, 1);
+    const busy = new Set(seated.map((q) => q.seat)), free = n.seats.map((_, i) => i).filter((i) => !busy.has(i)); if (!free.length) return; // full house
+    seated.push({ uid: d.uid, seat: free[(d.uid * 7) % free.length], type: o.type, recipe: d.recipe, q: d.q, t0: null, life: 28 + (d.uid % 7) * 2 }); // sits once done at the pass
+  });
+  function drawNook(c, g) {
+    const n = nook(g); if (!n) return; for (const q of seated) if (q.t0 == null && !g.customers.some((o) => o.uid === q.uid && (o.state === 'eat' || o.state === 'wait'))) q.t0 = now; // never in two places at once
+    const A = MAX.art, w = n.x1 - n.x0, h = n.y1 - n.y0, by = n.y0 + 58; // the tutorial bar covers the strip's lower half
+    c.fillStyle = 'rgba(43,16,48,.16)'; c.fillRect(n.x0, n.y0, w, h);
+    const sh = c.createLinearGradient(0, n.y0, 0, n.y0 + 34); sh.addColorStop(0, 'rgba(43,16,48,.35)'); sh.addColorStop(1, 'rgba(43,16,48,0)'); c.fillStyle = sh; c.fillRect(n.x0, n.y0, w, 34);
+    if (MAX.drawProp) { c.save(); c.translate(n.x0 + 40, n.y0 + 74); c.scale(0.8, 0.8); MAX.drawProp(c, 'plant', '#e5383b'); c.restore(); c.save(); c.translate(n.x1 - 40, n.y0 + 74); c.scale(0.8, 0.8); MAX.drawProp(c, 'plant', '#1fb8b0'); c.restore(); }
+    n.sets.forEach((x, i) => {
+      if (MAX.drawProp) { c.save(); c.translate(x, by); c.scale(1, 0.8); MAX.drawProp(c, 'booth', i % 2 ? '#e5383b' : '#1fb8b0'); c.restore(); }
+      for (const q of seated) { // the diners at this table, on their own seat
+        if (n.seats[q.seat] == null || Math.abs(n.seats[q.seat] - x) > 40) continue; const a = q.t0 == null ? -1 : now - q.t0; if (a < 0 || a > q.life) continue;
+        const pop = a < 0.35 ? backOut(a / 0.35) : a > q.life - 0.4 ? clamp((q.life - a) / 0.4, 0, 1) : 1; c.save(); c.translate(n.seats[q.seat], by + 20 - Math.abs(Math.sin(now * 3 + q.seat)) * 3); c.scale(0.7 * pop, 0.7 * pop);
+        sitC.t = now + q.seat; sitC.mood = 1; sitC.eat = Math.sin(now * 5 + q.seat) > 0.2 ? 1 : 0; sitC.angry = false; MAX.drawCustomer(c, q.type, sitC); c.restore();
+      }
+      A.rr(c, x - 74, by + 2, 148, 20, 9, '#fff6e6', 4);
+      for (const q of seated) { if (n.seats[q.seat] == null || Math.abs(n.seats[q.seat] - x) > 40) continue; const a = q.t0 == null ? -1 : now - q.t0; if (a < 0 || a > q.life) continue;
+        const left = 1 - clamp(a / (q.life - 1.5), 0, 0.85); c.save(); c.translate(n.seats[q.seat], by + 8); MAX.drawDish(c, q.recipe, 36 * left); c.restore();
+        const hp = (a * 0.6 + q.seat * 0.37) % 2; if (hp < 1) { c.globalAlpha = Math.sin(hp * Math.PI); txt(c, q.q === 'max' ? '♥♥' : '♥', n.seats[q.seat] + 22, by - 44 - hp * 22, 20, '#ff5a8a'); c.globalAlpha = 1; } }
+    });
+  }
+
   // ---- Hazards ------------------------------------------------------------------------------------------------------------
   const THING = {
     slam(c) { const A = MAX.art; A.rr(c, -9, -190, 18, 110, 8, '#dfe6ee', 4); A.poly(c, [[-34, -84], [34, -84], [26, -52], [-26, -52]], '#dfe6ee', 4); for (let i = -1; i <= 1; i++) A.rr(c, i * 25 - 7, -60, 14, 58, 6, '#f4f8fc', 4); },
@@ -210,9 +248,10 @@
     if (MAX.fx && MAX.fx.drawUnder) MAX.fx.drawUnder(c);
     for (const h of g.hazards) hazardFloor(c, g, h);
     drawDining(c, g);
-    order.length = 0; for (const s of g.stations) if (s.type !== 'belt') { s._y = s.y + 14; order.push(s); } for (const h of g.chefs) { h._y = h.y; order.push(h); } for (const l of g.items) { l._y = l.y + l.z * 0.8; order.push(l); }
+    order.length = 0; for (const s of g.stations) if (s.type !== 'belt' && s.type !== 'decor') { s._y = s.y + 14; order.push(s); } for (const h of g.chefs) { h._y = h.y; order.push(h); } for (const l of g.items) { l._y = l.y + l.z * 0.8; order.push(l); }
     order.sort((a, b) => a._y - b._y);
     for (const o of order) { if (o.type) drawStation(c, g, o); else if (o.prev) drawChef(c, g, o); else drawLoose(c, o); }
+    drawNook(c, g); // below the bottom counter, so in front of it; no chef or loose item can be down there
     for (const h of g.chefs) if (hidden(g, h)) { ghost = true; c.globalAlpha = 0.55; drawChef(c, g, h); c.globalAlpha = 1; ghost = false; } // never lose the player behind an appliance
     if (MAX.drawRegulars) { for (const o of g.customers) if (o.special || o.line || g.hush) MAX.drawRegulars.after(c, g, o); MAX.drawRegulars.hush(c, g); MAX.drawRegulars.phone(c, g); } // their pills and lines sit over the pass
     for (const h of g.hazards) hazardAir(c, g, h);

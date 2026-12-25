@@ -13,7 +13,7 @@ function check(name, w, s, endless) {
     const types = new Set([...touch].map((s) => s.type)), ings = new Set([...touch].filter((s) => s.type === 'crate').map((s) => s.ing));
     for (const t of ['plates', 'pass', 'trash', 'extinguisher', 'counter']) if (!types.has(t)) fail(name, `P${pi + 1} cannot reach ${t}`);
     for (const id of lv.recipes) { const rec = MAX.RECIPES[id]; if (!rec) { fail(name, 'unknown recipe ' + id); continue; } for (const p of rec.parts) { const [ing, ...steps] = p.split('.'); if (!ings.has(ing)) fail(name, `P${pi + 1}: ${id} needs ${ing}`); if (!MAX.INGREDIENTS[ing].states.includes(steps.join('.'))) fail(name, 'illegal state ' + p); for (const k of steps) { const t = k === 'chopped' ? 'board' : k; if (k !== 'raw' && !types.has(t)) fail(name, `P${pi + 1}: ${id} needs ${t}`); } } }
-    const idle = [...lv.stations].filter((s) => s.type !== 'belt' && s.type !== 'counter' && !touch.has(s)); if (idle.length && pi === 0) fail(name, 'unreachable: ' + idle.map((s) => s.type + (s.ing ? ':' + s.ing : '') + '@' + s.col + ',' + s.row));
+    const idle = [...lv.stations].filter((s) => s.type !== 'belt' && s.type !== 'counter' && s.type !== 'decor' && !touch.has(s)); if (idle.length && pi === 0) fail(name, 'unreachable: ' + idle.map((s) => s.type + (s.ing ? ':' + s.ing : '') + '@' + s.col + ',' + s.row));
   }
   const need = new Set(lv.recipes.flatMap((id) => MAX.RECIPES[id].parts.map((p) => p.split('.')[0]))); for (const s of lv.stations) if (s.type === 'crate' && !need.has(s.ing)) fail(name, 'useless crate ' + s.ing);
   const wId = lv.worldId; for (const id of lv.recipes) if (MAX.RECIPES[id] && (MAX.RECIPES[id].world !== wId || (MAX.RECIPES[id].legendary && !lv.boss))) fail(name, id + ' does not belong here');
