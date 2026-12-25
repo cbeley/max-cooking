@@ -94,3 +94,24 @@ export function doll(c, o, S) {
   c.restore();
   steam(c, f, -96, 24);
 }
+/** A diva gown (MAX-162): hugs to the knee (half-width wk at yk), then flares to a hem w1 wide at y1. slit: a slit on the right, showing a leg. */
+export function mermaid(c, y0, w0, yk, wk, y1, w1, col, colS, slit, skin) {
+  const pts = [[-w0, y0], [w0, y0], [w0 + 3, (y0 + yk) / 2], [wk, yk], [w1, y1 - 3], [w1 * 0.5, y1 + 1], [0, y1 - 1], [-w1 * 0.5, y1 + 1], [-w1, y1 - 3], [-wk, yk], [-w0 - 3, (y0 + yk) / 2]];
+  path(c, pts); ink(c, col, 4); if (colS) shadeIn(c, w0 * 0.4, colS, 0.55);
+  if (slit) { path(c, [[5, yk - 8], [9, yk - 8], [w1 * 0.55, y1], [3, y1]]); ink(c, skin, 0); line(c, [5, yk - 8, 3, y1 - 1], OUT, 2); line(c, [9, yk - 8, w1 * 0.55, y1 - 1], OUT, 2); }
+  path(c, pts); ink(c, null, 4); shine(c, -w0 * 0.6, (y0 + yk) / 2, 2.2, 8, 0.15, 0.5);
+}
+/** A goddess's aura (MAX-162): outlined four-point sparkles in her colours that twinkle in turn, and motes circling her. Draw first, behind. */
+export function aura(c, f, col, glow) {
+  const S = [[-38, -124, 1], [40, -108, 0.85], [-42, -66, 0.75], [42, -46, 0.95], [-28, -150, 0.7], [32, -146, 0.8], [-40, -24, 0.6], [24, -160, 0.5]];
+  c.save(); S.forEach(([x, y, k], i) => {
+    const tw = 0.6 + 0.4 * Math.sin(f.t * 3 + i * 1.7), r = 10 * k * tw, star = (rr2, fill) => { c.beginPath(); c.moveTo(x, y - rr2); c.quadraticCurveTo(x, y, x + rr2 * 0.75, y); c.quadraticCurveTo(x, y, x, y + rr2); c.quadraticCurveTo(x, y, x - rr2 * 0.75, y); c.quadraticCurveTo(x, y, x, y - rr2); c.fillStyle = fill; c.fill(); };
+    star(r + 2.5, OUT); star(r, i % 3 === 1 ? glow || col : col); dot(c, x, y, r * 0.22, '#fff');
+  });
+  for (let i = 0; i < 6; i++) { const a = f.t * 0.8 + i * 1.05, x = Math.cos(a) * 36, y = -84 + Math.sin(a) * 58; dot(c, x, y, 1.6, '#fff'); }
+  c.restore();
+}
+/** Strappy heels on bare legs, one knee turned in a little: a stage stance. */
+export function heels(c, P, shoe, y0 = -18) {
+  for (const d of [-1, 1]) { const x = d * 5 + (d > 0 ? -1.5 : 0); rr(c, x - 2.6, y0, 5.2, -y0 - 5, 2.4, P.skin, 2.6); path(c, [[x - 4, -5], [x + 5, -6], [x + 6, -2], [x - 3, -1.5]]); ink(c, shoe, 2.4); line(c, [x - 3, -2, x - 3.5, 1], OUT, 2.4); line(c, [x - 2, -8, x + 2.6, -8], shoe, 1.6); }
+}
