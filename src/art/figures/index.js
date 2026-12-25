@@ -2,4 +2,6 @@
 import './encora.js';
 import './minnie.js';
 import './colette.js';
+import './brenda.js';
+import './nonna.js';
 import './reuse.js'; // last: only for friends with no hand-drawn figure
