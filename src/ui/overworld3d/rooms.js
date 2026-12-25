@@ -27,9 +27,6 @@ export const SLOTS = [{ x: -420, y: -318 }, { x: -410, y: 330 }, { x: 330, y: -3
 /** Each kitchen's four props, by slot (drawn by roomart.js). The diner's case file stands right of its door; the other rooms put theirs left of it, at CASE_AT. */
 export const ROOM_PROPS = [['jukebox', 'plant', 'pie', 'casefile'], ['luckycat', 'lantern', 'ramen', 'umbrella'], ['cactus', 'pinata', 'chili', 'guitar'], ['vine', 'saucepot', 'cheese', 'nonna'], ['antenna', 'tinyrocket', 'spaceplant', 'helmet']];
 export const CASE_AT = { x: -250, y: 340 }; // by the street door, on the left (the diner's stands on the right): never in the way of the view
-/** Extra things that stand in the way, { x, y, r } (MAX-158: the Christmas tree, only in season; empty otherwise). */
-export const BLOCK = [];
-const SOLID = [FURN, BLOCK];
 
 export const heading = (yaw) => ({ x: Math.sin(yaw), y: -Math.cos(yaw) });
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -55,7 +52,7 @@ export function stepRoom(me, dt, dir) {
     me.vx += ((dir.x / l) * SPEED - me.vx) * k; me.vy += ((dir.y / l) * SPEED - me.vy) * k; if (!hand && Math.hypot(me.vx, me.vy) < 12) me.vx = me.vy = 0;
     me.x += me.vx * dt; me.y += me.vy * dt;
   }
-  for (const list of SOLID) for (const f of list) if (f.r) { const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy); if (d < f.r) { const n = d || 1; me.x = f.x + (dx / n) * f.r; me.y = f.y + (dy / n) * f.r; } }
+  for (const f of FURN) if (f.r) { const dx = me.x - f.x, dy = me.y - f.y, d = Math.hypot(dx, dy); if (d < f.r) { const n = d || 1; me.x = f.x + (dx / n) * f.r; me.y = f.y + (dy / n) * f.r; } }
   const atDoor = Math.abs(me.x - DOOR.x) < DOOR.w / 2 && me.y >= BOUND.y1 - 1;
   me.x = clamp(me.x, BOUND.x0, BOUND.x1); me.y = clamp(me.y, BOUND.y0, BOUND.y1);
   me.push = atDoor && dir.y > 0.3 ? me.push + dt : 0; if (me.push > 0.12) { me.push = 0; res.out = true; }

@@ -246,8 +246,8 @@ export function drawRoom(S, t, dt, personTex) {
   // MAX CHRISTMAS (MAX-158): a paper tree in every dining room, with its own topper and its own joke
   if (Xmas.on()) {
     const id = 'xtree', T = Xmas.TREE, a = grow(born, 0.46), J = Xmas.TREES[w];
-    target({ id, x: T.x, y: T.y, lift: 0, w: T.w * 0.8, h: T.h, name: 'THE TREE', words: J.words, sound: 'ui_ok', fn: (S2, me) => { if (!casePoke(me)) say(me, jokeOf(J.lines, next(me.id) - 1)); } });
-    shadow(T.x, T.y, 120); if (a > 0.01) Xmas.drawTree(w, t, a, isHot(id), wobble(id));
+    target({ id, x: T.x, y: T.y, lift: T.lift, w: T.w * 0.8, h: T.h, name: 'THE TREE', words: J.words, sound: 'ui_ok', fn: (S2, me) => { if (!casePoke(me)) say(me, jokeOf(J.lines, next(me.id) - 1)); } });
+    if (a > 0.01) Xmas.drawTree(w, t, a, isHot(id), wobble(id)); // on the pass
   }
   // the guests, and the friends who sit at this counter next shift
   for (const q of S.crowd) q.roomX = q.roomY = null;

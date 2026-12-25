@@ -6,7 +6,6 @@
 import * as G from './gl.js';
 import { ST, Q, cutTex, cut, facing } from './core.js';
 import { KX } from '../overworld/walk.js';
-import { BLOCK } from './rooms.js';
 import { season } from '../../core/season.js';
 import { santaHat } from '../xmas/hat.js';
 
@@ -39,7 +38,7 @@ export const ownHat = (who) => { const f = MAX.art && MAX.art.portrait && MAX.ar
 
 // ================= PAPER SNOWFLAKES =================
 // Die-cut paper flakes drifting down around you: a box of them follows the camera, so there is always snow near and far.
-const FLAKES = 64, SPAN = 1100, TOP = 470;
+const FLAKES = 48, SPAN = 1100, TOP = 470;
 const flakeTex = (v) => cutTex('xflake' + v, 48, 48, (g) => {
   g.translate(24, 24); g.lineCap = 'round'; const arms = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + v * 0.3, ex = Math.cos(a) * 19, ey = Math.sin(a) * 19; g.moveTo(0, 0); g.lineTo(ex, ey); for (const f of [0.45, 0.72]) { const bx = Math.cos(a) * 19 * f, by = Math.sin(a) * 19 * f, l = (v === 2 ? 8 : 6) * (1.1 - f); for (const s of [-1, 1]) { const b = a + s * 0.8; g.moveTo(bx, by); g.lineTo(bx + Math.cos(b) * l, by + Math.sin(b) * l); } } } g.stroke(); };
   arms(6.5, OUT); arms(3.4, '#fff'); g.beginPath(); g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU); ink(g, '#dff1ff', 2.5);
@@ -101,9 +100,10 @@ export function street(t, cx, cz, lite) {
 }
 
 // ================= A PAPER TREE IN EVERY DINING ROOM =================
-// It stands in the aisle between the booths and the middle table, left of the line of sight to the tickets (a triangle: its narrow top clears them).
-export const TREE = { x: -205, y: -70, w: 150, h: 230, r: 48 };
-season.watch((q) => { BLOCK.length = 0; if (q.on) BLOCK.push(TREE); }); // you walk round it, not through it
+// It stands on the pass, between the back corner's prop and the first ticket: nothing you poke is ever behind it, so it hides no culprit and no
+// ticket, and from the door it sits in the gap between them. Drawn 124 x 190 from a 150 x 230 picture (ART).
+export const TREE = { x: -356, y: -386, lift: 100, w: 124, h: 190 };
+const ART = { w: 150, h: 230 };
 /** Per room: the joke you get first, then the others in turn; the SFX words; the topper and what hangs on the branches. */
 export const TREES = [
   { lines: ['The star on top is a ketchup bottle. Do not squeeze the star.', 'A pickle hides in the branches. Find it: free fries.'], words: ['SQUIRT!', 'JINGLE!'] },
@@ -118,10 +118,10 @@ function tier(g, cx, y0, y1, half) { // one paper layer: a triangle with a zigza
 }
 function star(g, x, y, r, fill) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU - Math.PI / 2, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); ink(g, fill, 4); }
 const ball = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, TAU); ink(g, fill, 3); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, TAU); g.fill(); };
-/** The tree of room w, in a w x h box (bottom middle at 75, 230). */
+/** The tree of room w, in its 150 x 230 picture (bottom middle at 75, 230). */
 export function treeArt(w) {
   return (g) => {
-    const cx = 75, T = TREE.h;
+    const cx = 75, T = ART.h;
     // the trunk and the presents under it
     g.beginPath(); g.roundRect(cx - 11, T - 44, 22, 34, 4); ink(g, '#a0684a', 4);
     const gift = (x, y, ww, hh, fill, rib) => { g.beginPath(); g.roundRect(x, y, ww, hh, 4); ink(g, fill, 4); g.fillStyle = rib; g.fillRect(x + ww / 2 - 4, y + 2, 8, hh - 4); g.beginPath(); g.moveTo(x + ww / 2, y); g.quadraticCurveTo(x + ww / 2 - 14, y - 14, x + ww / 2 - 2, y - 2); g.moveTo(x + ww / 2, y); g.quadraticCurveTo(x + ww / 2 + 14, y - 14, x + ww / 2 + 2, y - 2); ink(g, null, 3); };
@@ -156,9 +156,9 @@ export function treeArt(w) {
 }
 function txt(g, s, x, y, size) { g.font = '900 ' + size + 'px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y); }
 /** The texture of room w's tree. */
-export const treeTex = (w) => cutTex('xtree' + w, TREE.w, TREE.h, treeArt(w));
+export const treeTex = (w) => cutTex('xtree' + w, ART.w, ART.h, treeArt(w));
 /** The tree in room w at strength a (pops up with the room). hot: under the fork; wob: the poke's shake. Orbital's floats. */
 export function drawTree(w, t, a, hot, wob) {
-  const k = a * (hot ? 1.06 : 1), bob = w === 4 && !reduced() ? 10 + Math.sin(t * 1.6) * 7 : 0;
-  cut(treeTex(w), TREE.x, TREE.y, TREE.w * k, TREE.h * k, { lift: bob, board: true, rz: wob + (hot && !reduced() ? Math.sin(t * 16) * 0.03 : 0), ry: facing(TREE.x, TREE.y) * 0.6 });
+  const k = a * (hot ? 1.06 : 1), bob = w === 4 && !reduced() ? 8 + Math.sin(t * 1.6) * 6 : 0;
+  cut(treeTex(w), TREE.x, TREE.y, TREE.w * k, TREE.h * k, { lift: TREE.lift + bob, board: true, rz: wob + (hot && !reduced() ? Math.sin(t * 16) * 0.03 : 0), ry: facing(TREE.x, TREE.y) * 0.6 });
 }

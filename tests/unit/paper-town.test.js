@@ -32,10 +32,6 @@ describe('a dining room', () => {
     const tb = Rm.FURN.find((f) => f.kind === 'table'), me = Object.assign(Rm.roomWalker(), { x: tb.x, y: tb.y + 200 });
     for (let t = 0; t < 3; t += DT) { Rm.stepRoom(me, DT, { x: 0, y: -1 }); expect(Math.hypot(me.x - tb.x, me.y - tb.y)).toBeGreaterThanOrEqual(tb.r - 0.01); }
   });
-  test('MAX CHRISTMAS: in season nobody walks through the tree; out of season nothing extra stands in the way (MAX-158)', () => {
-    expect(Rm.BLOCK).toEqual([]); const tree = { x: -205, y: -70, r: 48 }; Rm.BLOCK.push(tree);
-    try { const me = Object.assign(Rm.roomWalker(), { x: tree.x, y: tree.y + 200 }); for (let t = 0; t < 3; t += DT) { Rm.stepRoom(me, DT, { x: 0, y: -1 }); expect(Math.hypot(me.x - tree.x, me.y - tree.y)).toBeGreaterThanOrEqual(tree.r - 0.01); } } finally { Rm.BLOCK.length = 0; }
-  });
   test('pushing into the street door takes you out; walking along the front wall does not', () => {
     const me = Rm.roomWalker(); expect(walk(me, { x: 0, y: 1 }, 1)).toEqual({ out: true });
     const side = Object.assign(Rm.roomWalker(), { x: Rm.BOUND.x1 }); expect(walk(side, { x: 0, y: 1 }, 1)).toBe(null);
