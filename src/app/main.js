@@ -80,6 +80,7 @@ import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
 import '../ui/links.js'; // Settings: links to the making-of and promo pages, in a new tab (MAX-113)
+import '../ui/padsound.js'; // gamepad players: how to get sound, while the browser keeps it off (MAX-073)
 import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
