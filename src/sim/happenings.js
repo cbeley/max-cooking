@@ -12,7 +12,7 @@
   const rngOf = (seed) => { let s = (seed ^ 0x51ce7a3) >>> 0 || 13; return () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296); };
   const KINDS = ['bday', 'pigeon', 'samples'];
   const CHANCE = 0.6, GAP = 7, PIGEON = 14, SAMPLE = 6, BDAY_PAY = 0.5, PIGEON_METER = 0.05;
-  const TALK = { order: 0.35, happy: 0.2, max: 0.5, angry: 0.6 }; // how often a walk-in speaks up
+  const TALK = { order: 0.45, happy: 0.25, max: 0.5, angry: 0.6 }; // how often a walk-in speaks up
   let g = null;
   const W = () => MAX.WALKINS || {}, H = () => MAX.HAPPEN_LINES || {}, F = () => MAX.FLAVOR || {};
   const rnd = () => g.hap.rng(), pick = (a) => (a && a.length ? a[(rnd() * a.length) | 0] : '');

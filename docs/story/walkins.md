@@ -24,7 +24,7 @@ The sixteen everyday customers used to be silent. Now each has a name, a want an
 | frog | Lily Padsworth | hopping hot food | puns |
 | ghost | Boo-dith | the smell | cannot eat |
 
-How often: 35% of arrivals, 20% of good serves, 50% of MAX serves, 60% of walk-outs; never in the first 6 seconds, never two bubbles at once, at least 7 seconds apart. 30% of the time they use the old shared lists (`FLAVOR.orders`, `happy`, `max`, `angry`, `burnt`), which were written long ago and had never been shown in the game until now.
+How often: 45% of arrivals, 25% of good serves, 50% of MAX serves, 60% of walk-outs; never in the first 6 seconds, never two bubbles at once, at least 7 seconds apart. 30% of the time they use the old shared lists (`FLAVOR.orders`, `happy`, `max`, `angry`, `burnt`), which were written long ago and had never been shown in the game until now.
 
 ## Happenings
 At most one a shift, only in a shift without a TWIST! card, never on 1-1 or a boss. They only give. Words: `MAX.HAPPEN_LINES`. Rules: `src/sim/happenings.js`.
