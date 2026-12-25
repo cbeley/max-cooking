@@ -77,6 +77,18 @@ const EFFECT = {
       return (k.chef.x - x) / vx;
     },
   ],
+  skates: [
+    // MAX-064: Roller Skates hold their line. Run right on the Orbital Bistro's floaty floor, turn down: the sideways drift is shorter.
+    'down',
+    (open) => {
+      const k = open({ world: 4, shift: 0 });
+      k.standFree(300, 380);
+      k.walk(1, 0, 0.6);
+      const x = k.chef.x;
+      k.walk(0, 1, 0.5);
+      return k.chef.x - x;
+    },
+  ],
   stunTime: [
     'up',
     (open) => {

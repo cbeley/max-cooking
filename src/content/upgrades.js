@@ -52,7 +52,7 @@
   add('knifeshow', 'Knife Show', 'max', 'common', 2, 'knife', 'Finishing a chop adds 2% MAX meter.', (m) => p(m, 'chopMeter', 0.02));
 
   // SPEED: general kitchen horsepower.
-  add('skates', 'Roller Skates', 'speed', 'rare', 1, 'boot', 'Move 20% faster. Stopping is a little harder.', (m) => { x(m, 'speed', 1.2); x(m, 'grip', 0.85); });
+  add('skates', 'Roller Skates', 'speed', 'rare', 1, 'boot', 'Move 20% faster. Let go and you stop on the spot.', (m) => { x(m, 'speed', 1.2); p(m, 'skates', 1); }); // MAX-064: no slide; see sim.js stepChef
   add('sneakers', 'Sensible Clogs', 'speed', 'common', 2, 'boot', 'Move 10% faster with more grip.', (m) => { x(m, 'speed', 1.1); x(m, 'grip', 1.2); });
   add('rocket', 'Rocket Clogs', 'speed', 'common', 2, 'dash', 'Dash 20% harder, 30% more often.', (m) => { x(m, 'dashPower', 1.2); x(m, 'dashCd', 0.7); });
   add('bigknife', 'Comically Large Knife', 'speed', 'common', 2, 'knife', 'Chop 40% faster.', (m) => x(m, 'chopSpeed', 1.4));

@@ -367,6 +367,22 @@
     return false;
   }
 
+  /**
+   * MAX-064: Roller Skates must never make a player worse. They hold their line like a skater on an edge: the part of the glide that
+   * is not where you steer, and all of it when you let go or push back, brakes as hard as it takes to stop within the distance plain
+   * shoes would need in this kitchen (so the Orbital Bistro's float never grows). Letting go while facing a station in reach stops
+   * you on the spot. Pushing off is as in plain shoes; they just go 20% faster.
+   * Sets ch.vx/vy itself and returns true.
+   */
+  function skate(ch, im, ix, iy, top, grip, dt) {
+    if (im <= 0.2 && ch.target) { ch.vx = ch.vy = 0; return true; } // snap-stop by the station you face
+    const plain = 345 * MAX.chefK(ch, 'speed'), stop = (plain * plain) / (2 * 3900 * grip), brake = () => Math.max(3900 * grip, (top * top) / (2 * stop)) * dt; // so that even top speed stops within plain shoes' distance
+    const shed = (vx, vy) => { const v = hyp(vx, vy), b = brake(); return v <= b ? [0, 0] : [vx * (1 - b / v), vy * (1 - b / v)]; };
+    if (im <= 0.2) { [ch.vx, ch.vy] = shed(ch.vx, ch.vy); return true; }
+    const ux = ix / im, uy = iy / im, along = ch.vx * ux + ch.vy * uy, [lx, ly] = shed(ch.vx - along * ux, ch.vy - along * uy); // the sideways glide goes
+    const want = top * im, a = 3600 * grip * dt, nAlong = along < 0 ? Math.min(0, along + brake()) : along < want ? Math.min(want, along + a) : Math.max(want, along - brake());
+    ch.vx = lx + nAlong * ux; ch.vy = ly + nAlong * uy; return true;
+  }
   function stepChef(ch, inp, dt) {
     const m = g.mods, pv = ch.prev, orbit = g.worldId === 'orbit', pressGrab = inp.grab && !pv.grab, relGrab = !inp.grab && pv.grab, pressAct = inp.action && !pv.action, pressDash = inp.dash && !pv.dash, pressMax = inp.max && !pv.max;
     ch.chopT = Math.max(0, ch.chopT - dt * 7); ch.chopCd -= dt; ch.dashCd -= dt; ch.spray = 0; ch.chopping = false; ch.buf -= dt; ch.singe -= dt; ch.sad = Math.max(0, ch.sad - dt);
@@ -389,8 +405,10 @@
     const top = 345 * m.speed * MAX.chefK(ch, 'speed') * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1) * g.tw.speed; ch.slow = Math.max(0, (ch.slow || 0) - dt);
     if (ch.dashT > 0) { ch.dashT -= dt; const v = 880 * m.dashPower * (orbit ? 0.9 : 1); ch.vx = ch.dx * v; ch.vy = ch.dy * v; if (ch.dashT <= 0) { ch.vx = ch.dx * top * 1.15; ch.vy = ch.dy * top * 1.15; } }
     else {
-      const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1) * g.tw.grip, a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
-      if (d <= a) { ch.vx = tx; ch.vy = ty; } else { ch.vx += (dx / d) * a; ch.vy += (dy / d) * a; }
+      const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1) * g.tw.grip, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
+      const a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt;
+      if (m.skates && !stunned) skate(ch, im, ix, iy, top, grip, dt);
+      else if (d <= a) { ch.vx = tx; ch.vy = ty; } else { ch.vx += (dx / d) * a; ch.vy += (dy / d) * a; }
     }
     ch.dashing = ch.dashT > 0;
     let mx = ch.vx * dt, my = ch.vy * dt; const under = stationAt(ch.x, ch.y);
