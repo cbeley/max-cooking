@@ -136,7 +136,7 @@
       if (walking) c.rotate(Math.sin(o.walk) * 0.05); else if (lean) c.rotate(Math.sin(now * 14 + o.uid) * 0.05 * lean);
       c.scale(k, k);
       if (wait) { if (!arrive.has(o.uid)) { if (arrive.size > 80) arrive.clear(); arrive.set(o.uid, now); } const q0 = (now - arrive.get(o.uid)) / 0.5; if (q0 < 1) { const q = Math.sin(q0 * Math.PI * 3) * (1 - q0) * 0.17; c.scale(1 + q, 1 - q); } } // lands with a squash and a wobble
-      cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; if (!(MAX.drawTwists && MAX.drawTwists.customer(c, g, o, cu))) MAX.drawCustomer(c, o.type, cu); /* or a dog (MAX-044) */ c.restore();
+      cu.t = now + o.uid; cu.mood = o.mood; cu.eat = o.eat; cu.angry = o.state === 'angry' || o.patience < 0.2; if (!(MAX.drawTwists && MAX.drawTwists.customer(c, g, o, cu)) && !(MAX.guests && MAX.guests.figure(c, o, cu))) MAX.drawCustomer(c, o.type, cu); /* or a dog (MAX-044) */ c.restore();
       if (wait && o.recipe) bubble(c, o, o.x + BUB.bx, BUB.by, BUB.br, hot);
       else if (o.state === 'eat') { c.save(); c.translate(o.x + 4, 232); MAX.drawDish(c, o.recipe, 76 * (1 - clamp((o.eatT - 0.5) * 1.6, 0, 0.9))); c.restore(); txt(c, o.dishQ === 'max' ? '♥♥♥' : o.dishQ === 'perfect' ? '♥♥' : '♥', o.x + 70, 150 - o.eatT * 14, 30, '#ff5a8a'); }
     }

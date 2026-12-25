@@ -50,5 +50,7 @@
     if (!now || !now.word || ui.age < 1.6) return; const k = reduced() ? 1 : backOut(clamp((ui.age - 1.6) / 0.25, 0, 1)), s = '"' + SAY[now.word] + '"';
     at(c, 640, 570, 0.12, Math.max(0.01, 2.2 - 1.2 * k), () => { c.globalAlpha *= clamp((ui.age - 1.6) / 0.12, 0, 1); rr(c, -170, -62, 340, 124, 14, 'rgba(255,248,230,.92)', 8, C.red); txt(c, 'COLETTE PAN SAYS', 0, -30, 22, { fill: C.red, lw: 0, max: 300 }); txt(c, s, 0, 18, 50, { fill: C.red, lw: 0, max: 300 }); });
   });
-  MAX.guests = { get now() { return now; }, dishFor, SAY };
+  /** The guest in person (MAX-072): render.js asks before it draws a customer. True when it drew her full-body figure; Colette has none yet. */
+  const figure = (c, o, cu) => !!(now && o.uid === now.uid && MAX.drawFigure && MAX.drawFigure(c, now.g.who, cu));
+  MAX.guests = { get now() { return now; }, dishFor, SAY, figure };
 })();

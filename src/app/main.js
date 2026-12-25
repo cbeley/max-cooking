@@ -35,6 +35,7 @@ import '../art/cast/dennis/index.js';
 import '../art/cast/loin/index.js';
 import '../art/cast/mayor/index.js';
 import '../art/cast/saffron/index.js'; // Saffron Sparkle, the Tasteburst Judge (MAX-044)
+import '../art/figures/index.js'; // full-body Encora and Minnie Mum for the kitchen and the town (MAX-072)
 import '../art/courses/midnight/index.js'; // the Five Courses, the band (MAX-070)
 import '../art/courses/umami/index.js';
 import '../art/courses/hangry/index.js';
