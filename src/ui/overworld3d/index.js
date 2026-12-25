@@ -102,7 +102,7 @@ function plateTex(p, o) { // a plate seen from above: number, stars, a glow for 
 /** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. In MAX CHRISTMAS (MAX-164) he wears
  *  a Santa hat, and the picture is 24 units taller so the hat fits; slot.k is its height over the usual 160, for the quad. */
 function chefTex(slot, id, dir, walk, t) {
-  const xm = xmasOn(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id + (xm ? 'x' : '');
+  const xm = xmasOn(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id + (xm ? (MAX.season && MAX.season.newyear ? 'n' : 'x') : ''); // MAX NEW YEAR: a party hat is another cutout
   if (!slot.cv) slot.cv = document.createElement('canvas');
   if (frame !== slot.frame && t - (slot.t || -1) > 0.05) {
     const raw = slot.raw || (slot.raw = document.createElement('canvas')); raw.width = 160 * Q; raw.height = H * Q; const g = raw.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, H);

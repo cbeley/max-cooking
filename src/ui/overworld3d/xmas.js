@@ -16,7 +16,7 @@ const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
 
 // ================= SANTA HATS ON THE STANDEES =================
 /** A texture key, with the season in it, so a hatted standee never shares a texture with a bare one. Unchanged with the season off. */
-export const key = (k) => (season.on ? k + '/xmas' : k);
+export const key = (k) => (season.on ? k + (season.newyear ? '/ny' : '/xmas') : k); // MAX NEW YEAR: party hats are another texture
 /**
  * A Santa hat on top of whatever was just drawn into this texture canvas (a guest, a stroller, a mystery friend): it finds the top of the
  * silhouette and the head's width just below it, and sits the hat there. Once per texture. g: the canvas's context, scaled by Q (core.canvas).
@@ -43,6 +43,23 @@ const flakeTex = (v) => cutTex('xflake' + v, 48, 48, (g) => {
   g.translate(24, 24); g.lineCap = 'round'; const arms = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + v * 0.3, ex = Math.cos(a) * 19, ey = Math.sin(a) * 19; g.moveTo(0, 0); g.lineTo(ex, ey); for (const f of [0.45, 0.72]) { const bx = Math.cos(a) * 19 * f, by = Math.sin(a) * 19 * f, l = (v === 2 ? 8 : 6) * (1.1 - f); for (const s of [-1, 1]) { const b = a + s * 0.8; g.moveTo(bx, by); g.lineTo(bx + Math.cos(b) * l, by + Math.sin(b) * l); } } } g.stroke(); };
   arms(6.5, OUT); arms(3.4, '#fff'); g.beginPath(); g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU); ink(g, '#dff1ff', 2.5);
 });
+// MAX NEW YEAR (MAX-174): from 31 December the flakes are paper confetti, and paper fireworks burst high over the kitchens.
+const CONF = ['#ff3d9e', '#ffd23f', '#3fa8ff', '#3fd96b', '#ff8a1f', '#b07cff'];
+const confTex = (v) => cutTex('xconf' + v, 32, 32, (g) => { g.translate(16, 16); g.rotate(v * 0.7); g.beginPath(); if (v % 3 === 2) { for (let k = 0; k < 10; k++) { const q = (k / 10) * TAU - Math.PI / 2, r = k % 2 ? 6 : 13; g.lineTo(Math.cos(q) * r, Math.sin(q) * r); } g.closePath(); } else g.rect(-12, -6, 24, 12); ink(g, CONF[v], 3); });
+const burstTex = (v) => cutTex('xburst' + v, 128, 128, (g) => {
+  g.translate(64, 64); g.lineCap = 'round';
+  for (const [w, col] of [[11, OUT], [6, CONF[v]]]) { g.lineWidth = w; g.strokeStyle = col; g.beginPath(); for (let k = 0; k < 14; k++) { const q = (k / 14) * TAU; g.moveTo(Math.cos(q) * 24, Math.sin(q) * 24); g.lineTo(Math.cos(q) * 56, Math.sin(q) * 56); } g.stroke(); }
+  g.fillStyle = '#fff'; for (let k = 0; k < 14; k++) { const q = (k / 14) * TAU; g.beginPath(); g.arc(Math.cos(q) * 56, Math.sin(q) * 56, 4, 0, TAU); g.fill(); }
+});
+const BURSTS = 4, CYCLE = 2.4;
+function fireworks(t, cx) {
+  const tt = reduced() ? 0.9 : t;
+  for (let i = 0; i < BURSTS; i++) {
+    const u = tt + i * (CYCLE / BURSTS), n = Math.floor(u / CYCLE), f = (u % CYCLE) / CYCLE; if (f > 0.8) continue; // a short dark gap between bursts
+    const k = f / 0.8, s = 120 + 260 * Math.sqrt(k), x = cx - 900 + hash(n * 4 + i, 1) * 1800, z = -260 - hash(n * 4 + i, 2) * 300, lift = 560 + hash(n * 4 + i, 3) * 260 - k * 40;
+    cut(burstTex((n + i) % CONF.length), x, z, s * (1 - k * 0.15), s * (1 - k * 0.15), { lift, rz: n + i, cut: 0.3 });
+  }
+}
 /** The snow, in a box centred on (cx, cz) (a little ahead of the camera, so that no flake is wasted behind it). lite: half as many. */
 function snow(t, cx, cz, lite) {
   const n = lite ? FLAKES / 2 : FLAKES, tt = reduced() ? 0 : t;
@@ -50,6 +67,7 @@ function snow(t, cx, cz, lite) {
     const v = i % 3, sp = 34 + hash(i, 1) * 30, ph = hash(i, 2) * TAU, sz = 20 + hash(i, 3) * 16;
     const y = TOP - ((hash(i, 4) * TOP + tt * sp) % TOP), dx = hash(i, 5) * SPAN + Math.sin(tt * (0.5 + hash(i, 6)) + ph) * 30 + tt * 8, dz = hash(i, 7) * SPAN;
     const x = cx + ((((dx - cx) % SPAN) + SPAN) % SPAN) - SPAN / 2, z = cz + ((((dz - cz) % SPAN) + SPAN) % SPAN) - SPAN / 2;
+    if (season.newyear) { cut(confTex(i % CONF.length), x, z, sz * 0.7, sz * 0.7, { lift: y, sx: reduced() ? 1 : Math.cos(tt * (2.4 + hash(i, 8) * 2) + ph), rz: tt * (hash(i, 9) - 0.5) * 4 + ph, cut: 0.3 }); continue; }
     cut(flakeTex(v), x, z, sz, sz, { lift: y, sx: reduced() ? 1 : Math.cos(tt * (1.2 + hash(i, 8) * 1.6) + ph), rz: tt * (hash(i, 9) - 0.5) * 2 + ph, cut: 0.3 });
   }
 }
@@ -102,6 +120,7 @@ export function street(t, cx, cz, lite) {
   const k = reduced() ? 0 : Math.sin(t * 3.1), a = 0.78 + 0.22 * k, b = 0.78 - 0.22 * k; TW_A[0] = TW_A[1] = TW_A[2] = a; TW_B[0] = TW_B[1] = TW_B[2] = b;
   G.draw(R.g, L.a, IDENT, { lit: 0, tint: TW_A }); G.draw(R.g, L.b, IDENT, { lit: 0, tint: TW_B });
   snow(t, cx, cz, lite);
+  if (season.newyear) fireworks(t, cx);
 }
 
 // ================= A PAPER TREE IN EVERY DINING ROOM =================

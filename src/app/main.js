@@ -59,6 +59,7 @@ import '../sim/regulars.js';
 import '../sim/events.js';
 import '../sim/judge.js'; // the Tasteburst Judge (MAX-044), before twists.js which steps her
 import '../sim/twists.js'; // TWIST! cards (MAX-044)
+import '../sim/countdown.js'; // MAX NEW YEAR: the COUNTDOWN SHIFT (MAX-174)
 import '../sim/happenings.js'; // walk-in chatter and happenings (MAX-029), after twists.js
 import '../sim/plot.js'; // the branching story's rules (MAX-123)
 import '../sim/boss.js';
@@ -67,6 +68,7 @@ import '../render/regulars.js';
 import '../render/twists.js'; // TWIST! cards (MAX-044)
 import '../render/judge.js'; // the Tasteburst Judge (MAX-044)
 import '../render/happenings.js'; // walk-in bubbles, the birthday hat, the Pigeon Inspector (MAX-029)
+import '../render/countdown.js'; // MAX NEW YEAR: the crowd counts down, fireworks for the midnight dish (MAX-174)
 import '../render/fx.js';
 import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';

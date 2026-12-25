@@ -704,7 +704,7 @@ const xmas = () => xmasTitle || (xmasTitle = Object.assign({}, S.title, { parts:
   { d: 'tamb', lo: .2, v: 1.1, on: { I: '................|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.', B: 'x...x...x...x...', '*': 'X.x.x.x.X.x.x.x.' } },
   { i: 'bell', lo: .2, v: .5, on: { C: '4b5 4b5 8b5|4b5 4b5 8b5|16.|16.|4b5 4b5 8b5|4b5 4b5 8b5|16.|16.', '*': null } },
 ]) }));
-const seasonal = (name) => name === 'title' && !!(MAX.season && MAX.season.on);
+const seasonal = (name) => name === 'title' && !!(MAX.season && MAX.season.on && !MAX.season.newyear); // MAX NEW YEAR (MAX-174): the sleigh bells rest from 31 December
 const songFor = (name, o) => name === 'boss' ? bossSong(typeof (o && o.world) === 'number' ? WORLDS[o.world] : (o && o.world) || 'inferno') : seasonal(name) ? xmas() : S[name];
 
 const FILL = {

@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-25 evening: Integrator stopped at RED. Released this tank: MAX-081 part 2, MAX-160/098, MAX-169, MAX-156/080, MAX-170/171/172, MAX-174 (MAX NEW YEAR is live before Dec 31). P0s in flight with workers: MAX-178 PAPER TOWN scale/city/2D map, MAX-179 finale + credits, MAX-180 concert ding. Integrator queue after the reset (~12:48), in order: MAX-175 story-branches-wave2 248fe2f; MAX-177 goddess-hearts 43d08e6 (contains MAX-175, save v7: check SAVES.md); MAX-173 TASTE TRIAL after its fix note; re-run tools/media.mjs for town.webp; MAX-182 README section on the agent studio (between merge gates).
 - 2026-12-25: Integrator stopped at RED. Released since AMBER: MAX-159/161/162 figures stack, MAX-135 media, MAX-029 trophies (save v6), MAX-076/166 touch, MAX-167/168 open town with MAX-164/163 Christmas street. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Integrator stopped at RED after MAX-167/168/164/163 (open PAPER TOWN, 2D Christmas street). Next in the queue: item 8 (mx103-102-perf), then 5c max-160-098, 5d mx-playtest, 5e max-156-080, 5f max-170-new-player.
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
@@ -36,9 +37,11 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   5c. DONE: MAX-160 + MAX-098 reachable counters and boss balance shipped.
   5d. DONE: MAX-169 continue pill shipped.
   5e. DONE: MAX-156 + MAX-080 bot brakes on slippery floors, MAX.bossFit shipped.
-  5g. newyear-max-countdown 72c11a6 (MAX-174 MAX NEW YEAR; must be live before Dec 31; check ?newyear=1 and ?xmas=1 on the title)
+  5g. DONE: MAX-174 MAX NEW YEAR shipped (title checked with ?newyear=1 and ?xmas=1).
   5h. story-branches-wave2 248fe2f (MAX-175, after MAX-174); MAX-173 TASTE TRIAL waits for its fix note
-  5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
+  5f. DONE: MAX-170/171/172 new-player polish shipped (quips and plain tags both kept).
+  5i. goddess-hearts 43d08e6 (MAX-177, contains MAX-175: merge MAX-175 first; save v7, check SAVES.md; file the nit: trophy toast overlaps LATER on the heart offer screen)
+  5j. re-run tools/media.mjs for docs/media/town.webp (new fonts and camera) and release
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
   7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).
   8. DONE: MAX-081 part 2 (ui cache cap) shipped; MAX-102/103 back to todo for a real Mac.

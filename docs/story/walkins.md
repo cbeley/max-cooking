@@ -38,7 +38,7 @@ Both walk-ins and happenings wake up with the TWIST! switch (`startShift({ twist
 One quip per draftable upgrade, in pink under its rules: `MAX.QUIPS`. The rules say what it does; the quip says how it feels. (`Roller Skates: Brakes included. Dignity sold separately.`)
 
 ## Trophies
-35 of them, on a shelf reached from the title (TROPHIES, beside the stars, once the story has begun). Words: `src/content/trophies.js`; rules and the shelf: `src/ui/trophies.js`. Saved as `trophies` (save version 6).
+36 of them (Midnight Dish joined with MAX NEW YEAR), on a shelf reached from the title (TROPHIES, beside the stars, once the story has begun). Words: `src/content/trophies.js`; rules and the shelf: `src/ui/trophies.js`. Saved as `trophies` (save version 6).
 - Every trophy shows its plain rule even before it is earned; the joke is the reward.
 - They celebrate the player, mistakes included: **Bread Head** (wear the Bread Hat of Shame): *Honestly? It suits you.*
 - Toasts wait until the shift is over. Nothing ever covers the cooking.

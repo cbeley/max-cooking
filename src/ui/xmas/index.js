@@ -3,12 +3,14 @@
 //   into the story's, two props for the stage, and a present on the title that opens one short holiday scene with Encora (skippable like any scene).
 // Nothing here touches the simulation: it draws, it talks, and it remembers that the present was opened in its own small localStorage entry.
 import { season } from '../../core/season.js';
-import { BARKS, SCENE, sceneLines } from '../../content/xmas.js';
+import { BARKS, SCENE, sceneLines, line } from '../../content/xmas.js';
+import * as NY from '../../content/newyear.js'; // MAX NEW YEAR (MAX-174): resolutions, the countdown scene
+import { fireworks } from './party.js';
 import { hatOn, santaHat } from './hat.js';
 import { back, front, bank } from './snow.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { OUT, C, at, txt, reduced } = K, art = MAX.art;
-const SEEN = 'max-cooking-xmas';
+const SEEN = 'max-cooking-xmas', SEEN_NY = 'max-cooking-newyear';
 
 // ---- Santa hats: every live portrait that knows where its head is gets one on top ----------------------------------------------------
 const wrapped = new Set();
@@ -31,13 +33,14 @@ hatFaces();
 
 // ---- Barks: the festive lines join the story's while the season is on, and leave when it is not ----------------------------------
 const added = [];
-function barks(on) {
+/** on: the season. ny: New Year days, when the resolutions take the festive lines' place (never both). */
+function barks(on, ny) {
   const B = MAX.STORY && MAX.STORY.barks; if (!B) return;
   for (const [list, s] of added.splice(0)) { const i = list.indexOf(s); if (i >= 0) list.splice(i, 1); }
-  if (!on) return;
-  for (const who of Object.keys(BARKS)) {
+  if (!on) return; const SET = ny ? NY.BARKS : BARKS;
+  for (const who of Object.keys(SET)) {
     if (!B[who]) continue; // only people who already talk in the kitchen
-    for (const ev of Object.keys(BARKS[who])) { const list = B[who][ev] || (B[who][ev] = []); for (const s of BARKS[who][ev]) if (!list.includes(s)) { list.push(s); added.push([list, s]); } }
+    for (const ev of Object.keys(SET[who])) { const list = B[who][ev] || (B[who][ev] = []); for (const s of SET[who][ev]) if (!list.includes(s)) { list.push(s); added.push([list, s]); } }
   }
 }
 
@@ -65,15 +68,27 @@ function props() {
 }
 props();
 
+/** A party popper (New Year's sticker): a striped cone with streamers bursting out of it. */
+function popper(c, t) {
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; c.rotate(-0.5);
+  for (let i = 0; i < 5; i++) { const q = -0.9 + i * 0.45, L = 120 + 20 * Math.sin(t * 6 + i); c.beginPath(); c.moveTo(0, -70); c.quadraticCurveTo(Math.cos(q - 1.57) * 60 + 30 * Math.sin(t * 5 + i), -70 - L * 0.5, Math.cos(q - 1.57) * L, -70 - Math.sin(-q + 1.57) * L); c.lineWidth = 16; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 8; c.strokeStyle = ['#ff3d9e', '#ffd23f', '#3fa8ff', '#3fd96b', '#ff8a1f'][i]; c.stroke(); }
+  c.beginPath(); c.moveTo(-60, -70); c.lineTo(60, -70); c.lineTo(0, 110); c.closePath(); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 9; c.strokeStyle = OUT; c.stroke();
+  c.save(); c.clip(); c.fillStyle = C.pink; for (let y = -60; y < 110; y += 44) c.fillRect(-70, y, 140, 18); c.restore();
+  c.beginPath(); c.moveTo(-60, -70); c.lineTo(60, -70); c.lineTo(0, 110); c.closePath(); c.stroke();
+  c.restore();
+}
+
 // ---- The holiday scene: a present on the title opens it; it wiggles until it has been opened once this season -------------------
 // It never starts by itself: whoever drives the title (players, tools, the attract mode) is never interrupted. ?xmas=again plays it on load, for a look.
-const seen = () => { try { return localStorage.getItem(SEEN) === season.key; } catch (e) { return false; } };
-const mark = () => { try { localStorage.setItem(SEEN, season.key); } catch (e) { /* private window: the present keeps wiggling, that is all */ } };
+const slot = () => (season.newyear ? SEEN_NY : SEEN); // the countdown scene is its own, so having opened the present does not hide it
+const seen = () => { try { return localStorage.getItem(slot()) === season.key; } catch (e) { return false; } };
+const mark = () => { try { localStorage.setItem(slot(), season.key); } catch (e) { /* private window: the present keeps wiggling, that is all */ } };
 let played = false;
 function due() { return season.on && season.again && !played && !MAX.headless && !ui.demo && !!MAX.vn && !MAX.vn.active && ui.screen === 'title' && !K.wiping() && ui.age > 1.1 && !(MAX.splash && MAX.splash.active); }
 function scene() {
   if (!MAX.vn || MAX.vn.active) return; played = true; mark();
-  K.go(null, null, () => MAX.vn.play(sceneLines(), { key: SCENE.key, bg: 'diner', tone: 'night', place: SCENE.place, title: SCENE.title, weather: (c) => back(c, reduced() ? 0 : ui.t, 0.9) }));
+  const S = season.newyear ? NY.SCENE : SCENE, L = season.newyear ? NY.SCENE.lines.map(line) : sceneLines();
+  K.go(null, null, () => MAX.vn.play(L, { key: S.key, bg: 'diner', tone: 'night', place: S.place, title: S.title, weather: (c) => back(c, reduced() ? 0 : ui.t, 0.9) }));
 }
 
 // ---- Snow ------------------------------------------------------------------------------------------------------------------------
@@ -90,12 +105,13 @@ function sticker(c, x, y) {
   at(c, x, y, -0.06 + Math.sin(t * 2) * 0.02 + s.f * 0.02, Math.max(0.01, K.backOut((ui.age - 0.6) / 0.4)) * (1 + K.beat() * 0.03 + s.f * 0.07 - s.p * 0.06), () => {
     c.beginPath(); c.roundRect(-128, -38, 340, 76, 38); c.fillStyle = OUT; c.fill(); c.beginPath(); c.roundRect(-124, -44, 332, 76, 34); c.fillStyle = on ? C.yellow : '#e8283c'; c.fill();
     c.lineWidth = 5; c.strokeStyle = on ? OUT : '#fff'; c.setLineDash([14, 11]); c.lineDashOffset = -t * 20; c.stroke(); c.setLineDash([]);
-    txt(c, 'MERRY MAX-MAS!', 52, -6, 36, { fill: on ? OUT : '#fff', lw: on ? 0 : 9, max: 270 });
-    at(c, -168, 8, wig - 0.12, 0.42, () => present(c, t, false));
-    at(c, 60, 54, 0.03, 1, () => txt(c, fresh ? 'A PRESENT! OPEN ME!' : 'OPEN IT AGAIN!', 0, 0, 22, { fill: C.yellow, lw: 7, max: 290 }));
+    const ny = season.newyear; // MAX NEW YEAR (MAX-174): the same sticker throws the party
+    txt(c, ny ? 'HAPPY MAX YEAR!' : 'MERRY MAX-MAS!', 52, -6, 36, { fill: on ? OUT : '#fff', lw: on ? 0 : 9, max: 270 });
+    if (ny) at(c, -168, 8, wig - 0.12, 0.42, () => popper(c, t)); else at(c, -168, 8, wig - 0.12, 0.42, () => present(c, t, false));
+    at(c, 60, 54, 0.03, 1, () => txt(c, ny ? (fresh ? 'COUNT US IN! PRESS ME!' : 'COUNT DOWN AGAIN!') : fresh ? 'A PRESENT! OPEN ME!' : 'OPEN IT AGAIN!', 0, 0, 22, { fill: C.yellow, lw: 7, max: 290 }));
   });
 }
 
 function update() { if (due()) scene(); }
-season.watch((s) => barks(s.on));
-MAX.xmas = { get on() { return season.on; }, snow, sticker, update, hatAll, scene, hat: santaHat, hatAt: (c, who, h, t) => hatOn(c, who, h, reduced() ? 0 : t || 0) };
+season.watch((s) => barks(s.on, s.newyear));
+MAX.xmas = { get on() { return season.on; }, get newyear() { return season.newyear; }, fireworks: (c, t, a, box) => { if (season.newyear) fireworks(c, reduced() ? 0 : t, a, box); }, snow, sticker, update, hatAll, scene, hat: santaHat, hatAt: (c, who, h, t) => hatOn(c, who, h, reduced() ? 0 : t || 0) };

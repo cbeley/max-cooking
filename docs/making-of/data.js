@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "745",
+   "value": "757",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "712",
+   "value": "721",
    "label": "story points done",
-   "small": "of 789 on the board"
+   "small": "of 813 on the board"
   },
   {
-   "value": "162",
+   "value": "166",
    "label": "issues closed",
-   "small": "15 still open"
+   "small": "17 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2853,
+   "cook": 2949,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 444,
-    "commits": 49,
-    "last": "Release: the continue line on a dark pill (MAX-169)",
+    "mins": 540,
+    "commits": 61,
+    "last": "Release: new-player polish (MAX-170, MAX-171, MAX-172)",
     "napAfter": null
    }
   ]

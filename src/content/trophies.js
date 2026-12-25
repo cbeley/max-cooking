@@ -46,6 +46,7 @@
     T('serve1000', 'Thousand Plate Club', 'plate', 'Serve 1,000 dishes in total.', 'The plates have started a support group.'),
     T('book10', 'Recipe Collector', 'book', 'Cook 10 different dishes.', 'Your cookbook is getting thick. Like gravy.'),
     T('book30', 'Every Single Recipe', 'book', 'Cook every dish in the game.', 'Your cookbook is just a picture of you now.'),
+    T('newyear', 'Midnight Dish', 'clock', "Serve a dish in a COUNTDOWN SHIFT's last 10 seconds.", 'Resolution for next year: exactly that, again.'), // MAX NEW YEAR (MAX-174)
     T('midnight', 'Midnight Snack', 'clock', 'Finish a shift between midnight and 4 am.', 'Should you not be asleep? We will not tell.'),
   ];
 })();
