@@ -142,4 +142,4 @@ figure('encora', (c, o) => {
   hairFront(c, apron);
   c.restore();
   steam(c, f, -96, 24);
-});
+}, { x: 0, y: -106, s: 0.18 });

@@ -71,4 +71,4 @@ figure('minnie', (c, o) => {
   else { curve(c, -4.5, 9, 0, 12, 4.5, 9, P.lip, 1.8); curve(c, -4.5, 9, -5.3, 8.6, -5.6, 7.8, P.lip, 1.2); curve(c, 4.5, 9, 5.3, 8.6, 5.6, 7.8, P.lip, 1.2); } // the smile. The same smile.
   if (stage === 2) { c.globalAlpha = 0.18; c.beginPath(); c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU); c.fillStyle = OUT; c.fill(); c.globalAlpha = 1; } // a shadow falls across the eyes
   c.restore();
-});
+}, { x: 0, y: -76, s: 0.15 });

@@ -5,7 +5,7 @@
 import * as G from './gl.js';
 import * as Wk from '../overworld/walk.js';
 import { kitchen, bubble, helpArrow, BASE } from '../overworld/art.js';
-import { drawHud, prompt, bust, crate, drawStreet } from '../overworld/street.js';
+import { drawHud, prompt, bust, crate, drawStreet, FIG_K, figMood } from '../overworld/street.js';
 import { PROPS, propArt, SKY, POKE } from './props.js';
 import { slowMeter } from './slow.js';
 import { ST, M, tex, cutTex, cut, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
@@ -104,8 +104,10 @@ function chefTex(slot, id, dir, walk, t) {
   }
   return slot.tex;
 }
-const personTex = (p) => cutTex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || ''), 240, 250, (g) => {
+const fig = (p) => !p.stroller && !p.shade && MAX.art.figure && MAX.art.figure[p.who]; // a full body when the cast has one (MAX-072), else a bust in a crate
+const personTex = (p) => cutTex(p.stroller ? 'walker/' + p.kind : (fig(p) ? 'fig/' : 'crate/') + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || ''), 240, 250, (g) => {
   g.translate(120, 242);
+  if (fig(p)) { g.scale(FIG_K, FIG_K); MAX.drawFigure(g, p.who, { t: 1.2, mood: figMood(p.mood), look: p.look, hat: true }); return; }
   if (p.stroller) { g.scale(0.9, 0.9); MAX.drawCustomer(g, p.kind, { t: 1.5, mood: 1, eat: 0, angry: false }); return; }
   if (p.shade) crate(g, () => { g.fillStyle = '#2b1030'; g.beginPath(); g.ellipse(0, -44, 30, 16, 0, 0, TAU); g.fill(); for (const x of [-11, 11]) { g.beginPath(); g.ellipse(x, -48, 6, 7, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); } });
   else crate(g, () => { g.save(); g.translate(0, -30); bust(g, p.who, p.mood || 'happy', p.look); g.restore(); });

@@ -31,10 +31,12 @@ export function steam(c, f, y, hw) {
   c.globalAlpha = 1;
 }
 const figs = (A.figure = A.figure || {});
-/** Register a figure. */
-export function figure(who, fn) { figs[who] = fn; A.figureIds = Object.keys(figs); }
+const heads = {};
+/** Register a figure. head: where its Santa hat goes in the season ({ x, y, s } for MAX.xmas.hatAt, in figure units). */
+export function figure(who, fn, head) { figs[who] = fn; heads[who] = head; A.figureIds = Object.keys(figs); }
+/** o.hat: wear the season's Santa hat, as the friends in the town do (only when MAX CHRISTMAS is on). */
 MAX.drawFigure = function (ctx, who, o) {
-  const f = figs[who]; if (!f) return false; ctx.save();
-  try { f(ctx, o || {}); } catch (e) { console.error('[art] figure/' + who, e); }
+  const f = figs[who]; if (!f) return false; ctx.save(); o = o || {};
+  try { f(ctx, o); const X = MAX.xmas, h = heads[who]; if (o.hat && h && X && X.on) X.hatAt(ctx, who, { x: h.x, y: h.y, s: h.s, a: 0 }, o.t || 0); } catch (e) { console.error('[art] figure/' + who, e); }
   ctx.restore(); return true;
 };
