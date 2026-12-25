@@ -354,4 +354,171 @@
       'REFRESH ACQUIRED!',
     ],
   };
+
+  // ================= THE WALK-INS (MAX-029) =================
+  // Everyday customers finally talk. One persona per customer drawing (MAX.art.customerIds), each with a want and a flaw.
+  // Shown now and then in a small bubble with their name (src/sim/happenings.js picks, src/render/happenings.js draws).
+  // order: arriving. happy: served well. angry: walking out. Every line at or under 60 characters, and funny with no meme known.
+  MAX.WALKINS = {
+    grandma: {
+      name: 'Nana Biscotti',
+      order: ['One plate. And eat something yourself, you look thin.', 'I brought a cardigan for your oven. It looked cold.', 'Take your time, dear. I have all day. I have no day.'],
+      happy: ['Better than mine. Tell anyone and I deny it.', 'This is going on my fridge. The plate too.'],
+      angry: ['I am not angry. I am going home to bake about it.'],
+    },
+    robot: {
+      name: 'Unit B-0B',
+      order: ['ORDERING. PLEASE CONFIRM YOU ARE NOT A ROBOT.', 'I HAVE NO MOUTH. I WOULD LIKE IT CRISPY.', 'SCANNING MENU... FEELINGS DETECTED.'],
+      happy: ['FLAVOUR LEVELS UNEXPECTED. REBOOTING WITH JOY.', 'SAVING THIS DAY TO MY FAVOURITES FOLDER.'],
+      angry: ['ERROR 404: LUNCH NOT FOUND.', 'LEAVING. BEEP. THAT WAS A RUDE BEEP.'],
+    },
+    alien: {
+      name: 'Zib, on a gap year',
+      order: ['Take me to your leader. After lunch.', 'On my planet this is a hat. I will eat it anyway.', 'I come in peace. And with a coupon.'],
+      happy: ['Five stars. I counted. I have six eyes.', 'Telling the mothership. They will want seconds.'],
+      angry: ['Earth: one star. Nice clouds, though.'],
+    },
+    punk: {
+      name: 'Spike, very polite',
+      order: ['Make it LOUD. Then quiet. I have a headache.', 'Smash the system. Not the plate. I like the plate.', 'No rules. Except no onions, please. Thank you.'],
+      happy: ['That slaps. Politely.', 'I am starting a band about this sandwich.'],
+      angry: ['I am leaving. Rebelliously. At a normal pace.'],
+    },
+    astronaut: {
+      name: 'Commander Crumb',
+      order: ['Six months of space paste. Please. Anything.', 'Ground control, lunch is a go.', 'One small bite for me. One giant bite also for me.'],
+      happy: ['Gravity is back and so is joy.', 'Mission complete. Requesting seconds.'],
+      angry: ['Aborting lunch. Returning to space paste.'],
+    },
+    knight: {
+      name: 'Sir Chompsalot',
+      order: ['I have slain a dragon. Cook it medium.', 'Thy finest dish, good chef! Is there a kids menu?', 'My quest: lunch. My weakness: also lunch.'],
+      happy: ['Huzzah! My armour no longer fits!', 'A feast worthy of a ballad. A short ballad.'],
+      angry: ['I bid thee farewell. Clank. Clank. Clank. Clank.'],
+    },
+    cat: {
+      name: 'Mr Whiskers, a customer',
+      order: ['The fish. Whatever you are cooking: the fish.', 'I knocked your menu off the counter. Ordering anyway.', 'I am not that cat. I just want lunch. And your chair.'],
+      happy: ['Purr. That is the whole review.', 'I am going to sit in the box it came in.'],
+      angry: ['I shall nap on your doormat in protest.'],
+    },
+    wizard: {
+      name: 'Merrilwyn the Fairly Wise',
+      order: ['I foresaw this order. Also a tummy ache.', 'Thirty years of magic and I still cannot boil an egg.', 'Abraca-dinner! Is that how it works? Please?'],
+      happy: ['Magic! And I would know.', 'I turned my frown into a newt. A happy newt.'],
+      angry: ['I curse thee... with mild hiccups.'],
+    },
+    critic: {
+      name: 'Mona Grumbleton',
+      order: ['I have tasted everything. Impress me. Or I write.', 'Water. Your best dish. And a pen that works.', 'I have a notebook and a nemesis. Let us see.'],
+      happy: ['Fine. FINE. It is wonderful. Do not quote me.', 'I am writing "good". I am underlining it twice.'],
+      angry: ['Zero stars. I will draw a sad one.'],
+    },
+    yeti: {
+      name: 'Big Steve',
+      order: ['Make it hot. Everything hot. I am always cold.', 'Large one, please. Everything is small to me.', 'I came all the way down the mountain for this.'],
+      happy: ['Warm inside, fuzzy outside. Perfect.', 'I am crying, but it froze. Happy ice.'],
+      angry: ['Back up the mountain. Nobody waits for me there either.'],
+    },
+    pirate: {
+      name: 'Captain Barnacle Bev',
+      order: ['Me treasure map led here. X marks the snack.', 'I will have the catch of the day. And the day.', 'Gold for food! Well. Chocolate coins. Same thing.'],
+      happy: ['Shiver me taste buds!', 'This be worth more than me ship. It is a small ship.'],
+      angry: ['Walk the plank! It is a small plank. In my bath.'],
+    },
+    vampire: {
+      name: 'Count Snackula',
+      order: ['No garlic. No sunlight. Everything else, please.', 'I have been hungry for three hundred years.', 'Make it rare. Like me at parties.'],
+      happy: ['Exquisite. I almost feel alive.', 'I will be back. Every night. Forever. Thank you.'],
+      angry: ['I shall brood about this. For centuries.'],
+    },
+    octopus: {
+      name: 'Inky Ingrid',
+      order: ['One of everything. I have eight hands to fill.', 'Do you do cutlery for eight?', 'Nothing from the sea, please. It feels weird.'],
+      happy: ['Eight thumbs up!', 'I am going to hug you with ALL of my arms.'],
+      angry: ['Leaving in a cloud of ink. Sorry about the floor.'],
+    },
+    cactus: {
+      name: 'Prickly Pete',
+      order: ['No hugs. Just lunch.', 'Water on the side. Lots. More. Even more.', 'I am from the desert. Everything here is a treat.'],
+      happy: ['I would hug you, but... look at me.', 'Best thing since rain.'],
+      angry: ['That is it. I am getting pointy.'],
+    },
+    frog: {
+      name: 'Lily Padsworth',
+      order: ['One plate, hopping hot.', 'No flies, please. I am trying new things.', 'Ribbit. That means hello. Also hurry.'],
+      happy: ['Toadally delicious!', 'I could croak with joy. Not literally.'],
+      angry: ['I am hopping off. Bye.'],
+    },
+    ghost: {
+      name: 'Boo-dith',
+      order: ['I cannot eat, but I LOVE the smell.', 'Table for one. A spooky one.', 'Cook it to death. I am kidding. I am the dead one.'],
+      happy: ['Boo-tiful. Simply boo-tiful.', 'Most alive I have felt in a hundred years.'],
+      angry: ['I will haunt your fridge. Lightly.'],
+    },
+  };
+
+  // ================= UPGRADE CARD JOKES (MAX-029) =================
+  // One quip per draftable upgrade, under the rules on its card. The rules say what it does; the quip says how it feels. At most 60 characters.
+  MAX.QUIPS = {
+    pyro: 'Your insurance does not cover this card.',
+    asbestos: 'Fashion: no. Function: very yes.',
+    backdraft: 'The fire brigade has you on speed dial.',
+    charcoal: 'Not burnt. Caramelised with confidence.',
+    sprinkler: 'They only go off if you sing. Do not sing.',
+    cannon: 'Your shoulder has its own highlight reel.',
+    trickster: 'Walking is for people without an audience.',
+    meteor: 'Scientists hate this one weird trick.',
+    stickyhands: 'Wash your hands. Then do not. Sticky is the point.',
+    thermo: 'She has been right about everything since 1962.',
+    slowlow: 'Good things come to those who wait. Ask the soup.',
+    michelin: 'Critics adore you. GOOD dishes cry quietly.',
+    zen: 'One parsley leaf, placed with intention. Ommm.',
+    edgelord: 'Fortune favours the slightly singed.',
+    nerves: 'Boss fights? You have survived Monday mornings.',
+    widemax: 'More MAX. That is the whole pitch.',
+    hothands: 'Do not touch the stove. Touch greatness.',
+    skyhigh: 'The ceiling was only ever a suggestion.',
+    insurance: 'Covers one oopsie. The small print just says "oops".',
+    snowball: 'It starts small. It ends as an avalanche of points.',
+    goodvibes: 'Smiles are contagious. Wash your hands anyway.',
+    overdrive: 'Three more seconds of yelling. You earned it.',
+    espresso: 'Your heartbeat now has a bass drop.',
+    preheat: 'Start every shift already believing in yourself.',
+    triple: 'Two was never enough. Three is plenty. Probably.',
+    knifeshow: 'Chop chop. Crowd goes wild. Chop.',
+    skates: 'Brakes included. Dignity sold separately.',
+    sneakers: 'Ugly? Yes. Comfy? Also yes. Squeaky? Very.',
+    rocket: 'Technically not allowed on the pavement.',
+    bigknife: 'Overcompensating? Yes. Efficient? Also yes.',
+    robochop: 'It is learning. It chopped a carrot. Then a dream.',
+    propane: 'Hotter pans. Shorter windows. Bigger feelings.',
+    bubbles: 'A watched pot never boils. This one does not care.',
+    inflation: 'Same burger. Bigger number. Economics!',
+    overtime: 'Fifteen more seconds. Paid in compliments.',
+    influencer: 'Your kitchen is trending. Nobody knows why.',
+    tipjar: 'The jar has eyes. Big, sad, hungry eyes.',
+    heavyfood: 'Bosses cannot resist the gravy. Nobody can.',
+  };
+
+  // ================= HAPPENINGS (MAX-029) =================
+  // Small surprises in a shift (src/sim/happenings.js). They only ever give. Words only here; at most 60 characters a line.
+  MAX.HAPPEN_LINES = {
+    bday: {
+      shout: ["IT'S SOMEBODY'S BIRTHDAY!", 'BIRTHDAY AT THE PASS!'],
+      ask: ["It's my birthday! I'm 40. Again.", "Birthday lunch! Make a wish for me. I'm busy.", "It's my birthday! No singing. Some singing. Sing.", 'Birthday! I told nobody. I am telling you.'],
+      served: ['BEST. BIRTHDAY. EVER.', 'I wished for this. Exactly this.', 'I am 40 and I have never been happier.'],
+      sing: ['HAPPY BIRTHDAY TO YOU!', 'HIP HIP... HOORAY!', 'MAKE A WISH!'],
+    },
+    pigeon: {
+      shout: ['THE PIGEON INSPECTOR IS HERE!', 'SURPRISE INSPECTION!'],
+      walk: ['Coo.', 'Coo coo. (Clipboard noises.)', 'Coo? (Is this up to code?)', 'Coo... (Mm. Interesting.)'],
+      ok: ['COO! (APPROVED)', 'COO! (FIVE STARS)', 'COO! (WRITING THAT DOWN)', 'COO COO! (DELIGHTFUL)'],
+      bye: ['Coo. (Inspection passed. Probably.)', 'Coo. (Same time next week.)'],
+    },
+    samples: {
+      shout: ['FREE SAMPLES!', 'SAMPLE TRAY AT THE PASS!'],
+      say: ['Ooh, a tiny cheese cube!', 'Is this... free? I live here now.', 'Tiny food! Tiny joy!', 'I took four. Nobody saw. You saw.', 'This toothpick has changed my life.'],
+    },
+  };
 })();
