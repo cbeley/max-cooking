@@ -26,7 +26,7 @@ function standee(m) {
   arts.set(key, cv); return cv;
 }
 /** The little pictures on the clue cards. */
-const ICON = {
+const PIC = {
   sneeze: (c) => { txt(c, 'ACHOO!', 0, 0, 22, { fill: '#fff', lw: 6, max: 90 }); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-30 + i * 15, 22 + (i % 2) * 6, 4, 0, TAU); c.fillStyle = '#9fe6ff'; c.fill(); } },
   sparkle: (c) => { c.fillStyle = '#fff3a0'; c.strokeStyle = OUT; c.lineWidth = 3; for (const [x, y, r] of [[-12, -4, 20], [18, 14, 11], [20, -20, 8]]) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, q = i % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); } },
   cloud: (c) => { c.fillStyle = '#e8343a'; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); for (const [x, y, r] of [[-18, 4, 16], [0, -8, 20], [20, 4, 15]]) c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); txt(c, '♪', 28, -22, 22, { fill: '#fff', lw: 5 }); },
@@ -184,7 +184,7 @@ function hand(c) {
     if (flying) return;
     at(c, x, y, (i - (n - 1) / 2) * 0.03, on ? 1.06 + s.f * 0.03 : 1 + s.f * 0.04, () => {
       rr(c, -W / 2 - 6, -76, W + 12, 152, 20, on ? C.yellow : OUT); rr(c, -W / 2, -70, W, 140, 16, '#fff6e0'); rr(c, -W / 2, -70, W, 42, 16, T.help && on ? C.pink : '#5a2bc4');
-      txt(c, cd.name, 0, -49, 20, { fill: '#fff', lw: 6, max: W - 20 }); at(c, 0, 14, 0, 1.2, () => (ICON[cd.icon] || ICON.record)(c));
+      txt(c, cd.name, 0, -49, 20, { fill: '#fff', lw: 6, max: W - 20 }); at(c, 0, 14, 0, 1.2, () => (PIC[cd.pic] || PIC.record)(c));
       if (T.st.found[i]) { c.beginPath(); c.arc(W / 2 - 18, -64, 17, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, '★', W / 2 - 18, -63, 20, { fill: OUT, lw: 0 }); }
     });
   });

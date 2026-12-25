@@ -7,7 +7,7 @@
 //   judge             who presides (a friend's id, drawn as her bust)
 //   cast              who stands round the ring: { id, art: 'prop' | 'cust', kind, name } (prop kinds from roomart.js PROP; cust: a
 //                     regular, kind = the index into the customer art)
-//   cards             the clue cards: { id, name, text, icon, clue } (clue: the casebook key that finds it, for the FOUND star)
+//   cards             the clue cards: { id, name, text, pic, clue } (clue: the casebook key that finds it, for the FOUND star)
 //   beats             3 to 5 rounds: { who (a cast id), claims: [{ s, lie }], hit: { call, line }, hint }. In s, *words* are the hot
 //                     phrase (drawn loud; every claim has one, so the hot phrase does not give the answer away). lie: the card id
 //                     that proves the claim wrong; a beat has at least one.
@@ -28,10 +28,10 @@ export const TRIALS = [
       { id: 'cust-2', art: 'cust', kind: 7, name: 'DANCING REGULAR' },
     ],
     cards: [
-      { id: 'sneeze', name: 'THE SNEEZE', icon: 'sneeze', clue: 'cust-1', text: 'A regular sneezes every time she walks past the jukebox.' },
-      { id: 'clean', name: 'SPOTLESS PIE CASE', icon: 'sparkle', clue: 'pie', text: 'Not one red speck on the pie case. Suspiciously clean.' },
-      { id: 'cloud', name: 'LITTLE RED CLOUD', icon: 'cloud', clue: 'cust-0', text: 'A little red cloud floated towards the loud box. Dancing.' },
-      { id: 'smoky', name: 'SMOKY SMELL', icon: 'smoke', clue: 'plant', text: 'Something smells smoky. Paprika-y. It comes from the MUSIC.' },
+      { id: 'sneeze', name: 'THE SNEEZE', pic: 'sneeze', clue: 'cust-1', text: 'A regular sneezes every time she walks past the jukebox.' },
+      { id: 'clean', name: 'SPOTLESS PIE CASE', pic: 'sparkle', clue: 'pie', text: 'Not one red speck on the pie case. Suspiciously clean.' },
+      { id: 'cloud', name: 'LITTLE RED CLOUD', pic: 'cloud', clue: 'cust-0', text: 'A little red cloud floated towards the loud box. Dancing.' },
+      { id: 'smoky', name: 'SMOKY SMELL', pic: 'smoke', clue: 'plant', text: 'Something smells smoky. Paprika-y. It comes from the MUSIC.' },
     ],
     beats: [
       { who: 'jukebox',
