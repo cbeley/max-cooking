@@ -126,7 +126,7 @@
       if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
-    update, draw, onPointer, onKey, go,
+    update, draw, onPointer, onKey, go, onPauseButton: (x, y) => onPauseButton(x, y),
   });
   let wipe = null, idle = 0, toasts = [], tickets = new Map(), shown = { score: 0, meter: 0, comboPop: 0, goalPop: 0, combo: 1 }, banner = null, bossLine = null, lost = [], goal = null, stamps = [];
   ui.back = [];
