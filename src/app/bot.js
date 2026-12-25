@@ -22,17 +22,26 @@
   });
   const brain = () => ({ idle: 0, full: 0, toss: 0, tossT: null, out: blank(), plan: null, think: 0, hold: 0, cool: 0, still: 0, lx: 0, ly: 0, wander: 0, wx: 0, wy: 0, dash: 0 });
 
-  /** First step of the shortest walk from chef to any tile beside the goal tile (or onto it, for floor items). */
+  /** First step of the shortest walk from chef to any tile beside the goal tile (or onto it, for floor items). path: the cells from that first step to the end. */
   function route(ch, gc, gr, onto, avoid) {
     const S = MAX.sim, C = S.COLS, R = S.ROWS, c0 = Math.max(0, Math.min(C - 1, Math.floor((ch.x - S.OX) / S.T))), r0 = Math.max(0, Math.min(R - 1, Math.floor((ch.y - S.OY) / S.T)));
     const goal = (c, r) => (onto ? c === gc && r === gr : Math.abs(c - gc) + Math.abs(r - gr) === 1), from = new Int16Array(C * R).fill(-1), q = [r0 * C + c0]; from[q[0]] = q[0];
     for (let i = 0; i < q.length; i++) {
       const c = q[i] % C, r = (q[i] / C) | 0;
-      if (goal(c, r)) { let n = q[i]; while (from[n] !== q[0] && n !== q[0]) n = from[n]; return { here: q[i] === q[0], c: n % C, r: (n / C) | 0, end: q[i], len: i }; }
+      if (goal(c, r)) { let n = q[i]; const path = [n]; while (from[n] !== q[0] && n !== q[0]) path.unshift((n = from[n])); return { here: q[i] === q[0], c: n % C, r: (n / C) | 0, end: q[i], len: i, path }; }
       for (const d of DIRS) { const a = c + d[0], b = r + d[1], k = b * C + a; if (a < 0 || b < 0 || a >= C || b >= R || from[k] >= 0 || k === avoid || S.isSolid(a, b)) continue; from[k] = q[i]; q.push(k); }
     }
     return null;
   }
+  /** Momentum (MAX-156). On a low-grip floor (the Orbital Bistro, SOMEBODY MOPPED) a chef at full speed slides most of a tile, so the bot
+   *  brakes ahead the way a person does. Returns dec, the braking the bot counts on (a little under what the floor gives), or 0 on a floor
+   *  that grips (footing 0.6 and up: every kitchen but the Orbital Bistro, and every grip upgrade only adds), where the bot walks as it always has. */
+  function slippery() {
+    if (bot.skill.momentum === false) return 0; // playtest --no-momentum: the old bot, for A/B
+    const grip = MAX.sim.footing(false); return grip < 0.6 ? 3600 * grip * 0.8 : 0;
+  }
+  /** Throttle (0..1) that leaves dist px to stop in, moving at v px/s towards it. */
+  const throttle = (dist, v, dec, top) => (v > 0 && v * v > 2 * dec * Math.max(0, dist) ? 0 : Math.min(1, Math.max(0.35, Math.sqrt(2 * dec * Math.max(0, dist)) / top)));
   /** Is x,y inside a hazard that is live or about to be? */
   function unsafe(g, x, y, pad) {
     for (const h of g.hazards || []) {
@@ -119,12 +128,27 @@
     const t = pl.st || pl.loose, tc = pl.st ? pl.st.col : Math.floor((t.x - S.OX) / S.T), tr = pl.st ? pl.st.row : Math.floor((t.y - S.OY) / S.T), onto = !!pl.loose, mate = g.chefs.find((c) => c.id < ch.id && /* only the higher id steps aside */ Math.hypot(c.x - ch.x, c.y - ch.y) < 170), block = mate ? Math.floor((mate.y - S.OY) / S.T) * S.COLS + Math.floor((mate.x - S.OX) / S.T) : -1, rt = (mate && route(ch, tc, tr, onto, block)) || route(ch, tc, tr, onto);
     if (!rt) { b.wander = 0.3; const a = g.rng() * 6.28; b.wx = Math.cos(a); b.wy = Math.sin(a); return o; }
     if (pl.act === 'action' && t.fire > 0 && Math.hypot(t.x - ch.x, t.y - ch.y) < 150) o.action = true; // flapping keeps the flames off
-    const face = () => { const dx = t.x - ch.x, dy = t.y - ch.y, l = Math.hypot(dx, dy) || 1; o.x = dx / l; o.y = dy / l; };
+    const dec = slippery(), top = 345 * g.mods.speed * MAX.chefK(ch, 'speed'), ahead = (v) => (v * Math.abs(v)) / (2 * dec); // ahead: where a slide at v ends
+    const face = () => {
+      const dx = t.x - ch.x, dy = t.y - ch.y, l = Math.hypot(dx, dy) || 1; o.x = dx / l; o.y = dy / l; if (!dec || !rt.here) return;
+      // Sliding along the counter: settle on this tile's middle first, still leaning towards the station, or the slide carries the chef past it.
+      const S = MAX.sim, side = Math.abs(dx) > Math.abs(dy), mid = side ? S.OY + (Math.floor((ch.y - S.OY) / S.T) + 0.5) * S.T : S.OX + (Math.floor((ch.x - S.OX) / S.T) + 0.5) * S.T;
+      const off = side ? mid - ch.y - ahead(ch.vy) : mid - ch.x - ahead(ch.vx); if (Math.abs(off) < 10) return;
+      const fix = Math.max(-1, Math.min(1, off / 14)), lean = 0.3 * Math.sign(side ? dx : dy); o.x = side ? lean : fix; o.y = side ? fix : lean;
+    };
     if (!rt.here) {
       if (k.throws && toss(b, ch, g, o, pl, t, dt)) return o;
       const cx = S.OX + (rt.c + 0.5) * S.T, cy = S.OY + (rt.r + 0.5) * S.T; if (unsafe(g, cx, cy, 10)) { b.still = 0; return o; } const dx = cx - ch.x, dy = cy - ch.y;
       // Square up across the lane first so the chef never clips a corner.
       const c0 = Math.floor((ch.x - S.OX) / S.T), horiz = rt.c !== c0, off = horiz ? dy : dx, go = horiz ? Math.sign(dx) : Math.sign(dy), fix = Math.max(-1, Math.min(1, off / 14)), slow = Math.abs(off) > 22 ? 0.25 : 1;
+      if (dec) { // brake ahead for the end of this straight run (a turn, or the tile by the station), and damp the drift across the lane
+        const p = rt.path, step = p[0] - (Math.floor((ch.y - S.OY) / S.T) * S.COLS + c0); let e = 0; while (e + 1 < p.length && p[e + 1] - p[e] === step) e++;
+        const ex = S.OX + ((p[e] % S.COLS) + 0.5) * S.T, ey = S.OY + (((p[e] / S.COLS) | 0) + 0.5) * S.T, dist = horiz ? (ex - ch.x) * go : (ey - ch.y) * go, v = horiz ? ch.vx * go : ch.vy * go;
+        const across = Math.max(-1, Math.min(1, (off - ahead(horiz ? ch.vy : ch.vx)) / 14)), gas = go * Math.min(slow, throttle(dist, v, dec, top));
+        o.x = horiz ? gas : across; o.y = horiz ? across : gas;
+        if (k.dash && b.dash <= 0 && dist > (top * top * 1.4) / (2 * dec) + 2 * S.T && Math.abs(off) < 8 && !g.hazards.length) { o.dash = true; b.dash = 1.1; }
+        return o;
+      }
       o.x = horiz ? go * slow : fix; o.y = horiz ? fix : go * slow; if (k.dash && b.dash <= 0 && rt.len > 18 && Math.abs(off) < 8 && !g.hazards.length) { o.dash = true; b.dash = 1.1; }
       return o;
     }

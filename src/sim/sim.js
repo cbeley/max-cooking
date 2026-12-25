@@ -383,6 +383,8 @@
     const want = top * im, a = 3600 * grip * dt, nAlong = along < 0 ? Math.min(0, along + brake()) : along < want ? Math.min(want, along + a) : Math.max(want, along - brake());
     ch.vx = lx + nAlong * ux; ch.vy = ly + nAlong * uy; return true;
   }
+  /** How well a chef's shoes hold the floor: x acceleration and braking (the Orbital Bistro is 0.3). The bot brakes ahead by it (MAX-156). */
+  const footing = (stunned) => g.mods.grip * (g.worldId === 'orbit' ? 0.3 : 1) * (stunned ? 0.3 : 1) * g.tw.grip;
   function stepChef(ch, inp, dt) {
     const m = g.mods, pv = ch.prev, orbit = g.worldId === 'orbit', pressGrab = inp.grab && !pv.grab, relGrab = !inp.grab && pv.grab, pressAct = inp.action && !pv.action, pressDash = inp.dash && !pv.dash, pressMax = inp.max && !pv.max;
     ch.chopT = Math.max(0, ch.chopT - dt * 7); ch.chopCd -= dt; ch.dashCd -= dt; ch.spray = 0; ch.chopping = false; ch.buf -= dt; ch.singe -= dt; ch.sad = Math.max(0, ch.sad - dt);
@@ -405,7 +407,7 @@
     const top = 345 * m.speed * MAX.chefK(ch, 'speed') * (g.maxT > 0 ? 1.2 : 1) * (ch.charging && ch.chargeT >= TAP ? 0.28 : 1) * (ch.slow > 0 ? 0.5 : 1) * (MAX.memeEvents ? MAX.memeEvents.speed(g, ch) : 1) * g.tw.speed; ch.slow = Math.max(0, (ch.slow || 0) - dt);
     if (ch.dashT > 0) { ch.dashT -= dt; const v = 880 * m.dashPower * (orbit ? 0.9 : 1); ch.vx = ch.dx * v; ch.vy = ch.dy * v; if (ch.dashT <= 0) { ch.vx = ch.dx * top * 1.15; ch.vy = ch.dy * top * 1.15; } }
     else {
-      const grip = m.grip * (orbit ? 0.3 : 1) * (stunned ? 0.3 : 1) * g.tw.grip, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
+      const grip = footing(stunned), tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
       const a = (im > 0.2 && !stunned ? 3600 : 3900) * grip * dt;
       if (m.skates && !stunned) skate(ch, im, ix, iy, top, grip, dt);
       else if (d <= a) { ch.vx = tx; ch.vy = ty; } else { ch.vx += (dx / d) * a; ch.vy += (dy / d) * a; }
@@ -751,5 +753,5 @@
   /** Change who the players cook as, now (the chef picker in the pause menu). Returns true when anything changed. */
   MAX.setChefs = function (list) { const cooks = MAX.cleanChefs(list, g.chefs.length); let n = 0; g.chefs.forEach((ch, i) => { if (ch.cook !== cooks[i]) { ch.cook = cooks[i]; n++; MAX.emit('chefswap', { x: ch.x, y: ch.y, id: ch.id, cook: ch.cook }); } }); return n > 0; };
   MAX.DIFFICULTY = DIFFICULTY;
-  MAX.sim = { dare, DARE_P, T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
+  MAX.sim = { footing, dare, DARE_P, T, OX, OY, COLS, ROWS, COOKERS, WIN, BEAT, at, stationAt, isSolid, accepts, canTake, choppable, boardBusy, cookable, key, newFood, newPlate, addToPlate, after, VERB, stunChef, launch, toFloor, freeSpot, ignite, addMeter, breakCombo, endShift, patienceFor, nextOrder, noClock, push, say, slotX, rectGap, beatPhase: () => (g.t % BEAT) / BEAT, uid: () => uid++, clamp, approach };
 })();
