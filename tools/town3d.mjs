@@ -1,6 +1,6 @@
 // PAPER TOWN (MAX-153): checks the 3D overworld in WebKit (the only engine here with WebGL, drawn in software), with real keys and mouse.
 // Chromium in the container has no WebGL, so tools/e2e.mjs only ever sees the 2D street; this script covers the 3D path.
-// usage: node tools/town3d.mjs [--shot DIR] [--only name,name] [--keep]   prints PASS/FAIL per step and ms/frame; exit 1 on any failure or console error.
+// usage: node tools/town3d.mjs [--shot DIR] [--only name,name] [--xmas 0|1] [--keep]   --xmas: force MAX CHRISTMAS off or on (default: by today's date)   prints PASS/FAIL per step and ms/frame; exit 1 on any failure or console error.
 import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
@@ -13,7 +13,8 @@ const { webkit } = req('playwright-core');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const only = arg('only', null)?.split(',');
-const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0';
+const xmas = arg('xmas', null); // MAX-158
+const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0' + (xmas != null ? '&xmas=' + xmas : '');
 let errors = 0; const results = [];
 
 const browser = await webkit.launch();
@@ -74,7 +75,7 @@ await step('case: MISSING SPICE opens, a clue, then the jukebox solves it', asyn
   let jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500);
   for (let i = 0; i < 40 && !jb; i++) { await hold('ArrowLeft', 120); jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500); }
   must(jb, 'no jukebox in view'); const plant = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id.startsWith('cust') && q.w > 0 && q.x > 100 && q.x < 1500); if (plant) { await click(plant.x, plant.y); await sleep(700); await snap('10-case-clue'); }
-  await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(2000);
+  await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(750); await snap('11b-culprit-line'); await sleep(1250);
 });
 await step('room ENTER: the next shift starts within about a second', async () => {
   await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 3000, 'the shift'); const ms = await goMs(); console.log('   ENTER to the shift (room):', ms, 'ms'); must(ms < 1300, ms + ' ms');
@@ -121,6 +122,20 @@ await step('friend: poking a friend in a room zooms in with speed lines, and she
 await step('hud: the HUD fades while you walk and comes back when you stop (MAX-155)', async () => {
   await press('Digit1'); await sleep(1500); await pg.keyboard.down('ArrowLeft'); await sleep(600); const a = await pg.evaluate(() => MAX.overworld.town.hud); await snap('35-walking-hud'); await pg.keyboard.up('ArrowLeft');
   await sleep(1500); const b = await pg.evaluate(() => MAX.overworld.town.hud); must(a < 0.6 && b > 0.95, 'hud ' + a + ' -> ' + b);
+});
+await step('xmas: MAX CHRISTMAS dresses the town in season, and leaves no trace out of it (MAX-158)', async () => {
+  const on = await pg.evaluate(() => MAX.season.on); console.log('   season on:', on);
+  for (let w = 1; w <= 5; w++) {
+    await press('Digit' + w); await sleep(1300); must((await town()).area === 'room' + (w - 1), 'room ' + w);
+    if (!on) { must(!(await pg.evaluate(() => MAX.overworld.town.targets().some((q) => q.id === 'xtree'))), 'a tree out of season in room ' + w); continue; }
+    await pg.evaluate(() => MAX.overworld.town.face(-0.32)); await sleep(500); const tr = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'xtree' && q.w > 0); must(tr, 'no tree in room ' + w);
+    await snap('40-xmas-room' + w); await click(tr.x, tr.y - 60); await sleep(600); must(await pg.evaluate(() => MAX.overworld.town.said), 'the tree said nothing in room ' + w); await snap('41-xmas-tree-joke' + w); await sleep(2900);
+  }
+  await press('Digit0'); await sleep(1000); must((await town()).area === 'street', 'street');
+  for (const [x, y, yaw, name] of [[650, 640, 1.57, '42-xmas-street-down'], [800, 700, 0, '43-xmas-street-kitchens'], [300, 560, -1.2, '44-xmas-street-back']]) {
+    await pg.evaluate(([x, y, yaw]) => { const me = MAX.overworld.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw); }, [x, y, yaw]); await sleep(900); await snap(name);
+  }
+  if (on) console.log('   frames on the street in season:', JSON.stringify(await frames(3000)));
 });
 await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === null && (await pg.evaluate(() => MAX.overworld.three)), 'chase'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
 

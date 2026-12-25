@@ -13,6 +13,7 @@ import * as Paper from './paper.js';
 import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
+import * as Xmas from './xmas.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
@@ -104,11 +105,13 @@ function chefTex(slot, id, dir, walk, t) {
   }
   return slot.tex;
 }
-const personTex = (p) => cutTex(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || ''), 240, 250, (g) => {
+// MAX CHRISTMAS (MAX-158): in season everybody wears a Santa hat. Friends' portraits draw their own (src/ui/xmas); guests, strollers and the
+// mystery friend in a crate get one sat on top of their silhouette (Xmas.hatTop). Out of season the keys and pictures are as before.
+const personTex = (p) => cutTex(Xmas.key(p.stroller ? 'walker/' + p.kind : 'crate/' + p.who + '/' + (p.shade ? 'shade' : p.mood || 'happy') + '/' + (p.look || '')), 240, 250, (g) => {
   g.translate(120, 242);
-  if (p.stroller) { g.scale(0.9, 0.9); MAX.drawCustomer(g, p.kind, { t: 1.5, mood: 1, eat: 0, angry: false }); return; }
-  if (p.shade) crate(g, () => { g.fillStyle = '#2b1030'; g.beginPath(); g.ellipse(0, -44, 30, 16, 0, 0, TAU); g.fill(); for (const x of [-11, 11]) { g.beginPath(); g.ellipse(x, -48, 6, 7, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); } });
-  else crate(g, () => { g.save(); g.translate(0, -30); bust(g, p.who, p.mood || 'happy', p.look); g.restore(); });
+  if (p.stroller) { g.scale(0.9, 0.9); MAX.drawCustomer(g, p.kind, { t: 1.5, mood: 1, eat: 0, angry: false }); Xmas.hatTop(g); return; }
+  if (p.shade) { crate(g, () => { g.fillStyle = '#2b1030'; g.beginPath(); g.ellipse(0, -44, 30, 16, 0, 0, TAU); g.fill(); for (const x of [-11, 11]) { g.beginPath(); g.ellipse(x, -48, 6, 7, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); } }); Xmas.hatTop(g, { band: 10 }); }
+  else { crate(g, () => { g.save(); g.translate(0, -30); bust(g, p.who, p.mood || 'happy', p.look); g.restore(); }); if (!Xmas.ownHat(p.who)) Xmas.hatTop(g); }
 });
 
 // ================= DRAWING =================
@@ -166,6 +169,7 @@ function street(S, t, dt, fp) {
     const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1, k = fp && hot('p_' + p.id) ? 1.06 : 1;
     cut(personTex(p), p.x, p.y, (p.stroller ? 150 : 170) * k, (p.stroller ? 156 : 177) * k, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
+  Xmas.street(t, fp ? R.eye[0] + R.view.f[0] * 450 : me.x, fp ? R.eye[2] + R.view.f[2] * 450 : me.y, Paper.PT.lite); // MAX CHRISTMAS: lights across the street, snow (nothing out of season)
   if (fp) Paper.drawWords(dt);
 }
 /** A district's silly thing, and what it does when poked (k: seconds since). */

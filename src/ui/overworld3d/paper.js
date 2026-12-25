@@ -12,6 +12,7 @@ import { banner, heckle, zoom, idle, touch } from './show.js';
 import { bubble, helpArrow } from '../overworld/art.js';
 import * as Case from './cases.js';
 import { ALL_CLOSED } from './casebook.js';
+import * as Xmas from './xmas.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
@@ -182,7 +183,7 @@ export function drawWords(dt) {
 const CHAT = ['Best booth in town. I have been sitting here since the grand opening. Of the town.', 'I ordered the usual. I do not know what the usual is. Surprise me.', 'Is it rude to lick the menu? Asking for my tongue.',
   'The chef here once caught a fry with his teeth. From the KITCHEN.', 'I come for the food. I stay because I cannot find the exit.', 'My compliments to the chef. My complaints to the chair.', 'I am not hungry. I am PREPARING to be hungry.', 'This table wobbles. I love it. It is like a ride.'];
 const custIds = () => Object.keys((MAX.art && MAX.art.customer) || {});
-const custTex = (kind) => cutTex('walker/' + kind, 240, 250, (g) => { g.translate(120, 242); g.scale(0.9, 0.9); MAX.drawCustomer(g, kind, { t: 1.5, mood: 1, eat: 0, angry: false }); });
+const custTex = (kind) => cutTex(Xmas.key('walker/' + kind), 240, 250, (g) => { g.translate(120, 242); g.scale(0.9, 0.9); MAX.drawCustomer(g, kind, { t: 1.5, mood: 1, eat: 0, angry: false }); Xmas.hatTop(g); }); // the same picture as a stroller's (index.js)
 /** The guests in room w: one per booth, two at the table. */
 function guests(w) { const ids = custIds(); if (!ids.length) return []; const lines = ROOMCHAT[w].concat(CHAT); return [...Rm.SEATS.booth, ...Rm.SEATS.table].map((p, i) => ({ id: 'cust-' + i, kind: ids[(w * 11 + i * 3 + 2) % ids.length], x: p.x, y: p.y, n: (w * 3 + i * 2) % lines.length, lines })); }
 /** What the regulars of each room talk about (on top of the general CHAT). */
@@ -242,6 +243,12 @@ export function drawRoom(S, t, dt, personTex) {
     if (kind === 'casefile' && Case.solved(w) && a > 0.5) cut(tex('solved', 90, 40, (g) => { g.save(); g.translate(45, 20); g.rotate(-0.15); g.beginPath(); g.roundRect(-42, -16, 84, 32, 6); g.fillStyle = '#e8343a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.font = '900 20px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('SOLVED', 0, 1); g.restore(); }), tg.x, tg.y + 6, 80, 36, { lift: 100, ry: facing(tg.x, tg.y) * 0.6, cut: 0.1 });
     if (kind === Case.CASES[w].culprit && Case.solved(w) && a > 0.5 && ct < 0) cut(tex('caught', 100, 40, (g) => { g.save(); g.translate(50, 20); g.rotate(0.12); g.beginPath(); g.roundRect(-46, -15, 92, 30, 6); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2b1030'; g.stroke(); g.font = '900 18px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1030'; g.fillText('CAUGHT!', 0, 1); g.restore(); }), tg.x, tg.y + 6, 70, 28, { lift: up + q.h * 0.9, ry: facing(tg.x, tg.y) * 0.6, cut: 0.1 }); // a sticker: this one did it
   }
+  // MAX CHRISTMAS (MAX-158): a paper tree in every dining room, with its own topper and its own joke
+  if (Xmas.on()) {
+    const id = 'xtree', T = Xmas.TREE, a = grow(born, 0.46), J = Xmas.TREES[w];
+    target({ id, x: T.x, y: T.y, lift: 0, w: T.w * 0.8, h: T.h, name: 'THE TREE', words: J.words, sound: 'ui_ok', fn: (S2, me) => { if (!casePoke(me)) say(me, jokeOf(J.lines, next(me.id) - 1)); } });
+    shadow(T.x, T.y, 120); if (a > 0.01) Xmas.drawTree(w, t, a, isHot(id), wobble(id));
+  }
   // the guests, and the friends who sit at this counter next shift
   for (const q of S.crowd) q.roomX = q.roomY = null;
   const ppl = guests(w).map((g) => ({ g })); if (n.w === w) S.crowd.filter((q) => String(q.id).startsWith('seat-')).slice(0, 4).forEach((q, i) => ppl.push({ q, x: Rm.SEATS.counter[i].x, y: Rm.SEATS.counter[i].y }));
@@ -278,7 +285,8 @@ function casePoke(tg) {
   const c = Case.poke(tg.id); if (!c) return false;
   if (c.solved) {
     const cs = Case.CASES[PT.w]; PT.caught = { id: tg.id, t: 0 }; banner('CASE CLOSED!', 'solved in ' + c.secs + ' s' + (c.first ? ' - casebook ' + Case.closed() + '/5' : ''), '#3fae4a');
-    const line = c.all ? cs.solved + ' ' + ALL_CLOSED : cs.solved; PT.soon = { at: ui.t + 1.1, fn: () => heckle('solved', { force: true, line }) }; // after the culprit's little show sfxWord(cs.word, tg.x, tg.y, (tg.lift || 0) + tg.h * 1.1, C.red);
+    const line = c.all ? cs.solved + ' ' + ALL_CLOSED : cs.solved; PT.soon = { at: ui.t + 1.1, fn: () => heckle('solved', { force: true, line }) }; // after the culprit's little show
+    sfxWord(cs.word, tg.x, tg.y, (tg.lift || 0) + tg.h * 1.1, C.red); // it spits out what it took
     if (MAX.fx) { const s = project(tg.x, tg.y, (tg.lift || 0) + tg.h); MAX.fx.burst('confetti', s.x, s.y, { n: c.all ? 120 : 50 }); } K.sfx('trick');
   }
   say(tg, c.line); return true;
@@ -334,25 +342,33 @@ export function overlay(c, S, t, dt) {
   if (mouseOn && (!focusId || focusId.startsWith('pk_') || focusId === 'ground')) for (let i = seen.length - 1; i >= 0; i--) { const q = seen[i]; if (m0.x >= q.x && m0.x <= q.x + q.w && m0.y >= q.y && m0.y <= q.y + q.h) { hot = q; break; } }
   let aim = null, best = 1e9; for (const s of seen) { if (s.d > 1100) continue; const cx = s.x + s.w / 2, cy = s.y + s.h / 2, dx = Math.abs(cx - 800) - s.w / 2, dy = Math.abs(cy - 450) - s.h / 2; if (dx > 260 || dy > 220) continue; const sc = Math.max(0, dx) + Math.max(0, dy) * 0.6 + s.d * 0.15; if (sc < best) { best = sc; aim = s; } }
   PT.aim = aim ? aim.tg : null; PT.hot = hot ? hot.tg : mouseOn ? null : PT.aim;
-  // speech: the street's people talk through the model; props and guests through PT.say
+  // speech: the street's people talk through the model; props and guests through PT.say. Gathered first, drawn after the help arrow,
+  // so that a line is never covered by the arrow (MAX-158: on CASE CLOSED the NEXT arrow sat on the culprit's bubble).
+  const lines = [];
   for (const p of S.crowd) {
     const x = room ? p.roomX : p.x, y = room ? p.roomY : p.y; if (room && (x == null || !String(p.id).startsWith('seat-'))) continue;
     const top = project(x, y, p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
     if (!room && p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
-    if (p.said != null && p.line) bubble(c, p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) });
-    else if (!room && p.say && (near || p.block)) bubble(c, p.say, clamp(top.x, 220, 1380), top.y - 6, 20, { max: 380 });
+    if (p.said != null && p.line) lines.push([p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) }]);
+    else if (!room && p.say && (near || p.block)) lines.push([p.say, clamp(top.x, 220, 1380), top.y - 6, 20, { max: 380 }]);
   }
-  if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) bubble(c, s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 480, k: backOut(s.t / 0.25) }); }
-  // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way
+  if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) lines.push([s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 480, k: backOut(s.t / 0.25) }]); }
+  // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way. It steps aside while a line is said where it stands.
   const n = S.next(), ask = S.crowd.find((q) => q.block);
   if (!S.hop) {
     let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = ask ? project(ask.x, ask.y, 215) : n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
-    if (a && a.w > 4 && a.x > 40 && a.x < 1560) helpArrow(c, a.x, clamp(a.y, 190, 700), t, room ? 'NEXT' : !ask && P.total() < 45 && n.s < 2 ? 'NEXT' : '');
+    if (a && a.w > 4 && a.x > 40 && a.x < 1560) { const ay = clamp(a.y, 190, 700); if (!lines.some((l) => overlaps(c, l, a.x, ay))) helpArrow(c, a.x, ay, t, room ? 'NEXT' : !ask && P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
   }
+  for (const l of lines) bubble(c, l[0], l[1], l[2], l[3], l[4]);
   Case.drawHud(c);
   if (!S.hop && !K.wiping()) prompt(c, S, t, room);
   PT.fork = { mouseOn, hot, aim };
+}
+/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as overworld/art.js bubble() draws it. */
+function overlaps(c, l, ax, ay) {
+  const [s, x, y, size, o] = l, w = Math.min(o.max || 420, K.measure(c, s, 'bold ' + size + 'px ' + K.BODY) + 34), h = size + 22, y1 = y - 2, y0 = y - h - 16;
+  return ax + 40 > x - w / 2 && ax - 40 < x + w / 2 && ay + 8 > y0 && ay - 118 < y1;
 }
 /** The fork, drawn last of all, over the HUD too. */
 export function drawCursor(c, t) { const f = PT.fork; if (f) cursor(c, t, f.mouseOn, f.hot, f.aim); }
