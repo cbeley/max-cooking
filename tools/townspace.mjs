@@ -44,7 +44,7 @@ async function hudShare() {
 }
 /** Share of the screen inside the boxes of standees within 2 m of the eye (and the same, weighed by how opaque each is drawn). */
 const nearShare = () => pg.evaluate(() => {
-  const rs = MAX.overworld.town.rects().filter((q) => q.standee && q.d < 200), C = 8, W = 1600 / C, H = 900 / C, raw = new Float32Array(W * H), seen = new Float32Array(W * H);
+  const m = MAX.overworld.town.upm || 100, rs = MAX.overworld.town.rects().filter((q) => q.standee && q.d < 2 * m), C = 8, W = 1600 / C, H = 900 / C, raw = new Float32Array(W * H), seen = new Float32Array(W * H);
   for (const q of rs) for (let y = Math.max(0, Math.floor(q.y / C)); y < Math.min(H, Math.ceil((q.y + q.h) / C)); y++) for (let x = Math.max(0, Math.floor(q.x / C)); x < Math.min(W, Math.ceil((q.x + q.w) / C)); x++) { raw[y * W + x] = 1; seen[y * W + x] = Math.max(seen[y * W + x], q.alpha == null ? 1 : q.alpha); }
   let a = 0, b = 0; for (let i = 0; i < raw.length; i++) { a += raw[i]; b += seen[i]; } return { near: a / raw.length, nearSeen: b / raw.length, n: rs.length };
 });
@@ -68,7 +68,7 @@ for (const [name, where, x, y, yaw] of SPOTS) {
   if (where === 'street' || where === 'crowd') {
     await pg.keyboard.press('Digit0'); await sleep(900);
     await pg.evaluate(([where, x, y, yaw]) => {
-      const me = MAX.overworld.me; if (where === 'crowd') { const p = MAX.overworld.crowd.filter((q) => !q.block && !q.stroller && q.x > 500 && q.x < 1100).sort((a, b) => Math.abs(a.x - 800) - Math.abs(b.x - 800))[0] || { x: 800, y: 600 }; x = p.x; y = Math.min(742, p.y + 150); yaw = 0; }
+      const me = MAX.overworld.me; if (where === 'crowd') { const p = MAX.overworld.crowd.filter((q) => !q.block && !q.stroller && q.x > 500 && q.x < 1100).sort((a, b) => Math.abs(a.x - 800) - Math.abs(b.x - 800))[0] || { x: 800, y: 600 }; x = p.x; y = Math.min(742, p.y + 1.5 * (MAX.overworld.town.upm || 100)); yaw = 0; }
       me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw);
     }, [where, x, y, yaw]);
   } else { await pg.keyboard.press('Digit' + (where + 1)); await sleep(1300); await pg.evaluate(([x, y, yaw]) => { const me = MAX.overworld.town.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw); }, [x, y, yaw]); }
@@ -78,6 +78,11 @@ for (const [name, where, x, y, yaw] of SPOTS) {
   if (shotDir) await pg.screenshot({ path: path.join(shotDir, String(rows.length + 1).padStart(2, '0') + '-' + name.replace(/[^a-z0-9.]+/gi, '-').replace(/-+$/, '') + '.png') });
   rows.push({ name, hud, ...near });
 }
+// the scale (MAX-178): the road across against a person's standee, and a door against a person's height (people are 177 x 170 at upm 100)
+await toStreet(); await pg.keyboard.press('Digit0'); await sleep(1200); // out on the street
+const sc = await pg.evaluate(() => { const m = MAX.overworld.town.upm || 100; return { road: (MAX.overworld.town.road || { z0: 592, z1: 668 }), k: m / 100 }; });
+{ const pw = 170 * sc.k, ph = 177 * sc.k, rw = sc.road.z1 - sc.road.z0; console.log(`scale: road ${rw} across, person standee ${pw.toFixed(0)} wide x ${ph.toFixed(0)} tall: road / person width ${(rw / pw).toFixed(2)}, door (84) / person height ${(84 / ph).toFixed(2)}`); }
+if (shotDir) { await pg.evaluate(() => { MAX.overworld.town.probe = { cam: { eye: [800, 900, 2100], look: [800, 0, 560], fov: 0.95 } }; }); await sleep(600); await pg.screenshot({ path: path.join(shotDir, '99-overview.png') }); await pg.evaluate(() => { MAX.overworld.town.probe = null; }); }
 await browser.close();
 const pc = (v) => (v * 100).toFixed(1).padStart(5) + '%';
 console.log('spot'.padEnd(46), '  HUD', ' near<2m', ' (seen)', ' n');

@@ -43,10 +43,12 @@ export const KIND = {
 const DISTRICT = [['flowers', 'hydrant', 'bush'], ['lantern', 'lamp', 'bush'], ['cactus', 'flowers', 'cactus'], ['vine', 'tree', 'flowers'], ['antenna', 'lamp', 'bush']];
 export const PROPS = [];
 {
-  let id = 0; const add = (kind, x, y, s = 1) => { const k = KIND[kind]; PROPS.push({ id: 'pp' + id++, kind, x, y, w: k[0] * s, h: k[1] * s }); };
-  for (let w = 0; w < 5; w++) { const x = KX[w], d = DISTRICT[w]; add('lamp', x - 152, 452); add(d[0], x + 152, 446); add(d[1], x - 70, 800, 1.1); add(d[2], x + 80, 820); add('tree', x - 140, 980, 1.2); add('tree', x + 120, 1080, 1.3); add('bench', x, 900); }
+  // MAX-178: sized against people 70 tall (a bench to the knee, a lamp three people high); the far side stands on the far pavement, across the road
+  const KS = { bench: 0.6, hydrant: 0.55, flowers: 0.6, bush: 0.75, cactus: 0.8, sign: 0.7 };
+  let id = 0; const add = (kind, x, y, s = 1) => { const k = KIND[kind], z = s * (KS[kind] || 1); PROPS.push({ id: 'pp' + id++, kind, x, y, w: k[0] * z, h: k[1] * z }); };
+  for (let w = 0; w < 5; w++) { const x = KX[w], d = DISTRICT[w]; add('lamp', x - 152, 452); add(d[0], x + 152, 446); add('lamp', x + 150, 896); add(d[1], x - 70, 922, 1.1); add(d[2], x + 60, 930); add('tree', x - 140, 1010, 1.2); add('tree', x + 120, 1090, 1.3); add('bench', x - 10, 985); }
   for (let x = -700; x < 2400; x += 230) add(x % 460 ? 'tree' : 'bush', x, 1250, 1.4); // the far side of the park
-  for (const x of [-500, -260, 1860, 2100]) add('tree', x, 600, 1.3); // the street goes on out of town
+  for (const x of [-500, -260, 1860, 2100]) add('tree', x, 930, 1.3); // the street goes on out of town
 }
 /** The texture of a prop. */
 export function propArt(R, tex, q) { const k = KIND[q.kind]; return tex('prop/' + q.kind, k[0], k[1], k[2]); }
