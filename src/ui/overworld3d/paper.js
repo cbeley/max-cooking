@@ -342,8 +342,9 @@ export function overlay(c, S, t, dt) {
   if (mouseOn && (!focusId || focusId.startsWith('pk_') || focusId === 'ground')) for (let i = seen.length - 1; i >= 0; i--) { const q = seen[i]; if (m0.x >= q.x && m0.x <= q.x + q.w && m0.y >= q.y && m0.y <= q.y + q.h) { hot = q; break; } }
   let aim = null, best = 1e9; for (const s of seen) { if (s.d > 1100) continue; const cx = s.x + s.w / 2, cy = s.y + s.h / 2, dx = Math.abs(cx - 800) - s.w / 2, dy = Math.abs(cy - 450) - s.h / 2; if (dx > 260 || dy > 220) continue; const sc = Math.max(0, dx) + Math.max(0, dy) * 0.6 + s.d * 0.15; if (sc < best) { best = sc; aim = s; } }
   PT.aim = aim ? aim.tg : null; PT.hot = hot ? hot.tg : mouseOn ? null : PT.aim;
-  // speech: the street's people talk through the model; props and guests through PT.say. Gathered first, drawn after the help arrow,
-  // so that a line is never covered by the arrow (MAX-158: on CASE CLOSED the NEXT arrow sat on the culprit's bubble).
+  // speech: the street's people talk through the model; props and guests through PT.say. In a room they are gathered first and drawn after
+  // the help arrow, which steps aside while a line is said where it stands (MAX-158: on CASE CLOSED the NEXT arrow sat on the culprit's
+  // bubble). On the street the arrow points at whoever waits with a question, right by their bubble, so there it stays as it was.
   const lines = [];
   for (const p of S.crowd) {
     const x = room ? p.roomX : p.x, y = room ? p.roomY : p.y; if (room && (x == null || !String(p.id).startsWith('seat-'))) continue;
@@ -354,7 +355,8 @@ export function overlay(c, S, t, dt) {
     else if (!room && p.say && (near || p.block)) lines.push([p.say, clamp(top.x, 220, 1380), top.y - 6, 20, { max: 380 }]);
   }
   if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) lines.push([s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 480, k: backOut(s.t / 0.25) }]); }
-  // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way. It steps aside while a line is said where it stands.
+  if (!room) { for (const l of lines) bubble(c, l[0], l[1], l[2], l[3], l[4]); lines.length = 0; }
+  // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way
   const n = S.next(), ask = S.crowd.find((q) => q.block);
   if (!S.hop) {
     let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = ask ? project(ask.x, ask.y, 215) : n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
