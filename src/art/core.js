@@ -27,6 +27,13 @@
   });
   const cache = new Map(), warned = new Set();
   const warn = (k, e) => { if (!warned.has(k)) { warned.add(k); if (e) console.error('[art]', k, e); else console.debug('[art] missing', k); } };
+  // MAX-081: the bitmaps are the memory, not the entries (a 512 px sprite is 1 MB), so the cache is capped by pixels, least recently used first.
+  // Eviction only runs when a new sprite pushes it over, and drops to 75% at once, so it is a rare hiccup-free batch, never a per-frame cost.
+  const BUDGET_PX = 16 * 1048576, MAX_N = 900; let tick = 0, total = 0;
+  const evict = () => {
+    const all = [...cache]; all.sort((a, b) => a[1].u - b[1].u);
+    for (const [k, v] of all) { if (total <= BUDGET_PX * 0.75 && cache.size <= MAX_N * 0.75) break; cache.delete(k); total -= v.width * v.height; v.width = v.height = 0; }
+  };
   /** Draw fn (in a box×box space) scaled to `size` px through an offscreen cache. */
   MAX.sprite = function (ctx, key, box, size, fn) {
     const res = Math.min(512, Math.ceil((size * (MAX.pixelRatio || 2)) / 32) * 32), k = key + '@' + res;
@@ -35,12 +42,14 @@
       cv = document.createElement('canvas'); cv.width = cv.height = res;
       const c = cv.getContext('2d'); c.translate(res / 2, res / 2); c.scale(res / box, res / box);
       try { fn(c); } catch (e) { warn(key, e); }
-      if (cache.size > 900) cache.delete(cache.keys().next().value);
-      cache.set(k, cv);
-    }
+      total += res * res; cv.u = ++tick; cache.set(k, cv);
+      if (total > BUDGET_PX || cache.size > MAX_N) evict();
+    } else cv.u = ++tick;
     ctx.drawImage(cv, -size / 2, -size / 2, size, size);
   };
-  MAX.clearSprites = () => cache.clear();
+  MAX.clearSprites = () => { cache.clear(); total = 0; };
+  MAX.spriteCount = () => cache.size;
+  MAX.spriteStats = () => { let px = 0; const by = {}; for (const [k, v] of cache) { px += v.width * v.height; by[v.width] = (by[v.width] || 0) + 1; } return { n: cache.size, MB: +((px * 4) / 1048576).toFixed(1), by }; };
   const fallback = (c, label, color, r) => {
     art.blob(c, 0, 0, r, r, color || '#f5a'); c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.fillText(String(label).slice(0, 9), 0, 5);
   };
@@ -73,8 +82,8 @@
     if (!cv) {
       cv = document.createElement('canvas'); cv.width = 1280 * pr; cv.height = 640 * pr; const c = cv.getContext('2d'); c.scale(pr, pr);
       if (art.floor) { try { art.floor(c, world); } catch (e) { warn(k, e); } } else for (let i = 0; i < 128; i++) { c.fillStyle = (i + (i >> 4)) % 2 ? '#e9d6c0' : '#d9bfa5'; c.fillRect((i % 16) * 80, (i >> 4) * 80, 80, 80); }
-      cache.set(k, cv);
-    }
+      total += cv.width * cv.height; cv.u = ++tick; cache.set(k, cv); if (total > BUDGET_PX) evict();
+    } else cv.u = ++tick;
     ctx.drawImage(cv, 0, 0, 1280, 640);
   };
   MAX.drawBackdrop = function (ctx, world, t) {
