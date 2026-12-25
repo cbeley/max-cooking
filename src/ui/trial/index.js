@@ -130,7 +130,10 @@ function ring(c) {
   // everybody, far ones first
   const n = T.trial.cast.length, who = T.phase === 'reveal' ? T.trial.reveal[T.rv].who : T.phase === 'stamp' ? T.trial.reveal[0].who : beatNow() && beatNow().who;
   const list = T.trial.cast.map((m, i) => { const a = (i / n) * TAU + T.rot; return { m, i, a, x: R.cx + Math.sin(a) * R.rx, y: R.cy + Math.cos(a) * R.ry, k: 0.78 + 0.32 * ((Math.cos(a) + 1) / 2) }; }).sort((p, q) => p.y - q.y);
+  const cards = ['beat', 'fly', 'miss', 'swing'].includes(T.phase);
   for (const o of list) {
+    // while the cards are up, whoever would stand in the card row steps out of it (fades as the ring brings them round)
+    const sy = 575 + (o.y - fy) * z, clear = cards ? clamp((660 - sy) / 50, 0, 1) : 1; if (clear <= 0.01) continue; c.globalAlpha = clear;
     const up = T.phase === 'intro' ? backOut(clamp((T.t - 0.3 - o.i * 0.14) / 0.35, 0, 1)) : 1, talking = o.m.id === who && (T.phase === 'beat' || T.phase === 'reveal') && T.wordsT < 1.6;
     const cv = standee(o.m), H = 250 * o.k, guilty = T.phase === 'stamp' && o.m.id === T.trial.reveal[0].who;
     // the podium
@@ -141,6 +144,7 @@ function ring(c) {
     c.save(); c.translate(o.x, o.y - 14 * o.k); c.scale(spin * (1 + wob), up * (1 - wob)); if (guilty) c.rotate(0.12);
     c.drawImage(cv, -w / 2, -H, w, H); c.restore();
   }
+  c.globalAlpha = 1;
   c.restore();
 }
 function speedLines(c, k) {
@@ -184,8 +188,8 @@ function hand(c) {
     if (flying) return;
     at(c, x, y, (i - (n - 1) / 2) * 0.03, on ? 1.06 + s.f * 0.03 : 1 + s.f * 0.04, () => {
       rr(c, -W / 2 - 6, -76, W + 12, 152, 20, on ? C.yellow : OUT); rr(c, -W / 2, -70, W, 140, 16, '#fff6e0'); rr(c, -W / 2, -70, W, 42, 16, T.help && on ? C.pink : '#5a2bc4');
-      txt(c, cd.name, 0, -49, 20, { fill: '#fff', lw: 6, max: W - 20 }); at(c, 0, 14, 0, 1.2, () => (PIC[cd.pic] || PIC.record)(c));
-      if (T.st.found[i]) { c.beginPath(); c.arc(W / 2 - 18, -64, 17, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, '★', W / 2 - 18, -63, 20, { fill: OUT, lw: 0 }); }
+      txt(c, cd.name, 0, -49, 20, { fill: '#fff', lw: 6, max: W - 28 }); at(c, 0, 14, 0, 1.2, () => (PIC[cd.pic] || PIC.record)(c));
+      if (T.st.found[i]) { c.beginPath(); c.arc(W / 2 - 4, -78, 17, 0, TAU); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, '★', W / 2 - 4, -77, 20, { fill: OUT, lw: 0 }); }
     });
   });
   const cd = cards[T.st.card]; rr(c, 230, 598, 940, 42, 18, 'rgba(43,16,48,.85)'); txt(c, cd.name + ': ' + cd.text, 700, 619, 19, { body: true, fill: '#fff', max: 910 });
