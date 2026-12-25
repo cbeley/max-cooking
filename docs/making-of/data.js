@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "619",
+   "value": "624",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "629",
+   "value": "633",
    "label": "story points done",
    "small": "of 718 on the board"
   },
   {
-   "value": "130",
+   "value": "132",
    "label": "issues closed",
-   "small": "27 still open"
+   "small": "25 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2021,
+   "cook": 2061,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 1049,
-    "commits": 123,
-    "last": "Release: Settings links, guest tags, topper toast (MAX-113, MAX-149)",
+    "mins": 1089,
+    "commits": 128,
+    "last": "Release: Roller Skates rework (MAX-064)",
     "napAfter": null
    }
   ]

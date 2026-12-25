@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T02:14Z 3ace5ed"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T02:53Z c4ff5de"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -360,9 +360,13 @@
 			}
 			let data = load();
 			const write = () => {
-				if (!MAX.noSave && !locked) put(KEY, JSON.stringify(data));
+				if (MAX.noSave || locked) return;
+				const t = JSON.stringify(data), at = Date.now();
+				put(KEY, t);
+				put(KEY + ".at", String(at));
+				if (api.mirror) api.mirror(t, at);
 			};
-			return {
+			const api = {
 				get: (k) => data[k],
 				set(k, v) {
 					data[k] = v;
@@ -391,8 +395,23 @@
 				/** The whole save object, for tests and tools. */
 				get data() {
 					return data;
-				}
+				},
+				/** When the last write happened (ms), 0 if never: the second copy is only taken when it is newer than this. */
+				get at() {
+					return Number(get(KEY + ".at")) || 0;
+				},
+				/** Take a save text from somewhere else (the second copy, a file): checked like a load. False, and nothing changes, if it cannot be read. */
+				adopt(text) {
+					if (locked) return false;
+					const r = evaluate(text, o);
+					if (r.status === "reset") return false;
+					data = r.data;
+					write();
+					return true;
+				},
+				mirror: null
 			};
+			return api;
 		}
 		const store = MAX.save = makeSave(() => window.localStorage);
 		Object.assign(store, {
@@ -509,6 +528,101 @@
 				save.commit();
 			}
 		};
+	})();
+	// src/core/save-copy.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {}, S = MAX.save;
+		const DB = "max-cooking", STORE = "save", ID = "copy", FLAG = "max-cooking-rescued";
+		if (!S || typeof indexedDB === "undefined" || MAX.headless) return;
+		let db = null;
+		const open = () => new Promise((ok) => {
+			try {
+				const r = indexedDB.open(DB, 1);
+				r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+				r.onsuccess = () => ok(r.result);
+				r.onerror = r.onblocked = () => ok(null);
+			} catch (e) {
+				ok(null);
+			}
+		});
+		const read = () => new Promise((ok) => {
+			try {
+				const q = db.transaction(STORE).objectStore(STORE).get(ID);
+				q.onsuccess = () => ok(q.result || null);
+				q.onerror = () => ok(null);
+			} catch (e) {
+				ok(null);
+			}
+		});
+		let pending = null, busy = false;
+		/** Writes the newest text; writes that arrive meanwhile are folded into one. */
+		function put(text, at) {
+			pending = {
+				text,
+				at: at || 0
+			};
+			if (!db || busy) return;
+			busy = true;
+			const v = pending;
+			pending = null;
+			try {
+				const tx = db.transaction(STORE, "readwrite");
+				tx.objectStore(STORE).put(v, ID);
+				tx.oncomplete = tx.onerror = tx.onabort = () => {
+					busy = false;
+					if (pending) put(pending.text, pending.at);
+				};
+			} catch (e) {
+				busy = false;
+			}
+		}
+		const session = {
+			get() {
+				try {
+					return sessionStorage.getItem(FLAG);
+				} catch (e) {
+					return null;
+				}
+			},
+			set(v) {
+				try {
+					if (v) sessionStorage.setItem(FLAG, v);
+					else sessionStorage.removeItem(FLAG);
+				} catch (e) {}
+			}
+		};
+		open().then(async (d) => {
+			db = d;
+			if (!db) return;
+			let mine = null;
+			try {
+				mine = localStorage.getItem(S.KEY);
+			} catch (e) {
+				return;
+			}
+			const copy = await read();
+			if (copy && typeof copy.text === "string" && copy.at > S.at && copy.text !== mine && !session.get() && !MAX.noSave) {
+				if (S.adopt(copy.text)) {
+					session.set("1");
+					location.reload();
+					return;
+				}
+			}
+			if (session.get() === "1") {
+				session.set("2");
+				S.rescued = true;
+				const tell = (n) => {
+					const K = MAX.ui && MAX.ui.kit;
+					if (K && K.toast) K.toast("SAVE RESCUED!", "Your browser dropped it. We kept a copy");
+					else if (n < 50) setTimeout(() => tell(n + 1), 200);
+				};
+				tell(0);
+			}
+			S.mirror = put;
+			if (mine && (!copy || copy.text !== mine)) put(mine, S.at);
+		});
+		MAX.saveCopy = { read: () => db ? read() : Promise.resolve(null) };
 	})();
 	// src/core/season.js
 	/** True from 20 December to 2 January, both included. `date` is any Date. */
@@ -76204,7 +76318,13 @@
 					if (belt || g.sliding) {
 						const c = Math.floor((l.x - OX) / T) + Math.sign(belt ? belt[0] : Math.abs(vx) > Math.abs(vy) ? vx : 0), r = Math.floor((l.y - OY) / T) + Math.sign(belt ? belt[1] : Math.abs(vy) >= Math.abs(vx) ? vy : 0), st = at(c, r), k = st && accepts(st, l.item);
 						if (k && FLY_OK[k] && (belt || k !== "trash") && (k !== "serve" || wants(l.item.dish))) {
-							if (place(st, l.item, null, false)) {
+							const res = place(st, l.item, null, false);
+							if (res) {
+								if (res.hand && !st.item) st.item = res.hand;
+								else if (res.hand) {
+									l.item = res.hand;
+									continue;
+								}
 								g.items.splice(g.items.indexOf(l), 1);
 								continue;
 							}
