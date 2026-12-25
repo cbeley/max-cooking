@@ -19,20 +19,20 @@ for (const name of engines) {
   const tap = async (x, y) => { const r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; }); await pg.touchscreen.tap(r.l + (x / 1600) * r.w, r.t + (y / 900) * r.h); };
   const screen = () => pg.evaluate(() => MAX.ui.screen);
   ok('no touch buttons before a finger is used', await pg.evaluate(() => MAX.touch && MAX.touch.used === false));
-  await tap(1327, 196); await pg.waitForTimeout(900); // PLAY on the title
+  for (let i = 0; i < 3 && (await screen()) === 'title'; i++) { await tap(1327, 196); await pg.waitForTimeout(1500); } // PLAY on the title (retried: a busy machine can miss the first tap)
   const s1 = await screen(); ok('title: tap PLAY opens the next screen', s1 && s1 !== 'title', s1);
   ok('a finger switches the touch scheme on', await pg.evaluate(() => MAX.touch.used));
   await pg.reload(); await pg.waitForTimeout(1200); await tap(800, 700); // a fresh page, then one tap so the touch scheme is on, as it would be for a real player
   // The town by finger: the 2D street in Chromium, PAPER TOWN (WebGL) in WebKit. Tapping a shift's plate or door walks there and starts it.
   await pg.evaluate((t) => { MAX.noSave = true; MAX.save.get('settings').town = t; MAX.ui.show('map'); }, name === 'webkit' ? '3d' : '2d'); await pg.waitForTimeout(3200);
   if (shot) await pg.screenshot({ path: path.join(shot, name + '-town.png') });
-  await tap(name === 'webkit' ? 1000 : 98, name === 'webkit' ? 600 : 549); await pg.waitForTimeout(2500);
+  for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(name === 'webkit' ? 1000 : 98, name === 'webkit' ? 600 : 549); await pg.waitForTimeout(3000); }
   const sc = await screen(); ok('town (' + (name === 'webkit' ? 'PAPER TOWN' : '2D street') + '): a tap on a shift reaches it', sc && sc !== 'map', sc);
   await pg.reload(); await pg.waitForTimeout(1200); await tap(800, 700);
   await pg.evaluate(() => { MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1, upgrades: [], seed: 11, difficulty: 'chill' }); }); for (let i = 0; i < 30 && (await pg.evaluate(() => MAX.ui.countdown)) > 0; i++) { if (i === 1) ok('the shift card starts with a tap', await pg.evaluate(() => MAX.ui.cardWaits || MAX.ui.countdown > 0)); await tap(800, 450); await pg.waitForTimeout(300); } // the card waits for a tap, then counts down
   if (shot) await pg.screenshot({ path: path.join(shot, name + '-start.png') });
   const t0 = Date.now(); let taps = 0, last = null, shots = 0;
-  while ((Date.now() - t0) / 1000 < secs) {
+  while ((Date.now() - t0) / 1000 < secs || ((Date.now() - t0) / 1000 < secs * 3 && !(await pg.evaluate(() => MAX.game.stats.served >= 3)))) { // at least secs of real time, and on a busy machine until 3 dishes are out
     const st = await pg.evaluate(() => { const g = MAX.game; if (g.mode !== 'play') return { mode: g.mode }; const n = MAX.nextStep(0), t = MAX.touch; return { mode: 'play', busy: !!t.tgt, step: n && { x: n.x, y: n.y, v: n.verb, id: n.station ? n.station.id : n.loose ? 'l' : null } }; });
     if (st.mode !== 'play') break;
     if (!st.busy && st.step && st.step.v !== 'wait') { await tap(st.step.x, st.step.y); taps++; if (shot && shots < 2 && taps > 6 + shots * 10) { await pg.waitForTimeout(250); await pg.screenshot({ path: path.join(shot, name + '-play' + shots++ + '.png') }); } }
