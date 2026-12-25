@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "646",
+   "value": "651",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "653",
+   "value": "656",
    "label": "story points done",
    "small": "of 750 on the board"
   },
   {
-   "value": "140",
+   "value": "141",
    "label": "issues closed",
-   "small": "27 still open"
+   "small": "26 still open"
   },
   {
    "value": "10",
@@ -40,12 +40,12 @@ window.MAKING_OF = {
  "tokens": {
   "stats": [
    {
-    "value": "9",
+    "value": "10",
     "label": "active cooking days",
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "11.4",
+    "value": "11.5",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,19 +55,19 @@ window.MAKING_OF = {
     "small": "from Friday 5:52 PM to Wednesday 7:02 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "19",
+    "value": "20",
     "label": "times we ran dry and came back",
-    "small": "20 bursts of cooking, 19 naps in between, 19 glorious comebacks"
+    "small": "21 bursts of cooking, 20 naps in between, 20 glorious comebacks"
    },
    {
-    "value": "59 min",
+    "value": "48 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 2367,
-   "nap": 16351
+   "cook": 2409,
+   "nap": 16514
   },
   "log": [
    {
@@ -225,9 +225,17 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 1395,
-    "commits": 150,
-    "last": "Release: EXPORT/IMPORT SAVE, pad sound sticker, render cap test (MAX-157, MAX-073, MAX-074); handoff queue",
+    "mins": 1437,
+    "commits": 153,
+    "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
+    "napAfter": 163
+   },
+   {
+    "start": "2026-12-25 02:45",
+    "startAt": 29969445,
+    "mins": 0,
+    "commits": 2,
+    "last": "Fuel gauge learns early resets: python3 tools/fuel.py --reset",
     "napAfter": null
    }
   ]

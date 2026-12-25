@@ -80,7 +80,7 @@ Same seats and rules. Every 5 waves count as one more shift: another +2, and the
 | Ethel and Gerald | A Helpful Draught | +30 px landing help for throws |
 | Brenda | Ten More Miles | +8 s per shift |
 | Dennis | He Offered | boards chop themselves, 0.05 a second (about 20 s) |
-| Colette | The Red Pen | PERFECT x1.12, GOOD x0.92 |
+| Colette | The Red Pen | PERFECT x1.12, GOOD x0.85 (x0.92 vanished in the rounding to 5 on cheap plates, MAX-115) |
 | DJ | On The One | 12% chance a chop is a crit |
 | Scorchard | Pilot Light | grill and pan x1.15 faster, PERFECT and MAX windows x0.95 |
 | Nonna | Stay, Sit | patience x1.08 |
