@@ -423,7 +423,7 @@ describe('every tunable does what it says', () => {
 });
 
 describe('every upgrade does something real in play', () => {
-  const KNOWN = { 'The Red Pen': 'MAX-115' }; // friends' perks (src/sim/bonds.js) are upgrades too
+  const KNOWN = {}; // friends' perks (src/sim/bonds.js) are upgrades too
   const check = (u) => {
     const mods = MAX.defaultMods();
     u.apply(mods);
