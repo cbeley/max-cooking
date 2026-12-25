@@ -81,11 +81,11 @@
       fire(t, o, p) { noise(t, { w: 'lowpass', f: 340, f2: 2100, a: 0.11, d: 0.5, v: 0.6, p }); boom(t, 0.42, 130, 0.4, p); for (let i = 0; i < 3; i++) tone(t + i * 0.15, { w: 'square', f: i % 2 ? 620 : 830, lp: 2200, d: 0.1, v: 0.12, p }); },
       spray(t, o, p) { noise(t, { w: 'highpass', f: 1900, a: 0.02, d: 0.15, v: 0.17, p }); },
       extinguish(t, o, p) { noise(t, { w: 'highpass', f: 5200, f2: 900, a: 0.01, d: 0.6, v: 0.34, p }); tone(t + 0.1, { f: 420, f2: 190, d: 0.16, v: 0.16, p }); },
-      plate(t, o, p) { const ns = chord(55, 2); noise(t, { w: 'lowpass', f: 1400, d: 0.03, v: 0.16, p }); mallet(t, { f: hz(ns[0]), v: 0.075, d: 0.22, b: 1.6, r: 1.41, wet: 0.15, p }); if (o.done) mallet(t + 0.08, { f: hz(ns[1]), v: 0.08, d: 0.35, b: 1, p }); }, // a wooden tok, and a second note when the dish is complete
+      plate(t, o, p) { const ns = chord(55, 2); noise(t, { w: 'lowpass', f: 1400, d: 0.03, v: 0.16, p }); mallet(t, { f: hz(ns[0]), v: 0.1, d: 0.22, b: 1.6, r: 1.41, wet: 0.15, p }); if (o.done) mallet(t + 0.08, { f: hz(ns[1]), v: 0.1, d: 0.35, b: 1, p }); }, // a wooden tok, and a second note when the dish is complete
       serve(t, o, p) { // MAX-180: the plate lands (a soft tap), then the mallet rolls up the chord; a combo starts each roll a chord tone higher
         const n = Math.min(o.n || 1, 5), q = o.q, k = q === 'max' || o.trick || q === 'perfect' ? 3 : 2, ns = chord(60, 3 + n).slice(n - 1, n - 1 + k);
         noise(t, { w: 'lowpass', f: 900, d: 0.05, v: 0.22, p }); tone(t, { f: 180, f2: 110, d: 0.06, v: 0.14, p });
-        ns.forEach((m, i) => mallet(t + 0.06 + i * 0.065, { f: hz(m), v: 0.11 - i * 0.01, d: 0.5, b: 1.2, p: (p || 0) + (i - 1) * 0.15 }));
+        ns.forEach((m, i) => mallet(t + 0.06 + i * 0.065, { f: hz(m), v: 0.14 - i * 0.012, d: 0.5, b: 1.2, p: (p || 0) + (i - 1) * 0.15 }));
         if (q === 'max' || o.trick) { sparkle(t + 0.25, 0.05, p, ns[ns.length - 1] + 12); cheer(t + 0.05, 0.26, 1.2); } else if (q === 'perfect') { sparkle(t + 0.22, 0.03, p, ns[ns.length - 1] + 12); cheer(t + 0.05, 0.12, 0.7); } },
       // The concert (MAX-180): a plate served on the beat is a soft mallet note in the song's chord, not a ding. Sine and a quiet octave, low-passed,
       // gone in a fifth of a second, well under the music. o.notes: MIDI notes (MAX.music.chordTones), o.q: max | perfect | good.
@@ -97,7 +97,7 @@
       trick(t) { noise(t, { f: 400, f2: 3400, a: 0.16, d: 0.12, v: 0.34 }); clap(t + 0.2, 0.34); },
       wrong(t, o, p) { for (const d of [0, 0.15]) { tone(t + d, { w: 'sawtooth', f: 150, lp: 900, d: 0.13, v: 0.26, p }); tone(t + d, { w: 'sawtooth', f: 159, lp: 900, d: 0.13, v: 0.26, p }); } },
       deny(t, o, p) { tone(t, { w: 'square', f: 170, f2: 130, lp: 700, d: 0.08, v: 0.18, p }); },
-      customer_in(t, o, p) { const ns = chord(67, 2); mallet(t, { f: hz(ns[1]), v: 0.075, d: 0.4, b: 0.9, p }); mallet(t + 0.14, { f: hz(ns[0]), v: 0.07, d: 0.5, b: 0.9, p }); }, // the shop door's two-note bell
+      customer_in(t, o, p) { const ns = chord(67, 2); mallet(t, { f: hz(ns[1]), v: 0.11, d: 0.4, b: 0.9, p }); mallet(t + 0.14, { f: hz(ns[0]), v: 0.1, d: 0.5, b: 0.9, p }); }, // the shop door's two-note bell
       customer_lost(t, o, p) { tone(t, { w: 'sawtooth', f: 280, f2: 85, lp: 900, g: 0.5, d: 0.5, a: 0.03, vib: 7, vd: 14, v: 0.3, p }); noise(t + 0.34, { w: 'lowpass', f: 800, d: 0.14, v: 0.5, p }); },
       combo(t, o) { const n = Math.min(o.n || 1, 10); for (let i = 0; i < 2; i++) click(t + i * 0.05, 0.26, 1400 + n * 330 + i * 600); noise(t, { f: 900 + n * 200, f2: 2400 + n * 400, a: 0.07, d: 0.06, v: 0.2 }); },
       combobreak(t) { for (let i = 0; i < 8; i++) tone(t + i * 0.02, { f: rnd(1400, 3600), d: 0.12, v: 0.07, p: rnd(-0.6, 0.6) }); noise(t, { w: 'highpass', f: 3000, d: 0.22, v: 0.28 }); tone(t, { w: 'triangle', f: 330, f2: 70, g: 0.4, d: 0.4, v: 0.3 }); },
