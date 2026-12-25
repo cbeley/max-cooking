@@ -139,7 +139,7 @@ const hero = (w, h, type, radius) => page.evaluate(([w, h, type, radius, fox]) =
   [['cheese', 'raw', 70, 75], ['beef', 'grill', 420, 110], ['egg', 'pan', 1180, 70], ['strawberry', 'raw', 1535, 95]].forEach(([a, st, x, y], i) => put(x, y, 1, () => { g.rotate(Math.sin(i * 2.1) * 0.35); MAX.drawFood(g, a, st, 105); }));
   // Bosses small in the middle, story portraits big at the sides, Encora biggest of all.
   // Two rows, so that all five fit between Rosa and Bandit.
-  [['volcano', 742, 92], ['inferno', 862, 92], ['diner', 682, 14], ['neon', 800, 8], ['orbit', 922, 22]].forEach(([id, x, y]) => put(x, H - y, 0.42, () => MAX.drawBoss(g, id, { t: 1.3, hp: 1, attack: 0, hurt: 0, eat: 0 })));
+  [['volcano', 742, 92], ['inferno', 862, 92], ['diner', 682, 14], ['neon', 800, 8], ['orbit', 922, 22]].forEach(([id, x, y]) => put(x, H - y, 0.42, () => (MAX.bossFit || MAX.drawBoss)(g, id, { t: 1.3, hp: 1, attack: 0, hurt: 0, eat: 0 })));
   const who = (id, x, s, mood, flip) => put(x, H + 4, s, () => { if (flip) g.scale(-1, 1); MAX.art.portrait[id](g, { t: 1.3, mood, talk: 0 }); });
   if (fox) who('bandit', 1128, 0.72, 'smug', true);
   who('rosa', 478, 0.74, 'happy'); who('max', 190, 1.02, 'happy'); who('encora', 1345, 1.22, 'smug');

@@ -469,8 +469,7 @@
   }
   function ownedIcons(c, g) { if (MAX.encora && MAX.encora.shelf(c, g)) return; const ids = [...new Set(g.upgrades || [])]; ids.slice(0, 12).forEach((id, i) => { const u = MAX.UPGRADES[id]; if (!u) return; const x = 1480 + (i % 2) * 56, y = 520 + ((i / 2) | 0) * 52, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, x, y, 42); if (n > 1) txt(c, 'x' + n, x + 17, y + 15, 17); }); }
   // The boss art is up to 336 tall but the dining side has 250 above the pass: fit it, or every hat is cut off by the screen edge.
-  const BOSS_FIT = { diner: 0.74, neon: 0.755, inferno: 0.775, volcano: 0.715, orbit: 0.76 }, rawBoss = MAX.drawBoss;
-  MAX.drawBoss = (c, id, o) => { const s = BOSS_FIT[id] || 0.715; c.save(); c.translate(0, id === 'volcano' ? -24 : -7); c.scale(s, s); rawBoss(c, id, o); c.restore(); };
+  const rawBoss = (c, id, o) => MAX.drawBoss(c, id, o); // the art at full size; the kitchen fits it to the dining side itself (src/render/render.js, MAX-080)
   function bossBar(c, g) {
     if (ui.countdown > 2.15 && !ui.screen) return; // the intro card has the stage
     const b = bossInfo(g) || {}, hp = clamp(g.boss.hp, 0, 1); shown.hp = shown.hp == null ? hp : shown.hp + (hp - shown.hp) * 0.08;

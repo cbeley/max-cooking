@@ -122,11 +122,15 @@
     if (!o.boss) MAX.seatTag(c, o.slot, r * 0.82, r * 0.72, 14);
     if (o.dare) { star(c, -r * 0.75, -r * 0.8, 17, 8, 0.66, COL.max, 3, now); txt(c, 'x3', -r * 0.75, -r * 0.8, 13, '#fff', 3); } c.restore();
   }
+  // The bosses' art is drawn big (the story shows it full size); in the dining room each is scaled to fit above the pass (MAX-080, from ui.js).
+  const BOSS_FIT = { diner: 0.74, neon: 0.755, inferno: 0.775, volcano: 0.715, orbit: 0.76 };
+  /** A boss as the kitchen shows it: fitted to the dining side. MAX.drawBoss is the art at full size. */
+  const bossFit = (MAX.bossFit = (c, id, o) => { const s = BOSS_FIT[id] || 0.715; c.save(); c.translate(0, id === 'volcano' ? -24 : -7); c.scale(s, s); MAX.drawBoss(c, id, o); c.restore(); });
   function drawDining(c, g) {
     const b = g.boss, R = MAX.drawRegulars;
     if (b) {
       c.save(); c.beginPath(); c.rect(0, 0, 1600, 262); c.clip(); const y = b.y + (1 - b.rise) * 270, d = b.state === 'defeat' ? b.defT : 0; c.translate(b.x + (b.hurt > 0 ? Math.sin(now * 50) * 7 * b.hurt : 0), y + (d > 1 ? (d - 1) * 260 : 0));
-      MAX.drawBoss(c, b.world, { t: now, hp: b.hp, attack: b.attack, hurt: b.hurt, eat: b.eat }); c.restore();
+      bossFit(c, b.world, { t: now, hp: b.hp, attack: b.attack, hurt: b.hurt, eat: b.eat }); c.restore();
     }
     for (const o of g.customers) {
       if (o.boss) continue; if (R) R.before(c, g, o); c.save(); const walking = o.state === 'enter' || o.state === 'leave' || o.state === 'angry', wait = o.state === 'wait';

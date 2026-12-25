@@ -408,7 +408,7 @@ async function look(browser, file, full) {
               [{ hp: 1 }, { hp: 0.3, attack: 1 }, { hp: 0.6, hurt: 1 }].map((o) => () => {
                 c.translate(0, 130);
                 c.scale(0.8, 0.8);
-                MAX.drawBoss(c, w.id, { t: 2.5, attack: 0, hurt: 0, eat: 0, ...o });
+                (MAX.bossFit || MAX.drawBoss)(c, w.id, { t: 2.5, attack: 0, hurt: 0, eat: 0, ...o }); // as the kitchen shows them (MAX-080: MAX.drawBoss is unscaled now)
               }),
             ),
           );
