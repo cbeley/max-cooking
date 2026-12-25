@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T00:55Z 760bb9f"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T01:34Z 6349c73"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -96512,7 +96512,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				if ((say.t += dt) > say.life) say = null;
 			} else quiet += dt;
 		}
+		let box = null;
 		function draw(c) {
+			box = null;
 			const g = MAX.game;
 			if (ui.screen || !wanted() || !g || !g.level || !(g.mode === "play" || g.mode === "results")) return;
 			const { x, y, r } = FACE, k = pal.swap == null ? 1 : backOut(pal.swap), hop = reduced() || pal.t > .5 ? 0 : -Math.abs(Math.sin(pal.t * 12)) * 8, talk = say && say.t < say.text.length / 22 ? .5 + .5 * Math.sin(say.t * 24) : 0;
@@ -96528,7 +96530,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				z--;
 				ln = wrap(c, say.text, z, 228, true);
 			}
-			const bw = Math.min(room, Math.max(...ln.map((s) => measure(c, s, "bold " + z + "px " + BODY))) + 36), bh = ln.length * z * 1.14 + 20, by = 188, a = Math.max(.01, backOut(say.t / .22) * clamp((say.life - say.t) / .15, 0, 1));
+			const bw = Math.min(room, Math.max(...ln.map((s) => measure(c, s, "bold " + z + "px " + BODY))) + 36), bh = ln.length * z * 1.14 + 20, bx = 160, by = 188, a = Math.max(.01, backOut(say.t / .22) * clamp((say.life - say.t) / .15, 0, 1));
+			box = {
+				x0: 140,
+				y0: by - bh / 2,
+				x1: bx + bw,
+				y1: by + bh / 2
+			};
 			at(c, 146, by, 0, a, () => {
 				c.translate(14, 0);
 				const tail = () => {
@@ -96646,6 +96654,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			bark,
 			get barking() {
 				return say && Object.assign({ who: pal.who }, say);
+			},
+			get bubble() {
+				return box;
 			}
 		};
 	})();
@@ -97003,13 +97014,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : "#d9c7b0", 4);
 			stamps(c, 615, 590, P.stamps(), false);
 			shelf(c, 1150, 590);
-			button(c, "cook", "COOK TODAY'S SPECIAL", 1120, 786, 460, 110, C.pink, {
+			button(c, "cook", "COOK TODAY'S SPECIAL", 1120, 744, 460, 100, C.pink, {
 				first: true,
 				size: 36,
 				fn: () => play(shiftOf(d))
 			});
-			button(c, "back", "BACK", 380, 786, 200, 84, C.purple, { fn: () => go("title") });
-			diffButton(c, 680, 786, 320, 92);
+			button(c, "back", "BACK", 380, 744, 200, 84, C.purple, { fn: () => go("title") });
+			diffButton(c, 680, 744, 320, 92);
 		};
 		/** A daily shift is over: keep its best, stamp the card, show how it went. Never counts for the campaign. */
 		function finish(g, end) {
@@ -100703,6 +100714,42 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		MAX.endings = { chapter };
 	})();
+	// src/ui/links.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit;
+		if (!K || !K.SCREENS.settings) return;
+		const { SCREENS, button } = K;
+		const TEAL = "#2fb5a6";
+		const SITE = "https://cbeley.github.io/max-cooking/";
+		/** On the published site the pages sit beside the game; anywhere else (a downloaded file, the dev server) they are on the site. */
+		const where = (page) => {
+			try {
+				if (/\.github\.io$/.test(location.hostname)) return new URL(page, location.href).href;
+			} catch (e) {}
+			return SITE + page;
+		};
+		function visit(page) {
+			try {
+				window.open(where(page), "_blank", "noopener");
+			} catch (e) {}
+		}
+		const base = SCREENS.settings;
+		SCREENS.settings = (c) => {
+			base(c);
+			button(c, "mkof", "HOW WE MADE IT", 400, 822, 300, 64, TEAL, {
+				size: 24,
+				sub: "web page, new tab",
+				fn: () => visit("making-of/")
+			});
+			button(c, "promo", "PROMO PAGE", 1200, 822, 300, 64, TEAL, {
+				size: 24,
+				sub: "web page, new tab",
+				fn: () => visit("promo/")
+			});
+		};
+		MAX.links = { where };
+	})();
 	// src/ui/guests.js
 	(function() {
 		"use strict";
@@ -100788,6 +100835,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			const u = (g.customers || []).find((x) => x.uid === now.uid && (x.state === "wait" || x.state === "enter"));
 			if (!u) return;
 			const name = (MAX.STORY.cast[now.g.who] || {}).name || now.g.who, w = measure(c, name.toUpperCase(), "900 22px " + LOUD) + 74, bob = reduced() ? 0 : Math.sin(ui.t * 3) * 2;
+			const b = St.bubble, over = b && u.x + w / 2 > b.x0 - 8 && u.x - w / 2 < b.x1 + 8 && 254 > b.y0 && 214 < b.y1;
+			const dt = clamp(ui.t - (now.ht == null ? ui.t : now.ht), 0, .05);
+			now.ht = ui.t;
+			now.hide = clamp((now.hide || 0) + (over ? 1 : -1) * dt / .15, 0, 1);
+			if (now.hide >= 1) return;
+			c.save();
+			c.globalAlpha *= 1 - now.hide;
 			at(c, u.x, 234 + bob, -.03, 1, () => {
 				rr(c, -w / 2, -17, w, 34, 17, C.yellow, 5);
 				txt(c, name.toUpperCase(), 14, 1, 22, {
@@ -100797,6 +100851,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				});
 				MAX.vn.face(c, now.g.who, -w / 2 + 14, 0, 22, { mood: "happy" });
 			});
+			c.restore();
 		}
 		const base = St.draw;
 		St.draw = (c) => {

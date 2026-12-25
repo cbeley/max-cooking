@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-25: Shipped Settings links to the making-of and promo pages (MAX-113), guest name tags clear of the friend's bubble (MAX-149), topper toast moved off the COOK button. e2e 47/47, campaign OK.
 - 2026-12-25: Shipped PAPER TOWN round 2 (MAX-155): a MISSING case per room, casebook, slimmer HUD, friend zoom. 3D still never ran on a real GPU (town3d 15/15 in WebKit). e2e 47/47, campaign OK.
 - 2026-12-25: Fixed the COOK campaign gate (MAX-154): the bot no longer drafts Roller Skates, which it cannot drive on 5-1. Campaign OK again. Bot braking filed as MAX-156.
 - 2026-12-24: Shipped COOK/MAX balance (MAX-083, MAX-061): minute-one pressure, MAX star goals scaled, golden replays re-recorded on purpose. e2e 47/47. MAX-154 (COOK campaign stuck at 5-1 on main) still open.
