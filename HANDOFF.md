@@ -25,16 +25,18 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
-- 2026-12-25: Integrator stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Continue the queue below from item 5 (figures stack).
+- 2026-12-25: Integrator kept merging past AMBER (the manager's call): MAX-159/161/162 figures stack released. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Continue the queue below from item 5b.
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
   3. DONE: MAX-115 Red Pen shipped; MAX-101 and MAX-147 closed.
   4. DONE: MAX-075 embedded fonts shipped (no overflow seen; e2e 47/47).
-  5. max-figures-cast ad1fd06 (MAX-159) -> max-band-street (MAX-161) -> max-goddess-glam (MAX-162), approved, merge in order, one release
+  5. DONE: MAX-159/161/162 figures, band and glam shipped (town3d 16/16, e2e 47/47).
   5b. max-media-refresh (MAX-135), after the figures stack
   5c. max-160-098 0d51c18 (MAX-160 + MAX-098, contains MAX-059; goldens re-recorded on purpose: run golden against its files and both campaigns)
   5d. mx-playtest (MAX-169 shift-card continue line on a dark pill; run the e2e)
+  5e. max-156-080 bd77a22 (bot brakes on slippery floors; after max-160-098, then re-run golden)
+  5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
   6. worktree-agent-af2401a00ae5a039f 583f913 (MAX-029 memes/trophies, save v6: check docs/SAVES.md)
   7. mx076-touch: the whole branch (MAX-076 + MAX-166), verified at its head
   8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement

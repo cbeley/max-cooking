@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "658",
+   "value": "683",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "661",
+   "value": "677",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "146",
+   "value": "149",
    "label": "issues closed",
-   "small": "26 still open"
+   "small": "23 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2490,
+   "cook": 2531,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 156,
+    "commits": 176,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 81,
-    "commits": 6,
-    "last": "Release: the Red Pen fix (MAX-115); close MAX-101, MAX-147, MAX-165",
+    "mins": 122,
+    "commits": 11,
+    "last": "Merge full-body figures for the street cast (MAX-159)",
     "napAfter": null
    }
   ]
