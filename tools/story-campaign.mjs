@@ -34,6 +34,21 @@ const shift = async () => { await until(() => MAX.ui.cardWaits || (!MAX.ui.scree
 const cook = () => pg.evaluate(() => { const g = MAX.game; MAX.bot.start('expert'); MAX.bot.active = false; for (let n = 0; n < 60 * 600 && g.mode === 'play'; n++) MAX.update(1 / 60); MAX.input.override = null; return { over: g.over, score: g.score, hp: g.boss && g.boss.hp, t: g.t }; });
 
 await pg.evaluate((r) => { window.ROUTE = r; }, ROUTES[route]); await press('Enter'); await read('shift', 'intro'); let redo = 0;
+/** THE FINALE (MAX-179): after the last ending comes the party, the credits (unskippable the first time: SPACE hurries them) and THE END,
+ *  then the title, or the map when the reunion concert waits there. Never the upgrade draft, never a silent map. */
+let finaleSaid = '';
+async function finale() {
+  await pg.waitForTimeout(1500); await snap('party'); const id = await pg.evaluate(() => MAX.ui.data.id); await press('Space');
+  await until(() => MAX.ui.screen === 'credits' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(1500); await snap('credits');
+  if (await pg.evaluate(() => !MAX.finale.rolling.first)) fail('the first credits could be skipped');
+  await press('Escape'); await pg.waitForTimeout(300); if (await pg.evaluate(() => MAX.ui.screen) !== 'credits') fail('ESC skipped the first credits');
+  const t0 = Date.now(); for (let i = 0; i < 400 && (await pg.evaluate(() => MAX.ui.screen)) === 'credits'; i++) { await pg.keyboard.press('Space'); await pg.waitForTimeout(250); }
+  await until(() => MAX.ui.screen === 'theend' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(1600); await snap('theend');
+  await press('Enter'); await until(() => (MAX.ui.screen === 'title' || MAX.ui.screen === 'map') && !MAX.ui.kit.wiping()); const home = await pg.evaluate(() => MAX.ui.screen);
+  const due = await pg.evaluate(() => MAX.concert && MAX.concert.due()); if ((home === 'map') !== !!due) fail('after THE END: ' + home + (due ? ', with the concert waiting' : ''));
+  if (home === 'title') { await pg.evaluate(() => MAX.ui.go('map')); await until(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping()); } // the rest of this tool starts on the map
+  finaleSaid = `party ${id}, credits ${Math.round((Date.now() - t0) / 1000)} s hurried, then ${home}`;
+}
 for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
   const at = `${w + 1}-${s + 1}`, was = await pg.evaluate(() => [MAX.game.world, MAX.game.shift]); if (was[0] !== w || was[1] !== s) fail(`expected shift ${at}, got ${was}`);
   await shift(); let n = await pg.evaluate(() => log.filter((k) => /^[^@|]/.test(k)).length);
@@ -45,6 +60,7 @@ for (let w = 0; w < 5; w++) for (let s = 0; s < 3; s++) {
     redo++; if (go > 6) throw new Error('the bot cannot clear ' + at); await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(700);
   }
   if (at === '5-3') { const help = await pg.evaluate(() => (MAX.game.upgrades || []).includes('help-nightshift')), want = ROUTES[route].sign === 'crew'; if (help !== want) fail(`5-3: the Night Shift ${help ? 'came' : 'did not come'} on route ${route}`); } // MAX-175
+  if (at === '5-3') { await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('party', 'post-' + at); await finale(); continue; } // MAX-179: the ending's party, the credits, THE END
   await pg.waitForTimeout(4000); await press('Enter'); await pg.waitForTimeout(300); await read('draft', 'post-' + at); await pg.waitForTimeout(1500); await press('Digit' + (await pg.evaluate(() => { const c = (MAX.ui.data.cards || []).map((u) => u.id), i = [1, 0, 2].find((k) => c[k] && !NO_DRAFT.includes(c[k])); return (i == null ? 1 : i) + 1; }))); for (let t = 0; t < 600 && !(await pg.evaluate(() => (MAX.ui.screen === 'map' || (!MAX.ui.screen && MAX.game.mode === 'play')) && !MAX.ui.kit.wiping() && !MAX.vn.active)); t++) { if (await pg.evaluate(() => MAX.vn.active && !MAX.ui.kit.wiping())) await press('Space'); await pg.waitForTimeout(80); } // the next shift's scene may come first (the Regulars, MAX-082)
   const onMap = await pg.evaluate(() => MAX.ui.screen === 'map'); // MAX-120: straight on to the next shift, except where the map has something (the dare, the end) const onMap = await pg.evaluate(() => MAX.ui.screen === 'map'); // MAX-120: straight on to the next shift, except where the map has something (the dare, the end)
   if (onMap) { await pg.waitForTimeout(700); await snap('map-' + at);
@@ -70,4 +86,4 @@ const wantEnd = route === 'honk' ? ['seconds', 'honk'] : [ROUTE_END[route] || ro
 if (got.join() !== order.join()) fail('order\n  got    ' + got.join(' ') + '\n  wanted ' + order.join(' ')); if (left.length) fail('never seen: ' + left);
 const flow = log.filter((k) => k !== '|' && k !== '@scene'); // MAX-120 (replaces 'never two scenes in a row'): between shifts the story comes in one block after the results and before the draft.
 let mark = null; flow.forEach((k, j) => { if (k[0] === '@') { mark = k; return; } if (mark === '@shift') fail('a scene interrupted a shift or came before its results: ' + k); if (mark === '@draft') fail('a scene after the upgrade draft: ' + k); });
-await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); if (minis.length !== 2) fail('mini-games played: ' + minis); if (duels.filter((d) => !/rematch/.test(d)).length !== 5) fail('finishing moves played: ' + duels); await b.close(); console.log(`${DIFF}: the bot played ${Math.round(played)} s of shifts (${(played / 60).toFixed(1)} min), lost-on-purpose tries not counted`); console.log(bad ? `${bad} problems` : `story campaign OK, route ${route}, endings ${ended}: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot, ${hearts} presses on a friend's word, mini-games ${minis.join(', ')}, showdowns ${duels.join(', ')}, encore: ${encore}`); process.exit(bad ? 1 : 0);
+if (!finaleSaid) fail('the finale never played'); await pg.evaluate(() => MAX.ui.go('story')); await pg.waitForTimeout(1500); await snap('story-full'); if (minis.length !== 2) fail('mini-games played: ' + minis); if (duels.filter((d) => !/rematch/.test(d)).length !== 5) fail('finishing moves played: ' + duels); await b.close(); console.log(`${DIFF}: the bot played ${Math.round(played)} s of shifts (${(played / 60).toFixed(1)} min), lost-on-purpose tries not counted`); console.log(bad ? `${bad} problems` : `story campaign OK, route ${route}, endings ${ended}: ${got.length} scenes, each once and in order, ${redo} extra tries by the bot, ${hearts} presses on a friend's word, mini-games ${minis.join(', ')}, showdowns ${duels.join(', ')}, finale: ${finaleSaid}, encore: ${encore}`); process.exit(bad ? 1 : 0);
