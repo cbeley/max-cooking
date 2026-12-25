@@ -43,7 +43,6 @@
         ['DIRECTED BY', 'God (the client), typing at a box'],
         ['MADE BY', 'Claude, the box'],
         ['FUEL', 'A holiday gift from the King of Tokens'],
-        ['NOTES FROM THE DIRECTOR', '"NO RACC... NO. JUST NO."'],
       ] },
       { head: 'RUNNING THE KITCHEN', rows: [
         ['THE MANAGER', 'The Manager who watched the fuel gauge', 'the board / the one-command restart / found the Mac that ate the music / told everyone to stop at 12:00'],
