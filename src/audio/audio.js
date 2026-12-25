@@ -121,6 +121,7 @@
     // MAX-180: the SFX get their own ceiling, so that many hits landing together (a rhythm game, a busy kitchen) never stack into a spike over the music.
     // A soft knee with no memory: untouched below 0.4 (-8 dBFS), then rounded off towards 0.56 (-5 dBFS). (A DynamicsCompressor adds its own make-up gain, which changes every quiet sound.)
     { const m = 2049, lc = new Float32Array(m); for (let i = 0; i < m; i++) { const x = (i / (m - 1)) * 2 - 1, v = Math.abs(x); lc[i] = Math.sign(x) * (v < 0.4 ? v : 0.4 + 0.16 * Math.tanh((v - 0.4) / 0.16)); } lim.curve = lc; lim.oversample = '4x'; }
+    comp.threshold.value = -15; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.16;
     const n = 2049, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x), y = a < 0.6 ? a : 0.6 + 0.34 * Math.tanh((a - 0.6) / 0.34); cv[i] = Math.sign(x) * y; } clip.curve = cv;
     if (o && o.noLimit) sfx.connect(master); else { sfx.connect(lim); lim.connect(master); } music.connect(master); master.connect(comp); comp.connect(clip); clip.connect(ac.destination);
     return { sfx, music, master, out: clip };
