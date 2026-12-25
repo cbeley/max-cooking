@@ -58,4 +58,4 @@ export const SCENE = {
 export const COUNT = ['TEN!', 'NINE!', 'EIGHT!', 'SEVEN!', 'SIX!', 'FIVE!', 'FOUR!', 'THREE!', 'TWO!', 'ONE!'];
 export const ZERO = 'HAPPY MAX YEAR!';
 /** Said over the fireworks when the last dish of the year lands in the final ten seconds. */
-export const MIDNIGHT = ['MIDNIGHT DISH! FIREWORKS x2!', 'LAST DISH OF THE YEAR! x2!', 'RIGHT ON MIDNIGHT! x2!'];
+export const MIDNIGHT = ['MIDNIGHT DISH! x2', 'LAST DISH OF THE YEAR! x2', 'RIGHT ON MIDNIGHT! x2'];
