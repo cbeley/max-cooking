@@ -68,8 +68,7 @@ describe.each(kitchens)('$name', ({ world, shift, endless, def }) => {
     for (const s of lv.stations) {
       if (s.type === 'crate') expect(need.has(s.ing), s.ing).toBe(true);
       // Counters too: anything put or thrown on one must be fetchable (MAX-059). Only the dining nook is out of reach.
-      const known = ({ 'The Dividing Wall': ['3,7', '12,7'], 'The Horseshoe': ['6,5'] }[def.name] || []).includes(s.col + ',' + s.row); // MAX-160: still to fix
-      if (s.type !== 'belt' && s.type !== 'decor' && !known) expect(touch.has(s) || flood(lv.spawns[1]).touch.has(s), `${s.type} at ${s.col},${s.row}`).toBe(true);
+      if (s.type !== 'belt' && s.type !== 'decor') expect(touch.has(s) || flood(lv.spawns[1]).touch.has(s), `${s.type} at ${s.col},${s.row}`).toBe(true);
     }
   });
   test('the dining nook takes nothing: no hand, throw, fire or regular can leave food out of reach (MAX-059)', () => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T15:37Z 8b11f52"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T16:27Z 69ff587"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -88866,7 +88866,8 @@
 			c.stroke();
 			txt(c, l, x, y, r, { lw: 4 });
 		};
-		const cache = /* @__PURE__ */ new Map();
+		const cache = /* @__PURE__ */ new Map(), CACHED_PX = 0xc00000;
+		let cachedPx = 0;
 		function cached(c, key, w, h, fn) {
 			const pr = Math.min(2.5, MAX.pixelRatio || 1.5), k = key + "@" + pr;
 			let v = cache.get(k);
@@ -88877,7 +88878,16 @@
 				const g = v.getContext("2d");
 				g.scale(pr, pr);
 				fn(g);
-				if (cache.size > 160) cache.delete(cache.keys().next().value);
+				cachedPx += v.width * v.height;
+				while ((cache.size > 160 || cachedPx > CACHED_PX) && cache.size) {
+					const k0 = cache.keys().next().value, o = cache.get(k0);
+					cache.delete(k0);
+					cachedPx -= o.width * o.height;
+					o.width = o.height = 0;
+				}
+				cache.set(k, v);
+			} else {
+				cache.delete(k);
 				cache.set(k, v);
 			}
 			c.drawImage(v, 0, 0, w, h);
