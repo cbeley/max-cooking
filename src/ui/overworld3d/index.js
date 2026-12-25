@@ -278,7 +278,8 @@ setInterval(() => { if (hid && (ui.screen !== 'map' || !Paper.PT.active)) { hid.
 /** A fresh visit to the street (the game opened it, or a shift is over): into the street facing the next shift, or back in the room if the next shift is cooked there. */
 function fresh(S) {
   const PT = Paper.PT, n = S.next();
-  if (PT.area === 'room' && n.w === PT.w && S.open(n)) { PT.born = ui.t; PT.me = Object.assign(PT.me, { auto: null, vx: 0, vy: 0 }); PT.yaw = 0; return; }
+  const stay = PT.stay; PT.stay = false; // back from an interlude in the room (a TASTE TRIAL, MAX-176): still in the room
+  if (PT.area === 'room' && (stay || (n.w === PT.w && S.open(n)))) { PT.born = ui.t; PT.me = Object.assign(PT.me, { auto: null, vx: 0, vy: 0 }); PT.yaw = 0; return; }
   if (PT.area === 'room') { PT.area = 'street'; }
   PT.streetBorn = ui.t; Paper.lookDown(S); // down the street, the next shift in view
 }

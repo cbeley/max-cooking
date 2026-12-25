@@ -155,7 +155,7 @@ await step('cases: every other room has its own MISSING case; a clue, then its c
       }
       await waitFor(() => MAX.trial.state().phase === 'stamp', null, 15000, 'the noodle stamp'); await sleep(1200); await snap('32c-trial-noodle-stamp'); await press('Enter');
     } else await press('Escape');
-    await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); must((await town()).area === 'room' + (w - 1), 'back in room ' + w + ' after its trial'); await sleep(900);
+    await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900); { const a = (await town()).area; must(a === 'room' + (w - 1), 'back in room ' + w + ' after its trial: ' + a); }
   }
 });
 await step('friend: poking a friend in a room zooms in with speed lines, and she talks (MAX-155)', async () => {

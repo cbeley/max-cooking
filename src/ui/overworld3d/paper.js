@@ -92,7 +92,7 @@ export function update(S, t, dt) {
   if (PT.dz && (PT.dz.t += dt) > DZ) PT.dz = null; if (PT.caught && (PT.caught.t += dt) > 1.6) PT.caught = null;
   if (PT.soon && ui.t >= PT.soon.at) { const f = PT.soon.fn; PT.soon = null; if (!S.hop && ui.screen === 'map') f(); }
   // TASTE TRIAL (MAX-173): a while after a case closes, court is in session, if you are still in that room (ENTER or leaving drops it)
-  if (PT.trial && ui.t >= PT.trial.at) { const q = PT.trial; PT.trial = null; if (!S.hop && ui.screen === 'map' && inRoom() && PT.w === q.w && !K.wiping() && MAX.trial) MAX.trial.open(q.w, q.found); }
+  if (PT.trial && ui.t >= PT.trial.at) { const q = PT.trial; PT.trial = null; if (!S.hop && ui.screen === 'map' && inRoom() && PT.w === q.w && !K.wiping() && MAX.trial) MAX.trial.open(q.w, q.found, () => { PT.stay = true; K.go('map'); }); } // back into the same room, not out on the street (MAX-176)
   if (PT.later) { if (S.hop || ui.screen !== 'map' || K.wiping()) PT.later = null; else if (ui.t >= PT.later.at) { const f = PT.later.fn; PT.later = null; f(); } } // a friend's screen, after the zoom
   if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; PT.dz = null; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
   if (!PT.hello && ui.age > 1.2) { PT.hello = true; heckle('hello'); }
