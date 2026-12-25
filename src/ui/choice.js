@@ -84,7 +84,7 @@
       const ask = String(q.node.ask || 'Your call').toUpperCase(), aw = Math.min(760, measure(c, ask, '900 34px ' + LOUD) + 60); at(c, W / 2, RAIL.y - 42, -0.015, 1, () => { rr(c, -aw / 2, -27, aw, 54, 14, q.kind === 'big' ? C.orange : C.purple, 5); txt(c, ask, 0, 1, 34, { max: aw - 40 }); });
       if (q.fuse) fuse(c); c.restore();
       q.opts.forEach((o, i) => ticket(c, o, i, q.opts.length));
-      if (ready()) { c.save(); c.globalAlpha *= clamp((q.t - LAND - ARM) / 0.3, 0, 1); const r = MAX.vn && MAX.vn.seat === 0; txt(c, (q.opts.length > 2 ? 'PRESS 1, 2, 3' : 'PRESS 1, 2') + ' OR CLICK', r ? RAIL.x + RAIL.w - 4 : RAIL.x + 4, RAIL.y - 40, 24, { align: r ? 'right' : 'left', max: 290 }); /* away from the speaker's chin */ c.restore(); }
+      if (ready()) { c.save(); c.globalAlpha *= clamp((q.t - LAND - ARM) / 0.3, 0, 1); const r = MAX.vn && MAX.vn.seat === 0; txt(c, MAX.touch && MAX.touch.used ? 'TAP A TICKET' : (q.opts.length > 2 ? 'PRESS 1, 2, 3' : 'PRESS 1, 2') + ' OR CLICK', r ? RAIL.x + RAIL.w - 4 : RAIL.x + 4, RAIL.y - 40, 24, { align: r ? 'right' : 'left', max: 290 }); /* away from the speaker's chin */ c.restore(); }
     }
     for (const b of bits) at(c, b.x, b.y, b.r, 1, () => { c.globalAlpha = clamp(1 - b.t / b.life, 0, 1) * 2; c.fillStyle = b.col; c.fillRect(-7, -4, 14, 8); });
   }
