@@ -34,10 +34,30 @@
     function tone(t, o) { if (voices > 56) return; const s = ac.createOscillator(), g = ac.createGain(), a = o.a || 0.003, d = o.d || 0.15; s.type = o.w || 'sine'; s.frequency.setValueAtTime(o.f, t); if (o.f2) s.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t + (o.g || d)); let last = s, fl = null, l = null, lg = null; if (o.lp) { fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + d); fl.Q.value = o.q || 1; s.connect(fl); last = fl; } if (o.vib) { l = ac.createOscillator(); lg = ac.createGain(); l.frequency.value = o.vib; lg.gain.value = o.vd || o.f * 0.05; l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + a + d * 1.6); } env(g, t, a, d, o.v); last.connect(g); const p = route(g, o.p); play(s, g, t, t + a + d * 1.6, [fl, l, lg, p]); }
     /** Filtered noise voice. */
     function noise(t, o) { if (voices > 56) return; const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), a = o.a || 0.002, d = o.d || 0.1; s.buffer = white; s.loop = true; f.type = o.w || 'bandpass'; f.frequency.setValueAtTime(o.f, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + a + d); f.Q.value = o.q || 0.8; env(g, t, a, d, o.v); s.connect(f); f.connect(g); const p = route(g, o.p); voices++; s.start(t, Math.random() * 1.5); s.stop(t + a + d * 1.6); s.onended = () => { voices--; s.disconnect(); f.disconnect(); g.disconnect(); if (p) p.disconnect(); }; }
+    // ---- The mallet (MAX-180): the game's chimes are one warm instrument, a soft vibraphone/marimba made by FM. A sine whose brightness
+    // (a modulator at the same pitch, index o.b) lasts only the first 50 ms, a quiet wooden 4th partial for the strike, a low-pass so nothing
+    // pierces, and a send to a small stereo room. Pitches come from the chord the music plays now (chord()), so every chime is in the song.
+    const room = ac.createConvolver(), roomIn = ac.createGain();
+    { const sr = ac.sampleRate, n = Math.floor(sr * 0.8), ir = ac.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += (Math.random() * 2 - 1 - lp) * 0.3; d[i] = lp * Math.exp(-i / (sr * 0.17)) * Math.min(1, i / (sr * 0.006)); } } room.buffer = ir; }
+    roomIn.gain.value = 0.55; roomIn.connect(room); room.connect(out);
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    /** n notes of the chord sounding now, from MIDI lo up (C major before any music). */
+    const chord = (lo, n) => { try { const c = MAX.music && MAX.music.chordTones && MAX.music.chordTones(lo, n); if (c && c.length === n) return c; } catch (e) { /* no music yet */ } const out = []; for (let m = lo; out.length < n; m++) if ([0, 4, 7].includes(m % 12)) out.push(m); return out; };
+    /** One mallet note. o: {f, v, d (ring), b (brightness 0..3), r (modulator ratio, 1 warm, 1.41 woody), wet, lp, f2 (pitch drop to), p} */
+    function mallet(t, o) {
+      if (voices > 56) return; const f = o.f, d = o.d || 0.45, car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), lp = ac.createBiquadFilter(), w = ac.createGain(), stop = t + 0.005 + d * 1.6;
+      car.frequency.setValueAtTime(f, t); if (o.f2) car.frequency.exponentialRampToValueAtTime(o.f2, t + d * 0.6); mod.frequency.setValueAtTime(f * (o.r || 1), t);
+      const ix = (o.b == null ? 1.2 : o.b) * f * (o.r || 1); mg.gain.setValueAtTime(ix, t); mg.gain.setTargetAtTime(0, t + 0.004, 0.018); mod.connect(mg); mg.connect(car.frequency);
+      lp.type = 'lowpass'; lp.frequency.value = o.lp || Math.min(4200, f * 7); lp.Q.value = 0.5; env(g, t, 0.005, d, o.v); car.connect(lp); lp.connect(g);
+      const pn = route(g, o.p); w.gain.value = o.wet == null ? 0.3 : o.wet; g.connect(w); w.connect(roomIn); mod.start(t); mod.stop(stop); play(car, g, t, stop, [mod, mg, lp, w, pn]);
+      if (o.v > 0.02) tone(t, { f: f * 4, d: 0.025, v: o.v * 0.1, p: o.p }); // the strike
+    }
+    /** A soft sparkle an octave or two above: two quiet chord tones, barely there. */
+    const sparkle = (t, v, p, lo) => chord(lo || 79, 2).forEach((m, i) => mallet(t + i * 0.03, { f: hz(m), v: v * (i ? 0.7 : 1), d: 0.4, b: 0.4, wet: 0.5, p: (p || 0) + (i ? 0.3 : -0.3) }));
     const boom = (t, v, f, d, p) => { tone(t, { f: f || 150, f2: 38, g: (d || 0.3) * 0.5, d: d || 0.3, v, p }); };
     const click = (t, v, f, p) => noise(t, { w: 'bandpass', f: f || 3000, q: 1.5, d: 0.025, v, p });
     const clap = (t, v, p) => { for (let i = 0; i < 3; i++) noise(t + i * 0.011, { f: 1500, q: 1.1, d: i === 2 ? 0.13 : 0.02, v, p }); };
-    const shing = (t, v, p) => { for (const [f, k] of [[2380, 1], [3170, 0.55], [4730, 0.25]]) tone(t, { f, lp: 5000, d: 0.3 * k + 0.08, v: v * k * 0.36, p }); }; // MAX-180: no partials over 5 kHz
+    const shing = (t, v, p) => sparkle(t, v * 0.5, p, 79); // MAX-180: the old metal shing is the mallet's sparkle now
     const cheer = (t, v, d) => { for (const [f, q] of [[700, 1.6], [1250, 2], [2300, 1.4]]) noise(t, { f, f2: f * 1.15, q, a: d * 0.22, d: d, v: v * 0.8 }); for (let i = 0; i < 14 * d; i++) click(t + rnd(0.05, d * 0.9), v * rnd(0.2, 0.6), rnd(1100, 2100), rnd(-0.7, 0.7)); for (let i = 0; i < 4; i++) { const f = rnd(420, 760); tone(t + rnd(0, d * 0.4), { w: 'sawtooth', f, f2: f * 1.5, lp: 1800, d: 0.3, a: 0.07, v: v * 0.09, p: rnd(-0.7, 0.7) }); } };
     const growl = (t, v, f, d) => { for (const k of [1, 1.013, 0.5]) tone(t, { w: 'sawtooth', f: f * k, f2: f * k * 0.55, g: d, d, a: 0.07, lp: 900, lp2: 220, q: 5, vib: 27, vd: f * 0.22, v: v * 0.5 }); noise(t, { f: 520, f2: 170, q: 1.2, a: 0.07, d, v: v * 0.8 }); };
 
@@ -61,17 +81,23 @@
       fire(t, o, p) { noise(t, { w: 'lowpass', f: 340, f2: 2100, a: 0.11, d: 0.5, v: 0.6, p }); boom(t, 0.42, 130, 0.4, p); for (let i = 0; i < 3; i++) tone(t + i * 0.15, { w: 'square', f: i % 2 ? 620 : 830, lp: 2200, d: 0.1, v: 0.12, p }); },
       spray(t, o, p) { noise(t, { w: 'highpass', f: 1900, a: 0.02, d: 0.15, v: 0.17, p }); },
       extinguish(t, o, p) { noise(t, { w: 'highpass', f: 5200, f2: 900, a: 0.01, d: 0.6, v: 0.34, p }); tone(t + 0.1, { f: 420, f2: 190, d: 0.16, v: 0.16, p }); },
-      plate(t, o, p) { for (const [f, v] of [[1175, 0.15], [1760, 0.07], [2350, 0.03]]) tone(t, { f, lp: 3500, d: 0.13, v, p }); click(t, 0.2, 2600, p); if (o.done) { click(t + 0.08, 0.2, 3000, p); tone(t + 0.08, { f: 1865, lp: 3500, d: 0.2, v: 0.07, p }); } },
-      serve(t, o, p) { const n = Math.min(o.n || 1, 8); click(t, 0.42, 1300, p); noise(t + 0.03, { f: 900, d: 0.07, v: 0.28, p }); for (const [f, v] of [[1047, 0.15], [2093, 0.08], [3136, 0.03]]) { tone(t + 0.085, { f, lp: 4000, d: 0.32, v, p }); } /* MAX-180: an octave lower, nothing over 4 kHz */ for (let i = 0; i < 2 + n; i++) click(t + 0.14 + i * 0.036, 0.13, 2600 + (i % 3) * 500, p); if (o.q === 'max' || o.trick) cheer(t + 0.05, 0.3, 1.3); else if (o.q === 'perfect') cheer(t + 0.05, 0.16, 0.8); },
+      plate(t, o, p) { const ns = chord(55, 2); noise(t, { w: 'lowpass', f: 1400, d: 0.03, v: 0.16, p }); mallet(t, { f: hz(ns[0]), v: 0.075, d: 0.22, b: 1.6, r: 1.41, wet: 0.15, p }); if (o.done) mallet(t + 0.08, { f: hz(ns[1]), v: 0.08, d: 0.35, b: 1, p }); }, // a wooden tok, and a second note when the dish is complete
+      serve(t, o, p) { // MAX-180: the plate lands (a soft tap), then the mallet rolls up the chord; a combo starts each roll a chord tone higher
+        const n = Math.min(o.n || 1, 5), q = o.q, k = q === 'max' || o.trick || q === 'perfect' ? 3 : 2, ns = chord(60, 3 + n).slice(n - 1, n - 1 + k);
+        noise(t, { w: 'lowpass', f: 900, d: 0.05, v: 0.22, p }); tone(t, { f: 180, f2: 110, d: 0.06, v: 0.14, p });
+        ns.forEach((m, i) => mallet(t + 0.06 + i * 0.065, { f: hz(m), v: 0.11 - i * 0.01, d: 0.5, b: 1.2, p: (p || 0) + (i - 1) * 0.15 }));
+        if (q === 'max' || o.trick) { sparkle(t + 0.25, 0.05, p, ns[ns.length - 1] + 12); cheer(t + 0.05, 0.26, 1.2); } else if (q === 'perfect') { sparkle(t + 0.22, 0.03, p, ns[ns.length - 1] + 12); cheer(t + 0.05, 0.12, 0.7); } },
       // The concert (MAX-180): a plate served on the beat is a soft mallet note in the song's chord, not a ding. Sine and a quiet octave, low-passed,
       // gone in a fifth of a second, well under the music. o.notes: MIDI notes (MAX.music.chordTones), o.q: max | perfect | good.
-      beat(t, o, p) { const ns = (o.notes && o.notes.length ? o.notes : [60]).slice(0, 2), v = o.q === 'max' ? 0.1 : o.q === 'perfect' ? 0.085 : 0.065; ns.forEach((m, i) => { const f = 440 * Math.pow(2, (m - 69) / 12); tone(t + i * 0.012, { f, lp: 1400, d: 0.18, v: v * (i ? 0.7 : 1), p }); tone(t + i * 0.012, { f: f * 2, lp: 1400, d: 0.05, v: v * 0.22, p }); }); tone(t, { f: 160, f2: 90, d: 0.05, v: v * 0.8, p }); },
+      beat(t, o, p) { // the concert: o.note (MIDI, a chord tone that climbs with the streak), o.q
+        const m = o.note || chord(60, 1)[0], q = o.q, v = q === 'max' ? 0.13 : q === 'perfect' ? 0.115 : 0.095; mallet(t, { f: hz(m), v, d: 0.5, b: q === 'good' ? 0.8 : 1.3, p });
+        if (q === 'max') sparkle(t + 0.01, 0.045, p, m + 12); else if (q === 'perfect') sparkle(t + 0.01, 0.025, p, m + 12); },
       /** A burnt plate in the concert: a soft low thud (Flambe's SORRY! is the music's). */
-      beat_miss(t, o, p) { noise(t, { w: 'lowpass', f: 700, f2: 180, q: 0.7, d: 0.16, v: 0.16, p }); tone(t, { w: 'triangle', f: 120, f2: 70, lp: 420, d: 0.14, v: 0.14, p }); },
+      beat_miss(t, o, p) { const m = (o.note || 60) - 12; mallet(t, { f: hz(m), f2: hz(m) * 0.92, v: 0.12, d: 0.13, b: 2, r: 1.41, wet: 0.15, lp: 900, p }); noise(t, { w: 'lowpass', f: 500, d: 0.05, v: 0.1, p }); }, // a friendly bonk
       trick(t) { noise(t, { f: 400, f2: 3400, a: 0.16, d: 0.12, v: 0.34 }); clap(t + 0.2, 0.34); },
       wrong(t, o, p) { for (const d of [0, 0.15]) { tone(t + d, { w: 'sawtooth', f: 150, lp: 900, d: 0.13, v: 0.26, p }); tone(t + d, { w: 'sawtooth', f: 159, lp: 900, d: 0.13, v: 0.26, p }); } },
       deny(t, o, p) { tone(t, { w: 'square', f: 170, f2: 130, lp: 700, d: 0.08, v: 0.18, p }); },
-      customer_in(t, o, p) { for (const [i, f] of [[0, 1319], [0.11, 1047]]) { tone(t + i, { f, d: 0.26, v: 0.11, p }); tone(t + i, { f: f * 2, d: 0.08, v: 0.025, p }); } }, // MAX-180: an octave lower, no 7 kHz partial
+      customer_in(t, o, p) { const ns = chord(67, 2); mallet(t, { f: hz(ns[1]), v: 0.075, d: 0.4, b: 0.9, p }); mallet(t + 0.14, { f: hz(ns[0]), v: 0.07, d: 0.5, b: 0.9, p }); }, // the shop door's two-note bell
       customer_lost(t, o, p) { tone(t, { w: 'sawtooth', f: 280, f2: 85, lp: 900, g: 0.5, d: 0.5, a: 0.03, vib: 7, vd: 14, v: 0.3, p }); noise(t + 0.34, { w: 'lowpass', f: 800, d: 0.14, v: 0.5, p }); },
       combo(t, o) { const n = Math.min(o.n || 1, 10); for (let i = 0; i < 2; i++) click(t + i * 0.05, 0.26, 1400 + n * 330 + i * 600); noise(t, { f: 900 + n * 200, f2: 2400 + n * 400, a: 0.07, d: 0.06, v: 0.2 }); },
       combobreak(t) { for (let i = 0; i < 8; i++) tone(t + i * 0.02, { f: rnd(1400, 3600), d: 0.12, v: 0.07, p: rnd(-0.6, 0.6) }); noise(t, { w: 'highpass', f: 3000, d: 0.22, v: 0.28 }); tone(t, { w: 'triangle', f: 330, f2: 70, g: 0.4, d: 0.4, v: 0.3 }); },
@@ -86,7 +112,7 @@
       boss_defeat(t) { growl(t, 0.6, 150, 1.5); for (let i = 0; i < 6; i++) { boom(t + 0.35 + i * 0.17, 0.5, 170 - i * 12, 0.3, i % 2 ? 0.4 : -0.4); noise(t + 0.35 + i * 0.17, { w: 'lowpass', f: 3200, f2: 200, d: 0.26, v: 0.3 }); } cheer(t + 1.3, 0.4, 2.4); },
       gimmick(t, o) { if (o.kind === 'quake') { noise(t, { w: 'lowpass', f: 160, f2: 80, a: 0.15, d: 1.4, v: 0.8 }); for (let i = 0; i < 9; i++) click(t + 0.1 + i * 0.12, 0.2, rnd(800, 2600), rnd(-0.6, 0.6)); } else if (o.kind === 'flare') { noise(t, { w: 'lowpass', f: 300, f2: 2600, a: 0.2, d: 0.55, v: 0.5 }); boom(t + 0.2, 0.36, 140, 0.35); } else tone(t, { w: 'triangle', f: 240, f2: 420, d: 0.25, v: 0.16 }); },
       tick(t, o) { const u = (o.left || 9) <= 3; tone(t, { w: 'square', f: u ? 1250 : 940, lp: 2200, d: 0.045, v: u ? 0.17 : 0.12 }); click(t, 0.18, 2200); },
-      shiftstart(t) { for (let i = 0; i < 2; i++) { tone(t + i * 0.13, { f: 1175, d: 0.4, v: 0.15 }); tone(t + i * 0.13, { f: 2350, d: 0.1, v: 0.035 }); } noise(t, { f: 600, f2: 2400, a: 0.1, d: 0.15, v: 0.2 }); },
+      shiftstart(t) { chord(60, 4).forEach((m, i) => mallet(t + i * 0.08, { f: hz(m), v: 0.1, d: 0.5, b: 1.1, p: -0.3 + i * 0.2 })); noise(t, { f: 600, f2: 2400, a: 0.1, d: 0.15, v: 0.14 }); },
       shiftend(t, o) { tone(t, { w: 'square', f: 1480, f2: 1400, lp: 3000, vib: 38, vd: 110, a: 0.01, d: 0.55, v: 0.14 }); tone(t, { w: 'square', f: 1560, lp: 3000, vib: 34, vd: 110, a: 0.01, d: 0.55, v: 0.1 }); if ((o.stars || 0) > 0) cheer(t + 0.45, 0.2 + 0.07 * o.stars, 1.1 + o.stars * 0.5); },
       step(t, o, p) { noise(t, { w: 'lowpass', f: rnd(500, 850), d: 0.045, v: 0.26, p }); },
       dash(t, o, p) { noise(t, { f: 650, f2: 2900, q: 1.1, a: 0.025, d: 0.15, v: 0.34, p }); tone(t, { f: 180, f2: 340, d: 0.09, v: 0.14, p }); },
@@ -96,7 +122,7 @@
       crash(t, o, p) { for (let i = 0; i < 7; i++) tone(t + rnd(0, 0.09), { f: rnd(1200, 3200), d: 0.14, v: 0.09, p }); noise(t, { w: 'highpass', f: 2400, d: 0.2, v: 0.3, p }); },
       wave(t) { for (let i = 0; i < 2; i++) boom(t + i * 0.16, 0.36, 150, 0.2); clap(t + 0.32, 0.3); },
       newrecipe(t) { noise(t, { f: 2200, f2: 4200, d: 0.12, v: 0.2 }); clap(t + 0.1, 0.18); shing(t + 0.12, 0.14); },
-      taco_in(t, o, p) { for (let i = 0; i < 9; i++) noise(t + i * 0.055, { f: 1500 + i * 130, q: 1.2, a: 0.012, d: 0.035, v: 0.26, p }); for (let i = 0; i < 8; i++) tone(t + i * 0.05, { f: 1150 + i * 210 + rnd(-45, 45), d: 0.2, v: 0.065, p: rnd(-0.5, 0.5) }); },
+      taco_in(t, o, p) { for (let i = 0; i < 9; i++) noise(t + i * 0.055, { f: 1500 + i * 130, q: 1.2, a: 0.012, d: 0.035, v: 0.2, p }); chord(67, 6).forEach((m, i) => mallet(t + i * 0.05, { f: hz(m), v: 0.06, d: 0.3, b: 0.8, p: -0.5 + i * 0.2 })); },
       taco_catch(t, o, p) { for (let i = 0; i < 9; i++) { click(t + i * 0.021 + rnd(0, 0.009), 0.62 - i * 0.045, rnd(1200, 4200), p); noise(t + i * 0.024, { w: 'lowpass', f: rnd(900, 2400), d: 0.03, v: 0.4, p }); } boom(t, 0.6, 200, 0.22, p); shing(t + 0.12, 0.3, p); for (let i = 0; i < 9; i++) tone(t + 0.16 + i * 0.04, { f: rnd(1500, 3400), d: 0.2, v: 0.055, p: rnd(-0.6, 0.6) }); cheer(t + 0.15, 0.2, 1); },
       taco_miss(t, o, p) { noise(t, { f: 1700, f2: 320, q: 1.3, a: 0.04, d: 0.34, v: 0.24, p }); tone(t + 0.04, { f: 620, f2: 250, g: 0.36, d: 0.36, a: 0.03, vib: 8, vd: 18, v: 0.13, p }); },
       splash(t, o, p) { noise(t, { f: 1500, f2: 420, q: 0.9, d: 0.22, v: 0.36, p }); },
