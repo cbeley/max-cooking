@@ -31,6 +31,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   3. max-147-115-101 (MAX-115 Red Pen x0.85; on merge close MAX-101 as verified and MAX-147 as not reproducible)
   4. mx075-fonts (MAX-075; look at title, map, HUD, results, story for overflow; re-check MAX-147 text in WebKit)
   5. max-figures-cast ad1fd06 (MAX-159) -> max-band-street (MAX-161) -> max-goddess-glam (MAX-162), approved, merge in order, one release
+  5b. max-media-refresh (MAX-135), after the figures stack
   6. worktree-agent-af2401a00ae5a039f 583f913 (MAX-029 memes/trophies, save v6: check docs/SAVES.md)
   7. mx076-touch: merge only the verified MAX-076 commit (parent of 7bf0031); 7bf0031 (MAX-166) waits for its worker to re-verify
   8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement
