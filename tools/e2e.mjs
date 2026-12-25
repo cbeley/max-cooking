@@ -535,7 +535,7 @@ await step('ORDERS WAIT (MAX-038) on the CHILL pause menu, and a topper for a fu
   must(await p.evaluate(() => MAX.oneMore.worn() === ''), 'wearing something already'); await click(p, 1018, 610); await p.waitForTimeout(300); await snap(p, '51-toppers');
   must(await p.evaluate(() => MAX.oneMore.worn() === 'cherry'), 'the cherry was not put on: ' + (await p.evaluate(() => MAX.progress.wear())));
   await click(p, 1106, 610); must(await p.evaluate(() => MAX.oneMore.worn() === 'cherry'), 'a locked topper could be worn');
-  await click(p, 1120, 786); await waitGo(p); await p.waitForTimeout(800); await snap(p, '52-cherry-in-kitchen'); const worn = await p.evaluate(() => MAX.oneMore.worn());
+  await click(p, 1120, 744); await waitGo(p); await p.waitForTimeout(800); await snap(p, '52-cherry-in-kitchen'); const worn = await p.evaluate(() => MAX.oneMore.worn());
   await p.context().close(); must(worn === 'cherry', 'the topper came off on the way in: ' + worn); return `ORDERS WAIT on by mouse, off by keys; ${worn} worn`;
 });
 

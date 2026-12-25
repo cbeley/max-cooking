@@ -81,9 +81,10 @@
     txt(c, best ? 'Your best today: ' + best.s.toLocaleString() + ' on ' + DNAME[best.d] : 'Not cooked yet today. Any result earns a stamp.', 800, 486, 26, { body: true, fill: OUT, lw: 0, max: 1000 });
     if (best) for (let i = 0; i < 3; i++) star(c, 1150 + i * 40, 486, 15, i < best.n ? C.yellow : '#d9c7b0', 4);
     stamps(c, 615, 590, P.stamps(), false); shelf(c, 1150, 590);
-    button(c, 'cook', "COOK TODAY'S SPECIAL", 1120, 786, 460, 110, C.pink, { first: true, size: 36, fn: () => play(shiftOf(d)) });
-    button(c, 'back', 'BACK', 380, 786, 200, 84, C.purple, { fn: () => go('title') });
-    diffButton(c, 680, 786, 320, 92);
+    // the bottom row sits high enough that a toast (a topper put on, bottom right) slides in under the COOK button, not over it
+    button(c, 'cook', "COOK TODAY'S SPECIAL", 1120, 744, 460, 100, C.pink, { first: true, size: 36, fn: () => play(shiftOf(d)) });
+    button(c, 'back', 'BACK', 380, 744, 200, 84, C.purple, { fn: () => go('title') });
+    diffButton(c, 680, 744, 320, 92);
   };
 
   /** A daily shift is over: keep its best, stamp the card, show how it went. Never counts for the campaign. */
