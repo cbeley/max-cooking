@@ -569,7 +569,7 @@
       if (hit) {
         if (belt || g.sliding) { // a belt feeds whatever it runs into
           const c = Math.floor((l.x - OX) / T) + Math.sign(belt ? belt[0] : Math.abs(vx) > Math.abs(vy) ? vx : 0), r = Math.floor((l.y - OY) / T) + Math.sign(belt ? belt[1] : Math.abs(vy) >= Math.abs(vx) ? vy : 0), st = at(c, r), k = st && accepts(st, l.item);
-          if (k && FLY_OK[k] && (belt || k !== 'trash') && (k !== 'serve' || wants(l.item.dish))) { const res = place(st, l.item, null, false); if (res) { g.items.splice(g.items.indexOf(l), 1); continue; } }
+          if (k && FLY_OK[k] && (belt || k !== 'trash') && (k !== 'serve' || wants(l.item.dish))) { const res = place(st, l.item, null, false); if (res) { if (res.hand && !st.item) st.item = res.hand; else if (res.hand) { l.item = res.hand; continue; } g.items.splice(g.items.indexOf(l), 1); continue; } } // what a chef would have picked up stays (MAX-087): a plate that scooped the food sits where the food was
         }
         if (!belt) { if (Math.abs(vx) > Math.abs(vy)) l.vx *= -0.35; else l.vy *= -0.35; }
       }

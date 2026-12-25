@@ -57,13 +57,11 @@ function checkFrame(g, S, events, before, extinguishers) {
   if (gone.length) {
     const binned = events.some((e) => e.name === 'drop' && ['trash', 'crate', 'plates'].includes(e.station)),
       served = events.some((e) => e.name === 'serve'),
-      merged = events.some((e) => e.name === 'plate'),
-      swallowed = merged && gone.some((i) => i.kind === 'plate'); // known bug MAX-087: remove this exemption with the fix
+      merged = events.some((e) => e.name === 'plate');
     for (const i of gone)
       need(
         binned ||
           served ||
-          swallowed ||
           (i.kind === 'plate' && merged) ||
           (i.kind === 'food' && (i.burnt || before.loose >= 40)),
         `${i.kind} ${i.ing || ''} vanished for no reason`,
