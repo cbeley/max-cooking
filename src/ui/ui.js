@@ -198,7 +198,7 @@
   const bossInfo = (g) => (g && MAX.FLAVOR && MAX.FLAVOR.bosses && MAX.FLAVOR.bosses[WORLDS[g.world || 0].id]) || null;
   function finish() {
     const g = MAX.game, d = endT.d; endT = null; // MAX-120: the results come first, also after a boss; its scene plays when the player leaves them
-    if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
+    if (g.endless) { const r = bot() ? -1 : MAX.progress.endlessRank(g.score, g.difficulty); go('results', { endless: true, difficulty: g.difficulty, score: g.score, stats: d.stats || g.stats || {}, wave: d.wave || g.wave, rank: r, world: g.world, name: r >= 0 ? ['M', 'A', 'X'] : null, slot: 0 }); return; }
     if (g.daily && MAX.oneMore) { MAX.oneMore.finish(g, d); return; } // TODAY'S SPECIAL (MAX-048, src/ui/onemore.js): its own results, never the campaign's
     const rec = bot() ? { newBest: false, draft: false } : MAX.progress.record(g.world, g.shift, d.stars || 0, d.score || 0, g.difficulty);
     const F = MAX.FLAVOR || {};
@@ -645,8 +645,8 @@
     button(c, 'back', 'BACK', 1220, 826, 180, 66, C.pink, { fn: BACK.map }); button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1440, 826, 220, 66, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focus !== 'newrun') d.sure = 0;
   };
   SCREENS.endless = (c) => {
-    rays(c, '#3a1a5e', '#4b2478', 800, 460); heading(c, 'ENDLESS SHIFT'); const L = MAX.save.get('endless'), d = ui.data; if (d.w == null) d.w = 0;
-    panel(c, 70, 160, 700, 620, C.cream, { r: 30 }); txt(c, 'HALL OF FLAME', 420, 212, 44, { fill: C.orange, max: 620 });
+    rays(c, '#3a1a5e', '#4b2478', 800, 460); heading(c, 'ENDLESS SHIFT'); const d = ui.data, L = MAX.progress.endlessWall(diff().id), cosy = diff().id === 'chill' || diff().id === 'story'; if (d.w == null) d.w = 0;
+    panel(c, 70, 160, 700, 620, C.cream, { r: 30 }); txt(c, cosy ? 'COZY HALL OF FLAME' : 'HALL OF FLAME', 420, 212, 44, { fill: C.orange, max: 620 });
     for (let i = 0; i < 10; i++) { const y = 272 + i * 49, e = L[i]; if (i % 2 === 0) rr(c, 94, y - 23, 652, 46, 10, 'rgba(255,138,31,.17)'); txt(c, i + 1, 130, y, 28, { fill: i < 3 ? C.yellow : '#fff' }); if (!e) { txt(c, '---', 190, y, 26, { align: 'left', fill: '#d9c7b0', lw: 0 }); continue; } txt(c, e.name, 180, y, 30, { align: 'left', fill: C.pink }); txt(c, 'wave ' + (e.wave || 1), 420, y, 22, { body: true }); txt(c, (e.players || 1) + 'P' + (e.difficulty ? ' ' + e.difficulty : ''), 528, y, 22, { body: true, max: 100 }); txt(c, e.score.toLocaleString(), 728, y, 30, { align: 'right', max: 170 }); }
     panel(c, 830, 160, 700, 400, WORLDS[d.w].a, { r: 30 }); c.save(); c.translate(860, 190); thumb(c, d.w, 640, 280); c.restore(); txt(c, wname(d.w), 1180, 514, 42, { max: 450 });
     const open = [0, 1, 2, 3, 4].filter((i) => MAX.progress.unlocked(i, 0)), mv = (k) => { d.w = open[(open.indexOf(d.w) + k + open.length) % open.length]; };
