@@ -36,7 +36,7 @@
     K.go(null, null, () => {
       ui.show('scene');
       vn.play(s.lines, { key: 'swoon-' + who, bg: WORLDS[w].id, world: w, tone: 'night', place: s.place, title: s.title, hold: true,
-        choose: (node, o) => { pick = o.id; if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast); } }, () => {
+        choose: (node, o) => { pick = o.id; if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast); }, autopick: (node) => MAX.story.autopick && MAX.story.autopick(node) }, () => { // autopick: tools/story-campaign.mjs takes option 1
         const st = state(), first = !st.seen[who]; st.seen[who] = 1; if (pick) st.pick[who] = pick; MAX.save.commit(); keep(who);
         if (s.payoff.type === 'trophy' && MAX.trophies) MAX.trophies.give(s.payoff.id);
         K.go('swoon', { who, gift: true, first, then });
