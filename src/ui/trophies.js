@@ -18,7 +18,7 @@
   function give(id, quiet) {
     if (!BY[id] || has(id) || off()) return false;
     box().got[id] = 1; MAX.save.commit(); if (!quiet) queue.push(id);
-    MAX.emit('trophy', { id }); return true;
+    return true; // no event: replays hash every event, and a trophy must never change one
   }
 
   // ---- During a shift: counted from events ------------------------------------------------------------------------------------------
