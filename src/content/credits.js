@@ -13,6 +13,16 @@
   const crew = (name, ...built) => ['', name, built.join(' / ')];
 
   MAX.CREDITS = {
+    // THE PARTY: the picture after each ending, before the credits. lead: who stands front and centre; gone: who is not there (yet);
+    // prop: what sits on the front table. The band plays at the back once Max has met them.
+    party: {
+      seconds: { lead: ['encora', 'max', 'rosa'], prop: 'plate', caption: 'The first plate went to the one who always comes second.' },
+      oneplate: { lead: ['minnie', 'max', 'encora'], prop: 'plate', caption: 'A plate by the door. Minnie finally had firsts. Then seconds.' },
+      late: { lead: ['encora', 'max', 'rosa'], prop: 'plate', caption: 'Encora came back on her own. Last plate. A personal best.' },
+      lukewarm: { lead: ['minnie', 'max', 'rosa'], prop: 'stove', caption: 'Medium seconds for everybody. Tomorrow, one notch up.' },
+      mums: { lead: ['minnie', 'baron', 'max', 'encora'], prop: 'toast', caption: 'Two kitchens, one street, two firsts. Left wing down.' },
+      royale: { lead: ['brenda', 'dj', 'scorchard', 'nonna', 'glorbulon'], prop: 'plate', caption: 'Five rematches. One judge. Everybody scored a ten.' },
+    },
     // The studio's real numbers. The R-word is spelled with a star on purpose: the making-of page counts that word in the source code and it must stay at 0.
     numbers: [
       ['14', 'days in the kitchen'],

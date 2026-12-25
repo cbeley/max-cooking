@@ -86,10 +86,13 @@ function theBox(c, x, y) {
 
 // ---- the screen ----------------------------------------------------------------------------------------------
 let st = null; // { pos, fast, last, then, end }
-function open(then) {
+/** o.party: an ending id; its party picture plays first (after the last boss, and when ENDINGS replays the credits). */
+function open(then, o) {
   layout(); st = { pos: -40, fast: 0, last: ui.t, end: 0, then: then || home, first: !seen() };
-  K.go(null, null, () => { ui.show('credits'); try { MAX.audio.music('concert'); } catch (e) { /* audio is optional */ } });
+  const party = o && o.party && CR.party && CR.party[o.party] ? o.party : null;
+  K.go(null, null, () => { ui.show(party ? 'party' : 'credits', { id: party }); try { MAX.audio.music('concert'); } catch (e) { /* audio is optional */ } });
 }
+const roll = () => { if (ui.screen === 'party') K.go(null, null, () => { st.last = ui.t; ui.show('credits'); }); };
 function finish() {
   if (K.wiping()) { requestAnimationFrame(finish); return; } // a wipe already running would swallow this one
   if (!st || st.out) return; st.out = true; const b = book(); b.seen.credits = 1; MAX.save.commit(); MAX.emit('credits', { skipped: st.pos < ROLL.total - H * 0.4 });
@@ -145,6 +148,45 @@ SCREENS.theend = (c) => {
 const panel = (c, x, y, w, h, fill) => K.panel(c, x, y, w, h, fill);
 BACK.theend = leave;
 
+// ---- THE PARTY: the ending's picture, everybody there, the band at the back ---------------------------------------
+/** Somebody standing, feet at x,y. k: 1 is the size of the credits' figures. */
+function stand(c, who, x, y, k, t, i) {
+  const hop = reduced() ? 0 : Math.abs(Math.sin(t * 4 + i * 1.3)) * 9 * k;
+  c.save(); c.beginPath(); c.ellipse(x, y + 4, 60 * k, 12 * k, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(40,10,30,.28)'; c.fill(); c.translate(x, y - hop);
+  try { if (MAX.drawFigure && MAX.art.figure && MAX.art.figure[who]) { c.scale(1.8 * k, 1.8 * k); MAX.drawFigure(c, who, { t: t + i, mood: 1, hat: true }); } else { c.scale(0.44 * k, 0.44 * k); vn.person(c, who, { t: t + i, mood: 'happy', talk: 0 }); } } catch (e) { /* one drawing never stops the party */ }
+  c.restore();
+}
+const BAND = ['hangry', 'umami', 'flambe', 'mise', 'midnight']; // the order they stand in on the riser: drums at the back left, lights at the edge
+SCREENS.party = (c) => {
+  const id = ui.data.id || 'seconds', P = CR.party[id], e = MAX.STORY.endings.find((x) => x.id === id) || {}, t = reduced() ? 0 : ui.t, a = ui.age, b = book();
+  // the room: warm wall, string lights, a riser
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7a2450'); g.addColorStop(0.6, '#c2463f'); g.addColorStop(1, '#e98a3c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) { const x = i * 64 + 16, y = 200 + Math.sin(i * 0.5) * 18; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fillStyle = [C.yellow, C.pink, C.cyan, '#fff'][i % 4]; c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 3 + i); c.fill(); c.globalAlpha = 1; }
+  rr(c, 180, 420, 1240, 40, 10, '#5a2a1e', 6); rr(c, 180, 420, 1240, 12, 6, '#8a4a2a');
+  // the band, if Max has met them; else an empty riser with a sign
+  const band = BAND.filter((w) => b.met[w]);
+  if (band.length) band.forEach((w, i) => stand(c, w, 800 + (i - (band.length - 1) / 2) * 230, 426, 0.82, t, i));
+  else at(c, 800, 370, -0.04, 1, () => { rr(c, -150, -40, 300, 80, 12, C.cream, 6); txt(c, 'THE BAND: BACK SOON', 0, 2, 26, { body: true, max: 270 }); });
+  if (band.length) for (let i = 0; i < 6; i++) { const q = (t * 0.5 + i / 6) % 1; c.globalAlpha = 1 - q; txt(c, i % 2 ? '\u266A' : '\u266B', 300 + i * 200 + Math.sin(q * 6 + i) * 20, 380 - q * 160, 44, { fill: C.yellow, lw: 6 }); c.globalAlpha = 1; }
+  // everybody: the leads in front, the rest in a row behind them
+  const lead = P.lead, rest = Object.keys(MAX.STORY.cast).filter((w) => !lead.includes(w));
+  rest.forEach((w, i) => stand(c, w, 800 + (i - (rest.length - 1) / 2) * (1500 / rest.length), 660, 0.66, t, i + 7));
+  rr(c, 240, 700, 1120, 50, 14, '#fff3dc', 6); // the table
+  at(c, 1290, 712, 0.08, 0.4, () => { const f = vn.PROPS[P.prop]; if (f) f(c); }); // on the table, out of everybody's face
+  lead.forEach((w, i) => stand(c, w, 800 + (i - (lead.length - 1) / 2) * 260, 900, 1.1, t, i + 30));
+  // confetti
+  if (!reduced()) for (let i = 0; i < 70; i++) { const x = (i * 233 + t * (40 + (i % 5) * 18)) % W, y = ((i * 97) + t * (90 + (i % 7) * 20)) % H; c.save(); c.translate(x, y); c.rotate(t * 3 + i); c.fillStyle = [C.yellow, C.pink, C.cyan, '#fff', C.orange][i % 5]; c.fillRect(-7, -4, 14, 8); c.restore(); }
+  // the banner
+  const k = Math.max(0.01, backOut(a / 0.45)); at(c, 800, 92, -0.015, k, () => {
+    K.panel(c, -660, -72, 1320, 150, C.pink, { r: 30 }); txt(c, 'ENDING: ' + String(e.title || 'Who Wants Seconds?').toUpperCase(), 0, -22, 60, { fill: C.yellow, max: 1240 });
+    txt(c, P.caption, 0, 40, 28, { body: true, fill: '#fff', max: 1240 });
+  });
+  if (a > 2) txt(c, 'PRESS SPACE: THE CREDITS', 1420, 870, 22, { body: true, fill: '#fff' });
+  if (a > 11) roll();
+};
+KEYS_OF.party = (code) => { if (ui.age > 1.2 && /^(Space|Enter|NumpadEnter|Escape)$/.test(code)) roll(); return true; };
+BACK.party = () => { if (ui.age > 1.2) roll(); };
+
 // ---- doors in ----------------------------------------------------------------------------------------------
 // After the last boss: once the ending has been routed in this after-shift chain, the credits replace the upgrade draft and the map.
 let routedNow = false;
@@ -152,10 +194,10 @@ MAX.on('story_ending', () => { routedNow = true; });
 const baseAfter = story.after;
 story.after = (d, fn, next) => {
   routedNow = false;
-  return baseAfter(d, () => { if (!routedNow) return fn(); routedNow = false; open(); }, next);
+  return baseAfter(d, () => { if (!routedNow) return fn(); routedNow = false; const e = story.lastEnding; open(null, { party: e && e.id }); }, next);
 };
 // ENDINGS: watch them again, once they have rolled once.
 const baseEndings = SCREENS.endings;
-if (baseEndings) SCREENS.endings = (c) => { baseEndings(c); if (seen()) button(c, 'credits', 'CREDITS', 218, 786, 240, 84, C.cyan, { size: 30, delay: 0.3, fn: () => open(() => K.go('endings')) }); };
+if (baseEndings) SCREENS.endings = (c) => { baseEndings(c); if (seen()) button(c, 'credits', 'CREDITS', 218, 786, 240, 84, C.cyan, { size: 30, delay: 0.3, fn: () => open(() => K.go('endings'), { party: story.lastEnding && story.lastEnding.id }) }); };
 
-MAX.finale = { open, seen, finish, seek(p) { if (st) st.pos = p; }, get rolling() { return ui.screen === 'credits' && st ? { pos: st.pos, total: ROLL.total, first: st.first } : null; } };
+MAX.finale = { open, seen, finish, roll, seek(p) { if (st) st.pos = p; }, get rolling() { return ui.screen === 'credits' && st ? { pos: st.pos, total: ROLL.total, first: st.first } : null; } };

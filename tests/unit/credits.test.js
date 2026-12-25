@@ -18,6 +18,9 @@ describe('the credits data', () => {
     expect(words()).toContain('King of Tokens');
     expect(words()).toContain('SIL Open Font License');
   });
+  test('every ending has a party', () => {
+    for (const e of MAX.STORY.endings) { const p = CR.party[e.id]; expect(p, e.id).toBeTruthy(); expect(p.caption.length, e.id).toBeLessThanOrEqual(70); expect(MAX.vn.PROPS[p.prop], e.id).toBeTypeOf('function'); }
+  });
   test('every cast member in it can be drawn, and every story cast member is in it', () => {
     const cast = CR.blocks.flatMap((b) => b.rows).filter((r) => r.cast).map((r) => r.cast);
     for (const who of cast) expect(MAX.STORY.cast[who] || (MAX.PANTHEON && MAX.PANTHEON.cast[who]) || (MAX.art.figure && MAX.art.figure[who]), who).toBeTruthy();
@@ -50,6 +53,9 @@ describe('the finale', () => {
       MAX.story.after({ world: 4, shift: 2, starsN: 3, stars: 3 }, () => { drafted = true; }, null);
       expect(ended.length).toBe(1);
       expect(drafted).toBe(false);
+      expect(MAX.ui.screen).toBe('party'); // the ending's party picture first
+      expect(MAX.ui.data.id).toBe(ended[0]);
+      MAX.finale.roll();
       expect(MAX.ui.screen).toBe('credits');
       expect(MAX.finale.rolling.first).toBe(true);
     } finally { K.go = go; MAX.vn.play = play; }
