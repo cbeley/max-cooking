@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "614",
+   "value": "619",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "628",
+   "value": "629",
    "label": "story points done",
-   "small": "of 716 on the board"
+   "small": "of 718 on the board"
   },
   {
-   "value": "129",
+   "value": "130",
    "label": "issues closed",
    "small": "27 still open"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1982,
+   "cook": 2021,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 1010,
-    "commits": 118,
-    "last": "Release: PAPER TOWN round 2 (MAX-155)",
+    "mins": 1049,
+    "commits": 123,
+    "last": "Release: Settings links, guest tags, topper toast (MAX-113, MAX-149)",
     "napAfter": null
    }
   ]
