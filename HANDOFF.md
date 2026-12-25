@@ -25,7 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
-- 2026-12-25: Integrator kept merging past AMBER (the manager's call): MAX-159/161/162 figures stack released. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Continue the queue below from item 7.
+- 2026-12-25: Integrator kept merging past AMBER (the manager's call): MAX-159/161/162 figures stack released. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Next: max-167-open-town d132f9c, then max-xmas-2d ff83d37 (client P0; then town3d --xmas 0 and 1), then item 8 and 5c-5f.
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
@@ -38,7 +38,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   5e. max-156-080 bd77a22 (bot brakes on slippery floors; after max-160-098, then re-run golden)
   5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
-  7. mx076-touch: the whole branch (MAX-076 + MAX-166), verified at its head
+  7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).
   8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement
 - 2026-12-25: Shipped the pixel-capped sprite cache (MAX-081) and the cozy Hall of Flame for CHILL/STORY endless (MAX-099). e2e 47/47, campaign OK.
 - 2026-12-25: Shipped full-body Encora and Minnie Mum (MAX-072). e2e 47/47, campaign OK. town3d's street ENTER steps time out when the machine is busy (load 25+), on main too.

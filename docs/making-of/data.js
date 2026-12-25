@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "699",
+   "value": "706",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "686",
+   "value": "693",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "151",
+   "value": "153",
    "label": "issues closed",
-   "small": "21 still open"
+   "small": "19 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2574,
+   "cook": 2614,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 188,
+    "commits": 191,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 165,
-    "commits": 15,
-    "last": "Release: full-body street cast, the band and goddess glam (MAX-159, MAX-161, MAX-162)",
+    "mins": 205,
+    "commits": 19,
+    "last": "Release: walk-ins, happenings, upgrade quips and trophies (MAX-029)",
     "napAfter": null
    }
   ]
