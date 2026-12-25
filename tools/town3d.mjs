@@ -168,6 +168,18 @@ await step('FIVE STOVE SQUARE: every kitchen a short walk from the plaza; pigeon
   const st = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'stk-alley' && q.w > 0); must(st, 'no sticker in view'); await click(st.x, st.y); await sleep(500); await snap('46-square-sticker');
   must((await pg.evaluate(() => MAX.overworld.town.stickers)) >= 1, 'the sticker was not kept'); await sleep(1500);
 });
+await step('people are full height: the art each standee is sized from still fills the share hood.js STANDEE says (MAX-185)', async () => {
+  const r = await pg.evaluate(() => {
+    const fill = (W, Hh, x, y, fn) => { const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); g.translate(x, y); fn(g); const d = g.getImageData(0, 0, W, Hh).data; let y0 = Hh, y1 = 0; for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 40) { if (j < y0) y0 = j; if (j > y1) y1 = j; } return y1 - y0 + 1; };
+    const med = (a) => a.sort((p, q) => p - q)[a.length >> 1], S = MAX.overworld.town.hood.STANDEE;
+    const figs = Object.keys(MAX.art.figure).map((w) => fill(240, 250, 120, 242, (g) => { g.scale(1.15, 1.15); MAX.drawFigure(g, w, { t: 1.2, mood: 'happy', hat: false }); }));
+    const walkers = Object.keys(MAX.art.customer).map((k) => fill(240, 250, 120, 242, (g) => { g.scale(0.9, 0.9); MAX.drawCustomer(g, k, { t: 1.5, mood: 1, eat: 0, angry: false }); }));
+    const chef = fill(160, 160, 80, 148, (g) => MAX.drawChef(g, 0, { t: 1, id: 0, dir: 'down', walk: 0, carry: false, act: 0, dash: false, max: false, sad: false }));
+    return { fig: [med(figs), 250 / S.fig], walker: [med(walkers), 250 / S.walker], chef: [chef, 160 / S.chef] };
+  });
+  console.log('   figure height in px (measured, expected):', JSON.stringify(r));
+  for (const [k, [got, want]] of Object.entries(r)) must(Math.abs(got / want - 1) < 0.12, k + ' art fills ' + got + ' px, hood.js STANDEE expects ' + want.toFixed(0) + ': people would not be 1.7 m');
+});
 await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.overworld.town.chase)), 'chase: the square, the camera behind Max'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
 
 if (process.argv.includes('--keep')) { console.log('kept open'); await new Promise(() => {}); }

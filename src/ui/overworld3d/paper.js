@@ -19,10 +19,12 @@ const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at,
 const P = MAX.progress;
 // MAX-167 ("claustrophobic"): the eye was at 128 with a 62 degree view, below the heads of the standees (156 to 177), so everybody
 // loomed. Now the eye is just over their heads, the view is wider, and it tips down a little to keep the ground and plates in view.
-export const EYE = 168, FOV = 1.22, BACK = 84;
-// MAX-178: on the street the people are SC of their room size, so the eye is just over their heads (70). The street is FIVE STOVE SQUARE
+export const EYE = 168, FOV = H.FOV, BACK = 84;
+// MAX-185: on the street everybody is sized in metres (hood.js SIZE): people 1.7 m, the eye at 1.6 m. The street is FIVE STOVE SQUARE
 // (hood.js): its own walker (PT.tw), its own layout; the 2D street's model only keeps the people and the shifts.
-export const EYE_ST = 74, BACK_ST = 34;
+export const EYE_ST = H.SIZE.eye * H.METRE, BACK_ST = 34; // the eye at 1.6 m (MAX-185)
+/** Which kind of standee somebody is (hood.js STANDEE): a full figure, a passer-by, or a bust in a crate. */
+export const kindOf = (p) => (p.stroller ? 'walker' : !p.shade && MAX.art && MAX.art.figure && MAX.art.figure[p.who] ? 'fig' : 'crate');
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
 export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.1, space: [], me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
@@ -322,7 +324,7 @@ export function streetTargets(S, props) {
 }
 /** Adds the street's own people and plates as things to poke. */
 export function streetPeople(S) {
-  for (const p of crowd(S)) { if (p.hx == null) continue; const h = p.poke != null ? 75 : (p.stroller ? 150 : p.shade ? 100 : 170) * SC; target({ id: 'p_' + p.id, x: p.hx, y: p.hy, lift: 0, w: (p.stroller ? 110 : 130) * SC, h, name: p.fn ? 'SAY HI' : '', person: p, friend: !!p.who, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump',
+  for (const p of crowd(S)) { if (p.hx == null) continue; const sh = p.poke != null ? 0 : H.standeeH(kindOf(p)), h = p.poke != null ? 75 : sh * 0.95; target({ id: 'p_' + p.id, x: p.hx, y: p.hy, lift: 0, w: p.poke != null ? 52 : sh * 0.55, h, name: p.fn ? 'SAY HI' : '', person: p, friend: !!p.who, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump',
     fn: (S2) => { if (p.fn && p.who && PT.dz) PT.later = { at: ui.t + 0.5, fn: () => S2.talk(p) }; else S2.talk(p); } }); } // a friend with a screen to open: after the zoom
   for (const p of Wk.STOPS) { if (p.s === 2) continue; const hs = H.stopAt(p.w, p.s), sg = signAt(p); target({ id: 'st' + p.w + p.s, x: sg.x, y: sg.y, lift: 6, w: 50, h: 56, name: 'SHIFT ' + label(p.w, p.s), words: S.open(p) ? ['ORDER UP!', 'DING!'] : ['LOCKED!'], sound: 'ui_ok', fn: () => H.walkTo(PT.tw, hs.x, hs.y, { stop: hs }) }); }
 }
@@ -368,6 +370,7 @@ export function place(S, dt) {
     else at = H.PLACES[hashOf(p.id) % H.PLACES.length];
     let x = at.x, y = at.y;
     if (!p.stroller) { for (let k = 0; k < 6 && used.some((u) => Math.hypot(u.x - x, u.y - y) < 56); k++) x += 56; used.push({ x, y }); }
+    const pin = PT.pose && PT.pose[p.id]; if (pin) { x = pin.x; y = pin.y; } // probes pin people for pictures (MAX.overworld.town.pose)
     p.hx = x; p.hy = y;
   }
 }
@@ -411,7 +414,7 @@ export function overlay(c, S, t, dt) {
   const lines = [];
   for (const p of room ? S.crowd : crowd(S)) {
     const x = room ? p.roomX : p.hx, y = room ? p.roomY : p.hy; if (x == null || (room && !String(p.id).startsWith('seat-'))) continue;
-    const top = project(x, y, room ? (p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190) : p.poke != null ? 85 : (p.stroller ? 160 : p.shade ? 110 : 190) * SC + 6); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
+    const top = project(x, y, room ? (p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190) : p.poke != null ? 85 : H.standeeH(kindOf(p)) * 1.02 + 6); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
     if (!room && p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = !room && Math.hypot(x - PT.tw.x, y - PT.tw.y) < 170;
     if (p.said != null && p.line) lines.push([p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) }]);

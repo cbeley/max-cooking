@@ -5,8 +5,8 @@ import * as G from './gl.js';
 const MAX = window.MAX, K = MAX.ui.kit, { TAU } = K;
 export const Q = 1.5; // texture pixels per world unit
 export const ST = { R: null, near: 1 }; // the GL state, made on first use; null when the 2D street draws. near: the scale of personal space
-// THE STREET'S SCALE (MAX-178): the street's people, signs and eye are this size against the 2D street's coordinates, so a door is 1.2 people
-// tall, the road is a real two-lane road and the kitchens stand back on their pavement. Rooms keep their own scale (1).
+// THE STREET'S UNITS: the street has 40 units to the metre (hood.js METRE), the rooms 100; SC converts the one to the other (personal space,
+// shadows, bobbing). Everybody's size on the street comes from metres in hood.js SIZE (MAX-185), not from shrinking.
 export const SC = 0.4;
 export const M = new Float32Array(16); // the one scratch model matrix
 export const EDGE = [0.42, 0.27, 0.2, 1]; // the brown of cardboard seen edge-on

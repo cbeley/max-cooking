@@ -4,12 +4,39 @@
 // Units: 40 to the metre (people are 71 tall). x runs west to east, y runs north (negative) to south, as in a room. yaw 0 looks north.
 // The 2D street (Settings > Town > 2D) keeps its own layout in ../overworld/walk.js; nothing here changes it.
 
+// ================= SCALE (MAX-185) =================
+// The world is sized to people. One street unit is 2.5 cm (METRE units to the metre); every size below is in metres, from real life, and
+// the drawing code takes its sizes from here. tests/unit/scale.test.js checks the ratios (person against door, storey, car, road, and how
+// much of the screen a passer-by fills), so the street cannot drift out of proportion again.
+export const METRE = 40;
+export const SIZE = {
+  person: 1.7, // an adult, head to toe
+  eye: 1.6, // PAPER TOWN's eye height
+  door: 2.1, storey: 3, // a door is about 1.25 people; a storey of a house or shop
+  lamp: 4, basin: 0.8, bench: 0.85, hydrant: 0.75, planter: 0.6, bush: 0.9, // street furniture (a bench's seat is knee-high, its back 0.85 m)
+  car: { len: 4.5, h: 1.65 }, bike: { len: 1.8, h: 1.1 },
+  road: 7.2, pavement: 2.75, // two lanes, and a pavement each side
+  pigeon: 0.3, sticker: 0.3, shelter: 2.5,
+};
+/** How tall a standee's quad is against the person in it: each kind's art leaves headroom, and draws people at its own size. Measured in
+ *  WebKit (alpha bounds of the art on its canvas): a full figure (MAX-072) is about 160 of its 250 px, a passer-by or guest about 128,
+ *  a bust in a crate about 190, Max about 145 of 160. aspect: the canvas, so a standee is never squashed. tools/town3d.mjs re-measures. */
+export const STANDEE = { fig: 250 / 160, walker: 250 / 128, crate: 250 / 190, chef: 160 / 145, aspect: 240 / 250 };
+/** A standee's quad height in street units, for kind 'fig', 'walker', 'crate' or 'chef'. */
+export const standeeH = (kind) => SIZE.person * METRE * STANDEE[kind];
+/** The camera's vertical field of view in PAPER TOWN (radians). */
+export const FOV = 1.22;
+/** How much of the screen's height somebody d metres ahead fills, from the eye, looking level. */
+export const screenShare = (d) => (SIZE.eye / d + (SIZE.person - SIZE.eye) / d) / (2 * Math.tan(FOV / 2));
+/** A building of n storeys: its height in units (a little parapet on top). */
+export const storeys = (n) => n * SIZE.storey * METRE + 16;
+
 export const SPEED = 236, ACCEL = 12, AUTO = 560; // walking (units/s: the far kitchen about seven seconds from the plaza), click-to-walk
 export const BOUND = { x0: -1500, x1: 1500, y0: -1440, y1: 1440 }; // the edge of town: past it, the paper hills
 export const PLAZA = { x0: -450, x1: 450, y0: -450, y1: 450 };
 export const FOUNTAIN = { x: 0, y: 0, r: 120 };
 export const BANDSTAND = { x: -290, y: -170, r: 92 }; // in the plaza's north-west corner, off the way from the plaza to Market Lane
-export const MAIN = { y0: 560, y1: 848 }; // Main Street's road (pavements 450..560 and 848..958), right across town
+export const MAIN = { y0: 560, y1: 848 }; // Main Street's road (SIZE.road; pavements 450..560 and 848..958), right across town
 export const LANE = { x0: 560, x1: 848, y0: -1250 }; // Market Lane's road (pavements 450..560 and 848..958), from the bistro south across Main Street
 export const ALLEY = { x0: -1010, x1: -450, y0: -210, y1: 110 }; // Noodle Alley: paving, no cars
 export const PARK = { x0: 958, x1: 1500, y0: 958, y1: 1440 }; // the pocket park, south-east

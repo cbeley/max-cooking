@@ -36,7 +36,7 @@ export const BUILDINGS = [];
     for (let a = a0 + 10; a < a1 - 60; i++) {
       const w = Math.min(a1 - 10 - a, 150 + Math.floor(hash(i, 1) * 3) * 50), mid = a + w / 2, x = alongX ? mid : r.x, y = alongX ? r.y : mid;
       const shop = hash(i, 2) < 0.55 && s < SHOP_NAMES.length && w >= 150;
-      BUILDINGS.push({ id: 'bd' + i, x, y, ry: r.face, w: w - 8, d: r.d, h: 110 + Math.floor(hash(i, 3) * 6) * 30, col: HOUSE[i % HOUSE.length], roof: ROOF[i % ROOF.length], shop: shop ? SHOP_NAMES[s++] : null });
+      BUILDINGS.push({ id: 'bd' + i, x, y, ry: r.face, w: w - 8, d: r.d, h: H.storeys(shop ? 1 + Math.floor(hash(i, 3) * 3) : 2 + Math.floor(hash(i, 3) * 2)), floors: shop ? 1 + Math.floor(hash(i, 3) * 3) : 2 + Math.floor(hash(i, 3) * 2), /* a shop 1 to 3 storeys, a house 2 or 3 (MAX-185) */ col: HOUSE[i % HOUSE.length], roof: ROOF[i % ROOF.length], shop: shop ? SHOP_NAMES[s++] : null });
       a += w;
     }
   }
@@ -69,14 +69,15 @@ export function build(b, frontAt) {
   b.ground(H.ALLEY.x0, H.ALLEY.y0, H.ALLEY.x1, H.ALLEY.y1, '#e9c9b0', 0.2); for (let i = 0; i < 60; i++) { const x = H.ALLEY.x0 + hash(i, 4) * (H.ALLEY.x1 - H.ALLEY.x0), y = H.ALLEY.y0 + 10 + hash(i, 5) * (H.ALLEY.y1 - H.ALLEY.y0 - 20); b.ground(x, y, x + 14, y + 8, '#d4a98a', 0.25); }
   b.ground(H.PARK.x0, H.PARK.y0, H.PARK.x1, H.PARK.y1, '#8fd66a', 0.15); b.ground(H.PARK.x0, 1180, H.PARK.x1, 1240, '#f0d6a8', 0.2); b.ground(1200, H.PARK.y0, 1260, H.PARK.y1, '#f0d6a8', 0.2);
   // the fountain: a round basin, water, a pillar and a bowl on top
-  b.cone(0, 0, 0, H.FOUNTAIN.r, 26, '#8fc8ef', 18, H.FOUNTAIN.r); b.cone(0, 26, 0, H.FOUNTAIN.r, 0.1, '#bfeaff', 18, 0.01); b.cone(0, 0, 0, H.FOUNTAIN.r - 12, 22, '#5aa8e0', 18, H.FOUNTAIN.r - 12);
-  b.cone(0, 0, 0, 22, 96, '#e8dcc8', 10, 16); b.cone(0, 96, 0, 58, 14, '#8fc8ef', 12, 58); b.cone(0, 110, 0, 58, 0.1, '#bfeaff', 12, 0.01);
+  const BH = H.SIZE.basin * H.METRE; // the basin's rim, 0.8 m (MAX-185); the centrepiece's bowl about 2 m up
+  b.cone(0, 0, 0, H.FOUNTAIN.r, BH, '#8fc8ef', 18, H.FOUNTAIN.r); b.cone(0, BH, 0, H.FOUNTAIN.r, 0.1, '#bfeaff', 18, 0.01); b.cone(0, 0, 0, H.FOUNTAIN.r - 12, BH - 4, '#5aa8e0', 18, H.FOUNTAIN.r - 12);
+  b.cone(0, 0, 0, 16, 72, '#e8dcc8', 10, 12); b.cone(0, 72, 0, 44, 10, '#8fc8ef', 12, 44); b.cone(0, 82, 0, 44, 0.1, '#bfeaff', 12, 0.01);
   // the bandstand: a round stage, eight posts and a striped roof
   const B = H.BANDSTAND; b.cone(B.x, 0, B.y, B.r, 18, '#c98f74', 10, B.r); b.cone(B.x, 18, B.y, B.r, 0.1, '#f7d39a', 10, 0.01);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, x = B.x + Math.cos(a) * (B.r - 10), y = B.y + Math.sin(a) * (B.r - 10); b.box(x - 4, 18, y - 4, x + 4, 150, y + 4, '#fff6e0'); }
   b.cone(B.x, 150, B.y, B.r + 16, 56, '#e8343a', 8, 0); b.cone(B.x, 150, B.y, B.r + 16, 8, '#fff6e0', 8, B.r + 16);
   // the bus stop on Main Street: a little shelter
-  b.box(330, 0, 935, 470, 6, 950, '#3a54cf'); b.box(330, 0, 948, 336, 120, 954, '#3a54cf'); b.box(464, 0, 948, 470, 120, 954, '#3a54cf'); b.box(320, 120, 900, 480, 128, 956, '#ffd23f'); b.box(340, 0, 952, 460, 110, 955, '#bdf0ff');
+  b.box(330, 0, 935, 470, 6, 950, '#3a54cf'); const SH = H.SIZE.shelter * H.METRE; b.box(330, 0, 948, 336, SH, 954, '#3a54cf'); b.box(464, 0, 948, 470, SH, 954, '#3a54cf'); b.box(320, SH, 900, 480, SH + 8, 956, '#ffd23f'); b.box(340, 0, 952, 460, SH - 10, 955, '#bdf0ff');
   // the kitchens' buildings behind their paper fronts
   for (const k of H.KITCHENS) {
     const l = H.LOTS.find((q) => q.kitchen === k.w), n = H.normal(k.ry);
@@ -92,8 +93,8 @@ export function build(b, frontAt) {
     b.box(x0, 0, y0, x1, q.h, y1, q.col); b.cone((x0 + x1) / 2, q.h, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.62, 40, q.roof, 4);
     // windows (and a shop window and door at street level) on the front
     const win = (s0, s1, h0, h1, col) => { const p0 = { x: q.x + t.x * s0 + n.x * 1.5, y: q.y + t.y * s0 + n.y * 1.5 }, p1 = { x: q.x + t.x * s1 + n.x * 3, y: q.y + t.y * s1 + n.y * 3 }; b.box(Math.min(p0.x, p1.x), h0, Math.min(p0.y, p1.y), Math.max(p0.x, p1.x), h1, Math.max(p0.y, p1.y), col); };
-    if (!q.shop || q.h >= 170) for (const s of [-0.3, 0.12]) win(q.w * s, q.w * s + 30, Math.max(q.h * 0.55, 132), Math.max(q.h * 0.55, 132) + 30, '#fff3c4'); // upstairs windows, clear of a shop's sign
-    if (q.shop) { win(-q.w * 0.4, q.w * 0.05, 8, 60, '#bdf0ff'); win(q.w * 0.15, q.w * 0.15 + 34, 0, 84, '#5a2bc4'); } else win(-17, 17, 0, 84, ROOF[(q.id.length + q.w) % ROOF.length]);
+    const st = H.SIZE.storey * H.METRE, dh = H.SIZE.door * H.METRE; for (let f = 1; f < q.floors; f++) for (const s of [-0.3, 0.12]) win(q.w * s, q.w * s + 36, f * st + 32, f * st + 80, '#fff3c4'); // a row of windows on every upper storey
+    if (q.shop) { win(-q.w * 0.4, q.w * 0.05, 16, dh, '#bdf0ff'); win(q.w * 0.15, q.w * 0.15 + 36, 0, dh, '#5a2bc4'); } else { win(-18, 18, 0, dh, ROOF[(q.id.length + q.w) % ROOF.length]); win(q.w * 0.18, q.w * 0.18 + 36, 36, 80, '#fff3c4'); }
   }
   // keep the far hills honest for the camera
   b.box(-3400, 0, -3400, -3390, 0.1, -3390, '#000');
@@ -110,7 +111,7 @@ export const signArt = (name, col) => (g) => {
 /** Trees, lamps, benches, flowers, hydrants and the rest, round the plaza, along the streets and in the park. Same shape as props.js PROPS. */
 export const PROPS3 = [];
 {
-  let id = 0; const KS = { bench: 0.6, hydrant: 0.55, flowers: 0.6, bush: 0.75, cactus: 0.8, sign: 0.7 };
+  let id = 0; const m = H.METRE, Z = H.SIZE, KS = { bench: (Z.bench * m) / KIND.bench[1], hydrant: (Z.hydrant * m) / KIND.hydrant[1], flowers: (Z.planter * m) / KIND.flowers[1], bush: (Z.bush * m) / KIND.bush[1], lamp: (Z.lamp * m) / KIND.lamp[1], cactus: 0.8, sign: 0.7 }; // real sizes (MAX-185)
   const add = (kind, x, y, s = 1) => { const k = KIND[kind], z = s * (KS[kind] || 1); PROPS3.push({ id: 'hp' + id++, kind, x, y, w: k[0] * z, h: k[1] * z }); };
   for (let x = -1400; x <= 1400; x += 350) { if (Math.abs(x - 704) > 200) { add('lamp', x, 470); add('lamp', x + 175, 940); } }
   for (let y = -1100; y <= 1250; y += 350) if (y < 440 || y > 970) { add('lamp', 470, y); add('lamp', 940, y + 175); }
