@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T19:45Z 0bbbcf3"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T20:27Z a4040e4"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -703,30 +703,47 @@
 		const m = date.getMonth(), d = date.getDate();
 		return m === 11 && d >= 20 || m === 0 && d <= 2;
 	}
+	/** True on 31 December, 1 January and 2 January. */
+	function inNewYear(date) {
+		const m = date.getMonth(), d = date.getDate();
+		return m === 11 && d === 31 || m === 0 && d <= 2;
+	}
 	/** The year of the season's December: 2 January 2027 belongs to the 2026 season. */
 	var seasonKey = (date) => String(date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear());
-	/** What the page asked for and what day it is. search: location.search. Returns { on, key, again }. */
+	/** What the page asked for and what day it is. search: location.search. Returns { on, key, again, newyear }. */
 	function seasonFor(search, date) {
 		const m = /[?&]xmas=([^&#]*)/.exec(search || ""), v = m ? m[1] : null, key = seasonKey(date);
+		const n = /[?&]newyear=([^&#]*)/.exec(search || ""), nv = n ? n[1] : null, nyAsked = nv !== null && nv !== "0" && nv !== "off", nyOff = nv === "0" || nv === "off";
+		if (nyAsked) return {
+			on: true,
+			key,
+			again: v === "again",
+			newyear: true
+		};
 		if (v === "0" || v === "off") return {
 			on: false,
 			key,
-			again: false
+			again: false,
+			newyear: false
 		};
+		const newyear = !nyOff && inNewYear(date);
 		if (v === "again") return {
 			on: true,
 			key,
-			again: true
+			again: true,
+			newyear
 		};
 		if (v !== null) return {
 			on: true,
 			key,
-			again: false
+			again: false,
+			newyear
 		};
 		return {
 			on: inSeason(date),
 			key,
-			again: false
+			again: false,
+			newyear: inSeason(date) && newyear
 		};
 	}
 	var listeners = [];
@@ -734,17 +751,20 @@
 		on: false,
 		key: "",
 		again: false,
-		/** true / false, or a Date, or { on, key, again }. Tells everything that listens. */
+		newyear: false,
+		/** true / false, 'newyear' (the party), or a Date, or { on, key, again, newyear }. Tells everything that listens. */
 		force(v) {
 			const s = v instanceof Date ? seasonFor("", v) : v && typeof v === "object" ? v : {
 				on: !!v,
 				key: season.key || "2026",
-				again: false
+				again: false,
+				newyear: v === "newyear"
 			};
 			Object.assign(season, {
 				on: !!s.on,
 				key: s.key || season.key,
-				again: !!s.again
+				again: !!s.again,
+				newyear: !!s.on && !!s.newyear
 			});
 			for (const f of listeners) f(season);
 			return season;
@@ -2874,6 +2894,7 @@
 			T("serve1000", "Thousand Plate Club", "plate", "Serve 1,000 dishes in total.", "The plates have started a support group."),
 			T("book10", "Recipe Collector", "book", "Cook 10 different dishes.", "Your cookbook is getting thick. Like gravy."),
 			T("book30", "Every Single Recipe", "book", "Cook every dish in the game.", "Your cookbook is just a picture of you now."),
+			T("newyear", "Midnight Dish", "clock", "Serve a dish in a COUNTDOWN SHIFT's last 10 seconds.", "Resolution for next year: exactly that, again."),
 			T("midnight", "Midnight Snack", "clock", "Finish a shift between midnight and 4 am.", "Should you not be asleep? We will not tell.")
 		];
 	})();
@@ -21221,7 +21242,7 @@
 		});
 	})();
 	// src/art/encora/ink.js
-	var TAU$12 = Math.PI * 2;
+	var TAU$14 = Math.PI * 2;
 	var clamp$10 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 	var lerp$2 = (a, b, k) => a + (b - a) * k;
 	var ease = (k) => {
@@ -21637,13 +21658,13 @@
 			];
 		}), col || ink$6, 0, seg);
 	}
-	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$12), Math.sin(i / 36 * TAU$12)]);
+	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$14), Math.sin(i / 36 * TAU$14)]);
 	function dot$1(x, y, rx, ry, fill, lw, rot) {
 		ry = ry == null ? rx : ry;
 		const r = next$2(), big = rx > 150, st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0;
 		let n = 0;
 		for (let i = 0; i < 36; i += big ? .5 : st) {
-			const g = i / 36 * TAU$12, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
+			const g = i / 36 * TAU$14, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
 			r.a[n++] = o[0];
 			r.a[n++] = o[1];
 		}
@@ -22090,11 +22111,11 @@
 		if (!p.ghost) {
 			gather(p.ink, 0, () => {
 				for (let i = 0; i < 12; i++) {
-					const a = i / 12 * TAU$12, b = i % 3 ? .68 : .58;
+					const a = i / 12 * TAU$14, b = i % 3 ? .68 : .58;
 					brush([[sin$74(a) * r * b, -cos$49(a) * r * b], [sin$74(a) * r * .82, -cos$49(a) * r * .82]], i % 3 ? 2 : 3, p.ink, .9, .9, 1);
 				}
 			});
-			const a = v.clk * TAU$12;
+			const a = v.clk * TAU$14;
 			brush([[0, 0], [sin$74(a) * r * .74, -cos$49(a) * r * .74]], 4.2 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .4, 1);
 			const b = a / 12 + v.clk * 4;
 			brush([[0, 0], [sin$74(b) * r * .5, -cos$49(b) * r * .5]], 5.4 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .6, 1);
@@ -22522,7 +22543,7 @@
 			}
 		};
 		gather("#fff6ea", 1, () => each((x, y, r, i, q) => loop(Array.from({ length: 10 }, (_, j) => {
-			const a = j / 10 * TAU$12 + i + sin$73(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
+			const a = j / 10 * TAU$14 + i + sin$73(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
 			return [x + cos$48(a) * r * k, y + sin$73(a) * r * k];
 		}), 0, 5.5, 4)));
 		if (!p.ghost) gather("#ffb7cf", 0, () => each((x, y, r, i) => {
@@ -22635,14 +22656,14 @@
 	}
 	/** A gear that moves once a second, and settles. */
 	function gear(x, y, r, n, t, dir, fill, lw) {
-		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$12 / n, P = [];
+		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$14 / n, P = [];
 		for (let i = 0; i < n; i++) for (const [u, k] of [
 			[0, 1],
 			[.42, 1],
 			[.52, .78],
 			[.92, .78]
 		]) {
-			const g = a + (i + u) / n * TAU$12;
+			const g = a + (i + u) / n * TAU$14;
 			P.push([x + cos$48(g) * r * k, y + sin$73(g) * r * k]);
 		}
 		shard(P, fill, lw || 0);
@@ -23414,7 +23435,7 @@
 		dot$1(3, 0, 12.5, 12.5, p.gold, 4);
 		dot$1(3, 0, 8.6, 8.6, p.white);
 		if (!p.ghost) {
-			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$12;
+			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$14;
 			brush([[3, 0], [3 + sin$73(a) * 7, -cos$48(a) * 7]], 3, p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -25964,7 +25985,7 @@
 		dot$1(-2, -42, 20, 20, p.ink);
 		dot$1(-3, -43, 16.5, 16.5, p.white);
 		if (!p.ghost) for (let i = 0; i < 2; i++) {
-			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$12 / 60 * (i ? 1 : 5) + i;
+			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$14 / 60 * (i ? 1 : 5) + i;
 			brush([[-3, -43], [-3 + sin$72(a) * (i ? 13 : 8), -43 - cos$47(a) * (i ? 13 : 8)]], i ? 3 : 4.6, i ? p.spot : p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -26454,7 +26475,7 @@
 			[4, (S) => S.hold = .1]
 		]
 	};
-	function bit$1(S, name) {
+	function bit$2(S, name) {
 		if (!BITS[name]) return;
 		S.bit = {
 			t: 0,
@@ -26708,7 +26729,7 @@
 			S.idleT -= dt;
 			if (S.idleT <= 0) {
 				const n = deal$1(S, S.mood, IDLE$1[S.mood]);
-				if (n[0] === "!") bit$1(S, n.slice(1));
+				if (n[0] === "!") bit$2(S, n.slice(1));
 				else {
 					act$6(S, n, { colour: COLOURS[S.mood] });
 					S.hold = .9 + rnd$1(S) * .8;
@@ -26934,7 +26955,7 @@
 	function event$1(S, e) {
 		if (typeof e === "string") e = { type: e };
 		if (e.type === "bit") {
-			bit$1(S, e.name);
+			bit$2(S, e.name);
 			return;
 		}
 		S.bit = null;
@@ -27817,13 +27838,13 @@
 	}
 	var her$1 = null;
 	var last$2 = -1e9;
-	var shown = "";
+	var shown$1 = "";
 	var SCALE$1 = .68;
 	/** MAX.art.portrait.encora: bottom centre at 0,0, about 520 tall, facing right. It is alive: it keeps its own state between frames. */
 	function portrait(c, o = {}) {
 		const t = o.t || 0, mood = FACES[o.mood] ? o.mood : "neutral", dt = t - last$2, key = (o.look || "") + "/" + (o.sauce || 0);
 		if (!her$1) her$1 = create({ seed: 5 });
-		if (dt < 0 || dt > .6 || dt === 0 && (mood !== her$1.S.mood || o.talk !== her$1.talked) || key.split("/")[0] !== shown.split("/")[0]) her$1.settle(mood, {
+		if (dt < 0 || dt > .6 || dt === 0 && (mood !== her$1.S.mood || o.talk !== her$1.talked) || key.split("/")[0] !== shown$1.split("/")[0]) her$1.settle(mood, {
 			...o,
 			t
 		});
@@ -27836,7 +27857,7 @@
 			calm: o.calm
 		});
 		last$2 = t;
-		shown = key;
+		shown$1 = key;
 		her$1.talked = o.talk;
 		her$1.draw(c, {
 			x: -6,
@@ -28386,7 +28407,7 @@
 		}
 	}
 	/** Little turns in more than one step: D.bits = { name: [[when, face or (S) => {}], ...] }. */
-	function bit(S, name) {
+	function bit$1(S, name) {
 		const B = S.D.bits && S.D.bits[name];
 		if (!B) return;
 		S.bit = {
@@ -28421,7 +28442,7 @@
 			S.idleT -= dt;
 			if (S.idleT <= 0) {
 				const n = deal(S, S.mood, I);
-				if (n[0] === "!") bit(S, n.slice(1));
+				if (n[0] === "!") bit$1(S, n.slice(1));
 				else {
 					act$5(S, n, { colour: S.D.tint[S.mood] });
 					S.hold = S.D.faces[n].hold || 1 + rnd(S) * .9;
@@ -28578,7 +28599,7 @@
 	function event(S, e) {
 		if (typeof e === "string") e = { type: e };
 		if (e.type === "bit") {
-			bit(S, e.name);
+			bit$1(S, e.name);
 			return;
 		}
 		S.bit = null;
@@ -29755,7 +29776,7 @@
 	var curl$1 = (x, y, r, a, dir, w, col, turns = .8) => {
 		const q = [];
 		for (let i = 0; i < 6; i++) {
-			const u = i / 5, g = a + dir * u * turns * TAU$12, R = r * (1 - u * .78);
+			const u = i / 5, g = a + dir * u * turns * TAU$14, R = r * (1 - u * .78);
 			q.push([x + cos$43(g) * R, y + sin$68(g) * R]);
 		}
 		brush(q, w, col, .2, .5, 3);
@@ -29966,7 +29987,7 @@
 			f(x * h + (b1.x * .35 + b2.x * .3) * l + w, (y + 40) * h - 40 + (b1.y * .35 + b2.y * .3) * l, r, i);
 		});
 		gather(p.hair, 1, () => each((x, y, r) => loop(Array.from({ length: 8 }, (_, j) => {
-			const a = j / 8 * TAU$12;
+			const a = j / 8 * TAU$14;
 			return [x + cos$42(a) * r, y + sin$67(a) * r * .96];
 		}), 0, 6, r > 99 ? 4 : 3)));
 		const in2 = (i) => i === 11, ang = (x, y) => Math.atan2(y + 40, x), dir = (x) => x < 0 ? -1 : 1;
@@ -30060,7 +30081,7 @@
 			pop$2();
 		}
 		for (let i = 0; i < 5; i++) {
-			push(0, 0, i * TAU$12 / 5 + .3);
+			push(0, 0, i * TAU$14 / 5 + .3);
 			loop([
 				[-5, -4],
 				[-27, -32],
@@ -45118,7 +45139,7 @@
 		let g = 77;
 		const rn = () => (g = g * 16807 % 0x7fffffff) / 0x7fffffff;
 		for (let i = 0; i < 30; i++) {
-			const a = rn() * TAU$12, r = sqrt$7(rn()) * 138;
+			const a = rn() * TAU$14, r = sqrt$7(rn()) * 138;
 			STARS.push([
 				cos$26(a) * r,
 				18 + sin$37(a) * r,
@@ -45132,7 +45153,7 @@
 	function contour$6(v) {
 		const J = v.jaw, k = v.cheek * 16 + max$24(0, v.mw - 1) * 6, q = [];
 		for (let i = 0; i < 18; i++) {
-			const a = -PI$5 / 2 + i / 18 * TAU$12, x = cos$26(a), y = sin$37(a), lo = max$24(0, y), side = abs$32(x) * max$24(0, .6 - abs$32(y - .25));
+			const a = -PI$5 / 2 + i / 18 * TAU$14, x = cos$26(a), y = sin$37(a), lo = max$24(0, y), side = abs$32(x) * max$24(0, .6 - abs$32(y - .25));
 			q.push([x * (150 + k * side * 1.6) * v.fw, 18 + y * 150 + lo * lo * J * 60]);
 		}
 		return q;
@@ -45398,7 +45419,7 @@
 				for (let i = 0; i < 5; i++) {
 					const q = [];
 					for (let j = 0; j < 10; j++) {
-						const u = j / 9, g = i * TAU$12 / 5 + u * 5, r = 6 + u * (w + o) * .6;
+						const u = j / 9, g = i * TAU$14 / 5 + u * 5, r = 6 + u * (w + o) * .6;
 						q.push([cos$26(g) * r, sin$37(g) * r * .75]);
 					}
 					brush(q, 16 * k, [
@@ -45450,7 +45471,7 @@
 		push(X, Y + 2, a, 1, 1 - k * .5);
 		fade(.18, () => dot$1(0, 0, r, r, "#e8f6ff"));
 		tube(Array.from({ length: 17 }, (_, i) => {
-			const g = i / 16 * TAU$12;
+			const g = i / 16 * TAU$14;
 			return [
 				cos$26(g) * r,
 				sin$37(g) * r,
@@ -45545,7 +45566,7 @@
 		BANDS.forEach((b, i) => tube(arc(-18 + i * 12, 6.5), p[b], 0, 5));
 		brush(arc(-20, 3).map(([x, y]) => [x, y - 6]), 4, "#fff", .2, .2, 4);
 		for (let i = 0; i < 7; i++) {
-			const g = (ph + i * TAU$12 / 7) % TAU$12;
+			const g = (ph + i * TAU$14 / 7) % TAU$14;
 			if (g < PI$5 === back) continue;
 			const [x, y] = ringAt(g, (i % 3 - 1) * 12), r = 5 + i % 3 * 3;
 			if (i % 2) starShape(x, y, r * 1.5, "#fff", 0, t * 3 + i, .35);
@@ -46767,7 +46788,7 @@
 			push(q * 48 * v.fw + T * 22, y, q * k * .05);
 			fade(.22, () => dot$1(0, 0, 46, 44, p.lens));
 			tube(Array.from({ length: 19 }, (_, i) => {
-				const g = i / 18 * TAU$12;
+				const g = i / 18 * TAU$14;
 				return [
 					cos$24(g) * 46,
 					sin$34(g) * 44,
@@ -48729,7 +48750,7 @@
 		push(X, Y, 0, es, es);
 		fade(.3, () => dot$1(0, 0, 34, 40 * max$18(.4, min$20(e, 1.2)), c));
 		if (v.load > .4) for (let i = 0; i < 8; i++) {
-			const g = i / 8 * TAU$12 + t * 6;
+			const g = i / 8 * TAU$14 + t * 6;
 			fade((i + 1) / 8, () => dot$1(cos$20(g) * 18, sin$28(g) * 18, 5, 5, c));
 		}
 		else if (v.heart > .3) heart$1(0, 2, 2.2 + .2 * sin$28(t * 10), p.heart, 0);
@@ -52326,10 +52347,10 @@
 		seed: 44
 	});
 	// src/art/figures/kit.js
-	var MAX$20 = window.MAX;
-	var A$2 = MAX$20.art;
-	var OUT$22 = A$2.OUT;
-	var TAU$11 = Math.PI * 2;
+	var MAX$21 = window.MAX;
+	var A$2 = MAX$21.art;
+	var OUT$24 = A$2.OUT;
+	var TAU$13 = Math.PI * 2;
 	var { ink: ink$5, blob, rr: rr$5, poly: poly$1, shine } = A$2;
 	var clamp$9 = (v, a, b) => v < a ? a : v > b ? b : v;
 	function line$3(c, pts, col, w) {
@@ -52352,12 +52373,12 @@
 	}
 	/** An outlined tube along a curve (arms, legs, straps). */
 	function limb(c, x1, y1, cx, cy, x2, y2, w, col) {
-		curve(c, x1, y1, cx, cy, x2, y2, OUT$22, w + 6);
+		curve(c, x1, y1, cx, cy, x2, y2, OUT$24, w + 6);
 		curve(c, x1, y1, cx, cy, x2, y2, col, w);
 	}
 	function dot(c, x, y, r, f) {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$11);
+		c.arc(x, y, r, 0, TAU$13);
 		c.fillStyle = f;
 		c.fill();
 	}
@@ -52379,7 +52400,7 @@
 	function shadow$2(c, r) {
 		c.fillStyle = "rgba(43,16,48,.28)";
 		c.beginPath();
-		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$11);
+		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$13);
 		c.fill();
 	}
 	/** The soft shade on the side away from the light, inside the current path (call with the path still current). */
@@ -52389,7 +52410,7 @@
 		c.globalAlpha = a == null ? .5 : a;
 		c.fillStyle = col;
 		c.beginPath();
-		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$11);
+		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$13);
 		c.fill();
 		c.restore();
 	}
@@ -52425,14 +52446,14 @@
 		A$2.figureIds = Object.keys(figs);
 	}
 	/** o.hat: wear the season's Santa hat, as the friends in the town do (only when MAX CHRISTMAS is on). */
-	MAX$20.drawFigure = function(ctx, who, o) {
+	MAX$21.drawFigure = function(ctx, who, o) {
 		const f = figs[who];
 		if (!f) return false;
 		ctx.save();
 		o = o || {};
 		try {
 			f(ctx, o);
-			const X = MAX$20.xmas, h = heads[who];
+			const X = MAX$21.xmas, h = heads[who];
 			if (o.hat && h && X && X.on) X.hatAt(ctx, who, {
 				x: h.x,
 				y: h.y,
@@ -52482,9 +52503,9 @@
 		c.fillStyle = P$17.red;
 		for (let y = y0, j = 0; y < y1; y += sz, j++) for (let x = x0 + j % 2 * sz, i = 0; x < x1; x += sz * 2, i++) c.fillRect(x, y, sz, sz);
 		c.globalAlpha = .28;
-		c.fillStyle = OUT$22;
+		c.fillStyle = OUT$24;
 		c.beginPath();
-		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$11);
+		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$13);
 		c.fill();
 		c.restore();
 	}
@@ -52519,13 +52540,13 @@
 		], P$17.plate, 0);
 		blob(c, 1, 0, 27, 26, P$17.face, 3);
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * TAU$11;
+			const a = i / 12 * TAU$13;
 			line$3(c, [
 				cos$13(a) * 29.5,
 				sin$17(a) * 29,
 				cos$13(a) * 33,
 				sin$17(a) * 32.5
-			], OUT$22, i % 3 ? 1.8 : 3);
+			], OUT$24, i % 3 ? 1.8 : 3);
 		}
 		shine(c, -24, -26, 9, 3.5, -.7, .8);
 		c.restore();
@@ -52534,7 +52555,7 @@
 	function boat(c, t) {
 		c.save();
 		c.rotate(-.12 + sin$17(t * 1.7) * .05);
-		curve(c, 9, -5, 19, -8, 13, 5, OUT$22, 7);
+		curve(c, 9, -5, 19, -8, 13, 5, OUT$24, 7);
 		curve(c, 9, -5, 19, -8, 13, 5, P$17.gold, 3);
 		path(c, [
 			[-20, -9],
@@ -52581,7 +52602,7 @@
 			0,
 			1.6,
 			.6
-		], OUT$22, 1);
+		], OUT$24, 1);
 		c.restore();
 	}
 	/** An arm from the shoulder (sx,sy) through the elbow to the hand. Gloves to above the elbow; rolled sleeves in the apron look. */
@@ -52607,19 +52628,19 @@
 		c.translate(x, y);
 		c.scale(s * 1.12, 1.12);
 		if (eat > .05 || blink || stage === 0 && happy > .85 && f.t % 4 < .9) {
-			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$22, 2.8);
+			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$24, 2.8);
 			line$3(c, [
 				5,
 				1,
 				8.5,
 				-1.5
-			], OUT$22, 2.2);
+			], OUT$24, 2.2);
 			line$3(c, [
 				3,
 				-1.6,
 				5,
 				-4.2
-			], OUT$22, 1.6);
+			], OUT$24, 1.6);
 			c.restore();
 			return;
 		}
@@ -52638,7 +52659,7 @@
 		c.save();
 		c.clip();
 		dot(c, look, 0, ir, P$17.iris);
-		dot(c, look, .5, ir * .5, OUT$22);
+		dot(c, look, .5, ir * .5, OUT$24);
 		dot(c, look - 1.2, -1.2, 1.1, "#fff");
 		if (lid > 0) {
 			c.fillStyle = P$17.skin;
@@ -52646,20 +52667,20 @@
 		}
 		c.restore();
 		const ly = -4.6 + 5 * lid;
-		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$22, 2.8);
+		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$24, 2.8);
 		line$3(c, [
 			6.4,
 			ly + 1.4 - lid,
 			9.5,
 			ly - 2.5
-		], OUT$22, 2.4);
+		], OUT$24, 2.4);
 		line$3(c, [
 			3.6,
 			ly,
 			5.6,
 			ly - 3.2
-		], OUT$22, 1.6);
-		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$22, 1.2);
+		], OUT$24, 1.6);
+		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$24, 1.2);
 		c.restore();
 	}
 	function brow$2(c, x, y, f, s) {
@@ -52724,7 +52745,7 @@
 				[-5, 5 + j]
 			], "#8e2338", 2.4);
 			c.beginPath();
-			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$11);
+			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$13);
 			c.fillStyle = "#ff7288";
 			c.fill();
 			curve(c, -6, -1.2, 0, -3.8, 6, -1.2, P$17.lip, 2.4);
@@ -52761,7 +52782,7 @@
 		blob(c, x, y, r, r * .95, P$17.hair, 4);
 		c.save();
 		c.beginPath();
-		c.arc(x, y, r - 2, 0, TAU$11);
+		c.arc(x, y, r - 2, 0, TAU$13);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, x + r * .45, y + r * .5, r * .9, r * .8, P$17.hairD, 0);
@@ -53096,7 +53117,7 @@
 		blob(c, 0, -97, 22.5, 21.5, P$17.skin, 4);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$11);
+		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$13);
 		c.clip();
 		c.globalAlpha = .5;
 		blob(c, 14, -90, 14, 18, P$17.skinS, 0);
@@ -53110,7 +53131,7 @@
 		eye$2(c, 8.5, -96, f, 1, lid);
 		brow$2(c, -9, -105, f, -1);
 		brow$2(c, 9, -105, f, 1);
-		dot(c, -11.5, -85.5, 1, OUT$22);
+		dot(c, -11.5, -85.5, 1, OUT$24);
 		curve(c, 0, -93, 1.5, -89, -.5, -88.5, "#e0927a", 1.6);
 		lips$1(c, f, 0, -83);
 		for (const d of [-1, 1]) {
@@ -53206,7 +53227,7 @@
 		c.beginPath();
 		c.arc(-21, -38, 6, Math.PI * 1.05, Math.PI * 1.95);
 		c.lineWidth = 5.5;
-		c.strokeStyle = OUT$22;
+		c.strokeStyle = OUT$24;
 		c.stroke();
 		c.lineWidth = 2.4;
 		c.strokeStyle = P.bagS;
@@ -53257,7 +53278,7 @@
 		c.beginPath();
 		c.arc(0, -58, 1.8, Math.PI, 0);
 		c.lineWidth = 1.4;
-		c.strokeStyle = OUT$22;
+		c.strokeStyle = OUT$24;
 		c.stroke();
 		for (const d of [-1, 1]) {
 			limb(c, d * 13, -61, d * 18, -52, d * 14, -43, 5.5, P.cloth);
@@ -53277,24 +53298,24 @@
 			2,
 			13,
 			2
-		], OUT$22, 1.2);
+		], OUT$24, 1.2);
 		line$3(c, [
 			-13,
 			5.6,
 			13,
 			5.6
-		], OUT$22, 1.2);
+		], OUT$24, 1.2);
 		rr$5(c, -5.5, 0, 11, 7, 2, P.hairM, 1.6);
 		for (const x of [
 			-2.5,
 			0,
 			2.5
-		]) dot(c, x, 3.5, .6, OUT$22);
+		]) dot(c, x, 3.5, .6, OUT$24);
 		c.beginPath();
-		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$11);
+		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$13);
 		ink$5(c, P.clothH, 2.6);
 		c.beginPath();
-		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$11);
+		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$13);
 		c.fillStyle = P.tin;
 		c.fill();
 		shine(c, -7, -6, 3, 1, -.1, .8);
@@ -53305,13 +53326,13 @@
 				-9 + r,
 				-12,
 				-11 - r
-			], OUT$22, 1.4);
+			], OUT$24, 1.4);
 			line$3(c, [
 				16,
 				-9 - r,
 				12,
 				-11 + r
-			], OUT$22, 1.4);
+			], OUT$24, 1.4);
 		}
 		c.restore();
 		for (const d of [-1, 1]) blob(c, d * 14, -40, 3.6, 3.6, P.skin, 2.4);
@@ -53329,20 +53350,20 @@
 			c.stroke();
 		}
 		shine(c, -4, -26, 3, 1.6, -.4, .5);
-		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$16(t * 20), 14, -36, OUT$22, 1.8);
+		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$16(t * 20), 14, -36, OUT$24, 1.8);
 		for (const d of [-1, 1]) {
 			blob(c, d * 16.5, 1, 2.6, 3.2, P.skin, 1.8);
 			dot(c, d * 16.5, 5, 1.5, "#fffaf0");
 			c.beginPath();
-			c.arc(d * 16.5, 5, 1.5, 0, TAU$11);
+			c.arc(d * 16.5, 5, 1.5, 0, TAU$13);
 			c.lineWidth = 1;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.stroke();
 		}
 		blob(c, 0, 0, 17, 16.5, P.skin, 3.6);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$11);
+		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$13);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, 12, 6, 11, 16, P.skinS, 0);
@@ -53377,23 +53398,23 @@
 			-17.5,
 			0,
 			-9.5
-		], OUT$22, 1.6);
+		], OUT$24, 1.6);
 		const shut = f.eat > .05 || f.blink || stage === 0 && f.happy > .9 && t % 5 < 1.2, look = stage === 1 ? 1.4 * Math.sign(sin$16(t * .5) || 1) : 0;
 		for (const d of [-1, 1]) {
 			const x = d * 6.5, y = 1;
 			if (shut) {
-				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$22, 1.8);
+				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$24, 1.8);
 				continue;
 			}
 			const w = stage === 2 ? 4.3 : 3.6, h = stage === 2 ? 4.6 : 3.6;
 			blob(c, x, y, w, h, "#fffaf0", 1.6);
 			dot(c, x + look, 1.3, stage === 2 ? 1.5 : 2.4, P.iris);
-			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$22);
+			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$24);
 			dot(c, x + look - .8, .19999999999999996, .7, "#fff");
 			if (stage < 2) {
 				c.save();
 				c.beginPath();
-				c.ellipse(x, y, w, h, 0, 0, TAU$11);
+				c.ellipse(x, y, w, h, 0, 0, TAU$13);
 				c.clip();
 				c.fillStyle = P.skinS;
 				c.fillRect(x - 5, -4, 10, 3.2);
@@ -53403,7 +53424,7 @@
 					-.6000000000000001,
 					x + 3.8,
 					-.6000000000000001
-				], OUT$22, 1.6);
+				], OUT$24, 1.6);
 			}
 			line$3(c, [
 				x - 3,
@@ -53428,8 +53449,8 @@
 		if (stage === 2) {
 			c.globalAlpha = .18;
 			c.beginPath();
-			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$11);
-			c.fillStyle = OUT$22;
+			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$13);
+			c.fillStyle = OUT$24;
 			c.fill();
 			c.globalAlpha = 1;
 		}
@@ -53448,13 +53469,13 @@
 		c.translate(x, y);
 		c.scale(s * k, k);
 		if (eat > .05 || blink || stage === 0 && happy > .85 && f.t % 4.3 < .8) {
-			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$22, 2.8);
+			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$24, 2.8);
 			line$3(c, [
 				5,
 				1,
 				8.5,
 				-1.5
-			], OUT$22, 2.2);
+			], OUT$24, 2.2);
 			c.restore();
 			return;
 		}
@@ -53475,7 +53496,7 @@
 		c.save();
 		c.clip();
 		dot(c, look, 0, ir, P.iris);
-		dot(c, look, .5, ir * .5, OUT$22);
+		dot(c, look, .5, ir * .5, OUT$24);
 		dot(c, look - 1.2, -1.2, 1.1, "#fff");
 		if (lid > 0) {
 			c.fillStyle = P.skin;
@@ -53483,22 +53504,22 @@
 		}
 		c.restore();
 		const ly = -4.6 + 5 * lid;
-		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$22, 2.8);
+		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$24, 2.8);
 		if (!P.plain) {
 			line$3(c, [
 				6.4,
 				ly + 1.4 - lid,
 				9.5,
 				ly - 2.5
-			], OUT$22, 2.4);
+			], OUT$24, 2.4);
 			line$3(c, [
 				3.6,
 				ly,
 				5.6,
 				ly - 3.2
-			], OUT$22, 1.6);
+			], OUT$24, 1.6);
 		}
-		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$22, 1.2);
+		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$24, 1.2);
 		c.restore();
 	}
 	function brow$1(c, x, y, f, s, col) {
@@ -53526,7 +53547,7 @@
 			return;
 		}
 		if (plain && stage < 2) {
-			curve(c, -6, -1, 0, stage === 0 ? 3 + 2 * f.happy : 0, 6, -1, OUT$22, 2.4);
+			curve(c, -6, -1, 0, stage === 0 ? 3 + 2 * f.happy : 0, 6, -1, OUT$24, 2.4);
 			c.restore();
 			return;
 		}
@@ -53568,7 +53589,7 @@
 				[-5, 5 + j]
 			], "#8e2338", 2.4);
 			c.beginPath();
-			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$11);
+			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$13);
 			c.fillStyle = "#ff7288";
 			c.fill();
 			curve(c, -6, -1.2, 0, -3.8, 6, -1.2, col, 2.4);
@@ -53615,7 +53636,7 @@
 				-3,
 				d * (x - 4),
 				0
-			], OUT$22, 2.4);
+			], OUT$24, 2.4);
 			shine(c, d * (x + 1.5) - 2, -5, 1.6, .8, 0, .6);
 		}
 	}
@@ -53674,7 +53695,7 @@
 		blob(c, 0, -97, r, r - 1, P.skin, 4);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, -97, r - 2, r - 3, 0, 0, TAU$11);
+		c.ellipse(0, -97, r - 2, r - 3, 0, 0, TAU$13);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, r * .65, -90, 14, 18, P.skinS, 0);
@@ -53793,13 +53814,13 @@
 				yk - 8,
 				3,
 				y1 - 1
-			], OUT$22, 2);
+			], OUT$24, 2);
 			line$3(c, [
 				9,
 				yk - 8,
 				w1 * .55,
 				y1 - 1
-			], OUT$22, 2);
+			], OUT$24, 2);
 		}
 		path(c, pts);
 		ink$5(c, null, 4);
@@ -53861,7 +53882,7 @@
 				c.fillStyle = fill;
 				c.fill();
 			};
-			star(r + 2.5, OUT$22);
+			star(r + 2.5, OUT$24);
 			star(r, i % 3 === 1 ? glow || col : col);
 			dot(c, x, y, r * .22, "#fff");
 		});
@@ -53978,7 +53999,7 @@
 				[1.6, -16],
 				[0, -20]
 			], "#f5d6a8", 1.4);
-			dot(c, 0, -19.5, .8, OUT$22);
+			dot(c, 0, -19.5, .8, OUT$24);
 			rr$5(c, -1.6, -2, 3.2, 3, .5, "#ff8fb0", 1.4);
 		},
 		poses: { happy: (f) => [
@@ -53988,7 +54009,7 @@
 			-84 + Math.sin(f.t * 2) * 1.5
 		] },
 		face: (c) => {
-			dot(c, 13, -84, 1, OUT$22);
+			dot(c, 13, -84, 1, OUT$24);
 		},
 		hairFront: (c) => {
 			soft$1(c, [
@@ -54156,7 +54177,7 @@
 			c.beginPath();
 			c.arc(7, -9, 4, -1.3, 1.3);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.stroke();
 			c.lineWidth = 2;
 			c.strokeStyle = P$15.mug;
@@ -54191,7 +54212,7 @@
 				]);
 				ink$5(c, P$15.tash, 2.4);
 			}
-			dot(c, -11, -79, 1, OUT$22);
+			dot(c, -11, -79, 1, OUT$24);
 		},
 		hairFront: (c) => {
 			for (const d of [-1, 1]) soft$1(c, [
@@ -54328,7 +54349,7 @@
 				c.beginPath();
 				c.arc(d * 9, -95.5, 8.2, 0, Math.PI * 2);
 				c.lineWidth = 5.5;
-				c.strokeStyle = OUT$22;
+				c.strokeStyle = OUT$24;
 				c.stroke();
 				c.lineWidth = 2.6;
 				c.strokeStyle = P$14.gold;
@@ -54498,19 +54519,19 @@
 			for (const d of [-1, 1]) {
 				const x = d * 11;
 				if (shut) {
-					curve(c, x - 6, -97, x, -103, x + 6, -97, OUT$22, 2.8);
+					curve(c, x - 6, -97, x, -103, x + 6, -97, OUT$24, 2.8);
 					continue;
 				}
 				blob(c, x, -98, 7.5, 8, "#fff", 3);
 				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 5 * big, P$13.iris);
-				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 2.6 * big, OUT$22);
+				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 2.6 * big, OUT$24);
 				dot(c, x - 2, -100, 1.8, "#fff");
 				line$3(c, [
 					x - 7 * d * -1,
 					-106,
 					x + 6 * d,
 					-108 + (f.stage === 2 ? 4 * d * -d : 0)
-				], OUT$22, 2.2);
+				], OUT$24, 2.2);
 			}
 			c.globalAlpha = .55;
 			for (const d of [-1, 1]) blob(c, d * 18, -89, 4, 2.6, P$13.blush, 0);
@@ -54521,7 +54542,7 @@
 				[5, -81],
 				[-5, -81]
 			], "#8e2338", 2.2);
-			else curve(c, -7, -88, 0, -83 + (f.stage === 0 ? 0 : 3), 7, -88, OUT$22, 2.4);
+			else curve(c, -7, -88, 0, -83 + (f.stage === 0 ? 0 : 3), 7, -88, OUT$24, 2.4);
 			for (const d of [-1, 1]) poly$1(c, [
 				[d * 3, -87.5],
 				[d * 5.5, -87.5],
@@ -54540,7 +54561,7 @@
 			c.beginPath();
 			c.arc(0, -104, 28, Math.PI * 1.05, Math.PI * 1.95);
 			c.lineWidth = 8;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.stroke();
 			c.lineWidth = 4;
 			c.strokeStyle = P$13.pink;
@@ -54612,7 +54633,7 @@
 			}
 			c.save();
 			c.translate(14, -16);
-			curve(c, 0, 0, 20, 4, 26, -14, OUT$22, 13);
+			curve(c, 0, 0, 20, 4, 26, -14, OUT$24, 13);
 			curve(c, 0, 0, 20, 4, 26, -14, P$12.skin, 7);
 			const fl = Math.sin(f.t * 12) * 2;
 			soft$1(c, [
@@ -54686,7 +54707,7 @@
 		propR: (c, P2, f) => {
 			if (f.eat > .05) return;
 			c.rotate(.3);
-			rr$5(c, -1.8, -2, 3.6, 12, 1.5, OUT$22, 0);
+			rr$5(c, -1.8, -2, 3.6, 12, 1.5, OUT$24, 0);
 			blob(c, 0, -5, 5, 6, P$12.mic, 2.6);
 			for (const y of [-7, -4]) line$3(c, [
 				-4,
@@ -54752,7 +54773,7 @@
 			for (const d of [-1, 1]) {
 				const x = d * 10;
 				if (shut) {
-					curve(c, x - 5, -98, x, -102, x + 5, -98, OUT$22, 2.8);
+					curve(c, x - 5, -98, x, -102, x + 5, -98, OUT$24, 2.8);
 					continue;
 				}
 				path(c, [
@@ -54767,7 +54788,7 @@
 					-101.5,
 					x,
 					-95.5
-				], OUT$22, 2);
+				], OUT$24, 2);
 				line$3(c, [
 					x - 7 * d * -1,
 					-106 + (f.stage ? 2 : 0),
@@ -54781,7 +54802,7 @@
 				[6, -76],
 				[-6, -76]
 			], "#8e2338", 2.4);
-			else curve(c, -9, -82, 0, -77, 9, -82, OUT$22, 2.6);
+			else curve(c, -9, -82, 0, -77, 9, -82, OUT$24, 2.6);
 			for (const x of [-6, 5]) poly$1(c, [
 				[x, -81.5],
 				[x + 3, -81.5],
@@ -54843,9 +54864,9 @@
 		c.rotate(-.12);
 		for (let i = 0; i < RING$2.length; i++) {
 			c.beginPath();
-			c.ellipse(0, 0, 40 - i * 2.4, 10 - i * .6, 0, half ? 0 : Math.PI, half ? Math.PI : TAU$11);
+			c.ellipse(0, 0, 40 - i * 2.4, 10 - i * .6, 0, half ? 0 : Math.PI, half ? Math.PI : TAU$13);
 			c.lineWidth = i === 0 ? 9 : 2.4;
-			c.strokeStyle = i === 0 ? OUT$22 : RING$2[i];
+			c.strokeStyle = i === 0 ? OUT$24 : RING$2[i];
 			c.stroke();
 		}
 		c.restore();
@@ -54924,7 +54945,7 @@
 				-4,
 				3.5,
 				-4
-			], OUT$22, 1.2);
+			], OUT$24, 1.2);
 			blob(c, 0, -16, 5.5, 5.5, "#fff6d0", 2.2);
 			for (const [a, b] of [
 				[-2, -17],
@@ -54942,7 +54963,7 @@
 			blob(c, 0, -98, 27, 26, P$11.head, 4);
 			c.save();
 			c.beginPath();
-			c.arc(0, -98, 25, 0, TAU$11);
+			c.arc(0, -98, 25, 0, TAU$13);
 			c.clip();
 			blob(c, 10, -88, 22, 20, P$11.headD, 0);
 			c.globalAlpha = .7;
@@ -54985,17 +55006,17 @@
 			for (const d of [-1, 1]) {
 				const x = d * 10, y = -99;
 				if (shut) {
-					curve(c, x - 6, -98, x, -104, x + 6, -98, OUT$22, 2.8);
+					curve(c, x - 6, -98, x, -104, x + 6, -98, OUT$24, 2.8);
 					continue;
 				}
 				blob(c, x, y, 6.5, 6.5, P$11.iris, 2.6);
-				dot(c, x + (f.stage === 1 ? 1.6 : 0), y, f.stage === 2 ? 1.6 : 3, OUT$22);
+				dot(c, x + (f.stage === 1 ? 1.6 : 0), y, f.stage === 2 ? 1.6 : 3, OUT$24);
 				dot(c, x - 2, -101, 1.4, "#fff");
 			}
 			c.beginPath();
-			c.arc(10, -99, 9, 0, TAU$11);
+			c.arc(10, -99, 9, 0, TAU$13);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.stroke();
 			c.lineWidth = 2.4;
 			c.strokeStyle = P$11.gold;
@@ -55020,7 +55041,7 @@
 					-87,
 					9,
 					-87
-				], OUT$22, 2.2);
+				], OUT$24, 2.2);
 			}
 			for (const d of [-1, 1]) line$3(c, [
 				d * 4,
@@ -55299,7 +55320,7 @@
 				-61,
 				-7,
 				-61
-			], OUT$22, 1);
+			], OUT$24, 1);
 		},
 		prop: (c) => {
 			blob(c, 0, -2, 10, 3, P$9.broth, 2.4);
@@ -55342,7 +55363,7 @@
 				-95,
 				2,
 				-95
-			], OUT$22, 2);
+			], OUT$24, 2);
 			shine(c, -11, -95, 2.4, 1, -.2, .6);
 		},
 		hairFront: (c) => {
@@ -55461,13 +55482,13 @@
 			c.beginPath();
 			c.arc(0, -6, 5, Math.PI, 0);
 			c.lineWidth = 4.5;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.stroke();
 			c.lineWidth = 2;
 			c.strokeStyle = P$8.boxS;
 			c.stroke();
 			blob(c, 0, .5, 3.4, 3, "#fff", 1.6);
-			for (const x of [-1.2, 1.2]) dot(c, x, 0, .6, OUT$22);
+			for (const x of [-1.2, 1.2]) dot(c, x, 0, .6, OUT$24);
 		},
 		poses: {
 			happy: (f) => [
@@ -55716,7 +55737,7 @@
 			for (const d of [-1, 1]) for (const y of [-64, -57]) dot(c, d * 6, y, 1.7, "#ffc233");
 			rr$5(c, -14, -54, 28, 4.5, 2, P$6.gownS, 2.2);
 			for (const d of [-1, 1]) {
-				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, OUT$22, 6.5);
+				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, OUT$24, 6.5);
 				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, P$6.tape, 3.4);
 			}
 		},
@@ -55764,7 +55785,7 @@
 					[-6, 3]
 				]);
 				c.lineWidth = 4.5;
-				c.strokeStyle = OUT$22;
+				c.strokeStyle = OUT$24;
 				c.lineJoin = "round";
 				c.stroke();
 				c.lineWidth = 2;
@@ -55893,13 +55914,13 @@
 				-46,
 				16,
 				-48.5
-			], OUT$22, .9);
+			], OUT$24, .9);
 			line$3(c, [
 				16,
 				-46,
 				17.6,
 				-45
-			], OUT$22, .9);
+			], OUT$24, .9);
 		},
 		prop: (c) => {
 			c.rotate(.15);
@@ -55929,7 +55950,7 @@
 				3,
 				4,
 				3
-			], OUT$22, 1.6);
+			], OUT$24, 1.6);
 		},
 		poses: {
 			happy: (f) => [
@@ -55971,7 +55992,7 @@
 			c.bezierCurveTo(10, -132, 18, -122, 10, -120);
 			c.bezierCurveTo(4, -119, 6, -126, 11, -126);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$22;
+			c.strokeStyle = OUT$24;
 			c.lineCap = "round";
 			c.stroke();
 			c.lineWidth = 2.2;
@@ -56059,7 +56080,7 @@
 					-3,
 					d * 3,
 					0
-				], OUT$22, 2.2);
+				], OUT$24, 2.2);
 			}
 			skirt(c, -50, 14, -14, 22, P$4.coat, P$4.coatS, true);
 			line$3(c, [
@@ -56146,9 +56167,9 @@
 		s: .17
 	});
 	// src/art/figures/reuse.js
-	var MAX$19 = window.MAX;
-	var A$1 = MAX$19.art;
-	var cast = MAX$19.STORY && MAX$19.STORY.cast || {};
+	var MAX$20 = window.MAX;
+	var A$1 = MAX$20.art;
+	var cast = MAX$20.STORY && MAX$20.STORY.cast || {};
 	for (const who of Object.keys(cast)) {
 		const m = /^(chef|customer):(\w+)$/.exec(cast[who].art || "");
 		if (!m || A$1.figure && A$1.figure[who]) continue;
@@ -56156,7 +56177,7 @@
 			const id = +m[2];
 			figure$5(who, (c, o) => {
 				c.scale(1.08, 1.08);
-				MAX$19.drawChef(c, id, {
+				MAX$20.drawChef(c, id, {
 					t: o.t || 0,
 					id,
 					dir: "down",
@@ -56170,7 +56191,7 @@
 			});
 		} else {
 			const id = m[2];
-			figure$5(who, (c, o) => MAX$19.drawCustomer(c, id, o), {
+			figure$5(who, (c, o) => MAX$20.drawCustomer(c, id, o), {
 				x: 0,
 				y: -80,
 				s: .15
@@ -75970,7 +75991,7 @@
 				"*": null
 			}
 		}]) }));
-		const seasonal = (name) => name === "title" && !!(MAX.season && MAX.season.on);
+		const seasonal = (name) => name === "title" && !!(MAX.season && MAX.season.on && !MAX.season.newyear);
 		const songFor = (name, o) => name === "boss" ? bossSong(typeof (o && o.world) === "number" ? WORLDS[o.world] : o && o.world || "inferno") : seasonal(name) ? xmas() : S[name];
 		const FILL = {
 			16: {
@@ -78889,17 +78910,20 @@
 			const d = date || /* @__PURE__ */ new Date();
 			return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 		}
-		function of(k) {
+		const NEW_YEAR = /-(12-31|01-01|01-02)$/;
+		function of(k, ny) {
 			const seed = hash("max-cooking:" + k) || 1, r = rng(seed), world = Math.floor(r() * 5), pool = specialsPool(), specials = [];
 			while (specials.length < 2 && pool.length) specials.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
 			const [y, m, d] = k.split("-").map(Number), day = new Date(y, m - 1, d).getDay();
+			const countdown = !!ny || NEW_YEAR.test(k);
 			return {
 				key: k,
 				seed,
 				world,
 				shift: 1,
 				specials,
-				name: NAMES[(day + 6) % 7]
+				name: countdown ? "COUNTDOWN SHIFT" : NAMES[(day + 6) % 7],
+				countdown
 			};
 		}
 		MAX.daily = {
@@ -80948,6 +80972,7 @@
 			g.twx = null;
 			if (MAX.twists) MAX.twists.init(g, opts);
 			if (MAX.happenings) MAX.happenings.init(g, opts);
+			if (MAX.countdown) MAX.countdown.init(g, opts);
 			MAX.emit("shiftstart", {
 				world: g.world,
 				shift: g.shift,
@@ -80962,6 +80987,7 @@
 		};
 		function endShift() {
 			if (g.over) return;
+			if (MAX.countdown) MAX.countdown.end(g);
 			g.over = true;
 			let stars = 0;
 			for (const s of g.stars) if (g.score >= s) stars++;
@@ -81030,6 +81056,7 @@
 			if (MAX.memeEvents) MAX.memeEvents.step(g, dt);
 			if (MAX.twists) MAX.twists.step(g, dt);
 			if (MAX.happenings) MAX.happenings.step(g, dt);
+			if (MAX.countdown) MAX.countdown.step(g);
 			MAX.gimmicks.step(g, dt);
 			if (g.boss) MAX.bossSim.step(g, dt);
 			if (g.over) return;
@@ -82697,6 +82724,85 @@
 			init,
 			step,
 			served
+		};
+	})();
+	// src/sim/countdown.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const FROM = 10;
+		function init(g, opts) {
+			g.cd = !!(opts && opts.countdown) && !g.endless && !g.boss && !(g.level && g.level.boss) ? {
+				on: true,
+				said: 11,
+				last: null,
+				paid: 0
+			} : null;
+		}
+		function step(g) {
+			const c = g.cd;
+			if (!c || g.over || g.dishGoal) return;
+			const n = Math.ceil(g.timeLeft);
+			if (n <= FROM && n >= 1 && n < c.said) {
+				c.said = n;
+				MAX.emit("countdown", {
+					n,
+					x: 800,
+					y: 190
+				});
+			}
+		}
+		/** Every serve: inside the last ten seconds it might be the midnight dish. */
+		function served(g, pts, x) {
+			const c = g.cd;
+			if (!c || g.over) return;
+			if (g.dishGoal) {
+				if ((g.dishes || []).length === g.dishGoal - 1 && !c.paid) {
+					MAX.emit("countdown", {
+						n: 0,
+						x: 800,
+						y: 190
+					});
+					pay(g, pts, x);
+				}
+				return;
+			}
+			if (g.timeLeft <= FROM) c.last = {
+				pts,
+				x
+			};
+		}
+		function pay(g, pts, x) {
+			const c = g.cd;
+			c.paid = pts;
+			g.score += pts;
+			g.stats.midnight = (g.stats.midnight || 0) + 1;
+			MAX.emit("midnight", {
+				bonus: pts,
+				x,
+				y: 190
+			});
+		}
+		/** The clock hit zero (endShift, before the stars are counted): fireworks for the midnight dish. */
+		function end(g) {
+			const c = g.cd;
+			if (!c || g.dishGoal || g.timeLeft > .05) return;
+			MAX.emit("countdown", {
+				n: 0,
+				x: 800,
+				y: 190
+			});
+			if (c.last) pay(g, c.last.pts, c.last.x);
+		}
+		MAX.on("serve", (e) => {
+			const g = MAX.game;
+			if (g && g.cd && !e.boss) served(g, e.score, e.x);
+		});
+		MAX.countdown = {
+			init,
+			step,
+			end,
+			FROM
 		};
 	})();
 	// src/sim/happenings.js
@@ -86647,6 +86753,180 @@
 			bubble
 		};
 	})();
+	// src/content/newyear.js
+	/** barks[who][event]: added to MAX.STORY.barks[who][event] on New Year days, taken out again after. */
+	var BARKS$1 = {
+		max: {
+			shiftstart: ["Resolution: one more second. EVERY time."],
+			max: ["New year! Same MAX!", "First MAX of the year! Frame it!"],
+			burnt: ["Resolution broken. It is January 1st."],
+			maxstart: ["MAXIMUM NEW YEAR!"],
+			win: ["Best first shift of the year!"]
+		},
+		rosa: {
+			shiftstart: ["My resolution: fewer fires. Watch me."],
+			fire: ["One resolution gone. 364 days to go."],
+			max: ["Fine. That one goes in the new diary."],
+			win: ["Good start. Keep it up for 364 days."]
+		},
+		baron: {
+			shiftstart: ["I resolve to nap less. From tomorrow."],
+			max: ["Splendid. I resolve to eat that."]
+		},
+		bandit: {
+			shiftstart: ["Resolution: ask first. Then steal."],
+			catch: ["I asked first! Very quietly!"]
+		},
+		encora: {
+			shiftstart: ["Ten resolutions! All of them are MORE!", "New year, new me! Same hair. Bigger!"],
+			max: ["THAT is my resolution! Exactly that!", "Happy MAX Year, darling! Again!"],
+			burnt: ["We resolve to forget that one."],
+			fire: ["Fireworks! Indoors! Brave choice!"],
+			combo: ["Happy new combo, darlings!"],
+			taco_catch: ["A golden taco! The year starts RICH!"],
+			win: ["Happy MAX Year! Same time next year!"]
+		},
+		nonna: { max: ["My resolution: you eat more. Done."] },
+		glorbulon: { max: ["ON MY PLANET A YEAR IS NINE MINUTES."] },
+		dj: { combo: ["THREE! TWO! ONE! DROP THE BEET!"] }
+	};
+	/** The countdown scene: 'who mood: text', like the story's scripts. No props: everybody already wears a party hat. */
+	var SCENE$1 = {
+		key: "newyear",
+		title: "Happy MAX Year!",
+		place: "Max's Diner, New Year's Eve",
+		lines: [
+			"encora happy: Darlings! Resolutions! I go first! This year I will be MORE fabulous.",
+			"rosa neutral: You said that last year.",
+			"encora smug: And look how well it went!",
+			"max happy: Mine: pull every dish at one more second. Even toast. ESPECIALLY toast.",
+			"bandit smug: I resolve to stop stealing fries. Starting... after these fries.",
+			"rosa happy: Mine is simple. Fewer fires. Nobody laugh.",
+			"encora love [close]: Ten! Nine! Oh, I skipped to the end. HAPPY MAX YEAR, darlings!"
+		]
+	};
+	/** What the crowd shouts in a COUNTDOWN SHIFT, from ten to one, then at zero. */
+	var COUNT = [
+		"TEN!",
+		"NINE!",
+		"EIGHT!",
+		"SEVEN!",
+		"SIX!",
+		"FIVE!",
+		"FOUR!",
+		"THREE!",
+		"TWO!",
+		"ONE!"
+	];
+	var ZERO = "HAPPY MAX YEAR!";
+	/** Said over the fireworks when the last dish of the year lands in the final ten seconds. */
+	var MIDNIGHT = [
+		"MIDNIGHT DISH! x2",
+		"LAST DISH OF THE YEAR! x2",
+		"RIGHT ON MIDNIGHT! x2"
+	];
+	// src/render/countdown.js
+	var MAX$19 = window.MAX;
+	var fx = () => MAX$19.fx;
+	var sfx$6 = (n, o) => MAX$19.audio && MAX$19.audio.sfx && MAX$19.audio.sfx(n, o);
+	var OUT$23 = "#2b1030";
+	var TAU$12 = Math.PI * 2;
+	var PARTY$1 = [
+		"#3fa8ff",
+		"#3fd96b",
+		"#ff8a1f",
+		"#b07cff",
+		"#ff3d9e"
+	];
+	var now = () => MAX$19.ui && MAX$19.ui.t || 0;
+	var reduced$12 = () => !!(MAX$19.fx && MAX$19.fx.reduced && MAX$19.fx.reduced());
+	var shown = 0;
+	var since = 0;
+	MAX$19.on("shiftstart", () => {
+		shown = 0;
+	});
+	MAX$19.on("countdown", (e) => {
+		shown = e.n;
+		since = now();
+		if (e.n > 0) return;
+		const F = fx();
+		if (!F) return;
+		F.text(ZERO, 800, 640, {
+			size: 72,
+			color: "#ffd23f",
+			life: 2.6,
+			rise: 10,
+			screen: true,
+			rainbow: true
+		});
+		for (let i = 0; i < 6; i++) F.burst("confetti", 230 + i * 228, 170, {
+			n: 40,
+			power: 1.3
+		});
+		sfx$6("cheer", { x: 800 });
+	});
+	MAX$19.on("midnight", (e) => {
+		const F = fx();
+		if (!F) return;
+		const L = MIDNIGHT[Math.max(0, e.bonus | 0) / 5 % MIDNIGHT.length | 0];
+		F.text(L + " +" + e.bonus, 800, 740, {
+			size: 44,
+			color: "#7fe9ff",
+			life: 2.8,
+			rise: 16,
+			screen: true
+		});
+		for (const [x, y] of [
+			[e.x, 160],
+			[e.x - 260, 140],
+			[e.x + 260, 140]
+		]) {
+			F.burst("sparks", x, y, {
+				n: 26,
+				power: 1.6
+			});
+			F.burst("stars", x, y, {
+				n: 14,
+				power: 1.4
+			});
+		}
+		sfx$6("star", { x: e.x });
+	});
+	/** Words in the game's own lettering (ui kit's txt): outlined, shrunk to fit max. */
+	var word$2 = (c, s, x, y, size, fill, max) => MAX$19.ui.kit.txt(c, s, x, y, size, {
+		fill,
+		max,
+		lw: size * .28
+	});
+	/** The party badge over the clock, the crowd's shout written inside it. Never wider than the HUD's left column, never over the pause button. */
+	function hud$5(c) {
+		const g = MAX$19.game;
+		if (!g || !g.cd || g.over || g.dishGoal || shown < 1 || shown > 10) return;
+		const red = reduced$12(), age = now() - since, pop = red ? 1 : 1 + .35 * Math.max(0, 1 - age / .18), hot = shown <= 3, col = hot ? "#ff3d9e" : PARTY$1[shown % PARTY$1.length];
+		c.save();
+		c.translate(84, 60);
+		c.scale(pop, pop);
+		c.rotate(red ? 0 : Math.sin(now() * 3) * .05);
+		c.beginPath();
+		for (let k = 0; k < 24; k++) {
+			const q = k / 24 * TAU$12, r = k % 2 ? 60 : 72;
+			c.lineTo(Math.cos(q) * r, Math.sin(q) * r);
+		}
+		c.closePath();
+		c.fillStyle = col;
+		c.fill();
+		c.lineWidth = 7;
+		c.strokeStyle = OUT$23;
+		c.stroke();
+		c.beginPath();
+		c.arc(0, 0, 50, 0, TAU$12);
+		c.fillStyle = "rgba(255,255,255,.22)";
+		c.fill();
+		word$2(c, String(shown), 0, -12, 62, hot ? "#ffd23f" : "#fff", 100);
+		word$2(c, COUNT[10 - shown], 0, 24, 19, hot ? "#ffd23f" : "#fff", 96);
+		c.restore();
+	}
+	MAX$19.countdownHud = hud$5;
 	// src/render/fx.js
 	(function() {
 		"use strict";
@@ -87974,6 +88254,7 @@
 				}
 			},
 			tick(d) {
+				if (MAX.game && MAX.game.cd) return;
 				if (d && d.left <= 10 && d.left > 0) text(Math.ceil(d.left), 800, 480, {
 					size: 130,
 					color: d.left <= 3 ? "#ff3d3d" : "#ffffff",
@@ -89773,6 +90054,7 @@
 				if (MAX.fx) MAX.fx.drawScreen(c);
 				hud(c);
 				if (MAX.fx) MAX.fx.drawScreenText(c);
+				if (MAX.countdownHud) MAX.countdownHud(c);
 			}
 			if (s && SCREENS[s]) {
 				if (s !== "pause" && under()) {
@@ -92275,7 +92557,7 @@
 		};
 	}
 	// src/ui/overworld/art.js
-	var K$18 = window.MAX.ui.kit, { TAU: TAU$10, OUT: OUT$21, C: C$11, txt: txt$10, rr: rr$4, at: at$10, star: star$4, icon: icon$3, cached: cached$1, reduced: reduced$11 } = K$18;
+	var K$18 = window.MAX.ui.kit, { TAU: TAU$11, OUT: OUT$22, C: C$11, txt: txt$10, rr: rr$4, at: at$10, star: star$4, icon: icon$3, cached: cached$1, reduced: reduced$11 } = K$18;
 	var BASE = 470;
 	var ink$4 = (c, fill, lw = 5) => {
 		c.lineJoin = "round";
@@ -92285,7 +92567,7 @@
 			c.fill();
 		}
 		c.lineWidth = lw;
-		c.strokeStyle = OUT$21;
+		c.strokeStyle = OUT$22;
 		c.stroke();
 	};
 	var poly = (c, pts) => {
@@ -92296,7 +92578,7 @@
 	var box$2 = (c, x, y, w, h, r, fill, lw = 5) => rr$4(c, x, y, w, h, r, fill, lw);
 	var circle = (c, x, y, r, fill, lw = 5) => {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$10);
+		c.arc(x, y, r, 0, TAU$11);
 		ink$4(c, fill, lw);
 	};
 	/** Sky, hills, pavement, street and the park: one picture. */
@@ -92310,11 +92592,11 @@
 			g.fillRect(0, 0, 1600, 470);
 			g.fillStyle = "rgba(255,255,255,.35)";
 			g.beginPath();
-			g.arc(1290, 250, 120, 0, TAU$10);
+			g.arc(1290, 250, 120, 0, TAU$11);
 			g.fill();
 			g.fillStyle = "#fff3c4";
 			g.beginPath();
-			g.arc(1290, 250, 84, 0, TAU$10);
+			g.arc(1290, 250, 84, 0, TAU$11);
 			g.fill();
 			const hills = (col, y0, amp, f, ph) => {
 				g.beginPath();
@@ -92376,12 +92658,12 @@
 				][i % 4];
 				for (let p = 0; p < 5; p++) {
 					g.beginPath();
-					g.arc(x + Math.cos(p * TAU$10 / 5) * 6, y + Math.sin(p * TAU$10 / 5) * 6, 5, 0, TAU$10);
+					g.arc(x + Math.cos(p * TAU$11 / 5) * 6, y + Math.sin(p * TAU$11 / 5) * 6, 5, 0, TAU$11);
 					g.fill();
 				}
 				g.fillStyle = "#ff8a1f";
 				g.beginPath();
-				g.arc(x, y, 4, 0, TAU$10);
+				g.arc(x, y, 4, 0, TAU$11);
 				g.fill();
 			}
 		});
@@ -92391,9 +92673,9 @@
 		for (let i = 0; i < 4; i++) at$10(c, (i * 430 + t * (10 + i * 3)) % 1900 - 150, 190 + i % 2 * 70 + i * 6, 0, .8 + i % 3 * .15, () => cached$1(c, "ow/cloud", 200, 90, (g) => {
 			g.translate(100, 60);
 			g.beginPath();
-			g.arc(-40, 0, 30, 0, TAU$10);
-			g.arc(0, -16, 40, 0, TAU$10);
-			g.arc(44, 0, 28, 0, TAU$10);
+			g.arc(-40, 0, 30, 0, TAU$11);
+			g.arc(0, -16, 40, 0, TAU$11);
+			g.arc(44, 0, 28, 0, TAU$11);
 			g.rect(-40, 0, 84, 28);
 			g.fillStyle = "rgba(255,255,255,.85)";
 			g.fill();
@@ -92438,7 +92720,7 @@
 			c.lineTo(40, -205);
 			ink$4(c, null, 6);
 			c.beginPath();
-			c.ellipse(0, -232, 92, 36, 0, 0, TAU$10);
+			c.ellipse(0, -232, 92, 36, 0, 0, TAU$11);
 			ink$4(c, "#2fd6ff", 6);
 			txt$10(c, "EAT", 0, -230, 46, {
 				fill: C$11.yellow,
@@ -92462,7 +92744,7 @@
 			for (let i = 0; i < 5; i++) {
 				const x = -96 + i * 48, y = -92 + Math.abs(i - 2) * -3;
 				c.beginPath();
-				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$10);
+				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$11);
 				ink$4(c, "#ff3b3b", 4);
 				c.fillStyle = "#ffd42e";
 				c.fillRect(x - 6, y - 6, 12, 5);
@@ -92566,7 +92848,7 @@
 			c.fillStyle = "#6dd14c";
 			for (let i = 0; i < 6; i++) {
 				c.beginPath();
-				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$10);
+				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$11);
 				c.fill();
 			}
 			door(c, "#4fb52f", true);
@@ -92611,7 +92893,7 @@
 			circle(c, 0, -146, 30, "#9fe6ff", 6);
 			c.fillStyle = "rgba(255,255,255,.7)";
 			c.beginPath();
-			c.arc(-9, -155, 9, 0, TAU$10);
+			c.arc(-9, -155, 9, 0, TAU$11);
 			c.fill();
 			c.translate(0, -26);
 			door(c, "#3a54cf");
@@ -92661,7 +92943,7 @@
 				const q = (t * .35 + i / 4) % 1, r = 12 + q * 34;
 				c.globalAlpha = .75 * (1 - q);
 				c.beginPath();
-				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$10);
+				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$11);
 				c.fillStyle = "#e9dcef";
 				c.fill();
 			}
@@ -92700,7 +92982,7 @@
 			at$10(c, -128, -150, -.08, 1, () => {
 				circle(c, 0, 0, 24, open ? C$11.yellow : "#b9a9c4", 5);
 				txt$10(c, w + 1, 0, 1, 30, {
-					fill: OUT$21,
+					fill: OUT$22,
 					lw: 0
 				});
 			});
@@ -92712,7 +92994,7 @@
 		at$10(c, p.x, p.y, 0, 1 + bob + (o.on ? .1 : 0), () => {
 			if (o.next) {
 				c.beginPath();
-				c.ellipse(0, 0, 58, 26, 0, 0, TAU$10);
+				c.ellipse(0, 0, 58, 26, 0, 0, TAU$11);
 				c.fillStyle = "rgba(255,212,46,.55)";
 				c.fill();
 			}
@@ -92723,19 +93005,19 @@
 				if (o.open) icon$3(c, "skull", 0, 1, 30);
 			} else {
 				c.beginPath();
-				c.ellipse(0, 4, 44, 20, 0, 0, TAU$10);
+				c.ellipse(0, 4, 44, 20, 0, 0, TAU$11);
 				c.fillStyle = "rgba(43,16,48,.3)";
 				c.fill();
 				c.beginPath();
-				c.ellipse(0, 0, 42, 19, 0, 0, TAU$10);
+				c.ellipse(0, 0, 42, 19, 0, 0, TAU$11);
 				ink$4(c, o.open ? o.on ? C$11.yellow : "#fff" : "#b9a9c4", 4);
 				c.beginPath();
-				c.ellipse(0, 0, 27, 11, 0, 0, TAU$10);
+				c.ellipse(0, 0, 27, 11, 0, 0, TAU$11);
 				c.lineWidth = 2.5;
 				c.strokeStyle = "rgba(43,16,48,.35)";
 				c.stroke();
 				if (o.open) txt$10(c, p.s + 1, 0, -1, 24, {
-					fill: o.on ? OUT$21 : C$11.pink,
+					fill: o.on ? OUT$22 : C$11.pink,
 					lw: 0
 				});
 			}
@@ -92758,7 +93040,7 @@
 				]);
 				ink$4(c, lit ? C$11.yellow : "#f7d39a", 5);
 				txt$10(c, label, 6 * d, 1, 26, {
-					fill: OUT$21,
+					fill: OUT$22,
 					lw: 0,
 					max: 136
 				});
@@ -92783,7 +93065,7 @@
 			c.fill();
 			txt$10(c, s, 0, 1, size, {
 				body: true,
-				fill: o.ink || OUT$21,
+				fill: o.ink || OUT$22,
 				max: w - 24
 			});
 		});
@@ -92808,7 +93090,7 @@
 		});
 	}
 	// src/ui/xmas/hat.js
-	var OUT$20 = "#2b1030";
+	var OUT$21 = "#2b1030";
 	var RED = "#e8283c";
 	var RED_S = "#a3102c";
 	var RED_H = "#ff6a6a";
@@ -93015,8 +93297,103 @@
 		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
 		c.closePath();
 	}
-	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
+	var PARTY = [
+		"#ff3d9e",
+		"#ffd23f",
+		"#3fa8ff"
+	];
+	var DOTS = [
+		[-60, -40],
+		[30, -70],
+		[-10, -130],
+		[60, -150],
+		[-70, -95],
+		[80, -40]
+	];
+	function partyCone(c) {
+		c.beginPath();
+		c.moveTo(-122, 0);
+		c.quadraticCurveTo(0, 14, 126, 0);
+		c.lineTo(52, -232);
+		c.closePath();
+	}
+	/** A striped paper party hat with a pompom on its tip and a curly paper streamer. sway: -1..1 swings the pompom. */
+	function partyHat(c, sway = 0) {
+		c.save();
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		partyCone(c);
+		c.lineWidth = 20;
+		c.strokeStyle = OUT$21;
+		c.stroke();
+		partyCone(c);
+		c.fillStyle = PARTY[0];
+		c.fill();
+		c.save();
+		partyCone(c);
+		c.clip();
+		for (let i = 0; i < 6; i++) {
+			c.beginPath();
+			const y = -12 - i * 42;
+			c.moveTo(-160, y + 40);
+			c.lineTo(180, y - 30);
+			c.lineTo(180, y - 10);
+			c.lineTo(-160, y + 60);
+			c.closePath();
+			c.fillStyle = PARTY[1 + i % 2];
+			c.fill();
+		}
+		c.fillStyle = "rgba(43,16,48,.18)";
+		c.beginPath();
+		c.moveTo(40, 10);
+		c.lineTo(52, -232);
+		c.lineTo(140, 10);
+		c.closePath();
+		c.fill();
+		c.fillStyle = "#fff";
+		for (const [x, y] of DOTS) {
+			c.beginPath();
+			c.arc(x, y, 7, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.restore();
+		partyCone(c);
+		c.lineWidth = 9;
+		c.stroke();
+		c.save();
+		c.translate(52, -232);
+		c.rotate(sway * .25);
+		c.beginPath();
+		c.moveTo(0, 0);
+		c.bezierCurveTo(50, -10, 40, 40, 80, 30);
+		c.bezierCurveTo(110, 22, 100, -10, 130, 0);
+		c.lineWidth = 22;
+		c.strokeStyle = OUT$21;
+		c.stroke();
+		c.lineWidth = 11;
+		c.strokeStyle = PARTY[2];
+		c.stroke();
+		c.beginPath();
+		c.arc(0, -14, 34, 0, Math.PI * 2);
+		c.fillStyle = OUT$21;
+		c.fill();
+		c.beginPath();
+		c.arc(0, -14, 25, 0, Math.PI * 2);
+		c.fillStyle = PARTY[1];
+		c.fill();
+		c.beginPath();
+		c.arc(-8, -22, 8, 0, Math.PI * 2);
+		c.fillStyle = "#fff";
+		c.fill();
+		c.restore();
+		c.restore();
+	}
+	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). On New Year days this is the party hat. */
 	function santaHat(c, sway = 0) {
+		if (season.newyear) {
+			partyHat(c, sway);
+			return;
+		}
 		c.save();
 		c.lineJoin = "round";
 		c.lineCap = "round";
@@ -93026,7 +93403,7 @@
 		c.translate(-58, 200);
 		cone(c);
 		c.lineWidth = 20;
-		c.strokeStyle = OUT$20;
+		c.strokeStyle = OUT$21;
 		c.stroke();
 		c.beginPath();
 		c.arc(186, -112, 40, 0, Math.PI * 2);
@@ -93066,7 +93443,7 @@
 		c.fillStyle = "#fff";
 		c.fill();
 		c.restore();
-		c.fillStyle = OUT$20;
+		c.fillStyle = OUT$21;
 		for (const [x, y, r] of BAND$1) {
 			c.beginPath();
 			c.arc(x, y, r + 10, 0, Math.PI * 2);
@@ -93105,6 +93482,130 @@
 		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
 		c.restore();
 	}
+	// src/ui/xmas/party.js
+	var W$3 = 1600;
+	var H$3 = 900;
+	var OUT$20 = "#2b1030";
+	var TAU$10 = Math.PI * 2;
+	var COLORS = [
+		"#ff3d9e",
+		"#ffd23f",
+		"#3fa8ff",
+		"#3fd96b",
+		"#ff8a1f",
+		"#b07cff",
+		"#ffffff"
+	];
+	var hash$3 = (i, k) => {
+		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	function bit(i, k, t, speed) {
+		const x0 = hash$3(i, k) * (W$3 + 200) - 100, y0 = hash$3(i, k + 1) * (H$3 + 80), v = speed * (.6 + hash$3(i, k + 2) * .8), ph = hash$3(i, k + 3) * TAU$10;
+		const y = (y0 + t * v) % (H$3 + 80) - 40;
+		return [
+			((x0 + Math.sin(t * (.9 + hash$3(i, k + 4)) + ph) * 34) % (W$3 + 200) + W$3 + 200) % (W$3 + 200) - 100,
+			y,
+			ph
+		];
+	}
+	/** Paper confetti: little rectangles that flip as they fall. a: strength 0..1. */
+	function confetti(c, t, a = 1, n = 90) {
+		c.save();
+		c.globalAlpha = .9 * a;
+		for (let i = 0; i < n; i++) {
+			const [x, y, ph] = bit(i, 3, t, 70), w = 6 + hash$3(i, 9) * 6, flip = Math.cos(t * (3 + hash$3(i, 10) * 4) + ph);
+			c.save();
+			c.translate(x, y);
+			c.rotate(t * (hash$3(i, 11) - .5) * 3 + ph);
+			c.scale(1, Math.max(.12, Math.abs(flip)));
+			c.fillStyle = COLORS[i % COLORS.length];
+			c.fillRect(-w / 2, -w * .3, w, w * .6);
+			c.restore();
+		}
+		c.restore();
+	}
+	/** A few big pieces in front: streamer curls and stars, slow. */
+	function bigConfetti(c, t, a = 1) {
+		c.save();
+		c.globalAlpha = .95 * a;
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		for (let i = 0; i < 10; i++) {
+			const [x, y, ph] = bit(i, 17, t, 38), r = 12 + hash$3(i, 18) * 8;
+			c.save();
+			c.translate(x, y);
+			c.rotate(t * (hash$3(i, 19) - .5) * 1.4 + ph);
+			if (i % 2) {
+				c.beginPath();
+				c.moveTo(-r, 0);
+				c.bezierCurveTo(-r / 2, -r, 0, r, r / 2, 0);
+				c.bezierCurveTo(r, -r, r * 1.4, r * .4, r * 1.6, 0);
+				c.lineWidth = 10;
+				c.strokeStyle = OUT$20;
+				c.stroke();
+				c.lineWidth = 5;
+				c.strokeStyle = COLORS[i % 6];
+				c.stroke();
+			} else {
+				c.beginPath();
+				for (let k = 0; k < 10; k++) {
+					const q = k / 10 * TAU$10 - Math.PI / 2, rr = k % 2 ? r * .45 : r;
+					c.lineTo(Math.cos(q) * rr, Math.sin(q) * rr);
+				}
+				c.closePath();
+				c.fillStyle = COLORS[i % 6];
+				c.fill();
+				c.lineWidth = 4;
+				c.strokeStyle = OUT$20;
+				c.stroke();
+			}
+			c.restore();
+		}
+		c.restore();
+	}
+	var CYCLE$1 = 2.6;
+	/** Bursts in the sky: each one shoots up, opens into a ring of sparks and fades. Five go off in turn. */
+	function fireworks$1(c, t, a = 1, box) {
+		const b = box || {
+			x0: 80,
+			x1: W$3 - 80,
+			y0: 60,
+			y1: 300
+		};
+		c.save();
+		c.lineCap = "round";
+		for (let i = 0; i < 5; i++) {
+			const tt = t + i * (CYCLE$1 / 5), n = Math.floor(tt / CYCLE$1), f = tt % CYCLE$1 / CYCLE$1, x = b.x0 + hash$3(n * 5 + i, 1) * (b.x1 - b.x0), y = b.y0 + hash$3(n * 5 + i, 2) * (b.y1 - b.y0), col = COLORS[(n + i) % 6];
+			if (f < .25) {
+				const k = f / .25;
+				c.globalAlpha = a;
+				c.strokeStyle = "#fff6c0";
+				c.lineWidth = 3;
+				c.beginPath();
+				c.moveTo(x, b.y1 + 160 - (b.y1 + 160 - y) * k + 30);
+				c.lineTo(x, b.y1 + 160 - (b.y1 + 160 - y) * k);
+				c.stroke();
+				continue;
+			}
+			const k = (f - .25) / .75, r = 20 + 90 * Math.sqrt(k);
+			c.globalAlpha = a * (1 - k);
+			for (let s = 0; s < 14; s++) {
+				const q = s / 14 * TAU$10 + n, ex = x + Math.cos(q) * r, ey = y + Math.sin(q) * r + k * k * 30, ix = x + Math.cos(q) * r * .6, iy = y + Math.sin(q) * r * .6 + k * k * 20;
+				c.lineWidth = 6;
+				c.strokeStyle = col;
+				c.beginPath();
+				c.moveTo(ix, iy);
+				c.lineTo(ex, ey);
+				c.stroke();
+				c.fillStyle = "#fff";
+				c.beginPath();
+				c.arc(ex, ey, 2.6, 0, TAU$10);
+				c.fill();
+			}
+		}
+		c.restore();
+	}
 	// src/ui/xmas/snow.js
 	var W$2 = 1600;
 	var H$2 = 900;
@@ -93123,6 +93624,11 @@
 	}
 	/** Small soft flakes. a: strength 0..1. */
 	function back(c, t, a = 1) {
+		if (season.newyear) {
+			fireworks$1(c, t, a);
+			confetti(c, t, a);
+			return;
+		}
 		c.save();
 		c.globalAlpha = .78 * a;
 		c.fillStyle = "#fff";
@@ -93161,6 +93667,10 @@
 	}
 	/** A few big flakes in front, slow, so the menu stays readable. */
 	function front(c, t, a = 1) {
+		if (season.newyear) {
+			bigConfetti(c, t, a);
+			return;
+		}
 		c.save();
 		c.globalAlpha = .92 * a;
 		for (let i = 0; i < FRONT; i++) {
@@ -97286,7 +97796,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return x - Math.floor(x);
 	};
 	/** A texture key, with the season in it, so a hatted standee never shares a texture with a bare one. Unchanged with the season off. */
-	var key$1 = (k) => season.on ? k + "/xmas" : k;
+	var key$1 = (k) => season.on ? k + (season.newyear ? "/ny" : "/xmas") : k;
 	/**
 	* A Santa hat on top of whatever was just drawn into this texture canvas (a guest, a stroller, a mystery friend): it finds the top of the
 	* silhouette and the head's width just below it, and sits the hat there. Once per texture. g: the canvas's context, scaled by Q (core.canvas).
@@ -97365,6 +97875,64 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU$2);
 		ink(g, "#dff1ff", 2.5);
 	});
+	var CONF = [
+		"#ff3d9e",
+		"#ffd23f",
+		"#3fa8ff",
+		"#3fd96b",
+		"#ff8a1f",
+		"#b07cff"
+	];
+	var confTex = (v) => cutTex("xconf" + v, 32, 32, (g) => {
+		g.translate(16, 16);
+		g.rotate(v * .7);
+		g.beginPath();
+		if (v % 3 === 2) {
+			for (let k = 0; k < 10; k++) {
+				const q = k / 10 * TAU$2 - Math.PI / 2, r = k % 2 ? 6 : 13;
+				g.lineTo(Math.cos(q) * r, Math.sin(q) * r);
+			}
+			g.closePath();
+		} else g.rect(-12, -6, 24, 12);
+		ink(g, CONF[v], 3);
+	});
+	var burstTex = (v) => cutTex("xburst" + v, 128, 128, (g) => {
+		g.translate(64, 64);
+		g.lineCap = "round";
+		for (const [w, col] of [[11, OUT$13], [6, CONF[v]]]) {
+			g.lineWidth = w;
+			g.strokeStyle = col;
+			g.beginPath();
+			for (let k = 0; k < 14; k++) {
+				const q = k / 14 * TAU$2;
+				g.moveTo(Math.cos(q) * 24, Math.sin(q) * 24);
+				g.lineTo(Math.cos(q) * 56, Math.sin(q) * 56);
+			}
+			g.stroke();
+		}
+		g.fillStyle = "#fff";
+		for (let k = 0; k < 14; k++) {
+			const q = k / 14 * TAU$2;
+			g.beginPath();
+			g.arc(Math.cos(q) * 56, Math.sin(q) * 56, 4, 0, TAU$2);
+			g.fill();
+		}
+	});
+	var BURSTS = 4;
+	var CYCLE = 2.4;
+	function fireworks(t, cx) {
+		const tt = reduced$5() ? .9 : t;
+		for (let i = 0; i < BURSTS; i++) {
+			const u = tt + i * (CYCLE / BURSTS), n = Math.floor(u / CYCLE), f = u % CYCLE / CYCLE;
+			if (f > .8) continue;
+			const k = f / .8, s = 120 + 260 * Math.sqrt(k), x = cx - 900 + hash$1(n * 4 + i, 1) * 1800, z = -260 - hash$1(n * 4 + i, 2) * 300, lift = 560 + hash$1(n * 4 + i, 3) * 260 - k * 40;
+			cut$1(burstTex((n + i) % CONF.length), x, z, s * (1 - k * .15), s * (1 - k * .15), {
+				lift,
+				rz: n + i,
+				cut: .3
+			});
+		}
+	}
 	/** The snow, in a box centred on (cx, cz) (a little ahead of the camera, so that no flake is wasted behind it). lite: half as many. */
 	function snow$1(t, cx, cz, lite) {
 		const n = lite ? FLAKES / 2 : FLAKES, tt = reduced$5() ? 0 : t;
@@ -97372,6 +97940,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			const v = i % 3, sp = 34 + hash$1(i, 1) * 30, ph = hash$1(i, 2) * TAU$2, sz = 20 + hash$1(i, 3) * 16;
 			const y = TOP - (hash$1(i, 4) * TOP + tt * sp) % TOP, dx = hash$1(i, 5) * SPAN + Math.sin(tt * (.5 + hash$1(i, 6)) + ph) * 30 + tt * 8, dz = hash$1(i, 7) * SPAN;
 			const x = cx + ((dx - cx) % SPAN + SPAN) % SPAN - SPAN / 2, z = cz + ((dz - cz) % SPAN + SPAN) % SPAN - SPAN / 2;
+			if (season.newyear) {
+				cut$1(confTex(i % CONF.length), x, z, sz * .7, sz * .7, {
+					lift: y,
+					sx: reduced$5() ? 1 : Math.cos(tt * (2.4 + hash$1(i, 8) * 2) + ph),
+					rz: tt * (hash$1(i, 9) - .5) * 4 + ph,
+					cut: .3
+				});
+				continue;
+			}
 			cut$1(flakeTex(v), x, z, sz, sz, {
 				lift: y,
 				sx: reduced$5() ? 1 : Math.cos(tt * (1.2 + hash$1(i, 8) * 1.6) + ph),
@@ -97545,6 +98122,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tint: TW_B
 		});
 		snow$1(t, cx, cz, lite);
+		if (season.newyear) fireworks(t, cx);
 	}
 	var TREE = {
 		x: -356,
@@ -99410,7 +99988,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. In MAX CHRISTMAS (MAX-164) he wears
 	*  a Santa hat, and the picture is 24 units taller so the hat fits; slot.k is its height over the usual 160, for the quad. */
 	function chefTex(slot, id, dir, walk, t) {
-		const xm = on$2(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : "still") + id + (xm ? "x" : "");
+		const xm = on$2(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : "still") + id + (xm ? MAX$7.season && MAX$7.season.newyear ? "n" : "x" : "");
 		if (!slot.cv) slot.cv = document.createElement("canvas");
 		if (frame !== slot.frame && t - (slot.t || -1) > .05) {
 			const raw = slot.raw || (slot.raw = document.createElement("canvas"));
@@ -103509,13 +104087,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				fn(c);
 			};
 		};
-		const today = () => D.of(D.key());
+		const today = () => D.of(D.key(), !!(MAX.season && MAX.season.newyear));
 		const shiftOf = (d) => ({
 			world: d.world,
 			shift: d.shift,
 			seed: d.seed,
 			upgrades: d.specials.slice(),
-			daily: d.key
+			daily: d.key,
+			countdown: !!d.countdown
 		});
 		const DNAME = {
 			story: "STORY",
@@ -103759,9 +104338,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					lines: 3
 				});
 			});
-			txt(c, best ? "Your best today: " + best.s.toLocaleString() + " on " + DNAME[best.d] : "Not cooked yet today. Any result earns a stamp.", 800, 486, 26, {
+			txt(c, d.countdown ? "The crowd counts down the end. The last dish gets FIREWORKS: x2!" + (best ? "  Best: " + best.s.toLocaleString() : "") : best ? "Your best today: " + best.s.toLocaleString() + " on " + DNAME[best.d] : "Not cooked yet today. Any result earns a stamp.", 800, 486, 26, {
 				body: true,
-				fill: OUT,
+				fill: d.countdown ? C.pink : OUT,
 				lw: 0,
 				max: 1e3
 			});
@@ -103778,7 +104357,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		/** A daily shift is over: keep its best, stamp the card, show how it went. Never counts for the campaign. */
 		function finish(g, end) {
-			const bot = K.bot(), d = D.of(g.daily), rec = bot ? {
+			const bot = K.bot(), d = D.of(g.daily, !!g.cd), rec = bot ? {
 				newBest: false,
 				stamp: false
 			} : P.recordDaily(d.key, end.score || 0, end.stars || 0, g.difficulty);
@@ -103800,7 +104379,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return true;
 		};
 		SCREENS.dailyres = (c) => {
-			const r = ui.data, d = D.of(r.day), w = WORLDS[d.world], t = ui.age;
+			const r = ui.data, d = D.of(r.day, !!(MAX.season && MAX.season.newyear)), w = WORLDS[d.world], t = ui.age;
 			rays(c, w.a, w.b, 800, 450);
 			heading(c, r.newBest && r.score > 0 ? "NEW BEST TODAY!" : "TODAY'S SPECIAL", d.name);
 			panel(c, 300, 160, 1e3, 520, C.cream, {
@@ -107545,6 +108124,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (e.what === "pay" && e.kind === "bday") give("bday");
 			if (e.what === "pay" && e.kind === "pigeon" && e.n >= 3) give("pigeon");
 		});
+		MAX.on("midnight", () => give("newyear"));
 		MAX.on("walkin", (e) => {
 			const q = MAX.guests && MAX.guests.now;
 			if (off() || !e.type || q && e.uid != null && q.uid === e.uid) return;
@@ -107617,7 +108197,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			return r;
 		};
-		const COLS = 7, CELL = 112, X0 = 134, Y0 = 240;
+		const COLS = 7, ROWS = Math.ceil(LIST.length / COLS), CELL = Math.min(112, 616 / ROWS), R = CELL * .375, X0 = 470 - CELL * 6 / 2, Y0 = 475 - CELL * (ROWS - 1) / 2;
 		function medal(c, t, x, y, r, got, sel) {
 			if (sel) {
 				c.beginPath();
@@ -107650,8 +108230,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (!d.sel) d.sel = (LIST.find((t) => has(t.id)) || LIST[0]).id;
 			panel(c, 60, 150, 820, 650, "#5a3a12", { r: 30 });
 			LIST.forEach((t, i) => {
-				const x = X0 + i % COLS * CELL, y = Y0 + Math.floor(i / COLS) * CELL + 10, id = "tr_" + t.id;
-				const sp = hit(id, x - 50, y - 50, 100, 100, {
+				const x = X0 + i % COLS * CELL, y = Y0 + Math.floor(i / COLS) * CELL, id = "tr_" + t.id;
+				const sp = hit(id, x - CELL * .45, y - CELL * .45, CELL * .9, CELL * .9, {
 					first: t.id === d.sel,
 					fn: () => {
 						d.sel = t.id;
@@ -107659,7 +108239,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					}
 				});
 				if (K.focus() === id) d.sel = t.id;
-				at(c, x, y, 0, backOut((ui.age - i * .012) / .3) * (1 + sp.f * .1), () => medal(c, t, 0, 0, 42, has(t.id), d.sel === t.id));
+				at(c, x, y, 0, backOut((ui.age - i * .012) / .3) * (1 + sp.f * .1), () => medal(c, t, 0, 0, R, has(t.id), d.sel === t.id));
 			});
 			const t = BY[d.sel] || LIST[0], got = has(t.id);
 			panel(c, 910, 150, 630, 650, C.cream, { r: 30 });
@@ -108632,6 +109212,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	// src/ui/xmas/index.js
 	var MAX$1 = window.MAX, ui$1 = MAX$1.ui, K$1 = ui$1.kit, { OUT: OUT$5, C, at: at$1, txt, reduced } = K$1, art = MAX$1.art;
 	var SEEN = "max-cooking-xmas";
+	var SEEN_NY = "max-cooking-newyear";
 	var wrapped = /* @__PURE__ */ new Set();
 	function hatAll() {
 		const P = art.portrait || {};
@@ -108671,7 +109252,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	hatFaces();
 	var added = [];
-	function barks(on) {
+	/** on: the season. ny: New Year days, when the resolutions take the festive lines' place (never both). */
+	function barks(on, ny) {
 		const B = MAX$1.STORY && MAX$1.STORY.barks;
 		if (!B) return;
 		for (const [list, s] of added.splice(0)) {
@@ -108679,11 +109261,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			if (i >= 0) list.splice(i, 1);
 		}
 		if (!on) return;
-		for (const who of Object.keys(BARKS)) {
+		const SET = ny ? BARKS$1 : BARKS;
+		for (const who of Object.keys(SET)) {
 			if (!B[who]) continue;
-			for (const ev of Object.keys(BARKS[who])) {
+			for (const ev of Object.keys(SET[who])) {
 				const list = B[who][ev] || (B[who][ev] = []);
-				for (const s of BARKS[who][ev]) if (!list.includes(s)) {
+				for (const s of SET[who][ev]) if (!list.includes(s)) {
 					list.push(s);
 					added.push([list, s]);
 				}
@@ -108767,16 +109350,64 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		P.xmas_goose = (c) => goose(c, reduced() ? 0 : ui$1.t);
 	}
 	props();
+	/** A party popper (New Year's sticker): a striped cone with streamers bursting out of it. */
+	function popper(c, t) {
+		c.save();
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		c.rotate(-.5);
+		for (let i = 0; i < 5; i++) {
+			const q = -.9 + i * .45, L = 120 + 20 * Math.sin(t * 6 + i);
+			c.beginPath();
+			c.moveTo(0, -70);
+			c.quadraticCurveTo(Math.cos(q - 1.57) * 60 + 30 * Math.sin(t * 5 + i), -70 - L * .5, Math.cos(q - 1.57) * L, -70 - Math.sin(-q + 1.57) * L);
+			c.lineWidth = 16;
+			c.strokeStyle = OUT$5;
+			c.stroke();
+			c.lineWidth = 8;
+			c.strokeStyle = [
+				"#ff3d9e",
+				"#ffd23f",
+				"#3fa8ff",
+				"#3fd96b",
+				"#ff8a1f"
+			][i];
+			c.stroke();
+		}
+		c.beginPath();
+		c.moveTo(-60, -70);
+		c.lineTo(60, -70);
+		c.lineTo(0, 110);
+		c.closePath();
+		c.fillStyle = C.yellow;
+		c.fill();
+		c.lineWidth = 9;
+		c.strokeStyle = OUT$5;
+		c.stroke();
+		c.save();
+		c.clip();
+		c.fillStyle = C.pink;
+		for (let y = -60; y < 110; y += 44) c.fillRect(-70, y, 140, 18);
+		c.restore();
+		c.beginPath();
+		c.moveTo(-60, -70);
+		c.lineTo(60, -70);
+		c.lineTo(0, 110);
+		c.closePath();
+		c.stroke();
+		c.restore();
+	}
+	var slot = () => season.newyear ? SEEN_NY : SEEN;
 	var seen = () => {
 		try {
-			return localStorage.getItem(SEEN) === season.key;
+			return localStorage.getItem(slot()) === season.key;
 		} catch (e) {
 			return false;
 		}
 	};
 	var mark = () => {
 		try {
-			localStorage.setItem(SEEN, season.key);
+			localStorage.setItem(slot(), season.key);
 		} catch (e) {}
 	};
 	var played = false;
@@ -108787,12 +109418,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!MAX$1.vn || MAX$1.vn.active) return;
 		played = true;
 		mark();
-		K$1.go(null, null, () => MAX$1.vn.play(sceneLines(), {
-			key: SCENE.key,
+		const S = season.newyear ? SCENE$1 : SCENE, L = season.newyear ? SCENE$1.lines.map(line) : sceneLines();
+		K$1.go(null, null, () => MAX$1.vn.play(L, {
+			key: S.key,
 			bg: "diner",
 			tone: "night",
-			place: SCENE.place,
-			title: SCENE.title,
+			place: S.place,
+			title: S.title,
 			weather: (c) => back(c, reduced() ? 0 : ui$1.t, .9)
 		}));
 	}
@@ -108828,13 +109460,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.lineDashOffset = -t * 20;
 			c.stroke();
 			c.setLineDash([]);
-			txt(c, "MERRY MAX-MAS!", 52, -6, 36, {
+			const ny = season.newyear;
+			txt(c, ny ? "HAPPY MAX YEAR!" : "MERRY MAX-MAS!", 52, -6, 36, {
 				fill: on ? OUT$5 : "#fff",
 				lw: on ? 0 : 9,
 				max: 270
 			});
-			at$1(c, -168, 8, wig - .12, .42, () => present(c, t, false));
-			at$1(c, 60, 54, .03, 1, () => txt(c, fresh ? "A PRESENT! OPEN ME!" : "OPEN IT AGAIN!", 0, 0, 22, {
+			if (ny) at$1(c, -168, 8, wig - .12, .42, () => popper(c, t));
+			else at$1(c, -168, 8, wig - .12, .42, () => present(c, t, false));
+			at$1(c, 60, 54, .03, 1, () => txt(c, ny ? fresh ? "COUNT US IN! PRESS ME!" : "COUNT DOWN AGAIN!" : fresh ? "A PRESENT! OPEN ME!" : "OPEN IT AGAIN!", 0, 0, 22, {
 				fill: C.yellow,
 				lw: 7,
 				max: 290
@@ -108844,10 +109478,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function update() {
 		if (due()) scene();
 	}
-	season.watch((s) => barks(s.on));
+	season.watch((s) => barks(s.on, s.newyear));
 	MAX$1.xmas = {
 		get on() {
 			return season.on;
+		},
+		get newyear() {
+			return season.newyear;
+		},
+		fireworks: (c, t, a, box) => {
+			if (season.newyear) fireworks$1(c, reduced() ? 0 : t, a, box);
 		},
 		snow,
 		sticker,
@@ -111092,7 +111732,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.fillStyle = p.bg2;
 		c.beginPath();
 		for (let i = 0; i < n; i++) {
-			const a = i / n * TAU$12 + t, b = a + TAU$12 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
+			const a = i / n * TAU$14 + t, b = a + TAU$14 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
 			c.moveTo(cx, cy);
 			c.quadraticCurveTo(...q(a - tw, .5), ...q(a, 1));
 			c.lineTo(...q(b, 1));
@@ -111114,7 +111754,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const arc = (a, b, col) => {
 			const P = [], Q = [];
 			for (let i = 0; i <= 10; i++) {
-				const u = lerp$2(a, b, i / 10) * TAU$12;
+				const u = lerp$2(a, b, i / 10) * TAU$14;
 				P.push([sin$4(u) * (R - 16), -cos$4(u) * (R - 16)]);
 				Q.unshift([sin$4(u) * (R - 48), -cos$4(u) * (R - 48)]);
 			}
@@ -111126,7 +111766,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		dot$1(0, 0, R - 50, R - 50, hot ? "#ffd9b0" : p.bg, 4);
 		gather(p.ink, 0, () => {
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$12, u = sin$4(a), w = -cos$4(a);
+				const a = i / 12 * TAU$14, u = sin$4(a), w = -cos$4(a);
 				for (const k of [-5, 5]) tube([[
 					u * (R - 43) + w * k,
 					w * (R - 43) - u * k,
@@ -111138,7 +111778,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				]], 0, 0, 1);
 			}
 		});
-		const A = clamp$10(h, 0, 1.02) * TAU$12 + (hot ? sin$4(g.t * 60) * .012 : 0);
+		const A = clamp$10(h, 0, 1.02) * TAU$14 + (hot ? sin$4(g.t * 60) * .012 : 0);
 		for (const [d, w, col] of [[
 			-.075,
 			15,
@@ -111243,7 +111883,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!g.burnt) {
 			const P = [];
 			for (let i = 0; i < 11; i++) {
-				const a = i / 11 * TAU$12;
+				const a = i / 11 * TAU$14;
 				P.push([x + cos$4(a) * 168 * wb(i) * (1 - sq * .4), ey + sin$4(a) * 36 * wb(i + 3) * (1 + sq)]);
 			}
 			loop(P, h > .75 ? "#ffe9bd" : "#fffaf0", 5);
@@ -111415,7 +112055,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (g.specs > 0) for (const i of [0, 1]) {
 			const q = g.spot("eyes", i), u = 2.1 - g.specs, k = 1 + .5 * Math.exp(-u * 7) * cos$4(u * 30), d = min$4(40, u * 13), P = [];
 			for (let j = 0; j < 12; j++) {
-				const a = j / 12 * TAU$12;
+				const a = j / 12 * TAU$14;
 				P.push([q.x + cos$4(a) * 60 * k * (1 + .12 * sin$4(j * 4 + i)), q.y + sin$4(a) * 50 * k * (1 + .14 * sin$4(j * 3 + i)) + (sin$4(a) > .8 ? d : 0)]);
 			}
 			loop(P, "#fffaf0", 5.5);
@@ -111432,7 +112072,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (const s of g.splat) {
 			const k = clamp$10(s.age * 9), P = [];
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$12, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
+				const a = i / 12 * TAU$14, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
 				P.push([s.x + cos$4(a) * r, s.y + sin$4(a) * r + (cos$4(a - 1.57) > .8 ? s.age * 50 : 0)]);
 			}
 			fade(clamp$10(4 - s.age), () => {
