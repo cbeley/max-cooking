@@ -65,6 +65,8 @@
     alienplant(c) { sh(c, 28); for (const [a, l, col] of [[-0.5, 62, '#b04dff'], [0.45, 70, '#ff4fb0'], [0, 92, '#4de0c8']]) { const x = sin(a) * l, y = -30 - cos(a) * l; curve(c, 0, -30, x * 0.2, y * 0.8, x, y, OUT, 12); curve(c, 0, -30, x * 0.2, y * 0.8, x, y, '#5ad08a', 6); blob(c, x, y, 15, 14, col, 4.5); dot(c, x - 4, y - 4, 4, '#fff'); dot(c, x + 5, y + 4, 2.5, 'rgba(255,255,255,.7)'); } rr(c, -22, -34, 44, 34, 10, '#dbe3fa', 4.5); rect(c, -19, -20, 38, 5, '#58f0ff'); },
   };
 
+  MAX.drawProp = (c, name, a) => { if (P[name]) P[name](c, a); }; // one prop at the origin, feet at y 0 (render.js dining nook, MAX-059)
+
   // Shared shell: dining floor strip, side margins, kitchen rim.
   function shell(c, o) {
     rect(c, 0, 176, 1600, 724, o.ground); o.pattern && o.pattern();

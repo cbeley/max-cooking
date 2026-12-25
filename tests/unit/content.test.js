@@ -247,7 +247,7 @@ describe('everything has its picture', () => {
   });
   const stations = uniq(
     WORLDS.flatMap((_, w) => [0, 1, 2].flatMap((s) => MAX.buildLevel(w, s, false, 1).stations.map((q) => q.type))),
-  );
+  ).filter((t) => t !== 'decor'); // the dining nook is painted by render.js as one room, not tile by tile (MAX-059)
   test.each(stations)('station %s: idle, busy and on fire, in every world', (type) => {
     expect(art.station[type], 'no drawing').toBeTypeOf('function');
     for (const world of worldIds)
