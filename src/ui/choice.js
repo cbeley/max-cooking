@@ -88,12 +88,13 @@
     }
     for (const b of bits) at(c, b.x, b.y, b.r, 1, () => { c.globalAlpha = clamp(1 - b.t / b.life, 0, 1) * 2; c.fillStyle = b.col; c.fillRect(-7, -4, 14, 8); });
   }
-  /** "Encora will remember that." Top right, under the SKIP button, for 2.5 s. */
+  /** "Encora will remember that." Centred just above the text box, where the eye already is, for 2.5 s (MAX-171: up by SKIP it sat on
+   *  the dimmed portraits' hats and read as part of the faded scenery). A pink rim marks it as the game talking, not the art. */
   function drawToast(c) {
     if (!note) return; const k = reduced() ? 1 : backOut(clamp(note.t / 0.3, 0, 1)), a = clamp((TOAST + 0.6 - note.t) / 0.3, 0, 1); if (a <= 0) return;
-    const z = 28, max = 520, ln = wrap(c, note.text, z, max, true), w = Math.min(max, Math.max(...ln.map((l) => measure(c, l, 'bold ' + z + 'px ' + K.BODY)))) + 96, h = ln.length * z * 1.2 + 34, x = 1572 - w + (1 - k) * (w + 60), y = 104;
-    c.save(); c.globalAlpha *= a; at(c, x + w / 2, y + h / 2, 0.015, 1, () => {
-      rr(c, -w / 2 + 6, -h / 2 + 8, w, h, 16, 'rgba(30,8,36,.45)'); rr(c, -w / 2, -h / 2, w, h, 16, '#fff8e6', 6); c.beginPath(); c.arc(-w / 2 + 40, 0, 22, 0, TAU); c.fillStyle = C.pink; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, '!', -w / 2 + 40, 1, 30);
+    const z = 28, max = 520, ln = wrap(c, note.text, z, max, true), w = Math.min(max, Math.max(...ln.map((l) => measure(c, l, 'bold ' + z + 'px ' + K.BODY)))) + 96, h = ln.length * z * 1.2 + 34, x = 800 - w / 2, y = 694 - 58 - h; // the text box starts at 694; its name tag stands 45 px above it
+    c.save(); c.globalAlpha *= a; at(c, x + w / 2, y + h / 2, 0.015, Math.max(0.01, k), () => {
+      rr(c, -w / 2 + 6, -h / 2 + 8, w, h, 16, 'rgba(30,8,36,.45)'); rr(c, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 22, C.pink); rr(c, -w / 2, -h / 2, w, h, 16, '#fff8e6', 6); c.beginPath(); c.arc(-w / 2 + 40, 0, 22, 0, TAU); c.fillStyle = C.pink; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke(); txt(c, '!', -w / 2 + 40, 1, 30);
       ln.forEach((l, j) => txt(c, l, -w / 2 + 74, (j - (ln.length - 1) / 2) * z * 1.2, z, { body: true, align: 'left' }));
     }); c.restore();
   }
