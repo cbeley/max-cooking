@@ -112,7 +112,8 @@ await step('cases: every other room has its own MISSING case; a clue, then its c
 await step('friend: poking a friend in a room zooms in with speed lines, and she talks (MAX-155)', async () => {
   for (let w = 1; w <= 5; w++) {
     await press('Digit' + w); await sleep(1300); const f = await find(/^(rf-|p_seat-)/, 30); if (!f) continue;
-    await click(f.x, f.y); await sleep(200); must(await pg.evaluate(() => MAX.overworld.town.zoom), 'no zoom'); await snap('33-friend-zoom'); console.log('   zoom centre on screen:', JSON.stringify(await pg.evaluate(() => MAX.overworld.town.zoomAt))); await sleep(500); await snap('34-friend-line');
+    await click(f.x, f.y); await sleep(200); must(await pg.evaluate(() => MAX.overworld.town.zoom), 'no zoom'); await snap('33-friend-zoom'); console.log('   zoom centre on screen:', JSON.stringify(await pg.evaluate(() => MAX.overworld.town.zoomAt)));
+    { const h = await pg.evaluate(() => MAX.overworld.town.hot); console.log('   clicked', f.id, '- under the fork during the zoom:', h); must(h !== f.id || !(await pg.evaluate(() => MAX.overworld.town.zoom)), 'the fork still names the friend that was clicked, not what is under it now'); } await sleep(500); await snap('34-friend-line');
     must(await pg.evaluate(() => MAX.overworld.town.said), 'the friend said nothing'); await sleep(900); must(!(await pg.evaluate(() => MAX.overworld.town.zoom)), 'the zoom did not end'); return;
   }
   throw new Error('no friend in any room');

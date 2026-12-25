@@ -328,7 +328,10 @@ export function overlay(c, S, t, dt) {
   seen.sort((p, q) => q.d - p.d);
   for (const s of seen) hit('pk_' + s.tg.id, s.x, s.y, s.w, s.h, { fn: () => { skip(); poke(s.tg, S); } });
   // what the fork is on: under the mouse while it is in use, else what the crosshair in the middle points at (the nearest thing near the middle)
-  let hot = null; if (mouseOn && focusId && focusId.startsWith('pk_')) hot = seen.find((s) => 'pk_' + s.tg.id === focusId) || null;
+  // under the mouse is worked out here, every frame: the UI's focus only changes when the mouse moves, and in PAPER TOWN the world moves under
+  // a still mouse (turning, the zoom on a friend), so the label would name what used to be there (MAX-155). Nearest first, as a click picks.
+  const m0 = K.mouse(); let hot = null;
+  if (mouseOn && (!focusId || focusId.startsWith('pk_') || focusId === 'ground')) for (let i = seen.length - 1; i >= 0; i--) { const q = seen[i]; if (m0.x >= q.x && m0.x <= q.x + q.w && m0.y >= q.y && m0.y <= q.y + q.h) { hot = q; break; } }
   let aim = null, best = 1e9; for (const s of seen) { if (s.d > 1100) continue; const cx = s.x + s.w / 2, cy = s.y + s.h / 2, dx = Math.abs(cx - 800) - s.w / 2, dy = Math.abs(cy - 450) - s.h / 2; if (dx > 260 || dy > 220) continue; const sc = Math.max(0, dx) + Math.max(0, dy) * 0.6 + s.d * 0.15; if (sc < best) { best = sc; aim = s; } }
   PT.aim = aim ? aim.tg : null; PT.hot = hot ? hot.tg : mouseOn ? null : PT.aim;
   // speech: the street's people talk through the model; props and guests through PT.say
