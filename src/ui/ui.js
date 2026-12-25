@@ -310,7 +310,7 @@
   function draw(c) {
     widgets = []; c.save();
     const s = MAX.vn && MAX.vn.covers ? 'scene' : ui.screen;
-    if (!s || under()) { if (MAX.fx) MAX.fx.drawScreen(c); hud(c); if (MAX.fx) MAX.fx.drawScreenText(c); }
+    if (!s || under()) { if (MAX.fx) MAX.fx.drawScreen(c); hud(c); if (MAX.fx) MAX.fx.drawScreenText(c); if (MAX.countdownHud) MAX.countdownHud(c); /* MAX NEW YEAR's count, in the clock corner (MAX-174) */ }
     if (s && SCREENS[s]) { if (s !== 'pause' && under()) { c.fillStyle = 'rgba(30,8,36,.6)'; c.fillRect(0, 0, W, H); } SCREENS[s](c); if (MAX.fx && !under()) MAX.fx.drawOver(c); }
     drawToasts(c); if (MAX.vn) { MAX.story.draw(c); MAX.vn.draw(c); } if (wipe) drawWipe(c); c.restore(); prev = widgets;
   }

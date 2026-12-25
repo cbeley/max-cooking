@@ -130,6 +130,17 @@ describe('the COUNTDOWN SHIFT', () => {
     expect(k.count('countdown')).toBe(0);
     expect(openKitchen({ countdown: true, world: 1, shift: 2 }).g.cd).toBeNull();
   });
+  test('the clock-corner badge draws in a COUNTDOWN SHIFT and nowhere else', () => {
+    const k = openKitchen({ countdown: true, daily: '2026-12-31' });
+    k.g.timeLeft = 9.5; k.run(0.6);
+    const log = [], c = makeContext(log); k.MAX.countdownHud(c);
+    expect(log.find((l) => l[0] === 'translate'), 'centred on the clock').toEqual(['translate', 84, 60]);
+    const xs = log.filter((l) => l[0] === 'lineTo' || l[0] === 'fillText' || l[0] === 'strokeText');
+    expect(xs.length).toBeGreaterThan(10);
+    const k2 = openKitchen({ daily: '2026-12-31' }); k2.g.timeLeft = 9.5; k2.run(0.6);
+    const none = []; k2.MAX.countdownHud(makeContext(none));
+    expect(none, 'nothing outside a COUNTDOWN SHIFT').toHaveLength(0);
+  });
   test('the midnight dish earns the Midnight Dish trophy', () => {
     const k = openKitchen({ countdown: true, daily: '2026-12-31' });
     k.g.timeLeft = 5; k.serve('smash', 'good'); k.run(6);
