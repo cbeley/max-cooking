@@ -1,25 +1,28 @@
-// MISE, HEAD TO TOE (MAX-161): Goddess of Having Everything Ready, the salad. Labels things. "Onions: diced. Nerves: also diced." Long silver
-// hair, red reading glasses, a spotless double-breasted chef's jacket, a tape measure round her neck, a labelled jar in one hand.
-import { doll, skirt, bodice, soft, curve, line, blob, rr, poly, dot, shine, path, ink, shadeIn, OUT } from './doll.js';
+// MISE, HEAD TO TOE (MAX-161, glam MAX-162): Goddess of Having Everything Ready, the salad. Labels things. "Onions: diced. Nerves: also
+// diced." A sleek silver ponytail swinging high (her face is open: no veil, no hood), red cat-eye glasses, a white double-breasted jacket
+// cut as a bodice, a sage gown with a slit, a gold tape measure worn like a stole, green heels, a labelled jar, and a crisp green aura.
+import { doll, bodice, mermaid, aura, soft, curve, line, blob, rr, poly, dot, shine, path, ink, shadeIn, OUT } from './doll.js';
 import { figure } from './kit.js';
 
-const P = { skin: '#7a4a32', skinS: '#5a3220', lip: '#c8283c', iris: '#9ab0c8', lid: '#8bbf3a', lidH: '#c8f07a', brow: '#d8dce8', blush: '#c05a5a',
-  hair: '#c4c8de', hairD: '#8a90ae', hairH: '#f4f6ff', coat: '#fffaf0', coatS: '#d8d4e4', tape: '#ffd24a', trouser: '#3a3a4a', jar: '#c8f0f4', label: '#8bbf3a', red: '#e2283c' };
+const P = { skin: '#7a4a32', skinS: '#5a3220', lip: '#d8283c', iris: '#9ab0c8', lid: '#8bbf3a', lidH: '#d8ff8a', brow: '#e8ecf4', blush: '#c05a5a',
+  hair: '#d4d8ea', hairD: '#8a90ae', hairH: '#ffffff', coat: '#fffaf0', coatS: '#d8d4e4', gown: '#7fae4a', gownS: '#4a7a2a', tape: '#ffd24a', jar: '#c8f0f4', label: '#8bbf3a', red: '#e2283c' };
 
 figure('mise', (c, o) => doll(c, o, {
   P, shadow: 28, left: 'hold',
-  arms: { sleeve: P.coat, fore: P.coat, hand: P.skin, cuff: P.coatS, w: 8 },
-  hairBack: (c) => { soft(c, [[-24, -120], [-31, -100], [-31, -64], [-24, -54], [-18, -64], [18, -64], [24, -54], [31, -64], [31, -100], [24, -120], [0, -126]], P.hair, 4.5); for (const d of [-1, 1]) curve(c, d * 27, -100, d * 28, -80, d * 25, -60, P.hairD, 1.8); },
+  arms: { sleeve: P.coat, fore: P.skin, hand: P.skin, cuff: P.coat, nail: P.red, w: 7.5 },
+  behind: (c, P2, f) => aura(c, f, '#b8f05a', '#8bbf3a'),
+  hairBack: (c, P2, f) => { const sw = Math.sin(f.t * 2.2) * 3; path(c, [[4, -126], [18, -130], [30, -118], [36 + sw, -96], [38 + sw, -70], [30 + sw, -56], [32 + sw * 0.6, -72], [26, -96], [16, -114]]); ink(c, P.hair, 4); curve(c, 22, -120, 32 + sw, -100, 34 + sw, -70, P.hairH, 2.2); curve(c, 18, -116, 27, -96, 28 + sw * 0.6, -74, P.hairD, 1.4); blob(c, 14, -124, 4, 4, P.tape, 2.2); },
   body: (c) => {
-    for (const d of [-1, 1]) { rr(c, d * 6.5 - 4, -26, 8, 22, 3, P.trouser, 2.8); blob(c, d * 8, -4, 6.5, 3.6, '#1a1424', 2.6); }
-    const j = [[-20, -72], [20, -72], [21, -48], [19, -24], [-19, -24], [-21, -48]]; path(c, j); ink(c, P.coat, 4); shadeIn(c, 12, P.coatS, 0.6);
-    for (const d of [-1, 1]) for (const y of [-62, -52, -42]) dot(c, d * 7, y, 1.8, '#3a3a4a'); line(c, [0, -72, 0, -24], P.coatS, 1.4);
-    soft(c, [[-21, -70], [-10, -80], [-5, -86], [5, -86], [10, -80], [21, -70], [0, -72]], P.skin, 3.5); rr(c, -9, -76, 18, 5, 2, P.coat, 2.4);
-    for (const d of [-1, 1]) { line(c, [d * 7, -77, d * 9, -46], OUT, 5); line(c, [d * 7, -77, d * 9, -46], P.tape, 2.6); for (let y = -74; y < -48; y += 4) line(c, [d * 8 - 1, y, d * 8 + 1, y], OUT, 0.8); }
+    mermaid(c, -52, 13, -26, 11, -4, 22, P.gown, P.gownS, true, P.skin); for (const d of [-1, 1]) poly(c, [[d * 6, -3], [d * 13, -3], [d * 12, 0], [d * 6, 0]], P.label, 2); // green heels under the hem
+    bodice(c, P, P.coat, P.coatS, 'v'); for (const d of [-1, 1]) for (const y of [-64, -57]) dot(c, d * 6, y, 1.7, '#ffc233'); rr(c, -14, -54, 28, 4.5, 2, P.gownS, 2.2);
+    for (const d of [-1, 1]) { curve(c, d * 9, -78, d * 21, -70, d * 22, -50, OUT, 6.5); curve(c, d * 9, -78, d * 21, -70, d * 22, -50, P.tape, 3.4); } // the tape measure, worn like a stole
   },
   prop: (c) => { rr(c, -7, -9, 14, 16, 3, P.jar, 2.4); rr(c, -8, -11, 16, 4, 1.5, '#a8b0c4', 2); rr(c, -6, -3, 12, 5, 1, '#fff', 1.4); line(c, [-4, -0.5, 4, -0.5], P.label, 1.4); for (const [x, y] of [[-3, 4], [2, 3], [0, 5]]) dot(c, x, y, 1.3, '#4fae4a'); },
   poses: { happy: (f) => [30, -78, 30, -94] }, // two fingers up: ready
   propR: (c, P2, f) => { if (f.eat > 0.05 || f.stage) return; for (const a of [-0.3, 0.1]) { c.save(); c.rotate(a); rr(c, -1.6, -11, 3.2, 9, 1.6, P.skin, 1.8); c.restore(); } },
-  face: (c, P2, f) => { for (const d of [-1, 1]) { rr(c, d * 8.5 - 7, -100, 14, 9, 3, null, 0); c.beginPath(); c.roundRect(d * 8.5 - 7, -100, 14, 9, 3); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 2; c.strokeStyle = P.red; c.stroke(); } line(c, [-1.5, -96, 1.5, -96], P.red, 2); },
-  hairFront: (c) => { for (const d of [-1, 1]) { c.save(); c.scale(d, 1); path(c, [[1, -120], [14, -118], [23, -110], [26, -94], [24, -80], [19, -92], [14, -104], [2, -108]]); ink(c, P.hair, 3.6); curve(c, 4, -116, 16, -114, 21, -98, P.hairD, 1.6); curve(c, 6, -118, 14, -117, 18, -110, P.hairH, 1.6); c.restore(); } line(c, [0, -120, 0, -108], OUT, 1.6); },
+  face: (c) => { for (const d of [-1, 1]) { c.save(); c.translate(d * 8.5, -96); c.scale(d, 1); path(c, [[-7, -3], [6, -5], [9, -8], [7, 3], [-6, 3]]); c.lineWidth = 4.5; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke(); c.lineWidth = 2; c.strokeStyle = P.red; c.stroke(); c.restore(); } line(c, [-1.5, -96, 1.5, -96], P.red, 2); },
+  hairFront: (c) => { // sleek to the crown, a side-swept fringe, the forehead and both cheeks clear
+    path(c, [[-22, -100], [-22, -114], [-10, -122], [6, -123], [20, -117], [23, -104], [14, -112], [0, -113], [-10, -110], [-17, -102]]); ink(c, P.hair, 3.8);
+    curve(c, -14, -116, -2, -121, 12, -118, P.hairH, 2.2); curve(c, -18, -108, -8, -113, 4, -114, P.hairD, 1.4);
+  },
 }), { x: 0, y: -114, s: 0.18 });
