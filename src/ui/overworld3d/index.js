@@ -13,6 +13,7 @@ import * as Paper from './paper.js';
 import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
+import { chefHat, on as xmasOn } from '../overworld/xmas.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
@@ -93,14 +94,15 @@ function plateTex(p, o) { // a plate seen from above: number, stars, a glow for 
     if (o.crown) icon(g, 'crown', 34, -36, 30);
   });
 }
-/** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. */
+/** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. In MAX CHRISTMAS (MAX-164) he wears
+ *  a Santa hat, and the picture is 24 units taller so the hat fits; slot.k is its height over the usual 160, for the quad. */
 function chefTex(slot, id, dir, walk, t) {
-  const frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id;
+  const xm = xmasOn(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id + (xm ? 'x' : '');
   if (!slot.cv) slot.cv = document.createElement('canvas');
   if (frame !== slot.frame && t - (slot.t || -1) > 0.05) {
-    const raw = slot.raw || (slot.raw = document.createElement('canvas')); raw.width = 160 * Q; raw.height = 160 * Q; const g = raw.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, 160);
-    g.translate(80, 148); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false });
-    const cv = dieCut(raw, slot.cv); if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.frame = frame; slot.t = t;
+    const raw = slot.raw || (slot.raw = document.createElement('canvas')); raw.width = 160 * Q; raw.height = H * Q; const g = raw.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, H);
+    g.translate(80, H - 12); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false }); if (xm) chefHat(g, dir, 0);
+    const cv = dieCut(raw, slot.cv); if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.frame = frame; slot.t = t; slot.k = H / 160;
   }
   return slot.tex;
 }
@@ -162,7 +164,7 @@ function street(S, t, dt, fp) {
   all.sort((a, b) => a.y - b.y);
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
-    if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, { sx: 0.85, board: true }); continue; }
+    if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128 * (R.buddy.k || 1), { sx: 0.85, board: true }); continue; }
     if (o.p.poke != null) { drawPoke(o.p, t, fp && hot('p_' + o.p.id)); continue; }
     const p = o.p, bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3), talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
     const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1, k = fp && hot('p_' + p.id) ? 1.06 : 1;
@@ -200,7 +202,7 @@ function drawMe(S, t, dt) {
   const hop = S.hop, k = hop ? clamp(hop.t / 0.3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 : 0, sq = hop ? 1 - k * 0.6 : 1;
   const spin = reduced() ? 1 : Math.cos(s.spin * Math.PI); // 1 -> -1 -> 1: the standee turns over
   const tx = chefTex(s, chefId(0), me.dir === 'up' ? 'up' : me.dir === 'down' ? 'down' : 'right', me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t);
-  cut(tx, me.x, me.y, 128, 128, { board: true, lift: jump, sx: s.face * Math.abs(spin) * sq * (me.dir === 'up' || me.dir === 'down' ? s.face : 1), rz: me.auto && !reduced() ? -Math.sign(me.vx) * 0.16 : 0 });
+  cut(tx, me.x, me.y, 128, 128 * (s.k || 1), { board: true, lift: jump, sx: s.face * Math.abs(spin) * sq * (me.dir === 'up' || me.dir === 'down' ? s.face : 1), rz: me.auto && !reduced() ? -Math.sign(me.vx) * 0.16 : 0 });
 }
 
 /** The 2D layer over the 3D picture: speech, badges, the help arrow, the key prompt, the click areas. */

@@ -47,8 +47,25 @@ const frames = (ms) => pg.evaluate((ms) => new Promise((res) => { const g = []; 
 /** After a shift has started: straight back to the street, as if it was played. */
 const backToMap = async () => { await waitFor(() => MAX.ui.screen == null && !MAX.ui.kit.wiping(), null, 8000, 'the shift on screen'); await pg.evaluate(() => MAX.ui.show('map')); await waitFor(() => MAX.ui.screen === 'map' && MAX.overworld.three, null, 8000, 'the street again'); await sleep(900); };
 /** Milliseconds from the ENTER keydown to the shift's screen, measured in the page (screenshots do not count). */
-const armGo = () => pg.evaluate(() => { window.__go = null; const t0 = { t: 0 }; addEventListener('keydown', (e) => { if (e.code === 'Enter' && !t0.t) t0.t = performance.now(); }, { once: true }); const f = () => { if (t0.t && MAX.ui.screen !== 'map') window.__go = Math.round(performance.now() - t0.t); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+// ENTER to the shift (MAX-163). Timed in GAME time: the UI clock advances at most 0.05 s a frame, so on a machine slowed down by other tests
+// it measures what the game makes the player sit through (the run, the hop, the wipe), not how slow the machine is. That is what the limits
+// check, so a real regression (a longer animation, an extra banner, a slower run) still fails. A real stall shows as one long frame instead:
+// no frame in the window may take longer than STALL. Wall time is printed with the frame count, and only has a very loose cap.
+// The listener waits for the Enter keydown itself, so a late keydown from an earlier step cannot disarm it.
+const STALL = 700;
+const armGo = () => pg.evaluate(() => {
+  window.__go = null; const s = { wall: 0, game: 0, frames: 0, long: 0, last: 0 };
+  const h = (e) => { if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return; removeEventListener('keydown', h, true); s.wall = s.last = performance.now(); s.game = MAX.ui.t; };
+  addEventListener('keydown', h, true);
+  const f = (now) => { if (s.wall) { s.frames++; s.long = Math.max(s.long, now - s.last); s.last = now; if (MAX.ui.screen !== 'map') { window.__go = { game: Math.round((MAX.ui.t - s.game) * 1000), wall: Math.round(now - s.wall), frames: s.frames, long: Math.round(s.long) }; return; } } requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+});
 const goMs = () => pg.evaluate(() => window.__go);
+/** Did the shift start in time? limit: game milliseconds. */
+function goOk(g, limit, where) {
+  console.log('   ENTER to the shift (' + where + '):', g.game, 'ms game time,', g.wall, 'ms wall,', g.frames, 'frames, longest', g.long, 'ms');
+  must(g.game < limit, where + ': ' + g.game + ' ms of game time (limit ' + limit + ')'); must(g.long < STALL, where + ': a ' + g.long + ' ms frame (stall limit ' + STALL + ')'); must(g.wall < limit * 6, where + ': ' + g.wall + ' ms wall');
+}
 const toMap = async () => { await pg.evaluate(() => MAX.ui.go('map')); await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping() && MAX.overworld.three, null, 10000, 'the 3D town'); await sleep(900); };
 
 const town = () => pg.evaluate(() => ({ area: MAX.overworld.town.area, yaw: MAX.overworld.town.yaw, aim: MAX.overworld.town.aim, me: [Math.round(MAX.overworld.town.me.x), Math.round(MAX.overworld.town.me.y)], screen: MAX.ui.screen }));
@@ -77,13 +94,13 @@ await step('case: MISSING SPICE opens, a clue, then the jukebox solves it', asyn
   await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(2000);
 });
 await step('room ENTER: the next shift starts within about a second', async () => {
-  await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 3000, 'the shift'); const ms = await goMs(); console.log('   ENTER to the shift (room):', ms, 'ms'); must(ms < 1300, ms + ' ms');
-  await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); await snap('13-back-in-room');
+  await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
+  await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); await snap('13-back-in-room'); goOk(g, 1300, 'room');
 });
 await step('street ENTER: out to the street (Esc), ENTER runs to the next shift', async () => {
   await press('Escape'); await sleep(900); must((await town()).area === 'street', 'not on the street'); await snap('14-out'); await sleep(700);
-  await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 3000, 'the shift'); const ms = await goMs(); console.log('   ENTER to the shift (street):', ms, 'ms'); must(ms < 1500, ms + ' ms');
-  await backToMap();
+  await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
+  await backToMap(); goOk(g, 1500, 'street'); // back on the map first, so a slow ENTER never leaves the next step inside a shift
 });
 await step('walk into the diner door from the street', async () => {
   await pg.evaluate(() => { const me = MAX.overworld.me; me.x = MAX.overworld.walk.KX[0]; me.y = 560; me.auto = null; MAX.overworld.town.face(0); }); await sleep(200);
