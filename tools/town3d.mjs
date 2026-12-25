@@ -50,7 +50,7 @@ const backToMap = async () => { await waitFor(() => MAX.ui.screen == null && !MA
 // ENTER to the shift (MAX-163). Timed in GAME time: the UI clock advances at most 0.05 s a frame, so on a machine slowed down by other tests
 // it measures what the game makes the player sit through (the run, the hop, the wipe), not how slow the machine is. That is what the limits
 // check, so a real regression (a longer animation, an extra banner, a slower run) still fails. A real stall shows as one long frame instead:
-// no frame in the window may take longer than STALL. Wall time is printed with the frame count, and only has a very loose cap.
+// no frame in the window may take longer than STALL. Wall time is printed with the frame count, not judged (a hang still fails the 15 s wait).
 // The listener waits for the Enter keydown itself, so a late keydown from an earlier step cannot disarm it.
 const STALL = 700;
 const armGo = () => pg.evaluate(() => {
@@ -64,7 +64,7 @@ const goMs = () => pg.evaluate(() => window.__go);
 /** Did the shift start in time? limit: game milliseconds. */
 function goOk(g, limit, where) {
   console.log('   ENTER to the shift (' + where + '):', g.game, 'ms game time,', g.wall, 'ms wall,', g.frames, 'frames, longest', g.long, 'ms');
-  must(g.game < limit, where + ': ' + g.game + ' ms of game time (limit ' + limit + ')'); must(g.long < STALL, where + ': a ' + g.long + ' ms frame (stall limit ' + STALL + ')'); must(g.wall < limit * 6, where + ': ' + g.wall + ' ms wall');
+  must(g.game < limit, where + ': ' + g.game + ' ms of game time (limit ' + limit + ')'); must(g.long < STALL, where + ': a ' + g.long + ' ms frame (stall limit ' + STALL + ')');
 }
 const toMap = async () => { await pg.evaluate(() => MAX.ui.go('map')); await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping() && MAX.overworld.three, null, 10000, 'the 3D town'); await sleep(900); };
 
