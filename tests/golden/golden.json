@@ -439,7 +439,7 @@
     "mode": "play",
     "score": 1795,
     "wave": 0,
-    "boss": 0.476,
+    "boss": 0.399,
     "stats": {
      "served": 5,
      "lost": 0,
@@ -472,17 +472,17 @@
      ]
     },
     "checkpoints": [
-     "10s score 0 a6b45df327bc",
-     "20s score 130 ac8391ec6634",
-     "30s score 385 1501aa54dc55",
-     "40s score 385 729aadbb4019",
-     "50s score 820 e4d21746415f",
-     "60s score 1180 a9a1cb2b4dc9",
-     "70s score 1180 0c55aa3d6a90",
-     "80s score 1180 bf13bf878dda",
-     "90s score 1795 559c43a6c696"
+     "10s score 0 341cf6eb472a",
+     "20s score 130 d1132c9e33c6",
+     "30s score 385 2e61f82ab90f",
+     "40s score 385 57dea64c93a3",
+     "50s score 820 381d41867c28",
+     "60s score 1180 8ede2a018187",
+     "70s score 1180 cd6ae4b01ff6",
+     "80s score 1180 8bf24aad6f92",
+     "90s score 1795 5a4d246dbc59"
     ],
-    "end": "438738e7f3f98859"
+    "end": "6d6c13dc22315003"
    }
   },
   {
