@@ -41,7 +41,7 @@
     const grip = MAX.sim.footing(false); return grip < 0.6 ? 3600 * grip * 0.8 : 0;
   }
   /** Throttle (0..1) that leaves dist px to stop in, moving at v px/s towards it. */
-  const throttle = (dist, v, dec, top) => (v > 0 && v * v > 2 * dec * Math.max(0, dist) ? 0 : Math.min(1, Math.max(0.35, Math.sqrt(2 * dec * Math.max(0, dist)) / top)));
+  const throttle = (dist, v, dec, top) => (dist <= 0 || (v > 0 && v * v > 2 * dec * dist) ? 0 : Math.min(1, Math.max(0.35, Math.sqrt(2 * dec * Math.max(0, dist)) / top)));
   /** Is x,y inside a hazard that is live or about to be? */
   function unsafe(g, x, y, pad) {
     for (const h of g.hazards || []) {
@@ -73,6 +73,12 @@
     const mine = (o) => g.chefs.every((c) => c === ch || !c.rescue || c.rescue !== o); ch.rescue = null;
     const hot = pots.filter((s) => s.item.p >= Math.max(1.5, greed + 0.04) && mine(s)).sort((a, b) => b.item.p - a.item.p)[0];
     if (hot && g.maxT <= 0 && !it) { ch.rescue = hot; return { st: hot, act: 'grab', text: 'RESCUE' }; } // only empty-handed: a plate would be spoiled
+    if (slippery() && g.maxT <= 0 && (!it || (it.kind === 'food' && !it.burnt))) { // MAX-156: on a slippery floor the walk back takes longer than the food waits
+      const top = 345 * g.mods.speed * MAX.chefK(ch, 'speed'), late = (s) => (S.WIN.burn - s.item.p) / GOOD_RATE < Math.hypot(s.x - ch.x, s.y - ch.y) / (top * 0.5) + 1.5;
+      const near = pots.filter((s) => s.item.p >= 1 && mine(s) && late(s)).sort((a, b) => b.item.p - a.item.p)[0];
+      if (near && !it) { ch.rescue = near; return { st: near, act: 'grab', text: 'RESCUE' }; }
+      if (near && !(first && first.st && first.st === near)) { let best = null, bd = 1e9; for (const s of g.stations) if (s.type === 'counter' && !s.item && !(s.fire > 0)) { const d = Math.hypot(s.x - ch.x, s.y - ch.y); if (d < bd) { bd = d; best = s; } } if (best) return { st: best, act: 'grab', text: 'PARK' }; }
+    }
     if (!first || first.act === 'serve' || first.text === 'PUT IT OUT' || first.text === 'HOLD ACTION' || first.text === 'PUT IT BACK' || first.text === 'PULL IT!' || first.text === 'CHOP! CHOP!') return first;
     if (!bot.skill.overlap) return first;
     const order = g.customers.find((c) => c.uid === ch.goal); if (!order || (it && it.burnt)) return first;
@@ -142,12 +148,14 @@
     };
     if (!rt.here) {
       if (k.throws && toss(b, ch, g, o, pl, t, dt)) return o;
-      const cx = S.OX + (rt.c + 0.5) * S.T, cy = S.OY + (rt.r + 0.5) * S.T; if (unsafe(g, cx, cy, 10)) { b.still = 0; return o; } const dx = cx - ch.x, dy = cy - ch.y;
+      const cx = S.OX + (rt.c + 0.5) * S.T, cy = S.OY + (rt.r + 0.5) * S.T; if (!dec && unsafe(g, cx, cy, 10)) { b.still = 0; return o; } const dx = cx - ch.x, dy = cy - ch.y;
       // Square up across the lane first so the chef never clips a corner.
       const c0 = Math.floor((ch.x - S.OX) / S.T), horiz = rt.c !== c0, off = horiz ? dy : dx, go = horiz ? Math.sign(dx) : Math.sign(dy), fix = Math.max(-1, Math.min(1, off / 14)), slow = Math.abs(off) > 22 ? 0.25 : 1;
       if (dec) { // brake ahead for the end of this straight run (a turn, or the tile by the station), and damp the drift across the lane
-        const p = rt.path, step = p[0] - (Math.floor((ch.y - S.OY) / S.T) * S.COLS + c0); let e = 0; while (e + 1 < p.length && p[e + 1] - p[e] === step) e++;
-        const ex = S.OX + ((p[e] % S.COLS) + 0.5) * S.T, ey = S.OY + (((p[e] / S.COLS) | 0) + 0.5) * S.T, dist = horiz ? (ex - ch.x) * go : (ey - ch.y) * go, v = horiz ? ch.vx * go : ch.vy * go;
+        const here = Math.floor((ch.y - S.OY) / S.T) * S.COLS + c0, p = rt.path, step = p[0] - here, mid = (n) => [S.OX + ((n % S.COLS) + 0.5) * S.T, S.OY + (((n / S.COLS) | 0) + 0.5) * S.T];
+        let e = 0; while (e + 1 < p.length && p[e + 1] - p[e] === step) e++;
+        for (let j = 0; j <= e; j++) if (unsafe(g, ...mid(p[j]), 10)) { e = j - 1; b.still = 0; break; } // a hazard ahead: stop short of it rather than slide in
+        const [ex, ey] = mid(e < 0 ? here : p[e]), dist = horiz ? (ex - ch.x) * go : (ey - ch.y) * go, v = horiz ? ch.vx * go : ch.vy * go;
         const across = Math.max(-1, Math.min(1, (off - ahead(horiz ? ch.vy : ch.vx)) / 14)), gas = go * Math.min(slow, throttle(dist, v, dec, top));
         o.x = horiz ? gas : across; o.y = horiz ? across : gas;
         if (k.dash && b.dash <= 0 && dist > (top * top * 1.4) / (2 * dec) + 2 * S.T && Math.abs(off) < 8 && !g.hazards.length) { o.dash = true; b.dash = 1.1; }
