@@ -159,7 +159,7 @@ function heard(g) {
   const h = g._h || (g._h = { band: 0, judged: null, phase: g.phase }), m = music();
   if (g.phase !== h.phase) { if (g.phase === 'play') { try { M().audio.music('concert'); } catch (e) { /* audio is optional */ } sfx('go'); } else sfx('stamp'); }
   if (g.band.length !== h.band && m && m.setBand) { m.setBand(g.band.slice()); sfx('cheer'); if (m.stinger) m.stinger('max'); }
-  if (g.judged && g.judged !== h.judged) { const q = g.judged.q; if (q === 'burnt') { sfx('burnt'); if (m && m.stinger) m.stinger('sorry', { beat: true }); } else if (q !== 'soon') { sfx('serve'); if (q === 'max' && m && m.stinger) m.stinger('perfect'); } }
+  if (g.judged && g.judged !== h.judged) { const q = g.judged.q; if (q === 'burnt') { sfx('beat_miss'); if (m && m.stinger) m.stinger('sorry', { beat: true }); } else if (q !== 'soon') sfx('beat', { q, notes: m && m.chordTones ? m.chordTones(q === 'max' ? 60 : 57, q === 'max' ? 2 : 1) : null }); } // MAX-180: a soft note in the song's chord, not the kitchen's serve ding and a bell
   Object.assign(h, { band: g.band.length, judged: g.judged, phase: g.phase });
 }
 export const GAME = {
