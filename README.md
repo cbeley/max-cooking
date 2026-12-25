@@ -24,6 +24,8 @@ No install. No account. No ads. No catch.<br>**Free and open source, MIT license
 - **A real band.** Original songs played on recorded trumpet, sax, piano, slap bass, marimba and friends, and the band follows how well you are cooking.
 - **ONE MORE SECOND.** A one-button duel with Encora over one egg with two yolks. Let go first, and she has to hold on for ONE MORE SECOND. Hold too long, and that second is yours. Her pupils give her away. Probably.
 - **Friends.** Thirteen regulars sit at your counter, fill a heart while you cook, and come back with a word, a story and a reward.
+- **PAPER TOWN.** Between shifts, walk FIVE STOVE STREET in 3D. Everybody is a paper standee, full body, and has something to say when poked. Every dining room hides a little mystery.
+- **Merry MAX-mas.** From 20 December to 2 January every face in the game wears a Santa hat, the title song gets sleigh bells and the crew has festive things to shout.
 
 ## The whole game in one picture
 
@@ -48,7 +50,7 @@ Also: throw food across the room. Throw finished plates at customers for a **TRI
 
 ## The story
 
-<img src="docs/media/story.webp" alt="A story scene: Encora, Goddess of Seconds, grins and says 'FEED everybody! Win back my knobs! And for luck, a blessing: ONE perfect goose!' A starburst behind her shows two geese" width="100%">
+<img src="docs/media/story.webp" alt="A story scene: Encora, Goddess of Seconds, grins and says 'ONE perfect goose!' A starburst beside her shows two geese, and Max cheers behind her" width="100%">
 
 Minnie Mum, Founder of Just Enough, has hidden the five knobs of the Great Stove. She wants every flame in the world on LOW.
 
@@ -60,13 +62,34 @@ So: five worlds, five bosses, one goddess with a gravy boat for a crown. A short
 
 ## ONE MORE SECOND
 
-<img src="docs/media/duel.webp" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU. A sign says BIG PUPILS, KEEP HOLDING. Her speech bubble says 'I can wait. I wai'" width="100%">
+<img src="docs/media/duel.webp" alt="The ONE MORE SECOND duel: Encora leans over a pan with two yolks, one labelled ME and one YOU, a gravy monocle over one eye. A sign says BIG PUPILS, KEEP HOLDING. She says 'Is it warm in here, or am I eternal?'" width="100%">
 
 Hold the button. Both yolks cook. Whoever lets go first leaves the other one holding for ONE MORE SECOND. Survive it and win the pot. Burn and take the hit.
 
 Watch her eyes. Big pupils: keep holding. Tiny pupils: **let go now**.
 
 Pick it from the title screen any time. Encora also drops in on your shifts and dares you at the worst possible moment. Saying no costs nothing. Saying yes is funnier.
+
+## PAPER TOWN
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/town.webp" alt="PAPER TOWN: FIVE STOVE STREET in 3D. Pop-up kitchens line the left side of the road; in the park on the right, Encora, Baron, Bandit and more friends stand about as paper cutouts"></td>
+<td width="50%"><img src="docs/media/case.webp" alt="Inside the 3D diner, a green banner slams across the screen: CASE CLOSED! Solved in a few seconds, casebook 1 of 5"></td>
+</tr>
+</table>
+
+Between shifts you walk FIVE STOVE STREET in first person. The kitchens are pop-up-book fronts, the town is cardboard, and everybody you have met stands in the park as a die-cut paper standee. Poke them. They talk back.
+
+Step into a dining room and there is a case file on the wall. Something has gone missing. Poke things for clues, catch the culprit before the clock runs out, and stamp it **CASE CLOSED**. Five rooms, five cases, all optional. Nobody is ever arrested. The jukebox has a lawyer.
+
+No WebGL? The street stays a flat, friendly 2D map, and the same people stand in it.
+
+## Merry MAX-mas
+
+<img src="docs/media/xmas.webp" alt="A Christmas shift in Max's Diner: every portrait on the screen wears a Santa hat, and the chef in the corner shouts a festive line in a speech bubble" width="100%">
+
+From 20 December to 2 January the kitchen dresses up. Santa hats on everybody, sleigh bells on the title song, a present on the title screen with one short holiday scene in it, and the crew shouting about Gran's cookies. Add `?xmas=1` to the address to have Christmas any day you like.
 
 ## Pick your pain
 
@@ -121,6 +144,8 @@ Stars and unlocks are shared. Change your mind between any two shifts. Nobody wi
 Feed the first one and you unlock **ENDLESS**: three hearts, and it only gets busier.
 
 ## The crew
+
+<img src="docs/media/cast.webp" alt="The street cast in full body on a red sunburst. Back row: Ethel, Dennis, Colette, Baron, Brenda, DJ Slurpquake, Scorchard, Nonna Magma, Glorbulon and more regulars. Front row: Minnie Mum, Al Dente, the five goddesses of the Five Courses band in long gowns, Encora in her checkered gown with her gravy boat, and Saffron in white" width="100%">
 
 | | |
 |---|---|
