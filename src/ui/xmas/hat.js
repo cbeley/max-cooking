@@ -2,6 +2,8 @@
 // The hat is drawn in head units: band centred at 0,0, about 280 wide; the cone leans up and flops to the right, the pompom hangs at about (184,-112).
 // A live portrait tells where its head is (portrait.head(): x, y, s, a in portrait units); HATS moves, turns and sizes the hat for each face.
 
+import { season } from '../../core/season.js';
+
 const OUT = '#2b1030', RED = '#e8283c', RED_S = '#a3102c', RED_H = '#ff6a6a', FUR = '#fffaf2', FUR_S = '#d9e4f2';
 
 /** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
@@ -41,8 +43,32 @@ function cone(c) {
   c.bezierCurveTo(112, -104, 124, -54, 126, -6);
   c.closePath();
 }
-/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
+// MAX NEW YEAR (MAX-174): from 31 December the Santa hat hands over to a party hat. Every hat in the game is drawn through santaHat() below,
+// so the swap happens in one place and the two can never stack. Same head units: brim centred at 0,0, about 280 wide, the tip leaning right.
+const PARTY = ['#ff3d9e', '#ffd23f', '#3fa8ff'], DOTS = [[-60, -40], [30, -70], [-10, -130], [60, -150], [-70, -95], [80, -40]];
+function partyCone(c) { c.beginPath(); c.moveTo(-122, 0); c.quadraticCurveTo(0, 14, 126, 0); c.lineTo(52, -232); c.closePath(); }
+/** A striped paper party hat with a pompom on its tip and a curly paper streamer. sway: -1..1 swings the pompom. */
+export function partyHat(c, sway = 0) {
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  partyCone(c); c.lineWidth = 20; c.strokeStyle = OUT; c.stroke();
+  partyCone(c); c.fillStyle = PARTY[0]; c.fill();
+  c.save(); partyCone(c); c.clip();
+  for (let i = 0; i < 6; i++) { c.beginPath(); const y = -12 - i * 42; c.moveTo(-160, y + 40); c.lineTo(180, y - 30); c.lineTo(180, y - 10); c.lineTo(-160, y + 60); c.closePath(); c.fillStyle = PARTY[1 + (i % 2)]; c.fill(); }
+  c.fillStyle = 'rgba(43,16,48,.18)'; c.beginPath(); c.moveTo(40, 10); c.lineTo(52, -232); c.lineTo(140, 10); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; for (const [x, y] of DOTS) { c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  partyCone(c); c.lineWidth = 9; c.stroke();
+  // the streamer curling off the tip, and the pompom
+  c.save(); c.translate(52, -232); c.rotate(sway * 0.25);
+  c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(50, -10, 40, 40, 80, 30); c.bezierCurveTo(110, 22, 100, -10, 130, 0); c.lineWidth = 22; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 11; c.strokeStyle = PARTY[2]; c.stroke();
+  c.beginPath(); c.arc(0, -14, 34, 0, Math.PI * 2); c.fillStyle = OUT; c.fill(); c.beginPath(); c.arc(0, -14, 25, 0, Math.PI * 2); c.fillStyle = PARTY[1]; c.fill();
+  c.beginPath(); c.arc(-8, -22, 8, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
+  c.restore();
+}
+
+/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). On New Year days this is the party hat. */
 export function santaHat(c, sway = 0) {
+  if (season.newyear) { partyHat(c, sway); return; }
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
   // the flop swings around the top of the cone
   c.save(); c.translate(58, -200); c.rotate(sway * 0.08); c.translate(-58, 200);

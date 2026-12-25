@@ -38,6 +38,7 @@
   MAX.on('momcall', (e) => { if (e.what === 'answer') give('mom'); });
   MAX.on('breadhat', (e) => { if (e.on) give('bread'); });
   MAX.on('happening', (e) => { if (e.what === 'pay' && e.kind === 'bday') give('bday'); if (e.what === 'pay' && e.kind === 'pigeon' && e.n >= 3) give('pigeon'); });
+  MAX.on('midnight', () => give('newyear')); // MAX NEW YEAR's COUNTDOWN SHIFT (MAX-174)
   MAX.on('walkin', (e) => {
     const q = MAX.guests && MAX.guests.now; if (off() || !e.type || (q && e.uid != null && q.uid === e.uid)) return; const b = box(); // a story guest in the seat is not a walk-in
     if (!b.met[e.type]) { b.met[e.type] = 1; MAX.save.commit(); }
@@ -90,7 +91,7 @@
   };
 
   // ---- The shelf ----------------------------------------------------------------------------------------------------------------------
-  const COLS = 7, CELL = 112, X0 = 134, Y0 = 240;
+  const COLS = 7, ROWS = Math.ceil(LIST.length / COLS), CELL = Math.min(112, 616 / ROWS), R = CELL * 0.375, X0 = 470 - (CELL * (COLS - 1)) / 2, Y0 = 475 - (CELL * (ROWS - 1)) / 2; // the grid shrinks to fit when the shelf grows
   function medal(c, t, x, y, r, got, sel) {
     if (sel) { c.beginPath(); c.arc(x, y, r + 9, 0, TAU); c.fillStyle = C.yellow; c.fill(); }
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = got ? GOLD : DIM; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke();
@@ -103,10 +104,10 @@
     if (!d.sel) d.sel = (LIST.find((t) => has(t.id)) || LIST[0]).id;
     panel(c, 60, 150, 820, 650, '#5a3a12', { r: 30 });
     LIST.forEach((t, i) => {
-      const x = X0 + (i % COLS) * CELL, y = Y0 + Math.floor(i / COLS) * CELL + 10, id = 'tr_' + t.id;
-      const sp = hit(id, x - 50, y - 50, 100, 100, { first: t.id === d.sel, fn: () => { d.sel = t.id; sfx('ui_ok'); } });
+      const x = X0 + (i % COLS) * CELL, y = Y0 + Math.floor(i / COLS) * CELL, id = 'tr_' + t.id;
+      const sp = hit(id, x - CELL * 0.45, y - CELL * 0.45, CELL * 0.9, CELL * 0.9, { first: t.id === d.sel, fn: () => { d.sel = t.id; sfx('ui_ok'); } });
       if (K.focus() === id) d.sel = t.id;
-      at(c, x, y, 0, backOut((ui.age - i * 0.012) / 0.3) * (1 + sp.f * 0.1), () => medal(c, t, 0, 0, 42, has(t.id), d.sel === t.id));
+      at(c, x, y, 0, backOut((ui.age - i * 0.012) / 0.3) * (1 + sp.f * 0.1), () => medal(c, t, 0, 0, R, has(t.id), d.sel === t.id));
     });
     const t = BY[d.sel] || LIST[0], got = has(t.id);
     panel(c, 910, 150, 630, 650, C.cream, { r: 30 });

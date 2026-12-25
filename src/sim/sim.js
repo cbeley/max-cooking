@@ -687,12 +687,12 @@
     g.spawnT = 0.35; g.bag = []; g.forceOrder = null; g.lastWrong = -9; g.sliding = 0; g.bumpT = -9; g.lastTick = -1; g.autoMaxT = 0; g.mode = 'play'; acc = 0; g.served0 = 0;
     g.stats = { served: 0, lost: 0, sighs: 0, wrong: 0, good: 0, perfect: 0, max: 0, dish_good: 0, dish_perfect: 0, dish_max: 0, burnt: 0, fires: 0, putOut: 0, chops: 0, crits: 0, throws: 0, catches: 0, potShots: 0, tricks: 0, dares: 0, allMax: 0, tacos: 0, tacoThrow: 0, bestCombo: 0, maxModes: 0, byChef: [0, 0] };
     g.dishes = []; g.goalEnd = 0; g.dishGoal = g.diff.story && !g.endless ? (lv.boss ? MAX.dishGoal.bossNeed(Math.max(0.05, g.bossHp)) : MAX.dishGoal.N) : 0; // MAX-144
-    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); if (MAX.regulars) MAX.regulars.init(g, opts); if (MAX.memeEvents) MAX.memeEvents.init(g); g.twist = null; g.tw = MAX.TWIST_NONE; g.twx = null; if (MAX.twists) MAX.twists.init(g, opts); if (MAX.happenings) MAX.happenings.init(g, opts); /* walk-ins and happenings (MAX-029), after twists: they share its switch */ MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
+    setCombo(); g.taco = null; g.tacoTime = 0; g.tacoAt = tacoDue(); MAX.gimmicks.init(g); if (MAX.regulars) MAX.regulars.init(g, opts); if (MAX.memeEvents) MAX.memeEvents.init(g); g.twist = null; g.tw = MAX.TWIST_NONE; g.twx = null; if (MAX.twists) MAX.twists.init(g, opts); if (MAX.happenings) MAX.happenings.init(g, opts); if (MAX.countdown) MAX.countdown.init(g, opts); /* MAX NEW YEAR's COUNTDOWN SHIFT (MAX-174) */ /* walk-ins and happenings (MAX-029), after twists: they share its switch */ MAX.emit('shiftstart', { world: g.world, shift: g.shift, worldId: g.worldId, endless: g.endless, name: lv.name, difficulty: g.difficulty }); if (lv.boss) MAX.bossSim.init(g);
     if (g.meter >= 1) MAX.emit('maxready', {});
     return g;
   };
   function endShift() {
-    if (g.over) return; g.over = true; let stars = 0; for (const s of g.stars) if (g.score >= s) stars++;
+    if (g.over) return; if (MAX.countdown) MAX.countdown.end(g); /* the midnight dish's fireworks count for the stars */ g.over = true; let stars = 0; for (const s of g.stars) if (g.score >= s) stars++;
     if (g.dishGoal) stars = g.boss ? (g.boss.hp <= 0 ? Math.max(1, MAX.dishGoal.stars(g.dishes, g.dishes.length)) : 0) : MAX.dishGoal.stars(g.dishes, g.dishGoal); // STORY: stars from how the dishes were cooked
     else if (g.boss) stars = g.boss.hp <= 0 ? Math.max(1, stars) : 0;
     else if (g.diff.noLose) stars = Math.max(1, stars);
@@ -717,7 +717,7 @@
     for (const ch of g.chefs) stepChef(ch, players[ch.id] || NO_INPUT, dt);
     for (const ch of g.chefs) { const i = players[ch.id] || NO_INPUT, p = ch.prev; p.grab = !!i.grab; p.action = !!i.action; p.dash = !!i.dash; p.max = !!i.max; }
     if (g.chefs.length > 1) chefPairs();
-    stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); if (MAX.twists) MAX.twists.step(g, dt); if (MAX.happenings) MAX.happenings.step(g, dt); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
+    stepStations(dt); stepItems(dt); if (MAX.regulars) MAX.regulars.kitchen(g, dt); if (MAX.memeEvents) MAX.memeEvents.step(g, dt); if (MAX.twists) MAX.twists.step(g, dt); if (MAX.happenings) MAX.happenings.step(g, dt); if (MAX.countdown) MAX.countdown.step(g); MAX.gimmicks.step(g, dt); if (g.boss) MAX.bossSim.step(g, dt); if (g.over) return; stepCustomers(dt); if (g.over) return;
     if (g.goalEnd > 0 && (g.goalEnd -= dt) <= 0) { endShift(); return; } // STORY (MAX-144)
     if (!g.dishGoal && !(g.boss && (g.boss.state === 'enter' || g.boss.state === 'defeat'))) g.timeLeft -= dt * g.tw.clock;
     if (noClock()) g.timeLeft = Math.max(g.timeLeft, BOSS_CLOCK);
