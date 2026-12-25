@@ -689,11 +689,11 @@ await step('town map (MAX-181): opens with the next shift picked; keys pick, a c
   const lk = await p.evaluate(() => { const q = MAX.overworld.walk.stopAt(4, 2); return [q.x, q.y]; }); await click(p, lk[0], lk[1]); await p.waitForTimeout(300);
   must((await screen(p)) === 'townmap', 'a locked shift started something'); await snap(p, 'tm2-locked');
   await press(p, 'Escape'); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'Esc back to the street');
-  await open(); const pl = await p.evaluate(() => { const q = MAX.overworld.walk.stopAt(0, 0); return [q.x, q.y]; }); await click(p, pl[0], pl[1]);
+  await open(); const pl = await p.evaluate(() => { const q = MAX.overworld.walk.stopAt(0, 0); return [q.x, q.y]; }); await click(p, pl[0], pl[1]); await skipScene(p, 3000); // 1-1's story scene, if it has not been seen
   await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 8000, '1-1 from a click on the map');
   await p.reload(); await p.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title', null, { timeout: 8000 }); await toMap(); await open();
   await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(200);
-  await p.evaluate(() => window.__pad.pressed.add(0)); await p.waitForTimeout(150); await p.evaluate(() => window.__pad.pressed.delete(0));
+  await p.evaluate(() => window.__pad.pressed.add(0)); await p.waitForTimeout(150); await p.evaluate(() => window.__pad.pressed.delete(0)); await skipScene(p, 3000);
   await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 8000, 'the next shift from pad A on the map');
   await p.close(); return 'next picked ' + nx;
 });
