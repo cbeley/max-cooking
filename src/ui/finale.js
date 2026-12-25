@@ -91,6 +91,7 @@ function open(then) {
   K.go(null, null, () => { ui.show('credits'); try { MAX.audio.music('concert'); } catch (e) { /* audio is optional */ } });
 }
 function finish() {
+  if (K.wiping()) { requestAnimationFrame(finish); return; } // a wipe already running would swallow this one
   if (!st || st.out) return; st.out = true; const b = book(); b.seen.credits = 1; MAX.save.commit(); MAX.emit('credits', { skipped: st.pos < ROLL.total - H * 0.4 });
   K.go(null, null, () => { ui.show('theend'); try { MAX.audio.music('title'); } catch (e) { /* audio is optional */ } });
 }
@@ -129,7 +130,7 @@ SCREENS.theend = (c) => {
   at(c, 800, 300, 0.02, Math.max(0.01, backOut((t - 0.35) / 0.4)), () => txt(c, 'WHO WANTS SECONDS?', 0, 0, 64, { fill: '#fff', lw: 16 }));
   const open = [
     ['ENDLESS', 'The kitchen never closes. Chase the Hall of Flame.'],
-    ['ROADS TAKEN', got + ' of ' + all + ' endings found. Choose again, find the rest.'],
+    [SCREENS.roads ? 'ROADS TAKEN' : 'OTHER ENDINGS', got + ' of ' + all + ' endings found. Choose again, find the rest.'],
     ['REPLAY A CHAPTER', 'ENDINGS, then a world: just the story, new choices.'],
     ['THE CREDITS', 'Watch them again from ENDINGS. Now you can skip.'],
   ];
