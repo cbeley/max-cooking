@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T06:40Z f87cf01"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T08:02Z 6b822bd"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -411,10 +411,11 @@
 					return Number(get(KEY + ".at")) || 0;
 				},
 				/** Take a save text from somewhere else (the second copy, a file): checked like a load. False, and nothing changes, if it cannot be read. */
-				adopt(text) {
+				adopt(text, keep) {
 					if (locked) return false;
 					const r = evaluate(text, o);
 					if (r.status === "reset") return false;
+					if (keep) backup(get(KEY), true);
 					data = r.data;
 					write();
 					return true;
@@ -20861,7 +20862,7 @@
 		});
 	})();
 	// src/art/encora/ink.js
-	var TAU$10 = Math.PI * 2;
+	var TAU$11 = Math.PI * 2;
 	var clamp$10 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 	var lerp$2 = (a, b, k) => a + (b - a) * k;
 	var ease = (k) => {
@@ -20884,7 +20885,7 @@
 	var stack = [];
 	var base$23 = null;
 	var local = null;
-	var ink$4 = "#2b1030";
+	var ink$5 = "#2b1030";
 	var LW = 1;
 	var coarse = false;
 	var boil = 0;
@@ -20921,7 +20922,7 @@
 		];
 		stack.length = 0;
 		base$23 = local = null;
-		ink$4 = o.ink;
+		ink$5 = o.ink;
 		LW = o.lw == null ? 1 : o.lw;
 		coarse = !!o.coarse;
 		boil = o.boil || 0;
@@ -20961,7 +20962,7 @@
 				stack,
 				base$23,
 				local,
-				ink$4,
+				ink$5,
 				LW,
 				coarse,
 				boil,
@@ -20976,7 +20977,7 @@
 			L.c.setTransform(res, 0, 0, res, -x * res, -y * res);
 			begin$1(L.c, o);
 			fn(L.c);
-			[c, M$5, stack, base$23, local, ink$4, LW, coarse, boil, boilAmt, D$1, lod] = was;
+			[c, M$5, stack, base$23, local, ink$5, LW, coarse, boil, boilAmt, D$1, lod] = was;
 		}
 		if (m) {
 			target.save();
@@ -20996,14 +20997,14 @@
 		return m ? Math.min(4, Math.hypot(m.a, m.b)) || 1 : 1;
 	};
 	var pen = () => ({
-		ink: ink$4,
+		ink: ink$5,
 		lw: LW,
 		boil,
 		boilAmt
 	});
 	var setInk = (col) => {
-		const o = ink$4;
-		ink$4 = col;
+		const o = ink$5;
+		ink$5 = col;
 		return o;
 	};
 	function mul$1(a, b) {
@@ -21140,7 +21141,7 @@
 			pass$1 = 1;
 			c.beginPath();
 			fn();
-			c.fillStyle = ink$4;
+			c.fillStyle = ink$5;
 			c.fill();
 		}
 		pass$1 = 2;
@@ -21180,7 +21181,7 @@
 			}
 			c.beginPath();
 			add(grown, n);
-			c.fillStyle = ink$4;
+			c.fillStyle = ink$5;
 			c.fill();
 		}
 		if (fill) {
@@ -21275,15 +21276,15 @@
 				q[1],
 				w * .5 * (q[2] || 1) * Math.max(.06, e + (1 - e) * Math.sin(Math.PI * (u * .94 + .03)))
 			];
-		}), col || ink$4, 0, seg);
+		}), col || ink$5, 0, seg);
 	}
-	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$10), Math.sin(i / 36 * TAU$10)]);
+	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$11), Math.sin(i / 36 * TAU$11)]);
 	function dot$1(x, y, rx, ry, fill, lw, rot) {
 		ry = ry == null ? rx : ry;
 		const r = next$2(), big = rx > 150, st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0;
 		let n = 0;
 		for (let i = 0; i < 36; i += big ? .5 : st) {
-			const g = i / 36 * TAU$10, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
+			const g = i / 36 * TAU$11, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
 			r.a[n++] = o[0];
 			r.a[n++] = o[1];
 		}
@@ -21730,11 +21731,11 @@
 		if (!p.ghost) {
 			gather(p.ink, 0, () => {
 				for (let i = 0; i < 12; i++) {
-					const a = i / 12 * TAU$10, b = i % 3 ? .68 : .58;
+					const a = i / 12 * TAU$11, b = i % 3 ? .68 : .58;
 					brush([[sin$73(a) * r * b, -cos$48(a) * r * b], [sin$73(a) * r * .82, -cos$48(a) * r * .82]], i % 3 ? 2 : 3, p.ink, .9, .9, 1);
 				}
 			});
-			const a = v.clk * TAU$10;
+			const a = v.clk * TAU$11;
 			brush([[0, 0], [sin$73(a) * r * .74, -cos$48(a) * r * .74]], 4.2 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .4, 1);
 			const b = a / 12 + v.clk * 4;
 			brush([[0, 0], [sin$73(b) * r * .5, -cos$48(b) * r * .5]], 5.4 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .6, 1);
@@ -22162,7 +22163,7 @@
 			}
 		};
 		gather("#fff6ea", 1, () => each((x, y, r, i, q) => loop(Array.from({ length: 10 }, (_, j) => {
-			const a = j / 10 * TAU$10 + i + sin$72(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
+			const a = j / 10 * TAU$11 + i + sin$72(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
 			return [x + cos$47(a) * r * k, y + sin$72(a) * r * k];
 		}), 0, 5.5, 4)));
 		if (!p.ghost) gather("#ffb7cf", 0, () => each((x, y, r, i) => {
@@ -22275,14 +22276,14 @@
 	}
 	/** A gear that moves once a second, and settles. */
 	function gear(x, y, r, n, t, dir, fill, lw) {
-		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$10 / n, P = [];
+		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$11 / n, P = [];
 		for (let i = 0; i < n; i++) for (const [u, k] of [
 			[0, 1],
 			[.42, 1],
 			[.52, .78],
 			[.92, .78]
 		]) {
-			const g = a + (i + u) / n * TAU$10;
+			const g = a + (i + u) / n * TAU$11;
 			P.push([x + cos$47(g) * r * k, y + sin$72(g) * r * k]);
 		}
 		shard(P, fill, lw || 0);
@@ -22335,7 +22336,7 @@
 					const b = 30 + i * 47 % 230, a = sin$72(i * 12.9) * (edge$1(b) - 12);
 					if (b < neck(a) + 12) continue;
 					const k = .5 + .5 * sin$72(t * 4 + i * 2.1);
-					i % 3 ? dot$1(a, b, 1.6 + k * 1.4, 1.6 + k * 1.4) : star$4(a, b, 5 + k * 8, p.cloth2);
+					i % 3 ? dot$1(a, b, 1.6 + k * 1.4, 1.6 + k * 1.4) : star$5(a, b, 5 + k * 8, p.cloth2);
 				}
 			});
 		} else if (!p.ghost) checks$1(s);
@@ -22586,7 +22587,7 @@
 			[24, 80]
 		], p.cloth2, 4);
 	}
-	function star$4(x, y, r, col) {
+	function star$5(x, y, r, col) {
 		loop([
 			[
 				x,
@@ -23054,7 +23055,7 @@
 		dot$1(3, 0, 12.5, 12.5, p.gold, 4);
 		dot$1(3, 0, 8.6, 8.6, p.white);
 		if (!p.ghost) {
-			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$10;
+			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$11;
 			brush([[3, 0], [3 + sin$72(a) * 7, -cos$47(a) * 7]], 3, p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -25604,7 +25605,7 @@
 		dot$1(-2, -42, 20, 20, p.ink);
 		dot$1(-3, -43, 16.5, 16.5, p.white);
 		if (!p.ghost) for (let i = 0; i < 2; i++) {
-			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$10 / 60 * (i ? 1 : 5) + i;
+			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$11 / 60 * (i ? 1 : 5) + i;
 			brush([[-3, -43], [-3 + sin$71(a) * (i ? 13 : 8), -43 - cos$46(a) * (i ? 13 : 8)]], i ? 3 : 4.6, i ? p.spot : p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -29395,7 +29396,7 @@
 	var curl$1 = (x, y, r, a, dir, w, col, turns = .8) => {
 		const q = [];
 		for (let i = 0; i < 6; i++) {
-			const u = i / 5, g = a + dir * u * turns * TAU$10, R = r * (1 - u * .78);
+			const u = i / 5, g = a + dir * u * turns * TAU$11, R = r * (1 - u * .78);
 			q.push([x + cos$42(g) * R, y + sin$67(g) * R]);
 		}
 		brush(q, w, col, .2, .5, 3);
@@ -29606,7 +29607,7 @@
 			f(x * h + (b1.x * .35 + b2.x * .3) * l + w, (y + 40) * h - 40 + (b1.y * .35 + b2.y * .3) * l, r, i);
 		});
 		gather(p.hair, 1, () => each((x, y, r) => loop(Array.from({ length: 8 }, (_, j) => {
-			const a = j / 8 * TAU$10;
+			const a = j / 8 * TAU$11;
 			return [x + cos$41(a) * r, y + sin$66(a) * r * .96];
 		}), 0, 6, r > 99 ? 4 : 3)));
 		const in2 = (i) => i === 11, ang = (x, y) => Math.atan2(y + 40, x), dir = (x) => x < 0 ? -1 : 1;
@@ -29700,7 +29701,7 @@
 			pop$2();
 		}
 		for (let i = 0; i < 5; i++) {
-			push(0, 0, i * TAU$10 / 5 + .3);
+			push(0, 0, i * TAU$11 / 5 + .3);
 			loop([
 				[-5, -4],
 				[-27, -32],
@@ -29994,7 +29995,7 @@
 		.72,
 		1
 	];
-	var TOP$3 = [
+	var TOP$4 = [
 		0,
 		.62,
 		1.04,
@@ -30008,7 +30009,7 @@
 	function mouth$17(s) {
 		const { v, p, t } = s, w = 41 * v.mw, o = v.mo * 44, c = v.mc * 14, sk = v.ms * 15, lp = v.lp, pf = (u) => pow$16(max$46(0, 1 - pow$16(abs$54(u), v.mq)), 1 / min$45(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * max$46(0, u) * abs$54(u) + v.wob * sin$65(u * 8 + t * 17) * 5, tp = (u) => cy(u) - o * .32 * pf(u), bt = (u) => cy(u) + o * .8 * pf(u);
 		push(v.mx + v.turn * 15, 101 + v.my + v.jaw * 22 + v.nod * 9, v.mr, 1);
-		const ut = 13.5 * lp, lt = 20 * lp, bot = UM$16.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$16(1 - u * u, .5)]), top = UM$16.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$3[i]]);
+		const ut = 13.5 * lp, lt = 20 * lp, bot = UM$16.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$16(1 - u * u, .5)]), top = UM$16.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$4[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...bot], p.lip, 3.4, 5);
 		loop([
@@ -30017,7 +30018,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM$16.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$3[i + 1] * .2]),
+			...UM$16.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$4[i + 1] * .2]),
 			[
 				w,
 				tp(1) + 1,
@@ -33625,7 +33626,7 @@
 		.72,
 		1
 	];
-	var TOP$2 = [
+	var TOP$3 = [
 		0,
 		.5,
 		.95,
@@ -33639,7 +33640,7 @@
 	function mouth$15(s) {
 		const { v, p, t } = s, w = 32 * v.mw, o = v.mo * 40, c = v.mc * 12 * max$41(1, v.mw * .9), pf = (u) => pow$14(max$41(0, 1 - pow$14(abs$49(u), v.mq)), 1 / min$41(v.mq, 2.4)), cy = (u) => -c * u * u + c * .4 - v.ms * 7 * u, tp = (u) => cy(u) - o * .25 * pf(u), bt = (u) => cy(u) + o * .82 * pf(u), th = 1 / max$41(1, v.mw * .8), ut = 7 * th, lt = 10 * th;
 		push(v.mx + v.turn * 12, 88 + v.my + v.jaw * 22 + v.nod * 8, 0);
-		const top = UM$14.map((u, i) => [u * (w + 2), tp(u) - ut * TOP$2[i]]);
+		const top = UM$14.map((u, i) => [u * (w + 2), tp(u) - ut * TOP$3[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...UM$14.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$14(1 - u * u, .6)])], p.lip, 2.8, 4);
 		if (o > 1.5) {
@@ -35141,7 +35142,7 @@
 		.7,
 		1
 	];
-	var TOP$1 = [
+	var TOP$2 = [
 		0,
 		.3,
 		.8,
@@ -35155,7 +35156,7 @@
 	function mouth$14(s) {
 		const { v, p, t } = s, w = 34 * v.mw, o = v.mo * 46, c = v.mc * 13, sk = v.ms * 10, lp = v.lp, pf = (u) => pow$13(max$40(0, 1 - pow$13(abs$48(u), v.mq)), 1 / min$39(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * u + v.wob * sin$57(u * 8 + t * 17) * 5, tp = (u) => cy(u) - o * .34 * pf(u), bt = (u) => cy(u) + o * .78 * pf(u), ut = 14 * lp, lt = 15 * lp;
 		push(v.turn * 15, 103 + v.my + v.jaw * 22 + v.nod * 9, 0);
-		const top = UM$13.map((u, i) => [u * (w + 3), tp(u) - ut * TOP$1[i]]);
+		const top = UM$13.map((u, i) => [u * (w + 3), tp(u) - ut * TOP$2[i]]);
 		for (const i of [
 			0,
 			3,
@@ -35170,7 +35171,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM$13.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$1[i + 1] * .25]),
+			...UM$13.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$2[i + 1] * .25]),
 			[
 				w,
 				tp(1) + 1,
@@ -44758,7 +44759,7 @@
 		let g = 77;
 		const rn = () => (g = g * 16807 % 0x7fffffff) / 0x7fffffff;
 		for (let i = 0; i < 30; i++) {
-			const a = rn() * TAU$10, r = sqrt$7(rn()) * 138;
+			const a = rn() * TAU$11, r = sqrt$7(rn()) * 138;
 			STARS.push([
 				cos$25(a) * r,
 				18 + sin$36(a) * r,
@@ -44772,7 +44773,7 @@
 	function contour$6(v) {
 		const J = v.jaw, k = v.cheek * 16 + max$24(0, v.mw - 1) * 6, q = [];
 		for (let i = 0; i < 18; i++) {
-			const a = -PI$5 / 2 + i / 18 * TAU$10, x = cos$25(a), y = sin$36(a), lo = max$24(0, y), side = abs$31(x) * max$24(0, .6 - abs$31(y - .25));
+			const a = -PI$5 / 2 + i / 18 * TAU$11, x = cos$25(a), y = sin$36(a), lo = max$24(0, y), side = abs$31(x) * max$24(0, .6 - abs$31(y - .25));
 			q.push([x * (150 + k * side * 1.6) * v.fw, 18 + y * 150 + lo * lo * J * 60]);
 		}
 		return q;
@@ -45038,7 +45039,7 @@
 				for (let i = 0; i < 5; i++) {
 					const q = [];
 					for (let j = 0; j < 10; j++) {
-						const u = j / 9, g = i * TAU$10 / 5 + u * 5, r = 6 + u * (w + o) * .6;
+						const u = j / 9, g = i * TAU$11 / 5 + u * 5, r = 6 + u * (w + o) * .6;
 						q.push([cos$25(g) * r, sin$36(g) * r * .75]);
 					}
 					brush(q, 16 * k, [
@@ -45090,7 +45091,7 @@
 		push(X, Y + 2, a, 1, 1 - k * .5);
 		fade(.18, () => dot$1(0, 0, r, r, "#e8f6ff"));
 		tube(Array.from({ length: 17 }, (_, i) => {
-			const g = i / 16 * TAU$10;
+			const g = i / 16 * TAU$11;
 			return [
 				cos$25(g) * r,
 				sin$36(g) * r,
@@ -45185,7 +45186,7 @@
 		BANDS.forEach((b, i) => tube(arc(-18 + i * 12, 6.5), p[b], 0, 5));
 		brush(arc(-20, 3).map(([x, y]) => [x, y - 6]), 4, "#fff", .2, .2, 4);
 		for (let i = 0; i < 7; i++) {
-			const g = (ph + i * TAU$10 / 7) % TAU$10;
+			const g = (ph + i * TAU$11 / 7) % TAU$11;
 			if (g < PI$5 === back) continue;
 			const [x, y] = ringAt(g, (i % 3 - 1) * 12), r = 5 + i % 3 * 3;
 			if (i % 2) starShape(x, y, r * 1.5, "#fff", 0, t * 3 + i, .35);
@@ -46407,7 +46408,7 @@
 			push(q * 48 * v.fw + T * 22, y, q * k * .05);
 			fade(.22, () => dot$1(0, 0, 46, 44, p.lens));
 			tube(Array.from({ length: 19 }, (_, i) => {
-				const g = i / 18 * TAU$10;
+				const g = i / 18 * TAU$11;
 				return [
 					cos$23(g) * 46,
 					sin$33(g) * 44,
@@ -48369,7 +48370,7 @@
 		push(X, Y, 0, es, es);
 		fade(.3, () => dot$1(0, 0, 34, 40 * max$18(.4, min$20(e, 1.2)), c));
 		if (v.load > .4) for (let i = 0; i < 8; i++) {
-			const g = i / 8 * TAU$10 + t * 6;
+			const g = i / 8 * TAU$11 + t * 6;
 			fade((i + 1) / 8, () => dot$1(cos$19(g) * 18, sin$27(g) * 18, 5, 5, c));
 		}
 		else if (v.heart > .3) heart$1(0, 2, 2.2 + .2 * sin$27(t * 10), p.heart, 0);
@@ -51966,11 +51967,11 @@
 		seed: 44
 	});
 	// src/art/figures/kit.js
-	var MAX$17 = window.MAX;
-	var A$1 = MAX$17.art;
-	var OUT$20 = A$1.OUT;
-	var TAU$9 = Math.PI * 2;
-	var { ink: ink$3, blob, rr: rr$5, poly: poly$1, shine } = A$1;
+	var MAX$18 = window.MAX;
+	var A$1 = MAX$18.art;
+	var OUT$21 = A$1.OUT;
+	var TAU$10 = Math.PI * 2;
+	var { ink: ink$4, blob, rr: rr$5, poly: poly$1, shine } = A$1;
 	var clamp$9 = (v, a, b) => v < a ? a : v > b ? b : v;
 	function line$3(c, pts, col, w) {
 		c.beginPath();
@@ -51992,19 +51993,19 @@
 	}
 	/** An outlined tube along a curve (arms, legs, straps). */
 	function limb(c, x1, y1, cx, cy, x2, y2, w, col) {
-		curve(c, x1, y1, cx, cy, x2, y2, OUT$20, w + 6);
+		curve(c, x1, y1, cx, cy, x2, y2, OUT$21, w + 6);
 		curve(c, x1, y1, cx, cy, x2, y2, col, w);
 	}
 	function dot(c, x, y, r, f) {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$9);
+		c.arc(x, y, r, 0, TAU$10);
 		c.fillStyle = f;
 		c.fill();
 	}
 	/** A smooth closed shape through the midpoints of `p`, so a handful of points makes a soft blob. lw 0: no outline. */
 	function soft(c, p, fill, lw) {
 		path(c, p);
-		ink$3(c, fill, lw);
+		ink$4(c, fill, lw);
 	}
 	function path(c, p) {
 		const n = p.length;
@@ -52019,7 +52020,7 @@
 	function shadow$2(c, r) {
 		c.fillStyle = "rgba(43,16,48,.28)";
 		c.beginPath();
-		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$9);
+		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$10);
 		c.fill();
 	}
 	/** The soft shade on the side away from the light, inside the current path (call with the path still current). */
@@ -52029,7 +52030,7 @@
 		c.globalAlpha = a == null ? .5 : a;
 		c.fillStyle = col;
 		c.beginPath();
-		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$9);
+		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$10);
 		c.fill();
 		c.restore();
 	}
@@ -52065,14 +52066,14 @@
 		A$1.figureIds = Object.keys(figs);
 	}
 	/** o.hat: wear the season's Santa hat, as the friends in the town do (only when MAX CHRISTMAS is on). */
-	MAX$17.drawFigure = function(ctx, who, o) {
+	MAX$18.drawFigure = function(ctx, who, o) {
 		const f = figs[who];
 		if (!f) return false;
 		ctx.save();
 		o = o || {};
 		try {
 			f(ctx, o);
-			const X = MAX$17.xmas, h = heads[who];
+			const X = MAX$18.xmas, h = heads[who];
 			if (o.hat && h && X && X.on) X.hatAt(ctx, who, {
 				x: h.x,
 				y: h.y,
@@ -52122,9 +52123,9 @@
 		c.fillStyle = P$4.red;
 		for (let y = y0, j = 0; y < y1; y += sz, j++) for (let x = x0 + j % 2 * sz, i = 0; x < x1; x += sz * 2, i++) c.fillRect(x, y, sz, sz);
 		c.globalAlpha = .28;
-		c.fillStyle = OUT$20;
+		c.fillStyle = OUT$21;
 		c.beginPath();
-		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$9);
+		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$10);
 		c.fill();
 		c.restore();
 	}
@@ -52159,13 +52160,13 @@
 		], P$4.plate, 0);
 		blob(c, 1, 0, 27, 26, P$4.face, 3);
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * TAU$9;
+			const a = i / 12 * TAU$10;
 			line$3(c, [
 				cos$12(a) * 29.5,
 				sin$16(a) * 29,
 				cos$12(a) * 33,
 				sin$16(a) * 32.5
-			], OUT$20, i % 3 ? 1.8 : 3);
+			], OUT$21, i % 3 ? 1.8 : 3);
 		}
 		shine(c, -24, -26, 9, 3.5, -.7, .8);
 		c.restore();
@@ -52174,7 +52175,7 @@
 	function boat(c, t) {
 		c.save();
 		c.rotate(-.12 + sin$16(t * 1.7) * .05);
-		curve(c, 9, -5, 19, -8, 13, 5, OUT$20, 7);
+		curve(c, 9, -5, 19, -8, 13, 5, OUT$21, 7);
 		curve(c, 9, -5, 19, -8, 13, 5, P$4.gold, 3);
 		path(c, [
 			[-20, -9],
@@ -52185,7 +52186,7 @@
 			[-8, 8],
 			[-14, 1]
 		]);
-		ink$3(c, P$4.gold, 3.5);
+		ink$4(c, P$4.gold, 3.5);
 		shadeIn(c, 2, P$4.goldS, .6);
 		soft(c, [
 			[-14, -8],
@@ -52221,7 +52222,7 @@
 			0,
 			1.6,
 			.6
-		], OUT$20, 1);
+		], OUT$21, 1);
 		c.restore();
 	}
 	/** An arm from the shoulder (sx,sy) through the elbow to the hand. Gloves to above the elbow; rolled sleeves in the apron look. */
@@ -52247,19 +52248,19 @@
 		c.translate(x, y);
 		c.scale(s * 1.12, 1.12);
 		if (eat > .05 || blink || stage === 0 && happy > .85 && f.t % 4 < .9) {
-			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$20, 2.8);
+			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$21, 2.8);
 			line$3(c, [
 				5,
 				1,
 				8.5,
 				-1.5
-			], OUT$20, 2.2);
+			], OUT$21, 2.2);
 			line$3(c, [
 				3,
 				-1.6,
 				5,
 				-4.2
-			], OUT$20, 1.6);
+			], OUT$21, 1.6);
 			c.restore();
 			return;
 		}
@@ -52273,12 +52274,12 @@
 			[3, 3.6],
 			[-3, 3.4]
 		]);
-		ink$3(c, "#fff", 0);
+		ink$4(c, "#fff", 0);
 		const look = stage === 1 ? 1.4 : 0, ir = stage === 2 ? 2.3 : 3.4;
 		c.save();
 		c.clip();
 		dot(c, look, 0, ir, P$4.iris);
-		dot(c, look, .5, ir * .5, OUT$20);
+		dot(c, look, .5, ir * .5, OUT$21);
 		dot(c, look - 1.2, -1.2, 1.1, "#fff");
 		if (lid > 0) {
 			c.fillStyle = P$4.skin;
@@ -52286,20 +52287,20 @@
 		}
 		c.restore();
 		const ly = -4.6 + 5 * lid;
-		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$20, 2.8);
+		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$21, 2.8);
 		line$3(c, [
 			6.4,
 			ly + 1.4 - lid,
 			9.5,
 			ly - 2.5
-		], OUT$20, 2.4);
+		], OUT$21, 2.4);
 		line$3(c, [
 			3.6,
 			ly,
 			5.6,
 			ly - 3.2
-		], OUT$20, 1.6);
-		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$20, 1.2);
+		], OUT$21, 1.6);
+		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$21, 1.2);
 		c.restore();
 	}
 	function brow$1(c, x, y, f, s) {
@@ -52337,7 +52338,7 @@
 				[3.5, h + 1],
 				[-3.5, h + 1]
 			]);
-			ink$3(c, "#8e2338", 2.2);
+			ink$4(c, "#8e2338", 2.2);
 			c.save();
 			c.clip();
 			c.fillStyle = "#fff";
@@ -52364,7 +52365,7 @@
 				[-5, 5 + j]
 			], "#8e2338", 2.4);
 			c.beginPath();
-			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$9);
+			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$10);
 			c.fillStyle = "#ff7288";
 			c.fill();
 			curve(c, -6, -1.2, 0, -3.8, 6, -1.2, P$4.lip, 2.4);
@@ -52401,7 +52402,7 @@
 		blob(c, x, y, r, r * .95, P$4.hair, 4);
 		c.save();
 		c.beginPath();
-		c.arc(x, y, r - 2, 0, TAU$9);
+		c.arc(x, y, r - 2, 0, TAU$10);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, x + r * .45, y + r * .5, r * .9, r * .8, P$4.hairD, 0);
@@ -52506,7 +52507,7 @@
 			];
 			c.save();
 			path(c, band);
-			ink$3(c, P$4.cream, 0);
+			ink$4(c, P$4.cream, 0);
 			c.clip();
 			for (let x = -30; x < 32; x += 7) poly$1(c, [
 				[x, -130],
@@ -52516,7 +52517,7 @@
 			], P$4.red, 0);
 			c.restore();
 			path(c, band);
-			ink$3(c, null, 3);
+			ink$4(c, null, 3);
 			for (const d of [-1, 1]) soft(c, [
 				[25, -120],
 				[30 + d * 4, -129 + d * 2],
@@ -52575,7 +52576,7 @@
 			[-35, -10],
 			[-24, -34]
 		]);
-		ink$3(c, null, 4);
+		ink$4(c, null, 4);
 		if (!apron) {
 			c.globalAlpha = .7;
 			soft(c, [
@@ -52601,7 +52602,7 @@
 				[0, -12],
 				[-22, -16]
 			]);
-			ink$3(c, P$4.apron, 3.2);
+			ink$4(c, P$4.apron, 3.2);
 			shadeIn(c, 6, "#e3c9d6", .6);
 			curve(c, -22, -16, 0, -9, 22, -16, "#ff9ab8", 3);
 			c.save();
@@ -52617,7 +52618,7 @@
 				[5, -5],
 				[6, -1]
 			]);
-			ink$3(c, P$4.heart, 2.2);
+			ink$4(c, P$4.heart, 2.2);
 			c.restore();
 		}
 		soft(c, [
@@ -52736,7 +52737,7 @@
 		blob(c, 0, -97, 22.5, 21.5, P$4.skin, 4);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$9);
+		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$10);
 		c.clip();
 		c.globalAlpha = .5;
 		blob(c, 14, -90, 14, 18, P$4.skinS, 0);
@@ -52750,7 +52751,7 @@
 		eye$1(c, 8.5, -96, f, 1, lid);
 		brow$1(c, -9, -105, f, -1);
 		brow$1(c, 9, -105, f, 1);
-		dot(c, -11.5, -85.5, 1, OUT$20);
+		dot(c, -11.5, -85.5, 1, OUT$21);
 		curve(c, 0, -93, 1.5, -89, -.5, -88.5, "#e0927a", 1.6);
 		lips(c, f, 0, -83);
 		for (const d of [-1, 1]) {
@@ -52830,7 +52831,7 @@
 			[16, -15],
 			[-16, -15]
 		]);
-		ink$3(c, P.skirt, 3.4);
+		ink$4(c, P.skirt, 3.4);
 		shadeIn(c, 4, P.clothS, .55);
 		for (const x of [
 			-8,
@@ -52846,7 +52847,7 @@
 		c.beginPath();
 		c.arc(-21, -38, 6, Math.PI * 1.05, Math.PI * 1.95);
 		c.lineWidth = 5.5;
-		c.strokeStyle = OUT$20;
+		c.strokeStyle = OUT$21;
 		c.stroke();
 		c.lineWidth = 2.4;
 		c.strokeStyle = P.bagS;
@@ -52857,7 +52858,7 @@
 			[-13, -22],
 			[-29, -22]
 		]);
-		ink$3(c, P.bag, 3);
+		ink$4(c, P.bag, 3);
 		shadeIn(c, -20, P.bagS, .5);
 		line$3(c, [
 			-28,
@@ -52876,7 +52877,7 @@
 			[-14, -38],
 			[-16, -46]
 		]);
-		ink$3(c, P.cloth, 3.6);
+		ink$4(c, P.cloth, 3.6);
 		shadeIn(c, 5, P.clothS, .55);
 		rr$5(c, -15, -42, 30, 5, 2, P.clothH, 2.4);
 		line$3(c, [
@@ -52897,7 +52898,7 @@
 		c.beginPath();
 		c.arc(0, -58, 1.8, Math.PI, 0);
 		c.lineWidth = 1.4;
-		c.strokeStyle = OUT$20;
+		c.strokeStyle = OUT$21;
 		c.stroke();
 		for (const d of [-1, 1]) {
 			limb(c, d * 13, -61, d * 18, -52, d * 14, -43, 5.5, P.cloth);
@@ -52917,24 +52918,24 @@
 			2,
 			13,
 			2
-		], OUT$20, 1.2);
+		], OUT$21, 1.2);
 		line$3(c, [
 			-13,
 			5.6,
 			13,
 			5.6
-		], OUT$20, 1.2);
+		], OUT$21, 1.2);
 		rr$5(c, -5.5, 0, 11, 7, 2, P.hairM, 1.6);
 		for (const x of [
 			-2.5,
 			0,
 			2.5
-		]) dot(c, x, 3.5, .6, OUT$20);
+		]) dot(c, x, 3.5, .6, OUT$21);
 		c.beginPath();
-		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$9);
-		ink$3(c, P.clothH, 2.6);
+		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$10);
+		ink$4(c, P.clothH, 2.6);
 		c.beginPath();
-		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$9);
+		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$10);
 		c.fillStyle = P.tin;
 		c.fill();
 		shine(c, -7, -6, 3, 1, -.1, .8);
@@ -52945,13 +52946,13 @@
 				-9 + r,
 				-12,
 				-11 - r
-			], OUT$20, 1.4);
+			], OUT$21, 1.4);
 			line$3(c, [
 				16,
 				-9 - r,
 				12,
 				-11 + r
-			], OUT$20, 1.4);
+			], OUT$21, 1.4);
 		}
 		c.restore();
 		for (const d of [-1, 1]) blob(c, d * 14, -40, 3.6, 3.6, P.skin, 2.4);
@@ -52969,20 +52970,20 @@
 			c.stroke();
 		}
 		shine(c, -4, -26, 3, 1.6, -.4, .5);
-		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$15(t * 20), 14, -36, OUT$20, 1.8);
+		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$15(t * 20), 14, -36, OUT$21, 1.8);
 		for (const d of [-1, 1]) {
 			blob(c, d * 16.5, 1, 2.6, 3.2, P.skin, 1.8);
 			dot(c, d * 16.5, 5, 1.5, "#fffaf0");
 			c.beginPath();
-			c.arc(d * 16.5, 5, 1.5, 0, TAU$9);
+			c.arc(d * 16.5, 5, 1.5, 0, TAU$10);
 			c.lineWidth = 1;
-			c.strokeStyle = OUT$20;
+			c.strokeStyle = OUT$21;
 			c.stroke();
 		}
 		blob(c, 0, 0, 17, 16.5, P.skin, 3.6);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$9);
+		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$10);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, 12, 6, 11, 16, P.skinS, 0);
@@ -53000,7 +53001,7 @@
 				[9, -8],
 				[0, -9]
 			]);
-			ink$3(c, P.hair, 3);
+			ink$4(c, P.hair, 3);
 			c.restore();
 			for (let i = 0; i < 3; i++) {
 				const k = i * 2.6;
@@ -53017,23 +53018,23 @@
 			-17.5,
 			0,
 			-9.5
-		], OUT$20, 1.6);
+		], OUT$21, 1.6);
 		const shut = f.eat > .05 || f.blink || stage === 0 && f.happy > .9 && t % 5 < 1.2, look = stage === 1 ? 1.4 * Math.sign(sin$15(t * .5) || 1) : 0;
 		for (const d of [-1, 1]) {
 			const x = d * 6.5, y = 1;
 			if (shut) {
-				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$20, 1.8);
+				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$21, 1.8);
 				continue;
 			}
 			const w = stage === 2 ? 4.3 : 3.6, h = stage === 2 ? 4.6 : 3.6;
 			blob(c, x, y, w, h, "#fffaf0", 1.6);
 			dot(c, x + look, 1.3, stage === 2 ? 1.5 : 2.4, P.iris);
-			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$20);
+			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$21);
 			dot(c, x + look - .8, .19999999999999996, .7, "#fff");
 			if (stage < 2) {
 				c.save();
 				c.beginPath();
-				c.ellipse(x, y, w, h, 0, 0, TAU$9);
+				c.ellipse(x, y, w, h, 0, 0, TAU$10);
 				c.clip();
 				c.fillStyle = P.skinS;
 				c.fillRect(x - 5, -4, 10, 3.2);
@@ -53043,7 +53044,7 @@
 					-.6000000000000001,
 					x + 3.8,
 					-.6000000000000001
-				], OUT$20, 1.6);
+				], OUT$21, 1.6);
 			}
 			line$3(c, [
 				x - 3,
@@ -53068,8 +53069,8 @@
 		if (stage === 2) {
 			c.globalAlpha = .18;
 			c.beginPath();
-			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$9);
-			c.fillStyle = OUT$20;
+			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$10);
+			c.fillStyle = OUT$21;
 			c.fill();
 			c.globalAlpha = 1;
 		}
@@ -53801,7 +53802,7 @@
 		.72,
 		1
 	];
-	var TOP = [
+	var TOP$1 = [
 		0,
 		.62,
 		1.04,
@@ -53816,7 +53817,7 @@
 	function mouth(s, o = {}) {
 		const { v, p, t } = s, w = (o.w || 40) * v.mw, oo = v.mo * 44, c = v.mc * 14, sk = v.ms * 15, lp = v.lp, pf = (u) => pow(max$11(0, 1 - pow(abs$10(u), v.mq)), 1 / min$12(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * max$11(0, u) * abs$10(u) + v.wob * sin$14(u * 8 + t * 17) * 5, tp = (u) => cy(u) - oo * .32 * pf(u), bt = (u) => cy(u) + oo * .8 * pf(u);
 		push(v.mx + v.turn * 15, (o.y || 101) + v.my + v.jaw * 22 + v.nod * 9, v.mr, 1);
-		const ut = 13.5 * lp, lt = 20 * lp, bot = UM.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow(1 - u * u, .5)]), top = UM.map((u, i) => [u * (w + 4), tp(u) - ut * TOP[i]]);
+		const ut = 13.5 * lp, lt = 20 * lp, bot = UM.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow(1 - u * u, .5)]), top = UM.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$1[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...bot], p.lip, 3.4, 5);
 		loop([
@@ -53825,7 +53826,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP[i + 1] * .2]),
+			...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$1[i + 1] * .2]),
 			[
 				w,
 				tp(1) + 1,
@@ -88407,9 +88408,9 @@
 		};
 	}
 	// src/ui/overworld/art.js
-	var K$16 = window.MAX.ui.kit, { TAU: TAU$8, OUT: OUT$19, C: C$11, txt: txt$9, rr: rr$4, at: at$10, star: star$3, icon: icon$3, cached: cached$1, reduced: reduced$9 } = K$16;
+	var K$17 = window.MAX.ui.kit, { TAU: TAU$9, OUT: OUT$20, C: C$11, txt: txt$10, rr: rr$4, at: at$10, star: star$4, icon: icon$3, cached: cached$1, reduced: reduced$10 } = K$17;
 	var BASE = 470;
-	var ink$2 = (c, fill, lw = 5) => {
+	var ink$3 = (c, fill, lw = 5) => {
 		c.lineJoin = "round";
 		c.lineCap = "round";
 		if (fill) {
@@ -88417,7 +88418,7 @@
 			c.fill();
 		}
 		c.lineWidth = lw;
-		c.strokeStyle = OUT$19;
+		c.strokeStyle = OUT$20;
 		c.stroke();
 	};
 	var poly = (c, pts) => {
@@ -88428,8 +88429,8 @@
 	var box$2 = (c, x, y, w, h, r, fill, lw = 5) => rr$4(c, x, y, w, h, r, fill, lw);
 	var circle = (c, x, y, r, fill, lw = 5) => {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$8);
-		ink$2(c, fill, lw);
+		c.arc(x, y, r, 0, TAU$9);
+		ink$3(c, fill, lw);
 	};
 	/** Sky, hills, pavement, street and the park: one picture. */
 	function ground(c) {
@@ -88442,11 +88443,11 @@
 			g.fillRect(0, 0, 1600, 470);
 			g.fillStyle = "rgba(255,255,255,.35)";
 			g.beginPath();
-			g.arc(1290, 250, 120, 0, TAU$8);
+			g.arc(1290, 250, 120, 0, TAU$9);
 			g.fill();
 			g.fillStyle = "#fff3c4";
 			g.beginPath();
-			g.arc(1290, 250, 84, 0, TAU$8);
+			g.arc(1290, 250, 84, 0, TAU$9);
 			g.fill();
 			const hills = (col, y0, amp, f, ph) => {
 				g.beginPath();
@@ -88508,12 +88509,12 @@
 				][i % 4];
 				for (let p = 0; p < 5; p++) {
 					g.beginPath();
-					g.arc(x + Math.cos(p * TAU$8 / 5) * 6, y + Math.sin(p * TAU$8 / 5) * 6, 5, 0, TAU$8);
+					g.arc(x + Math.cos(p * TAU$9 / 5) * 6, y + Math.sin(p * TAU$9 / 5) * 6, 5, 0, TAU$9);
 					g.fill();
 				}
 				g.fillStyle = "#ff8a1f";
 				g.beginPath();
-				g.arc(x, y, 4, 0, TAU$8);
+				g.arc(x, y, 4, 0, TAU$9);
 				g.fill();
 			}
 		});
@@ -88523,9 +88524,9 @@
 		for (let i = 0; i < 4; i++) at$10(c, (i * 430 + t * (10 + i * 3)) % 1900 - 150, 190 + i % 2 * 70 + i * 6, 0, .8 + i % 3 * .15, () => cached$1(c, "ow/cloud", 200, 90, (g) => {
 			g.translate(100, 60);
 			g.beginPath();
-			g.arc(-40, 0, 30, 0, TAU$8);
-			g.arc(0, -16, 40, 0, TAU$8);
-			g.arc(44, 0, 28, 0, TAU$8);
+			g.arc(-40, 0, 30, 0, TAU$9);
+			g.arc(0, -16, 40, 0, TAU$9);
+			g.arc(44, 0, 28, 0, TAU$9);
 			g.rect(-40, 0, 84, 28);
 			g.fillStyle = "rgba(255,255,255,.85)";
 			g.fill();
@@ -88540,7 +88541,7 @@
 			c.lineTo(30, 0);
 			c.closePath();
 		} else c.rect(-30, -84, 60, 84);
-		ink$2(c, col, 5);
+		ink$3(c, col, 5);
 		box$2(c, -20, arch ? -70 : -74, 40, 30, 6, "#bdf0ff", 3.5);
 		circle(c, 20, -36, 4, C$11.yellow, 2.5);
 	}
@@ -88568,11 +88569,11 @@
 			c.lineTo(-40, -205);
 			c.moveTo(40, -180);
 			c.lineTo(40, -205);
-			ink$2(c, null, 6);
+			ink$3(c, null, 6);
 			c.beginPath();
-			c.ellipse(0, -232, 92, 36, 0, 0, TAU$8);
-			ink$2(c, "#2fd6ff", 6);
-			txt$9(c, "EAT", 0, -230, 46, {
+			c.ellipse(0, -232, 92, 36, 0, 0, TAU$9);
+			ink$3(c, "#2fd6ff", 6);
+			txt$10(c, "EAT", 0, -230, 46, {
 				fill: C$11.yellow,
 				lw: 9
 			});
@@ -88585,17 +88586,17 @@
 				[0, -276],
 				[132, -232]
 			]);
-			ink$2(c, "#3b1a8c", 5);
+			ink$3(c, "#3b1a8c", 5);
 			for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box$2(c, -88 + q * 64, -212 + r * 54, 48, 38, 8, (r + q) % 2 ? "#ffd42e" : "#ff8fd0", 4);
 			c.beginPath();
 			c.moveTo(-118, -100);
 			c.quadraticCurveTo(0, -82, 118, -100);
-			ink$2(c, null, 4);
+			ink$3(c, null, 4);
 			for (let i = 0; i < 5; i++) {
 				const x = -96 + i * 48, y = -92 + Math.abs(i - 2) * -3;
 				c.beginPath();
-				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$8);
-				ink$2(c, "#ff3b3b", 4);
+				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$9);
+				ink$3(c, "#ff3b3b", 4);
 				c.fillStyle = "#ffd42e";
 				c.fillRect(x - 6, y - 6, 12, 5);
 			}
@@ -88612,7 +88613,7 @@
 			c.quadraticCurveTo(132, -150, 132, -130);
 			c.lineTo(132, 0);
 			c.closePath();
-			ink$2(c, "#f2601a");
+			ink$3(c, "#f2601a");
 			for (const x of [-100, 64]) {
 				c.beginPath();
 				c.moveTo(x, -84);
@@ -88620,12 +88621,12 @@
 				c.arc(x + 18, -112, 18, Math.PI, 0);
 				c.lineTo(x + 36, -84);
 				c.closePath();
-				ink$2(c, "#4a1c5c", 4);
+				ink$3(c, "#4a1c5c", 4);
 			}
 			c.beginPath();
 			c.moveTo(-132, -148);
 			c.quadraticCurveTo(0, -120, 132, -148);
-			ink$2(c, null, 3);
+			ink$3(c, null, 3);
 			[
 				"#ff2f7e",
 				"#ffd42e",
@@ -88642,19 +88643,19 @@
 					[x, y + 16],
 					[x - 15, y + 22]
 				]);
-				ink$2(c, col, 3);
+				ink$3(c, col, 3);
 			});
 			c.save();
 			c.translate(150, 0);
 			c.beginPath();
 			c.roundRect(-14, -96, 28, 96, 14);
-			ink$2(c, "#4fb52f", 4);
+			ink$3(c, "#4fb52f", 4);
 			c.beginPath();
 			c.roundRect(-36, -70, 16, 40, 8);
-			ink$2(c, "#4fb52f", 4);
+			ink$3(c, "#4fb52f", 4);
 			c.beginPath();
 			c.roundRect(20, -84, 16, 36, 8);
-			ink$2(c, "#4fb52f", 4);
+			ink$3(c, "#4fb52f", 4);
 			c.restore();
 			door(c, "#8a3a1a", true);
 		},
@@ -88665,21 +88666,21 @@
 				[40, -262],
 				[160, 0]
 			]);
-			ink$2(c, "#8a3a4c");
+			ink$3(c, "#8a3a4c");
 			c.beginPath();
 			c.moveTo(-40, -262);
 			c.quadraticCurveTo(-30, -230, -12, -246);
 			c.quadraticCurveTo(0, -220, 14, -244);
 			c.quadraticCurveTo(30, -226, 40, -262);
 			c.closePath();
-			ink$2(c, "#ff6a2e", 4);
+			ink$3(c, "#ff6a2e", 4);
 			box$2(c, -104, -128, 208, 128, 10, "#fff6e0");
 			poly(c, [
 				[-124, -124],
 				[0, -184],
 				[124, -124]
 			]);
-			ink$2(c, "#d8434f");
+			ink$3(c, "#d8434f");
 			for (const x of [-78, 38]) {
 				box$2(c, x, -106, 40, 40, 6, "#9fe6ff", 4);
 				c.beginPath();
@@ -88687,7 +88688,7 @@
 				c.lineTo(x + 20, -66);
 				c.moveTo(x, -86);
 				c.lineTo(x + 40, -86);
-				ink$2(c, null, 3);
+				ink$3(c, null, 3);
 			}
 			c.strokeStyle = "#4fb52f";
 			c.lineWidth = 6;
@@ -88698,7 +88699,7 @@
 			c.fillStyle = "#6dd14c";
 			for (let i = 0; i < 6; i++) {
 				c.beginPath();
-				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$8);
+				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$9);
 				c.fill();
 			}
 			door(c, "#4fb52f", true);
@@ -88711,14 +88712,14 @@
 				[-110, -26],
 				[-62, -110]
 			]);
-			ink$2(c, "#ff3b3b");
+			ink$3(c, "#ff3b3b");
 			poly(c, [
 				[62, -40],
 				[110, -10],
 				[110, -26],
 				[62, -110]
 			]);
-			ink$2(c, "#ff3b3b");
+			ink$3(c, "#ff3b3b");
 			c.beginPath();
 			c.moveTo(-64, -26);
 			c.lineTo(-64, -190);
@@ -88726,7 +88727,7 @@
 			c.quadraticCurveTo(60, -258, 64, -190);
 			c.lineTo(64, -26);
 			c.closePath();
-			ink$2(c, "#f4f4ff");
+			ink$3(c, "#f4f4ff");
 			c.save();
 			c.beginPath();
 			c.moveTo(-64, -190);
@@ -88739,11 +88740,11 @@
 			c.beginPath();
 			c.moveTo(-64, -190);
 			c.lineTo(64, -190);
-			ink$2(c, null, 5);
+			ink$3(c, null, 5);
 			circle(c, 0, -146, 30, "#9fe6ff", 6);
 			c.fillStyle = "rgba(255,255,255,.7)";
 			c.beginPath();
-			c.arc(-9, -155, 9, 0, TAU$8);
+			c.arc(-9, -155, 9, 0, TAU$9);
 			c.fill();
 			c.translate(0, -26);
 			door(c, "#3a54cf");
@@ -88751,7 +88752,7 @@
 	];
 	var LIVE = [
 		(c, t) => {
-			if (Math.sin(t * 7) > -.85) txt$9(c, "EAT", 0, -230, 46, {
+			if (Math.sin(t * 7) > -.85) txt$10(c, "EAT", 0, -230, 46, {
 				fill: C$11.yellow,
 				lw: 9
 			});
@@ -88779,7 +88780,7 @@
 				c.moveTo(0, -46);
 				c.bezierCurveTo(24, -20, 26, 0, 0, 6);
 				c.bezierCurveTo(-26, 0, -22, -24, 0, -46);
-				ink$2(c, "#ff3b3b", 4);
+				ink$3(c, "#ff3b3b", 4);
 				c.beginPath();
 				c.moveTo(0, -20);
 				c.bezierCurveTo(12, -6, 10, 4, 0, 4);
@@ -88793,7 +88794,7 @@
 				const q = (t * .35 + i / 4) % 1, r = 12 + q * 34;
 				c.globalAlpha = .75 * (1 - q);
 				c.beginPath();
-				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$8);
+				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$9);
 				c.fillStyle = "#e9dcef";
 				c.fill();
 			}
@@ -88827,12 +88828,12 @@
 				}
 			});
 			c.translate(160, 310);
-			if (open && !reduced$9()) LIVE[w](c, t);
+			if (open && !reduced$10()) LIVE[w](c, t);
 			if (!open) icon$3(c, "lock", 0, -120, 74);
 			at$10(c, -128, -150, -.08, 1, () => {
 				circle(c, 0, 0, 24, open ? C$11.yellow : "#b9a9c4", 5);
-				txt$9(c, w + 1, 0, 1, 30, {
-					fill: OUT$19,
+				txt$10(c, w + 1, 0, 1, 30, {
+					fill: OUT$20,
 					lw: 0
 				});
 			});
@@ -88840,38 +88841,38 @@
 	}
 	/** A plate on the pavement (shifts 1 and 2) or the doormat (the boss). o: { open, next, on, stars, crown, t } */
 	function stop$1(c, p, o) {
-		const boss = p.s === 2, bob = o.next && !reduced$9() ? Math.sin(o.t * 5) * .06 : 0;
+		const boss = p.s === 2, bob = o.next && !reduced$10() ? Math.sin(o.t * 5) * .06 : 0;
 		at$10(c, p.x, p.y, 0, 1 + bob + (o.on ? .1 : 0), () => {
 			if (o.next) {
 				c.beginPath();
-				c.ellipse(0, 0, 58, 26, 0, 0, TAU$8);
+				c.ellipse(0, 0, 58, 26, 0, 0, TAU$9);
 				c.fillStyle = "rgba(255,212,46,.55)";
 				c.fill();
 			}
 			if (boss) {
 				c.beginPath();
 				c.roundRect(-46, -12, 92, 26, 10);
-				ink$2(c, o.open ? o.on ? C$11.yellow : "#d8434f" : "#8d7b99", 4);
+				ink$3(c, o.open ? o.on ? C$11.yellow : "#d8434f" : "#8d7b99", 4);
 				if (o.open) icon$3(c, "skull", 0, 1, 30);
 			} else {
 				c.beginPath();
-				c.ellipse(0, 4, 44, 20, 0, 0, TAU$8);
+				c.ellipse(0, 4, 44, 20, 0, 0, TAU$9);
 				c.fillStyle = "rgba(43,16,48,.3)";
 				c.fill();
 				c.beginPath();
-				c.ellipse(0, 0, 42, 19, 0, 0, TAU$8);
-				ink$2(c, o.open ? o.on ? C$11.yellow : "#fff" : "#b9a9c4", 4);
+				c.ellipse(0, 0, 42, 19, 0, 0, TAU$9);
+				ink$3(c, o.open ? o.on ? C$11.yellow : "#fff" : "#b9a9c4", 4);
 				c.beginPath();
-				c.ellipse(0, 0, 27, 11, 0, 0, TAU$8);
+				c.ellipse(0, 0, 27, 11, 0, 0, TAU$9);
 				c.lineWidth = 2.5;
 				c.strokeStyle = "rgba(43,16,48,.35)";
 				c.stroke();
-				if (o.open) txt$9(c, p.s + 1, 0, -1, 24, {
-					fill: o.on ? OUT$19 : C$11.pink,
+				if (o.open) txt$10(c, p.s + 1, 0, -1, 24, {
+					fill: o.on ? OUT$20 : C$11.pink,
 					lw: 0
 				});
 			}
-			if (o.open) for (let q = 0; q < 3; q++) star$3(c, (q - 1) * 19 + (boss ? 0 : 0), boss ? 30 : 32, 8, q < o.stars ? C$11.yellow : "rgba(43,16,48,.4)", 3);
+			if (o.open) for (let q = 0; q < 3; q++) star$4(c, (q - 1) * 19 + (boss ? 0 : 0), boss ? 30 : 32, 8, q < o.stars ? C$11.yellow : "rgba(43,16,48,.4)", 3);
 			if (o.crown) icon$3(c, "crown", 34, -18, 30);
 		});
 	}
@@ -88879,7 +88880,7 @@
 	function signpost(c, x, y, label, right, t, lit) {
 		at$10(c, x, y, 0, 1, () => {
 			box$2(c, -6, -96, 12, 96, 4, "#a0684a", 4);
-			at$10(c, 0, -76 + (reduced$9() ? 0 : Math.sin(t * 3) * 2), right ? .04 : -.04, lit ? 1.08 : 1, () => {
+			at$10(c, 0, -76 + (reduced$10() ? 0 : Math.sin(t * 3) * 2), right ? .04 : -.04, lit ? 1.08 : 1, () => {
 				const w = 150, d = right ? 1 : -1;
 				poly(c, [
 					[-75 * d, -24],
@@ -88888,9 +88889,9 @@
 					[w / 2 * d, 24],
 					[-75 * d, 24]
 				]);
-				ink$2(c, lit ? C$11.yellow : "#f7d39a", 5);
-				txt$9(c, label, 6 * d, 1, 26, {
-					fill: OUT$19,
+				ink$3(c, lit ? C$11.yellow : "#f7d39a", 5);
+				txt$10(c, label, 6 * d, 1, 26, {
+					fill: OUT$20,
 					lw: 0,
 					max: 136
 				});
@@ -88899,13 +88900,13 @@
 	}
 	/** A bubble with a tail pointing down at (x, y). Returns nothing; size in px. */
 	function bubble$3(c, s, x, y, size, o = {}) {
-		const w = Math.min(o.max || 420, K$16.measure(c, s, "bold " + size + "px " + K$16.BODY) + 34), h = size + 22;
+		const w = Math.min(o.max || 420, K$17.measure(c, s, "bold " + size + "px " + K$17.BODY) + 34), h = size + 22;
 		at$10(c, x, y - h / 2 - 16, 0, o.k == null ? 1 : Math.max(.01, o.k), () => {
 			c.beginPath();
 			c.moveTo(-10, h / 2 - 2);
 			c.lineTo(0, h / 2 + 14);
 			c.lineTo(10, h / 2 - 2);
-			ink$2(c, o.fill || "#fff", 5);
+			ink$3(c, o.fill || "#fff", 5);
 			box$2(c, -w / 2, -h / 2, w, h, h / 2, o.fill || "#fff", 5);
 			c.beginPath();
 			c.moveTo(-9, h / 2 - 3);
@@ -88913,16 +88914,16 @@
 			c.lineTo(9, h / 2 - 3);
 			c.fillStyle = o.fill || "#fff";
 			c.fill();
-			txt$9(c, s, 0, 1, size, {
+			txt$10(c, s, 0, 1, size, {
 				body: true,
-				fill: o.ink || OUT$19,
+				fill: o.ink || OUT$20,
 				max: w - 24
 			});
 		});
 	}
 	/** The big bouncing help arrow over a spot. */
 	function helpArrow(c, x, y, t, label) {
-		at$10(c, x, y + (reduced$9() ? 0 : Math.abs(Math.sin(t * 4)) * -16), 0, 1, () => {
+		at$10(c, x, y + (reduced$10() ? 0 : Math.abs(Math.sin(t * 4)) * -16), 0, 1, () => {
 			poly(c, [
 				[-18, -56],
 				[18, -56],
@@ -88932,40 +88933,40 @@
 				[-34, -26],
 				[-18, -26]
 			]);
-			ink$2(c, C$11.yellow, 5);
-			if (label) txt$9(c, label, 0, -80, 26, {
+			ink$3(c, C$11.yellow, 5);
+			if (label) txt$10(c, label, 0, -80, 26, {
 				fill: "#fff",
 				lw: 7
 			});
 		});
 	}
 	// src/ui/overworld/street.js
-	var MAX$15 = window.MAX, ui$11 = MAX$15.ui, K$15 = ui$11.kit, { BACK: BACK$5, C: C$10, OUT: OUT$18, WORLDS: WORLDS$3, TAU: TAU$7, txt: txt$8, rr: rr$3, panel: panel$3, at: at$9, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$8 } = K$15;
-	var P$3 = MAX$15.progress;
-	var recipesOf = (wid) => Object.values(MAX$15.RECIPES || {}).filter((r) => r.world === wid);
-	var bossName = (w) => (MAX$15.FLAVOR && MAX$15.FLAVOR.bosses && MAX$15.FLAVOR.bosses[WORLDS$3[w].id] || {}).name || "???";
+	var MAX$16 = window.MAX, ui$11 = MAX$16.ui, K$16 = ui$11.kit, { BACK: BACK$5, C: C$10, OUT: OUT$19, WORLDS: WORLDS$3, TAU: TAU$8, txt: txt$9, rr: rr$3, panel: panel$3, at: at$9, star: star$3, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$9 } = K$16;
+	var P$3 = MAX$16.progress;
+	var recipesOf = (wid) => Object.values(MAX$16.RECIPES || {}).filter((r) => r.world === wid);
+	var bossName = (w) => (MAX$16.FLAVOR && MAX$16.FLAVOR.bosses && MAX$16.FLAVOR.bosses[WORLDS$3[w].id] || {}).name || "???";
 	var S$1 = null;
 	/** Who walks the street: the chefs the players picked (MAX-085), else Max and his partner. */
-	var chef = (i) => MAX$15.chefPick ? MAX$15.chefPick.ids()[i] : i;
+	var chef = (i) => MAX$16.chefPick ? MAX$16.chefPick.ids()[i] : i;
 	function drawMax(c, t) {
 		const auto = !!S$1.me.auto, k = S$1.hop ? S$1.hop.t / .3 : 0, lean = auto ? Math.sign(S$1.me.vx) * .18 : 0, jump = S$1.hop ? Math.sin(Math.min(1, k) * Math.PI) * 60 : 0, sq = S$1.hop ? 1 + Math.sin(k * Math.PI * 2) * .12 : 1;
 		for (const p of S$1.puffs) {
 			c.globalAlpha = .6 * (1 - p.t / .5);
 			c.beginPath();
-			c.arc(p.x, p.y - p.t * 20, p.r * (1 + p.t * 2), 0, TAU$7);
+			c.arc(p.x, p.y - p.t * 20, p.r * (1 + p.t * 2), 0, TAU$8);
 			c.fillStyle = "#fff6e0";
 			c.fill();
 		}
 		c.globalAlpha = 1;
 		at$9(c, S$1.me.x, S$1.me.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU$7);
+			c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU$8);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			c.translate(0, -jump);
 			c.rotate(lean + (S$1.nope ? Math.sin(S$1.nope * 40) * .12 : 0));
 			c.scale(.86 / sq, .86 * sq);
-			if (auto && !reduced$8()) {
+			if (auto && !reduced$9()) {
 				c.strokeStyle = "rgba(255,255,255,.8)";
 				c.lineWidth = 5;
 				c.lineCap = "round";
@@ -88977,7 +88978,7 @@
 					c.stroke();
 				}
 			}
-			MAX$15.drawChef(c, chef(0), {
+			MAX$16.drawChef(c, chef(0), {
 				t,
 				id: chef(0),
 				dir: S$1.me.dir,
@@ -89000,32 +89001,32 @@
 		c.moveTo(-6, 4);
 		c.lineTo(-30, 16);
 		c.lineWidth = 9;
-		c.strokeStyle = OUT$18;
+		c.strokeStyle = OUT$19;
 		c.lineCap = "round";
 		c.stroke();
 		c.lineWidth = 5;
 		c.strokeStyle = "#8a5a3a";
 		c.stroke();
 		c.beginPath();
-		c.ellipse(14, 0, 26, 9, 0, 0, TAU$7);
+		c.ellipse(14, 0, 26, 9, 0, 0, TAU$8);
 		c.fillStyle = "#4a4a5a";
 		c.fill();
 		c.lineWidth = 4;
-		c.strokeStyle = OUT$18;
+		c.strokeStyle = OUT$19;
 		c.stroke();
 		c.restore();
 		c.save();
 		c.translate(40, y);
 		c.scale(1, Math.cos(spin) * .9 + .1 * Math.sign(Math.cos(spin) || 1));
 		c.beginPath();
-		c.ellipse(0, 0, 26, 9, 0, 0, TAU$7);
+		c.ellipse(0, 0, 26, 9, 0, 0, TAU$8);
 		c.fillStyle = "#f2b75b";
 		c.fill();
 		c.lineWidth = 4;
-		c.strokeStyle = OUT$18;
+		c.strokeStyle = OUT$19;
 		c.stroke();
 		c.restore();
-		if (n % 4 === 3 && k > .4 && k < .6) txt$8(c, "HIGHER!", 40, y - 40, 26, {
+		if (n % 4 === 3 && k > .4 && k < .6) txt$9(c, "HIGHER!", 40, y - 40, 26, {
 			fill: C$10.yellow,
 			lw: 7
 		});
@@ -89033,11 +89034,11 @@
 	function drawBuddy(c, t) {
 		at$9(c, S$1.buddy.x, S$1.buddy.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 24, 10, 0, 0, TAU$7);
+			c.ellipse(0, 0, 24, 10, 0, 0, TAU$8);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			c.scale(.8, .8);
-			MAX$15.drawChef(c, chef(1), {
+			MAX$16.drawChef(c, chef(1), {
 				t: t + 1,
 				id: chef(1),
 				dir: S$1.buddy.dir,
@@ -89057,10 +89058,10 @@
 	/** A friend from the waist up, small, drawn once per mood and outfit (a full portrait costs milliseconds). */
 	function bust(c, who, mood, look) {
 		c.translate(-120, -220);
-		K$15.cached(c, "ow/p/" + who + "/" + mood + "/" + (look || ""), 240, 230, (g) => {
+		K$16.cached(c, "ow/p/" + who + "/" + mood + "/" + (look || ""), 240, 230, (g) => {
 			g.translate(120, 220);
 			g.scale(.2, .2);
-			MAX$15.vn.person(g, who, {
+			MAX$16.vn.person(g, who, {
 				t: 2,
 				mood,
 				talk: 0,
@@ -89076,7 +89077,7 @@
 		c.fillStyle = "#d99a5b";
 		c.fill();
 		c.lineWidth = 5;
-		c.strokeStyle = OUT$18;
+		c.strokeStyle = OUT$19;
 		c.lineJoin = "round";
 		c.stroke();
 		c.beginPath();
@@ -89087,22 +89088,22 @@
 		rr$3(c, -22, -36, 44, 12, 4, "#fff6e0", 2.5);
 		c.fillStyle = C$10.pink;
 		c.beginPath();
-		c.arc(-12, -30, 4, 0, TAU$7);
-		c.arc(0, -30, 4, 0, TAU$7);
-		c.arc(12, -30, 4, 0, TAU$7);
+		c.arc(-12, -30, 4, 0, TAU$8);
+		c.arc(0, -30, 4, 0, TAU$8);
+		c.arc(12, -30, 4, 0, TAU$8);
 		c.fill();
 	}
 	function drawStroller(c, p, t) {
 		at$9(c, p.x, p.y, 0, .72, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 34, 12, 0, 0, TAU$7);
+			c.ellipse(0, 0, 34, 12, 0, 0, TAU$8);
 			c.fillStyle = "rgba(30,8,36,.28)";
 			c.fill();
-			const bounce = p.stop > 0 || reduced$8() ? 0 : -Math.abs(Math.sin(p.walk)) * 8;
+			const bounce = p.stop > 0 || reduced$9() ? 0 : -Math.abs(Math.sin(p.walk)) * 8;
 			c.translate(0, bounce);
-			c.rotate(p.stop > 0 || reduced$8() ? 0 : Math.sin(p.walk) * .06);
+			c.rotate(p.stop > 0 || reduced$9() ? 0 : Math.sin(p.walk) * .06);
 			if (p.dir < 0) c.scale(-1, 1);
-			MAX$15.drawCustomer(c, p.kind, {
+			MAX$16.drawCustomer(c, p.kind, {
 				t: t + p.x,
 				mood: 1,
 				eat: 0,
@@ -89118,28 +89119,28 @@
 		if (p.stroller) return drawStroller(c, p, t);
 		at$9(c, p.x, p.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 40, 14, 0, 0, TAU$7);
+			c.ellipse(0, 0, 40, 14, 0, 0, TAU$8);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
-			const bob = reduced$8() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * -6;
+			const bob = reduced$9() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * -6;
 			if (p.shade) crate(c, () => {
 				c.fillStyle = "#2b1030";
 				c.beginPath();
-				c.ellipse(0, -44, 30, 16, 0, 0, TAU$7);
+				c.ellipse(0, -44, 30, 16, 0, 0, TAU$8);
 				c.fill();
 				const blink = Math.sin(t * 2.3) > .95 ? .15 : 1;
 				for (const x of [-11, 11]) {
 					c.beginPath();
-					c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU$7);
+					c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU$8);
 					c.fillStyle = "#fff";
 					c.fill();
 				}
 			});
 			else {
-				const talk = p.said != null && p.said < 1.4 && !reduced$8() ? Math.abs(Math.sin(t * 18)) * .05 : 0;
-				if (MAX$15.art.figure && MAX$15.art.figure[p.who]) at$9(c, 0, 0, 0, FIG_K, () => {
+				const talk = p.said != null && p.said < 1.4 && !reduced$9() ? Math.abs(Math.sin(t * 18)) * .05 : 0;
+				if (MAX$16.art.figure && MAX$16.art.figure[p.who]) at$9(c, 0, 0, 0, FIG_K, () => {
 					c.scale(1 - talk, 1 + talk);
-					MAX$15.drawFigure(c, p.who, {
+					MAX$16.drawFigure(c, p.who, {
 						t: t + p.x,
 						mood: figMood(p.mood),
 						look: p.look,
@@ -89152,17 +89153,17 @@
 				}));
 			}
 			if (p.badge) {
-				const k = reduced$8() ? 1 : 1 + Math.sin(t * 6) * .1;
+				const k = reduced$9() ? 1 : 1 + Math.sin(t * 6) * .1;
 				at$9(c, 40, p.shade ? -80 : -150, 0, k, () => {
 					c.beginPath();
-					c.arc(0, 0, 18, 0, TAU$7);
+					c.arc(0, 0, 18, 0, TAU$8);
 					c.fillStyle = p.badgeCol || C$10.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$18;
+					c.strokeStyle = OUT$19;
 					c.stroke();
-					txt$8(c, p.badge, 0, 1, 24, {
-						fill: OUT$18,
+					txt$9(c, p.badge, 0, 1, 24, {
+						fill: OUT$19,
 						lw: 0
 					});
 				});
@@ -89184,19 +89185,19 @@
 				r: 22,
 				drop: 5
 			});
-			txt$8(c, name, 52, 840, 24, {
+			txt$9(c, name, 52, 840, 24, {
 				align: "left",
 				max: 340,
 				fill: C$10.yellow
 			});
-			txt$8(c, note, 52, 868, 17, {
+			txt$9(c, note, 52, 868, 17, {
 				align: "left",
 				body: true,
 				max: 340
 			});
 			rs.slice(0, 6).forEach((r, i) => {
 				const x = 428 + i * 58;
-				if (MAX$15.save.get("cook")[r.id]) dish$1(c, r.id, x, 853, 44);
+				if (MAX$16.save.get("cook")[r.id]) dish$1(c, r.id, x, 853, 44);
 				else shadow$1(c, r.id, x, 853, 42);
 			});
 			return;
@@ -89205,19 +89206,19 @@
 			r: 26,
 			drop: 7
 		});
-		txt$8(c, name, 60, 806, 30, {
+		txt$9(c, name, 60, 806, 30, {
 			align: "left",
 			max: 470,
 			fill: C$10.yellow
 		});
-		txt$8(c, note, 760, 806, 22, {
+		txt$9(c, note, 760, 806, 22, {
 			align: "right",
 			body: true,
 			max: 220
 		});
 		rs.slice(0, 6).forEach((r, i) => {
 			const x = 92 + i * 116;
-			if (MAX$15.save.get("cook")[r.id]) dish$1(c, r.id, x, 852, 64);
+			if (MAX$16.save.get("cook")[r.id]) dish$1(c, r.id, x, 852, 64);
 			else shadow$1(c, r.id, x, 852);
 		});
 	}
@@ -89226,22 +89227,22 @@
 		c.globalAlpha *= .35;
 		dish$1(c, id, x, y, z);
 		c.restore();
-		txt$8(c, "?", x, y, z * .4);
+		txt$9(c, "?", x, y, z * .4);
 	}
 	/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 	function prompt$1(c, model, t, x, y) {
 		S$1 = model;
 		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
-		at$9(c, clamp$7(x, 130, 1300), y + (reduced$8() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
+		at$9(c, clamp$7(x, 130, 1300), y + (reduced$9() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
 			if (S$1.me.auto && S$1.me.auto.why) {
-				txt$8(c, "ENTER: skip", 0, 0, 22, {
+				txt$9(c, "ENTER: skip", 0, 0, 22, {
 					fill: "#fff",
 					lw: 6
 				});
 				return;
 			}
-			const w = K$15.keycap(c, "ENTER", -70, 0, 40);
-			txt$8(c, s, -70 + w / 2 + 10, 0, 26, {
+			const w = K$16.keycap(c, "ENTER", -70, 0, 40);
+			txt$9(c, s, -70 + w / 2 + 10, 0, 26, {
 				align: "left",
 				fill: here || !p ? C$10.yellow : "#fff",
 				lw: 7,
@@ -89255,11 +89256,11 @@
 		S$1 = model;
 		const t = ui$11.t;
 		ui$11.data;
-		const n = S$1.next(), focusId = K$15.focus();
+		const n = S$1.next(), focusId = K$16.focus();
 		ground(c);
-		clouds(c, reduced$8() ? 0 : t);
+		clouds(c, reduced$9() ? 0 : t);
 		hit$2("ground", 0, 440, 1600, 320, { fn: () => {
-			const m = K$15.mouse();
+			const m = K$16.mouse();
 			S$1.go({
 				x: clamp$7(m.x, BOX.x0, BOX.x1),
 				y: clamp$7(m.y, BOX.y0, BOX.y1)
@@ -89302,61 +89303,61 @@
 			if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, "");
 			else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P$3.total() < 45 && n.s < 2 ? "NEXT" : "");
 		}
-		if (!S$1.hop && !K$15.wiping()) hints(c, t);
+		if (!S$1.hop && !K$16.wiping()) hints(c, t);
 		drawHud$1(c, model, hover);
 	}
 	/** Everything that is not the street itself: title, difficulty, stars, LIST, the card of the plate in question, upgrades, BACK and FRESH RUN.
 	*  hover: the plate under the mouse, or null. Shared by every renderer, so the buttons are always in the same place. */
 	function drawHud$1(c, model, hover, slim) {
 		S$1 = model;
-		const d = ui$11.data, n = S$1.next(), focusId = K$15.focus();
+		const d = ui$11.data, n = S$1.next(), focusId = K$16.focus();
 		const sel = standing(S$1.me) || hover || n;
 		d.sel = {
 			w: sel.w,
 			s: sel.s
 		};
 		if (slim) {
-			at$9(c, 800, 52, -.02, 1, () => txt$8(c, slim, 0, 0, 44, {
+			at$9(c, 800, 52, -.02, 1, () => txt$9(c, slim, 0, 0, 44, {
 				fill: C$10.yellow,
 				lw: 13,
 				max: 760
 			}));
-			K$15.diffButton(c, 150, 56, 250, 72);
+			K$16.diffButton(c, 150, 56, 250, 72);
 		} else {
-			K$15.heading(c, "FIVE STOVE STREET");
-			K$15.diffButton(c, 190, 74, 320, 96);
+			K$16.heading(c, "FIVE STOVE STREET");
+			K$16.diffButton(c, 190, 74, 320, 96);
 		}
 		const cr = P$3.crownCount();
 		if (cr) {
 			icon$2(c, "crown", 1270, 70, 52);
-			txt$8(c, cr, 1304, 70, 34, {
+			txt$9(c, cr, 1304, 70, 34, {
 				align: "left",
 				max: 60
 			});
 		}
-		star$2(c, 1440, 70, 28, C$10.yellow);
-		txt$8(c, P$3.total() + "/45", 1480, 70, 36, {
+		star$3(c, 1440, 70, 28, C$10.yellow);
+		txt$9(c, P$3.total() + "/45", 1480, 70, 36, {
 			align: "left",
 			max: 110
 		});
 		button$3(c, "list", "LIST", 1470, 138, 150, 50, C$10.purple, {
 			size: 24,
-			fn: () => K$15.go("board")
+			fn: () => K$16.go("board")
 		});
-		K$15.keycap(c, "TAB", 1366, 138, 34);
+		K$16.keycap(c, "TAB", 1366, 138, 34);
 		infoCard(c, sel, !!slim);
-		const run = MAX$15.save.get("run").upgrades, ups = [...new Set(run)].slice(0, 5);
+		const run = MAX$16.save.get("run").upgrades, ups = [...new Set(run)].slice(0, 5);
 		if (slim) {
 			panel$3(c, 1120, 818, 280, 70, C$10.purple, {
 				r: 22,
 				drop: 5
 			});
-			txt$8(c, "YOUR UPGRADES", 1260, 836, 16, {
+			txt$9(c, "YOUR UPGRADES", 1260, 836, 16, {
 				max: 250,
 				fill: C$10.yellow
 			});
-			if (run.length) ups.forEach((id, i) => MAX$15.UPGRADES[id] && icon$2(c, MAX$15.UPGRADES[id].icon, 1172 + i * 44, 864, 32));
-			else txt$8(c, "Clear shifts to earn some", 1260, 864, 17, {
+			if (run.length) ups.forEach((id, i) => MAX$16.UPGRADES[id] && icon$2(c, MAX$16.UPGRADES[id].icon, 1172 + i * 44, 864, 32));
+			else txt$9(c, "Clear shifts to earn some", 1260, 864, 17, {
 				body: true,
 				fill: "#fff",
 				max: 250
@@ -89366,12 +89367,12 @@
 				r: 24,
 				drop: 7
 			});
-			txt$8(c, "YOUR UPGRADES", 1260, 796, 20, {
+			txt$9(c, "YOUR UPGRADES", 1260, 796, 20, {
 				max: 250,
 				fill: C$10.yellow
 			});
-			if (run.length) ups.forEach((id, i) => MAX$15.UPGRADES[id] && icon$2(c, MAX$15.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
-			else txt$8(c, "Clear shifts to earn some", 1260, 846, 20, {
+			if (run.length) ups.forEach((id, i) => MAX$16.UPGRADES[id] && icon$2(c, MAX$16.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
+			else txt$9(c, "Clear shifts to earn some", 1260, 846, 20, {
 				body: true,
 				fill: "#fff",
 				max: 250
@@ -89387,17 +89388,17 @@
 				}
 				d.sure = 0;
 				P$3.newRun();
-				K$15.toast("FRESH RUN", "Stars kept, upgrades reset");
+				K$16.toast("FRESH RUN", "Stars kept, upgrades reset");
 			}
 		});
 		if (focusId !== "newrun") d.sure = 0;
 	}
 	// src/ui/overworld/index.js
-	var MAX$14 = window.MAX, ui$10 = MAX$14.ui, K$14 = ui$10.kit, { SCREENS: SCREENS$4, BACK: BACK$4, KEYS_OF, clamp: clamp$6, reduced: reduced$7, sfx: sfx$5 } = K$14;
-	var P$2 = MAX$14.progress;
+	var MAX$15 = window.MAX, ui$10 = MAX$15.ui, K$15 = ui$10.kit, { SCREENS: SCREENS$4, BACK: BACK$4, KEYS_OF, clamp: clamp$6, reduced: reduced$8, sfx: sfx$5 } = K$15;
+	var P$2 = MAX$15.progress;
 	var label$2 = (w, s) => s === 2 ? "BOSS " + (w + 1) : w + 1 + "-" + (s + 1);
 	var list = SCREENS$4.map;
-	BACK$4.board = () => K$14.go("map");
+	BACK$4.board = () => K$15.go("map");
 	SCREENS$4.board = (c) => {
 		const b = BACK$4.map;
 		BACK$4.map = BACK$4.board;
@@ -89416,12 +89417,12 @@
 	var nope$1 = 0;
 	var idle$2 = 0;
 	var puffs = [];
-	MAX$14.on("shiftstart", () => {
+	MAX$15.on("shiftstart", () => {
 		shifts++;
 	});
 	/** A fresh visit after a shift puts Max beside the plate he just played; otherwise he stays where he was. */
 	function place$1() {
-		const g = MAX$14.game;
+		const g = MAX$15.game;
 		if (me && placed === shifts) return;
 		me = walker(shifts > 0 && g && g.world != null && !g.endless && g.shift != null ? besideStop(g.world, g.shift) : spawn$1(P$2.next()));
 		placed = shifts;
@@ -89466,7 +89467,7 @@
 	];
 	var strollers = [];
 	function stroll(dt) {
-		const ids = Object.keys(MAX$14.art && MAX$14.art.customer || {});
+		const ids = Object.keys(MAX$15.art && MAX$15.art.customer || {});
 		if (!ids.length) return;
 		while (strollers.length < 3) {
 			const i = strollers.length, dir = i % 2 ? -1 : 1;
@@ -89521,7 +89522,7 @@
 		if (!open$6(p)) {
 			nope$1 = .5;
 			sfx$5("ui_back");
-			K$14.toast("NOT YET!", p.s ? "Clear shift " + label$2(p.w, p.s - 1) + " first" : "Feed the boss of world " + p.w + " first");
+			K$15.toast("NOT YET!", p.s ? "Clear shift " + label$2(p.w, p.s - 1) + " first" : "Feed the boss of world " + p.w + " first");
 			return;
 		}
 		hop = {
@@ -89560,7 +89561,7 @@
 		}, crowd$1))) break;
 	}
 	function act$4() {
-		if (hop || K$14.wiping()) return;
+		if (hop || K$15.wiping()) return;
 		idle$2 = 0;
 		if (me.auto) {
 			if (me.auto.why) return zip();
@@ -89619,7 +89620,7 @@
 	]);
 	KEYS_OF.map = (code) => {
 		if (!me) return false;
-		const hook = MAX$14.overworld.keyHook;
+		const hook = MAX$15.overworld.keyHook;
 		if (hook && hook(code)) return true;
 		if (NAV.has(code)) {
 			idle$2 = 0;
@@ -89630,15 +89631,15 @@
 			return true;
 		}
 		if (code === "Tab") {
-			K$14.go("board");
+			K$15.go("board");
 			return true;
 		}
 		return false;
 	};
 	function wants() {
-		const h = MAX$14.input.holding;
+		const h = MAX$15.input.holding;
 		let x = (h("ArrowRight") || h("KeyD") ? 1 : 0) - (h("ArrowLeft") || h("KeyA") ? 1 : 0), y = (h("ArrowDown") || h("KeyS") ? 1 : 0) - (h("ArrowUp") || h("KeyW") ? 1 : 0);
-		for (const gp of MAX$14.input.pads()) {
+		for (const gp of MAX$15.input.pads()) {
 			const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
 			if (Math.hypot(ax, ay) > .3) {
 				x = ax;
@@ -89649,7 +89650,7 @@
 			if (b(12)) y = -1;
 			if (b(13)) y = 1;
 		}
-		const st = MAX$14.overworld.steer;
+		const st = MAX$15.overworld.steer;
 		return st ? st({
 			x,
 			y
@@ -89667,14 +89668,14 @@
 			hop.t += dt;
 			if (hop.t > .3 && !hop.gone) {
 				hop.gone = true;
-				K$14.play({
+				K$15.play({
 					world: hop.p.w,
 					shift: hop.p.s
 				});
 			}
 			return;
 		}
-		const inp = K$14.wiping() || MAX$14.vn && MAX$14.vn.active ? {
+		const inp = K$15.wiping() || MAX$15.vn && MAX$15.vn.active ? {
 			x: 0,
 			y: 0
 		} : wants();
@@ -89685,7 +89686,7 @@
 			me.stepT = me.auto ? .11 : .26;
 			sfx$5("step");
 		}
-		if (me.auto && !reduced$7() && Math.random() < dt * 30) puffs.push({
+		if (me.auto && !reduced$8() && Math.random() < dt * 30) puffs.push({
 			x: me.x - Math.sign(me.vx || 1) * 18,
 			y: me.y - 4,
 			t: 0,
@@ -89766,9 +89767,9 @@
 		const t = ui$10.t, dt = clamp$6(t - lastT$1, 0, .05);
 		lastT$1 = t;
 		if (ui$10.age > .05) update$4(dt);
-		(MAX$14.overworld.renderer || drawStreet)(c, model);
+		(MAX$15.overworld.renderer || drawStreet)(c, model);
 	};
-	MAX$14.overworld = {
+	MAX$15.overworld = {
 		people: askers,
 		inTheWay,
 		inThePark,
@@ -90210,10 +90211,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		out[15] = 1;
 		return out;
 	}
-	var IDENT = place(0, 0, 0, 1, 1);
+	var IDENT$1 = place(0, 0, 0, 1, 1);
 	// src/ui/overworld3d/props.js
-	var { TAU: TAU$6, OUT: OUT$17, C: C$9 } = window.MAX.ui.kit;
-	var ink$1 = (g, fill, lw = 5) => {
+	var { TAU: TAU$7, OUT: OUT$18, C: C$9 } = window.MAX.ui.kit;
+	var ink$2 = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
 		g.lineCap = "round";
 		if (fill) {
@@ -90221,7 +90222,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.fill();
 		}
 		g.lineWidth = lw;
-		g.strokeStyle = OUT$17;
+		g.strokeStyle = OUT$18;
 		g.stroke();
 	};
 	/** The sky behind the town (MAX-153 pop-art pass): a ketchup-to-mustard sunset, a sunburst, a big sun and halftone dots. 512 x 256. */
@@ -90245,19 +90246,19 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (let y = 8; y < 256; y += 10) for (let x = y / 10 % 2 ? 5 : 0; x < 512; x += 10) {
 			const r = .4 + 2.6 * (y / 256) * (y / 256);
 			g.beginPath();
-			g.arc(x, y, r, 0, TAU$6);
+			g.arc(x, y, r, 0, TAU$7);
 			g.fill();
 		}
 		g.fillStyle = "#fff3c4";
 		g.beginPath();
-		g.arc(380, 170, 44, 0, TAU$6);
+		g.arc(380, 170, 44, 0, TAU$7);
 		g.fill();
 		g.lineWidth = 5;
 		g.strokeStyle = "#2b1030";
 		g.stroke();
 		g.fillStyle = "#ffd23f";
 		g.beginPath();
-		g.arc(380, 170, 30, 0, TAU$6);
+		g.arc(380, 170, 30, 0, TAU$7);
 		g.fill();
 	}
 	var KIND = {
@@ -90267,7 +90268,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(56, 110, 18, 80, 6);
-				ink$1(g, "#a0684a");
+				ink$2(g, "#a0684a");
 				for (const [x, y, r] of [
 					[
 						65,
@@ -90286,12 +90287,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$6);
-					ink$1(g, "#5fc14a");
+					g.arc(x, y, r, 0, TAU$7);
+					ink$2(g, "#5fc14a");
 				}
 				g.fillStyle = "rgba(255,255,255,.45)";
 				g.beginPath();
-				g.arc(48, 50, 12, 0, TAU$6);
+				g.arc(48, 50, 12, 0, TAU$7);
 				g.fill();
 			}
 		],
@@ -90301,17 +90302,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(26, 40, 8, 160, 4);
-				ink$1(g, "#4a3a5a");
+				ink$2(g, "#4a3a5a");
 				g.beginPath();
-				g.arc(30, 32, 20, 0, TAU$6);
-				ink$1(g, "#fff3a0");
+				g.arc(30, 32, 20, 0, TAU$7);
+				ink$2(g, "#fff3a0");
 				g.beginPath();
 				g.moveTo(8, 22);
 				g.lineTo(52, 22);
 				g.lineTo(42, 8);
 				g.lineTo(18, 8);
 				g.closePath();
-				ink$1(g, "#4a3a5a");
+				ink$2(g, "#4a3a5a");
 			}
 		],
 		bush: [
@@ -90336,8 +90337,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$6);
-					ink$1(g, "#4fb52f");
+					g.arc(x, y, r, 0, TAU$7);
+					ink$2(g, "#4fb52f");
 				}
 				for (const [x, y] of [
 					[40, 30],
@@ -90345,8 +90346,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					[55, 52]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 6, 0, TAU$6);
-					ink$1(g, "#ff7fb0", 3);
+					g.arc(x, y, 6, 0, TAU$7);
+					ink$2(g, "#ff7fb0", 3);
 				}
 			}
 		],
@@ -90356,14 +90357,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(8, 10, 124, 18, 6);
-				ink$1(g, "#ff8a1f");
+				ink$2(g, "#ff8a1f");
 				g.beginPath();
 				g.roundRect(8, 34, 124, 14, 6);
-				ink$1(g, "#ff8a1f");
+				ink$2(g, "#ff8a1f");
 				for (const x of [20, 112]) {
 					g.beginPath();
 					g.roundRect(x, 48, 10, 22, 3);
-					ink$1(g, "#4a3a5a");
+					ink$2(g, "#4a3a5a");
 				}
 			}
 		],
@@ -90373,13 +90374,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(13, 16, 24, 50, 8);
-				ink$1(g, "#ff3b3b");
+				ink$2(g, "#ff3b3b");
 				g.beginPath();
 				g.arc(25, 16, 12, Math.PI, 0);
-				ink$1(g, "#ff3b3b");
+				ink$2(g, "#ff3b3b");
 				g.beginPath();
 				g.roundRect(4, 32, 42, 12, 5);
-				ink$1(g, "#ff3b3b");
+				ink$2(g, "#ff3b3b");
 			}
 		],
 		flowers: [
@@ -90392,12 +90393,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(58, 60);
 				g.lineTo(22, 60);
 				g.closePath();
-				ink$1(g, "#c96a3a");
+				ink$2(g, "#c96a3a");
 				for (let i = 0; i < 4; i++) {
 					const x = 20 + i * 13, y = 18 - i % 2 * 8;
 					g.beginPath();
-					g.arc(x, y, 9, 0, TAU$6);
-					ink$1(g, [
+					g.arc(x, y, 9, 0, TAU$7);
+					ink$2(g, [
 						"#ffd42e",
 						"#fff",
 						"#ff7fb0",
@@ -90412,13 +90413,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(26, 10, 20, 110, 10);
-				ink$1(g, "#4fb52f");
+				ink$2(g, "#4fb52f");
 				g.beginPath();
 				g.roundRect(6, 40, 14, 40, 7);
-				ink$1(g, "#4fb52f");
+				ink$2(g, "#4fb52f");
 				g.beginPath();
 				g.roundRect(50, 26, 14, 40, 7);
-				ink$1(g, "#4fb52f");
+				ink$2(g, "#4fb52f");
 			}
 		],
 		lantern: [
@@ -90428,17 +90429,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.beginPath();
 				g.moveTo(30, 0);
 				g.lineTo(30, 30);
-				ink$1(g, null, 4);
+				ink$2(g, null, 4);
 				g.beginPath();
-				g.ellipse(30, 60, 26, 32, 0, 0, TAU$6);
-				ink$1(g, "#ff3b3b");
+				g.ellipse(30, 60, 26, 32, 0, 0, TAU$7);
+				ink$2(g, "#ff3b3b");
 				g.fillStyle = C$9.yellow;
 				g.fillRect(18, 26, 24, 6);
 				g.fillRect(18, 88, 24, 6);
 				g.beginPath();
 				g.moveTo(30, 94);
 				g.lineTo(30, 150);
-				ink$1(g, null, 4);
+				ink$2(g, null, 4);
 			}
 		],
 		vine: [
@@ -90447,16 +90448,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(22, 60, 26, 70, 6);
-				ink$1(g, "#c96a3a");
+				ink$2(g, "#c96a3a");
 				for (let i = 0; i < 5; i++) {
 					g.beginPath();
-					g.ellipse(35 + Math.sin(i * 2) * 18, 54 - i * 10, 14, 9, i, 0, TAU$6);
-					ink$1(g, "#6dd14c", 3);
+					g.ellipse(35 + Math.sin(i * 2) * 18, 54 - i * 10, 14, 9, i, 0, TAU$7);
+					ink$2(g, "#6dd14c", 3);
 				}
 				for (const [x, y] of [[28, 30], [44, 18]]) {
 					g.beginPath();
-					g.arc(x, y, 7, 0, TAU$6);
-					ink$1(g, "#8a2a6a", 3);
+					g.arc(x, y, 7, 0, TAU$7);
+					ink$2(g, "#8a2a6a", 3);
 				}
 			}
 		],
@@ -90466,13 +90467,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(30, 50, 10, 110, 4);
-				ink$1(g, "#8d7b99");
+				ink$2(g, "#8d7b99");
 				g.beginPath();
 				g.arc(35, 46, 30, Math.PI * .1, Math.PI * .9);
-				ink$1(g, "#f4f4ff");
+				ink$2(g, "#f4f4ff");
 				g.beginPath();
-				g.arc(35, 14, 8, 0, TAU$6);
-				ink$1(g, C$9.red);
+				g.arc(35, 14, 8, 0, TAU$7);
+				ink$2(g, C$9.red);
 			}
 		],
 		sign: [
@@ -90481,10 +90482,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			(g) => {
 				g.beginPath();
 				g.roundRect(54, 50, 12, 70, 4);
-				ink$1(g, "#a0684a");
+				ink$2(g, "#a0684a");
 				g.beginPath();
 				g.roundRect(6, 8, 108, 52, 10);
-				ink$1(g, "#fff6e0");
+				ink$2(g, "#fff6e0");
 			}
 		]
 	};
@@ -90569,7 +90570,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(84, 186);
 				g.lineTo(36, 186);
 				g.closePath();
-				ink$1(g, "#ff8fd0");
+				ink$2(g, "#ff8fd0");
 				for (const [x, y, r] of [
 					[
 						40,
@@ -90588,15 +90589,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$6);
-					ink$1(g, "#fff6e0");
+					g.arc(x, y, r, 0, TAU$7);
+					ink$2(g, "#fff6e0");
 				}
 				g.beginPath();
-				g.arc(60, 24, 10, 0, TAU$6);
-				ink$1(g, C$9.red);
+				g.arc(60, 24, 10, 0, TAU$7);
+				ink$2(g, C$9.red);
 				g.beginPath();
 				g.roundRect(70, 0, 10, 60, 4);
-				ink$1(g, "#2fd6ff");
+				ink$2(g, "#2fd6ff");
 				g.fillStyle = "rgba(255,255,255,.5)";
 				g.fillRect(34, 90, 8, 70);
 			}
@@ -90613,33 +90614,33 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			draw: (g) => {
 				g.beginPath();
 				g.roundRect(20, 70, 80, 78, 20);
-				ink$1(g, "#fff6e0");
+				ink$2(g, "#fff6e0");
 				g.beginPath();
-				g.arc(60, 56, 38, 0, TAU$6);
-				ink$1(g, "#fff6e0");
+				g.arc(60, 56, 38, 0, TAU$7);
+				ink$2(g, "#fff6e0");
 				for (const s of [-1, 1]) {
 					g.beginPath();
 					g.moveTo(60 + s * 34, 40);
 					g.lineTo(60 + s * 30, 6);
 					g.lineTo(60 + s * 12, 24);
 					g.closePath();
-					ink$1(g, "#fff6e0");
+					ink$2(g, "#fff6e0");
 				}
 				for (const s of [-1, 1]) {
 					g.beginPath();
-					g.arc(60 + s * 14, 52, 5, 0, TAU$6);
-					g.fillStyle = OUT$17;
+					g.arc(60 + s * 14, 52, 5, 0, TAU$7);
+					g.fillStyle = OUT$18;
 					g.fill();
 				}
 				g.beginPath();
 				g.arc(60, 66, 6, 0, Math.PI);
-				ink$1(g, null, 3);
+				ink$2(g, null, 3);
 				g.beginPath();
 				g.roundRect(84, 30, 22, 46, 10);
-				ink$1(g, "#fff6e0");
+				ink$2(g, "#fff6e0");
 				g.beginPath();
-				g.arc(60, 112, 14, 0, TAU$6);
-				ink$1(g, C$9.yellow);
+				g.arc(60, 112, 14, 0, TAU$7);
+				ink$2(g, C$9.yellow);
 			}
 		},
 		{
@@ -90655,23 +90656,23 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.beginPath();
 				g.moveTo(64, 0);
 				g.lineTo(64, 60);
-				ink$1(g, null, 4);
+				ink$2(g, null, 4);
 				g.beginPath();
 				for (let i = 0; i < 10; i++) {
-					const a = i / 10 * TAU$6 - Math.PI / 2, r = i % 2 ? 26 : 56;
+					const a = i / 10 * TAU$7 - Math.PI / 2, r = i % 2 ? 26 : 56;
 					g.lineTo(65 + Math.cos(a) * r, 120 + Math.sin(a) * r);
 				}
 				g.closePath();
-				ink$1(g, "#ff2f7e");
+				ink$2(g, "#ff2f7e");
 				g.beginPath();
-				g.arc(65, 120, 20, 0, TAU$6);
-				ink$1(g, C$9.yellow);
+				g.arc(65, 120, 20, 0, TAU$7);
+				ink$2(g, C$9.yellow);
 				for (let i = 0; i < 5; i++) {
-					const a = i / 5 * TAU$6 + Math.PI / 2;
+					const a = i / 5 * TAU$7 + Math.PI / 2;
 					g.beginPath();
 					g.moveTo(65 + Math.cos(a) * 40, 120 + Math.sin(a) * 40);
 					g.lineTo(65 + Math.cos(a) * 46, 132 + Math.sin(a) * 52);
-					ink$1(g, [
+					ink$2(g, [
 						"#2fd6ff",
 						"#8ee53f",
 						"#ffd42e",
@@ -90693,14 +90694,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			draw: (g) => {
 				g.beginPath();
 				g.roundRect(14, 52, 112, 84, 18);
-				ink$1(g, "#8d7b99");
+				ink$2(g, "#8d7b99");
 				g.beginPath();
-				g.ellipse(70, 52, 58, 16, 0, 0, TAU$6);
-				ink$1(g, "#d8434f");
+				g.ellipse(70, 52, 58, 16, 0, 0, TAU$7);
+				ink$2(g, "#d8434f");
 				for (const s of [-1, 1]) {
 					g.beginPath();
 					g.roundRect(70 + s * 62 - 8, 66, 16, 12, 5);
-					ink$1(g, "#6d5a7c");
+					ink$2(g, "#6d5a7c");
 				}
 				for (const [x, y] of [
 					[50, 30],
@@ -90708,8 +90709,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					[96, 36]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 9, 0, TAU$6);
-					ink$1(g, "#ff6a5a", 3);
+					g.arc(x, y, 9, 0, TAU$7);
+					ink$2(g, "#ff6a5a", 3);
 				}
 			}
 		},
@@ -90729,24 +90730,24 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(18, 140);
 				g.quadraticCurveTo(12, 40, 45, 6);
 				g.closePath();
-				ink$1(g, "#f4f4ff");
+				ink$2(g, "#f4f4ff");
 				g.beginPath();
-				g.arc(45, 70, 14, 0, TAU$6);
-				ink$1(g, "#9fe6ff");
+				g.arc(45, 70, 14, 0, TAU$7);
+				ink$2(g, "#9fe6ff");
 				for (const s of [-1, 1]) {
 					g.beginPath();
 					g.moveTo(45 + s * 26, 112);
 					g.lineTo(45 + s * 44, 150);
 					g.lineTo(45 + s * 26, 140);
 					g.closePath();
-					ink$1(g, C$9.red);
+					ink$2(g, C$9.red);
 				}
 				g.beginPath();
 				g.moveTo(30, 140);
 				g.lineTo(45, 178);
 				g.lineTo(60, 140);
 				g.closePath();
-				ink$1(g, C$9.yellow);
+				ink$2(g, C$9.yellow);
 			}
 		}
 	];
@@ -90796,7 +90797,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	}
 	// src/ui/overworld3d/core.js
-	var { TAU: TAU$5 } = window.MAX.ui.kit;
+	var { TAU: TAU$6 } = window.MAX.ui.kit;
 	var Q = 1.5;
 	var ST = { R: null };
 	var M$4 = /* @__PURE__ */ new Float32Array(16);
@@ -90825,7 +90826,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.clearRect(0, 0, cv.width, cv.height);
 		const sil = rim(src);
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * TAU$5;
+			const a = i / 12 * TAU$6;
 			g.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r);
 		}
 		g.drawImage(src, 0, 0);
@@ -90941,7 +90942,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.save();
 		g.scale(1, .5);
 		g.beginPath();
-		g.arc(32, 32, 30, 0, TAU$5);
+		g.arc(32, 32, 30, 0, TAU$6);
 		g.restore();
 		g.fill();
 	});
@@ -91265,8 +91266,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return -1;
 	}
 	// src/ui/overworld3d/roomart.js
-	var MAX$11 = window.MAX, K$11 = MAX$11.ui.kit, { TAU: TAU$4, OUT: OUT$16, C: C$8, WORLDS: WORLDS$2 } = K$11;
-	var ink = (g, fill, lw = 5) => {
+	var MAX$12 = window.MAX, K$12 = MAX$12.ui.kit, { TAU: TAU$5, OUT: OUT$17, C: C$8, WORLDS: WORLDS$2 } = K$12;
+	var ink$1 = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
 		g.lineCap = "round";
 		if (fill) {
@@ -91275,23 +91276,23 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		if (lw) {
 			g.lineWidth = lw;
-			g.strokeStyle = OUT$16;
+			g.strokeStyle = OUT$17;
 			g.stroke();
 		}
 	};
 	var box$1 = (g, x, y, w, h, fill, r = 8, lw = 5) => {
 		g.beginPath();
 		g.roundRect(x, y, w, h, r);
-		ink(g, fill, lw);
+		ink$1(g, fill, lw);
 	};
 	var word$1 = (g, s, x, y, size, fill, o = {}) => {
-		g.font = "900 " + size + "px " + (K$11.LOUD || "sans-serif");
+		g.font = "900 " + size + "px " + (K$12.LOUD || "sans-serif");
 		g.textAlign = o.align || "center";
 		g.textBaseline = "middle";
 		g.lineJoin = "round";
 		if (o.lw !== 0) {
 			g.lineWidth = o.lw || size * .22;
-			g.strokeStyle = o.stroke || OUT$16;
+			g.strokeStyle = o.stroke || OUT$17;
 			g.strokeText(s, x, y);
 		}
 		g.fillStyle = fill;
@@ -91303,7 +91304,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (let y = y0; y < y0 + h; y += step) for (let x = x0 + (y / step % 2 ? step / 2 : 0); x < x0 + w; x += step) {
 			const r = step * big * (.35 + .65 * ((y - y0) / h));
 			g.beginPath();
-			g.arc(x, y, r, 0, TAU$4);
+			g.arc(x, y, r, 0, TAU$5);
 			g.fill();
 		}
 	}
@@ -91394,7 +91395,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (kind === "sunset") {
 			g.fillStyle = "#fff3c4";
 			g.beginPath();
-			g.arc(x + w * .7, y + h * .75, h * .28, 0, TAU$4);
+			g.arc(x + w * .7, y + h * .75, h * .28, 0, TAU$5);
 			g.fill();
 			g.fillStyle = "#ff8fb0";
 			for (let i = 0; i < 4; i++) g.fillRect(x + i * w * .27, y + h * .62 - i % 2 * 18, w * .2, h);
@@ -91435,35 +91436,35 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.fill();
 			g.fillStyle = "#ff5a1f";
 			g.beginPath();
-			g.arc(x + w * .5, y + h * .3, 16, 0, TAU$4);
+			g.arc(x + w * .5, y + h * .3, 16, 0, TAU$5);
 			g.fill();
 			g.fillStyle = "rgba(80,60,70,.5)";
 			g.beginPath();
-			g.arc(x + w * .55, y + h * .12, 18, 0, TAU$4);
+			g.arc(x + w * .55, y + h * .12, 18, 0, TAU$5);
 			g.fill();
 		}
 		if (kind === "stars") {
 			g.fillStyle = "#fff";
 			for (let i = 0; i < 30; i++) {
 				g.beginPath();
-				g.arc(x + i * 71 % w, y + i * 43 % h, 1 + i % 3, 0, TAU$4);
+				g.arc(x + i * 71 % w, y + i * 43 % h, 1 + i % 3, 0, TAU$5);
 				g.fill();
 			}
 			g.fillStyle = "#6f9cff";
 			g.beginPath();
-			g.arc(x + w * .25, y + h * .8, h * .3, 0, TAU$4);
+			g.arc(x + w * .25, y + h * .8, h * .3, 0, TAU$5);
 			g.fill();
 		}
 		g.restore();
 		g.beginPath();
 		g.rect(x, y, w, h);
-		ink(g, null, 7);
+		ink$1(g, null, 7);
 		g.beginPath();
 		g.moveTo(x + w / 2, y);
 		g.lineTo(x + w / 2, y + h);
 		g.moveTo(x, y + h / 2);
 		g.lineTo(x + w, y + h / 2);
-		ink(g, null, 5);
+		ink$1(g, null, 5);
 	}
 	function wallBase(g, d, w) {
 		g.fillStyle = d.wall;
@@ -91478,7 +91479,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.fillStyle = d.trim;
 		g.fillRect(0, 218, w, 16);
 		g.lineWidth = 5;
-		g.strokeStyle = OUT$16;
+		g.strokeStyle = OUT$17;
 		g.strokeRect(-3, 218, w + 6, 16);
 		g.strokeRect(2.5, 2.5, w - 5, 335);
 	}
@@ -91503,14 +91504,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(x + 24, 138);
 				g.lineTo(x - 24, 138);
 				g.closePath();
-				ink(g, "#c9c9e0", 4);
+				ink$1(g, "#c9c9e0", 4);
 				g.fillStyle = "#ffd27a";
 				g.fillRect(x - 20, 138, 40, 6);
 			}
 			box$1(g, 440, 150, 120, 112, "#c9c9e0", 6, 5);
 			g.beginPath();
-			g.arc(500, 186, 20, 0, TAU$4);
-			ink(g, "#9fe6ff", 4);
+			g.arc(500, 186, 20, 0, TAU$5);
+			ink$1(g, "#9fe6ff", 4);
 			word$1(g, "KITCHEN", 500, 236, 18, "#fff", { lw: 4 });
 			box$1(g, 160, 170, 220, 14, "#8d7b99", 4, 3);
 			box$1(g, 620, 170, 220, 14, "#8d7b99", 4, 3);
@@ -91524,7 +91525,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			]) {
 				g.beginPath();
 				g.roundRect(x, 150, 40, 22, 6);
-				ink(g, [
+				ink$1(g, [
 					"#e8343a",
 					"#ffd23f",
 					"#3fc6c0"
@@ -91534,8 +91535,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			word$1(g, d.sign, 500, 60, 54, d.low === "#ffd23f" ? "#ffd23f" : "#fff", { lw: 12 });
 			for (let i = 0; i < 7; i++) {
 				g.beginPath();
-				g.arc(320 + i * 60, 24, 7, 0, TAU$4);
-				ink(g, i % 2 ? "#fff3a0" : "#ff7fb0", 3);
+				g.arc(320 + i * 60, 24, 7, 0, TAU$5);
+				ink$1(g, i % 2 ? "#fff3a0" : "#ff7fb0", 3);
 			}
 			if (w === 2) {
 				papel(g, 0, 280);
@@ -91549,7 +91550,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.beginPath();
 			g.moveTo(X0, 8 + r * 70);
 			g.quadraticCurveTo(X0 + W / 2, 40 + r * 70, X1, 8 + r * 70);
-			ink(g, null, 3);
+			ink$1(g, null, 3);
 			for (let i = 0; i < Math.floor(W / 70); i++) {
 				const x = X0 + 30 + i * 70, y = 14 + r * 70 + Math.sin((x - X0) / W * Math.PI) * 16;
 				g.beginPath();
@@ -91559,7 +91560,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(x, y + 44);
 				g.lineTo(x - 22, y + 34);
 				g.closePath();
-				ink(g, [
+				ink$1(g, [
 					"#ff2f7e",
 					"#2fd6ff",
 					"#8ee53f",
@@ -91579,25 +91580,25 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			box$1(g, 340, 46, 160, 150, "#fff6e0", 6, 6);
 			box$1(g, 354, 60, 132, 96, d.trim, 4, 4);
 			word$1(g, "★", 420, 108, 60, "#ffd42e", { lw: 6 });
-			g.font = "900 13px " + (K$11.LOUD || "sans-serif");
+			g.font = "900 13px " + (K$12.LOUD || "sans-serif");
 			g.textAlign = "center";
-			g.fillStyle = OUT$16;
+			g.fillStyle = OUT$17;
 			g.fillText(d.art, 420, 170);
-			g.font = "bold 12px " + (K$11.BODY || "sans-serif");
+			g.font = "bold 12px " + (K$12.BODY || "sans-serif");
 			g.fillText(d.artBy, 420, 186);
 			if (w === 2) papel(g, 0, W);
 		};
 	}
 	/** The right wall: the menu board over the counter (this kitchen's real dishes) and the shelf. */
 	function rightWall(w) {
-		const d = DRESS[w], W = 840, rs = Object.values(MAX$11.RECIPES || {}).filter((r) => r.world === WORLDS$2[w].id).slice(0, 5);
+		const d = DRESS[w], W = 840, rs = Object.values(MAX$12.RECIPES || {}).filter((r) => r.world === WORLDS$2[w].id).slice(0, 5);
 		return (g) => {
 			wallBase(g, d, W);
 			box$1(g, 18, 30, 300, 176, "#2b1030", 12, 7);
 			word$1(g, "MENU", 168, 58, 30, "#ffd42e", { lw: 7 });
 			g.textBaseline = "middle";
 			rs.forEach((r, i) => {
-				g.font = "bold 16px " + (K$11.BODY || "sans-serif");
+				g.font = "bold 16px " + (K$12.BODY || "sans-serif");
 				g.textAlign = "left";
 				g.fillStyle = "#fff6e0";
 				let s = r.name;
@@ -91612,7 +91613,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			for (let i = 0; i < 3; i++) {
 				g.beginPath();
 				g.roundRect(430 + i * 34, 90, 24, 30, 5);
-				ink(g, [
+				ink$1(g, [
 					"#e8343a",
 					"#ffd23f",
 					"#8ee53f"
@@ -91620,14 +91621,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			box$1(g, 640, 120, 110, 12, "#a0684a", 3, 3);
 			g.beginPath();
-			g.arc(695, 98, 20, 0, TAU$4);
-			ink(g, "#fff6e0", 4);
+			g.arc(695, 98, 20, 0, TAU$5);
+			ink$1(g, "#fff6e0", 4);
 			g.beginPath();
 			g.moveTo(695, 98);
 			g.lineTo(695, 84);
 			g.moveTo(695, 98);
 			g.lineTo(706, 102);
-			ink(g, null, 3);
+			ink$1(g, null, 3);
 			if (w === 2) papel(g, 335, W);
 		};
 	}
@@ -91645,8 +91646,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			box$1(g, 455, 150, 90, 34, "#fff6e0", 8, 4);
 			word$1(g, "OPEN", 500, 168, 22, "#e8343a", { lw: 0 });
 			g.beginPath();
-			g.arc(545, 260, 8, 0, TAU$4);
-			ink(g, "#ffd42e", 3);
+			g.arc(545, 260, 8, 0, TAU$5);
+			ink$1(g, "#ffd42e", 3);
 			word$1(g, "EXIT", 500, 34, 30, "#8ee53f", { lw: 7 });
 		};
 	}
@@ -91684,8 +91685,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				[250, 300]
 			]) {
 				g.beginPath();
-				g.arc(x, y, 30, 0, TAU$4);
-				ink(g, "#fff3a0", 4);
+				g.arc(x, y, 30, 0, TAU$5);
+				ink$1(g, "#fff3a0", 4);
 			}
 		};
 	}
@@ -91696,8 +91697,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			box$1(g, 0, 4, 900, 16, "#f4f4ff", 6, 5);
 			for (let x = 40; x < 900; x += 120) {
 				g.beginPath();
-				g.arc(x, 56, 5, 0, TAU$4);
-				ink(g, "#8d7b99", 2);
+				g.arc(x, 56, 5, 0, TAU$5);
+				ink$1(g, "#8d7b99", 2);
 			}
 			halftone(g, 10, 24, 880, 66, "rgba(43,16,48,.08)", 12, .35);
 		};
@@ -91715,7 +91716,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.beginPath();
 				g.moveTo(x, 20);
 				g.lineTo(x, 104);
-				ink(g, null, 3);
+				ink$1(g, null, 3);
 			}
 			box$1(g, 0, 104, 170, 30, d.seat, 10, 6);
 			box$1(g, 12, 132, 14, 18, "#4a3a5a", 3, 3);
@@ -91730,17 +91731,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		if (kind === "stool") return (g) => {
 			g.beginPath();
-			g.ellipse(23, 10, 20, 9, 0, 0, TAU$4);
-			ink(g, d.seat, 4);
+			g.ellipse(23, 10, 20, 9, 0, 0, TAU$5);
+			ink$1(g, d.seat, 4);
 			box$1(g, 19, 16, 8, 40, "#c9c9e0", 3, 3);
 			g.beginPath();
-			g.ellipse(23, 58, 16, 5, 0, 0, TAU$4);
-			ink(g, "#c9c9e0", 3);
+			g.ellipse(23, 58, 16, 5, 0, 0, TAU$5);
+			ink$1(g, "#c9c9e0", 3);
 		};
 		if (kind === "table") return (g) => {
 			g.beginPath();
-			g.ellipse(75, 18, 72, 16, 0, 0, TAU$4);
-			ink(g, "#fff6e0", 5);
+			g.ellipse(75, 18, 72, 16, 0, 0, TAU$5);
+			ink$1(g, "#fff6e0", 5);
 			g.save();
 			g.clip();
 			for (let x = 0; x < 150; x += 16) {
@@ -91749,13 +91750,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			g.restore();
 			g.beginPath();
-			g.ellipse(75, 18, 72, 16, 0, 0, TAU$4);
-			ink(g, null, 5);
+			g.ellipse(75, 18, 72, 16, 0, 0, TAU$5);
+			ink$1(g, null, 5);
 			box$1(g, 68, 32, 14, 40, "#8d7b99", 3, 4);
 			box$1(g, 44, 70, 62, 8, "#8d7b99", 3, 3);
 			g.beginPath();
-			g.ellipse(75, 10, 16, 6, 0, 0, TAU$4);
-			ink(g, "#fff", 3);
+			g.ellipse(75, 10, 16, 6, 0, 0, TAU$5);
+			ink$1(g, "#fff", 3);
 		};
 		return null;
 	}
@@ -91792,24 +91793,24 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.arc(60, 60, 50, Math.PI, 0);
 				g.lineTo(110, 180);
 				g.closePath();
-				ink(g, "#e8343a", 6);
+				ink$1(g, "#e8343a", 6);
 				g.beginPath();
 				g.arc(60, 64, 34, Math.PI, 0);
 				g.lineTo(94, 100);
 				g.lineTo(26, 100);
 				g.closePath();
-				ink(g, "#ffd23f", 4);
+				ink$1(g, "#ffd23f", 4);
 				for (let i = 0; i < 4; i++) {
 					g.beginPath();
 					g.moveTo(34 + i * 17, 100);
 					g.lineTo(34 + i * 17, 60 - Math.sin((i + .5) / 4 * Math.PI) * 18);
-					ink(g, null, 3);
+					ink$1(g, null, 3);
 				}
 				box$1(g, 24, 112, 72, 30, "#3fc6c0", 6, 4);
 				for (let i = 0; i < 6; i++) {
 					g.beginPath();
-					g.arc(34 + i * 10.5, 156, 4, 0, TAU$4);
-					ink(g, i % 2 ? "#fff" : "#ff7fb0", 2);
+					g.arc(34 + i * 10.5, 156, 4, 0, TAU$5);
+					ink$1(g, i % 2 ? "#fff" : "#ff7fb0", 2);
 				}
 			}
 		},
@@ -91829,8 +91830,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.translate(45, 110);
 					g.rotate(a);
 					g.beginPath();
-					g.ellipse(0, -l / 2, 14, l / 2, 0, 0, TAU$4);
-					ink(g, "#4fb52f", 4);
+					g.ellipse(0, -l / 2, 14, l / 2, 0, 0, TAU$5);
+					ink$1(g, "#4fb52f", 4);
 					g.restore();
 				}
 				g.beginPath();
@@ -91839,7 +91840,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(64, 150);
 				g.lineTo(26, 150);
 				g.closePath();
-				ink(g, "#ff8a1f", 5);
+				ink$1(g, "#ff8a1f", 5);
 			}
 		},
 		pie: {
@@ -91872,7 +91873,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.lineTo(x + 20, y);
 					g.lineTo(x, y - 20);
 					g.closePath();
-					ink(g, c, 3);
+					ink$1(g, c, 3);
 				}
 				g.fillStyle = "rgba(255,255,255,.6)";
 				g.fillRect(16, 16, 8, 80);
@@ -91889,12 +91890,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				word$1(g, "MISSING", 60, 26, 20, "#e8343a", { lw: 5 });
 				word$1(g, "SPICE", 60, 52, 26, "#fff", { lw: 7 });
 				g.beginPath();
-				g.arc(98, 72, 14, 0, TAU$4);
-				ink(g, "#fff", 4);
+				g.arc(98, 72, 14, 0, TAU$5);
+				ink$1(g, "#fff", 4);
 				g.beginPath();
 				g.moveTo(108, 82);
 				g.lineTo(118, 94);
-				ink(g, null, 5);
+				ink$1(g, null, 5);
 			}
 		},
 		luckycat: {
@@ -91921,17 +91922,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.beginPath();
 					g.moveTo(x, 50);
 					g.bezierCurveTo(x - 12, 34, x + 12, 22, x, 4);
-					ink(g, null, 4);
+					ink$1(g, null, 4);
 				}
 				g.beginPath();
 				g.moveTo(6, 58);
 				g.lineTo(114, 58);
 				g.quadraticCurveTo(110, 108, 60, 108);
 				g.quadraticCurveTo(10, 108, 6, 58);
-				ink(g, "#e8343a", 6);
+				ink$1(g, "#e8343a", 6);
 				g.beginPath();
-				g.ellipse(60, 58, 54, 10, 0, 0, TAU$4);
-				ink(g, "#ffd27a", 4);
+				g.ellipse(60, 58, 54, 10, 0, 0, TAU$5);
+				ink$1(g, "#ffd27a", 4);
 				box$1(g, 64, 20, 6, 44, "#a0684a", 2, 3);
 				box$1(g, 74, 18, 6, 46, "#a0684a", 2, 3);
 			}
@@ -91945,7 +91946,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.beginPath();
 				g.arc(50, 50, 46, Math.PI, 0);
 				g.lineTo(4, 50);
-				ink(g, "#2fd6ff", 5);
+				ink$1(g, "#2fd6ff", 5);
 				for (const x of [
 					27,
 					50,
@@ -91954,12 +91955,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.beginPath();
 					g.moveTo(x, 50);
 					g.quadraticCurveTo(x, 20, 50, 4);
-					ink(g, null, 3);
+					ink$1(g, null, 3);
 				}
 				box$1(g, 47, 50, 6, 90, "#4a3a5a", 3, 3);
 				g.beginPath();
 				g.arc(40, 140, 10, 0, Math.PI);
-				ink(g, null, 5);
+				ink$1(g, null, 5);
 			}
 		},
 		cactus: {
@@ -91981,12 +91982,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.beginPath();
 				g.moveTo(35, 0);
 				g.lineTo(35, 160);
-				ink(g, null, 3);
+				ink$1(g, null, 3);
 				for (let i = 0; i < 6; i++) {
 					const y = 18 + i * 24, s = i % 2 ? 1 : -1;
 					g.beginPath();
-					g.ellipse(35 + s * 12, y, 10, 22, s * .5, 0, TAU$4);
-					ink(g, i === 3 ? "#ff7fb0" : "#e8343a", 3);
+					g.ellipse(35 + s * 12, y, 10, 22, s * .5, 0, TAU$5);
+					ink$1(g, i === 3 ? "#ff7fb0" : "#e8343a", 3);
 				}
 			}
 		},
@@ -91998,14 +91999,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			draw: (g) => {
 				box$1(g, 34, 0, 12, 90, "#a0684a", 3, 4);
 				g.beginPath();
-				g.ellipse(40, 120, 34, 26, 0, 0, TAU$4);
-				ink(g, "#ffb36b", 5);
+				g.ellipse(40, 120, 34, 26, 0, 0, TAU$5);
+				ink$1(g, "#ffb36b", 5);
 				g.beginPath();
-				g.ellipse(40, 154, 38, 24, 0, 0, TAU$4);
-				ink(g, "#ffb36b", 5);
+				g.ellipse(40, 154, 38, 24, 0, 0, TAU$5);
+				ink$1(g, "#ffb36b", 5);
 				g.beginPath();
-				g.arc(40, 128, 10, 0, TAU$4);
-				ink(g, OUT$16, 3);
+				g.arc(40, 128, 10, 0, TAU$5);
+				ink$1(g, OUT$17, 3);
 			}
 		},
 		vine: {
@@ -92027,20 +92028,20 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				box$1(g, 4, 4, 102, 132, "#ffd23f", 8, 7);
 				box$1(g, 16, 16, 78, 108, "#ffe9d6", 4, 4);
 				g.beginPath();
-				g.arc(55, 60, 24, 0, TAU$4);
-				ink(g, "#f3c6a5", 4);
+				g.arc(55, 60, 24, 0, TAU$5);
+				ink$1(g, "#f3c6a5", 4);
 				g.beginPath();
 				g.arc(55, 42, 22, Math.PI, 0);
-				ink(g, "#c9c9e0", 4);
+				ink$1(g, "#c9c9e0", 4);
 				for (const x of [46, 64]) {
 					g.beginPath();
-					g.arc(x, 60, 3, 0, TAU$4);
-					g.fillStyle = OUT$16;
+					g.arc(x, 60, 3, 0, TAU$5);
+					g.fillStyle = OUT$17;
 					g.fill();
 				}
 				g.beginPath();
 				g.arc(55, 68, 7, .2, Math.PI - .2);
-				ink(g, null, 3);
+				ink$1(g, null, 3);
 				box$1(g, 30, 90, 50, 34, "#8a2a6a", 10, 4);
 				box$1(g, 82, 64, 6, 44, "#a0684a", 2, 3);
 			}
@@ -92052,20 +92053,20 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lines: ["A wheel of cheese older than the street. It is negotiating rent.", "You poke the cheese. The cheese is now aged 1 second more."],
 			draw: (g) => {
 				g.beginPath();
-				g.ellipse(60, 30, 54, 18, 0, 0, TAU$4);
-				ink(g, "#ffd42e", 5);
+				g.ellipse(60, 30, 54, 18, 0, 0, TAU$5);
+				ink$1(g, "#ffd42e", 5);
 				box$1(g, 6, 30, 108, 52, "#ffd42e", 10, 5);
 				g.beginPath();
-				g.ellipse(60, 30, 54, 18, 0, 0, TAU$4);
-				ink(g, "#ffe680", 5);
+				g.ellipse(60, 30, 54, 18, 0, 0, TAU$5);
+				ink$1(g, "#ffe680", 5);
 				for (const [x, y] of [
 					[30, 52],
 					[70, 62],
 					[92, 46]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 7, 0, TAU$4);
-					ink(g, "#e0b400", 3);
+					g.arc(x, y, 7, 0, TAU$5);
+					ink$1(g, "#e0b400", 3);
 				}
 			}
 		},
@@ -92088,7 +92089,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				box$1(g, 20, 100, 50, 40, "#c9c9e0", 8, 5);
 				g.beginPath();
 				g.arc(45, 100, 36, Math.PI, 0);
-				ink(g, "rgba(189,240,255,.7)", 4);
+				ink$1(g, "rgba(189,240,255,.7)", 4);
 				for (const [a, l] of [
 					[-.5, 50],
 					[0, 64],
@@ -92098,11 +92099,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.translate(45, 100);
 					g.rotate(a);
 					g.beginPath();
-					g.ellipse(0, -l / 2, 8, l / 2, 0, 0, TAU$4);
-					ink(g, "#8ee53f", 3);
+					g.ellipse(0, -l / 2, 8, l / 2, 0, 0, TAU$5);
+					ink$1(g, "#8ee53f", 3);
 					g.beginPath();
-					g.arc(0, -l, 7, 0, TAU$4);
-					ink(g, "#ff7fd0", 3);
+					g.arc(0, -l, 7, 0, TAU$5);
+					ink$1(g, "#ff7fd0", 3);
 					g.restore();
 				}
 			}
@@ -92114,14 +92115,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lines: ["A spare helmet. Inside: a note that says \"breathe\".", "Somebody left their helmet. They were last seen floating to dessert."],
 			draw: (g) => {
 				g.beginPath();
-				g.arc(50, 56, 44, 0, TAU$4);
-				ink(g, "#f4f4ff", 6);
+				g.arc(50, 56, 44, 0, TAU$5);
+				ink$1(g, "#f4f4ff", 6);
 				g.beginPath();
-				g.ellipse(50, 56, 30, 24, 0, 0, TAU$4);
-				ink(g, "#2b1030", 4);
+				g.ellipse(50, 56, 30, 24, 0, 0, TAU$5);
+				ink$1(g, "#2b1030", 4);
 				g.fillStyle = "rgba(255,255,255,.5)";
 				g.beginPath();
-				g.ellipse(40, 48, 8, 12, -.5, 0, TAU$4);
+				g.ellipse(40, 48, 8, 12, -.5, 0, TAU$5);
 				g.fill();
 				box$1(g, 20, 96, 60, 14, "#6f9cff", 4, 4);
 			}
@@ -92143,32 +92144,32 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(x - 11.75, 86);
 			}
 			g.closePath();
-			ink(g, !o.open ? "#c9bfd6" : o.next ? "#fff3a0" : "#fff", 5);
+			ink$1(g, !o.open ? "#c9bfd6" : o.next ? "#fff3a0" : "#fff", 5);
 			box$1(g, 44, 0, 22, 12, "#c9c9e0", 3, 3);
-			word$1(g, o.s === 2 ? "BOSS" : "SHIFT", 55, 28, 15, OUT$16, { lw: 0 });
+			word$1(g, o.s === 2 ? "BOSS" : "SHIFT", 55, 28, 15, OUT$17, { lw: 0 });
 			if (o.s === 2) {
 				g.save();
 				g.translate(55, 56);
-				MAX$11.drawIcon(g, "skull", 34);
+				MAX$12.drawIcon(g, "skull", 34);
 				g.restore();
-			} else word$1(g, label, 55, 56, 30, !o.open ? "#8d7b99" : OUT$16, { lw: 0 });
+			} else word$1(g, label, 55, 56, 30, !o.open ? "#8d7b99" : OUT$17, { lw: 0 });
 			for (let q = 0; q < 3; q++) {
 				g.save();
 				g.translate(31 + q * 24, 78);
-				MAX$11.fx.starPath(g, 9, 5, .52);
-				ink(g, q < o.stars ? "#ffd42e" : "rgba(43,16,48,.2)", 2.5);
+				MAX$12.fx.starPath(g, 9, 5, .52);
+				ink$1(g, q < o.stars ? "#ffd42e" : "rgba(43,16,48,.2)", 2.5);
 				g.restore();
 			}
 			if (!o.open) {
 				g.beginPath();
-				g.arc(88, 18, 12, 0, TAU$4);
-				ink(g, "#8d7b99", 3);
+				g.arc(88, 18, 12, 0, TAU$5);
+				ink$1(g, "#8d7b99", 3);
 			}
 			g.restore();
 		};
 	}
 	// src/ui/overworld3d/show.js
-	var MAX$10 = window.MAX, ui$9 = MAX$10.ui, K$10 = ui$9.kit, { C: C$7, OUT: OUT$15, TAU: TAU$3, txt: txt$7, at: at$8, clamp: clamp$4, backOut: backOut$6, reduced: reduced$6 } = K$10;
+	var MAX$11 = window.MAX, ui$9 = MAX$11.ui, K$11 = ui$9.kit, { C: C$7, OUT: OUT$16, TAU: TAU$4, txt: txt$8, at: at$8, clamp: clamp$4, backOut: backOut$6, reduced: reduced$7 } = K$11;
 	var ban = null;
 	/** Slam a big word across the screen: an area's name, GO!, CASE CLOSED. col: the band's colour. */
 	function banner(s, sub = "", col = C$7.pink) {
@@ -92187,7 +92188,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			ban = null;
 			return;
 		}
-		const t = ban.t, still = reduced$6(), inK = still ? 1 : backOut$6(clamp$4(t / .22, 0, 1)), out = clamp$4((t - (BAN - .2)) / .2, 0, 1), slide = still ? 0 : out * out * 1900;
+		const t = ban.t, still = reduced$7(), inK = still ? 1 : backOut$6(clamp$4(t / .22, 0, 1)), out = clamp$4((t - (BAN - .2)) / .2, 0, 1), slide = still ? 0 : out * out * 1900;
 		c.save();
 		c.globalAlpha = still ? 1 - out : 1;
 		at$8(c, 800 + slide, 430, -.09, 1, () => {
@@ -92202,12 +92203,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.clip();
 			halftoneBand(c, h);
 			c.restore();
-			at$8(c, 0, ban.sub ? -18 : 0, 0, still ? 1 : 2.4 - 1.4 * inK, () => txt$7(c, ban.s, 0, 0, 150, {
+			at$8(c, 0, ban.sub ? -18 : 0, 0, still ? 1 : 2.4 - 1.4 * inK, () => txt$8(c, ban.s, 0, 0, 150, {
 				fill: "#fff",
 				lw: 26,
 				max: 1500
 			}));
-			if (ban.sub) txt$7(c, ban.sub, 0, 80, 40, {
+			if (ban.sub) txt$8(c, ban.sub, 0, 80, 40, {
 				fill: C$7.yellow,
 				lw: 10,
 				max: 1200
@@ -92257,7 +92258,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var cut = null;
 	var last$1 = -99;
 	var idleT = 0;
-	var quiet = () => !!(MAX$10.headless || K$10.bot() || ui$9.demo || K$10.wiping() || MAX$10.vn && MAX$10.vn.active || MAX$10.save.get("settings").barks === false);
+	var quiet = () => !!(MAX$11.headless || K$11.bot() || ui$9.demo || K$11.wiping() || MAX$11.vn && MAX$11.vn.active || MAX$11.save.get("settings").barks === false);
 	/** Encora pops in. kind: a key of LINES (or a line of your own with o.line). Returns true when she spoke. o.force: even inside the gap. */
 	function heckle(kind, o = {}) {
 		if (quiet()) return false;
@@ -92271,11 +92272,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		last$1 = now;
 		idleT = 0;
-		K$10.sfx("whoosh");
+		K$11.sfx("whoosh");
 		return true;
 	}
 	/** The camera's dramatic zoom while she is on: 0..1. */
-	var zoom = () => cut && !reduced$6() ? Math.sin(clamp$4(cut.t / .35, 0, 1) * Math.PI) * (cut.t < .35 ? 1 : 0) : 0;
+	var zoom = () => cut && !reduced$7() ? Math.sin(clamp$4(cut.t / .35, 0, 1) * Math.PI) * (cut.t < .35 ? 1 : 0) : 0;
 	/** Count idle seconds; after a while she says something. Any input resets it. */
 	function idle$1(dt, active) {
 		if (active) {
@@ -92296,14 +92297,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			cut = null;
 			return;
 		}
-		const t = cut.t, still = reduced$6(), k = still ? 1 : backOut$6(clamp$4(t / .25, 0, 1)), out = clamp$4((t - (CUT - .25)) / .25, 0, 1), x = 1600 - 540 * k + out * 700, y = 350;
+		const t = cut.t, still = reduced$7(), k = still ? 1 : backOut$6(clamp$4(t / .25, 0, 1)), out = clamp$4((t - (CUT - .25)) / .25, 0, 1), x = 1600 - 540 * k + out * 700, y = 350;
 		c.save();
 		if (!still && t < .5) {
 			c.globalAlpha = 1 - t / .5;
 			c.strokeStyle = "#fff";
 			c.lineWidth = 6;
 			for (let i = 0; i < 26; i++) {
-				const a = i / 26 * TAU$3 + t, r0 = 380 + i % 3 * 40;
+				const a = i / 26 * TAU$4 + t, r0 = 380 + i % 3 * 40;
 				c.beginPath();
 				c.moveTo(1180 + Math.cos(a) * r0, 430 + Math.sin(a) * r0 * .6);
 				c.lineTo(1180 + Math.cos(a) * (r0 + 300), 430 + Math.sin(a) * (r0 + 300) * .6);
@@ -92318,7 +92319,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.lineTo(660, 150);
 			c.lineTo(30, 170);
 			c.closePath();
-			c.fillStyle = OUT$15;
+			c.fillStyle = OUT$16;
 			c.fill();
 			c.beginPath();
 			c.moveTo(0, -140);
@@ -92342,15 +92343,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				c.stroke();
 			}
 			at$8(c, 120, 150, 0, 1.5, () => bust(c, "encora", cut.mood));
-			txt$7(c, "ENCORA", 300, -112, 40, {
+			txt$8(c, "ENCORA", 300, -112, 40, {
 				fill: C$7.pink,
 				lw: 10,
 				align: "left"
 			});
-			K$10.wrap(c, cut.line, 26, 380, true).slice(0, 4).forEach((l, i) => txt$7(c, l, 250, -52 + i * 34, 26, {
+			K$11.wrap(c, cut.line, 26, 380, true).slice(0, 4).forEach((l, i) => txt$8(c, l, 250, -52 + i * 34, 26, {
 				body: true,
 				align: "left",
-				fill: OUT$15,
+				fill: OUT$16,
 				max: 390
 			}));
 		});
@@ -92546,9 +92547,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return { line };
 	}
 	// src/ui/overworld3d/cases.js
-	var MAX$9 = window.MAX, { C: C$6, txt: txt$6, rr: rr$2, reduced: reduced$5 } = MAX$9.ui.kit;
+	var MAX$10 = window.MAX, { C: C$6, txt: txt$7, rr: rr$2, reduced: reduced$6 } = MAX$10.ui.kit;
 	var CASE = fresh$1();
-	var paper = () => MAX$9.save.get("settings").paper || {};
+	var paper = () => MAX$10.save.get("settings").paper || {};
 	/** Best time of room w's case in seconds, 0 while unsolved. */
 	var best = (w) => {
 		const p = paper();
@@ -92567,12 +92568,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function poke$2(id) {
 		const w = CASE.w, r = pokeCase(CASE, id);
 		if (!r || !r.solved) return r;
-		const st = MAX$9.save.get("settings"), p = st.paper = Object.assign({}, st.paper);
+		const st = MAX$10.save.get("settings"), p = st.paper = Object.assign({}, st.paper);
 		p.cases = Object.assign({}, p.cases);
 		r.first = !best(w);
 		if (!p.cases[w] || r.secs < p.cases[w]) p.cases[w] = r.secs;
 		if (w === 0 && (!p.spice || r.secs < p.spice)) p.spice = r.secs;
-		MAX$9.save.commit();
+		MAX$10.save.commit();
 		r.all = r.first && closed() === CASES.length;
 		return r;
 	}
@@ -92581,28 +92582,952 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** The strip at the top while a case runs. */
 	function drawHud(c) {
 		if (!CASE.on) return;
-		const cs = CASES[CASE.w], left = Math.max(0, Math.ceil(cs.limit - CASE.t)), hot = left <= 10 && !reduced$5() && Math.sin(CASE.t * 12) > 0;
+		const cs = CASES[CASE.w], left = Math.max(0, Math.ceil(cs.limit - CASE.t)), hot = left <= 10 && !reduced$6() && Math.sin(CASE.t * 12) > 0;
 		rr$2(c, 500, 168, 600, 66, 20, "#2b1030");
 		rr$2(c, 506, 172, 588, 56, 16, hot ? C$6.red : C$6.yellow);
-		txt$6(c, "MISSING " + cs.what, 700, 200, 30, {
+		txt$7(c, "MISSING " + cs.what, 700, 200, 30, {
 			fill: "#fff",
 			lw: 8,
 			max: 360
 		});
-		txt$6(c, "0:" + String(left).padStart(2, "0"), 948, 200, 34, {
+		txt$7(c, "0:" + String(left).padStart(2, "0"), 948, 200, 34, {
 			fill: "#fff",
 			lw: 8
 		});
-		txt$6(c, "clues " + CASE.clues, 1048, 200, 20, {
+		txt$7(c, "clues " + CASE.clues, 1048, 200, 20, {
 			body: true,
 			fill: "#2b1030"
 		});
 	}
+	// src/ui/xmas/hat.js
+	var OUT$15 = "#2b1030";
+	var RED = "#e8283c";
+	var RED_S = "#a3102c";
+	var RED_H = "#ff6a6a";
+	var FUR = "#fffaf2";
+	var FUR_S = "#d9e4f2";
+	/** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
+	var HATS = {
+		_: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		encora: {
+			dx: -6,
+			dy: -180,
+			rot: .26,
+			z: .9
+		},
+		max: {
+			dx: 4,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		rosa: {
+			dx: 0,
+			dy: -165,
+			rot: -.22,
+			z: .88,
+			flip: true
+		},
+		minnie: {
+			dx: 0,
+			dy: -138,
+			rot: .14,
+			z: .85
+		},
+		colette: {
+			dx: 0,
+			dy: -142,
+			rot: -.16,
+			z: .9,
+			flip: true
+		},
+		bandit: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		baron: {
+			dx: 0,
+			dy: -150,
+			rot: .08,
+			z: .95
+		},
+		brenda: {
+			dx: 0,
+			dy: -168,
+			rot: -.1,
+			z: 1,
+			flip: true
+		},
+		dj: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .95
+		},
+		scorchard: {
+			dx: 0,
+			dy: -145,
+			rot: .2,
+			z: .95
+		},
+		nonna: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		glorbulon: {
+			dx: 0,
+			dy: -165,
+			rot: .12,
+			z: 1
+		},
+		ethel: {
+			dx: 0,
+			dy: -155,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		gerald: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .9
+		},
+		dennis: {
+			dx: 0,
+			dy: -135,
+			rot: .06,
+			z: .85
+		},
+		loin: {
+			dx: 0,
+			dy: -160,
+			rot: .14,
+			z: .95
+		},
+		mayor: {
+			dx: 0,
+			dy: -150,
+			rot: -.12,
+			z: .9,
+			flip: true
+		},
+		midnight: {
+			dx: 0,
+			dy: -140,
+			rot: .12,
+			z: .95
+		},
+		umami: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		hangry: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		flambe: {
+			dx: 0,
+			dy: -150,
+			rot: -.14,
+			z: .9,
+			flip: true
+		},
+		mise: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		}
+	};
+	var hatOf = (who) => HATS[who] || HATS._;
+	var BAND$1 = [
+		[
+			-128,
+			4,
+			30
+		],
+		[
+			-92,
+			-6,
+			32
+		],
+		[
+			-52,
+			-10,
+			32
+		],
+		[
+			-10,
+			-12,
+			33
+		],
+		[
+			32,
+			-10,
+			32
+		],
+		[
+			74,
+			-6,
+			32
+		],
+		[
+			112,
+			2,
+			31
+		],
+		[
+			138,
+			10,
+			26
+		]
+	];
+	function cone(c) {
+		c.beginPath();
+		c.moveTo(-118, -8);
+		c.bezierCurveTo(-104, -118, -36, -214, 58, -222);
+		c.bezierCurveTo(128, -228, 178, -184, 186, -122);
+		c.bezierCurveTo(156, -158, 116, -168, 96, -150);
+		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
+		c.closePath();
+	}
+	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
+	function santaHat(c, sway = 0) {
+		c.save();
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		c.save();
+		c.translate(58, -200);
+		c.rotate(sway * .08);
+		c.translate(-58, 200);
+		cone(c);
+		c.lineWidth = 20;
+		c.strokeStyle = OUT$15;
+		c.stroke();
+		c.beginPath();
+		c.arc(186, -112, 40, 0, Math.PI * 2);
+		c.fill();
+		c.stroke();
+		cone(c);
+		c.fillStyle = RED;
+		c.fill();
+		c.save();
+		cone(c);
+		c.clip();
+		c.fillStyle = RED_S;
+		c.beginPath();
+		c.moveTo(30, 0);
+		c.bezierCurveTo(70, -90, 90, -150, 130, -190);
+		c.lineTo(220, -160);
+		c.lineTo(200, 10);
+		c.closePath();
+		c.fill();
+		c.strokeStyle = RED_H;
+		c.lineWidth = 12;
+		c.beginPath();
+		c.moveTo(-80, -40);
+		c.bezierCurveTo(-66, -110, -26, -170, 30, -196);
+		c.stroke();
+		c.restore();
+		c.beginPath();
+		c.arc(186, -112, 38, 0, Math.PI * 2);
+		c.fillStyle = FUR;
+		c.fill();
+		c.beginPath();
+		c.arc(196, -100, 22, 0, Math.PI * 2);
+		c.fillStyle = FUR_S;
+		c.fill();
+		c.beginPath();
+		c.arc(176, -124, 12, 0, Math.PI * 2);
+		c.fillStyle = "#fff";
+		c.fill();
+		c.restore();
+		c.fillStyle = OUT$15;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x, y, r + 10, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x, y, r, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR_S;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x + r * .25, y + r * .35, r * .55, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = "#fff";
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x - r * .35, y - r * .4, r * .28, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.restore();
+	}
+	/** A hat for `who`, given where the head is (x, y, s, a in the caller's units). t: seconds, for the flop. */
+	function hatOn(c, who, h, t = 0) {
+		const k = hatOf(who);
+		c.save();
+		c.translate(h.x, h.y);
+		c.rotate(h.a || 0);
+		c.scale(h.s, h.s);
+		c.translate(k.dx, k.dy);
+		c.rotate(k.rot);
+		c.scale(k.flip ? -k.z : k.z, k.z);
+		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
+		c.restore();
+	}
+	// src/ui/overworld3d/xmas.js
+	var MAX$9 = window.MAX, K$9 = MAX$9.ui.kit, { TAU: TAU$3, OUT: OUT$14, reduced: reduced$5 } = K$9;
+	var on$1 = () => !!season.on;
+	var ink = (g, fill, lw = 5) => {
+		g.lineJoin = "round";
+		g.lineCap = "round";
+		if (fill) {
+			g.fillStyle = fill;
+			g.fill();
+		}
+		if (lw) {
+			g.lineWidth = lw;
+			g.strokeStyle = OUT$14;
+			g.stroke();
+		}
+	};
+	var hash$2 = (i, k) => {
+		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	/** A texture key, with the season in it, so a hatted standee never shares a texture with a bare one. Unchanged with the season off. */
+	var key$1 = (k) => season.on ? k + "/xmas" : k;
+	/**
+	* A Santa hat on top of whatever was just drawn into this texture canvas (a guest, a stroller, a mystery friend): it finds the top of the
+	* silhouette and the head's width just below it, and sits the hat there. Once per texture. g: the canvas's context, scaled by Q (core.canvas).
+	*/
+	function hatTop(g, o = {}) {
+		if (!season.on) return;
+		const cv = g.canvas, W = cv.width, H = cv.height;
+		let px;
+		try {
+			px = g.getImageData(0, 0, W, H).data;
+		} catch (e) {
+			return;
+		}
+		const solid = (x, y) => px[(y * W + x) * 4 + 3] > 140;
+		let top = -1;
+		for (let y = 0; y < H && top < 0; y++) for (let x = 0; x < W; x++) if (solid(x, y)) {
+			top = y;
+			break;
+		}
+		if (top < 0) return;
+		const band = Math.round((o.band || 26) * Q);
+		let bw = 0, bx = 0;
+		for (let y = top; y < Math.min(H, top + band); y += 2) {
+			let x0 = -1, x1 = -1;
+			for (let x = 0; x < W; x++) if (solid(x, y)) {
+				if (x0 < 0) x0 = x;
+				x1 = x;
+			}
+			if (x1 - x0 > bw) {
+				bw = x1 - x0;
+				bx = (x0 + x1) / 2;
+			}
+		}
+		const wu = bw / Q, s = Math.max(.12, Math.min(.3, wu * 1.1 / 270));
+		g.save();
+		g.setTransform(Q, 0, 0, Q, 0, 0);
+		g.translate(bx / Q, top / Q + Math.min(16, wu * .28));
+		g.rotate(o.rot == null ? .14 : o.rot);
+		g.scale(s, s);
+		santaHat(g, 0);
+		g.restore();
+	}
+	/** Does this friend's portrait draw its own hat (src/ui/xmas wraps every live portrait that knows where its head is)? */
+	var ownHat = (who) => {
+		const f = MAX$9.art && MAX$9.art.portrait && MAX$9.art.portrait[who];
+		return !!(f && f.plain && f.head);
+	};
+	var FLAKES = 48;
+	var SPAN = 1100;
+	var TOP = 470;
+	var flakeTex = (v) => cutTex("xflake" + v, 48, 48, (g) => {
+		g.translate(24, 24);
+		g.lineCap = "round";
+		const arms = (w, col) => {
+			g.strokeStyle = col;
+			g.lineWidth = w;
+			g.beginPath();
+			for (let k = 0; k < 6; k++) {
+				const a = k / 6 * TAU$3 + v * .3, ex = Math.cos(a) * 19, ey = Math.sin(a) * 19;
+				g.moveTo(0, 0);
+				g.lineTo(ex, ey);
+				for (const f of [.45, .72]) {
+					const bx = Math.cos(a) * 19 * f, by = Math.sin(a) * 19 * f, l = (v === 2 ? 8 : 6) * (1.1 - f);
+					for (const s of [-1, 1]) {
+						const b = a + s * .8;
+						g.moveTo(bx, by);
+						g.lineTo(bx + Math.cos(b) * l, by + Math.sin(b) * l);
+					}
+				}
+			}
+			g.stroke();
+		};
+		arms(6.5, OUT$14);
+		arms(3.4, "#fff");
+		g.beginPath();
+		g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU$3);
+		ink(g, "#dff1ff", 2.5);
+	});
+	/** The snow, in a box centred on (cx, cz) (a little ahead of the camera, so that no flake is wasted behind it). lite: half as many. */
+	function snow$1(t, cx, cz, lite) {
+		const n = lite ? FLAKES / 2 : FLAKES, tt = reduced$5() ? 0 : t;
+		for (let i = 0; i < n; i++) {
+			const v = i % 3, sp = 34 + hash$2(i, 1) * 30, ph = hash$2(i, 2) * TAU$3, sz = 20 + hash$2(i, 3) * 16;
+			const y = TOP - (hash$2(i, 4) * TOP + tt * sp) % TOP, dx = hash$2(i, 5) * SPAN + Math.sin(tt * (.5 + hash$2(i, 6)) + ph) * 30 + tt * 8, dz = hash$2(i, 7) * SPAN;
+			const x = cx + ((dx - cx) % SPAN + SPAN) % SPAN - SPAN / 2, z = cz + ((dz - cz) % SPAN + SPAN) % SPAN - SPAN / 2;
+			cut$1(flakeTex(v), x, z, sz, sz, {
+				lift: y,
+				sx: reduced$5() ? 1 : Math.cos(tt * (1.2 + hash$2(i, 8) * 1.6) + ph),
+				rz: tt * (hash$2(i, 9) - .5) * 2 + ph,
+				cut: .3
+			});
+		}
+	}
+	var LAMP_Y = 446;
+	var PARK_Y = 760;
+	var HI = 236;
+	var SAG = 30;
+	var BULB = [
+		"#ff3b5c",
+		"#ffd23f",
+		"#3fd96b",
+		"#3fa8ff",
+		"#ff7fd0"
+	];
+	var posts = () => KX$1.map((x) => x - 136).concat([KX$1[4] + 168]);
+	function lights() {
+		const wire = builder(), bulbs = [builder(), builder()];
+		let nb = 0;
+		/** A string from a to b (x, y on the ground, h up), sagging in the middle, bulbs every `gap`. */
+		const string = (a, b, gap = 24) => {
+			const len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(2, Math.round(len / gap)), P = (k) => {
+				const f = k / n;
+				return {
+					x: a.x + (b.x - a.x) * f,
+					y: a.y + (b.y - a.y) * f,
+					h: a.h + (b.h - a.h) * f - SAG * 4 * f * (1 - f)
+				};
+			};
+			const ux = (b.y - a.y) / len, uz = -(b.x - a.x) / len;
+			for (let k = 0; k < n; k++) {
+				const p = P(k), q = P(k + 1), w = 1.4;
+				wire.quad([
+					p.x,
+					p.h - w,
+					p.y
+				], [
+					q.x,
+					q.h - w,
+					q.y
+				], [
+					q.x,
+					q.h + w,
+					q.y
+				], [
+					p.x,
+					p.h + w,
+					p.y
+				], "#3a2440");
+				wire.quad([
+					p.x - ux * w,
+					p.h,
+					p.y - uz * w
+				], [
+					q.x - ux * w,
+					q.h,
+					q.y - uz * w
+				], [
+					q.x + ux * w,
+					q.h,
+					q.y + uz * w
+				], [
+					p.x + ux * w,
+					p.h,
+					p.y + uz * w
+				], "#3a2440");
+				if (k === 0) continue;
+				const col = BULB[(nb + k) % BULB.length];
+				wire.box(p.x - 2.5, p.h - 6, p.y - 2.5, p.x + 2.5, p.h, p.y + 2.5, "#2b1030");
+				bulbs[k % 2].cone(p.x, p.h - 8, p.y, 4.2, 3, col, 6);
+				bulbs[k % 2].cone(p.x, p.h - 8, p.y, 4.2, -8, col, 6);
+			}
+			nb += n;
+		};
+		const ps = posts();
+		/** A candy-cane pole: red and white stripes, a hook at the top (s: which way it hooks). */
+		const cane = (x, y, s) => {
+			for (let k = 0; k < 12; k++) wire.box(x - 5, k * 20, y - 5, x + 5, (k + 1) * 20, y + 5, k % 2 ? "#ffffff" : "#e8283c");
+			wire.box(x - 5 * s, 236, y - 5, x + 24 * s, 246, y + 5, "#e8283c");
+			wire.box(x + 16 * s, 222, y - 5, x + 26 * s, 244, y + 5, "#ffffff");
+		};
+		for (const x of ps) {
+			cane(x, LAMP_Y, 1);
+			cane(x, PARK_Y, -1);
+			string({
+				x,
+				y: LAMP_Y,
+				h: HI
+			}, {
+				x,
+				y: PARK_Y,
+				h: HI
+			});
+		}
+		for (let i = 0; i + 1 < ps.length; i++) string({
+			x: ps[i],
+			y: LAMP_Y,
+			h: HI - 6
+		}, {
+			x: ps[i + 1],
+			y: LAMP_Y,
+			h: HI - 6
+		}, 26);
+		const drift = builder();
+		for (let x = -880; x < 2480; x += 70) {
+			const cx = x + hash$2(x, 2) * 30, cz = 686 + hash$2(x, 3) * 14, r = 26 + hash$2(x, 1) * 22, h = 7 + hash$2(x, 4) * 7, n = 12, P = (i, rr, y) => {
+				const a = i / n * TAU$3;
+				return [
+					cx + Math.cos(a) * rr,
+					y,
+					cz + Math.sin(a) * rr * .7
+				];
+			};
+			for (let i = 0; i < n; i++) {
+				drift.quad(P(i + 1, r, 0), P(i, r, 0), P(i, r * .6, h), P(i + 1, r * .6, h), "#d8e6fa");
+				drift.quad(P(i, r * .6, h), P(i + 1, r * .6, h), [
+					cx,
+					h + 2,
+					cz
+				], [
+					cx,
+					h + 2,
+					cz
+				], "#ffffff");
+			}
+		}
+		const g = ST.R.g;
+		return {
+			wire: mesh(g, wire),
+			drift: mesh(g, drift),
+			a: mesh(g, bulbs[0]),
+			b: mesh(g, bulbs[1])
+		};
+	}
+	var IDENT = place(0, 0, 0, 1, 1);
+	var TW_A = [
+		1,
+		1,
+		1,
+		1
+	];
+	var TW_B = [
+		1,
+		1,
+		1,
+		1
+	];
+	/** The street's Christmas: lights, poles, snow on the ground and snow in the air. Called once a frame from the street renderer.
+	*  (cx, cz): where the snow falls thickest, a little ahead of the camera. */
+	function street$1(t, cx, cz, lite) {
+		if (!season.on) return;
+		const R = ST.R;
+		if (!R) return;
+		if (!R.xmas) R.xmas = lights();
+		const L = R.xmas;
+		draw$6(R.g, L.wire, IDENT, { lit: 1 });
+		draw$6(R.g, L.drift, IDENT, { lit: 0 });
+		const k = reduced$5() ? 0 : Math.sin(t * 3.1), a = .78 + .22 * k, b = .78 - .22 * k;
+		TW_A[0] = TW_A[1] = TW_A[2] = a;
+		TW_B[0] = TW_B[1] = TW_B[2] = b;
+		draw$6(R.g, L.a, IDENT, {
+			lit: 0,
+			tint: TW_A
+		});
+		draw$6(R.g, L.b, IDENT, {
+			lit: 0,
+			tint: TW_B
+		});
+		snow$1(t, cx, cz, lite);
+	}
+	var TREE = {
+		x: -356,
+		y: -386,
+		lift: 100,
+		w: 124,
+		h: 190
+	};
+	var ART = {
+		w: 150,
+		h: 230
+	};
+	/** Per room: the joke you get first, then the others in turn; the SFX words; the topper and what hangs on the branches. */
+	var TREES = [
+		{
+			lines: ["The star on top is a ketchup bottle. Do not squeeze the star.", "A pickle hides in the branches. Find it: free fries."],
+			words: ["SQUIRT!", "JINGLE!"]
+		},
+		{
+			lines: ["The fortune cookie on top says: YOU WILL POKE A TREE.", "The tinsel is noodles. Somebody keeps slurping it."],
+			words: ["SLURP!", "JINGLE!"]
+		},
+		{
+			lines: ["The star on top is a jalapeño. Hottest tree in town.", "One present, shaped exactly like a taco. A mystery."],
+			words: ["OLÉ!", "JINGLE!"]
+		},
+		{
+			lines: ["Nonna hung meatballs on it. \"In case Santa looks thin.\"", "The garland is spaghetti. Al dente. Nonna checks."],
+			words: ["MAMMA MIA!", "JINGLE!"]
+		},
+		{
+			lines: ["No chimneys in space. Santa uses the airlock. Wipe your boots!", "The baubles are tiny planets. Pluto is back. Merry Pluto!"],
+			words: ["BLEEP!", "JINGLE!"]
+		}
+	];
+	var GREEN = "#2fae5a";
+	var GREEN_S = "#1f8a45";
+	function tier(g, cx, y0, y1, half) {
+		g.beginPath();
+		g.moveTo(cx, y0);
+		g.lineTo(cx + half, y1);
+		const n = 6;
+		for (let i = 1; i <= n; i++) {
+			const x = cx + half - 2 * half * i / n;
+			g.lineTo(x + half / n, y1 + 8);
+			g.lineTo(x, y1);
+		}
+		g.closePath();
+	}
+	function star$2(g, x, y, r, fill) {
+		g.beginPath();
+		for (let i = 0; i < 10; i++) {
+			const a = i / 10 * TAU$3 - Math.PI / 2, q = i % 2 ? r * .45 : r;
+			g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+		}
+		g.closePath();
+		ink(g, fill, 4);
+	}
+	var ball = (g, x, y, r, fill) => {
+		g.beginPath();
+		g.arc(x, y, r, 0, TAU$3);
+		ink(g, fill, 3);
+		g.fillStyle = "rgba(255,255,255,.7)";
+		g.beginPath();
+		g.arc(x - r * .35, y - r * .35, r * .3, 0, TAU$3);
+		g.fill();
+	};
+	/** The tree of room w, in its 150 x 230 picture (bottom middle at 75, 230). */
+	function treeArt(w) {
+		return (g) => {
+			const cx = 75, T = ART.h;
+			g.beginPath();
+			g.roundRect(64, T - 44, 22, 34, 4);
+			ink(g, "#a0684a", 4);
+			const gift = (x, y, ww, hh, fill, rib) => {
+				g.beginPath();
+				g.roundRect(x, y, ww, hh, 4);
+				ink(g, fill, 4);
+				g.fillStyle = rib;
+				g.fillRect(x + ww / 2 - 4, y + 2, 8, hh - 4);
+				g.beginPath();
+				g.moveTo(x + ww / 2, y);
+				g.quadraticCurveTo(x + ww / 2 - 14, y - 14, x + ww / 2 - 2, y - 2);
+				g.moveTo(x + ww / 2, y);
+				g.quadraticCurveTo(x + ww / 2 + 14, y - 14, x + ww / 2 + 2, y - 2);
+				ink(g, null, 3);
+			};
+			if (w === 2) {
+				g.beginPath();
+				g.moveTo(93, T - 4);
+				g.quadraticCurveTo(121, T - 50, 149, T - 4);
+				g.closePath();
+				ink(g, "#ffd23f", 4);
+				g.beginPath();
+				g.moveTo(101, T - 14);
+				g.quadraticCurveTo(121, T - 40, 141, T - 14);
+				ink(g, "#8ee53f", 3);
+			} else gift(93, T - 34, 46, 30, "#3fa8ff", "#ffd23f");
+			gift(9, T - 40, 50, 36, "#e8283c", "#fff");
+			const layers = [
+				[
+					16,
+					92,
+					40
+				],
+				[
+					62,
+					150,
+					58
+				],
+				[
+					112,
+					196,
+					72
+				]
+			];
+			for (let i = layers.length - 1; i >= 0; i--) {
+				const [y0, y1, half] = layers[i];
+				tier(g, cx, y0, y1, half);
+				ink(g, GREEN, 5);
+				g.save();
+				tier(g, cx, y0, y1, half);
+				g.clip();
+				g.fillStyle = GREEN_S;
+				g.beginPath();
+				g.moveTo(77, y0);
+				g.lineTo(cx + half + 10, y1 + 10);
+				g.lineTo(77, y1 + 10);
+				g.closePath();
+				g.fill();
+				g.fillStyle = "rgba(255,255,255,.18)";
+				for (let y = y0 + 14; y < y1; y += 9) for (let x = cx - half; x < cx; x += 9) {
+					g.beginPath();
+					g.arc(x, y, 1.6 * ((y - y0) / (y1 - y0)), 0, TAU$3);
+					g.fill();
+				}
+				g.restore();
+				tier(g, cx, y0, y1, half);
+				ink(g, null, 5);
+			}
+			const swag = (col, lw) => {
+				for (const [y, h] of [
+					[78, 30],
+					[130, 46],
+					[180, 60]
+				]) {
+					g.beginPath();
+					g.moveTo(cx - h, y - 4);
+					g.quadraticCurveTo(cx, y + 16, cx + h, y - 10);
+					g.lineWidth = lw + 4;
+					g.strokeStyle = OUT$14;
+					g.stroke();
+					g.lineWidth = lw;
+					g.strokeStyle = col;
+					g.stroke();
+				}
+			};
+			[
+				() => {
+					swag("#ffd23f", 4);
+					for (const [x, y] of [
+						[-20, 104],
+						[24, 118],
+						[-36, 160],
+						[8, 168],
+						[44, 150],
+						[-50, 186]
+					]) {
+						g.beginPath();
+						g.arc(cx + x, y, 7, Math.PI, 0);
+						ink(g, "#d99a5b", 3);
+						g.fillStyle = "#7a3a1a";
+						g.fillRect(cx + x - 7, y, 14, 3);
+						g.beginPath();
+						g.roundRect(cx + x - 7, y + 2, 14, 5, 2);
+						ink(g, "#e8a84a", 2.5);
+					}
+					g.beginPath();
+					g.ellipse(105, 176, 5, 9, .4, 0, TAU$3);
+					ink(g, "#6fbf3a", 2.5);
+				},
+				() => {
+					swag("#fff3c4", 3);
+					for (const [x, y] of [
+						[-18, 100],
+						[22, 114],
+						[-34, 158],
+						[12, 168],
+						[46, 146],
+						[-52, 184]
+					]) {
+						g.beginPath();
+						g.moveTo(cx + x - 8, y + 4);
+						g.quadraticCurveTo(cx + x, y - 10, cx + x + 8, y + 4);
+						g.closePath();
+						ink(g, "#fff6e0", 2.5);
+					}
+				},
+				() => {
+					swag("#ff2f7e", 4);
+					for (const [x, y, c] of [
+						[
+							-18,
+							100,
+							"#e8283c"
+						],
+						[
+							22,
+							114,
+							"#3fd96b"
+						],
+						[
+							-34,
+							158,
+							"#e8283c"
+						],
+						[
+							12,
+							168,
+							"#ffd23f"
+						],
+						[
+							46,
+							146,
+							"#e8283c"
+						],
+						[
+							-52,
+							184,
+							"#3fd96b"
+						]
+					]) {
+						g.beginPath();
+						g.ellipse(cx + x, y, 4, 9, .5, 0, TAU$3);
+						ink(g, c, 2.5);
+					}
+				},
+				() => {
+					swag("#ffe9a0", 3);
+					for (const [x, y] of [
+						[-18, 100],
+						[22, 114],
+						[-34, 158],
+						[12, 168],
+						[46, 146],
+						[-52, 184]
+					]) ball(g, cx + x, y, 7, "#a0482a");
+				},
+				() => {
+					swag("#9fe6ff", 3);
+					for (const [x, y, c] of [
+						[
+							-18,
+							100,
+							"#ff8a1f"
+						],
+						[
+							22,
+							114,
+							"#6f9cff"
+						],
+						[
+							-34,
+							158,
+							"#c9a0ff"
+						],
+						[
+							12,
+							168,
+							"#8ee53f"
+						],
+						[
+							46,
+							146,
+							"#ffd23f"
+						],
+						[
+							-52,
+							184,
+							"#ff7fd0"
+						]
+					]) {
+						ball(g, cx + x, y, 7, c);
+						if (c === "#ffd23f") {
+							g.beginPath();
+							g.ellipse(cx + x, y, 12, 3, -.3, 0, TAU$3);
+							ink(g, null, 2);
+						}
+					}
+				}
+			][w]();
+			if (w === 0) {
+				star$2(g, cx, 14, 16, "#e8283c");
+				g.beginPath();
+				g.roundRect(71, -6, 8, 10, 2);
+				ink(g, "#fff", 3);
+				txt$6(g, "K", cx, 15, 12);
+			} else if (w === 1) {
+				g.beginPath();
+				g.moveTo(58, 16);
+				g.quadraticCurveTo(cx, -12, 92, 16);
+				g.quadraticCurveTo(cx, 6, 58, 16);
+				ink(g, "#f0b04a", 4);
+				g.fillStyle = "#fff";
+				g.fillRect(81, 10, 14, 5);
+			} else if (w === 2) {
+				g.beginPath();
+				g.ellipse(cx, 10, 8, 16, .25, 0, TAU$3);
+				ink(g, "#3fae4a", 4);
+				g.beginPath();
+				g.moveTo(72, -5);
+				g.quadraticCurveTo(73, -12, 80, -12);
+				ink(g, null, 4);
+			} else if (w === 3) {
+				ball(g, cx, 10, 13, "#a0482a");
+				g.beginPath();
+				g.moveTo(81, 2);
+				g.lineTo(93, -14);
+				ink(g, null, 3);
+			} else {
+				star$2(g, cx, 12, 17, "#ffd23f");
+				g.beginPath();
+				g.ellipse(cx, 12, 22, 5, -.3, 0, TAU$3);
+				ink(g, null, 2.5);
+			}
+		};
+	}
+	function txt$6(g, s, x, y, size) {
+		g.font = "900 " + size + "px " + (K$9.LOUD || "sans-serif");
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillStyle = "#fff";
+		g.fillText(s, x, y);
+	}
+	/** The texture of room w's tree. */
+	var treeTex = (w) => cutTex("xtree" + w, ART.w, ART.h, treeArt(w));
+	/** The tree in room w at strength a (pops up with the room). hot: under the fork; wob: the poke's shake. Orbital's floats. */
+	function drawTree(w, t, a, hot, wob) {
+		const k = a * (hot ? 1.06 : 1), bob = w === 4 && !reduced$5() ? 8 + Math.sin(t * 1.6) * 6 : 0;
+		cut$1(treeTex(w), TREE.x, TREE.y, TREE.w * k, TREE.h * k, {
+			lift: TREE.lift + bob,
+			board: true,
+			rz: wob + (hot && !reduced$5() ? Math.sin(t * 16) * .03 : 0),
+			ry: facing(TREE.x, TREE.y) * .6
+		});
+	}
 	// src/ui/overworld3d/paper.js
-	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$14, TAU: TAU$2, WORLDS: WORLDS$1, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
+	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$13, TAU: TAU$2, WORLDS: WORLDS$1, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
 	var P$1 = MAX$8.progress;
 	var FOV = 1.08;
-	var BAND$1 = [
+	var BAND = [
 		"#e8343a",
 		"#7436e0",
 		"#ff8128",
@@ -92739,7 +93664,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		me.y = b.y;
 		me.auto = null;
 		me.vx = me.vy = 0;
-		banner(WORLDS$1[w].name.toUpperCase(), "DINING ROOM", BAND$1[w]);
+		banner(WORLDS$1[w].name.toUpperCase(), "DINING ROOM", BAND[w]);
 		K$8.sfx("whoosh");
 		PT.dz = null;
 		PT.caught = null;
@@ -92826,7 +93751,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			PT.lastHop = S.hop;
 			PT.dz = null;
 			const p = S.hop.p;
-			banner(p.s === 2 ? "BOSS!" : "SHIFT " + label$1(p.w, p.s) + "!", WORLDS$1[p.w].name, BAND$1[p.w]);
+			banner(p.s === 2 ? "BOSS!" : "SHIFT " + label$1(p.w, p.s) + "!", WORLDS$1[p.w].name, BAND[p.w]);
 			stop();
 		}
 		if (!PT.hello && ui$8.age > 1.2) {
@@ -93016,13 +93941,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		g.translate(150, 62);
 		g.rotate(-.08);
-		g.fillStyle = OUT$14;
+		g.fillStyle = OUT$13;
 		g.fillText(s, 7, 8);
 		g.lineWidth = 16;
 		g.strokeStyle = "#fff";
 		g.strokeText(s, 0, 0);
 		g.lineWidth = 7;
-		g.strokeStyle = OUT$14;
+		g.strokeStyle = OUT$13;
 		g.strokeText(s, 0, 0);
 		g.fillStyle = col;
 		g.fillText(s, 0, 0);
@@ -93063,7 +93988,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		"This table wobbles. I love it. It is like a ride."
 	];
 	var custIds = () => Object.keys(MAX$8.art && MAX$8.art.customer || {});
-	var custTex = (kind) => cutTex("walker/" + kind, 240, 250, (g) => {
+	var custTex = (kind) => cutTex(key$1("walker/" + kind), 240, 250, (g) => {
 		g.translate(120, 242);
 		g.scale(.9, .9);
 		MAX$8.drawCustomer(g, kind, {
@@ -93072,6 +93997,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			eat: 0,
 			angry: false
 		});
+		hatTop(g);
 	});
 	/** The guests in room w: one per booth, two at the table. */
 	function guests(w) {
@@ -93332,6 +94258,24 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				cut: .1
 			});
 		}
+		if (on$1()) {
+			const id = "xtree", T = TREE, a = grow(born, .46), J = TREES[w];
+			target({
+				id,
+				x: T.x,
+				y: T.y,
+				lift: T.lift,
+				w: T.w * .8,
+				h: T.h,
+				name: "THE TREE",
+				words: J.words,
+				sound: "ui_ok",
+				fn: (S2, me) => {
+					if (!casePoke(me)) say$3(me, jokeOf(J.lines, next(me.id) - 1));
+				}
+			});
+			if (a > .01) drawTree(w, t, a, isHot(id), wobble(id));
+		}
 		for (const q of S.crowd) q.roomX = q.roomY = null;
 		const ppl = guests(w).map((g) => ({ g }));
 		if (n.w === w) S.crowd.filter((q) => String(q.id).startsWith("seat-")).slice(0, 4).forEach((q, i) => ppl.push({
@@ -93437,6 +94381,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					line
 				})
 			};
+			sfxWord(cs.word, tg.x, tg.y, (tg.lift || 0) + tg.h * 1.1, C$5.red);
 			if (MAX$8.fx) {
 				const s = project(tg.x, tg.y, (tg.lift || 0) + tg.h);
 				MAX$8.fx.burst("confetti", s.x, s.y, { n: c.all ? 120 : 50 });
@@ -93558,7 +94503,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = "#a0684a";
 				g.fillRect(50, 90, 10, 60);
 				g.lineWidth = 3;
-				g.strokeStyle = OUT$14;
+				g.strokeStyle = OUT$13;
 				g.strokeRect(50, 90, 10, 60);
 				ticketArt(label$1(p.w, p.s), o)(g);
 			}), p.x, p.y - 30, 72 * k, 98 * k, {
@@ -93624,6 +94569,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		PT.aim = aim ? aim.tg : null;
 		PT.hot = hot ? hot.tg : mouseOn ? null : PT.aim;
+		const lines = [];
 		for (const p of S.crowd) {
 			const x = room ? p.roomX : p.x, y = room ? p.roomY : p.y;
 			if (room && (x == null || !String(p.id).startsWith("seat-"))) continue;
@@ -93637,29 +94583,47 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					c.fillStyle = p.badgeCol || C$5.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$14;
+					c.strokeStyle = OUT$13;
 					c.stroke();
 					txt$5(c, p.badge, 0, 1, 24, {
-						fill: OUT$14,
+						fill: OUT$13,
 						lw: 0
 					});
 				});
 			}
 			const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
-			if (p.said != null && p.line) bubble$3(c, p.line, clamp$3(top.x, 260, 1340), clamp$3(top.y - 6, 250, 700), 22, {
-				max: 460,
-				k: backOut$5(p.said / .25)
-			});
-			else if (!room && p.say && (near || p.block)) bubble$3(c, p.say, clamp$3(top.x, 220, 1380), top.y - 6, 20, { max: 380 });
+			if (p.said != null && p.line) lines.push([
+				p.line,
+				clamp$3(top.x, 260, 1340),
+				clamp$3(top.y - 6, 250, 700),
+				22,
+				{
+					max: 460,
+					k: backOut$5(p.said / .25)
+				}
+			]);
+			else if (!room && p.say && (near || p.block)) lines.push([
+				p.say,
+				clamp$3(top.x, 220, 1380),
+				top.y - 6,
+				20,
+				{ max: 380 }
+			]);
 		}
 		if (PT.say) {
 			PT.say.t += dt;
 			const s = PT.say, top = project(s.x, s.y, s.h + 14);
 			if (s.t > 3.2) PT.say = null;
-			else if (top.w > 4) bubble$3(c, s.line, clamp$3(top.x, 260, 1340), clamp$3(top.y - 6, 250, 700), 22, {
-				max: 480,
-				k: backOut$5(s.t / .25)
-			});
+			else if (top.w > 4) lines.push([
+				s.line,
+				clamp$3(top.x, 260, 1340),
+				clamp$3(top.y - 6, 250, 700),
+				22,
+				{
+					max: 480,
+					k: backOut$5(s.t / .25)
+				}
+			]);
 		}
 		const n = S.next(), ask = S.crowd.find((q) => q.block);
 		if (!S.hop) {
@@ -93670,8 +94634,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					a = project(tk.x, tk.y, tk.h + 130);
 				}
 			} else a = ask ? project(ask.x, ask.y, 215) : n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
-			if (a && a.w > 4 && a.x > 40 && a.x < 1560) helpArrow(c, a.x, clamp$3(a.y, 190, 700), t, room ? "NEXT" : !ask && P$1.total() < 45 && n.s < 2 ? "NEXT" : "");
+			if (a && a.w > 4 && a.x > 40 && a.x < 1560) {
+				let ay = clamp$3(a.y, 190, 700), show = true;
+				for (const l of lines) if (overlaps(c, l, a.x, ay)) {
+					if (room) show = false;
+					else ay = Math.max(190, Math.min(ay, l[2] - l[3] - 48));
+				}
+				if (show) helpArrow(c, a.x, ay, t, room ? "NEXT" : !ask && P$1.total() < 45 && n.s < 2 ? "NEXT" : "");
+			}
 		}
+		for (const l of lines) bubble$3(c, l[0], l[1], l[2], l[3], l[4]);
 		drawHud(c);
 		if (!S.hop && !K$8.wiping()) prompt(c, S, t, room);
 		PT.fork = {
@@ -93679,6 +94651,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			hot,
 			aim
 		};
+	}
+	/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as overworld/art.js bubble() draws it. */
+	function overlaps(c, l, ax, ay) {
+		const [s, x, y, size, o] = l, w = Math.min(o.max || 420, K$8.measure(c, s, "bold " + size + "px " + K$8.BODY) + 34), h = size + 22, y1 = y - 2, y0 = y - h - 16;
+		return ax + 40 > x - w / 2 && ax - 40 < x + w / 2 && ay + 8 > y0 && ay - 118 < y1;
 	}
 	/** The fork, drawn last of all, over the HUD too. */
 	function drawCursor(c, t) {
@@ -93727,7 +94704,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (aim && !mouseOn) {
 			const k = reduced$4() ? 0 : Math.sin(t * 8) * 4, x0 = aim.x - 10 - k, y0 = aim.y - 10 - k, x1 = aim.x + aim.w + 10 + k, y1 = aim.y + aim.h + 10 + k, L = 26;
 			c.lineWidth = 9;
-			c.strokeStyle = OUT$14;
+			c.strokeStyle = OUT$13;
 			c.lineCap = "round";
 			for (let i = 0; i < 2; i++) {
 				c.beginPath();
@@ -93786,7 +94763,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.moveTo(-12, 4);
 			c.quadraticCurveTo(0, 14, 12, 4);
 		};
-		c.strokeStyle = OUT$14;
+		c.strokeStyle = OUT$13;
 		c.lineWidth = 11;
 		shape();
 		c.stroke();
@@ -93797,7 +94774,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var lastTargets = () => targets;
 	// src/ui/overworld3d/index.js
-	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, WORLDS, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
+	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$12, TAU: TAU$1, WORLDS, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
 	var P = MAX$7.progress;
 	var off = () => {
 		try {
@@ -94023,7 +95000,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = !o.open ? "#8d7b99" : o.on ? C$4.yellow : "#d8434f";
 				g.fill();
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$13;
+				g.strokeStyle = OUT$12;
 				g.stroke();
 				if (o.open) icon$1(g, "skull", 0, -2, 40);
 			} else {
@@ -94032,7 +95009,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = !o.open ? "#b9a9c4" : o.on ? C$4.yellow : "#fff";
 				g.fill();
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$13;
+				g.strokeStyle = OUT$12;
 				g.stroke();
 				g.beginPath();
 				g.arc(0, 0, 28, 0, TAU$1);
@@ -94040,7 +95017,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.strokeStyle = "rgba(43,16,48,.35)";
 				g.stroke();
 				if (o.open) txt$4(g, p.s + 1, 0, 0, 34, {
-					fill: o.on ? OUT$13 : C$4.pink,
+					fill: o.on ? OUT$12 : C$4.pink,
 					lw: 0
 				});
 			}
@@ -94080,7 +95057,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return slot.tex;
 	}
 	var fig = (p) => !p.stroller && !p.shade && MAX$7.art.figure && MAX$7.art.figure[p.who];
-	var personTex = (p) => cutTex(p.stroller ? "walker/" + p.kind : (fig(p) ? "fig/" : "crate/") + p.who + "/" + (p.shade ? "shade" : p.mood || "happy") + "/" + (p.look || ""), 240, 250, (g) => {
+	var personTex = (p) => cutTex(key$1(p.stroller ? "walker/" + p.kind : (fig(p) ? "fig/" : "crate/") + p.who + "/" + (p.shade ? "shade" : p.mood || "happy") + "/" + (p.look || "")), 240, 250, (g) => {
 		g.translate(120, 242);
 		if (fig(p)) {
 			g.scale(FIG_K, FIG_K);
@@ -94100,26 +95077,32 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				eat: 0,
 				angry: false
 			});
+			hatTop(g);
 			return;
 		}
-		if (p.shade) crate(g, () => {
-			g.fillStyle = "#2b1030";
-			g.beginPath();
-			g.ellipse(0, -44, 30, 16, 0, 0, TAU$1);
-			g.fill();
-			for (const x of [-11, 11]) {
+		if (p.shade) {
+			crate(g, () => {
+				g.fillStyle = "#2b1030";
 				g.beginPath();
-				g.ellipse(x, -48, 6, 7, 0, 0, TAU$1);
-				g.fillStyle = "#fff";
+				g.ellipse(0, -44, 30, 16, 0, 0, TAU$1);
 				g.fill();
-			}
-		});
-		else crate(g, () => {
-			g.save();
-			g.translate(0, -30);
-			bust(g, p.who, p.mood || "happy", p.look);
-			g.restore();
-		});
+				for (const x of [-11, 11]) {
+					g.beginPath();
+					g.ellipse(x, -48, 6, 7, 0, 0, TAU$1);
+					g.fillStyle = "#fff";
+					g.fill();
+				}
+			});
+			hatTop(g, { band: 10 });
+		} else {
+			crate(g, () => {
+				g.save();
+				g.translate(0, -30);
+				bust(g, p.who, p.mood || "happy", p.look);
+				g.restore();
+			});
+			if (!ownHat(p.who)) hatTop(g);
+		}
 	});
 	/** A pop-up-book prop: lies flat until Max comes near, then springs up with a wobble. */
 	function popUp(id, x, y, near, dt) {
@@ -94180,7 +95163,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tex: tex("sky", 512, 256, SKY),
 			lit: 0
 		});
-		draw$6(R.g, R.town, IDENT, { lit: 1 });
+		draw$6(R.g, R.town, IDENT$1, { lit: 1 });
 		for (let w = 0; w < 5; w++) {
 			const open = P.unlocked(w, 0), a = fp ? unfold(PT.streetBorn, Math.abs(KX[w] - me.x) / 2600) : 1;
 			cut$1(frontTex(w, open, t), KX[w], BASE + 1, 340, 340, {
@@ -94206,7 +95189,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = col;
 				g.fillRect(0, 0, 32, 84);
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$13;
+				g.strokeStyle = OUT$12;
 				g.strokeRect(2.5, 2.5, 27, 79);
 				g.fillStyle = "#bdf0ff";
 				g.fillRect(8, 10, 16, 26);
@@ -94291,6 +95274,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				board: true
 			});
 		}
+		street$1(t, fp ? R.eye[0] + R.view.f[0] * 450 : me.x, fp ? R.eye[2] + R.view.f[2] * 450 : me.y, PT.lite);
 		if (fp) drawWords(dt);
 	}
 	/** A district's silly thing, and what it does when poked (k: seconds since). */
@@ -94393,10 +95377,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					c.fillStyle = p.badgeCol || C$4.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$13;
+					c.strokeStyle = OUT$12;
 					c.stroke();
 					txt$4(c, p.badge, 0, 1, 24, {
-						fill: OUT$13,
+						fill: OUT$12,
 						lw: 0
 					});
 				});
@@ -94463,7 +95447,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fillStyle = "#fff";
 			c.fill();
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$13;
+			c.strokeStyle = OUT$12;
 			c.stroke();
 			K$7.rr(c, -235, -h / 2, w, h, 26, "#fff", 5);
 			c.beginPath();
@@ -94474,7 +95458,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			K$7.para(c, FOLDED, 0, -h / 2 + 15 + size * .6, size, 430, {
 				middle: false,
 				align: "center",
-				fill: OUT$13
+				fill: OUT$12
 			});
 		});
 		c.restore();
@@ -100564,7 +101548,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (say) pill(c, say, 866, p);
 	}
 	// src/ui/encora/kitchen.js
-	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$6 = ui$6.kit, { OUT: OUT$12, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
+	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$6 = ui$6.kit, { OUT: OUT$11, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
 	/** Her card, in 1600x900 units. The combo badge ends at y 450; the pause button starts at y 846. */
 	var CARD = {
 		x: 1446,
@@ -100754,11 +101738,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fillStyle = on ? p.hairM : "rgba(255,243,226,.45)";
 			c.fill();
 			c.lineWidth = 2.5;
-			c.strokeStyle = OUT$12;
+			c.strokeStyle = OUT$11;
 			c.stroke();
 		}
 		c.lineWidth = 6;
-		c.strokeStyle = OUT$12;
+		c.strokeStyle = OUT$11;
 		clip();
 		c.stroke();
 		c.lineWidth = 3;
@@ -100789,7 +101773,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 8;
-			c.strokeStyle = OUT$12;
+			c.strokeStyle = OUT$11;
 			c.stroke();
 			rr$1(c, CARD.x + 7, y, room, bh, 16, fill, 5);
 			tail();
@@ -100797,7 +101781,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fill();
 			ln.forEach((s, i) => txt$3(c, s, x, y + bh / 2 + (i - (ln.length - 1) / 2) * z * 1.12 + 1, z, {
 				body: true,
-				fill: say$1.whisper ? "#8a1452" : OUT$12,
+				fill: say$1.whisper ? "#8a1452" : OUT$11,
 				lw: 0
 			}));
 		});
@@ -102083,6 +103067,141 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		MAX.links = { where };
 	})();
+	// src/ui/padsound.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit;
+		if (!K || !MAX.input) return;
+		const { C, OUT, txt, rr, at, reduced } = K;
+		let used = false, was = false, shown = 0;
+		/** The browser has not let the sound start yet. */
+		const silent = () => {
+			const a = MAX.audio, ac = a && a.context;
+			return !!a && (!ac || ac.state !== "running");
+		};
+		const wantsSound = () => {
+			const s = MAX.save.get("settings");
+			return !s.mute && (s.music > 0 || s.sfx > 0);
+		};
+		const baseUpdate = ui.update, baseDraw = ui.draw;
+		ui.update = function(dt) {
+			baseUpdate.apply(this, arguments);
+			const down = MAX.input.pads().some((gp) => gp.buttons.some((b) => b && b.pressed));
+			if (down && !was) {
+				used = true;
+				if (MAX.audio && MAX.audio.unlock) try {
+					MAX.audio.unlock();
+				} catch (e) {}
+			}
+			was = down;
+			shown = used && silent() && wantsSound() && !K.bot() && !ui.demo ? Math.min(1, shown + dt * 4) : Math.max(0, shown - dt * 4);
+		};
+		ui.draw = function(c) {
+			baseDraw.apply(this, arguments);
+			if (shown <= .01) return;
+			const k = reduced() ? 1 : .85 + .15 * shown, bob = reduced() ? 0 : Math.sin(ui.t * 3) * 2;
+			c.save();
+			c.globalAlpha *= shown;
+			at(c, 640, 26 + bob, -.01, k, () => {
+				rr(c, -235, -19, 470, 38, 19, C.yellow, 4);
+				txt(c, "No sound yet? Press any key or click once", 0, 1, 20, {
+					fill: OUT,
+					lw: 0,
+					max: 440
+				});
+			});
+			c.restore();
+		};
+		MAX.padSound = {
+			get used() {
+				return used;
+			},
+			get showing() {
+				return shown > .5;
+			}
+		};
+	})();
+	// src/ui/savefile.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit;
+		if (!K || !K.SCREENS.settings || typeof document === "undefined") return;
+		const { SCREENS, button, C } = K;
+		const under = () => ui.back.includes("pause") || ui.screen === "pause";
+		const day = () => {
+			const d = /* @__PURE__ */ new Date(), p = (n) => String(n).padStart(2, "0");
+			return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+		};
+		const said = {}, say = (id, text) => {
+			said[id] = {
+				text,
+				until: ui.t + 2.6
+			};
+			K.sfx(/!/.test(text) ? "ui_ok" : "ui_back");
+		};
+		const label = (id, text) => said[id] && ui.t < said[id].until ? said[id].text : text;
+		function exportSave() {
+			try {
+				const blob = new Blob([JSON.stringify(MAX.save.data)], { type: "application/json" }), a = document.createElement("a");
+				a.href = URL.createObjectURL(blob);
+				a.download = "max-cooking-save-" + day() + ".json";
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
+				say("export", "SAVED TO A FILE!");
+			} catch (e) {
+				say("export", "BROWSER SAID NO");
+			}
+		}
+		let picker = null;
+		function importSave() {
+			if (!picker) {
+				picker = document.createElement("input");
+				picker.type = "file";
+				picker.accept = ".json,application/json";
+				picker.style.display = "none";
+				document.body.appendChild(picker);
+				picker.addEventListener("change", () => {
+					const f = picker.files && picker.files[0];
+					picker.value = "";
+					if (!f) return;
+					if (f.size > 2e6) {
+						say("import", "NOT A SAVE FILE");
+						return;
+					}
+					f.text().then((text) => {
+						if (!MAX.save.adopt(text, true)) {
+							say("import", "NOT A SAVE FILE");
+							return;
+						}
+						say("import", "LOADED! ONE MOMENT");
+						setTimeout(() => location.reload(), 900);
+					}, () => say("import", "COULD NOT READ IT"));
+				});
+			}
+			picker.click();
+		}
+		const base = SCREENS.settings;
+		SCREENS.settings = (c) => {
+			base(c);
+			const y = SCREENS.chefs ? 714 : 694, h = SCREENS.chefs ? 48 : 60, off = under();
+			button(c, "export", label("export", "EXPORT SAVE"), 487, y, 230, h, C.purple, {
+				size: 22,
+				disabled: off,
+				fn: exportSave
+			});
+			button(c, "import", label("import", "IMPORT SAVE"), 1113, y, 230, h, C.purple, {
+				size: 22,
+				disabled: off,
+				fn: importSave
+			});
+		};
+		MAX.saveFile = {
+			exportSave,
+			importSave
+		};
+	})();
 	// src/ui/guests.js
 	(function() {
 		"use strict";
@@ -102221,7 +103340,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	})();
 	// src/ui/dare.js
-	var MAX$5 = window.MAX, { ui: ui$5, vn: vn$3, story: story$3 } = MAX$5, K$5 = ui$5.kit, { C: C$2, OUT: OUT$11, SCREENS: SCREENS$3, BACK: BACK$2, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
+	var MAX$5 = window.MAX, { ui: ui$5, vn: vn$3, story: story$3 } = MAX$5, K$5 = ui$5.kit, { C: C$2, OUT: OUT$10, SCREENS: SCREENS$3, BACK: BACK$2, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
 	/** Opens the duel under the wipe, and calls back(result) under the same wipe when it closes. result is null when the player left early. */
 	function launch(o, back) {
 		K$5.go(null, null, () => {
@@ -102245,7 +103364,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var open$3 = () => launch({}, () => ui$5.show("title", { from: "oms" }));
 	SCREENS$3.duel = (c) => {
-		c.fillStyle = OUT$11;
+		c.fillStyle = OUT$10;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** Her face in a round frame, for the button on the title. Drawn once per mood. */
@@ -102309,7 +103428,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$11;
+			c.strokeStyle = OUT$10;
 			c.stroke();
 			panel$1(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -102348,7 +103467,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		due: due$3
 	};
 	// src/ui/minis.js
-	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { C: C$1, OUT: OUT$10, SCREENS: SCREENS$2, BACK: BACK$1, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
+	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { C: C$1, OUT: OUT$9, SCREENS: SCREENS$2, BACK: BACK$1, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
 	var MINIS = {
 		doris: {
 			mode: "dorisDelivery",
@@ -102451,7 +103570,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS$2.minigame = (c) => {
-		c.fillStyle = OUT$10;
+		c.fillStyle = OUT$9;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	var toMap = () => K$4.go("map");
@@ -102484,7 +103603,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$10;
+			c.strokeStyle = OUT$9;
 			c.stroke();
 			panel(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -102530,7 +103649,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		due: due$2
 	};
 	// src/ui/showdown.js
-	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$1, story: story$1 } = MAX$3, K$3 = ui$3.kit, { OUT: OUT$9, SCREENS: SCREENS$1 } = K$3;
+	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$1, story: story$1 } = MAX$3, K$3 = ui$3.kit, { OUT: OUT$8, SCREENS: SCREENS$1 } = K$3;
 	var BOSS = [
 		"brenda",
 		"dj",
@@ -102556,7 +103675,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS$1.showdown = (c) => {
-		c.fillStyle = OUT$9;
+		c.fillStyle = OUT$8;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** The finishing move, then on with the story. */
@@ -102620,7 +103739,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		BOSS
 	};
 	// src/ui/concert.js
-	var MAX$2 = window.MAX, { ui: ui$2, vn, story } = MAX$2, K$2 = ui$2.kit, { OUT: OUT$8, SCREENS } = K$2, G = MAX$2.PANTHEON;
+	var MAX$2 = window.MAX, { ui: ui$2, vn, story } = MAX$2, K$2 = ui$2.kit, { OUT: OUT$7, SCREENS } = K$2, G = MAX$2.PANTHEON;
 	var LOOKS = {
 		encora: "stage",
 		midnight: "stage",
@@ -102688,7 +103807,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS.concert = (c) => {
-		c.fillStyle = OUT$8;
+		c.fillStyle = OUT$7;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	story.on("map", () => {
@@ -102772,304 +103891,6 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return o;
 	}
 	var sceneLines = () => SCENE.lines.map(line);
-	// src/ui/xmas/hat.js
-	var OUT$7 = "#2b1030";
-	var RED = "#e8283c";
-	var RED_S = "#a3102c";
-	var RED_H = "#ff6a6a";
-	var FUR = "#fffaf2";
-	var FUR_S = "#d9e4f2";
-	/** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
-	var HATS = {
-		_: {
-			dx: 0,
-			dy: -150,
-			rot: .12,
-			z: .9
-		},
-		encora: {
-			dx: -6,
-			dy: -180,
-			rot: .26,
-			z: .9
-		},
-		max: {
-			dx: 4,
-			dy: -150,
-			rot: .1,
-			z: .9
-		},
-		rosa: {
-			dx: 0,
-			dy: -165,
-			rot: -.22,
-			z: .88,
-			flip: true
-		},
-		minnie: {
-			dx: 0,
-			dy: -138,
-			rot: .14,
-			z: .85
-		},
-		colette: {
-			dx: 0,
-			dy: -142,
-			rot: -.16,
-			z: .9,
-			flip: true
-		},
-		bandit: {
-			dx: 0,
-			dy: -150,
-			rot: .1,
-			z: .9
-		},
-		baron: {
-			dx: 0,
-			dy: -150,
-			rot: .08,
-			z: .95
-		},
-		brenda: {
-			dx: 0,
-			dy: -168,
-			rot: -.1,
-			z: 1,
-			flip: true
-		},
-		dj: {
-			dx: 0,
-			dy: -150,
-			rot: .14,
-			z: .95
-		},
-		scorchard: {
-			dx: 0,
-			dy: -145,
-			rot: .2,
-			z: .95
-		},
-		nonna: {
-			dx: 0,
-			dy: -150,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		glorbulon: {
-			dx: 0,
-			dy: -165,
-			rot: .12,
-			z: 1
-		},
-		ethel: {
-			dx: 0,
-			dy: -155,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		gerald: {
-			dx: 0,
-			dy: -150,
-			rot: .14,
-			z: .9
-		},
-		dennis: {
-			dx: 0,
-			dy: -135,
-			rot: .06,
-			z: .85
-		},
-		loin: {
-			dx: 0,
-			dy: -160,
-			rot: .14,
-			z: .95
-		},
-		mayor: {
-			dx: 0,
-			dy: -150,
-			rot: -.12,
-			z: .9,
-			flip: true
-		},
-		midnight: {
-			dx: 0,
-			dy: -140,
-			rot: .12,
-			z: .95
-		},
-		umami: {
-			dx: 0,
-			dy: -150,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		hangry: {
-			dx: 0,
-			dy: -150,
-			rot: .12,
-			z: .9
-		},
-		flambe: {
-			dx: 0,
-			dy: -150,
-			rot: -.14,
-			z: .9,
-			flip: true
-		},
-		mise: {
-			dx: 0,
-			dy: -150,
-			rot: .1,
-			z: .9
-		}
-	};
-	var hatOf = (who) => HATS[who] || HATS._;
-	var BAND = [
-		[
-			-128,
-			4,
-			30
-		],
-		[
-			-92,
-			-6,
-			32
-		],
-		[
-			-52,
-			-10,
-			32
-		],
-		[
-			-10,
-			-12,
-			33
-		],
-		[
-			32,
-			-10,
-			32
-		],
-		[
-			74,
-			-6,
-			32
-		],
-		[
-			112,
-			2,
-			31
-		],
-		[
-			138,
-			10,
-			26
-		]
-	];
-	function cone(c) {
-		c.beginPath();
-		c.moveTo(-118, -8);
-		c.bezierCurveTo(-104, -118, -36, -214, 58, -222);
-		c.bezierCurveTo(128, -228, 178, -184, 186, -122);
-		c.bezierCurveTo(156, -158, 116, -168, 96, -150);
-		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
-		c.closePath();
-	}
-	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
-	function santaHat(c, sway = 0) {
-		c.save();
-		c.lineJoin = "round";
-		c.lineCap = "round";
-		c.save();
-		c.translate(58, -200);
-		c.rotate(sway * .08);
-		c.translate(-58, 200);
-		cone(c);
-		c.lineWidth = 20;
-		c.strokeStyle = OUT$7;
-		c.stroke();
-		c.beginPath();
-		c.arc(186, -112, 40, 0, Math.PI * 2);
-		c.fill();
-		c.stroke();
-		cone(c);
-		c.fillStyle = RED;
-		c.fill();
-		c.save();
-		cone(c);
-		c.clip();
-		c.fillStyle = RED_S;
-		c.beginPath();
-		c.moveTo(30, 0);
-		c.bezierCurveTo(70, -90, 90, -150, 130, -190);
-		c.lineTo(220, -160);
-		c.lineTo(200, 10);
-		c.closePath();
-		c.fill();
-		c.strokeStyle = RED_H;
-		c.lineWidth = 12;
-		c.beginPath();
-		c.moveTo(-80, -40);
-		c.bezierCurveTo(-66, -110, -26, -170, 30, -196);
-		c.stroke();
-		c.restore();
-		c.beginPath();
-		c.arc(186, -112, 38, 0, Math.PI * 2);
-		c.fillStyle = FUR;
-		c.fill();
-		c.beginPath();
-		c.arc(196, -100, 22, 0, Math.PI * 2);
-		c.fillStyle = FUR_S;
-		c.fill();
-		c.beginPath();
-		c.arc(176, -124, 12, 0, Math.PI * 2);
-		c.fillStyle = "#fff";
-		c.fill();
-		c.restore();
-		c.fillStyle = OUT$7;
-		for (const [x, y, r] of BAND) {
-			c.beginPath();
-			c.arc(x, y, r + 10, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = FUR;
-		for (const [x, y, r] of BAND) {
-			c.beginPath();
-			c.arc(x, y, r, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = FUR_S;
-		for (const [x, y, r] of BAND) {
-			c.beginPath();
-			c.arc(x + r * .25, y + r * .35, r * .55, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = "#fff";
-		for (const [x, y, r] of BAND) {
-			c.beginPath();
-			c.arc(x - r * .35, y - r * .4, r * .28, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.restore();
-	}
-	/** A hat for `who`, given where the head is (x, y, s, a in the caller's units). t: seconds, for the flop. */
-	function hatOn(c, who, h, t = 0) {
-		const k = hatOf(who);
-		c.save();
-		c.translate(h.x, h.y);
-		c.rotate(h.a || 0);
-		c.scale(h.s, h.s);
-		c.translate(k.dx, k.dy);
-		c.rotate(k.rot);
-		c.scale(k.flip ? -k.z : k.z, k.z);
-		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
-		c.restore();
-	}
 	// src/ui/xmas/snow.js
 	var W$2 = 1600;
 	var H$2 = 900;
@@ -105303,7 +106124,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.fillStyle = p.bg2;
 		c.beginPath();
 		for (let i = 0; i < n; i++) {
-			const a = i / n * TAU$10 + t, b = a + TAU$10 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
+			const a = i / n * TAU$11 + t, b = a + TAU$11 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
 			c.moveTo(cx, cy);
 			c.quadraticCurveTo(...q(a - tw, .5), ...q(a, 1));
 			c.lineTo(...q(b, 1));
@@ -105325,7 +106146,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const arc = (a, b, col) => {
 			const P = [], Q = [];
 			for (let i = 0; i <= 10; i++) {
-				const u = lerp$2(a, b, i / 10) * TAU$10;
+				const u = lerp$2(a, b, i / 10) * TAU$11;
 				P.push([sin$4(u) * (R - 16), -cos$4(u) * (R - 16)]);
 				Q.unshift([sin$4(u) * (R - 48), -cos$4(u) * (R - 48)]);
 			}
@@ -105337,7 +106158,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		dot$1(0, 0, R - 50, R - 50, hot ? "#ffd9b0" : p.bg, 4);
 		gather(p.ink, 0, () => {
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$10, u = sin$4(a), w = -cos$4(a);
+				const a = i / 12 * TAU$11, u = sin$4(a), w = -cos$4(a);
 				for (const k of [-5, 5]) tube([[
 					u * (R - 43) + w * k,
 					w * (R - 43) - u * k,
@@ -105349,7 +106170,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				]], 0, 0, 1);
 			}
 		});
-		const A = clamp$10(h, 0, 1.02) * TAU$10 + (hot ? sin$4(g.t * 60) * .012 : 0);
+		const A = clamp$10(h, 0, 1.02) * TAU$11 + (hot ? sin$4(g.t * 60) * .012 : 0);
 		for (const [d, w, col] of [[
 			-.075,
 			15,
@@ -105454,7 +106275,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!g.burnt) {
 			const P = [];
 			for (let i = 0; i < 11; i++) {
-				const a = i / 11 * TAU$10;
+				const a = i / 11 * TAU$11;
 				P.push([x + cos$4(a) * 168 * wb(i) * (1 - sq * .4), ey + sin$4(a) * 36 * wb(i + 3) * (1 + sq)]);
 			}
 			loop(P, h > .75 ? "#ffe9bd" : "#fffaf0", 5);
@@ -105626,7 +106447,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (g.specs > 0) for (const i of [0, 1]) {
 			const q = g.spot("eyes", i), u = 2.1 - g.specs, k = 1 + .5 * Math.exp(-u * 7) * cos$4(u * 30), d = min$4(40, u * 13), P = [];
 			for (let j = 0; j < 12; j++) {
-				const a = j / 12 * TAU$10;
+				const a = j / 12 * TAU$11;
 				P.push([q.x + cos$4(a) * 60 * k * (1 + .12 * sin$4(j * 4 + i)), q.y + sin$4(a) * 50 * k * (1 + .14 * sin$4(j * 3 + i)) + (sin$4(a) > .8 ? d : 0)]);
 			}
 			loop(P, "#fffaf0", 5.5);
@@ -105643,7 +106464,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (const s of g.splat) {
 			const k = clamp$10(s.age * 9), P = [];
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$10, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
+				const a = i / 12 * TAU$11, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
 				P.push([s.x + cos$4(a) * r, s.y + sin$4(a) * r + (cos$4(a - 1.57) > .8 ? s.age * 50 : 0)]);
 			}
 			fade(clamp$10(4 - s.age), () => {
