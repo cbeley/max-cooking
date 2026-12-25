@@ -347,8 +347,9 @@
   /** What to do now. One line, always the last thing a scene says. */
   /** 'Press to continue', once the card has had a moment on its own. */
   function goalAsk(c, t, y) {
-    if (t < GOAL_ASK) return; const a = clamp((t - GOAL_ASK) / 0.3, 0, 1) * (reduced() ? 1 : 0.75 + 0.25 * Math.sin(ui.t * 4)); c.save(); c.globalAlpha *= a;
-    txt(c, MAX.touch && MAX.touch.used ? 'TAP TO CONTINUE' : 'PRESS SPACE, ENTER OR A TO CONTINUE', 800, y, 30, { fill: '#fff', max: 1100 }); c.restore();
+    if (t < GOAL_ASK) return; const a = clamp((t - GOAL_ASK) / 0.3, 0, 1) * (reduced() ? 1 : 0.88 + 0.12 * Math.sin(ui.t * 4)); c.save(); c.globalAlpha *= a;
+    const s = MAX.touch && MAX.touch.used ? 'TAP TO CONTINUE' : 'PRESS SPACE, ENTER OR A TO CONTINUE'; c.font = '900 30px ' + LOUD; const pw = Math.min(1100, c.measureText(s).width) + 70; K.rr(c, 800 - pw / 2, y - 28, pw, 56, 28, 'rgba(43,16,48,.86)', 0); // MAX-169: a dark pill, so it reads over any floor
+    txt(c, s, 800, y, 30, { fill: '#fff', max: 1100 }); c.restore();
   }
   ui.cardAsk = goalAsk; // the shift card in ui.js asks the same way
   function goalCard(c) {
