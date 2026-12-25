@@ -57,7 +57,7 @@ export function mount(game, o = {}) {
 
 // ---------------------------------------------------------------- drawing shared by every mini-game
 const K = () => (window.MAX && window.MAX.ui && window.MAX.ui.kit) || null;
-const LOUD = '"Luckiest Guy","Arial Black",Impact,sans-serif';
+const LOUD = '"Archivo Black","Arial Black",Impact,sans-serif';
 /** Outlined loud text (the game's own lettering when it is there). */
 export function say(c, s, x, y, size, o = {}) {
   const k = K(); if (k) { k.txt(c, s, x, y, size, o); return; }
