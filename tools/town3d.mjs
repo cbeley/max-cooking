@@ -189,7 +189,7 @@ await step('people are full height: the art each standee is sized from still fil
     const fill = (W, Hh, x, y, fn) => { const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); g.translate(x, y); fn(g); const d = g.getImageData(0, 0, W, Hh).data; let y0 = Hh, y1 = 0; for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 40) { if (j < y0) y0 = j; if (j > y1) y1 = j; } return y1 - y0 + 1; };
     const med = (a) => a.sort((p, q) => p - q)[a.length >> 1], S = MAX.overworld.town.hood.STANDEE;
     const figs = Object.keys(MAX.art.figure).map((w) => fill(240, 250, 120, 242, (g) => { g.scale(1.15, 1.15); MAX.drawFigure(g, w, { t: 1.2, mood: 'happy', hat: false }); }));
-    const walkers = Object.keys(MAX.art.customer).map((k) => fill(240, 250, 120, 242, (g) => { g.scale(0.9, 0.9); MAX.drawCustomer(g, k, { t: 1.5, mood: 1, eat: 0, angry: false }); }));
+    const walkers = Object.keys(MAX.art.customer).map((k) => fill(240, 250, 120, 242, (g) => { g.scale(0.9, 0.9); MAX.art.customer[k](g, { t: 1.5, mood: 1, eat: 0, angry: false }); })); // the drawing itself, not the sprite cache: only its shape counts here
     const chef = fill(160, 160, 80, 148, (g) => MAX.drawChef(g, 0, { t: 1, id: 0, dir: 'down', walk: 0, carry: false, act: 0, dash: false, max: false, sad: false }));
     return { fig: [med(figs), 250 / S.fig], walker: [med(walkers), 250 / S.walker], chef: [chef, 160 / S.chef] };
   });
