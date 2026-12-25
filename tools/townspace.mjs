@@ -78,10 +78,10 @@ for (const [name, where, x, y, yaw] of SPOTS) {
   if (shotDir) await pg.screenshot({ path: path.join(shotDir, String(rows.length + 1).padStart(2, '0') + '-' + name.replace(/[^a-z0-9.]+/gi, '-').replace(/-+$/, '') + '.png') });
   rows.push({ name, hud, ...near });
 }
-// the scale (MAX-178): the road across against a person's standee, and a door against a person's height (people are 177 x 170 at upm 100)
+// the scale (MAX-185): everything in metres from hood.js SIZE; a person's standee is sized so the person in it is SIZE.person tall
 await toStreet(); await pg.keyboard.press('Digit0'); await sleep(1200); // out on the street
-const sc = await pg.evaluate(() => { const m = MAX.overworld.town.upm || 100; return { road: (MAX.overworld.town.road || { z0: 592, z1: 668 }), k: m / 100 }; });
-{ const pw = 170 * sc.k, ph = 177 * sc.k, rw = sc.road.z1 - sc.road.z0; console.log(`scale: road ${rw} across, person standee ${pw.toFixed(0)} wide x ${ph.toFixed(0)} tall: road / person width ${(rw / pw).toFixed(2)}, door (84) / person height ${(84 / ph).toFixed(2)}`); }
+const sc = await pg.evaluate(() => { const H = MAX.overworld.town.hood; return H ? { m: H.METRE, Z: H.SIZE, road: (H.MAIN.y1 - H.MAIN.y0) / H.METRE, quad: H.standeeH('fig'), share: H.screenShare(4) } : null; });
+if (sc) console.log(`scale: person ${sc.Z.person} m (a figure's standee ${sc.quad.toFixed(0)} units tall at ${sc.m} to the metre), door ${sc.Z.door} m = ${(sc.Z.door / sc.Z.person).toFixed(2)} people, storey ${sc.Z.storey} m, car ${sc.Z.car.len} x ${sc.Z.car.h} m, road ${sc.road.toFixed(1)} m, eye ${sc.Z.eye} m; somebody 4 m ahead fills ${(sc.share * 100).toFixed(0)}% of the screen`);
 if (shotDir) { await pg.evaluate(() => { MAX.overworld.town.probe = { cam: { eye: [0, 2600, 2900], look: [0, 0, -150], fov: 0.95 } }; }); await sleep(600); await pg.screenshot({ path: path.join(shotDir, '99-overview.png') }); await pg.evaluate(() => { MAX.overworld.town.probe = null; }); }
 await browser.close();
 const pc = (v) => (v * 100).toFixed(1).padStart(5) + '%';
