@@ -1,6 +1,7 @@
 // Regenerates every picture in README.md from the real game, with the bot playing. Run it again after the game changes.
-//   node tools/media.mjs [--only hero,greed,gameplay,max,...] [--out docs/media]
+//   node tools/media.mjs [--only hero,greed,gameplay,max,story,duel,xmas,cast,town,case,...] [--out docs/media]
 // Needs ./tools/setup.sh, plus ffmpeg and gifsicle for the GIF: sudo apt-get install -y ffmpeg gifsicle
+// town and case are PAPER TOWN, which needs WebGL: they come from WebKit in real time (the rest from Chromium with a fixed clock), so they vary a little per run.
 // The clock and the random numbers are fixed, so a moment found in one run can be replayed and filmed in the next.
 import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
@@ -75,29 +76,29 @@ await page.evaluate(() => {
     tick() { __advance(DT * 1000); MAX.fx.update(DT); MAX.ui.update(DT); MAX.update(DT * MAX.fx.timeScale); },
     run(sec) { for (let i = 0; i < Math.round(sec * 60); i++) M.tick(); },
     start(opts, seed, bot) {
-      __seed(seed); MAX.fx.reset(); MAX.ui.show(null);
+      __seed(seed); MAX.fx.reset(); MAX.ui.show(null); window.__allMax = -9e9;
       MAX.startShift(Object.assign({ players: 1, seed }, opts));
       MAX.bot.start(Object.assign({}, bot));
     },
-    /** First { seed, tick, at } where the moment happens, or null. */
-    find(opts, when, bot, seeds) {
+    /** First { seed, tick, at } where the moment happens, or null. shot: also a picture of that very frame (for moments that hang on more than the seed, like a bark). */
+    find(opts, when, bot, seeds, shot) {
       const ok = new Function('e', 'd', 'g', 'return ' + when);
       for (let seed = 1; seed <= seeds; seed++) {
         M.start(opts, seed, bot);
         for (let tick = 1; tick < 12000 && MAX.game.mode === 'play'; tick++) {
           heard = []; M.tick();
-          const hit = heard.find(([e, d]) => ok(e, d, MAX.game));
-          if (hit) return { seed, tick, x: hit[1].x, y: hit[1].y };
+          const hit = heard.find(([e, d]) => ok(e, d, MAX.game)) || (ok('frame', {}, MAX.game) && ['frame', {}]); // 'frame': once a tick, for moments that are a state, not an event
+          if (hit) return { seed, tick, x: hit[1].x, y: hit[1].y, shot: shot ? M.grab(1280, 720) : null };
         }
       }
       return null;
     },
     replay(opts, f, bot, beforeSec) { M.start(opts, f.seed, bot); const n = f.tick - Math.round(beforeSec * 60); for (let i = 0; i < n; i++) M.tick(); },
     /** The game canvas, or a part of it (logical 1600x900 units), scaled to w x h. */
-    grab(w, h, crop, type = 'image/webp', q = 0.86) {
-      MAX.draw(); const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d'), k = cv.width / 1600, r = crop || [0, 0, 1600, 900]; g.imageSmoothingQuality = 'high';
-      g.drawImage(cv, r[0] * k, r[1] * k, r[2] * k, r[3] * k, 0, 0, w, h); return c.toDataURL(type, q);
+    grab(w, h, crop, type = 'image/webp', q = 0.86, src = null) {
+      if (!src) MAX.draw(); const from = src || cv, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'), k = from.width / 1600, r = crop || [0, 0, 1600, 900]; g.imageSmoothingQuality = 'high';
+      g.drawImage(from, r[0] * k, r[1] * k, r[2] * k, r[3] * k, 0, 0, w, h); return c.toDataURL(type, q);
     },
   });
 });
@@ -176,6 +177,101 @@ if (wanted('greed')) {
     });
     return c.toDataURL('image/webp', 0.88);
   }));
+}
+
+// ---- The story and the duel (MAX-135) -----------------------------------------------------------------------------
+// A scene of the opening, the moment Encora hands out the goose: the player's pick is 'one', and the line is typed out in full.
+if (wanted('story')) {
+  save('story.webp', await page.evaluate(() => {
+    __seed(3); MAX.fx.reset(); MAX.quitToTitle(); M.run(0.5); MAX.ui.show(null);
+    const vn = MAX.vn, want = /ONE perfect goose/, said = () => { const h = vn.history.filter(Boolean); return h.length ? h[h.length - 1].text : ''; };
+    vn.play(MAX.STORY.scenes.intro, Object.assign(MAX.story.stage('intro'), { autopick: () => 'one', choose: () => {} }));
+    for (let i = 0; i < 80 && !want.test(said()); i++) { M.run(0.35); vn.key('Space'); vn.keyup('Space'); }
+    if (!want.test(said())) throw new Error('story: never reached the goose');
+    M.run(3); const shot = M.grab(1280, 720); vn.skip(); M.run(1); return shot;
+  }));
+}
+// ONE MORE SECOND: both yolks on, the player holding SPACE, her pupils still big and a line in her bubble.
+if (wanted('duel')) {
+  save('duel.webp', await page.evaluate(() => {
+    __seed(5); MAX.fx.reset(); MAX.quitToTitle(); M.run(0.5); MAX.ui.show('duel');
+    const d = MAX.modes.oneMoreSecond.start({ seed: 7, sauce: 2 }), g = d.g, key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ' }));
+    d.manual = true; key('keydown'); let ok = false;
+    for (let i = 0; i < 60 * 40 && !ok; i++) { d.run(1 / 60); ok = g.mode === 'cook' && g.tell === 0 && g.heat > 0.45 && g.bub && g.bub.age * 34 > g.bub.text.length + 4 && g.bub.age < g.bub.life - 0.4 && (!g.bub2 || g.bub2.age * 34 > g.bub2.text.length + 4) && !(g.pour > 0) && !g.words.length && g.yolk.every((y) => y.in); }
+    if (!ok) throw new Error('duel: never caught her talking over two yolks');
+    d.paint(); const shot = M.grab(1280, 720, null, 'image/webp', 0.86, d.canvas); key('keyup'); d.stop(); MAX.ui.show('title'); return shot;
+  }));
+}
+
+// ---- A Christmas kitchen (MAX-141): the season switched on by hand, a busy diner in Santa hats ---------------------
+if (wanted('xmas')) {
+  // A Christmas line in the speech bubble, typed out, while no ALL MAX!!! banner covers the kitchen (1.9 s of effects time, a little more in real time).
+  const m = { opts: { world: 0, shift: 1, players: 2 }, when: `(e==='serve'&&d.allMax&&(window.__allMax=performance.now())&&false)||e==='frame'&&performance.now()-window.__allMax>2250&&!(g.tacoTime>0)&&g.t>15&&g.customers.length>=1&&!g.stations.some(s=>s.fire>0)&&MAX.story.barking&&MAX.story.barking.t>2.25&&MAX.story.barking.t<2.3&&/Christmas|Santa|MAX-mas|Ho ho|everybody hug|Yule|chimney|present|Bells|sugarplum|Hats on|Gran|Wrapped/.test(MAX.story.barking.text)`, bot: COOK };
+  await page.evaluate(() => MAX.season.force(true));
+  // Barks remember what was said in earlier shifts, so a replay would not say the same line: the picture is taken while searching.
+  const f = await page.evaluate(([o, w, b]) => M.find(o, w, b, 60, true), [m.opts, m.when, m.bot]); if (!f) throw new Error('xmas: no Christmas line in 60 shifts');
+  console.log(`  xmas: seed ${f.seed}, ${(f.tick / 60).toFixed(1)} s`); save('xmas.webp', f.shot);
+  await page.evaluate(() => MAX.season.force(false));
+}
+
+// ---- The street cast (MAX-072, MAX-159, MAX-161): everybody who stands about FIVE STOVE STREET, full body, by the game's own art ----
+if (wanted('cast')) {
+  save('cast.webp', await page.evaluate(() => {
+    const W = 1280, H = 560, S = 1.25, c = document.createElement('canvas'); c.width = W * S; c.height = H * S; const g = c.getContext('2d'); g.scale(S, S);
+    g.beginPath(); g.roundRect(0, 0, W, H, 28); g.clip(); g.fillStyle = '#ff4f6d'; g.fillRect(0, 0, W, H); g.fillStyle = '#ff6f5a';
+    g.beginPath(); for (let i = 0; i < 20; i++) { const q = (i / 20) * Math.PI * 2, e = q + Math.PI / 20; g.moveTo(W / 2, H * 0.42); g.lineTo(W / 2 + Math.cos(q) * 1600, H * 0.42 + Math.sin(q) * 1600); g.lineTo(W / 2 + Math.cos(e) * 1600, H * 0.42 + Math.sin(e) * 1600); g.closePath(); } g.fill();
+    // Back row: the regulars and the bosses. Front row: the goddesses, the band, their manager and the judge.
+    const back = ['ethel', 'dennis', 'colette', 'baron', 'brenda', 'dj', 'scorchard', 'nonna', 'glorbulon', 'gerald', 'loin', 'mayor'].filter((w) => MAX.art.figure[w]);
+    const front = ['minnie', 'al', 'midnight', 'umami', 'hangry', 'encora', 'flambe', 'mise', 'saffron'].filter((w) => MAX.art.figure[w]);
+    const row = (ids, y, z, x0, x1) => ids.forEach((who, i) => { const x = x0 + ((x1 - x0) * (i + 0.5)) / ids.length; g.save(); g.translate(x, y); g.scale(z, z); MAX.drawFigure(g, who, { t: 1.3 + i * 0.7, mood: 1 }); g.restore(); });
+    g.fillStyle = 'rgba(43,16,48,.18)'; g.fillRect(0, 300, W, H - 300);
+    row(back, 300, 1.65, 20, W - 20); row(front, H - 14, 2.15, 30, W - 30);
+    g.lineWidth = 8; g.strokeStyle = '#2b1030'; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 26); g.stroke();
+    return c.toDataURL('image/webp', 0.88);
+  }));
+}
+
+// ---- PAPER TOWN (MAX-153): the 3D street and a CASE CLOSED, from WebKit -----------------------------------------------
+// Chromium here has no WebGL, so these two come from WebKit (./tools/setup.sh installs it), in real time like tools/town3d.mjs.
+// A save two worlds in, with the band met: the friends of the next shift and the visitors stand in the park. WebKit's PNG is made a webp by Chromium.
+if (wanted('town') || wanted('case')) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
+  process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
+  const wk = await req('playwright-core').webkit.launch(), pg = await (await wk.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
+  pg.on('console', (m) => m.type() === 'error' && errors.add('webkit: ' + m.text().slice(0, 300))); pg.on('pageerror', (e) => errors.add('webkit: ' + (e.stack || String(e)).slice(0, 400)));
+  await pg.addInitScript(() => { try { if (!sessionStorage.getItem('media')) { sessionStorage.setItem('media', '1'); localStorage.clear(); } } catch (e) { /* fine */ } });
+  await pg.goto(pathToFileURL(await ensureBuilt()).href + '?splash=0&xmas=0'); await pg.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title', null, { timeout: 20000 });
+  await pg.evaluate(() => {
+    const S = MAX.save; S.get('settings').town = '3d'; // a slow software renderer must not fold the town back to 2D
+    const st = S.get('stars'); for (const k of ['0-0', '0-1', '0-2', '1-0', '1-1']) st[k] = 3;
+    const b = S.get('story'); for (const k of Object.keys(MAX.STORY.scenes)) if (/^(intro|0-|boss-0|1-0|1-1)/.test(k)) b.seen[k] = 1; b.seen.dare = 1; b.seen['mini-doris'] = 1;
+    b.met = Object.assign(b.met || {}, { al: 1, midnight: 1, umami: 1, hangry: 1, flambe: 1, mise: 1 }); S.commit();
+  });
+  const sleep = (ms) => pg.waitForTimeout(ms);
+  const webp = async (png) => page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1280, 720); return c.toDataURL('image/webp', 0.86); }, png.toString('base64'));
+  const shoot = async (name) => save(name + '.webp', await webp(await pg.screenshot()));
+  /** Stands at x, y on the street and looks at tx, ty (street units, src/ui/overworld/walk.js). */
+  const stand = (x, y, tx, ty) => pg.evaluate(([x, y, tx, ty]) => { const me = MAX.overworld.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(Math.atan2(tx - x, -(ty - y))); }, [x, y, tx, ty]);
+  const targets = () => pg.evaluate(() => MAX.overworld.town.targets());
+  async function click(x, y) { await pg.mouse.move(x, y, { steps: 3 }); await sleep(80); await pg.mouse.down(); await sleep(60); await pg.mouse.up(); await sleep(150); }
+  async function find(id) { for (let i = 0; i < 50; i++) { const t = (await targets()).find((q) => (typeof id === 'string' ? q.id === id : id.test(q.id)) && q.w > 0 && q.x > 160 && q.x < 1440 && q.y > 200 && q.y < 760); if (t) return t; await pg.keyboard.down('ArrowRight'); await sleep(110); await pg.keyboard.up('ArrowRight'); await sleep(80); } throw new Error('PAPER TOWN: no ' + id + ' in view'); }
+  await pg.evaluate(() => MAX.ui.go('map')); await pg.waitForFunction(() => MAX.ui.screen === 'map' && MAX.overworld.three && !MAX.ui.kit.wiping(), null, { timeout: 20000 });
+  await sleep(2500); // the town unfolds and Encora says hello
+  if (wanted('town')) { // Down the street: the kitchens on the left, the friends in a row along the park. Passers-by wander, so wait until none stands in front of the lens.
+    await stand(700, 560, 1250, 700); await sleep(2500);
+    for (let i = 0; i < 40 && !(await pg.evaluate(() => MAX.overworld.crowd.every((q) => !/^walk/.test(q.id) || Math.hypot(q.x - MAX.overworld.me.x, q.y - MAX.overworld.me.y) > 380))); i++) await sleep(500);
+    await shoot('town'); }
+  if (wanted('case')) {
+    // The diner's MISSING SPICE: read the case file, open it, ask a customer, then catch the jukebox.
+    await pg.keyboard.press('Digit1'); await pg.waitForFunction(() => MAX.overworld.town.area === 'room0', null, { timeout: 8000 }); await sleep(2500);
+    const file = await find('casefile'); await click(file.x, file.y); await sleep(250); await click(file.x, file.y); await sleep(600);
+    if (!(await pg.evaluate(() => MAX.overworld.town.caseOn))) throw new Error('PAPER TOWN: the case did not open');
+    const cust = await find(/^cust-/); await click(cust.x, cust.y); await sleep(900);
+    const jb = await find('jukebox'); await click(jb.x, jb.y); await sleep(380);
+    if (await pg.evaluate(() => MAX.overworld.town.caseOn)) throw new Error('PAPER TOWN: the jukebox did not close the case');
+    await pg.mouse.move(800, 600); await shoot('case'); // the fork cursor out of the banner's way
+  }
+  await wk.close();
 }
 
 // ---- Gameplay GIF -------------------------------------------------------------------------------------------------
