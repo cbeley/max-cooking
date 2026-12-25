@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T22:46Z 28723c4"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T23:29Z 7780dd2"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -69174,6 +69174,84 @@
 					if (p) p.disconnect();
 				};
 			}
+			const room = ac.createConvolver(), roomIn = ac.createGain();
+			{
+				const sr = ac.sampleRate, n = Math.floor(sr * .8), ir = ac.createBuffer(2, n, sr);
+				for (let c = 0; c < 2; c++) {
+					const d = ir.getChannelData(c);
+					let lp = 0;
+					for (let i = 0; i < n; i++) {
+						lp += (Math.random() * 2 - 1 - lp) * .3;
+						d[i] = lp * Math.exp(-i / (sr * .17)) * Math.min(1, i / (sr * .006));
+					}
+				}
+				room.buffer = ir;
+			}
+			roomIn.gain.value = .55;
+			roomIn.connect(room);
+			room.connect(out);
+			const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+			/** n notes of the chord sounding now, from MIDI lo up (C major before any music). */
+			const chord = (lo, n) => {
+				try {
+					const c = MAX.music && MAX.music.chordTones && MAX.music.chordTones(lo, n);
+					if (c && c.length === n) return c;
+				} catch (e) {}
+				const out = [];
+				for (let m = lo; out.length < n; m++) if ([
+					0,
+					4,
+					7
+				].includes(m % 12)) out.push(m);
+				return out;
+			};
+			/** One mallet note. o: {f, v, d (ring), b (brightness 0..3), r (modulator ratio, 1 warm, 1.41 woody), wet, lp, f2 (pitch drop to), p} */
+			function mallet(t, o) {
+				if (voices > 56) return;
+				const f = o.f, d = o.d || .45, car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), lp = ac.createBiquadFilter(), w = ac.createGain(), stop = t + .005 + d * 1.6;
+				car.frequency.setValueAtTime(f, t);
+				if (o.f2) car.frequency.exponentialRampToValueAtTime(o.f2, t + d * .6);
+				mod.frequency.setValueAtTime(f * (o.r || 1), t);
+				const ix = (o.b == null ? 1.2 : o.b) * f * (o.r || 1);
+				mg.gain.setValueAtTime(ix, t);
+				mg.gain.setTargetAtTime(0, t + .004, .018);
+				mod.connect(mg);
+				mg.connect(car.frequency);
+				lp.type = "lowpass";
+				lp.frequency.value = o.lp || Math.min(4200, f * 7);
+				lp.Q.value = .5;
+				env(g, t, .005, d, o.v);
+				car.connect(lp);
+				lp.connect(g);
+				const pn = route(g, o.p);
+				w.gain.value = o.wet == null ? .3 : o.wet;
+				g.connect(w);
+				w.connect(roomIn);
+				mod.start(t);
+				mod.stop(stop);
+				play(car, g, t, stop, [
+					mod,
+					mg,
+					lp,
+					w,
+					pn
+				]);
+				if (o.v > .02) tone(t, {
+					f: f * 4,
+					d: .025,
+					v: o.v * .1,
+					p: o.p
+				});
+			}
+			/** A soft sparkle an octave or two above: two quiet chord tones, barely there. */
+			const sparkle = (t, v, p, lo) => chord(lo || 79, 2).forEach((m, i) => mallet(t + i * .03, {
+				f: hz(m),
+				v: v * (i ? .7 : 1),
+				d: .4,
+				b: .4,
+				wet: .5,
+				p: (p || 0) + (i ? .3 : -.3)
+			}));
 			const boom = (t, v, f, d, p) => {
 				tone(t, {
 					f: f || 150,
@@ -69201,19 +69279,7 @@
 					p
 				});
 			};
-			const shing = (t, v, p) => {
-				for (const [f, k] of [
-					[3170, 1],
-					[4730, .7],
-					[6890, .5],
-					[9210, .3]
-				]) tone(t, {
-					f,
-					d: .34 * k + .1,
-					v: v * k * .4,
-					p
-				});
-			};
+			const shing = (t, v, p) => sparkle(t, v * .5, p, 79);
 			const cheer = (t, v, d) => {
 				for (const [f, q] of [
 					[700, 1.6],
@@ -69545,49 +69611,95 @@
 						});
 					},
 					plate(t, o, p) {
-						for (const [f, v] of [
-							[1870, .17],
-							[2930, .12],
-							[4410, .07]
-						]) tone(t, {
-							f,
-							d: .15,
-							v,
+						const ns = chord(55, 2);
+						noise(t, {
+							w: "lowpass",
+							f: 1400,
+							d: .03,
+							v: .16,
 							p
 						});
-						click(t, .24, 3400, p);
-						if (o.done) {
-							click(t + .08, .28, 4600, p);
-							tone(t + .08, {
-								f: 3720,
-								d: .26,
-								v: .1,
-								p
-							});
-						}
+						mallet(t, {
+							f: hz(ns[0]),
+							v: .1,
+							d: .22,
+							b: 1.6,
+							r: 1.41,
+							wet: .15,
+							p
+						});
+						if (o.done) mallet(t + .08, {
+							f: hz(ns[1]),
+							v: .1,
+							d: .35,
+							b: 1,
+							p
+						});
 					},
 					serve(t, o, p) {
-						const n = Math.min(o.n || 1, 8);
-						click(t, .42, 1300, p);
-						noise(t + .03, {
+						const n = Math.min(o.n || 1, 5), q = o.q, k = q === "max" || o.trick || q === "perfect" ? 3 : 2, ns = chord(60, 3 + n).slice(n - 1, n - 1 + k);
+						noise(t, {
+							w: "lowpass",
 							f: 900,
-							d: .07,
-							v: .28,
+							d: .05,
+							v: .22,
 							p
 						});
-						for (const [f, v] of [
-							[2093, .17],
-							[4190, .12],
-							[5290, .08]
-						]) tone(t + .085, {
-							f,
-							d: .42,
+						tone(t, {
+							f: 180,
+							f2: 110,
+							d: .06,
+							v: .14,
+							p
+						});
+						ns.forEach((m, i) => mallet(t + .06 + i * .065, {
+							f: hz(m),
+							v: .14 - i * .012,
+							d: .5,
+							b: 1.2,
+							p: (p || 0) + (i - 1) * .15
+						}));
+						if (q === "max" || o.trick) {
+							sparkle(t + .25, .05, p, ns[ns.length - 1] + 12);
+							cheer(t + .05, .26, 1.2);
+						} else if (q === "perfect") {
+							sparkle(t + .22, .03, p, ns[ns.length - 1] + 12);
+							cheer(t + .05, .12, .7);
+						}
+					},
+					beat(t, o, p) {
+						const m = o.note || chord(60, 1)[0], q = o.q, v = q === "max" ? .13 : q === "perfect" ? .115 : .095;
+						mallet(t, {
+							f: hz(m),
 							v,
+							d: .5,
+							b: q === "good" ? .8 : 1.3,
 							p
 						});
-						for (let i = 0; i < 2 + n; i++) click(t + .14 + i * .036, .18, 4600 + i % 3 * 900, p);
-						if (o.q === "max" || o.trick) cheer(t + .05, .3, 1.3);
-						else if (o.q === "perfect") cheer(t + .05, .16, .8);
+						if (q === "max") sparkle(t + .01, .045, p, m + 12);
+						else if (q === "perfect") sparkle(t + .01, .025, p, m + 12);
+					},
+					/** A burnt plate in the concert: a soft low thud (Flambe's SORRY! is the music's). */
+					beat_miss(t, o, p) {
+						const m = (o.note || 60) - 12;
+						mallet(t, {
+							f: hz(m),
+							f2: hz(m) * .92,
+							v: .12,
+							d: .13,
+							b: 2,
+							r: 1.41,
+							wet: .15,
+							lp: 900,
+							p
+						});
+						noise(t, {
+							w: "lowpass",
+							f: 500,
+							d: .05,
+							v: .1,
+							p
+						});
 					},
 					trick(t) {
 						noise(t, {
@@ -69631,20 +69743,21 @@
 						});
 					},
 					customer_in(t, o, p) {
-						for (const [i, f] of [[0, 2637], [.11, 2093]]) {
-							tone(t + i, {
-								f,
-								d: .3,
-								v: .11,
-								p
-							});
-							tone(t + i, {
-								f: f * 2.76,
-								d: .12,
-								v: .035,
-								p
-							});
-						}
+						const ns = chord(67, 2);
+						mallet(t, {
+							f: hz(ns[1]),
+							v: .11,
+							d: .4,
+							b: .9,
+							p
+						});
+						mallet(t + .14, {
+							f: hz(ns[0]),
+							v: .1,
+							d: .5,
+							b: .9,
+							p
+						});
 					},
 					customer_lost(t, o, p) {
 						tone(t, {
@@ -69681,9 +69794,9 @@
 					},
 					combobreak(t) {
 						for (let i = 0; i < 8; i++) tone(t + i * .02, {
-							f: rnd(2200, 6400),
-							d: .14,
-							v: .08,
+							f: rnd(1400, 3600),
+							d: .12,
+							v: .07,
 							p: rnd(-.6, .6)
 						});
 						noise(t, {
@@ -69848,31 +69961,26 @@
 						tone(t, {
 							w: "square",
 							f: u ? 1250 : 940,
-							lp: 3e3,
+							lp: 2200,
 							d: .045,
-							v: u ? .2 : .13
+							v: u ? .17 : .12
 						});
-						click(t, .2, 2600);
+						click(t, .18, 2200);
 					},
 					shiftstart(t) {
-						for (let i = 0; i < 2; i++) {
-							tone(t + i * .13, {
-								f: 2350,
-								d: .45,
-								v: .16
-							});
-							tone(t + i * .13, {
-								f: 6480,
-								d: .12,
-								v: .04
-							});
-						}
+						chord(60, 4).forEach((m, i) => mallet(t + i * .08, {
+							f: hz(m),
+							v: .1,
+							d: .5,
+							b: 1.1,
+							p: -.3 + i * .2
+						}));
 						noise(t, {
 							f: 600,
 							f2: 2400,
 							a: .1,
 							d: .15,
-							v: .2
+							v: .14
 						});
 					},
 					shiftend(t, o) {
@@ -69969,9 +70077,9 @@
 					},
 					crash(t, o, p) {
 						for (let i = 0; i < 7; i++) tone(t + rnd(0, .09), {
-							f: rnd(1700, 5200),
-							d: .16,
-							v: .1,
+							f: rnd(1200, 3200),
+							d: .14,
+							v: .09,
 							p
 						});
 						noise(t, {
@@ -70002,15 +70110,16 @@
 							q: 1.2,
 							a: .012,
 							d: .035,
-							v: .26,
+							v: .2,
 							p
 						});
-						for (let i = 0; i < 8; i++) tone(t + i * .05, {
-							f: 2300 + i * 420 + rnd(-90, 90),
-							d: .22,
-							v: .07,
-							p: rnd(-.5, .5)
-						});
+						chord(67, 6).forEach((m, i) => mallet(t + i * .05, {
+							f: hz(m),
+							v: .06,
+							d: .3,
+							b: .8,
+							p: -.5 + i * .2
+						}));
 					},
 					taco_catch(t, o, p) {
 						for (let i = 0; i < 9; i++) {
@@ -70026,9 +70135,9 @@
 						boom(t, .6, 200, .22, p);
 						shing(t + .12, .3, p);
 						for (let i = 0; i < 9; i++) tone(t + .16 + i * .04, {
-							f: rnd(3e3, 6800),
-							d: .24,
-							v: .065,
+							f: rnd(1500, 3400),
+							d: .2,
+							v: .055,
 							p: rnd(-.6, .6)
 						});
 						cheer(t + .15, .2, 1);
@@ -70154,14 +70263,15 @@
 						tone(t, {
 							w: "triangle",
 							f: 880,
-							d: .4,
-							v: .26
+							lp: 2600,
+							d: .36,
+							v: .22
 						});
 						noise(t, {
 							w: "highpass",
 							f: 4200,
-							d: .45,
-							v: .18
+							d: .3,
+							v: .09
 						});
 					},
 					stamp(t) {
@@ -70183,9 +70293,18 @@
 				}
 			};
 		}
-		/** sfx + music → master → compressor → transparent-until-hot soft clip → out. */
-		function makeBus(ac) {
-			const sfx = ac.createGain(), music = ac.createGain(), master = ac.createGain(), comp = ac.createDynamicsCompressor(), clip = ac.createWaveShaper();
+		/** sfx → its limiter, + music → master → compressor → transparent-until-hot soft clip → out. */
+		function makeBus(ac, o) {
+			const sfx = ac.createGain(), music = ac.createGain(), master = ac.createGain(), comp = ac.createDynamicsCompressor(), clip = ac.createWaveShaper(), lim = ac.createWaveShaper();
+			{
+				const m = 2049, lc = new Float32Array(m);
+				for (let i = 0; i < m; i++) {
+					const x = i / 2048 * 2 - 1, v = Math.abs(x);
+					lc[i] = Math.sign(x) * (v < .4 ? v : .4 + .16 * Math.tanh((v - .4) / .16));
+				}
+				lim.curve = lc;
+				lim.oversample = "4x";
+			}
 			comp.threshold.value = -15;
 			comp.knee.value = 10;
 			comp.ratio.value = 5;
@@ -70197,7 +70316,11 @@
 				cv[i] = Math.sign(x) * y;
 			}
 			clip.curve = cv;
-			sfx.connect(master);
+			if (o && o.noLimit) sfx.connect(master);
+			else {
+				sfx.connect(lim);
+				lim.connect(master);
+			}
 			music.connect(master);
 			master.connect(comp);
 			comp.connect(clip);
@@ -70247,7 +70370,11 @@
 			stage_good: .08,
 			deny: .12,
 			bump: .12,
-			boss_hit: .05
+			boss_hit: .05,
+			beat: .05,
+			beat_miss: .08,
+			serve: .05,
+			plate: .04
 		};
 		const ready = () => ac && ac.state === "running";
 		let held = false, engineOn = false, armed = false;
@@ -70362,17 +70489,18 @@
 			get output() {
 				return bus && bus.out;
 			},
-			/** QA: render one SFX ('pull_max') or loop ('loop:pan') offline; resolves {peak, rms}. Names list: audio.names(). */
+			/** QA: render one SFX ('pull_max') or loop ('loop:pan') offline; resolves {peak, rms}, or with o.raw the left channel as numbers (tools/sfx-measure.mjs). Names list: audio.names(). */
 			names() {
 				const K = new OfflineAudioContext(1, 1, 44100);
 				return Object.keys(makeKit(K, K.destination).R).concat(Object.keys(LOOPS).map((k) => "loop:" + k));
 			},
 			async renderOffline(names, sec, o) {
-				const K = new OfflineAudioContext(2, Math.ceil(44100 * (sec || 3)), 44100), b = makeBus(K), k = makeKit(K, b.sfx);
+				const K = new OfflineAudioContext(2, Math.ceil(44100 * (sec || 3)), 44100), b = makeBus(K, o), k = makeKit(K, b.sfx);
 				b.sfx.gain.value = o && o.gain || 1;
 				for (const n of [].concat(names)) if (n.startsWith("loop:")) makeLoop(K, n.slice(5), b.sfx).g.gain.value = LOOPS[n.slice(5)].v;
 				else k.R[n](.02, o || {}, 0);
 				const r = await K.startRendering();
+				if (o && o.raw) return Array.from(r.getChannelData(0));
 				let peak = 0, s = 0, end = 0;
 				for (let c = 0; c < 2; c++) {
 					const d = r.getChannelData(c);
@@ -77334,11 +77462,7 @@
 			title: [],
 			map: [],
 			results: ["star"],
-			concert: [
-				"perfect",
-				"max",
-				"sorry"
-			]
+			concert: ["max", "sorry"]
 		};
 		function uses(song) {
 			if (!song) return [];
@@ -77645,6 +77769,12 @@
 						at: now
 					});
 				}
+			},
+			/** n MIDI notes from `lo` up that belong to the chord sounding now (the song's key chord when nothing plays): SFX pitched to the song (MAX-180). */
+			chordTones(lo, n) {
+				const P = eng && cur && cur.clock.length ? cur : null, c = P ? P.at(nowT()) : null, song = P ? P.song : S.title, tr = c ? c.tr : 0, ch = c ? c.c : chordOf(song.key + (song.scale === "maj" ? "" : "m")), out = [];
+				for (let m = lo; out.length < n && m < lo + 36; m++) if (ch.iv.some((x) => ((ch.root + x + tr) % 12 + 12) % 12 === m % 12)) out.push(m);
+				return out;
 			},
 			stinger(name, o) {
 				if (!eng || eng.ctx.state === "suspended") return;
@@ -116913,6 +117043,18 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		} catch (e) {}
 	};
 	var music = () => M().music || null;
+	/** The streak is a tune (MAX-180): each hit in a row is the next chord tone up, then back down, so a streak plays an arpeggio of the bar. */
+	function climb(m, combo) {
+		const ns = m && m.chordTones ? m.chordTones(60, 6) : [
+			60,
+			64,
+			67,
+			72,
+			76,
+			79
+		], L = ns.length, k = (Math.max(1, combo) - 1) % (2 * L - 2);
+		return ns[k < L ? k : 2 * L - 2 - k];
+	}
 	function heard(g) {
 		const h = g._h || (g._h = {
 			band: 0,
@@ -116935,12 +117077,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (g.judged && g.judged !== h.judged) {
 			const q = g.judged.q;
 			if (q === "burnt") {
-				sfx("burnt");
+				sfx("beat_miss", { note: climb(m, 1) });
 				if (m && m.stinger) m.stinger("sorry", { beat: true });
-			} else if (q !== "soon") {
-				sfx("serve");
-				if (q === "max" && m && m.stinger) m.stinger("perfect");
-			}
+			} else if (q !== "soon") sfx("beat", {
+				q,
+				note: climb(m, g.combo)
+			});
 		}
 		Object.assign(h, {
 			band: g.band.length,

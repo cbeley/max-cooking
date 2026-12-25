@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "771",
+   "value": "782",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "736",
+   "value": "739",
    "label": "story points done",
-   "small": "of 813 on the board"
+   "small": "of 818 on the board"
   },
   {
-   "value": "169",
+   "value": "170",
    "label": "issues closed",
    "small": "14 still open"
   },
@@ -234,7 +234,7 @@ window.MAKING_OF = {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
     "mins": 721,
-    "commits": 75,
+    "commits": 86,
     "last": "Credits: drop the NOTES FROM THE DIRECTOR line, as the client asked (MAX-179)",
     "napAfter": null
    }
