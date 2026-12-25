@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "757",
+   "value": "762",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "721",
+   "value": "728",
    "label": "story points done",
    "small": "of 813 on the board"
   },
   {
-   "value": "166",
+   "value": "168",
    "label": "issues closed",
-   "small": "17 still open"
+   "small": "15 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2949,
+   "cook": 3074,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 540,
-    "commits": 61,
-    "last": "Release: new-player polish (MAX-170, MAX-171, MAX-172)",
+    "mins": 665,
+    "commits": 66,
+    "last": "README: how MAX COOKING is made, a studio of agents; touch controls and file size brought up to date (MAX-182)",
     "napAfter": null
    }
   ]
