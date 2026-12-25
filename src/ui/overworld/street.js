@@ -32,6 +32,10 @@ function pancake(c, t) {
   if (n % 4 === 3 && k > 0.4 && k < 0.6) txt(c, 'HIGHER!', 40, y - 40, 26, { fill: C.yellow, lw: 7 });
 }
 function drawBuddy(c, t) { at(c, S.buddy.x, S.buddy.y, 0, 1, () => { c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, TAU); c.fillStyle = 'rgba(30,8,36,.3)'; c.fill(); c.scale(0.8, 0.8); MAX.drawChef(c, chef(1), { t: t + 1, id: chef(1), dir: S.buddy.dir, walk: S.buddy.moving ? S.buddy.walk : 0, carry: false, act: 0, dash: false, max: false, sad: false }); }); }
+/** How big the cast's full-body figures stand in the street, next to the friends in crates (MAX-072). */
+export const FIG_K = 1.15;
+/** A portrait mood as a figure's 0..1 mood: smug is her half-lidded pout, angry steams, the rest smile and wave. */
+export const figMood = (m) => (m === 'angry' ? 0.1 : m === 'smug' || m === 'sad' ? 0.5 : 1);
 /** A friend from the waist up, small, drawn once per mood and outfit (a full portrait costs milliseconds). */
 export function bust(c, who, mood, look) { c.translate(-120, -220); K.cached(c, 'ow/p/' + who + '/' + mood + '/' + (look || ''), 240, 230, (g) => { g.translate(120, 220); g.scale(0.2, 0.2); MAX.vn.person(g, who, { t: 2, mood, talk: 0, look }); }); }
 /** Everybody in the street pops out of a produce crate. inside() draws whoever is in it. */
@@ -54,7 +58,9 @@ function drawPerson(c, p, t) {
     const bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * -6;
     if (p.shade) { // somebody new: only two eyes in the dark of a crate
       crate(c, () => { c.fillStyle = '#2b1030'; c.beginPath(); c.ellipse(0, -44, 30, 16, 0, 0, TAU); c.fill(); const blink = Math.sin(t * 2.3) > 0.95 ? 0.15 : 1; for (const x of [-11, 11]) { c.beginPath(); c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); } });
-    } else { const talk = p.said != null && p.said < 1.4 && !reduced() ? Math.abs(Math.sin(t * 18)) * 0.05 : 0; crate(c, () => at(c, 0, -30 + bob, 0, 1, () => { c.scale(1 - talk, 1 + talk); bust(c, p.who, p.mood || 'happy', p.look); })); }
+    } else { const talk = p.said != null && p.said < 1.4 && !reduced() ? Math.abs(Math.sin(t * 18)) * 0.05 : 0;
+      if (MAX.art.figure && MAX.art.figure[p.who]) at(c, 0, 0, 0, FIG_K, () => { c.scale(1 - talk, 1 + talk); MAX.drawFigure(c, p.who, { t: t + p.x, mood: figMood(p.mood), look: p.look, hat: true }); }); // the whole of her (MAX-072)
+      else crate(c, () => at(c, 0, -30 + bob, 0, 1, () => { c.scale(1 - talk, 1 + talk); bust(c, p.who, p.mood || 'happy', p.look); })); }
     if (p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, 40, p.shade ? -80 : -150, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
   });
   const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 150;
