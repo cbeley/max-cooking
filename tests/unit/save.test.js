@@ -408,3 +408,16 @@ describe('progression', () => {
     expect(M.progress.endlessRank(-1)).toBe(-1);
   });
 });
+
+describe('the second copy (MAX-107)', () => {
+  test('every write stamps its time and hands the same text and time to the mirror', () => {
+    const { MAX, storage } = withSave(), got = [];
+    MAX.save.mirror = (t, at) => got.push([t, at]); MAX.save.set('players', 2);
+    expect(got.length).toBe(1); expect(got[0][0]).toBe(storage.getItem(KEY)); expect(got[0][1]).toBe(Number(storage.getItem(KEY + '.at'))); expect(MAX.save.at).toBe(got[0][1]);
+  });
+  test('adopt takes a readable save from elsewhere and writes it; garbage or another epoch changes nothing', () => {
+    const a = withSave(); a.MAX.progress.record(0, 0, 3, 4321, 'cook'); const text = a.storage.getItem(KEY);
+    const b = withSave(); expect(b.MAX.save.adopt(text)).toBe(true); expect(b.MAX.progress.best(0, 0)).toBe(4321); expect(b.stored().best['0-0']).toBe(4321);
+    expect(b.MAX.save.adopt('{oops')).toBe(false); expect(b.MAX.save.adopt(JSON.stringify(stamp({ epoch: EPOCH + 1, best: { '0-0': 1 } })))).toBe(false); expect(b.MAX.progress.best(0, 0)).toBe(4321);
+  });
+});

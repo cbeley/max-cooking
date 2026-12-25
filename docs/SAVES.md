@@ -18,5 +18,8 @@ Settings and valid endless scores are kept, and the title says "New recipe! We r
 - other epoch, unreadable text: copied to `.bak`, fresh start. If the backup cannot be written for a newer save, nothing is written at all.
 - Keys of other modules are kept; every known value is checked and falls back to its default.
 
+## The second copy (MAX-107)
+Chromium sometimes forgets the last localStorage write of a page opened from a file (double-click play). In the container, a page that saved and quit at once lost it in 6 of 20 browser restarts from `file://`, never over http, and IndexedDB lost nothing in the same runs. So `src/core/save-copy.js` keeps a second copy of every write in IndexedDB. Each write stamps the same time in both places (`max-cooking-save.at` and the copy). At start, a copy newer than localStorage is adopted, checked like any load (`MAX.save.adopt`), and the page reloads once so everything reads it. The title then shows SAVE RESCUED!. Not checked on a real Mac, Safari or Firefox.
+
 ## Do not
 Read or write `localStorage` anywhere else. Use `MAX.save.get/set/commit` (new fields need a default in `defaults()`).
