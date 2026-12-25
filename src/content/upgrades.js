@@ -6,6 +6,8 @@
   // ================= UPGRADES =================
   // tag = the build it belongs to; the draft leans towards tags already owned.
   const U = (MAX.UPGRADES = {});
+  // What a tag means, in words a first-time player gets: shown on the draft cards instead of 'GREED BUILD' (MAX-172).
+  MAX.UPGRADE_TAGS = { speed: 'Faster cooking', perfect: 'Perfect dishes', greed: 'Go for MAX', combo: 'Big combos', max: 'More MAX MODE', fire: 'Playing with fire', throw: 'Throwing', cash: 'More points', friend: 'A gift from a friend' };
   const add = (id, name, tag, rarity, max, icon, desc, apply) => { U[id] = { id, name, tag, rarity, max, icon, desc, apply }; };
   const x = (m, k, v) => { m[k] = (m[k] == null ? 1 : m[k]) * v; };
   const p = (m, k, v) => { m[k] = (m[k] || 0) + v; };
@@ -27,21 +29,21 @@
   add('stickyhands', 'Sticky Mitts', 'throw', 'common', 2, 'magnet', 'Throws home in on stations, and chefs catch from 60% further.', (m) => { p(m, 'magnet', 50); x(m, 'catchRadius', 1.6); });
 
   // PERFECT: slow, calm, immaculate.
-  add('thermo', 'Grandma\'s Thermometer', 'perfect', 'common', 2, 'thermo', 'PERFECT window 35% wider.', (m) => x(m, 'winPerfect', 1.35));
+  add('thermo', 'Grandma\'s Thermometer', 'perfect', 'common', 2, 'thermo', 'Food stays PERFECT 35% longer.', (m) => x(m, 'winPerfect', 1.35));
   add('slowlow', 'Low And Slow', 'perfect', 'rare', 1, 'snail', 'Cookers are 10% slower, but PERFECT and MAX last 50% longer.', (m) => { x(m, 'cookSpeed', 0.9); x(m, 'winPerfect', 1.5); x(m, 'winMax', 1.5); });
   add('michelin', 'Critic\'s Darling', 'perfect', 'rare', 2, 'star', 'PERFECT dishes score 35% more. GOOD ones score 20% less.', (m) => { x(m, 'qPerfect', 1.35); x(m, 'qGood', 0.8); });
   add('zen', 'Zen Garnish', 'perfect', 'common', 2, 'heart', 'Customers are 20% more patient.', (m) => x(m, 'patience', 1.2));
 
   // GREED: ride the MAX window.
-  add('edgelord', 'Living On The Edge', 'greed', 'epic', 1, 'max', 'MAX dishes score 50% more. PERFECT window shrinks by 25%.', (m) => { x(m, 'qMax', 1.5); x(m, 'winPerfect', 0.75); });
+  add('edgelord', 'Living On The Edge', 'greed', 'epic', 1, 'max', 'MAX dishes score 50% more. Food stays PERFECT 25% less long.', (m) => { x(m, 'qMax', 1.5); x(m, 'winPerfect', 0.75); });
   add('nerves', 'Nerves Of Steel', 'greed', 'common', 2, 'shield', 'Boss attacks warn you 30% longer and stun you half as long.', (m) => { x(m, 'bossWarn', 1.3); x(m, 'stunTime', 0.5); });
-  add('widemax', 'To The MAX', 'greed', 'rare', 2, 'max', 'MAX window 40% wider.', (m) => x(m, 'winMax', 1.4));
+  add('widemax', 'To The MAX', 'greed', 'rare', 2, 'max', 'Food stays MAX 40% longer.', (m) => x(m, 'winMax', 1.4));
 
   // COMBO: never, ever drop it.
-  add('hothands', 'Hot Streak', 'combo', 'common', 2, 'combo', 'Combo multiplier climbs 35% faster.', (m) => x(m, 'comboStep', 1.35));
-  add('skyhigh', 'Sky\'s The Limit', 'combo', 'rare', 3, 'combo', 'Combo multiplier cap +2, and it climbs 15% faster.', (m) => { p(m, 'comboCap', 2); x(m, 'comboStep', 1.15); });
-  add('insurance', 'Combo Insurance', 'combo', 'rare', 2, 'shield', 'Forgives one combo break per shift.', (m) => p(m, 'combosave', 1));
-  add('snowball', 'Snowball', 'combo', 'epic', 1, 'combo', 'Multiplier climbs twice as fast, but customers are 15% less patient.', (m) => { x(m, 'comboStep', 2); x(m, 'patience', 0.85); });
+  add('hothands', 'Hot Streak', 'combo', 'common', 2, 'combo', 'Your combo climbs 35% faster.', (m) => x(m, 'comboStep', 1.35));
+  add('skyhigh', 'Sky\'s The Limit', 'combo', 'rare', 3, 'combo', 'Your combo can go 2 higher, and climbs 15% faster.', (m) => { p(m, 'comboCap', 2); x(m, 'comboStep', 1.15); });
+  add('insurance', 'Combo Insurance', 'combo', 'rare', 2, 'shield', 'Once a shift, a mistake does not break your combo.', (m) => p(m, 'combosave', 1));
+  add('snowball', 'Snowball', 'combo', 'epic', 1, 'combo', 'Your combo climbs twice as fast, but customers are 15% less patient.', (m) => { x(m, 'comboStep', 2); x(m, 'patience', 0.85); });
   add('goodvibes', 'Contagious Vibes', 'combo', 'common', 2, 'heart', 'Every serve gives the other customers 3 seconds back.', (m) => p(m, 'serveTime', 3));
 
   // MAX MODE: press Q, apologise later.
@@ -57,7 +59,7 @@
   add('rocket', 'Rocket Clogs', 'speed', 'common', 2, 'dash', 'Dash 20% harder, 30% more often.', (m) => { x(m, 'dashPower', 1.2); x(m, 'dashCd', 0.7); });
   add('bigknife', 'Comically Large Knife', 'speed', 'common', 2, 'knife', 'Chop 40% faster.', (m) => x(m, 'chopSpeed', 1.4));
   add('robochop', 'Robo-Chop', 'speed', 'rare', 2, 'robotArm', 'Boards slowly chop by themselves.', (m) => p(m, 'autoChop', 0.15));
-  add('propane', 'Propane Salesman', 'speed', 'rare', 2, 'fire', 'Pans and grills cook 30% faster. Every doneness window is 10% shorter.', (m) => { ck(m, 1.3, 'pan', 'grill'); win(m, 0.9); });
+  add('propane', 'Propane Salesman', 'speed', 'rare', 2, 'fire', 'Pans and grills cook 30% faster. Food also burns 10% sooner.', (m) => { ck(m, 1.3, 'pan', 'grill'); win(m, 0.9); });
   add('bubbles', 'Rolling Boil', 'speed', 'common', 2, 'pot', 'Pots, fryers and ovens cook 25% faster.', (m) => ck(m, 1.25, 'pot', 'fryer', 'oven'));
 
   // BUSINESS

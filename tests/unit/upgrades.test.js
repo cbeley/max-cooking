@@ -502,3 +502,13 @@ describe('the upgrade draft', () => {
     expect(n(['zen', 'thermo'], (u) => u.tag === 'perfect')).toBeGreaterThan(n([], (u) => u.tag === 'perfect'));
   });
 });
+
+describe('the draft speaks plainly (MAX-172)', () => {
+  const M = loadGame();
+  test('every tag has a label a first-time player gets, and no card says window, multiplier or build', () => {
+    for (const u of Object.values(M.UPGRADES)) {
+      expect(M.UPGRADE_TAGS[u.tag], u.id).toBeTruthy();
+      if (u.tag !== 'friend') expect(u.desc, u.id).not.toMatch(/window|multiplier|\bbuild\b/i); // friends' perks are the writers' lines and never drafted
+    }
+  });
+});
