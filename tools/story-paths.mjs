@@ -14,7 +14,10 @@ export const ROUTES = {
   seconds: {}, oneplate: { biscuit: 'no', girl: 'sun', toast: 'knobs' }, late: { biscuit: 'no', windowseat: 'okay', radio: 'cover', stay: 'sit', plate: 'none' }, lukewarm: { plate: 'none' },
   mums: { biscuit: 'ate', radio: 'invite', swan: 'fold', warning: 'sit', plate: 'two' }, royale: { stool: 'race', lastsong: 'battle', tag: 'match', salt: 'argue', guest: 'host' },
   honk: { goose: 'two', blessing: 'geese' },
+  branches: { sign: 'crew', pockets: 'bandit', glasses: 'specs' }, // MAX-175: the Night Shift at the last boss, the coat check variant, Baron's spectacles
 };
+/** The ending a route must reach, when it is not the route's own name. */
+export const ROUTE_END = { honk: 'seconds', branches: 'seconds' };
 
 export function walk({ seeds = 5000, MAX = loadGame() } = {}) {
   const P = MAX.plot, S = MAX.STORY, errors = [], err = (m) => { if (errors.length < 60 && !errors.includes(m)) errors.push(m); };
@@ -54,7 +57,7 @@ export function walk({ seeds = 5000, MAX = loadGame() } = {}) {
     if (run(first).id !== 'seconds') err(tag + ': option 1 everywhere is not the canon ending');
     run(last);
     for (const c of choices) for (const o of c.node.options) run((l) => (l.choice === c.id ? o : first(l)));
-    for (const [id, picks] of Object.entries(ROUTES)) { const r = run((l) => l.options.find((o) => o.id === picks[l.choice]) || first(l)); const want = id === 'honk' ? 'seconds' : id; if (r.id !== want) err(`${tag}: route ${id} reached ${r.id}`); if (id === 'honk' && !(r.book && P.stingers(P.state(r.book)).length)) err(tag + ': HONK route has no stinger'); }
+    for (const [id, picks] of Object.entries(ROUTES)) { const r = run((l) => l.options.find((o) => o.id === picks[l.choice]) || first(l)); const want = ROUTE_END[id] || id; if (r.id !== want) err(`${tag}: route ${id} reached ${r.id}`); if (id === 'honk' && !(r.book && P.stingers(P.state(r.book)).length)) err(tag + ': HONK route has no stinger'); }
     seed = 7; for (let i = 0; i < (kit.random ? seeds : 0); i++) run((l) => l.options[Math.floor(rnd() * l.options.length)]);
     per[tag] = [...got].sort();
   }

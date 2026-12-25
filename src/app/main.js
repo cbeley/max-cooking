@@ -86,6 +86,8 @@ import '../ui/onemore.js'; // JUST ONE MORE SHIFT: today's special, the next goa
 import '../ui/encora/kitchen.js'; // Encora in the kitchen (MAX-089)
 import '../ui/friends.js'; // after story.js: the Regulars (MAX-082)
 import '../ui/endings.js'; // the ENDINGS shelf and chapter replay (MAX-123)
+import '../ui/helpers.js'; // friends a choice sends to a boss fight (MAX-175)
+import '../ui/roads.js'; // ROADS TAKEN: which branches you have seen, from the ENDINGS screen (MAX-175)
 import '../ui/trophies.js'; // TROPHIES (MAX-029): unlock toasts and the shelf, after story.js
 import '../ui/links.js'; // Settings: links to the making-of and promo pages, in a new tab (MAX-113)
 import '../ui/padsound.js'; // gamepad players: how to get sound, while the browser keeps it off (MAX-073)
