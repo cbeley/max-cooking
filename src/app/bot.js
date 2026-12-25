@@ -101,10 +101,14 @@
     const S = MAX.sim, it = ch.item; if (!it || it.kind === 'ext' || !pl.st) { b.toss = 0; return false; }
     const dx = t.x - ch.x, dy = t.y - ch.y, d = Math.hypot(dx, dy), kind = S.accepts(t, it);
     if (!b.toss) {
-      if (!(kind === 'cook' || kind === 'serve' || (kind === 'put' && t.type === 'board') || (it.kind === 'food' && kind === 'combine')) || d < 190 || d > 560 * g.mods.throwRange || ch.targetOk || b.cool > 0 || g.hazards.length) return false;
+      // On a slippery floor, count from where the slide ends: a chef that slides into reach while winding up loses the lock (the sim never
+      // throws at the station in front of you) and the throw goes astray (MAX-156).
+      const dec = slippery(), near = dec ? d - Math.max(0, (ch.vx * dx + ch.vy * dy) / d) ** 2 / (2 * dec) : d;
+      if (!(kind === 'cook' || kind === 'serve' || (kind === 'put' && t.type === 'board') || (it.kind === 'food' && kind === 'combine')) || near < 190 || d > 560 * g.mods.throwRange || ch.targetOk || b.cool > 0 || g.hazards.length) return false;
       b.toss = 0.001;
     }
-    b.toss += dt; o.x = dx / d; o.y = dy / d; b.still = 0;
+    const lean = slippery() ? 0.21 : 1; // on a slippery floor: just enough to keep facing the target, so the chef brakes while winding up
+    b.toss += dt; o.x = (dx / d) * lean; o.y = (dy / d) * lean; b.still = 0;
     if (b.toss > 1.1 || !kind) { b.toss = 0; b.cool = 0.8; return false; } // releasing with no lock just drops it at our feet
     o.grab = !(ch.aim && ch.aim.lock === t && ch.chargeT >= 0.2); /* under 0.19 s of holding, the sim treats a release as a drop at the feet, not a throw */ if (!o.grab) { b.toss = 0; b.cool = 0.25; b.think = 0.05; b.plan = null; } return true;
   }
