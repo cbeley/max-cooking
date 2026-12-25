@@ -87,6 +87,7 @@ import '../ui/savefile.js'; // Settings: EXPORT SAVE and IMPORT SAVE, a save fil
 import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
+import '../ui/visitors.js'; // Al Dente and Saffron stand about in the street (MAX-161)
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
 import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
