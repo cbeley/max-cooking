@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "688",
+   "value": "699",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "678",
+   "value": "686",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "150",
+   "value": "151",
    "label": "issues closed",
-   "small": "22 still open"
+   "small": "21 still open"
   },
   {
    "value": "10",
@@ -226,7 +226,7 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 179,
+    "commits": 188,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
@@ -234,7 +234,7 @@ window.MAKING_OF = {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
     "mins": 165,
-    "commits": 13,
+    "commits": 15,
     "last": "Release: full-body street cast, the band and goddess glam (MAX-159, MAX-161, MAX-162)",
     "napAfter": null
    }

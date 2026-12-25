@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T13:30Z 78aa93b"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T14:10Z 8d7bc0a"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -64,7 +64,7 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 5;
+		const VERSION = 6;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -111,7 +111,16 @@
 					daily: Object.assign({}, d, { wear: "" }),
 					settings: Object.assign({}, st, { calm: false })
 				});
-			}
+			},
+			/** 6: TROPHIES (MAX-029). The shelf starts empty; trophies for progress already made are handed out quietly at the next start. */
+			5: (s) => Object.assign({}, s, {
+				version: 6,
+				trophies: {
+					got: {},
+					met: {},
+					seen: 0
+				}
+			})
 		};
 		const NOTICE = "New recipe! We reset your progress. Your settings are safe.";
 		const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -164,6 +173,11 @@
 				days: {},
 				stamps: 0,
 				wear: ""
+			},
+			trophies: {
+				got: {},
+				met: {},
+				seen: 0
 			},
 			bonds: {
 				pts: {},
@@ -292,6 +306,13 @@
 			});
 			d.bonds = cleanBonds(s.bonds);
 			d.daily = cleanDaily(s.daily);
+			const tr = obj(s.trophies) ? s.trophies : {};
+			const one = (v) => v === 1 || v === true ? 1 : null;
+			d.trophies = {
+				got: table(tr.got, one),
+				met: table(tr.met, one),
+				seen: count(tr.seen) || 0
+			};
 			return d;
 		}
 		/** What a save text says about itself, or null when it cannot be read. Saves from before epochs have no `epoch` (epoch 1) and call the version `v`. */
@@ -1572,6 +1593,255 @@
 				"REFRESH ACQUIRED!"
 			]
 		};
+		MAX.WALKINS = {
+			grandma: {
+				name: "Nana Biscotti",
+				order: [
+					"One plate. And eat something yourself, you look thin.",
+					"I brought a cardigan for your oven. It looked cold.",
+					"Take your time, dear. I have all day. I have no day."
+				],
+				happy: ["Better than mine. Tell anyone and I deny it.", "This is going on my fridge. The plate too."],
+				angry: ["I am not angry. I am going home to bake about it."]
+			},
+			robot: {
+				name: "Unit B-0B",
+				order: [
+					"ORDERING. PLEASE CONFIRM YOU ARE NOT A ROBOT.",
+					"I HAVE NO MOUTH. I WOULD LIKE IT CRISPY.",
+					"SCANNING MENU... FEELINGS DETECTED."
+				],
+				happy: ["FLAVOUR LEVELS UNEXPECTED. REBOOTING WITH JOY.", "SAVING THIS DAY TO MY FAVOURITES FOLDER."],
+				angry: ["ERROR 404: LUNCH NOT FOUND.", "LEAVING. BEEP. THAT WAS A RUDE BEEP."]
+			},
+			alien: {
+				name: "Zib, on a gap year",
+				order: [
+					"Take me to your leader. After lunch.",
+					"On my planet this is a hat. I will eat it anyway.",
+					"I come in peace. And with a coupon."
+				],
+				happy: ["Five stars. I counted. I have six eyes.", "Telling the mothership. They will want seconds."],
+				angry: ["Earth: one star. Nice clouds, though."]
+			},
+			punk: {
+				name: "Spike, very polite",
+				order: [
+					"Make it LOUD. Then quiet. I have a headache.",
+					"Smash the system. Not the plate. I like the plate.",
+					"No rules. Except no onions, please. Thank you."
+				],
+				happy: ["That slaps. Politely.", "I am starting a band about this sandwich."],
+				angry: ["I am leaving. Rebelliously. At a normal pace."]
+			},
+			astronaut: {
+				name: "Commander Crumb",
+				order: [
+					"Six months of space paste. Please. Anything.",
+					"Ground control, lunch is a go.",
+					"One small bite for me. One giant bite also for me."
+				],
+				happy: ["Gravity is back and so is joy.", "Mission complete. Requesting seconds."],
+				angry: ["Aborting lunch. Returning to space paste."]
+			},
+			knight: {
+				name: "Sir Chompsalot",
+				order: [
+					"I have slain a dragon. Cook it medium.",
+					"Thy finest dish, good chef! Is there a kids menu?",
+					"My quest: lunch. My weakness: also lunch."
+				],
+				happy: ["Huzzah! My armour no longer fits!", "A feast worthy of a ballad. A short ballad."],
+				angry: ["I bid thee farewell. Clank. Clank. Clank. Clank."]
+			},
+			cat: {
+				name: "Mr Whiskers, a customer",
+				order: [
+					"The fish. Whatever you are cooking: the fish.",
+					"I knocked your menu off the counter. Ordering anyway.",
+					"I am not that cat. I just want lunch. And your chair."
+				],
+				happy: ["Purr. That is the whole review.", "I am going to sit in the box it came in."],
+				angry: ["I shall nap on your doormat in protest."]
+			},
+			wizard: {
+				name: "Merrilwyn the Fairly Wise",
+				order: [
+					"I foresaw this order. Also a tummy ache.",
+					"Thirty years of magic and I still cannot boil an egg.",
+					"Abraca-dinner! Is that how it works? Please?"
+				],
+				happy: ["Magic! And I would know.", "I turned my frown into a newt. A happy newt."],
+				angry: ["I curse thee... with mild hiccups."]
+			},
+			critic: {
+				name: "Mona Grumbleton",
+				order: [
+					"I have tasted everything. Impress me. Or I write.",
+					"Water. Your best dish. And a pen that works.",
+					"I have a notebook and a nemesis. Let us see."
+				],
+				happy: ["Fine. FINE. It is wonderful. Do not quote me.", "I am writing \"good\". I am underlining it twice."],
+				angry: ["Zero stars. I will draw a sad one."]
+			},
+			yeti: {
+				name: "Big Steve",
+				order: [
+					"Make it hot. Everything hot. I am always cold.",
+					"Large one, please. Everything is small to me.",
+					"I came all the way down the mountain for this."
+				],
+				happy: ["Warm inside, fuzzy outside. Perfect.", "I am crying, but it froze. Happy ice."],
+				angry: ["Back up the mountain. Nobody waits for me there either."]
+			},
+			pirate: {
+				name: "Captain Barnacle Bev",
+				order: [
+					"Me treasure map led here. X marks the snack.",
+					"I will have the catch of the day. And the day.",
+					"Gold for food! Well. Chocolate coins. Same thing."
+				],
+				happy: ["Shiver me taste buds!", "This be worth more than me ship. It is a small ship."],
+				angry: ["Walk the plank! It is a small plank. In my bath."]
+			},
+			vampire: {
+				name: "Count Snackula",
+				order: [
+					"No garlic. No sunlight. Everything else, please.",
+					"I have been hungry for three hundred years.",
+					"Make it rare. Like me at parties."
+				],
+				happy: ["Exquisite. I almost feel alive.", "I will be back. Every night. Forever. Thank you."],
+				angry: ["I shall brood about this. For centuries."]
+			},
+			octopus: {
+				name: "Inky Ingrid",
+				order: [
+					"One of everything. I have eight hands to fill.",
+					"Do you do cutlery for eight?",
+					"Nothing from the sea, please. It feels weird."
+				],
+				happy: ["Eight thumbs up!", "I am going to hug you with ALL of my arms."],
+				angry: ["Leaving in a cloud of ink. Sorry about the floor."]
+			},
+			cactus: {
+				name: "Prickly Pete",
+				order: [
+					"No hugs. Just lunch.",
+					"Water on the side. Lots. More. Even more.",
+					"I am from the desert. Everything here is a treat."
+				],
+				happy: ["I would hug you, but... look at me.", "Best thing since rain."],
+				angry: ["That is it. I am getting pointy."]
+			},
+			frog: {
+				name: "Lily Padsworth",
+				order: [
+					"One plate, hopping hot.",
+					"No flies, please. I am trying new things.",
+					"Ribbit. That means hello. Also hurry."
+				],
+				happy: ["Toadally delicious!", "I could croak with joy. Not literally."],
+				angry: ["I am hopping off. Bye."]
+			},
+			ghost: {
+				name: "Boo-dith",
+				order: [
+					"I cannot eat, but I LOVE the smell.",
+					"Table for one. A spooky one.",
+					"Cook it to death. I am kidding. I am the dead one."
+				],
+				happy: ["Boo-tiful. Simply boo-tiful.", "Most alive I have felt in a hundred years."],
+				angry: ["I will haunt your fridge. Lightly."]
+			}
+		};
+		MAX.QUIPS = {
+			pyro: "Your insurance does not cover this card.",
+			asbestos: "Fashion: no. Function: very yes.",
+			backdraft: "The fire brigade has you on speed dial.",
+			charcoal: "Not burnt. Caramelised with confidence.",
+			sprinkler: "They only go off if you sing. Do not sing.",
+			cannon: "Your shoulder has its own highlight reel.",
+			trickster: "Walking is for people without an audience.",
+			meteor: "Scientists hate this one weird trick.",
+			stickyhands: "Wash your hands. Then do not. Sticky is the point.",
+			thermo: "She has been right about everything since 1962.",
+			slowlow: "Good things come to those who wait. Ask the soup.",
+			michelin: "Critics adore you. GOOD dishes cry quietly.",
+			zen: "One parsley leaf, placed with intention. Ommm.",
+			edgelord: "Fortune favours the slightly singed.",
+			nerves: "Boss fights? You have survived Monday mornings.",
+			widemax: "More MAX. That is the whole pitch.",
+			hothands: "Do not touch the stove. Touch greatness.",
+			skyhigh: "The ceiling was only ever a suggestion.",
+			insurance: "Covers one oopsie. The small print just says \"oops\".",
+			snowball: "It starts small. It ends as an avalanche of points.",
+			goodvibes: "Smiles are contagious. Wash your hands anyway.",
+			overdrive: "Three more seconds of yelling. You earned it.",
+			espresso: "Your heartbeat now has a bass drop.",
+			preheat: "Start every shift already believing in yourself.",
+			triple: "Two was never enough. Three is plenty. Probably.",
+			knifeshow: "Chop chop. Crowd goes wild. Chop.",
+			skates: "Brakes included. Dignity sold separately.",
+			sneakers: "Ugly? Yes. Comfy? Also yes. Squeaky? Very.",
+			rocket: "Technically not allowed on the pavement.",
+			bigknife: "Overcompensating? Yes. Efficient? Also yes.",
+			robochop: "It is learning. It chopped a carrot. Then a dream.",
+			propane: "Hotter pans. Shorter windows. Bigger feelings.",
+			bubbles: "A watched pot never boils. This one does not care.",
+			inflation: "Same burger. Bigger number. Economics!",
+			overtime: "Fifteen more seconds. Paid in compliments.",
+			influencer: "Your kitchen is trending. Nobody knows why.",
+			tipjar: "The jar has eyes. Big, sad, hungry eyes.",
+			heavyfood: "Bosses cannot resist the gravy. Nobody can."
+		};
+		MAX.HAPPEN_LINES = {
+			bday: {
+				shout: ["IT'S SOMEBODY'S BIRTHDAY!", "BIRTHDAY AT THE PASS!"],
+				ask: [
+					"It's my birthday! I'm 40. Again.",
+					"Birthday lunch! Make a wish for me. I'm busy.",
+					"It's my birthday! No singing. Some singing. Sing.",
+					"Birthday! I told nobody. I am telling you."
+				],
+				served: [
+					"BEST. BIRTHDAY. EVER.",
+					"I wished for this. Exactly this.",
+					"I am 40 and I have never been happier."
+				],
+				sing: [
+					"HAPPY BIRTHDAY TO YOU!",
+					"HIP HIP... HOORAY!",
+					"MAKE A WISH!"
+				]
+			},
+			pigeon: {
+				shout: ["THE PIGEON INSPECTOR IS HERE!", "SURPRISE INSPECTION!"],
+				walk: [
+					"Coo.",
+					"Coo coo. (Clipboard noises.)",
+					"Coo? (Is this up to code?)",
+					"Coo... (Mm. Interesting.)"
+				],
+				ok: [
+					"COO! (APPROVED)",
+					"COO! (FIVE STARS)",
+					"COO! (WRITING THAT DOWN)",
+					"COO COO! (DELIGHTFUL)"
+				],
+				bye: ["Coo. (Inspection passed. Probably.)", "Coo. (Same time next week.)"]
+			},
+			samples: {
+				shout: ["FREE SAMPLES!", "SAMPLE TRAY AT THE PASS!"],
+				say: [
+					"Ooh, a tiny cheese cube!",
+					"Is this... free? I live here now.",
+					"Tiny food! Tiny joy!",
+					"I took four. Nobody saw. You saw.",
+					"This toothpick has changed my life."
+				]
+			}
+		};
 	})();
 	// src/content/story.js
 	(function() {
@@ -2556,6 +2826,55 @@
 			"inspector",
 			"purist",
 			"judge"
+		];
+	})();
+	// src/content/trophies.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const T = (id, name, icon, how, joke) => ({
+			id,
+			name,
+			icon,
+			how,
+			joke
+		});
+		MAX.TROPHIES = [
+			T("first", "Clocked In", "clock", "Finish your first shift.", "Your apron has seen things now."),
+			T("stars3", "Ate. Left No Crumbs.", "star", "Get 3 stars on any shift.", "The plates came back cleaner than they left."),
+			T("maxrun", "Someone Cooked Here", "max", "Serve 5 MAX dishes in a row.", "Police found a chalk outline of a perfect plate."),
+			T("max20", "Nerves Of Cast Iron", "thermo", "Serve 20 MAX dishes in one shift.", "One more second, every single time. Iconic."),
+			T("combo5", "Five Alive", "combo", "Reach a x5 combo.", "The multiplier has asked for a pay rise."),
+			T("clean", "Chef's Kiss", "heart", "Serve 8 or more with no wrong dish and nobody leaving.", "Mwah. That is the whole review."),
+			T("maxmode", "Press Q, Apologise Later", "bolt", "Use MAX MODE 3 times in one shift.", "The Q key has asked for a holiday."),
+			T("fine", "This Is Fine", "fire", "Serve a dish while 3 stations are on fire.", "The fire is part of the ambience now."),
+			T("smoke", "Smoke Detective", "extinguisher", "Put out 5 fires in one shift.", "The smoke alarm sent you a thank-you card."),
+			T("trick3", "Nothing But Plate", "throwArm", "Land 3 trick shots in one shift.", "The pass is a basketball hoop now. We all agreed."),
+			T("legday", "Never Skip Leg Day", "dash", "Dash 40 times in one shift.", "Your calves have their own fan club."),
+			T("taco", "It Was Not Tuesday", "star", "Catch the golden taco.", "It did not matter. It never matters."),
+			T("tacothrow", "Taco Sniper", "throw", "Hit the golden taco with a throw.", "The taco is honoured. And a little dizzy."),
+			T("bread", "Bread Head", "hand", "Wear the Bread Hat of Shame.", "Honestly? It suits you."),
+			T("mom", "Yes Mum, I'm Eating", "heart", "Answer Mom's call in the middle of a shift.", "She says you sound thin."),
+			T("letcook", "Let It Cook", "clock", "Stand by food at MAX for 10 seconds in one shift.", "Nobody in the room breathed. Worth it."),
+			T("cat", "Cat Distribution", "hand", "Bribe Counter Cat with food.", "She took payment and left. A true professional."),
+			T("walkins", "People Person", "heart", "Hear 10 different walk-ins talk.", "Everybody has a story. Most are about lunch."),
+			T("bday", "Many Happy Returns", "star", "Serve the birthday customer.", "They are 40. Again. They are always 40."),
+			T("pigeon", "Pigeon Approved", "book", "Serve 3 dishes while the pigeon inspects.", "Coo. (That is five stars in pigeon.)"),
+			T("judge", "Tasteburst!", "star", "Have a dish tasted by Saffron Sparkle.", "Her coat exploded into croissants. Great sign."),
+			T("twist", "Plot Twist", "gear", "Finish a shift with a TWIST! card in it.", "Did not see that coming. (It was on a card.)"),
+			T("duo", "Two Chefs, One Kitchen", "gamepad", "Finish a shift with 2 players.", "Nobody was blamed. Out loud."),
+			T("together", "Still Together", "heart", "Finish a 2-player shift with no bumps.", "Relationship status: well seasoned."),
+			T("heard", "Heard, Chef!", "sound", "Make 10 clean BEHIND! passes in one shift.", "Communication in a kitchen! Unheard of. Well. Heard."),
+			T("boss", "Bossed Around", "boss", "Beat a boss.", "They came hungry. They left as friends."),
+			T("bosses", "Five Course Meal", "crown", "Beat all five bosses.", "Every boss is on your fridge now."),
+			T("crown", "Bring Pain", "crown", "Earn a crown: 3 stars on MAX difficulty.", "The crown is foil. The respect is real."),
+			T("platinum", "Platinum Spatula", "trophy", "Get 3 stars on all 15 campaign shifts.", "Nothing left to cook. Kidding. Cook it all again."),
+			T("endless", "Hall Of Flame", "fire", "Reach wave 3 in an endless shift.", "Your name is on the wall. In grease, but still."),
+			T("serve100", "Meal Prep", "plate", "Serve 100 dishes in total.", "Somebody has to wash all those. Not you."),
+			T("serve1000", "Thousand Plate Club", "plate", "Serve 1,000 dishes in total.", "The plates have started a support group."),
+			T("book10", "Recipe Collector", "book", "Cook 10 different dishes.", "Your cookbook is getting thick. Like gravy."),
+			T("book30", "Every Single Recipe", "book", "Cook every dish in the game.", "Your cookbook is just a picture of you now."),
+			T("midnight", "Midnight Snack", "clock", "Finish a shift between midnight and 4 am.", "Should you not be asleep? We will not tell.")
 		];
 	})();
 	// src/content/bonds.js
@@ -80625,6 +80944,7 @@
 			g.tw = MAX.TWIST_NONE;
 			g.twx = null;
 			if (MAX.twists) MAX.twists.init(g, opts);
+			if (MAX.happenings) MAX.happenings.init(g, opts);
 			MAX.emit("shiftstart", {
 				world: g.world,
 				shift: g.shift,
@@ -80706,6 +81026,7 @@
 			if (MAX.regulars) MAX.regulars.kitchen(g, dt);
 			if (MAX.memeEvents) MAX.memeEvents.step(g, dt);
 			if (MAX.twists) MAX.twists.step(g, dt);
+			if (MAX.happenings) MAX.happenings.step(g, dt);
 			MAX.gimmicks.step(g, dt);
 			if (g.boss) MAX.bossSim.step(g, dt);
 			if (g.over) return;
@@ -82372,6 +82693,291 @@
 			init,
 			step,
 			served
+		};
+	})();
+	// src/sim/happenings.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const rngOf = (seed) => {
+			let s = (seed ^ 85780387) >>> 0 || 13;
+			return () => (s = Math.imul(s, 0x41c64e6d) + 12345 >>> 0) / 4294967296;
+		};
+		const KINDS = [
+			"bday",
+			"pigeon",
+			"samples"
+		];
+		const CHANCE = .6, GAP = 7, PIGEON = 14, SAMPLE = 6, BDAY_PAY = .5, PIGEON_METER = .05;
+		const TALK = {
+			order: .45,
+			happy: .25,
+			max: .5,
+			angry: .6
+		};
+		let g = null;
+		const W = () => MAX.WALKINS || {}, H = () => MAX.HAPPEN_LINES || {}, F = () => MAX.FLAVOR || {};
+		const rnd = () => g.hap.rng(), pick = (a) => a && a.length ? a[rnd() * a.length | 0] : "";
+		const bump = (k, n) => {
+			g.stats[k] = (g.stats[k] || 0) + (n == null ? 1 : n);
+		};
+		const plain = (c) => !!c && !c.boss && !c.special;
+		const waiting = (c) => c.state === "wait" || c.state === "enter";
+		const life = (s) => Math.max(2.4, s.split(" ").length * .3 + 1.4);
+		const say = (s, x, y, col) => {
+			if (s && MAX.sim && MAX.sim.say) MAX.sim.say(s, x, y, col);
+		};
+		const emit = (what, more) => MAX.emit("happening", Object.assign({
+			what,
+			kind: g.happening ? g.happening.kind : null
+		}, more || {}));
+		function init(game, opts) {
+			g = game;
+			const o = opts || {}, on = !!(g.twx && g.twx.on);
+			g.hap = {
+				on,
+				rng: rngOf((g.seed || 1) * 31 + 7 >>> 0),
+				quiet: 4,
+				kind: null,
+				at: 1e400,
+				done: 0
+			};
+			g.happening = null;
+			if (!on || g.boss || g.level.boss) return;
+			if (!g.endless && g.world === 0 && g.shift === 0) return;
+			const forced = KINDS.indexOf(o.happening) >= 0 ? o.happening : null;
+			if (!forced && (g.twx.def || rnd() >= CHANCE)) return;
+			arm(forced);
+			if (o.happenAt != null) g.hap.at = o.happenAt;
+		}
+		function arm(kind) {
+			const h = g.hap;
+			h.kind = kind || pick(KINDS);
+			h.at = g.endless ? g.t + 40 + rnd() * 50 : Math.min(g.duration * (.25 + rnd() * .35), g.duration - 35);
+		}
+		/** Not now: Mom on the phone, a TWIST! card, the last stretch of the shift, or nobody to surprise. */
+		const busy = () => g.over || g.call && g.call.state !== "gone" || g.twist || !g.endless && !g.dishGoal && g.timeLeft < 22;
+		const find = (uid) => g.customers.find((c) => c.uid === uid);
+		/** A walk-in says something, if the room is quiet enough to hear it. kind: order | happy | max | angry | burnt. */
+		function chat(c, kind, force) {
+			const h = g.hap;
+			if (!h || !h.on || !plain(c)) return false;
+			if (!force && (h.quiet > 0 || g.t < 6 || g.customers.some((q) => q.chat || q.line) || rnd() >= (TALK[kind] || .3))) return false;
+			const P = W()[c.type], own = P && P[kind === "max" ? "happy" : kind], gen = F()[kind];
+			const s = own && own.length && (!gen || !gen.length || rnd() < .7) ? pick(own) : pick(gen || own);
+			if (!s) return false;
+			c.chat = {
+				s,
+				who: P ? P.name : "",
+				t: 0,
+				life: life(s)
+			};
+			h.quiet = GAP;
+			MAX.emit("walkin", {
+				type: c.type,
+				kind,
+				x: c.x,
+				y: 150,
+				uid: c.uid
+			});
+			return true;
+		}
+		function onArrive(e) {
+			g = MAX.game;
+			if (!g || !g.hap || !g.hap.on || e.boss || e.special) return;
+			const c = find(e.uid);
+			if (c) chat(c, "order");
+		}
+		function onLost(e) {
+			g = MAX.game;
+			if (!g || !g.hap || !g.hap.on || e.boss) return;
+			const c = g.customers.find((q) => q.state === "angry" && !q.chatGone && plain(q) && Math.abs(q.x - e.x) < 2);
+			if (!c) return;
+			c.chatGone = true;
+			const ev = g.happening;
+			if (ev && ev.kind === "bday" && ev.uid === c.uid) {
+				finish();
+				c.chat = null;
+			}
+			chat(c, "angry");
+		}
+		function start(kind) {
+			const L = H()[kind] || {}, mid = g.passX || 800;
+			if (kind === "bday") {
+				const c = g.customers.filter((c) => plain(c) && c.state === "wait").sort((a, b) => b.patienceLeft / b.maxPatience - a.patienceLeft / a.maxPatience)[0];
+				if (!c) return false;
+				c.bday = true;
+				c.patienceLeft = Math.min(c.maxPatience, c.patienceLeft + c.maxPatience * .3);
+				c.chat = null;
+				g.happening = {
+					kind,
+					t: 0,
+					uid: c.uid,
+					x: c.x
+				};
+				const s = pick(L.ask);
+				c.chat = {
+					s,
+					who: (W()[c.type] || {}).name || "",
+					t: 0,
+					life: life(s) + 1
+				};
+				g.hap.quiet = GAP;
+				say(pick(L.shout), c.x, 300, "#ffd21f");
+			} else if (kind === "pigeon") {
+				const left = rnd() < .5;
+				g.happening = {
+					kind,
+					t: 0,
+					x: left ? 120 : 1480,
+					dir: left ? 1 : -1,
+					ok: 0,
+					line: {
+						s: pick(L.walk),
+						t: 0,
+						life: 2.4
+					},
+					nod: 0
+				};
+				say(pick(L.shout), mid, 300, "#bfe8ff");
+			} else if (kind === "samples") {
+				const list = g.customers.filter((c) => !c.boss && waiting(c));
+				for (const c of list) c.patienceLeft = Math.min(c.maxPatience, c.patienceLeft + SAMPLE);
+				g.happening = {
+					kind,
+					t: 0,
+					x: mid
+				};
+				const c = list.filter(plain)[0];
+				if (c) {
+					c.chat = {
+						s: pick(L.say),
+						who: (W()[c.type] || {}).name || "",
+						t: 0,
+						life: 3
+					};
+					g.hap.quiet = GAP;
+				}
+				say(pick(L.shout), mid, 300, "#ffe9a8");
+			}
+			bump("happenings");
+			emit("start", {
+				x: g.happening.x,
+				y: 200
+			});
+			return true;
+		}
+		function finish() {
+			const e = g.happening;
+			if (!e) return;
+			g.happening = null;
+			g.hap.done++;
+			emit("end", {
+				kind: e.kind,
+				x: e.x,
+				y: 200
+			});
+			if (g.endless && g.hap.done < 4) arm();
+			else g.hap.kind = null;
+		}
+		/** Every serve (the 'serve' event): the birthday pays, the pigeon approves, the walk-ins react. */
+		function onServe(e) {
+			g = MAX.game;
+			const h = g && g.hap;
+			if (!h || !h.on || e.boss) return;
+			const c = find(e.uid), ev = g.happening, L = H();
+			if (ev && ev.kind === "bday" && ev.uid === e.uid) {
+				const bonus = Math.round(e.score * BDAY_PAY / 5) * 5;
+				g.score += bonus;
+				bump("birthdays");
+				if (c) {
+					c.chat = {
+						s: pick(L.bday.served),
+						who: (W()[c.type] || {}).name || "",
+						t: 0,
+						life: 3
+					};
+					h.quiet = GAP;
+				}
+				say(pick(L.bday.sing), e.x, 330, "#ffd21f");
+				MAX.emit("happening", {
+					what: "pay",
+					kind: "bday",
+					bonus,
+					x: e.x,
+					y: 190
+				});
+				finish();
+				return;
+			}
+			if (ev && ev.kind === "pigeon") {
+				MAX.sim.addMeter(PIGEON_METER);
+				ev.ok++;
+				ev.nod = .6;
+				bump("pigeonOk");
+				ev.line = {
+					s: pick(L.pigeon.ok),
+					t: 0,
+					life: 2
+				};
+				MAX.emit("happening", {
+					what: "pay",
+					kind: "pigeon",
+					n: ev.ok,
+					x: ev.x,
+					y: 240
+				});
+			}
+			if (c && plain(c) && !c.chat) chat(c, e.burnt ? "burnt" : e.q === "max" ? "max" : "happy");
+		}
+		function step(game, dt) {
+			g = game;
+			const h = g.hap;
+			if (!h || !h.on) return;
+			if (h.quiet > 0) h.quiet -= dt;
+			for (const c of g.customers) if (c.chat && (c.chat.t += dt) > c.chat.life) c.chat = null;
+			const e = g.happening;
+			if (!e) {
+				if (h.kind && g.t >= h.at && !busy() && !start(h.kind)) h.at = g.t + 2;
+				return;
+			}
+			e.t += dt;
+			if (e.kind === "pigeon") {
+				e.x += e.dir * (1360 / PIGEON) * dt;
+				if (e.nod > 0) e.nod -= dt;
+				if (e.line && (e.line.t += dt) > e.line.life) e.line = e.t < 11 ? {
+					s: pick(H().pigeon.walk),
+					t: -1.5 - rnd() * 2,
+					life: 2.2
+				} : null;
+				if (e.t >= 11.5 && !e.bye) {
+					e.bye = true;
+					e.line = {
+						s: pick(H().pigeon.bye),
+						t: 0,
+						life: 2.5
+					};
+				}
+				if (e.t >= PIGEON) finish();
+			} else if (e.kind === "bday") {
+				const c = find(e.uid);
+				if (!c || !waiting(c)) finish();
+				else e.x = c.x;
+			} else if (e.kind === "samples" && e.t > 3) finish();
+		}
+		MAX.on("customer_in", onArrive);
+		MAX.on("serve", onServe);
+		MAX.on("customer_lost", onLost);
+		MAX.happenings = {
+			init,
+			step,
+			chat,
+			KINDS,
+			CHANCE,
+			PIGEON,
+			SAMPLE,
+			BDAY_PAY,
+			PIGEON_METER
 		};
 	})();
 	// src/sim/plot.js
@@ -84245,6 +84851,7 @@
 				MAX.drawRegulars.hush(c, g);
 				MAX.drawRegulars.phone(c, g);
 			}
+			if (MAX.drawHappenings) MAX.drawHappenings.draw(c, g, now);
 			for (const h of g.hazards) hazardAir(c, g, h);
 			for (const h of g.chefs) if (h.loose && !h.item) {
 				c.save();
@@ -85726,6 +86333,298 @@
 			tick(t) {
 				now = t;
 			}
+		};
+	})();
+	// src/render/happenings.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {}, OUT = "#2b1030", TAU = Math.PI * 2, FONT = "\"Arial Black\",\"Helvetica Neue\",Impact,sans-serif";
+		const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+		function wrap(c, s, w, lines) {
+			const words = s.split(" "), out = [];
+			let cur = "";
+			for (const wd of words) {
+				const t = cur ? cur + " " + wd : wd;
+				if (c.measureText(t).width > w && cur) {
+					out.push(cur);
+					cur = wd;
+				} else cur = t;
+			}
+			if (cur) out.push(cur);
+			if (out.length > lines) {
+				out.length = lines;
+				out[lines - 1] += "...";
+			}
+			return out;
+		}
+		/** A walk-in's bubble beside the head (never over the face or the order bubble): the line, and their name on a little tab.
+		*  side 'left': the bubble sits left of (tx, ty) with its tail pointing right at the head; 'right' mirrors it. */
+		function bubble(c, ln, tx, ty, name, o) {
+			if (!ln || ln.t < 0) return;
+			const k = Math.min(1, ln.t * 7), fade = clamp((ln.life - ln.t) * 4, 0, 1);
+			if (fade <= 0) return;
+			c.save();
+			c.globalAlpha = fade;
+			c.font = "700 17px \"Trebuchet MS\",\"Helvetica Neue\",Arial,sans-serif";
+			const L = wrap(c, ln.s, 190, 3), w = Math.max(...L.map((s) => c.measureText(s).width)) + 24, h = L.length * 20 + 14;
+			const right = !!(o && o.right), x = clamp(right ? tx + 14 : tx - 14 - w, 6, 1594 - w), y = clamp(ty - h / 2, 140, 900 - h), my = clamp(ty, y + 10, y + h - 10);
+			c.translate(tx, ty);
+			c.scale(k, k);
+			c.translate(-tx, -ty);
+			const fill = o && o.fill || "#fffdf4", ex = right ? x : x + w;
+			c.beginPath();
+			c.roundRect(x, y, w, h, 12);
+			c.fillStyle = fill;
+			c.fill();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.lineJoin = "round";
+			c.stroke();
+			c.beginPath();
+			c.moveTo(ex, my - 8);
+			c.lineTo(tx, ty);
+			c.lineTo(ex, my + 8);
+			c.fillStyle = fill;
+			c.fill();
+			c.stroke();
+			c.fillRect(right ? ex - .5 : ex - 4.5, my - 6.5, 5, 13);
+			c.textAlign = "center";
+			c.textBaseline = "middle";
+			c.fillStyle = OUT;
+			L.forEach((s, i) => c.fillText(s, x + w / 2, y + 17 + i * 20));
+			if (name) {
+				c.font = "900 13px " + FONT;
+				const nw = c.measureText(name).width + 16, nx = right ? x + 10 : x + w - 10 - nw, ny = y - 12;
+				c.beginPath();
+				c.roundRect(nx, ny, nw, 20, 10);
+				c.fillStyle = o && o.tab || "#ff3d9e";
+				c.fill();
+				c.lineWidth = 3;
+				c.strokeStyle = OUT;
+				c.stroke();
+				c.fillStyle = "#fff";
+				c.textAlign = "left";
+				c.fillText(name, nx + 8, ny + 10.5);
+			}
+			c.restore();
+		}
+		/** A paper party hat with a pom-pom, perched on the birthday customer's head. */
+		function partyHat(c, x, y, t) {
+			c.save();
+			c.translate(x, y + Math.sin(t * 6) * 2);
+			c.rotate(-.18 + Math.sin(t * 3) * .05);
+			c.beginPath();
+			c.moveTo(-17, 0);
+			c.lineTo(0, -40);
+			c.lineTo(17, 0);
+			c.closePath();
+			c.fillStyle = "#ff3d9e";
+			c.fill();
+			c.save();
+			c.clip();
+			c.fillStyle = "#ffd21f";
+			for (let i = 0; i < 4; i++) c.fillRect(-20, -34 + i * 10, 40, 4);
+			c.restore();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.lineJoin = "round";
+			c.stroke();
+			c.beginPath();
+			c.arc(0, -42, 6, 0, TAU);
+			c.fillStyle = "#7fe9ff";
+			c.fill();
+			c.stroke();
+			c.restore();
+		}
+		/** Under the order bubble, where the regulars wear their quirk: a party pill that says what the birthday pays, and a balloon. */
+		function pill(c, x, y, t) {
+			balloon(c, x + 62, y - 26, t);
+			c.save();
+			c.beginPath();
+			c.roundRect(x - 60, y - 15, 120, 30, 15);
+			const gr = c.createLinearGradient(x - 60, 0, x + 60, 0);
+			gr.addColorStop(0, "#ff3d9e");
+			gr.addColorStop(1, "#ff8a1f");
+			c.fillStyle = gr;
+			c.fill();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.font = "900 15px " + FONT;
+			c.textAlign = "center";
+			c.textBaseline = "middle";
+			c.lineWidth = 4;
+			c.lineJoin = "round";
+			c.strokeText("B-DAY +50%", x, y + 1);
+			c.fillStyle = "#fff";
+			c.fillText("B-DAY +50%", x, y + 1);
+			c.restore();
+		}
+		/** A birthday balloon on a string, tied to the counter under the order bubble, where it never hides a face. */
+		function balloon(c, x, y, t) {
+			const sway = Math.sin(t * 2.2) * 4;
+			c.save();
+			c.lineWidth = 2;
+			c.strokeStyle = OUT;
+			c.beginPath();
+			c.moveTo(x + sway, y + 17);
+			c.quadraticCurveTo(x - 6, y + 28, x, y + 34);
+			c.stroke();
+			c.translate(x + sway, y);
+			c.beginPath();
+			c.ellipse(0, 0, 14, 17, 0, 0, TAU);
+			c.fillStyle = "#ffd21f";
+			c.fill();
+			c.lineWidth = 3.5;
+			c.stroke();
+			c.beginPath();
+			c.moveTo(-3, 17);
+			c.lineTo(3, 17);
+			c.lineTo(0, 21);
+			c.closePath();
+			c.fillStyle = "#ffd21f";
+			c.fill();
+			c.lineWidth = 2;
+			c.stroke();
+			c.beginPath();
+			c.ellipse(-5, -6, 3.5, 6, -.4, 0, TAU);
+			c.fillStyle = "rgba(255,255,255,.75)";
+			c.fill();
+			c.restore();
+		}
+		/** The Pigeon Inspector: a plump bird in a tiny inspector's cap with a clipboard, strutting along the pass. */
+		function pigeon(c, e, t) {
+			const step = Math.sin(t * 12), bob = Math.abs(step) * 3, nod = e.nod > 0 ? Math.sin(e.nod * 20) * 4 : Math.sin(t * 12) * 2;
+			c.save();
+			c.translate(e.x, 242 - bob);
+			c.scale(e.dir * 1.6, 1.6);
+			c.globalAlpha = .3;
+			c.fillStyle = OUT;
+			c.beginPath();
+			c.ellipse(0, 6 + bob, 22, 6, 0, 0, TAU);
+			c.fill();
+			c.globalAlpha = 1;
+			c.lineWidth = 3;
+			c.strokeStyle = "#e8792b";
+			c.beginPath();
+			c.moveTo(-5, -2);
+			c.lineTo(-5 - step * 3, 6);
+			c.moveTo(5, -2);
+			c.lineTo(5 + step * 3, 6);
+			c.stroke();
+			c.lineWidth = 3.5;
+			c.strokeStyle = OUT;
+			c.lineJoin = "round";
+			c.beginPath();
+			c.moveTo(-24, -14);
+			c.lineTo(-34, -20);
+			c.lineTo(-30, -8);
+			c.closePath();
+			c.fillStyle = "#6f7aa8";
+			c.fill();
+			c.stroke();
+			c.beginPath();
+			c.ellipse(0, -14, 24, 15, 0, 0, TAU);
+			c.fillStyle = "#a9b3d8";
+			c.fill();
+			c.stroke();
+			c.beginPath();
+			c.ellipse(-4, -14, 13, 8, -.2, 0, TAU);
+			c.fillStyle = "#8c97c4";
+			c.fill();
+			c.save();
+			c.translate(14, -30 + nod);
+			c.beginPath();
+			c.arc(0, 0, 11, 0, TAU);
+			c.fillStyle = "#7ac4a0";
+			c.fill();
+			c.stroke();
+			c.beginPath();
+			c.arc(-3, 3, 6, 0, Math.PI);
+			c.fillStyle = "#b58ad8";
+			c.fill();
+			c.beginPath();
+			c.moveTo(9, -2);
+			c.lineTo(17, 1);
+			c.lineTo(9, 4);
+			c.closePath();
+			c.fillStyle = "#ffb02e";
+			c.fill();
+			c.lineWidth = 2.5;
+			c.stroke();
+			c.beginPath();
+			c.arc(4, -3, 3.4, 0, TAU);
+			c.fillStyle = "#fff";
+			c.fill();
+			c.beginPath();
+			c.arc(5, -3, 1.8, 0, TAU);
+			c.fillStyle = OUT;
+			c.fill();
+			c.beginPath();
+			c.roundRect(-11, -16, 20, 7, 3);
+			c.fillStyle = "#2f4fd0";
+			c.fill();
+			c.lineWidth = 2.5;
+			c.stroke();
+			c.beginPath();
+			c.roundRect(2, -11, 12, 4, 2);
+			c.fillStyle = "#1d2f8a";
+			c.fill();
+			c.restore();
+			c.save();
+			c.translate(8, -12);
+			c.rotate(.2);
+			c.fillStyle = "#c9803c";
+			c.fillRect(-7, -10, 14, 18);
+			c.fillStyle = "#fffdf4";
+			c.fillRect(-5, -7, 10, 13);
+			c.lineWidth = 2.5;
+			c.strokeStyle = OUT;
+			c.strokeRect(-7, -10, 14, 18);
+			c.fillStyle = "#37d67a";
+			if (e.ok) {
+				c.font = "900 11px " + FONT;
+				c.textAlign = "center";
+				c.textBaseline = "middle";
+				c.fillText("✓", 0, 0);
+			}
+			c.restore();
+			c.restore();
+			if (e.line) bubble(c, e.line, e.x + (e.x < 800 ? 44 : -44), 196, "INSPECTOR COO", {
+				right: e.x < 800,
+				fill: "#eef3ff",
+				tab: "#2f4fd0"
+			});
+		}
+		/** Minnie and Colette sometimes sit in an everyday customer's seat (src/ui/guests.js) and speak for themselves. */
+		const guest = (o) => {
+			const q = MAX.guests && MAX.guests.now;
+			return !!(q && q.uid === o.uid);
+		};
+		function draw(c, g, now) {
+			if (!g.hap || !g.hap.on) return;
+			for (const o of g.customers) {
+				if (o.bday && (o.state === "wait" || o.state === "enter" || o.state === "eat")) {
+					partyHat(c, o.x - 6, 136, now + o.uid);
+					if (o.state !== "eat") pill(c, o.x + 96, 236, now + o.uid);
+				}
+				if (o.chat && !o.special && !guest(o)) {
+					const r = o.x < 330;
+					bubble(c, o.chat, o.x + (r ? 44 : -44), 178, o.chat.who, Object.assign({ right: r }, o.bday ? { fill: "#fff3b0" } : null));
+				}
+			}
+			const e = g.happening;
+			if (e && e.kind === "pigeon") pigeon(c, e, now);
+		}
+		if (MAX.on) MAX.on("happening", (e) => {
+			const A = MAX.audio;
+			if (!A || !A.sfx) return;
+			if (e.what === "start") A.sfx("cheer", { x: e.x });
+			else if (e.what === "pay") A.sfx(e.kind === "bday" ? "cheer" : "star", { x: e.x });
+		});
+		MAX.drawHappenings = {
+			draw,
+			bubble
 		};
 	})();
 	// src/render/fx.js
@@ -90544,7 +91443,18 @@
 					icon(c, u.icon, 0, -152, 124);
 					txt(c, u.rarity.toUpperCase(), 0, -54, 24, { fill: C.yellow });
 					txt(c, u.name, 0, 4, 38, { max: 344 });
-					para(c, u.desc, 0, 90, 25, 330, {
+					const quip = MAX.QUIPS && MAX.QUIPS[u.id];
+					if (quip) {
+						para(c, u.desc, 0, 78, 23, 330, {
+							middle: true,
+							lines: 3
+						});
+						para(c, quip, 0, 140, 19, 320, {
+							middle: true,
+							lines: 2,
+							fill: C.pink
+						});
+					} else para(c, u.desc, 0, 90, 25, 330, {
 						middle: true,
 						lines: 5
 					});
@@ -105932,6 +106842,263 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		};
 		MAX.endings = { chapter };
+	})();
+	// src/ui/trophies.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit;
+		if (!K || !MAX.TROPHIES || !MAX.save) return;
+		const { SCREENS, BACK, C, TAU, OUT, button, hit, txt, para, panel, rr, icon, at, rays, heading, toast, push, pop, backOut, sfx } = K;
+		const LIST = MAX.TROPHIES, BY = {};
+		for (const t of LIST) BY[t.id] = t;
+		const GOLD = "#ffd21f", DIM = "#8d7b99", WALKINS = 10;
+		const box = () => {
+			let b = MAX.save.get("trophies");
+			if (!b || typeof b !== "object") {
+				b = {
+					got: {},
+					met: {},
+					seen: 0
+				};
+				MAX.save.set("trophies", b);
+			}
+			return b;
+		};
+		const has = (id) => !!box().got[id];
+		const count = () => LIST.filter((t) => has(t.id)).length;
+		const off = () => !!MAX.noSave || K.bot();
+		const queue = [];
+		/** Earn a trophy. quiet: no toast (progress that was already there when trophies arrived). */
+		function give(id, quiet) {
+			if (!BY[id] || has(id) || off()) return false;
+			box().got[id] = 1;
+			MAX.save.commit();
+			if (!quiet) queue.push(id);
+			return true;
+		}
+		let s = null;
+		const fresh = () => ({
+			run: 0,
+			maxes: 0,
+			dash: 0,
+			bump: 0
+		});
+		const game = () => MAX.game || {};
+		MAX.on("shiftstart", () => {
+			s = fresh();
+		});
+		MAX.on("serve", (e) => {
+			if (!s) s = fresh();
+			const g = game();
+			if (e.q === "max" && !e.burnt) {
+				s.run++;
+				s.maxes++;
+			} else s.run = 0;
+			if (s.run >= 5) give("maxrun");
+			if (s.maxes >= 20) give("max20");
+			if (g.stations && g.stations.reduce((n, st) => n + (st.fire > 0 ? 1 : 0), 0) >= 3) give("fine");
+		});
+		MAX.on("combo", (e) => {
+			if (e.mult >= 5) give("combo5");
+		});
+		MAX.on("dash", () => {
+			if (!s) s = fresh();
+			if (++s.dash >= 40) give("legday");
+		});
+		MAX.on("bump", () => {
+			if (!s) s = fresh();
+			s.bump++;
+		});
+		MAX.on("taco_catch", () => give("taco"));
+		MAX.on("momcall", (e) => {
+			if (e.what === "answer") give("mom");
+		});
+		MAX.on("breadhat", (e) => {
+			if (e.on) give("bread");
+		});
+		MAX.on("happening", (e) => {
+			if (e.what === "pay" && e.kind === "bday") give("bday");
+			if (e.what === "pay" && e.kind === "pigeon" && e.n >= 3) give("pigeon");
+		});
+		MAX.on("walkin", (e) => {
+			const q = MAX.guests && MAX.guests.now;
+			if (off() || !e.type || q && e.uid != null && q.uid === e.uid) return;
+			const b = box();
+			if (!b.met[e.type]) {
+				b.met[e.type] = 1;
+				MAX.save.commit();
+			}
+			if (Object.keys(b.met).length >= WALKINS) give("walkins");
+		});
+		MAX.on("shiftend", (d) => {
+			const st = d.stats || {}, two = game().players === 2;
+			if (!s) s = fresh();
+			give("first");
+			if (d.stars >= 3) give("stars3");
+			if ((st.putOut || 0) >= 5) give("smoke");
+			if ((st.tricks || 0) >= 3) give("trick3");
+			if ((st.maxModes || 0) >= 3) give("maxmode");
+			if ((st.letCook || 0) >= 10) give("letcook");
+			if (st.catBribe) give("cat");
+			if ((st.heard || 0) >= 10) give("heard");
+			if (st.tastebursts) give("judge");
+			if (st.twists) give("twist");
+			if (st.tacos) give("taco");
+			if (st.tacoThrow) give("tacothrow");
+			if ((st.served || 0) >= 8 && !st.wrong && !st.lost && !st.sighs) give("clean");
+			if (two) {
+				give("duo");
+				if (!s.bump) give("together");
+			}
+			if (d.boss === true) give("boss");
+			if (d.endless && (d.wave || 0) >= 3) give("endless");
+			const h = (/* @__PURE__ */ new Date()).getHours();
+			if (h >= 0 && h < 4) give("midnight");
+		});
+		function progress(quiet) {
+			const P = MAX.progress;
+			if (!P) return;
+			let bosses = 0, three = 0;
+			for (let w = 0; w < 5; w++) {
+				if (P.stars(w, 2) > 0) bosses++;
+				for (let k = 0; k < 3; k++) if (P.stars(w, k) >= 3) three++;
+			}
+			if (bosses >= 1) give("boss", quiet);
+			if (bosses >= 5) give("bosses", quiet);
+			if (three >= 1) give("stars3", quiet);
+			if (three >= 15) give("platinum", quiet);
+			if (P.crownCount() > 0) give("crown", quiet);
+			if ((MAX.save.get("totals") || {}).shifts > 0) give("first", quiet);
+			const serves = (MAX.save.get("totals") || {}).serves || 0;
+			if (serves >= 100) give("serve100", quiet);
+			if (serves >= 1e3) give("serve1000", quiet);
+			const cook = MAX.save.get("cook") || {}, all = Object.keys(MAX.RECIPES || {}), n = all.filter((id) => cook[id]).length;
+			if (n >= 10) give("book10", quiet);
+			if (all.length && n >= all.length) give("book30", quiet);
+		}
+		progress(true);
+		let lastScreen = null;
+		const baseUpdate = ui.update;
+		ui.update = function() {
+			const r = baseUpdate.apply(this, arguments), scr = ui.screen;
+			if (scr !== lastScreen) {
+				lastScreen = scr;
+				if (scr && scr !== "pause") progress(false);
+			}
+			if (queue.length && scr && scr !== "pause" && !K.wiping() && !ui.inScene) {
+				const id = queue.shift();
+				toast(BY[id].name, "NEW TROPHY! On the shelf");
+				sfx("star");
+			}
+			return r;
+		};
+		const COLS = 7, CELL = 112, X0 = 134, Y0 = 240;
+		function medal(c, t, x, y, r, got, sel) {
+			if (sel) {
+				c.beginPath();
+				c.arc(x, y, r + 9, 0, TAU);
+				c.fillStyle = C.yellow;
+				c.fill();
+			}
+			c.beginPath();
+			c.arc(x, y, r, 0, TAU);
+			c.fillStyle = got ? GOLD : DIM;
+			c.fill();
+			c.lineWidth = 5;
+			c.strokeStyle = OUT;
+			c.stroke();
+			c.beginPath();
+			c.arc(x, y, r * .78, 0, TAU);
+			c.fillStyle = got ? "#ffe98a" : "#a394ad";
+			c.fill();
+			c.save();
+			if (!got) c.globalAlpha = .45;
+			icon(c, t.icon, x, y, r * 1.1);
+			c.restore();
+			if (!got) icon(c, "lock", x + r * .62, y + r * .62, r * .6);
+		}
+		SCREENS.trophies = (c) => {
+			rays(c, "#b8860b", "#d19a14", 800, 460);
+			const d = ui.data, n = count();
+			heading(c, "TROPHIES");
+			txt(c, n + " / " + LIST.length, 1420, 74, 34, { max: 260 });
+			if (!d.sel) d.sel = (LIST.find((t) => has(t.id)) || LIST[0]).id;
+			panel(c, 60, 150, 820, 650, "#5a3a12", { r: 30 });
+			LIST.forEach((t, i) => {
+				const x = X0 + i % COLS * CELL, y = Y0 + Math.floor(i / COLS) * CELL + 10, id = "tr_" + t.id;
+				const sp = hit(id, x - 50, y - 50, 100, 100, {
+					first: t.id === d.sel,
+					fn: () => {
+						d.sel = t.id;
+						sfx("ui_ok");
+					}
+				});
+				if (K.focus() === id) d.sel = t.id;
+				at(c, x, y, 0, backOut((ui.age - i * .012) / .3) * (1 + sp.f * .1), () => medal(c, t, 0, 0, 42, has(t.id), d.sel === t.id));
+			});
+			const t = BY[d.sel] || LIST[0], got = has(t.id);
+			panel(c, 910, 150, 630, 650, C.cream, { r: 30 });
+			at(c, 1225, 300, 0, 1, () => medal(c, t, 0, 0, 96, got, false));
+			para(c, t.name, 1225, 452, 40, 560, {
+				body: false,
+				fill: got ? C.yellow : "#fff",
+				lines: 2,
+				lh: 1.1,
+				middle: true
+			});
+			rr(c, 950, 524, 550, 92, 16, got ? "#ffe08a" : "#e6dbee");
+			para(c, t.how, 1225, 570, 25, 520, {
+				middle: true,
+				lines: 2
+			});
+			if (got) para(c, "\"" + t.joke + "\"", 1225, 690, 27, 540, {
+				middle: true,
+				lines: 3,
+				fill: C.pink
+			});
+			else para(c, "Earn it to hear the joke.", 1225, 690, 25, 540, {
+				middle: true,
+				lines: 2,
+				fill: "#8b7494"
+			});
+			button(c, "back", "BACK", 800, 846, 220, 68, C.purple, { fn: pop });
+			const b = box();
+			if (b.seen !== n && !off()) {
+				b.seen = n;
+				MAX.save.commit();
+			}
+		};
+		BACK.trophies = pop;
+		const baseTitle = SCREENS.title;
+		SCREENS.title = (c) => {
+			baseTitle(c);
+			if (MAX.story && MAX.story.seen && !MAX.story.seen("intro")) return;
+			const n = count(), fresh = Math.max(0, n - (box().seen || 0));
+			button(c, "trophies", "TROPHIES", 1452, 782, 216, 60, "#d19a14", {
+				size: 26,
+				delay: .5,
+				rot: .015,
+				icon: "trophy",
+				fn: () => push("trophies")
+			});
+			if (fresh) at(c, 1548, 756, 0, 1 + Math.sin(ui.t * 6) * .06, () => {
+				c.beginPath();
+				c.arc(0, 0, 19, 0, TAU);
+				c.fillStyle = C.pink;
+				c.fill();
+				c.lineWidth = 4;
+				c.strokeStyle = OUT;
+				c.stroke();
+				txt(c, fresh, 0, 1, 20, { max: 34 });
+			});
+		};
+		MAX.trophies = {
+			give,
+			has,
+			count,
+			list: () => LIST.slice(),
+			progress
+		};
 	})();
 	// src/ui/links.js
 	(function() {
