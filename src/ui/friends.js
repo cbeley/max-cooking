@@ -72,7 +72,7 @@
     });
     // The saved friend's hint, for a few seconds at the start
     const who = last.seats[0]; if (ses && who && ses.hint > 0 && !st().found[who] && !ui.countdown) {
-      const k = clamp(ses.hint / 0.3, 0, 1) * backOut((6.5 - ses.hint) / 0.3); at(c, SEAT.x - 34, SEAT.y + 2, 0, Math.max(0.01, k), () => {
+      const k = clamp(ses.hint / 0.3, 0, 1) * backOut((6.5 - ses.hint) / 0.3); at(c, SEAT.x - 46, SEAT.y + 2, 0, Math.max(0.01, k), () => { // a clear gap before the portraits (MAX-170)
         const w = 380; rr(c, -w, -44, w, 88, 20, '#fff', 5); c.beginPath(); c.moveTo(-6, -12); c.lineTo(16, 0); c.lineTo(-6, 12); c.fillStyle = '#fff'; c.fill();
         txt(c, 'FAVOURITE?', -w / 2, -26, 17, { fill: C.pink, lw: 0 }); para(c, B[who].hint, -w / 2, 6, 19, w - 30, { fill: OUT, lines: 2, middle: true });
       });
