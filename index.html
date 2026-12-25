@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T18:09Z 0e2b6d5"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T18:52Z ded74c5"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -80024,6 +80024,8 @@
 			ch.vy = ly + nAlong * uy;
 			return true;
 		}
+		/** How well a chef's shoes hold the floor: x acceleration and braking (the Orbital Bistro is 0.3). The bot brakes ahead by it (MAX-156). */
+		const footing = (stunned) => g.mods.grip * (g.worldId === "orbit" ? .3 : 1) * (stunned ? .3 : 1) * g.tw.grip;
 		function stepChef(ch, inp, dt) {
 			const m = g.mods, pv = ch.prev, orbit = g.worldId === "orbit", pressGrab = inp.grab && !pv.grab, relGrab = !inp.grab && pv.grab, pressAct = inp.action && !pv.action, pressDash = inp.dash && !pv.dash, pressMax = inp.max && !pv.max;
 			ch.chopT = Math.max(0, ch.chopT - dt * 7);
@@ -80092,7 +80094,7 @@
 					ch.vy = ch.dy * top * 1.15;
 				}
 			} else {
-				const grip = m.grip * (orbit ? .3 : 1) * (stunned ? .3 : 1) * g.tw.grip, tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
+				const grip = footing(stunned), tx = ix * top, ty = iy * top, dx = tx - ch.vx, dy = ty - ch.vy, d = hyp(dx, dy);
 				const a = (im > .2 && !stunned ? 3600 : 3900) * grip * dt;
 				if (m.skates && !stunned) skate(ch, im, ix, iy, top, grip, dt);
 				else if (d <= a) {
@@ -81165,6 +81167,7 @@
 		};
 		MAX.DIFFICULTY = DIFFICULTY;
 		MAX.sim = {
+			footing,
 			dare,
 			DARE_P,
 			T,
@@ -84311,6 +84314,22 @@
 			}
 			c.restore();
 		}
+		const BOSS_FIT = {
+			diner: .74,
+			neon: .755,
+			inferno: .775,
+			volcano: .715,
+			orbit: .76
+		};
+		/** A boss as the kitchen shows it: fitted to the dining side. MAX.drawBoss is the art at full size. */
+		const bossFit = MAX.bossFit = (c, id, o) => {
+			const s = BOSS_FIT[id] || .715;
+			c.save();
+			c.translate(0, id === "volcano" ? -24 : -7);
+			c.scale(s, s);
+			MAX.drawBoss(c, id, o);
+			c.restore();
+		};
 		function drawDining(c, g) {
 			const b = g.boss, R = MAX.drawRegulars;
 			if (b) {
@@ -84320,7 +84339,7 @@
 				c.clip();
 				const y = b.y + (1 - b.rise) * 270, d = b.state === "defeat" ? b.defT : 0;
 				c.translate(b.x + (b.hurt > 0 ? Math.sin(now * 50) * 7 * b.hurt : 0), y + (d > 1 ? (d - 1) * 260 : 0));
-				MAX.drawBoss(c, b.world, {
+				bossFit(c, b.world, {
 					t: now,
 					hp: b.hp,
 					attack: b.attack,
@@ -90225,21 +90244,7 @@
 				if (n > 1) txt(c, "x" + n, x + 17, y + 15, 17);
 			});
 		}
-		const BOSS_FIT = {
-			diner: .74,
-			neon: .755,
-			inferno: .775,
-			volcano: .715,
-			orbit: .76
-		}, rawBoss = MAX.drawBoss;
-		MAX.drawBoss = (c, id, o) => {
-			const s = BOSS_FIT[id] || .715;
-			c.save();
-			c.translate(0, id === "volcano" ? -24 : -7);
-			c.scale(s, s);
-			rawBoss(c, id, o);
-			c.restore();
-		};
+		const rawBoss = (c, id, o) => MAX.drawBoss(c, id, o);
 		function bossBar(c, g) {
 			if (ui.countdown > 2.15 && !ui.screen) return;
 			const b = bossInfo(g) || {}, hp = clamp(g.boss.hp, 0, 1);
@@ -110132,7 +110137,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			wy: 0,
 			dash: 0
 		});
-		/** First step of the shortest walk from chef to any tile beside the goal tile (or onto it, for floor items). */
+		/** First step of the shortest walk from chef to any tile beside the goal tile (or onto it, for floor items). path: the cells from that first step to the end. */
 		function route(ch, gc, gr, onto, avoid) {
 			const S = MAX.sim, C = S.COLS, R = S.ROWS, c0 = Math.max(0, Math.min(C - 1, Math.floor((ch.x - S.OX) / S.T))), r0 = Math.max(0, Math.min(R - 1, Math.floor((ch.y - S.OY) / S.T)));
 			const goal = (c, r) => onto ? c === gc && r === gr : Math.abs(c - gc) + Math.abs(r - gr) === 1, from = new Int16Array(C * R).fill(-1), q = [r0 * C + c0];
@@ -110141,13 +110146,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				const c = q[i] % C, r = q[i] / C | 0;
 				if (goal(c, r)) {
 					let n = q[i];
-					while (from[n] !== q[0] && n !== q[0]) n = from[n];
+					const path = [n];
+					while (from[n] !== q[0] && n !== q[0]) path.unshift(n = from[n]);
 					return {
 						here: q[i] === q[0],
 						c: n % C,
 						r: n / C | 0,
 						end: q[i],
-						len: i
+						len: i,
+						path
 					};
 				}
 				for (const d of DIRS) {
@@ -110159,6 +110166,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			return null;
 		}
+		/** Momentum (MAX-156). On a low-grip floor (the Orbital Bistro, SOMEBODY MOPPED) a chef at full speed slides most of a tile, so the bot
+		*  brakes ahead the way a person does. Returns dec, the braking the bot counts on (a little under what the floor gives), or 0 on a floor
+		*  that grips (footing 0.6 and up: every kitchen but the Orbital Bistro, and every grip upgrade only adds), where the bot walks as it always has. */
+		function slippery() {
+			if (bot.skill.momentum === false) return 0;
+			const grip = MAX.sim.footing(false);
+			return grip < .6 ? 3600 * grip * .8 : 0;
+		}
+		/** Throttle (0..1) that leaves dist px to stop in, moving at v px/s towards it. */
+		const throttle = (dist, v, dec, top) => dist <= 0 || v > 0 && v * v > 2 * dec * dist ? 0 : Math.min(1, Math.max(.35, Math.sqrt(2 * dec * Math.max(0, dist)) / top));
 		/** Is x,y inside a hazard that is live or about to be? */
 		function unsafe(g, x, y, pad) {
 			for (const h of g.hazards || []) {
@@ -110219,6 +110236,33 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					text: "RESCUE"
 				};
 			}
+			if (slippery() && g.maxT <= 0 && (!it || it.kind === "food" && !it.burnt)) {
+				const top = 345 * g.mods.speed * MAX.chefK(ch, "speed"), late = (s) => (S.WIN.burn - s.item.p) / GOOD_RATE < Math.hypot(s.x - ch.x, s.y - ch.y) / (top * .5) + 1.5;
+				const near = pots.filter((s) => s.item.p >= 1 && mine(s) && late(s)).sort((a, b) => b.item.p - a.item.p)[0];
+				if (near && !it) {
+					ch.rescue = near;
+					return {
+						st: near,
+						act: "grab",
+						text: "RESCUE"
+					};
+				}
+				if (near && !(first && first.st && first.st === near)) {
+					let best = null, bd = 1e9;
+					for (const s of g.stations) if (s.type === "counter" && !s.item && !(s.fire > 0)) {
+						const d = Math.hypot(s.x - ch.x, s.y - ch.y);
+						if (d < bd) {
+							bd = d;
+							best = s;
+						}
+					}
+					if (best) return {
+						st: best,
+						act: "grab",
+						text: "PARK"
+					};
+				}
+			}
 			if (!first || first.act === "serve" || first.text === "PUT IT OUT" || first.text === "HOLD ACTION" || first.text === "PUT IT BACK" || first.text === "PULL IT!" || first.text === "CHOP! CHOP!") return first;
 			if (!bot.skill.overlap) return first;
 			const order = g.customers.find((c) => c.uid === ch.goal);
@@ -110274,12 +110318,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			const dx = t.x - ch.x, dy = t.y - ch.y, d = Math.hypot(dx, dy), kind = S.accepts(t, it);
 			if (!b.toss) {
-				if (!(kind === "cook" || kind === "serve" || kind === "put" && t.type === "board" || it.kind === "food" && kind === "combine") || d < 190 || d > 560 * g.mods.throwRange || ch.targetOk || b.cool > 0 || g.hazards.length) return false;
+				const dec = slippery(), near = dec ? d - Math.max(0, (ch.vx * dx + ch.vy * dy) / d) ** 2 / (2 * dec) : d;
+				if (!(kind === "cook" || kind === "serve" || kind === "put" && t.type === "board" || it.kind === "food" && kind === "combine") || near < 190 || d > 560 * g.mods.throwRange || ch.targetOk || b.cool > 0 || g.hazards.length) return false;
 				b.toss = .001;
 			}
+			const lean = slippery() ? .21 : 1;
 			b.toss += dt;
-			o.x = dx / d;
-			o.y = dy / d;
+			o.x = dx / d * lean;
+			o.y = dy / d * lean;
 			b.still = 0;
 			if (b.toss > 1.1 || !kind) {
 				b.toss = 0;
@@ -110381,20 +110427,47 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				return o;
 			}
 			if (pl.act === "action" && t.fire > 0 && Math.hypot(t.x - ch.x, t.y - ch.y) < 150) o.action = true;
+			const dec = slippery(), top = 345 * g.mods.speed * MAX.chefK(ch, "speed"), ahead = (v) => v * Math.abs(v) / (2 * dec);
 			const face = () => {
 				const dx = t.x - ch.x, dy = t.y - ch.y, l = Math.hypot(dx, dy) || 1;
 				o.x = dx / l;
 				o.y = dy / l;
+				if (!dec || !rt.here) return;
+				const S = MAX.sim, side = Math.abs(dx) > Math.abs(dy), mid = side ? S.OY + (Math.floor((ch.y - S.OY) / S.T) + .5) * S.T : S.OX + (Math.floor((ch.x - S.OX) / S.T) + .5) * S.T;
+				const off = side ? mid - ch.y - ahead(ch.vy) : mid - ch.x - ahead(ch.vx);
+				if (Math.abs(off) < 10) return;
+				const fix = Math.max(-1, Math.min(1, off / 14)), lean = .3 * Math.sign(side ? dx : dy);
+				o.x = side ? lean : fix;
+				o.y = side ? fix : lean;
 			};
 			if (!rt.here) {
 				if (k.throws && toss(b, ch, g, o, pl, t, dt)) return o;
 				const cx = S.OX + (rt.c + .5) * S.T, cy = S.OY + (rt.r + .5) * S.T;
-				if (unsafe(g, cx, cy, 10)) {
+				if (!dec && unsafe(g, cx, cy, 10)) {
 					b.still = 0;
 					return o;
 				}
 				const dx = cx - ch.x, dy = cy - ch.y;
 				const c0 = Math.floor((ch.x - S.OX) / S.T), horiz = rt.c !== c0, off = horiz ? dy : dx, go = horiz ? Math.sign(dx) : Math.sign(dy), fix = Math.max(-1, Math.min(1, off / 14)), slow = Math.abs(off) > 22 ? .25 : 1;
+				if (dec) {
+					const here = Math.floor((ch.y - S.OY) / S.T) * S.COLS + c0, p = rt.path, step = p[0] - here, mid = (n) => [S.OX + (n % S.COLS + .5) * S.T, S.OY + ((n / S.COLS | 0) + .5) * S.T];
+					let e = 0;
+					while (e + 1 < p.length && p[e + 1] - p[e] === step) e++;
+					for (let j = 0; j <= e; j++) if (unsafe(g, ...mid(p[j]), 10)) {
+						e = j - 1;
+						b.still = 0;
+						break;
+					}
+					const [ex, ey] = mid(e < 0 ? here : p[e]), dist = horiz ? (ex - ch.x) * go : (ey - ch.y) * go, v = horiz ? ch.vx * go : ch.vy * go;
+					const across = Math.max(-1, Math.min(1, (off - ahead(horiz ? ch.vy : ch.vx)) / 14)), gas = go * Math.min(slow, throttle(dist, v, dec, top));
+					o.x = horiz ? gas : across;
+					o.y = horiz ? across : gas;
+					if (k.dash && b.dash <= 0 && dist > top * top * 1.4 / (2 * dec) + 2 * S.T && Math.abs(off) < 8 && !g.hazards.length) {
+						o.dash = true;
+						b.dash = 1.1;
+					}
+					return o;
+				}
 				o.x = horiz ? go * slow : fix;
 				o.y = horiz ? fix : go * slow;
 				if (k.dash && b.dash <= 0 && rt.len > 18 && Math.abs(off) < 8 && !g.hazards.length) {
