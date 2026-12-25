@@ -39,7 +39,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
   7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).
-  8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement
+  8. DONE: MAX-081 part 2 (ui cache cap) shipped; MAX-102/103 back to todo for a real Mac.
 - 2026-12-25: Shipped the pixel-capped sprite cache (MAX-081) and the cozy Hall of Flame for CHILL/STORY endless (MAX-099). e2e 47/47, campaign OK.
 - 2026-12-25: Shipped full-body Encora and Minnie Mum (MAX-072). e2e 47/47, campaign OK. town3d's street ENTER steps time out when the machine is busy (load 25+), on main too.
 - 2026-12-25: Shipped the second save copy in IndexedDB for file:// play (MAX-107) and the sliding plate fix (MAX-087). e2e 47/47, campaign OK.
