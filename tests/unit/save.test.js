@@ -399,6 +399,23 @@ describe('progression', () => {
     expect(p.served('smash', 'max', true)).toMatchObject({ recipe: false, fact: true });
     expect(p.served('smash', 'max', true)).toMatchObject({ recipe: false, fact: false });
   });
+  test('MAX-099: CHILL and STORY scores keep a wall of their own and never push real scores off the main one', () => {
+    const M = loadGame();
+    for (let i = 0; i < 12; i++) M.progress.addEndless({ name: 'REA', score: 100 + i, wave: 3, players: 1, difficulty: 'cook' });
+    for (let i = 0; i < 40; i++) M.progress.addEndless({ name: 'CHL', score: 1e6 + i, wave: 30, players: 1, difficulty: i % 2 ? 'chill' : 'story' });
+    expect(M.progress.endlessWall('cook')).toHaveLength(10);
+    expect(M.progress.endlessWall('cook').every((e) => e.name === 'REA')).toBe(true);
+    expect(M.progress.endlessWall('max')).toHaveLength(10);
+    expect(M.progress.endlessWall('chill')).toHaveLength(10);
+    expect(M.progress.endlessWall('story').every((e) => e.name === 'CHL')).toBe(true);
+    expect(M.progress.endlessRank(1e6 + 99, 'cook')).toBe(0);
+    expect(M.progress.endlessRank(50, 'cook')).toBe(-1);
+    expect(M.progress.endlessRank(1, 'chill')).toBe(-1);
+    expect(M.progress.endlessRank(5e6, 'chill')).toBe(0);
+    const re = loadGame(); // a save from before: no difficulty means the main wall
+    re.progress.addEndless({ name: 'OLD', score: 5, wave: 1, players: 1 });
+    expect(re.progress.endlessWall('cook')).toHaveLength(1); expect(re.progress.endlessWall('chill')).toHaveLength(0);
+  });
   test('the endless wall keeps the ten best, best first', () => {
     const M = loadGame();
     for (let i = 0; i < 14; i++) M.progress.addEndless({ name: 'AAA', score: (i * 37) % 100, wave: 1, players: 1 });

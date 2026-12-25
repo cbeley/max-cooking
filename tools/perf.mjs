@@ -63,8 +63,8 @@ if (has('mem')) {
     MAX.noSave = true; MAX.manual = true; MAX.ui.show(null); MAX.startShift({ world: 2, shift: 1, players: 2, endless: true, upgrades: [], seed: 5 }); MAX.game.frozen = false; MAX.game.mode = 'play'; MAX.bot.start('average'); const g = MAX.game, rows = [], gc = () => window.gc && window.gc();
     const count = () => ({ items: g.items.length, customers: g.customers.length, chefs: g.chefs.length, hazards: (g.hazards || []).length });
     for (let m = 0; m <= minutes; m++) {
-      if (m) for (let i = 0; i < 3600; i++) { g.frozen = false; if (g.mode !== 'play') { g.mode = 'play'; } g.timeLeft = Math.max(g.timeLeft || 0, 60); if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
-      gc(); await new Promise((r) => setTimeout(r, 50)); gc(); const cv = __canvasMB(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), canvases: cv.n, canvasMB: cv.MB, wave: g.wave, score: g.score, mode: g.mode, ...count() });
+      if (m) for (let i = 0; i < 3600; i++) { g.frozen = false; if (g.mode !== 'play') { g.mode = 'play'; } g.lives = 3; /* waves must advance as in real play (new recipes, new sprites), so the clock runs; three hearts keep the kitchen open */ if (g.mode === 'play') MAX.update(1 / 60); if (i % 4 === 0) MAX.draw(); if (MAX.fx && i % 3 === 0) MAX.fx.update(1 / 20); if (i % 600 === 0) await new Promise((r) => setTimeout(r)); }
+      gc(); await new Promise((r) => setTimeout(r, 50)); gc(); const cv = __canvasMB(); rows.push({ min: m, heapMB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1), canvases: cv.n, canvasMB: cv.MB, wave: g.wave, score: g.score, mode: g.mode, sprites: MAX.spriteCount ? MAX.spriteCount() : -1, ...count() });
     } return rows;
   }, [minutes]);
   for (const r of out) console.log(JSON.stringify(r)); const d = out[out.length - 1].heapMB - out[Math.min(3, out.length - 1)].heapMB;

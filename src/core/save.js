@@ -65,7 +65,14 @@
     if (!Array.isArray(src)) return [];
     const out = [];
     for (const e of src) if (obj(e) && num(e.score) && e.score >= 0) out.push(Object.assign({}, e, { name: typeof e.name === 'string' && e.name ? e.name.slice(0, 8) : 'MAX', score: e.score, wave: int(e.wave, 1, 1e6) || 1, players: e.players === 2 ? 2 : 1 }));
-    return out.sort((a, b) => b.score - a.score).slice(0, 10);
+    return trimEndless(out);
+  }
+  /** MAX-099: CHILL and STORY never end by themselves, so their scores keep a cozy wall of their own and cannot push real scores off the main one. */
+  const cozy = (e) => e.difficulty === 'chill' || e.difficulty === 'story';
+  const board = (d) => (d === 'chill' || d === 'story' ? 'cozy' : 'main');
+  function trimEndless(list) {
+    const seen = { cozy: 0, main: 0 };
+    return list.sort((a, b) => b.score - a.score).filter((e) => seen[cozy(e) ? 'cozy' : 'main']++ < 10);
   }
   /** The Regulars. Ids are checked against the cast later, by src/sim/bonds.js, which loads after the content. */
   const word = (v) => (typeof v === 'string' && /^[\w-]{0,40}$/.test(v) ? v : null);
@@ -217,7 +224,9 @@
     hasCooked: (id) => MAX.RECIPES[id].parts.some((k) => /\.(pan|pot|grill|fryer|oven)$/.test(k)),
     /** Count a serve. Facts need an all-MAX plate (or any serve, for dishes with nothing to cook). Returns {recipe, fact} for new unlocks. */
     served(recipe, q, allMax) { if (!recipe || !MAX.RECIPES[recipe]) return {}; const fact = !data.facts[recipe] && (allMax || !P.hasCooked(recipe)); if (fact) data.facts[recipe] = 1; const first = !data.cook[recipe]; data.cook[recipe] = (data.cook[recipe] || 0) + 1; data.totals.serves++; if (q === 'max') data.totals.maxes++; if (first || fact) save.commit(); return { recipe: first, fact }; },
-    endlessRank: (score) => { const i = data.endless.findIndex((e) => score > e.score); return i >= 0 ? i : data.endless.length < 10 ? data.endless.length : -1; },
+    /** Rank on the wall for this difficulty (0 = best), or -1. CHILL and STORY share one wall, the other difficulties the other (MAX-099). */
+    endlessRank: (score, difficulty) => { const l = P.endlessWall(difficulty), i = l.findIndex((e) => score > e.score); return i >= 0 ? i : l.length < 10 ? l.length : -1; },
+    endlessWall: (difficulty) => data.endless.filter((e) => board(e.difficulty) === board(difficulty)),
     /** TODAY'S SPECIAL (MAX-048). The best try of day `day` ('YYYY-MM-DD'), or null. */
     daily: (day) => data.daily.days[day] || null,
     stamps: () => data.daily.stamps,
@@ -231,6 +240,6 @@
       const keys = Object.keys(data.daily.days).sort(); while (keys.length > 60) delete data.daily.days[keys.shift()];
       data.totals.shifts++; save.commit(); return { newBest, stamp };
     },
-    addEndless(e) { data.endless.push(e); data.endless.sort((a, b) => b.score - a.score); data.endless.length = Math.min(10, data.endless.length); save.commit(); },
+    addEndless(e) { data.endless.push(e); data.endless.splice(0, data.endless.length, ...trimEndless(data.endless)); save.commit(); },
   });
 })();
