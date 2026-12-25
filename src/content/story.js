@@ -190,10 +190,20 @@
     'brenda shocked [if:geese>=4]: And why are there so many GEESE in my cab?');
 
   // ---- 2. NEON NOODLE ALLEY ------------------------------------------------
+  // C25 (MAX-175): the sign. Ask about it and Bandit's old crew comes to the last fight; take a selfie and it hangs over the till at the end.
   scene('1-0-pre',
     'bandit neutral: Keep your heads down. Nobody here knows me.',
     'max shocked: There is a forty-foot sign that says WELCOME HOME BANDIT.',
-    'bandit smug: Common name.',
+    choice('sign', 'say', 'WELCOME HOME BANDIT',
+      opt('common', '(Let it go.)', {},
+        'bandit smug: Common name.'),
+      opt('crew', 'Bandit. Who put that up?', { bond: { bandit: 2 }, toast: 'Bandit will deny this. Six foxes saw it.' },
+        'max neutral: Bandit. Who put that up?',
+        'bandit sad: The Night Shift. My old crew. Six foxes, one wok, zero receipts.',
+        'bandit sad: I left one night without a note. They kept the sign up. Eleven years.'),
+      opt('photo', 'SELFIE WITH THE SIGN!', { bond: { bandit: 1 }, toast: 'Bandit will deny this. There is a photo.' },
+        'max happy: Selfie with the sign! Everybody say NOODLES!',
+        'bandit shocked: Delete that. DELETE it. ...Send me a copy.')),
     'rosa neutral: Is it me, or is this street too quiet for noodles?',
     'baron neutral: "By order of Minnie Mum. Kindly slurp indoors." How chilling.',
     'encora happy: And the floor is moving! ...It IS moving? Oh good. It is not me.');
@@ -288,7 +298,19 @@
     'max neutral: And the fake moustache?',
     'rosa neutral: Also sun.',
     'bandit smug: There is a giant poster of a masked lady with a spoon. She has your elbows.',
-    'rosa angry: Nobody has my elbows! Cook! And watch the burners, they flare out here!');
+    'rosa angry: Nobody has my elbows! Cook! And watch the burners, they flare out here!',
+    // C26 (MAX-175): where the knobs live. Anything but the coat changes how Minnie gets them in 5-1 (4-0-pre~kept). She still gets them.
+    'bandit neutral: And you, Max. Two stove knobs in your COAT pocket? In a town full of fans?',
+    choice('pockets', 'say', 'Bandit and the knobs',
+      opt('coat', 'Relax! Nobody steals a coat.', {},
+        'max happy: Relax! Nobody steals a coat.',
+        'bandit neutral [close]: I have stolen eleven coats. One was on a horse.'),
+      opt('inside', 'Okay. Teach me.', { bond: { bandit: 2 }, toast: 'Bandit will deny teaching you anything.' },
+        'max neutral: Okay. Teach me. The quick version.',
+        'bandit smug [close]: Inside pocket. Hand on it. Never give your coat to anyone small and polite.'),
+      opt('bandit', 'Then YOU hold them.', { bond: { bandit: 3 }, toast: 'Bandit is holding them. Very carefully.' },
+        'max happy: Then YOU hold them. You are the expert.',
+        'bandit shocked [close]: Me? You trust a FOX with the... I need to sit down. Not on the knobs.')));
   scene('2-0-post',
     'loin happy: HARK! Sir Loin! Nine years have I sought the SACRED GRAVY BOAT!',
     'encora tipsy: Ooh, tricky. What does it look like?',
@@ -408,7 +430,17 @@
     'ethel happy: Who are you talking to, dear? I only see a smudge. I have my reading glasses on.',
     'bandit shocked: Lady. Where are your SEEING glasses?',
     'ethel neutral: Gerald looks after those.',
-    'gerald shocked: ...They are in my other trousers.');
+    'gerald shocked: ...They are in my other trousers.',
+    // C27 (MAX-175): Ethel's seeing glasses. Pays off at the last table (ending-regulars).
+    choice('glasses', 'tag', 'Ethel cannot see Gerald',
+      opt('fetch', 'Bandit: "Leave it with me."', { bond: { bandit: 1, ethel: 1 } },
+        'bandit smug [close]: Leave it with me. I know my way around a pair of trousers.'),
+      opt('tell', 'Max: "Ethel. He is right here."', { bond: { ethel: 2 }, toast: 'Gerald is blushing. Faintly. Like a ghost.' },
+        'max love: Ethel. He is right here. Beside you. Holding your hand.',
+        'ethel love [close]: I know, dear. I always knew. I just like the draught.'),
+      opt('specs', 'Baron: "Madam. My spectacles."', { bond: { baron: 1, ethel: 2 }, toast: 'Baron will want those back. Eventually.' },
+        'baron neutral: Madam. Try my spectacles. They have seen worse.',
+        'ethel shocked [close]: GERALD! You have let yourself go! ...Oh. Is that a ghost thing?')));
   scene('3-1-pre',
     'minnie neutral: You look tired, Encora. Still carrying that silly boat?',
     'minnie neutral [if:radio=invite]: You asked me to dinner, dear. On the radio. I nearly came.',
@@ -492,6 +524,13 @@
     'max neutral: Small. Beige. Very polite. She had a little ticket and everything.',
     'bandit shocked: I have been a professional for years and that is the best I ever saw.',
     'minnie happy [show:knobs]: Thank you for collecting them, dear. My knees are not what they were.');
+  scene('4-0-pre~kept', S.scenes['4-0-pre'][0], S.scenes['4-0-pre'][1], // C26: the knobs were not in the coat. Minnie gets them anyway.
+    'max smug [pick if:pockets=inside]: My INSIDE pocket. Hand on it. I gave my coat to NOBODY.',
+    'bandit smug [pick]: My tail. Nobody ever checks a tail. Professional secret.',
+    'minnie happy: Coat check, dears? Hats? Tails? I give out little tickets.',
+    'bandit smug: Nice try, lady. I INVENTED that move.',
+    'minnie happy [show:knobs]: Of course, dear. Here is your ticket. And here are the knobs. Thank you.',
+    'bandit shocked [close]: She picked us while HANDING us a TICKET. I want to be her when I grow up.');
   scene('4-0-post',
     'encora sad: No more geese. You should know what I did.',
     'encora sad: Thirty years ago a girl had her first big night. She whispered, "One more second."',
@@ -553,6 +592,8 @@
     'glorbulon sad: I AM SO VERY HUNGRY. EVERYONE I INVITE TO DINNER BECOMES DINNER.',
     'encora angry [if:plate!=none]: Then we give him a better dinner! Max! Make it count!',
     'rosa angry [if:plate=none]: Then we give him a BETTER dinner. Max! Make it count!',
+    'bandit shocked [if:sign=crew]: Wait. Six foxes in hairnets? The NIGHT SHIFT? In SPACE?',
+    'bandit love [if:sign=crew]: You came. I never left a note. ...You lot are on boards. GO!',
     'max happy: One more second, everybody! And take it to the MAX!');
   scene('boss-4-down',
     'glorbulon love: I AM FULL. AND YOU ARE ALL STILL HERE. THIS IS NEW.',
@@ -625,8 +666,10 @@
     'mayor happy: I have signed a new law! I even read it! It says DINNER!',
     'mayor smug [pick if:pen=apron]: Max, your apron is still the law. I checked. I READ it.',
     'baron neutral [pick if:pen=string]: My lunchbox is still a protected building. I eat inside it now.',
-    'bandit smug: Ethel. I went through a ghost\'s trousers for you. Seeing glasses.',
-    'ethel love [close]: ...Gerald. You are late.',
+    'bandit smug [if:glasses!=tell+glasses!=specs]: Ethel. I went through a ghost\'s trousers for you. Seeing glasses.',
+    'ethel love [if:glasses=tell]: Gerald, dear. Shove up. You are sitting in my draught.',
+    'ethel smug [if:glasses=specs]: I kept Baron\'s spectacles. Gerald, you have let yourself go. I love it.',
+    'ethel love [close if:glasses!=tell+glasses!=specs]: ...Gerald. You are late.',
     'gerald love: Yes, dear. I am the late Gerald.',
     'loin shocked [show:boat]: HOLD! That jug! The chip! The spout! HAS IT BEEN THERE THE WHOLE TIME?',
     'max neutral [if:boat=tell]: I TOLD you. In the desert. I POINTED.',
@@ -643,6 +686,8 @@
     'encora shocked: I do not get firsts.',
     'max love: You do here.',
     'encora love: ...It is cold, there is a goose in it, and it is the best thing I ever ate.',
+    'bandit love [pick if:sign=crew]: The Night Shift is doing the dishes. All six. I left them a note this time.',
+    'bandit smug [pick if:sign=photo]: I framed the selfie. It is over the till. Nobody look at it.',
     'max happy: So! WHO WANTS SECONDS?');
   // The other endings (choices.md section 5). Lines shared with the canon table scene are the same line, not a copy.
   const E = S.scenes.ending;
@@ -664,7 +709,7 @@
   scene('ending~late', E[0], E[1], E[2],
     'encora happy: Last plate! I come second, and today I came LAST. A personal best.',
     'max love [show:plate close]: Tomorrow, first plate. I am setting it now. Chipped blue rim.',
-    E[5], E[6], E[7], E[8]);
+    ...E.slice(5)); // from the first plate on, with the Night Shift's or the selfie's line (C25)
   scene('ending~click',
     'minnie neutral [show:stove close]: Click.',
     'glorbulon sad: THE SUN IS LUKEWARM. IT IS LIKE A BATH SOMEBODY ELSE HAS USED.',
@@ -733,7 +778,7 @@
   S.cook = { minnie: [1], colette: ['more', 'correct', 'fine', 'brave', 'absent'] };
   S.cookEffects = { minnie: { add: { warmth: 1 } } };
   // when    'key~name' replaces 'key' when its condition holds
-  S.when = { '4-1-post~gone': 'plate=none', '4-2-post~gone': 'plate=none' };
+  S.when = { '4-1-post~gone': 'plate=none', '4-2-post~gone': 'plate=none', '4-0-pre~kept': 'pockets=inside|pockets=bandit' };
   // endings the router: the first that fits wins; the last always fits. '4-2-post' resolves to its variant by `when`
   S.endings = [
     { id: 'mums', secret: true, when: 'plate=two+biscuit=ate+swan=fold+warmth>=5', scenes: ['4-2-post', 'ending-second', 'ending-regulars', 'ending~mums'], title: "Mum's Kitchen", hint: 'A sign across the road, left wing down.' },
@@ -747,7 +792,12 @@
   S.stingers = [{ id: 'honk', when: 'geese>=8', scene: 'stinger-honk', title: 'Honk', hint: 'How many geese is too many?' }];
   S.titles['ending~oneplate'] = 'A Plate by the Door'; S.titles['ending-second~oneplate'] = 'Not Hungry Yet'; S.titles['ending~crash'] = 'Parking'; S.titles['ending~late'] = 'The Last Plate';
   S.titles['ending~click'] = 'Click'; S.titles['ending~lukewarm'] = 'Medium Seconds'; S.titles['ending~mums'] = 'Opening Night'; S.titles['ending~royale'] = 'Judge\'s Ruling'; S.titles['stinger-honk'] = 'HONK';
-  S.titles['4-1-post~gone'] = 'We Cook Anyway'; S.titles['4-2-post~gone'] = 'All Five, Dears';
+  S.titles['4-1-post~gone'] = 'We Cook Anyway'; S.titles['4-2-post~gone'] = 'All Five, Dears'; S.titles['4-0-pre~kept'] = 'Little Tickets';
+  // helpers  friends a choice sends to a boss fight (MAX-175). src/ui/helpers.js puts the perk into that boss shift and announces them.
+  //          { id, when, world, shift, who, name, icon, desc, apply(mods) }   name at most 22, desc at most 70
+  S.helpers = [
+    { id: 'nightshift', when: 'sign=crew', world: 4, shift: 2, who: 'bandit', name: 'THE NIGHT SHIFT', icon: 'knife', desc: 'Six foxes in hairnets chop on your boards. They tip in noodles.', apply: (m) => { m.autoChop += 0.12; } },
+  ];
   // duels   what a rival says after the rematch (MAX-132 builds the duels; until then a rival option folds straight back)
   S.duels = {
     brenda: { win: 'brenda shocked: Beat by a short-order kid! I LOVE it! Rematch, next world!', lose: 'brenda smug: Eat my dust, buddy. Then eat my hash browns.', skip: 'brenda happy: Chicken! Ha! Next world, then. Ten-four.' },
