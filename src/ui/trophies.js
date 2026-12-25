@@ -39,7 +39,7 @@
   MAX.on('breadhat', (e) => { if (e.on) give('bread'); });
   MAX.on('happening', (e) => { if (e.what === 'pay' && e.kind === 'bday') give('bday'); if (e.what === 'pay' && e.kind === 'pigeon' && e.n >= 3) give('pigeon'); });
   MAX.on('walkin', (e) => {
-    const q = MAX.guests && MAX.guests.now; if (off() || !e.type || (q && q.uid === e.uid)) return; const b = box(); // a story guest in the seat is not a walk-in if (!b.met[e.type]) { b.met[e.type] = 1; MAX.save.commit(); }
+    const q = MAX.guests && MAX.guests.now; if (off() || !e.type || (q && e.uid != null && q.uid === e.uid)) return; const b = box(); // a story guest in the seat is not a walk-in if (!b.met[e.type]) { b.met[e.type] = 1; MAX.save.commit(); }
     if (Object.keys(b.met).length >= WALKINS) give('walkins');
   });
 
