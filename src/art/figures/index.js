@@ -6,4 +6,5 @@ import './brenda.js';
 import './nonna.js';
 import './dj.js';
 import './scorchard.js';
+import './glorbulon.js';
 import './reuse.js'; // last: only for friends with no hand-drawn figure
