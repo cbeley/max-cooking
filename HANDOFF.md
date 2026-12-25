@@ -26,7 +26,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 
 ## Status log (newest first)
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
-  1. max-xmas-town 2c40f09 (MAX-158, MAX CHRISTMAS in PAPER TOWN; also run town3d.mjs with --xmas 0 and 1; its ENTER-timing steps fail under heavy load, MAX-163)
+  1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. max-059-tight-1-1 734783d (MAX-059, approved; two 1-1 goldens re-recorded on purpose)
   3. max-147-115-101 (MAX-115 Red Pen x0.85; on merge close MAX-101 as verified and MAX-147 as not reproducible)
   4. mx075-fonts (MAX-075; look at title, map, HUD, results, story for overflow; re-check MAX-147 text in WebKit)

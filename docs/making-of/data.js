@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "636",
+   "value": "646",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "650",
+   "value": "653",
    "label": "story points done",
-   "small": "of 745 on the board"
+   "small": "of 750 on the board"
   },
   {
-   "value": "139",
+   "value": "140",
    "label": "issues closed",
    "small": "27 still open"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2327,
+   "cook": 2367,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 1355,
-    "commits": 140,
-    "last": "Release: pixel-capped sprite cache, cozy Hall of Flame (MAX-081, MAX-099)",
+    "mins": 1395,
+    "commits": 150,
+    "last": "Release: EXPORT/IMPORT SAVE, pad sound sticker, render cap test (MAX-157, MAX-073, MAX-074); handoff queue",
     "napAfter": null
    }
   ]
