@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T14:52Z a63da35"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T15:37Z 8b11f52"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -21221,7 +21221,7 @@
 		});
 	})();
 	// src/art/encora/ink.js
-	var TAU$11 = Math.PI * 2;
+	var TAU$12 = Math.PI * 2;
 	var clamp$10 = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 	var lerp$2 = (a, b, k) => a + (b - a) * k;
 	var ease = (k) => {
@@ -21244,7 +21244,7 @@
 	var stack = [];
 	var base$23 = null;
 	var local = null;
-	var ink$5 = "#2b1030";
+	var ink$6 = "#2b1030";
 	var LW = 1;
 	var coarse = false;
 	var boil = 0;
@@ -21281,7 +21281,7 @@
 		];
 		stack.length = 0;
 		base$23 = local = null;
-		ink$5 = o.ink;
+		ink$6 = o.ink;
 		LW = o.lw == null ? 1 : o.lw;
 		coarse = !!o.coarse;
 		boil = o.boil || 0;
@@ -21321,7 +21321,7 @@
 				stack,
 				base$23,
 				local,
-				ink$5,
+				ink$6,
 				LW,
 				coarse,
 				boil,
@@ -21336,7 +21336,7 @@
 			L.c.setTransform(res, 0, 0, res, -x * res, -y * res);
 			begin$1(L.c, o);
 			fn(L.c);
-			[c, M$5, stack, base$23, local, ink$5, LW, coarse, boil, boilAmt, D$1, lod] = was;
+			[c, M$5, stack, base$23, local, ink$6, LW, coarse, boil, boilAmt, D$1, lod] = was;
 		}
 		if (m) {
 			target.save();
@@ -21356,14 +21356,14 @@
 		return m ? Math.min(4, Math.hypot(m.a, m.b)) || 1 : 1;
 	};
 	var pen = () => ({
-		ink: ink$5,
+		ink: ink$6,
 		lw: LW,
 		boil,
 		boilAmt
 	});
 	var setInk = (col) => {
-		const o = ink$5;
-		ink$5 = col;
+		const o = ink$6;
+		ink$6 = col;
 		return o;
 	};
 	function mul$1(a, b) {
@@ -21500,7 +21500,7 @@
 			pass$1 = 1;
 			c.beginPath();
 			fn();
-			c.fillStyle = ink$5;
+			c.fillStyle = ink$6;
 			c.fill();
 		}
 		pass$1 = 2;
@@ -21540,7 +21540,7 @@
 			}
 			c.beginPath();
 			add(grown, n);
-			c.fillStyle = ink$5;
+			c.fillStyle = ink$6;
 			c.fill();
 		}
 		if (fill) {
@@ -21635,15 +21635,15 @@
 				q[1],
 				w * .5 * (q[2] || 1) * Math.max(.06, e + (1 - e) * Math.sin(Math.PI * (u * .94 + .03)))
 			];
-		}), col || ink$5, 0, seg);
+		}), col || ink$6, 0, seg);
 	}
-	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$11), Math.sin(i / 36 * TAU$11)]);
+	var CIRC$1 = Array.from({ length: 36 }, (_, i) => [Math.cos(i / 36 * TAU$12), Math.sin(i / 36 * TAU$12)]);
 	function dot$1(x, y, rx, ry, fill, lw, rot) {
 		ry = ry == null ? rx : ry;
 		const r = next$2(), big = rx > 150, st = rx * scale() > 34 && !coarse ? 1 : rx * scale() > 9 ? 2 : 3, C = rot ? Math.cos(rot) : 1, S = rot ? Math.sin(rot) : 0;
 		let n = 0;
 		for (let i = 0; i < 36; i += big ? .5 : st) {
-			const g = i / 36 * TAU$11, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
+			const g = i / 36 * TAU$12, X = (big ? Math.cos(g) : CIRC$1[i][0]) * rx, Y = (big ? Math.sin(g) : CIRC$1[i][1]) * ry, o = pt(x + X * C - Y * S, y + X * S + Y * C);
 			r.a[n++] = o[0];
 			r.a[n++] = o[1];
 		}
@@ -22090,11 +22090,11 @@
 		if (!p.ghost) {
 			gather(p.ink, 0, () => {
 				for (let i = 0; i < 12; i++) {
-					const a = i / 12 * TAU$11, b = i % 3 ? .68 : .58;
+					const a = i / 12 * TAU$12, b = i % 3 ? .68 : .58;
 					brush([[sin$74(a) * r * b, -cos$49(a) * r * b], [sin$74(a) * r * .82, -cos$49(a) * r * .82]], i % 3 ? 2 : 3, p.ink, .9, .9, 1);
 				}
 			});
-			const a = v.clk * TAU$11;
+			const a = v.clk * TAU$12;
 			brush([[0, 0], [sin$74(a) * r * .74, -cos$49(a) * r * .74]], 4.2 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .4, 1);
 			const b = a / 12 + v.clk * 4;
 			brush([[0, 0], [sin$74(b) * r * .5, -cos$49(b) * r * .5]], 5.4 * clamp$10((pu - .2) * 1.5, .22, 1), p.ink, 1, .6, 1);
@@ -22522,7 +22522,7 @@
 			}
 		};
 		gather("#fff6ea", 1, () => each((x, y, r, i, q) => loop(Array.from({ length: 10 }, (_, j) => {
-			const a = j / 10 * TAU$11 + i + sin$73(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
+			const a = j / 10 * TAU$12 + i + sin$73(t * 1.3 + i) * .1, k = j % 2 ? .72 : 1.18;
 			return [x + cos$48(a) * r * k, y + sin$73(a) * r * k];
 		}), 0, 5.5, 4)));
 		if (!p.ghost) gather("#ffb7cf", 0, () => each((x, y, r, i) => {
@@ -22635,14 +22635,14 @@
 	}
 	/** A gear that moves once a second, and settles. */
 	function gear(x, y, r, n, t, dir, fill, lw) {
-		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$11 / n, P = [];
+		const a = dir * (Math.floor(t) + backOut$8(t % 1 * 4)) * TAU$12 / n, P = [];
 		for (let i = 0; i < n; i++) for (const [u, k] of [
 			[0, 1],
 			[.42, 1],
 			[.52, .78],
 			[.92, .78]
 		]) {
-			const g = a + (i + u) / n * TAU$11;
+			const g = a + (i + u) / n * TAU$12;
 			P.push([x + cos$48(g) * r * k, y + sin$73(g) * r * k]);
 		}
 		shard(P, fill, lw || 0);
@@ -23414,7 +23414,7 @@
 		dot$1(3, 0, 12.5, 12.5, p.gold, 4);
 		dot$1(3, 0, 8.6, 8.6, p.white);
 		if (!p.ghost) {
-			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$11;
+			const a = (Math.floor(t) + (A.L ? 0 : 1)) / 12 * TAU$12;
 			brush([[3, 0], [3 + sin$73(a) * 7, -cos$48(a) * 7]], 3, p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -25964,7 +25964,7 @@
 		dot$1(-2, -42, 20, 20, p.ink);
 		dot$1(-3, -43, 16.5, 16.5, p.white);
 		if (!p.ghost) for (let i = 0; i < 2; i++) {
-			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$11 / 60 * (i ? 1 : 5) + i;
+			const a = (Math.floor(t) + backOut$8(t % 1 * 5)) * TAU$12 / 60 * (i ? 1 : 5) + i;
 			brush([[-3, -43], [-3 + sin$72(a) * (i ? 13 : 8), -43 - cos$47(a) * (i ? 13 : 8)]], i ? 3 : 4.6, i ? p.spot : p.ink, 1, .7, 1);
 		}
 		pop$2();
@@ -26386,7 +26386,7 @@
 		S.d.hx -= 420;
 		S.d.hy -= 220;
 	};
-	var soft$1 = (S, n, speed = .4) => {
+	var soft$2 = (S, n, speed = .4) => {
 		act$6(S, n, {
 			soft: true,
 			colour: S.colour
@@ -26395,8 +26395,8 @@
 	};
 	var BITS = {
 		slow: [
-			[0, (S) => soft$1(S, "slow", .22)],
-			[.75, (S) => soft$1(S, "tempt", .3)],
+			[0, (S) => soft$2(S, "slow", .22)],
+			[.75, (S) => soft$2(S, "tempt", .3)],
 			[1.9, (S) => S.hold = .1]
 		],
 		toss: [
@@ -29755,7 +29755,7 @@
 	var curl$1 = (x, y, r, a, dir, w, col, turns = .8) => {
 		const q = [];
 		for (let i = 0; i < 6; i++) {
-			const u = i / 5, g = a + dir * u * turns * TAU$11, R = r * (1 - u * .78);
+			const u = i / 5, g = a + dir * u * turns * TAU$12, R = r * (1 - u * .78);
 			q.push([x + cos$43(g) * R, y + sin$68(g) * R]);
 		}
 		brush(q, w, col, .2, .5, 3);
@@ -29966,7 +29966,7 @@
 			f(x * h + (b1.x * .35 + b2.x * .3) * l + w, (y + 40) * h - 40 + (b1.y * .35 + b2.y * .3) * l, r, i);
 		});
 		gather(p.hair, 1, () => each((x, y, r) => loop(Array.from({ length: 8 }, (_, j) => {
-			const a = j / 8 * TAU$11;
+			const a = j / 8 * TAU$12;
 			return [x + cos$42(a) * r, y + sin$67(a) * r * .96];
 		}), 0, 6, r > 99 ? 4 : 3)));
 		const in2 = (i) => i === 11, ang = (x, y) => Math.atan2(y + 40, x), dir = (x) => x < 0 ? -1 : 1;
@@ -30060,7 +30060,7 @@
 			pop$2();
 		}
 		for (let i = 0; i < 5; i++) {
-			push(0, 0, i * TAU$11 / 5 + .3);
+			push(0, 0, i * TAU$12 / 5 + .3);
 			loop([
 				[-5, -4],
 				[-27, -32],
@@ -30354,7 +30354,7 @@
 		.72,
 		1
 	];
-	var TOP$4 = [
+	var TOP$5 = [
 		0,
 		.62,
 		1.04,
@@ -30368,7 +30368,7 @@
 	function mouth$17(s) {
 		const { v, p, t } = s, w = 41 * v.mw, o = v.mo * 44, c = v.mc * 14, sk = v.ms * 15, lp = v.lp, pf = (u) => pow$16(max$46(0, 1 - pow$16(abs$55(u), v.mq)), 1 / min$45(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * max$46(0, u) * abs$55(u) + v.wob * sin$66(u * 8 + t * 17) * 5, tp = (u) => cy(u) - o * .32 * pf(u), bt = (u) => cy(u) + o * .8 * pf(u);
 		push(v.mx + v.turn * 15, 101 + v.my + v.jaw * 22 + v.nod * 9, v.mr, 1);
-		const ut = 13.5 * lp, lt = 20 * lp, bot = UM$16.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$16(1 - u * u, .5)]), top = UM$16.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$4[i]]);
+		const ut = 13.5 * lp, lt = 20 * lp, bot = UM$16.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$16(1 - u * u, .5)]), top = UM$16.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$5[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...bot], p.lip, 3.4, 5);
 		loop([
@@ -30377,7 +30377,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM$16.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$4[i + 1] * .2]),
+			...UM$16.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$5[i + 1] * .2]),
 			[
 				w,
 				tp(1) + 1,
@@ -33985,7 +33985,7 @@
 		.72,
 		1
 	];
-	var TOP$3 = [
+	var TOP$4 = [
 		0,
 		.5,
 		.95,
@@ -33999,7 +33999,7 @@
 	function mouth$15(s) {
 		const { v, p, t } = s, w = 32 * v.mw, o = v.mo * 40, c = v.mc * 12 * max$41(1, v.mw * .9), pf = (u) => pow$14(max$41(0, 1 - pow$14(abs$50(u), v.mq)), 1 / min$41(v.mq, 2.4)), cy = (u) => -c * u * u + c * .4 - v.ms * 7 * u, tp = (u) => cy(u) - o * .25 * pf(u), bt = (u) => cy(u) + o * .82 * pf(u), th = 1 / max$41(1, v.mw * .8), ut = 7 * th, lt = 10 * th;
 		push(v.mx + v.turn * 12, 88 + v.my + v.jaw * 22 + v.nod * 8, 0);
-		const top = UM$14.map((u, i) => [u * (w + 2), tp(u) - ut * TOP$3[i]]);
+		const top = UM$14.map((u, i) => [u * (w + 2), tp(u) - ut * TOP$4[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...UM$14.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow$14(1 - u * u, .6)])], p.lip, 2.8, 4);
 		if (o > 1.5) {
@@ -35501,7 +35501,7 @@
 		.7,
 		1
 	];
-	var TOP$2 = [
+	var TOP$3 = [
 		0,
 		.3,
 		.8,
@@ -35515,7 +35515,7 @@
 	function mouth$14(s) {
 		const { v, p, t } = s, w = 34 * v.mw, o = v.mo * 46, c = v.mc * 13, sk = v.ms * 10, lp = v.lp, pf = (u) => pow$13(max$40(0, 1 - pow$13(abs$49(u), v.mq)), 1 / min$39(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * u + v.wob * sin$58(u * 8 + t * 17) * 5, tp = (u) => cy(u) - o * .34 * pf(u), bt = (u) => cy(u) + o * .78 * pf(u), ut = 14 * lp, lt = 15 * lp;
 		push(v.turn * 15, 103 + v.my + v.jaw * 22 + v.nod * 9, 0);
-		const top = UM$13.map((u, i) => [u * (w + 3), tp(u) - ut * TOP$2[i]]);
+		const top = UM$13.map((u, i) => [u * (w + 3), tp(u) - ut * TOP$3[i]]);
 		for (const i of [
 			0,
 			3,
@@ -35530,7 +35530,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM$13.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$2[i + 1] * .25]),
+			...UM$13.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$3[i + 1] * .25]),
 			[
 				w,
 				tp(1) + 1,
@@ -45118,7 +45118,7 @@
 		let g = 77;
 		const rn = () => (g = g * 16807 % 0x7fffffff) / 0x7fffffff;
 		for (let i = 0; i < 30; i++) {
-			const a = rn() * TAU$11, r = sqrt$7(rn()) * 138;
+			const a = rn() * TAU$12, r = sqrt$7(rn()) * 138;
 			STARS.push([
 				cos$26(a) * r,
 				18 + sin$37(a) * r,
@@ -45132,7 +45132,7 @@
 	function contour$6(v) {
 		const J = v.jaw, k = v.cheek * 16 + max$24(0, v.mw - 1) * 6, q = [];
 		for (let i = 0; i < 18; i++) {
-			const a = -PI$5 / 2 + i / 18 * TAU$11, x = cos$26(a), y = sin$37(a), lo = max$24(0, y), side = abs$32(x) * max$24(0, .6 - abs$32(y - .25));
+			const a = -PI$5 / 2 + i / 18 * TAU$12, x = cos$26(a), y = sin$37(a), lo = max$24(0, y), side = abs$32(x) * max$24(0, .6 - abs$32(y - .25));
 			q.push([x * (150 + k * side * 1.6) * v.fw, 18 + y * 150 + lo * lo * J * 60]);
 		}
 		return q;
@@ -45398,7 +45398,7 @@
 				for (let i = 0; i < 5; i++) {
 					const q = [];
 					for (let j = 0; j < 10; j++) {
-						const u = j / 9, g = i * TAU$11 / 5 + u * 5, r = 6 + u * (w + o) * .6;
+						const u = j / 9, g = i * TAU$12 / 5 + u * 5, r = 6 + u * (w + o) * .6;
 						q.push([cos$26(g) * r, sin$37(g) * r * .75]);
 					}
 					brush(q, 16 * k, [
@@ -45450,7 +45450,7 @@
 		push(X, Y + 2, a, 1, 1 - k * .5);
 		fade(.18, () => dot$1(0, 0, r, r, "#e8f6ff"));
 		tube(Array.from({ length: 17 }, (_, i) => {
-			const g = i / 16 * TAU$11;
+			const g = i / 16 * TAU$12;
 			return [
 				cos$26(g) * r,
 				sin$37(g) * r,
@@ -45545,7 +45545,7 @@
 		BANDS.forEach((b, i) => tube(arc(-18 + i * 12, 6.5), p[b], 0, 5));
 		brush(arc(-20, 3).map(([x, y]) => [x, y - 6]), 4, "#fff", .2, .2, 4);
 		for (let i = 0; i < 7; i++) {
-			const g = (ph + i * TAU$11 / 7) % TAU$11;
+			const g = (ph + i * TAU$12 / 7) % TAU$12;
 			if (g < PI$5 === back) continue;
 			const [x, y] = ringAt(g, (i % 3 - 1) * 12), r = 5 + i % 3 * 3;
 			if (i % 2) starShape(x, y, r * 1.5, "#fff", 0, t * 3 + i, .35);
@@ -46767,7 +46767,7 @@
 			push(q * 48 * v.fw + T * 22, y, q * k * .05);
 			fade(.22, () => dot$1(0, 0, 46, 44, p.lens));
 			tube(Array.from({ length: 19 }, (_, i) => {
-				const g = i / 18 * TAU$11;
+				const g = i / 18 * TAU$12;
 				return [
 					cos$24(g) * 46,
 					sin$34(g) * 44,
@@ -48729,7 +48729,7 @@
 		push(X, Y, 0, es, es);
 		fade(.3, () => dot$1(0, 0, 34, 40 * max$18(.4, min$20(e, 1.2)), c));
 		if (v.load > .4) for (let i = 0; i < 8; i++) {
-			const g = i / 8 * TAU$11 + t * 6;
+			const g = i / 8 * TAU$12 + t * 6;
 			fade((i + 1) / 8, () => dot$1(cos$20(g) * 18, sin$28(g) * 18, 5, 5, c));
 		}
 		else if (v.heart > .3) heart$1(0, 2, 2.2 + .2 * sin$28(t * 10), p.heart, 0);
@@ -52326,11 +52326,11 @@
 		seed: 44
 	});
 	// src/art/figures/kit.js
-	var MAX$19 = window.MAX;
-	var A$2 = MAX$19.art;
-	var OUT$21 = A$2.OUT;
-	var TAU$10 = Math.PI * 2;
-	var { ink: ink$4, blob, rr: rr$5, poly: poly$1, shine } = A$2;
+	var MAX$20 = window.MAX;
+	var A$2 = MAX$20.art;
+	var OUT$22 = A$2.OUT;
+	var TAU$11 = Math.PI * 2;
+	var { ink: ink$5, blob, rr: rr$5, poly: poly$1, shine } = A$2;
 	var clamp$9 = (v, a, b) => v < a ? a : v > b ? b : v;
 	function line$3(c, pts, col, w) {
 		c.beginPath();
@@ -52352,19 +52352,19 @@
 	}
 	/** An outlined tube along a curve (arms, legs, straps). */
 	function limb(c, x1, y1, cx, cy, x2, y2, w, col) {
-		curve(c, x1, y1, cx, cy, x2, y2, OUT$21, w + 6);
+		curve(c, x1, y1, cx, cy, x2, y2, OUT$22, w + 6);
 		curve(c, x1, y1, cx, cy, x2, y2, col, w);
 	}
 	function dot(c, x, y, r, f) {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$10);
+		c.arc(x, y, r, 0, TAU$11);
 		c.fillStyle = f;
 		c.fill();
 	}
 	/** A smooth closed shape through the midpoints of `p`, so a handful of points makes a soft blob. lw 0: no outline. */
-	function soft(c, p, fill, lw) {
+	function soft$1(c, p, fill, lw) {
 		path(c, p);
-		ink$4(c, fill, lw);
+		ink$5(c, fill, lw);
 	}
 	function path(c, p) {
 		const n = p.length;
@@ -52379,7 +52379,7 @@
 	function shadow$2(c, r) {
 		c.fillStyle = "rgba(43,16,48,.28)";
 		c.beginPath();
-		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$10);
+		c.ellipse(0, 0, r, r * .3, 0, 0, TAU$11);
 		c.fill();
 	}
 	/** The soft shade on the side away from the light, inside the current path (call with the path still current). */
@@ -52389,7 +52389,7 @@
 		c.globalAlpha = a == null ? .5 : a;
 		c.fillStyle = col;
 		c.beginPath();
-		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$10);
+		c.ellipse(x0 + 60, 0, 60, 400, 0, 0, TAU$11);
 		c.fill();
 		c.restore();
 	}
@@ -52425,14 +52425,14 @@
 		A$2.figureIds = Object.keys(figs);
 	}
 	/** o.hat: wear the season's Santa hat, as the friends in the town do (only when MAX CHRISTMAS is on). */
-	MAX$19.drawFigure = function(ctx, who, o) {
+	MAX$20.drawFigure = function(ctx, who, o) {
 		const f = figs[who];
 		if (!f) return false;
 		ctx.save();
 		o = o || {};
 		try {
 			f(ctx, o);
-			const X = MAX$19.xmas, h = heads[who];
+			const X = MAX$20.xmas, h = heads[who];
 			if (o.hat && h && X && X.on) X.hatAt(ctx, who, {
 				x: h.x,
 				y: h.y,
@@ -52482,9 +52482,9 @@
 		c.fillStyle = P$17.red;
 		for (let y = y0, j = 0; y < y1; y += sz, j++) for (let x = x0 + j % 2 * sz, i = 0; x < x1; x += sz * 2, i++) c.fillRect(x, y, sz, sz);
 		c.globalAlpha = .28;
-		c.fillStyle = OUT$21;
+		c.fillStyle = OUT$22;
 		c.beginPath();
-		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$10);
+		c.ellipse(x1 + 4, (y0 + y1) / 2, (x1 - x0) * .42, y1 - y0, 0, 0, TAU$11);
 		c.fill();
 		c.restore();
 	}
@@ -52493,7 +52493,7 @@
 		c.save();
 		c.translate(1, -116 + sin$17(t * 2) * 1.5);
 		c.rotate(.12 + sin$17(t * 1.3) * .03);
-		soft(c, [
+		soft$1(c, [
 			[-41, -6],
 			[-36, -30],
 			[-10, -43],
@@ -52505,7 +52505,7 @@
 			[-22, 38],
 			[-40, 20]
 		], P$17.gold, 4.5);
-		soft(c, [
+		soft$1(c, [
 			[-35, -5],
 			[-31, -25],
 			[-9, -36],
@@ -52519,13 +52519,13 @@
 		], P$17.plate, 0);
 		blob(c, 1, 0, 27, 26, P$17.face, 3);
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * TAU$10;
+			const a = i / 12 * TAU$11;
 			line$3(c, [
 				cos$13(a) * 29.5,
 				sin$17(a) * 29,
 				cos$13(a) * 33,
 				sin$17(a) * 32.5
-			], OUT$21, i % 3 ? 1.8 : 3);
+			], OUT$22, i % 3 ? 1.8 : 3);
 		}
 		shine(c, -24, -26, 9, 3.5, -.7, .8);
 		c.restore();
@@ -52534,7 +52534,7 @@
 	function boat(c, t) {
 		c.save();
 		c.rotate(-.12 + sin$17(t * 1.7) * .05);
-		curve(c, 9, -5, 19, -8, 13, 5, OUT$21, 7);
+		curve(c, 9, -5, 19, -8, 13, 5, OUT$22, 7);
 		curve(c, 9, -5, 19, -8, 13, 5, P$17.gold, 3);
 		path(c, [
 			[-20, -9],
@@ -52545,9 +52545,9 @@
 			[-8, 8],
 			[-14, 1]
 		]);
-		ink$4(c, P$17.gold, 3.5);
+		ink$5(c, P$17.gold, 3.5);
 		shadeIn(c, 2, P$17.goldS, .6);
-		soft(c, [
+		soft$1(c, [
 			[-14, -8],
 			[0, -9.5],
 			[11, -8],
@@ -52581,7 +52581,7 @@
 			0,
 			1.6,
 			.6
-		], OUT$21, 1);
+		], OUT$22, 1);
 		c.restore();
 	}
 	/** An arm from the shoulder (sx,sy) through the elbow to the hand. Gloves to above the elbow; rolled sleeves in the apron look. */
@@ -52607,19 +52607,19 @@
 		c.translate(x, y);
 		c.scale(s * 1.12, 1.12);
 		if (eat > .05 || blink || stage === 0 && happy > .85 && f.t % 4 < .9) {
-			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$21, 2.8);
+			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$22, 2.8);
 			line$3(c, [
 				5,
 				1,
 				8.5,
 				-1.5
-			], OUT$21, 2.2);
+			], OUT$22, 2.2);
 			line$3(c, [
 				3,
 				-1.6,
 				5,
 				-4.2
-			], OUT$21, 1.6);
+			], OUT$22, 1.6);
 			c.restore();
 			return;
 		}
@@ -52633,12 +52633,12 @@
 			[3, 3.6],
 			[-3, 3.4]
 		]);
-		ink$4(c, "#fff", 0);
+		ink$5(c, "#fff", 0);
 		const look = stage === 1 ? 1.4 : 0, ir = stage === 2 ? 2.3 : 3.4;
 		c.save();
 		c.clip();
 		dot(c, look, 0, ir, P$17.iris);
-		dot(c, look, .5, ir * .5, OUT$21);
+		dot(c, look, .5, ir * .5, OUT$22);
 		dot(c, look - 1.2, -1.2, 1.1, "#fff");
 		if (lid > 0) {
 			c.fillStyle = P$17.skin;
@@ -52646,20 +52646,20 @@
 		}
 		c.restore();
 		const ly = -4.6 + 5 * lid;
-		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$21, 2.8);
+		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$22, 2.8);
 		line$3(c, [
 			6.4,
 			ly + 1.4 - lid,
 			9.5,
 			ly - 2.5
-		], OUT$21, 2.4);
+		], OUT$22, 2.4);
 		line$3(c, [
 			3.6,
 			ly,
 			5.6,
 			ly - 3.2
-		], OUT$21, 1.6);
-		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$21, 1.2);
+		], OUT$22, 1.6);
+		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$22, 1.2);
 		c.restore();
 	}
 	function brow$2(c, x, y, f, s) {
@@ -52677,7 +52677,7 @@
 		c.translate(x, y);
 		if (eat > .05) {
 			const j = abs$13(sin$17(t * 13));
-			soft(c, [
+			soft$1(c, [
 				[-5, 0],
 				[0, -2.4 + j],
 				[5, 0],
@@ -52697,7 +52697,7 @@
 				[3.5, h + 1],
 				[-3.5, h + 1]
 			]);
-			ink$4(c, "#8e2338", 2.2);
+			ink$5(c, "#8e2338", 2.2);
 			c.save();
 			c.clip();
 			c.fillStyle = "#fff";
@@ -52706,7 +52706,7 @@
 			curve(c, -7.5, -1.4, 0, h * 2.2 + 1.5, 7.5, -1.4, P$17.lip, 2.6);
 			curve(c, -6, -1.8, 0, -3.2, 6, -1.8, P$17.lip, 1.8);
 		} else if (stage === 1) {
-			soft(c, [
+			soft$1(c, [
 				[-4.5, .5],
 				[0, -2.6],
 				[5.5, -.6],
@@ -52715,7 +52715,7 @@
 			dot(c, -1, -.6, .8, "#fff");
 		} else {
 			const j = sin$17(t * 30) * .6;
-			soft(c, [
+			soft$1(c, [
 				[-6, -1],
 				[0, -3.5],
 				[6, -1],
@@ -52724,7 +52724,7 @@
 				[-5, 5 + j]
 			], "#8e2338", 2.4);
 			c.beginPath();
-			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$10);
+			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$11);
 			c.fillStyle = "#ff7288";
 			c.fill();
 			curve(c, -6, -1.2, 0, -3.8, 6, -1.2, P$17.lip, 2.4);
@@ -52732,7 +52732,7 @@
 		c.restore();
 	}
 	function hairBack(c) {
-		soft(c, [
+		soft$1(c, [
 			[-22, -122],
 			[-33, -108],
 			[-34, -86],
@@ -52761,7 +52761,7 @@
 		blob(c, x, y, r, r * .95, P$17.hair, 4);
 		c.save();
 		c.beginPath();
-		c.arc(x, y, r - 2, 0, TAU$10);
+		c.arc(x, y, r - 2, 0, TAU$11);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, x + r * .45, y + r * .5, r * .9, r * .8, P$17.hairD, 0);
@@ -52832,7 +52832,7 @@
 				11
 			]
 		]) curl(c, x, y, r);
-		soft(c, [
+		soft$1(c, [
 			[1, -114],
 			[-12, -117],
 			[-24, -109],
@@ -52842,7 +52842,7 @@
 			[-12, -106],
 			[-1, -106]
 		], P$17.hair, 3.6);
-		soft(c, [
+		soft$1(c, [
 			[-1, -114],
 			[12, -117],
 			[24, -109],
@@ -52866,7 +52866,7 @@
 			];
 			c.save();
 			path(c, band);
-			ink$4(c, P$17.cream, 0);
+			ink$5(c, P$17.cream, 0);
 			c.clip();
 			for (let x = -30; x < 32; x += 7) poly$1(c, [
 				[x, -130],
@@ -52876,8 +52876,8 @@
 			], P$17.red, 0);
 			c.restore();
 			path(c, band);
-			ink$4(c, null, 3);
-			for (const d of [-1, 1]) soft(c, [
+			ink$5(c, null, 3);
+			for (const d of [-1, 1]) soft$1(c, [
 				[25, -120],
 				[30 + d * 4, -129 + d * 2],
 				[37 + d * 2, -125 + d * 6],
@@ -52935,10 +52935,10 @@
 			[-35, -10],
 			[-24, -34]
 		]);
-		ink$4(c, null, 4);
+		ink$5(c, null, 4);
 		if (!apron) {
 			c.globalAlpha = .7;
-			soft(c, [
+			soft$1(c, [
 				[7, -31],
 				[12, -34],
 				[18, -33],
@@ -52961,7 +52961,7 @@
 				[0, -12],
 				[-22, -16]
 			]);
-			ink$4(c, P$17.apron, 3.2);
+			ink$5(c, P$17.apron, 3.2);
 			shadeIn(c, 6, "#e3c9d6", .6);
 			curve(c, -22, -16, 0, -9, 22, -16, "#ff9ab8", 3);
 			c.save();
@@ -52977,10 +52977,10 @@
 				[5, -5],
 				[6, -1]
 			]);
-			ink$4(c, P$17.heart, 2.2);
+			ink$5(c, P$17.heart, 2.2);
 			c.restore();
 		}
-		soft(c, [
+		soft$1(c, [
 			[-21, -70],
 			[-10, -80],
 			[-5, -86],
@@ -53096,7 +53096,7 @@
 		blob(c, 0, -97, 22.5, 21.5, P$17.skin, 4);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$10);
+		c.ellipse(0, -97, 20.5, 19.5, 0, 0, TAU$11);
 		c.clip();
 		c.globalAlpha = .5;
 		blob(c, 14, -90, 14, 18, P$17.skinS, 0);
@@ -53110,7 +53110,7 @@
 		eye$2(c, 8.5, -96, f, 1, lid);
 		brow$2(c, -9, -105, f, -1);
 		brow$2(c, 9, -105, f, 1);
-		dot(c, -11.5, -85.5, 1, OUT$21);
+		dot(c, -11.5, -85.5, 1, OUT$22);
 		curve(c, 0, -93, 1.5, -89, -.5, -88.5, "#e0927a", 1.6);
 		lips$1(c, f, 0, -83);
 		for (const d of [-1, 1]) {
@@ -53190,7 +53190,7 @@
 			[16, -15],
 			[-16, -15]
 		]);
-		ink$4(c, P.skirt, 3.4);
+		ink$5(c, P.skirt, 3.4);
 		shadeIn(c, 4, P.clothS, .55);
 		for (const x of [
 			-8,
@@ -53206,7 +53206,7 @@
 		c.beginPath();
 		c.arc(-21, -38, 6, Math.PI * 1.05, Math.PI * 1.95);
 		c.lineWidth = 5.5;
-		c.strokeStyle = OUT$21;
+		c.strokeStyle = OUT$22;
 		c.stroke();
 		c.lineWidth = 2.4;
 		c.strokeStyle = P.bagS;
@@ -53217,7 +53217,7 @@
 			[-13, -22],
 			[-29, -22]
 		]);
-		ink$4(c, P.bag, 3);
+		ink$5(c, P.bag, 3);
 		shadeIn(c, -20, P.bagS, .5);
 		line$3(c, [
 			-28,
@@ -53236,7 +53236,7 @@
 			[-14, -38],
 			[-16, -46]
 		]);
-		ink$4(c, P.cloth, 3.6);
+		ink$5(c, P.cloth, 3.6);
 		shadeIn(c, 5, P.clothS, .55);
 		rr$5(c, -15, -42, 30, 5, 2, P.clothH, 2.4);
 		line$3(c, [
@@ -53246,7 +53246,7 @@
 			-38
 		], P.clothS, 1.6);
 		for (let i = 0; i < 3; i++) dot(c, 0, -51 + i * 5, 1.5, P.gold);
-		for (const d of [-1, 1]) soft(c, [
+		for (const d of [-1, 1]) soft$1(c, [
 			[0, -62],
 			[d * 6, -64],
 			[d * 10.5, -61],
@@ -53257,7 +53257,7 @@
 		c.beginPath();
 		c.arc(0, -58, 1.8, Math.PI, 0);
 		c.lineWidth = 1.4;
-		c.strokeStyle = OUT$21;
+		c.strokeStyle = OUT$22;
 		c.stroke();
 		for (const d of [-1, 1]) {
 			limb(c, d * 13, -61, d * 18, -52, d * 14, -43, 5.5, P.cloth);
@@ -53277,24 +53277,24 @@
 			2,
 			13,
 			2
-		], OUT$21, 1.2);
+		], OUT$22, 1.2);
 		line$3(c, [
 			-13,
 			5.6,
 			13,
 			5.6
-		], OUT$21, 1.2);
+		], OUT$22, 1.2);
 		rr$5(c, -5.5, 0, 11, 7, 2, P.hairM, 1.6);
 		for (const x of [
 			-2.5,
 			0,
 			2.5
-		]) dot(c, x, 3.5, .6, OUT$21);
+		]) dot(c, x, 3.5, .6, OUT$22);
 		c.beginPath();
-		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$10);
-		ink$4(c, P.clothH, 2.6);
+		c.ellipse(0, -6, 14, 3.4, 0, 0, TAU$11);
+		ink$5(c, P.clothH, 2.6);
 		c.beginPath();
-		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$10);
+		c.ellipse(0, -6.4, 10.5, 1.9, 0, 0, TAU$11);
 		c.fillStyle = P.tin;
 		c.fill();
 		shine(c, -7, -6, 3, 1, -.1, .8);
@@ -53305,13 +53305,13 @@
 				-9 + r,
 				-12,
 				-11 - r
-			], OUT$21, 1.4);
+			], OUT$22, 1.4);
 			line$3(c, [
 				16,
 				-9 - r,
 				12,
 				-11 + r
-			], OUT$21, 1.4);
+			], OUT$22, 1.4);
 		}
 		c.restore();
 		for (const d of [-1, 1]) blob(c, d * 14, -40, 3.6, 3.6, P.skin, 2.4);
@@ -53329,20 +53329,20 @@
 			c.stroke();
 		}
 		shine(c, -4, -26, 3, 1.6, -.4, .5);
-		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$16(t * 20), 14, -36, OUT$21, 1.8);
+		if (stage === 2) curve(c, 3, -31, 9, -39 + ly * .2 + sin$16(t * 20), 14, -36, OUT$22, 1.8);
 		for (const d of [-1, 1]) {
 			blob(c, d * 16.5, 1, 2.6, 3.2, P.skin, 1.8);
 			dot(c, d * 16.5, 5, 1.5, "#fffaf0");
 			c.beginPath();
-			c.arc(d * 16.5, 5, 1.5, 0, TAU$10);
+			c.arc(d * 16.5, 5, 1.5, 0, TAU$11);
 			c.lineWidth = 1;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.stroke();
 		}
 		blob(c, 0, 0, 17, 16.5, P.skin, 3.6);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$10);
+		c.ellipse(0, 0, 15.5, 15, 0, 0, TAU$11);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, 12, 6, 11, 16, P.skinS, 0);
@@ -53360,7 +53360,7 @@
 				[9, -8],
 				[0, -9]
 			]);
-			ink$4(c, P.hair, 3);
+			ink$5(c, P.hair, 3);
 			c.restore();
 			for (let i = 0; i < 3; i++) {
 				const k = i * 2.6;
@@ -53377,23 +53377,23 @@
 			-17.5,
 			0,
 			-9.5
-		], OUT$21, 1.6);
+		], OUT$22, 1.6);
 		const shut = f.eat > .05 || f.blink || stage === 0 && f.happy > .9 && t % 5 < 1.2, look = stage === 1 ? 1.4 * Math.sign(sin$16(t * .5) || 1) : 0;
 		for (const d of [-1, 1]) {
 			const x = d * 6.5, y = 1;
 			if (shut) {
-				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$21, 1.8);
+				curve(c, x - 3.5, y, x, 3.6, x + 3.5, y, OUT$22, 1.8);
 				continue;
 			}
 			const w = stage === 2 ? 4.3 : 3.6, h = stage === 2 ? 4.6 : 3.6;
 			blob(c, x, y, w, h, "#fffaf0", 1.6);
 			dot(c, x + look, 1.3, stage === 2 ? 1.5 : 2.4, P.iris);
-			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$21);
+			dot(c, x + look, 1.3, stage === 2 ? .8 : 1.2, OUT$22);
 			dot(c, x + look - .8, .19999999999999996, .7, "#fff");
 			if (stage < 2) {
 				c.save();
 				c.beginPath();
-				c.ellipse(x, y, w, h, 0, 0, TAU$10);
+				c.ellipse(x, y, w, h, 0, 0, TAU$11);
 				c.clip();
 				c.fillStyle = P.skinS;
 				c.fillRect(x - 5, -4, 10, 3.2);
@@ -53403,7 +53403,7 @@
 					-.6000000000000001,
 					x + 3.8,
 					-.6000000000000001
-				], OUT$21, 1.6);
+				], OUT$22, 1.6);
 			}
 			line$3(c, [
 				x - 3,
@@ -53428,8 +53428,8 @@
 		if (stage === 2) {
 			c.globalAlpha = .18;
 			c.beginPath();
-			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$10);
-			c.fillStyle = OUT$21;
+			c.ellipse(0, -2, 16, 10, 0, Math.PI, TAU$11);
+			c.fillStyle = OUT$22;
 			c.fill();
 			c.globalAlpha = 1;
 		}
@@ -53448,13 +53448,13 @@
 		c.translate(x, y);
 		c.scale(s * k, k);
 		if (eat > .05 || blink || stage === 0 && happy > .85 && f.t % 4.3 < .8) {
-			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$21, 2.8);
+			curve(c, -5.5, 1.5, 0, -5, 5.5, 1, OUT$22, 2.8);
 			line$3(c, [
 				5,
 				1,
 				8.5,
 				-1.5
-			], OUT$21, 2.2);
+			], OUT$22, 2.2);
 			c.restore();
 			return;
 		}
@@ -53470,12 +53470,12 @@
 			[3, 3.6],
 			[-3, 3.4]
 		]);
-		ink$4(c, "#fff", 0);
+		ink$5(c, "#fff", 0);
 		const look = stage === 1 ? 1.4 : 0, ir = stage === 2 ? 2.3 : 3.4;
 		c.save();
 		c.clip();
 		dot(c, look, 0, ir, P.iris);
-		dot(c, look, .5, ir * .5, OUT$21);
+		dot(c, look, .5, ir * .5, OUT$22);
 		dot(c, look - 1.2, -1.2, 1.1, "#fff");
 		if (lid > 0) {
 			c.fillStyle = P.skin;
@@ -53483,22 +53483,22 @@
 		}
 		c.restore();
 		const ly = -4.6 + 5 * lid;
-		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$21, 2.8);
+		curve(c, -6.5, 0, -2, ly - 1.5, 6.8, ly + 2 - lid, OUT$22, 2.8);
 		if (!P.plain) {
 			line$3(c, [
 				6.4,
 				ly + 1.4 - lid,
 				9.5,
 				ly - 2.5
-			], OUT$21, 2.4);
+			], OUT$22, 2.4);
 			line$3(c, [
 				3.6,
 				ly,
 				5.6,
 				ly - 3.2
-			], OUT$21, 1.6);
+			], OUT$22, 1.6);
 		}
-		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$21, 1.2);
+		curve(c, -5, 3.6, 0, 5, 4.5, 3.2, OUT$22, 1.2);
 		c.restore();
 	}
 	function brow$1(c, x, y, f, s, col) {
@@ -53516,7 +53516,7 @@
 		c.translate(x, y);
 		if (eat > .05) {
 			const j = abs$11(sin$15(t * 13));
-			soft(c, [
+			soft$1(c, [
 				[-5, 0],
 				[0, -2.4 + j],
 				[5, 0],
@@ -53526,7 +53526,7 @@
 			return;
 		}
 		if (plain && stage < 2) {
-			curve(c, -6, -1, 0, stage === 0 ? 3 + 2 * f.happy : 0, 6, -1, OUT$21, 2.4);
+			curve(c, -6, -1, 0, stage === 0 ? 3 + 2 * f.happy : 0, 6, -1, OUT$22, 2.4);
 			c.restore();
 			return;
 		}
@@ -53541,7 +53541,7 @@
 				[3.5, h + 1],
 				[-3.5, h + 1]
 			]);
-			ink$4(c, "#8e2338", 2.2);
+			ink$5(c, "#8e2338", 2.2);
 			c.save();
 			c.clip();
 			c.fillStyle = "#fff";
@@ -53550,7 +53550,7 @@
 			curve(c, -7.5, -1.4, 0, h * 2.2 + 1.5, 7.5, -1.4, col, 2.6);
 			curve(c, -6, -1.8, 0, -3.2, 6, -1.8, col, 1.8);
 		} else if (stage === 1) {
-			soft(c, [
+			soft$1(c, [
 				[-4.5, .5],
 				[0, -2.6],
 				[5.5, -.6],
@@ -53559,7 +53559,7 @@
 			dot(c, -1, -.6, .8, "#fff");
 		} else {
 			const j = sin$15(t * 30) * .6;
-			soft(c, [
+			soft$1(c, [
 				[-6, -1],
 				[0, -3.5],
 				[6, -1],
@@ -53568,7 +53568,7 @@
 				[-5, 5 + j]
 			], "#8e2338", 2.4);
 			c.beginPath();
-			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$10);
+			c.ellipse(0, 4.4 + j, 3.5, 2, 0, 0, TAU$11);
 			c.fillStyle = "#ff7288";
 			c.fill();
 			curve(c, -6, -1.2, 0, -3.8, 6, -1.2, col, 2.4);
@@ -53599,10 +53599,10 @@
 			[-w1 * .7, (y0 + y1) / 2]
 		];
 		path(c, pts);
-		ink$4(c, col, 4);
+		ink$5(c, col, 4);
 		if (colS) shadeIn(c, w1 * .25, colS, .55);
 		path(c, pts);
-		ink$4(c, null, 4);
+		ink$5(c, null, 4);
 		return pts;
 	}
 	/** Two legs and two shoes, heels or flats. */
@@ -53615,13 +53615,13 @@
 				-3,
 				d * (x - 4),
 				0
-			], OUT$21, 2.4);
+			], OUT$22, 2.4);
 			shine(c, d * (x + 1.5) - 2, -5, 1.6, .8, 0, .6);
 		}
 	}
 	/** Shoulders, neck and a bodice. top: neckline points from the left shoulder to the right. */
 	function bodice(c, P, col, colS, neck = "sweet") {
-		soft(c, [
+		soft$1(c, [
 			[-21, -70],
 			[-10, -80],
 			[-5, -86],
@@ -53663,10 +53663,10 @@
 			[13, -50]
 		];
 		path(c, pts);
-		ink$4(c, col, 3.5);
+		ink$5(c, col, 3.5);
 		if (colS) shadeIn(c, 4, colS, .5);
 		path(c, pts);
-		ink$4(c, null, 3.5);
+		ink$5(c, null, 3.5);
 	}
 	/** The head: face, cheeks, eyes, brows, nose, lips, ears hidden by the hair. */
 	function head(c, P, f, S) {
@@ -53674,7 +53674,7 @@
 		blob(c, 0, -97, r, r - 1, P.skin, 4);
 		c.save();
 		c.beginPath();
-		c.ellipse(0, -97, r - 2, r - 3, 0, 0, TAU$10);
+		c.ellipse(0, -97, r - 2, r - 3, 0, 0, TAU$11);
 		c.clip();
 		c.globalAlpha = .45;
 		blob(c, r * .65, -90, 14, 18, P.skinS, 0);
@@ -53778,7 +53778,7 @@
 			[-w0 - 3, (y0 + yk) / 2]
 		];
 		path(c, pts);
-		ink$4(c, col, 4);
+		ink$5(c, col, 4);
 		if (colS) shadeIn(c, w0 * .4, colS, .55);
 		if (slit) {
 			path(c, [
@@ -53787,22 +53787,22 @@
 				[w1 * .55, y1],
 				[3, y1]
 			]);
-			ink$4(c, skin, 0);
+			ink$5(c, skin, 0);
 			line$3(c, [
 				5,
 				yk - 8,
 				3,
 				y1 - 1
-			], OUT$21, 2);
+			], OUT$22, 2);
 			line$3(c, [
 				9,
 				yk - 8,
 				w1 * .55,
 				y1 - 1
-			], OUT$21, 2);
+			], OUT$22, 2);
 		}
 		path(c, pts);
-		ink$4(c, null, 4);
+		ink$5(c, null, 4);
 		shine(c, -w0 * .6, (y0 + yk) / 2, 2.2, 8, .15, .5);
 	}
 	/** A goddess's aura (MAX-162): outlined four-point sparkles in her colours that twinkle in turn, and motes circling her. Draw first, behind. */
@@ -53861,7 +53861,7 @@
 				c.fillStyle = fill;
 				c.fill();
 			};
-			star(r + 2.5, OUT$21);
+			star(r + 2.5, OUT$22);
 			star(r, i % 3 === 1 ? glow || col : col);
 			dot(c, x, y, r * .22, "#fff");
 		});
@@ -53902,7 +53902,7 @@
 			cuff: "#fff",
 			nail: P$16.red
 		},
-		hairBack: (c) => soft(c, [
+		hairBack: (c) => soft$1(c, [
 			[-24, -120],
 			[-31, -100],
 			[-29, -78],
@@ -53934,7 +53934,7 @@
 			rr$5(c, -14, -54, 28, 4, 1.5, P$16.suitS, 0);
 			c.save();
 			c.translate(0, -79);
-			for (const d of [-1, 1]) soft(c, [
+			for (const d of [-1, 1]) soft$1(c, [
 				[0, 0],
 				[d * 7, -4],
 				[d * 8, 3]
@@ -53978,7 +53978,7 @@
 				[1.6, -16],
 				[0, -20]
 			], "#f5d6a8", 1.4);
-			dot(c, 0, -19.5, .8, OUT$21);
+			dot(c, 0, -19.5, .8, OUT$22);
 			rr$5(c, -1.6, -2, 3.2, 3, .5, "#ff8fb0", 1.4);
 		},
 		poses: { happy: (f) => [
@@ -53988,10 +53988,10 @@
 			-84 + Math.sin(f.t * 2) * 1.5
 		] },
 		face: (c) => {
-			dot(c, 13, -84, 1, OUT$21);
+			dot(c, 13, -84, 1, OUT$22);
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-23, -112],
 				[-12, -122],
 				[6, -123],
@@ -54012,7 +54012,7 @@
 				[-4, -98],
 				[4, -108]
 			]);
-			ink$4(c, P$16.hair, 3.8);
+			ink$5(c, P$16.hair, 3.8);
 			curve(c, 2, -116, -14, -112, -20, -96, P$16.hairH, 2.4);
 			curve(c, -2, -110, -12, -104, -17, -90, P$16.hairM, 1.8);
 			curve(c, 10, -119, 18, -116, 22, -108, P$16.hairM, 2);
@@ -54024,7 +54024,7 @@
 					[d * 20, -78],
 					[d * 22, -92]
 				]);
-				ink$4(c, P$16.hair, 3.2);
+				ink$5(c, P$16.hair, 3.2);
 			}
 			curve(c, 27, -90, 28, -82, 25, -76, P$16.hairH, 1.6);
 		}
@@ -54069,7 +54069,7 @@
 			nail: P$15.lip,
 			w: 8.5
 		},
-		hairBack: (c) => soft(c, [
+		hairBack: (c) => soft$1(c, [
 			[-26, -118],
 			[-32, -100],
 			[-31, -80],
@@ -54087,7 +54087,7 @@
 				blob(c, d * 9.5, -5, 8.5, 5, P$15.boot, 3);
 				shine(c, d * 9.5 - 3, -7, 2.4, 1, 0, .6);
 			}
-			soft(c, [
+			soft$1(c, [
 				[-21, -70],
 				[-10, -80],
 				[-5, -86],
@@ -54105,7 +54105,7 @@
 				[-27, -50]
 			];
 			path(c, tum);
-			ink$4(c, P$15.plaid, 4);
+			ink$5(c, P$15.plaid, 4);
 			c.save();
 			path(c, tum);
 			c.clip();
@@ -54137,7 +54137,7 @@
 					[d * 24, -30],
 					[d * 27, -50]
 				]);
-				ink$4(c, P$15.vest, 3.2);
+				ink$5(c, P$15.vest, 3.2);
 				if (d > 0) shadeIn(c, 18, P$15.vestS, .5);
 			}
 			poly$1(c, [
@@ -54156,7 +54156,7 @@
 			c.beginPath();
 			c.arc(7, -9, 4, -1.3, 1.3);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.stroke();
 			c.lineWidth = 2;
 			c.strokeStyle = P$15.mug;
@@ -54189,12 +54189,12 @@
 					[d * 8, -85],
 					[0, -86]
 				]);
-				ink$4(c, P$15.tash, 2.4);
+				ink$5(c, P$15.tash, 2.4);
 			}
-			dot(c, -11, -79, 1, OUT$21);
+			dot(c, -11, -79, 1, OUT$22);
 		},
 		hairFront: (c) => {
-			for (const d of [-1, 1]) soft(c, [
+			for (const d of [-1, 1]) soft$1(c, [
 				[d * 10, -114],
 				[d * 24, -112],
 				[d * 29, -96],
@@ -54211,7 +54211,7 @@
 				[24, -124],
 				[25, -110]
 			]);
-			ink$4(c, P$15.cap, 4);
+			ink$5(c, P$15.cap, 4);
 			shadeIn(c, 12, P$15.capS, .5);
 			path(c, [
 				[-12, -112],
@@ -54219,7 +54219,7 @@
 				[11, -128],
 				[12, -112]
 			]);
-			ink$4(c, "#fffaf0", 2.6);
+			ink$5(c, "#fffaf0", 2.6);
 			blob(c, 0, -119, 5.5, 4, "#fff", 1.6);
 			blob(c, 0, -119, 2.4, 2.2, "#ffc233", 0);
 			path(c, [
@@ -54229,7 +54229,7 @@
 				[0, -103],
 				[-32, -106]
 			]);
-			ink$4(c, P$15.capS, 3.4);
+			ink$5(c, P$15.capS, 3.4);
 			dot(c, 0, -134, 2.6, P$15.capS);
 		}
 	}), {
@@ -54268,7 +54268,7 @@
 			cuff: P$14.dressS,
 			w: 8
 		},
-		hairBack: (c) => soft(c, [
+		hairBack: (c) => soft$1(c, [
 			[-22, -116],
 			[-27, -100],
 			[-25, -86],
@@ -54291,7 +54291,7 @@
 				[0, -12],
 				[-21, -16]
 			]);
-			ink$4(c, P$14.apron, 3.2);
+			ink$5(c, P$14.apron, 3.2);
 			shadeIn(c, 6, P$14.apronS, .6);
 			for (let i = 0; i < 6; i++) blob(c, -18 + i * 7.2, -14.5, 3.6, 2.6, P$14.apron, 1.8);
 			c.save();
@@ -54306,7 +54306,7 @@
 				[6, -6],
 				[7, -1]
 			]);
-			ink$4(c, P$14.heart, 2.2);
+			ink$5(c, P$14.heart, 2.2);
 			c.restore();
 			bodice(c, P$14, P$14.dress, P$14.dressS, "high");
 			rr$5(c, -16, -57, 32, 5, 2, P$14.apron, 2.4);
@@ -54328,7 +54328,7 @@
 				c.beginPath();
 				c.arc(d * 9, -95.5, 8.2, 0, Math.PI * 2);
 				c.lineWidth = 5.5;
-				c.strokeStyle = OUT$21;
+				c.strokeStyle = OUT$22;
 				c.stroke();
 				c.lineWidth = 2.6;
 				c.strokeStyle = P$14.gold;
@@ -54343,7 +54343,7 @@
 			dot(c, 13, -80, 1, "#8a5a4a");
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-21, -112],
 				[-10, -120],
 				[10, -120],
@@ -54422,7 +54422,7 @@
 				[-22, -28],
 				[-24, -50]
 			]);
-			ink$4(c, P$13.hood, 4);
+			ink$5(c, P$13.hood, 4);
 			shadeIn(c, 12, P$13.hoodS, .5);
 			rr$5(c, -22, -32, 44, 6, 3, P$13.hoodH, 2.6);
 			path(c, [
@@ -54431,7 +54431,7 @@
 				[13, -36],
 				[-13, -36]
 			]);
-			ink$4(c, P$13.hoodS, 2.4);
+			ink$5(c, P$13.hoodS, 2.4);
 			for (const d of [-1, 1]) line$3(c, [
 				d * 4,
 				-72,
@@ -54449,7 +54449,7 @@
 				[5, 0],
 				[-5, 0]
 			]);
-			ink$4(c, P$13.cup, 2.6);
+			ink$5(c, P$13.cup, 2.6);
 			rr$5(c, -6, -14, 12, 7, 0, P$13.slush, 0);
 			path(c, [
 				[-6, -24],
@@ -54457,7 +54457,7 @@
 				[5, 0],
 				[-5, 0]
 			]);
-			ink$4(c, null, 2.6);
+			ink$5(c, null, 2.6);
 			blob(c, 0, -25, 7, 3, P$13.slush, 2.4);
 			line$3(c, [
 				2,
@@ -54498,30 +54498,30 @@
 			for (const d of [-1, 1]) {
 				const x = d * 11;
 				if (shut) {
-					curve(c, x - 6, -97, x, -103, x + 6, -97, OUT$21, 2.8);
+					curve(c, x - 6, -97, x, -103, x + 6, -97, OUT$22, 2.8);
 					continue;
 				}
 				blob(c, x, -98, 7.5, 8, "#fff", 3);
 				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 5 * big, P$13.iris);
-				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 2.6 * big, OUT$21);
+				dot(c, x + (f.stage === 1 ? 2 : 0), -97, 2.6 * big, OUT$22);
 				dot(c, x - 2, -100, 1.8, "#fff");
 				line$3(c, [
 					x - 7 * d * -1,
 					-106,
 					x + 6 * d,
 					-108 + (f.stage === 2 ? 4 * d * -d : 0)
-				], OUT$21, 2.2);
+				], OUT$22, 2.2);
 			}
 			c.globalAlpha = .55;
 			for (const d of [-1, 1]) blob(c, d * 18, -89, 4, 2.6, P$13.blush, 0);
 			c.globalAlpha = 1;
-			if (f.stage === 2) soft(c, [
+			if (f.stage === 2) soft$1(c, [
 				[-7, -88],
 				[7, -88],
 				[5, -81],
 				[-5, -81]
 			], "#8e2338", 2.2);
-			else curve(c, -7, -88, 0, -83 + (f.stage === 0 ? 0 : 3), 7, -88, OUT$21, 2.4);
+			else curve(c, -7, -88, 0, -83 + (f.stage === 0 ? 0 : 3), 7, -88, OUT$22, 2.4);
 			for (const d of [-1, 1]) poly$1(c, [
 				[d * 3, -87.5],
 				[d * 5.5, -87.5],
@@ -54535,12 +54535,12 @@
 				[24, -108],
 				[0, -112]
 			]);
-			ink$4(c, P$13.cap, 3.8);
+			ink$5(c, P$13.cap, 3.8);
 			rr$5(c, -28, -112, 56, 5, 2.5, "#3a2e8a", 2.6);
 			c.beginPath();
 			c.arc(0, -104, 28, Math.PI * 1.05, Math.PI * 1.95);
 			c.lineWidth = 8;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.stroke();
 			c.lineWidth = 4;
 			c.strokeStyle = P$13.pink;
@@ -54601,7 +54601,7 @@
 					[32, 8],
 					[14, 6]
 				]);
-				ink$4(c, P$12.wing, 3.6);
+				ink$5(c, P$12.wing, 3.6);
 				for (const [x, y] of [[16, -22], [28, 0]]) line$3(c, [
 					2,
 					0,
@@ -54612,10 +54612,10 @@
 			}
 			c.save();
 			c.translate(14, -16);
-			curve(c, 0, 0, 20, 4, 26, -14, OUT$21, 13);
+			curve(c, 0, 0, 20, 4, 26, -14, OUT$22, 13);
 			curve(c, 0, 0, 20, 4, 26, -14, P$12.skin, 7);
 			const fl = Math.sin(f.t * 12) * 2;
-			soft(c, [
+			soft$1(c, [
 				[26, -14],
 				[22, -24 + fl],
 				[28, -34],
@@ -54641,7 +54641,7 @@
 				[20, -18],
 				[-20, -18]
 			]);
-			ink$4(c, P$12.shorts, 3.4);
+			ink$5(c, P$12.shorts, 3.4);
 			line$3(c, [
 				0,
 				-32,
@@ -54656,7 +54656,7 @@
 				[-18, -30],
 				[-24, -50]
 			]);
-			ink$4(c, P$12.skin, 4);
+			ink$5(c, P$12.skin, 4);
 			shadeIn(c, 12, P$12.skinS, .45);
 			path(c, [
 				[-11, -70],
@@ -54664,7 +54664,7 @@
 				[12, -42],
 				[-12, -42]
 			]);
-			ink$4(c, P$12.belly, 0);
+			ink$5(c, P$12.belly, 0);
 			for (let y = -66; y < -42; y += 6) line$3(c, [
 				-10,
 				y,
@@ -54672,7 +54672,7 @@
 				y
 			], "#e8a868", 1.4);
 			rr$5(c, -23, -42, 46, 9, 3, P$12.gold, 3);
-			soft(c, [
+			soft$1(c, [
 				[-9, -44],
 				[9, -44],
 				[12, -37],
@@ -54686,7 +54686,7 @@
 		propR: (c, P2, f) => {
 			if (f.eat > .05) return;
 			c.rotate(.3);
-			rr$5(c, -1.8, -2, 3.6, 12, 1.5, OUT$21, 0);
+			rr$5(c, -1.8, -2, 3.6, 12, 1.5, OUT$22, 0);
 			blob(c, 0, -5, 5, 6, P$12.mic, 2.6);
 			for (const y of [-7, -4]) line$3(c, [
 				-4,
@@ -54721,7 +54721,7 @@
 				], P$12.horn, 2.6);
 				c.restore();
 			}
-			soft(c, [
+			soft$1(c, [
 				[-20, -116],
 				[20, -116],
 				[25, -98],
@@ -54752,7 +54752,7 @@
 			for (const d of [-1, 1]) {
 				const x = d * 10;
 				if (shut) {
-					curve(c, x - 5, -98, x, -102, x + 5, -98, OUT$21, 2.8);
+					curve(c, x - 5, -98, x, -102, x + 5, -98, OUT$22, 2.8);
 					continue;
 				}
 				path(c, [
@@ -54761,13 +54761,13 @@
 					[x + 6, -99],
 					[x, -94]
 				]);
-				ink$4(c, P$12.iris, 2.6);
+				ink$5(c, P$12.iris, 2.6);
 				line$3(c, [
 					x,
 					-101.5,
 					x,
 					-95.5
-				], OUT$21, 2);
+				], OUT$22, 2);
 				line$3(c, [
 					x - 7 * d * -1,
 					-106 + (f.stage ? 2 : 0),
@@ -54775,13 +54775,13 @@
 					-104 - (f.stage === 2 ? -4 : 2)
 				], P$12.brow, 3);
 			}
-			if (f.stage === 2 || f.eat > .05) soft(c, [
+			if (f.stage === 2 || f.eat > .05) soft$1(c, [
 				[-8, -82],
 				[8, -82],
 				[6, -76],
 				[-6, -76]
 			], "#8e2338", 2.4);
-			else curve(c, -9, -82, 0, -77, 9, -82, OUT$21, 2.6);
+			else curve(c, -9, -82, 0, -77, 9, -82, OUT$22, 2.6);
 			for (const x of [-6, 5]) poly$1(c, [
 				[x, -81.5],
 				[x + 3, -81.5],
@@ -54843,9 +54843,9 @@
 		c.rotate(-.12);
 		for (let i = 0; i < RING$2.length; i++) {
 			c.beginPath();
-			c.ellipse(0, 0, 40 - i * 2.4, 10 - i * .6, 0, half ? 0 : Math.PI, half ? Math.PI : TAU$10);
+			c.ellipse(0, 0, 40 - i * 2.4, 10 - i * .6, 0, half ? 0 : Math.PI, half ? Math.PI : TAU$11);
 			c.lineWidth = i === 0 ? 9 : 2.4;
-			c.strokeStyle = i === 0 ? OUT$21 : RING$2[i];
+			c.strokeStyle = i === 0 ? OUT$22 : RING$2[i];
 			c.stroke();
 		}
 		c.restore();
@@ -54876,7 +54876,7 @@
 				[-20, -26],
 				[-22, -48]
 			]);
-			ink$4(c, P$11.suit, 4);
+			ink$5(c, P$11.suit, 4);
 			shadeIn(c, 12, P$11.suitS, .5);
 			path(c, [
 				[-8, -72],
@@ -54884,7 +54884,7 @@
 				[4, -40],
 				[-4, -40]
 			]);
-			ink$4(c, P$11.shirt, 2.6);
+			ink$5(c, P$11.shirt, 2.6);
 			for (const y of [
 				-60,
 				-52,
@@ -54897,7 +54897,7 @@
 			], "#3a3a8a", 2.2);
 			c.save();
 			c.translate(0, -70);
-			for (const d of [-1, 1]) soft(c, [
+			for (const d of [-1, 1]) soft$1(c, [
 				[0, 0],
 				[d * 8, -4],
 				[d * 9, 4]
@@ -54924,7 +54924,7 @@
 				-4,
 				3.5,
 				-4
-			], OUT$21, 1.2);
+			], OUT$22, 1.2);
 			blob(c, 0, -16, 5.5, 5.5, "#fff6d0", 2.2);
 			for (const [a, b] of [
 				[-2, -17],
@@ -54942,7 +54942,7 @@
 			blob(c, 0, -98, 27, 26, P$11.head, 4);
 			c.save();
 			c.beginPath();
-			c.arc(0, -98, 25, 0, TAU$10);
+			c.arc(0, -98, 25, 0, TAU$11);
 			c.clip();
 			blob(c, 10, -88, 22, 20, P$11.headD, 0);
 			c.globalAlpha = .7;
@@ -54985,23 +54985,23 @@
 			for (const d of [-1, 1]) {
 				const x = d * 10, y = -99;
 				if (shut) {
-					curve(c, x - 6, -98, x, -104, x + 6, -98, OUT$21, 2.8);
+					curve(c, x - 6, -98, x, -104, x + 6, -98, OUT$22, 2.8);
 					continue;
 				}
 				blob(c, x, y, 6.5, 6.5, P$11.iris, 2.6);
-				dot(c, x + (f.stage === 1 ? 1.6 : 0), y, f.stage === 2 ? 1.6 : 3, OUT$21);
+				dot(c, x + (f.stage === 1 ? 1.6 : 0), y, f.stage === 2 ? 1.6 : 3, OUT$22);
 				dot(c, x - 2, -101, 1.4, "#fff");
 			}
 			c.beginPath();
-			c.arc(10, -99, 9, 0, TAU$10);
+			c.arc(10, -99, 9, 0, TAU$11);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.stroke();
 			c.lineWidth = 2.4;
 			c.strokeStyle = P$11.gold;
 			c.stroke();
 			curve(c, 18, -95, 22, -84, 19, -74, P$11.gold, 1.4);
-			if (f.stage === 2) soft(c, [
+			if (f.stage === 2) soft$1(c, [
 				[-9, -86],
 				[9, -86],
 				[6, -80],
@@ -55014,13 +55014,13 @@
 					[6, -82],
 					[-6, -82]
 				]);
-				ink$4(c, "#fff", 2.4);
+				ink$5(c, "#fff", 2.4);
 				line$3(c, [
 					-9,
 					-87,
 					9,
 					-87
-				], OUT$21, 2.2);
+				], OUT$22, 2.2);
 			}
 			for (const d of [-1, 1]) line$3(c, [
 				d * 4,
@@ -55200,7 +55200,7 @@
 			}
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-22, -110],
 				[-8, -119],
 				[8, -119],
@@ -55219,7 +55219,7 @@
 			c.arc(0, 0, 6, .6, 5.7);
 			c.arc(3, -1, 5, 5.3, 1, true);
 			c.closePath();
-			ink$4(c, P$10.gold, 2.2);
+			ink$5(c, P$10.gold, 2.2);
 			c.restore();
 			for (const [x, y] of [[26, -138], [34, -112]]) dot(c, x, y, 1.6, "#fff");
 		}
@@ -55259,7 +55259,7 @@
 		},
 		behind: (c, P2, f) => aura(c, f, "#7fe0c0", "#2f9a6a"),
 		hairBack: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-24, -122],
 				[-32, -100],
 				[-34, -60],
@@ -55299,7 +55299,7 @@
 				-61,
 				-7,
 				-61
-			], OUT$21, 1);
+			], OUT$22, 1);
 		},
 		prop: (c) => {
 			blob(c, 0, -2, 10, 3, P$9.broth, 2.4);
@@ -55309,7 +55309,7 @@
 				[7, 6],
 				[-7, 6]
 			]);
-			ink$4(c, P$9.bowl, 2.6);
+			ink$5(c, P$9.bowl, 2.6);
 			for (const x of [-3, 3]) curve(c, x, -6, x + 2, -10, x, -15, "rgba(255,255,255,.8)", 1.4);
 		},
 		poses: {
@@ -55335,18 +55335,18 @@
 					[d * 15, -91],
 					[d * 4, -91]
 				]);
-				ink$4(c, "#1a1424", 2.2);
+				ink$5(c, "#1a1424", 2.2);
 			}
 			line$3(c, [
 				-2,
 				-95,
 				2,
 				-95
-			], OUT$21, 2);
+			], OUT$22, 2);
 			shine(c, -11, -95, 2.4, 1, -.2, .6);
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-23, -112],
 				[-8, -121],
 				[8, -121],
@@ -55398,7 +55398,7 @@
 		behind: (c, P2, f) => aura(c, f, "#ffb04a", "#ff7a2a"),
 		hairBack: (c, P2, f) => {
 			const b = Math.sin(f.t * 3) * 1.5;
-			soft(c, [
+			soft$1(c, [
 				[-24, -122],
 				[-34, -100],
 				[-36 + b, -74],
@@ -55461,13 +55461,13 @@
 			c.beginPath();
 			c.arc(0, -6, 5, Math.PI, 0);
 			c.lineWidth = 4.5;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.stroke();
 			c.lineWidth = 2;
 			c.strokeStyle = P$8.boxS;
 			c.stroke();
 			blob(c, 0, .5, 3.4, 3, "#fff", 1.6);
-			for (const x of [-1.2, 1.2]) dot(c, x, 0, .6, OUT$21);
+			for (const x of [-1.2, 1.2]) dot(c, x, 0, .6, OUT$22);
 		},
 		poses: {
 			happy: (f) => [
@@ -55484,7 +55484,7 @@
 			]
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-23, -110],
 				[-10, -122],
 				[10, -122],
@@ -55501,7 +55501,7 @@
 			c.save();
 			c.translate(10, -124);
 			c.rotate(.25);
-			for (const d of [-1, 1]) soft(c, [
+			for (const d of [-1, 1]) soft$1(c, [
 				[0, 0],
 				[d * 9, -5],
 				[d * 10, 4]
@@ -55562,7 +55562,7 @@
 				[30, -100],
 				[24, -86]
 			]);
-			ink$4(c, P$7.hair, 4);
+			ink$5(c, P$7.hair, 4);
 			curve(c, -10, -120, -6, -130, 0, -134, P$7.hairH, 2.4);
 			curve(c, 14, -118, 18, -126, 18, -130, P$7.hairH, 2);
 		},
@@ -55643,7 +55643,7 @@
 				[-16, -102],
 				[-24, -94]
 			]);
-			ink$4(c, P$7.hair, 3.6);
+			ink$5(c, P$7.hair, 3.6);
 			curve(c, -14, -112, -4, -117, 6, -116, P$7.hairH, 2);
 		}
 	}), {
@@ -55699,7 +55699,7 @@
 				[26, -96],
 				[16, -114]
 			]);
-			ink$4(c, P$6.hair, 4);
+			ink$5(c, P$6.hair, 4);
 			curve(c, 22, -120, 32 + sw, -100, 34 + sw, -70, P$6.hairH, 2.2);
 			curve(c, 18, -116, 27, -96, 28 + sw * .6, -74, P$6.hairD, 1.4);
 			blob(c, 14, -124, 4, 4, P$6.tape, 2.2);
@@ -55716,7 +55716,7 @@
 			for (const d of [-1, 1]) for (const y of [-64, -57]) dot(c, d * 6, y, 1.7, "#ffc233");
 			rr$5(c, -14, -54, 28, 4.5, 2, P$6.gownS, 2.2);
 			for (const d of [-1, 1]) {
-				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, OUT$21, 6.5);
+				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, OUT$22, 6.5);
 				curve(c, d * 9, -78, d * 21, -70, d * 22, -50, P$6.tape, 3.4);
 			}
 		},
@@ -55764,7 +55764,7 @@
 					[-6, 3]
 				]);
 				c.lineWidth = 4.5;
-				c.strokeStyle = OUT$21;
+				c.strokeStyle = OUT$22;
 				c.lineJoin = "round";
 				c.stroke();
 				c.lineWidth = 2;
@@ -55792,7 +55792,7 @@
 				[-10, -110],
 				[-17, -102]
 			]);
-			ink$4(c, P$6.hair, 3.8);
+			ink$5(c, P$6.hair, 3.8);
 			curve(c, -14, -116, -2, -121, 12, -118, P$6.hairH, 2.2);
 			curve(c, -18, -108, -8, -113, 4, -114, P$6.hairD, 1.4);
 		}
@@ -55831,7 +55831,7 @@
 			cuff: P$5.shirt,
 			w: 8.5
 		},
-		hairBack: (c) => soft(c, [
+		hairBack: (c) => soft$1(c, [
 			[-22, -116],
 			[-25, -98],
 			[-22, -88],
@@ -55855,9 +55855,9 @@
 				[-20, -32],
 				[-22, -48]
 			]);
-			ink$4(c, P$5.suit, 4);
+			ink$5(c, P$5.suit, 4);
 			shadeIn(c, 12, P$5.suitS, .5);
-			soft(c, [
+			soft$1(c, [
 				[-21, -70],
 				[-10, -80],
 				[-5, -86],
@@ -55872,7 +55872,7 @@
 				[4, -50],
 				[-4, -50]
 			]);
-			ink$4(c, P$5.shirt, 2.4);
+			ink$5(c, P$5.shirt, 2.4);
 			path(c, [
 				[-2, -76],
 				[2, -76],
@@ -55880,7 +55880,7 @@
 				[0, -52],
 				[-3, -56]
 			]);
-			ink$4(c, P$5.tie, 1.8);
+			ink$5(c, P$5.tie, 1.8);
 			for (const d of [-1, 1]) poly$1(c, [
 				[d * 8, -78],
 				[d * 16, -72],
@@ -55893,13 +55893,13 @@
 				-46,
 				16,
 				-48.5
-			], OUT$21, .9);
+			], OUT$22, .9);
 			line$3(c, [
 				16,
 				-46,
 				17.6,
 				-45
-			], OUT$21, .9);
+			], OUT$22, .9);
 		},
 		prop: (c) => {
 			c.rotate(.15);
@@ -55913,7 +55913,7 @@
 				[-5, 9],
 				[-7, 7]
 			]);
-			ink$4(c, "#fffaf0", 2.2);
+			ink$5(c, "#fffaf0", 2.2);
 			for (const y of [
 				-7,
 				-4,
@@ -55929,7 +55929,7 @@
 				3,
 				4,
 				3
-			], OUT$21, 1.6);
+			], OUT$22, 1.6);
 		},
 		poses: {
 			happy: (f) => [
@@ -55954,7 +55954,7 @@
 			], P$5.brow, 3);
 		},
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-22, -108],
 				[-14, -119],
 				[4, -122],
@@ -55971,7 +55971,7 @@
 			c.bezierCurveTo(10, -132, 18, -122, 10, -120);
 			c.bezierCurveTo(4, -119, 6, -126, 11, -126);
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$21;
+			c.strokeStyle = OUT$22;
 			c.lineCap = "round";
 			c.stroke();
 			c.lineWidth = 2.2;
@@ -56036,7 +56036,7 @@
 			w: 8
 		},
 		hairBack: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-23, -120],
 				[-28, -100],
 				[0, -94],
@@ -56059,7 +56059,7 @@
 					-3,
 					d * 3,
 					0
-				], OUT$21, 2.2);
+				], OUT$22, 2.2);
 			}
 			skirt(c, -50, 14, -14, 22, P$4.coat, P$4.coatS, true);
 			line$3(c, [
@@ -56076,7 +56076,7 @@
 				[16, -50],
 				[12, -46]
 			]);
-			ink$4(c, P$4.sash, 2.4);
+			ink$5(c, P$4.sash, 2.4);
 			c.save();
 			c.translate(-9, -62);
 			for (let i = 0; i < 8; i++) {
@@ -56114,7 +56114,7 @@
 			-92 + Math.sin(f.t * 5) * 2
 		] },
 		hairFront: (c) => {
-			soft(c, [
+			soft$1(c, [
 				[-22, -110],
 				[-8, -120],
 				[8, -120],
@@ -56132,7 +56132,7 @@
 			c.save();
 			c.translate(16, -118);
 			c.rotate(.3);
-			for (const d of [-1, 1]) soft(c, [
+			for (const d of [-1, 1]) soft$1(c, [
 				[0, 0],
 				[d * 7, -4],
 				[d * 8, 3]
@@ -56146,9 +56146,9 @@
 		s: .17
 	});
 	// src/art/figures/reuse.js
-	var MAX$18 = window.MAX;
-	var A$1 = MAX$18.art;
-	var cast = MAX$18.STORY && MAX$18.STORY.cast || {};
+	var MAX$19 = window.MAX;
+	var A$1 = MAX$19.art;
+	var cast = MAX$19.STORY && MAX$19.STORY.cast || {};
 	for (const who of Object.keys(cast)) {
 		const m = /^(chef|customer):(\w+)$/.exec(cast[who].art || "");
 		if (!m || A$1.figure && A$1.figure[who]) continue;
@@ -56156,7 +56156,7 @@
 			const id = +m[2];
 			figure$5(who, (c, o) => {
 				c.scale(1.08, 1.08);
-				MAX$18.drawChef(c, id, {
+				MAX$19.drawChef(c, id, {
 					t: o.t || 0,
 					id,
 					dir: "down",
@@ -56170,7 +56170,7 @@
 			});
 		} else {
 			const id = m[2];
-			figure$5(who, (c, o) => MAX$18.drawCustomer(c, id, o), {
+			figure$5(who, (c, o) => MAX$19.drawCustomer(c, id, o), {
 				x: 0,
 				y: -80,
 				s: .15
@@ -56899,7 +56899,7 @@
 		.72,
 		1
 	];
-	var TOP$1 = [
+	var TOP$2 = [
 		0,
 		.62,
 		1.04,
@@ -56914,7 +56914,7 @@
 	function mouth(s, o = {}) {
 		const { v, p, t } = s, w = (o.w || 40) * v.mw, oo = v.mo * 44, c = v.mc * 14, sk = v.ms * 15, lp = v.lp, pf = (u) => pow(max$11(0, 1 - pow(abs$10(u), v.mq)), 1 / min$12(v.mq, 2.4)), cy = (u) => -c * u * u + c * .35 - sk * max$11(0, u) * abs$10(u) + v.wob * sin$14(u * 8 + t * 17) * 5, tp = (u) => cy(u) - oo * .32 * pf(u), bt = (u) => cy(u) + oo * .8 * pf(u);
 		push(v.mx + v.turn * 15, (o.y || 101) + v.my + v.jaw * 22 + v.nod * 9, v.mr, 1);
-		const ut = 13.5 * lp, lt = 20 * lp, bot = UM.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow(1 - u * u, .5)]), top = UM.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$1[i]]);
+		const ut = 13.5 * lp, lt = 20 * lp, bot = UM.slice(1, -1).reverse().map((u) => [u * w, bt(u) + lt * pow(1 - u * u, .5)]), top = UM.map((u, i) => [u * (w + 4), tp(u) - ut * TOP$2[i]]);
 		top[0][2] = top[8][2] = top[4][2] = 1;
 		loop([...top, ...bot], p.lip, 3.4, 5);
 		loop([
@@ -56923,7 +56923,7 @@
 				tp(-1) + 1,
 				1
 			],
-			...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$1[i + 1] * .2]),
+			...UM.slice(1, -1).map((u, i) => [u * w, tp(u) - ut * TOP$2[i + 1] * .2]),
 			[
 				w,
 				tp(1) + 1,
@@ -92034,6 +92034,7 @@
 	// src/ui/overworld/walk.js
 	var walk_exports = /* @__PURE__ */ __exportAll({
 		ACCEL: () => 14,
+		ASIDE: () => ASIDE,
 		AUTO: () => AUTO$1,
 		BOX: () => BOX,
 		DOOR_Y: () => 478,
@@ -92175,8 +92176,8 @@
 		return me.auto;
 	}
 	/**
-	* One step. inp: { x, y } (-1..1, by hand). people: [{ id, x, y, r, block }]: nobody walks through anybody; a `block` person stops the auto-walk.
-	* Returns what happened: { arrive: auto.to } when the auto-walk is done, { bump: person } when he walks into somebody (once per contact).
+	* One step. inp: { x, y } (-1..1, by hand). people: [{ id, x, y, r, block }]: nobody walks through anybody by hand; the auto-walk slips past everybody (MAX-168).
+	* Returns what happened: { arrive: auto.to } when the auto-walk is done, { bump: person } when he walks into somebody by hand (once per contact).
 	*/
 	function step(me, dt, inp, people = []) {
 		me.t += dt;
@@ -92214,16 +92215,15 @@
 		me.x = clamp$8(me.x, BOX.x0, BOX.x1);
 		me.y = clamp$8(me.y, BOX.y0, BOX.y1);
 		for (const p of people) {
-			if (me.auto && !p.block) continue;
+			if (me.auto) continue;
 			const dx = me.x - p.x, dy = (me.y - p.y) * 1.6, d = Math.hypot(dx, dy), r = p.r || 46;
 			if (d < r) {
 				const n = d || 1;
 				me.x = p.x + dx / n * r;
 				me.y = p.y + dy / n * (r / 1.6);
-				if (!p.touching) {
+				if (!p.touching && hand) {
 					p.touching = true;
 					out.bump = p;
-					if (me.auto && p.block) me.auto = null;
 				}
 			} else if (d > r + 14) p.touching = false;
 		}
@@ -92235,17 +92235,23 @@
 		}
 		return out;
 	}
-	/** Where a friend who asks for something (the dare, a mini-game) stands: on the lane right in front of the next stop, where every auto-walk turns. */
+	/** Where a friend who asks for something (the dare, a mini-game) stands: beside the next stop, just below the lane, so she is seen on the
+	* way but never stands on the path or under the NEXT arrow (MAX-168: ENTER always goes to the shift; E says hi). */
+	var ASIDE = {
+		dx: 150,
+		y: 698
+	};
 	function inTheWay$1(next) {
+		const p = stopAt(next.world, next.shift);
 		return {
-			x: stopAt(next.world, next.shift).x,
-			y: 618
+			x: p.x + (p.x > 1300 ? -ASIDE.dx : ASIDE.dx),
+			y: ASIDE.y
 		};
 	}
 	// src/ui/overworld/art.js
-	var K$17 = window.MAX.ui.kit, { TAU: TAU$9, OUT: OUT$20, C: C$11, txt: txt$10, rr: rr$4, at: at$10, star: star$4, icon: icon$3, cached: cached$1, reduced: reduced$10 } = K$17;
+	var K$18 = window.MAX.ui.kit, { TAU: TAU$10, OUT: OUT$21, C: C$11, txt: txt$10, rr: rr$4, at: at$10, star: star$4, icon: icon$3, cached: cached$1, reduced: reduced$11 } = K$18;
 	var BASE = 470;
-	var ink$3 = (c, fill, lw = 5) => {
+	var ink$4 = (c, fill, lw = 5) => {
 		c.lineJoin = "round";
 		c.lineCap = "round";
 		if (fill) {
@@ -92253,7 +92259,7 @@
 			c.fill();
 		}
 		c.lineWidth = lw;
-		c.strokeStyle = OUT$20;
+		c.strokeStyle = OUT$21;
 		c.stroke();
 	};
 	var poly = (c, pts) => {
@@ -92264,11 +92270,11 @@
 	var box$2 = (c, x, y, w, h, r, fill, lw = 5) => rr$4(c, x, y, w, h, r, fill, lw);
 	var circle = (c, x, y, r, fill, lw = 5) => {
 		c.beginPath();
-		c.arc(x, y, r, 0, TAU$9);
-		ink$3(c, fill, lw);
+		c.arc(x, y, r, 0, TAU$10);
+		ink$4(c, fill, lw);
 	};
 	/** Sky, hills, pavement, street and the park: one picture. */
-	function ground(c) {
+	function ground$1(c) {
 		cached$1(c, "ow/ground", 1600, 900, (g) => {
 			const sky = g.createLinearGradient(0, 0, 0, 470);
 			sky.addColorStop(0, "#ff7fa8");
@@ -92278,11 +92284,11 @@
 			g.fillRect(0, 0, 1600, 470);
 			g.fillStyle = "rgba(255,255,255,.35)";
 			g.beginPath();
-			g.arc(1290, 250, 120, 0, TAU$9);
+			g.arc(1290, 250, 120, 0, TAU$10);
 			g.fill();
 			g.fillStyle = "#fff3c4";
 			g.beginPath();
-			g.arc(1290, 250, 84, 0, TAU$9);
+			g.arc(1290, 250, 84, 0, TAU$10);
 			g.fill();
 			const hills = (col, y0, amp, f, ph) => {
 				g.beginPath();
@@ -92344,12 +92350,12 @@
 				][i % 4];
 				for (let p = 0; p < 5; p++) {
 					g.beginPath();
-					g.arc(x + Math.cos(p * TAU$9 / 5) * 6, y + Math.sin(p * TAU$9 / 5) * 6, 5, 0, TAU$9);
+					g.arc(x + Math.cos(p * TAU$10 / 5) * 6, y + Math.sin(p * TAU$10 / 5) * 6, 5, 0, TAU$10);
 					g.fill();
 				}
 				g.fillStyle = "#ff8a1f";
 				g.beginPath();
-				g.arc(x, y, 4, 0, TAU$9);
+				g.arc(x, y, 4, 0, TAU$10);
 				g.fill();
 			}
 		});
@@ -92359,9 +92365,9 @@
 		for (let i = 0; i < 4; i++) at$10(c, (i * 430 + t * (10 + i * 3)) % 1900 - 150, 190 + i % 2 * 70 + i * 6, 0, .8 + i % 3 * .15, () => cached$1(c, "ow/cloud", 200, 90, (g) => {
 			g.translate(100, 60);
 			g.beginPath();
-			g.arc(-40, 0, 30, 0, TAU$9);
-			g.arc(0, -16, 40, 0, TAU$9);
-			g.arc(44, 0, 28, 0, TAU$9);
+			g.arc(-40, 0, 30, 0, TAU$10);
+			g.arc(0, -16, 40, 0, TAU$10);
+			g.arc(44, 0, 28, 0, TAU$10);
 			g.rect(-40, 0, 84, 28);
 			g.fillStyle = "rgba(255,255,255,.85)";
 			g.fill();
@@ -92376,7 +92382,7 @@
 			c.lineTo(30, 0);
 			c.closePath();
 		} else c.rect(-30, -84, 60, 84);
-		ink$3(c, col, 5);
+		ink$4(c, col, 5);
 		box$2(c, -20, arch ? -70 : -74, 40, 30, 6, "#bdf0ff", 3.5);
 		circle(c, 20, -36, 4, C$11.yellow, 2.5);
 	}
@@ -92404,10 +92410,10 @@
 			c.lineTo(-40, -205);
 			c.moveTo(40, -180);
 			c.lineTo(40, -205);
-			ink$3(c, null, 6);
+			ink$4(c, null, 6);
 			c.beginPath();
-			c.ellipse(0, -232, 92, 36, 0, 0, TAU$9);
-			ink$3(c, "#2fd6ff", 6);
+			c.ellipse(0, -232, 92, 36, 0, 0, TAU$10);
+			ink$4(c, "#2fd6ff", 6);
 			txt$10(c, "EAT", 0, -230, 46, {
 				fill: C$11.yellow,
 				lw: 9
@@ -92421,17 +92427,17 @@
 				[0, -276],
 				[132, -232]
 			]);
-			ink$3(c, "#3b1a8c", 5);
+			ink$4(c, "#3b1a8c", 5);
 			for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box$2(c, -88 + q * 64, -212 + r * 54, 48, 38, 8, (r + q) % 2 ? "#ffd42e" : "#ff8fd0", 4);
 			c.beginPath();
 			c.moveTo(-118, -100);
 			c.quadraticCurveTo(0, -82, 118, -100);
-			ink$3(c, null, 4);
+			ink$4(c, null, 4);
 			for (let i = 0; i < 5; i++) {
 				const x = -96 + i * 48, y = -92 + Math.abs(i - 2) * -3;
 				c.beginPath();
-				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$9);
-				ink$3(c, "#ff3b3b", 4);
+				c.ellipse(x, y + 14, 14, 18, 0, 0, TAU$10);
+				ink$4(c, "#ff3b3b", 4);
 				c.fillStyle = "#ffd42e";
 				c.fillRect(x - 6, y - 6, 12, 5);
 			}
@@ -92448,7 +92454,7 @@
 			c.quadraticCurveTo(132, -150, 132, -130);
 			c.lineTo(132, 0);
 			c.closePath();
-			ink$3(c, "#f2601a");
+			ink$4(c, "#f2601a");
 			for (const x of [-100, 64]) {
 				c.beginPath();
 				c.moveTo(x, -84);
@@ -92456,12 +92462,12 @@
 				c.arc(x + 18, -112, 18, Math.PI, 0);
 				c.lineTo(x + 36, -84);
 				c.closePath();
-				ink$3(c, "#4a1c5c", 4);
+				ink$4(c, "#4a1c5c", 4);
 			}
 			c.beginPath();
 			c.moveTo(-132, -148);
 			c.quadraticCurveTo(0, -120, 132, -148);
-			ink$3(c, null, 3);
+			ink$4(c, null, 3);
 			[
 				"#ff2f7e",
 				"#ffd42e",
@@ -92478,19 +92484,19 @@
 					[x, y + 16],
 					[x - 15, y + 22]
 				]);
-				ink$3(c, col, 3);
+				ink$4(c, col, 3);
 			});
 			c.save();
 			c.translate(150, 0);
 			c.beginPath();
 			c.roundRect(-14, -96, 28, 96, 14);
-			ink$3(c, "#4fb52f", 4);
+			ink$4(c, "#4fb52f", 4);
 			c.beginPath();
 			c.roundRect(-36, -70, 16, 40, 8);
-			ink$3(c, "#4fb52f", 4);
+			ink$4(c, "#4fb52f", 4);
 			c.beginPath();
 			c.roundRect(20, -84, 16, 36, 8);
-			ink$3(c, "#4fb52f", 4);
+			ink$4(c, "#4fb52f", 4);
 			c.restore();
 			door(c, "#8a3a1a", true);
 		},
@@ -92501,21 +92507,21 @@
 				[40, -262],
 				[160, 0]
 			]);
-			ink$3(c, "#8a3a4c");
+			ink$4(c, "#8a3a4c");
 			c.beginPath();
 			c.moveTo(-40, -262);
 			c.quadraticCurveTo(-30, -230, -12, -246);
 			c.quadraticCurveTo(0, -220, 14, -244);
 			c.quadraticCurveTo(30, -226, 40, -262);
 			c.closePath();
-			ink$3(c, "#ff6a2e", 4);
+			ink$4(c, "#ff6a2e", 4);
 			box$2(c, -104, -128, 208, 128, 10, "#fff6e0");
 			poly(c, [
 				[-124, -124],
 				[0, -184],
 				[124, -124]
 			]);
-			ink$3(c, "#d8434f");
+			ink$4(c, "#d8434f");
 			for (const x of [-78, 38]) {
 				box$2(c, x, -106, 40, 40, 6, "#9fe6ff", 4);
 				c.beginPath();
@@ -92523,7 +92529,7 @@
 				c.lineTo(x + 20, -66);
 				c.moveTo(x, -86);
 				c.lineTo(x + 40, -86);
-				ink$3(c, null, 3);
+				ink$4(c, null, 3);
 			}
 			c.strokeStyle = "#4fb52f";
 			c.lineWidth = 6;
@@ -92534,7 +92540,7 @@
 			c.fillStyle = "#6dd14c";
 			for (let i = 0; i < 6; i++) {
 				c.beginPath();
-				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$9);
+				c.ellipse(-102 + Math.sin(i) * 8, -24 - i * 18, 9, 6, i, 0, TAU$10);
 				c.fill();
 			}
 			door(c, "#4fb52f", true);
@@ -92547,14 +92553,14 @@
 				[-110, -26],
 				[-62, -110]
 			]);
-			ink$3(c, "#ff3b3b");
+			ink$4(c, "#ff3b3b");
 			poly(c, [
 				[62, -40],
 				[110, -10],
 				[110, -26],
 				[62, -110]
 			]);
-			ink$3(c, "#ff3b3b");
+			ink$4(c, "#ff3b3b");
 			c.beginPath();
 			c.moveTo(-64, -26);
 			c.lineTo(-64, -190);
@@ -92562,7 +92568,7 @@
 			c.quadraticCurveTo(60, -258, 64, -190);
 			c.lineTo(64, -26);
 			c.closePath();
-			ink$3(c, "#f4f4ff");
+			ink$4(c, "#f4f4ff");
 			c.save();
 			c.beginPath();
 			c.moveTo(-64, -190);
@@ -92575,11 +92581,11 @@
 			c.beginPath();
 			c.moveTo(-64, -190);
 			c.lineTo(64, -190);
-			ink$3(c, null, 5);
+			ink$4(c, null, 5);
 			circle(c, 0, -146, 30, "#9fe6ff", 6);
 			c.fillStyle = "rgba(255,255,255,.7)";
 			c.beginPath();
-			c.arc(-9, -155, 9, 0, TAU$9);
+			c.arc(-9, -155, 9, 0, TAU$10);
 			c.fill();
 			c.translate(0, -26);
 			door(c, "#3a54cf");
@@ -92615,7 +92621,7 @@
 				c.moveTo(0, -46);
 				c.bezierCurveTo(24, -20, 26, 0, 0, 6);
 				c.bezierCurveTo(-26, 0, -22, -24, 0, -46);
-				ink$3(c, "#ff3b3b", 4);
+				ink$4(c, "#ff3b3b", 4);
 				c.beginPath();
 				c.moveTo(0, -20);
 				c.bezierCurveTo(12, -6, 10, 4, 0, 4);
@@ -92629,7 +92635,7 @@
 				const q = (t * .35 + i / 4) % 1, r = 12 + q * 34;
 				c.globalAlpha = .75 * (1 - q);
 				c.beginPath();
-				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$9);
+				c.arc(Math.sin(q * 5 + i) * 18, -270 - q * 150, r, 0, TAU$10);
 				c.fillStyle = "#e9dcef";
 				c.fill();
 			}
@@ -92663,12 +92669,12 @@
 				}
 			});
 			c.translate(160, 310);
-			if (open && !reduced$10()) LIVE[w](c, t);
+			if (open && !reduced$11()) LIVE[w](c, t);
 			if (!open) icon$3(c, "lock", 0, -120, 74);
 			at$10(c, -128, -150, -.08, 1, () => {
 				circle(c, 0, 0, 24, open ? C$11.yellow : "#b9a9c4", 5);
 				txt$10(c, w + 1, 0, 1, 30, {
-					fill: OUT$20,
+					fill: OUT$21,
 					lw: 0
 				});
 			});
@@ -92676,34 +92682,34 @@
 	}
 	/** A plate on the pavement (shifts 1 and 2) or the doormat (the boss). o: { open, next, on, stars, crown, t } */
 	function stop$1(c, p, o) {
-		const boss = p.s === 2, bob = o.next && !reduced$10() ? Math.sin(o.t * 5) * .06 : 0;
+		const boss = p.s === 2, bob = o.next && !reduced$11() ? Math.sin(o.t * 5) * .06 : 0;
 		at$10(c, p.x, p.y, 0, 1 + bob + (o.on ? .1 : 0), () => {
 			if (o.next) {
 				c.beginPath();
-				c.ellipse(0, 0, 58, 26, 0, 0, TAU$9);
+				c.ellipse(0, 0, 58, 26, 0, 0, TAU$10);
 				c.fillStyle = "rgba(255,212,46,.55)";
 				c.fill();
 			}
 			if (boss) {
 				c.beginPath();
 				c.roundRect(-46, -12, 92, 26, 10);
-				ink$3(c, o.open ? o.on ? C$11.yellow : "#d8434f" : "#8d7b99", 4);
+				ink$4(c, o.open ? o.on ? C$11.yellow : "#d8434f" : "#8d7b99", 4);
 				if (o.open) icon$3(c, "skull", 0, 1, 30);
 			} else {
 				c.beginPath();
-				c.ellipse(0, 4, 44, 20, 0, 0, TAU$9);
+				c.ellipse(0, 4, 44, 20, 0, 0, TAU$10);
 				c.fillStyle = "rgba(43,16,48,.3)";
 				c.fill();
 				c.beginPath();
-				c.ellipse(0, 0, 42, 19, 0, 0, TAU$9);
-				ink$3(c, o.open ? o.on ? C$11.yellow : "#fff" : "#b9a9c4", 4);
+				c.ellipse(0, 0, 42, 19, 0, 0, TAU$10);
+				ink$4(c, o.open ? o.on ? C$11.yellow : "#fff" : "#b9a9c4", 4);
 				c.beginPath();
-				c.ellipse(0, 0, 27, 11, 0, 0, TAU$9);
+				c.ellipse(0, 0, 27, 11, 0, 0, TAU$10);
 				c.lineWidth = 2.5;
 				c.strokeStyle = "rgba(43,16,48,.35)";
 				c.stroke();
 				if (o.open) txt$10(c, p.s + 1, 0, -1, 24, {
-					fill: o.on ? OUT$20 : C$11.pink,
+					fill: o.on ? OUT$21 : C$11.pink,
 					lw: 0
 				});
 			}
@@ -92715,7 +92721,7 @@
 	function signpost(c, x, y, label, right, t, lit) {
 		at$10(c, x, y, 0, 1, () => {
 			box$2(c, -6, -96, 12, 96, 4, "#a0684a", 4);
-			at$10(c, 0, -76 + (reduced$10() ? 0 : Math.sin(t * 3) * 2), right ? .04 : -.04, lit ? 1.08 : 1, () => {
+			at$10(c, 0, -76 + (reduced$11() ? 0 : Math.sin(t * 3) * 2), right ? .04 : -.04, lit ? 1.08 : 1, () => {
 				const w = 150, d = right ? 1 : -1;
 				poly(c, [
 					[-75 * d, -24],
@@ -92724,9 +92730,9 @@
 					[w / 2 * d, 24],
 					[-75 * d, 24]
 				]);
-				ink$3(c, lit ? C$11.yellow : "#f7d39a", 5);
+				ink$4(c, lit ? C$11.yellow : "#f7d39a", 5);
 				txt$10(c, label, 6 * d, 1, 26, {
-					fill: OUT$20,
+					fill: OUT$21,
 					lw: 0,
 					max: 136
 				});
@@ -92735,13 +92741,13 @@
 	}
 	/** A bubble with a tail pointing down at (x, y). Returns nothing; size in px. */
 	function bubble$3(c, s, x, y, size, o = {}) {
-		const w = Math.min(o.max || 420, K$17.measure(c, s, "bold " + size + "px " + K$17.BODY) + 34), h = size + 22;
+		const w = Math.min(o.max || 420, K$18.measure(c, s, "bold " + size + "px " + K$18.BODY) + 34), h = size + 22;
 		at$10(c, x, y - h / 2 - 16, 0, o.k == null ? 1 : Math.max(.01, o.k), () => {
 			c.beginPath();
 			c.moveTo(-10, h / 2 - 2);
 			c.lineTo(0, h / 2 + 14);
 			c.lineTo(10, h / 2 - 2);
-			ink$3(c, o.fill || "#fff", 5);
+			ink$4(c, o.fill || "#fff", 5);
 			box$2(c, -w / 2, -h / 2, w, h, h / 2, o.fill || "#fff", 5);
 			c.beginPath();
 			c.moveTo(-9, h / 2 - 3);
@@ -92751,14 +92757,14 @@
 			c.fill();
 			txt$10(c, s, 0, 1, size, {
 				body: true,
-				fill: o.ink || OUT$20,
+				fill: o.ink || OUT$21,
 				max: w - 24
 			});
 		});
 	}
 	/** The big bouncing help arrow over a spot. */
 	function helpArrow(c, x, y, t, label) {
-		at$10(c, x, y + (reduced$10() ? 0 : Math.abs(Math.sin(t * 4)) * -16), 0, 1, () => {
+		at$10(c, x, y + (reduced$11() ? 0 : Math.abs(Math.sin(t * 4)) * -16), 0, 1, () => {
 			poly(c, [
 				[-18, -56],
 				[18, -56],
@@ -92768,15 +92774,617 @@
 				[-34, -26],
 				[-18, -26]
 			]);
-			ink$3(c, C$11.yellow, 5);
+			ink$4(c, C$11.yellow, 5);
 			if (label) txt$10(c, label, 0, -80, 26, {
 				fill: "#fff",
 				lw: 7
 			});
 		});
 	}
+	// src/ui/xmas/hat.js
+	var OUT$20 = "#2b1030";
+	var RED = "#e8283c";
+	var RED_S = "#a3102c";
+	var RED_H = "#ff6a6a";
+	var FUR = "#fffaf2";
+	var FUR_S = "#d9e4f2";
+	/** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
+	var HATS = {
+		_: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		encora: {
+			dx: -6,
+			dy: -180,
+			rot: .26,
+			z: .9
+		},
+		max: {
+			dx: 4,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		rosa: {
+			dx: 0,
+			dy: -165,
+			rot: -.22,
+			z: .88,
+			flip: true
+		},
+		minnie: {
+			dx: 0,
+			dy: -138,
+			rot: .14,
+			z: .85
+		},
+		colette: {
+			dx: 0,
+			dy: -142,
+			rot: -.16,
+			z: .9,
+			flip: true
+		},
+		bandit: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		},
+		baron: {
+			dx: 0,
+			dy: -150,
+			rot: .08,
+			z: .95
+		},
+		brenda: {
+			dx: 0,
+			dy: -168,
+			rot: -.1,
+			z: 1,
+			flip: true
+		},
+		dj: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .95
+		},
+		scorchard: {
+			dx: 0,
+			dy: -145,
+			rot: .2,
+			z: .95
+		},
+		nonna: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		glorbulon: {
+			dx: 0,
+			dy: -165,
+			rot: .12,
+			z: 1
+		},
+		ethel: {
+			dx: 0,
+			dy: -155,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		gerald: {
+			dx: 0,
+			dy: -150,
+			rot: .14,
+			z: .9
+		},
+		dennis: {
+			dx: 0,
+			dy: -135,
+			rot: .06,
+			z: .85
+		},
+		loin: {
+			dx: 0,
+			dy: -160,
+			rot: .14,
+			z: .95
+		},
+		mayor: {
+			dx: 0,
+			dy: -150,
+			rot: -.12,
+			z: .9,
+			flip: true
+		},
+		midnight: {
+			dx: 0,
+			dy: -140,
+			rot: .12,
+			z: .95
+		},
+		umami: {
+			dx: 0,
+			dy: -150,
+			rot: -.1,
+			z: .9,
+			flip: true
+		},
+		hangry: {
+			dx: 0,
+			dy: -150,
+			rot: .12,
+			z: .9
+		},
+		flambe: {
+			dx: 0,
+			dy: -150,
+			rot: -.14,
+			z: .9,
+			flip: true
+		},
+		mise: {
+			dx: 0,
+			dy: -150,
+			rot: .1,
+			z: .9
+		}
+	};
+	var hatOf = (who) => HATS[who] || HATS._;
+	var BAND$1 = [
+		[
+			-128,
+			4,
+			30
+		],
+		[
+			-92,
+			-6,
+			32
+		],
+		[
+			-52,
+			-10,
+			32
+		],
+		[
+			-10,
+			-12,
+			33
+		],
+		[
+			32,
+			-10,
+			32
+		],
+		[
+			74,
+			-6,
+			32
+		],
+		[
+			112,
+			2,
+			31
+		],
+		[
+			138,
+			10,
+			26
+		]
+	];
+	function cone(c) {
+		c.beginPath();
+		c.moveTo(-118, -8);
+		c.bezierCurveTo(-104, -118, -36, -214, 58, -222);
+		c.bezierCurveTo(128, -228, 178, -184, 186, -122);
+		c.bezierCurveTo(156, -158, 116, -168, 96, -150);
+		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
+		c.closePath();
+	}
+	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
+	function santaHat(c, sway = 0) {
+		c.save();
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		c.save();
+		c.translate(58, -200);
+		c.rotate(sway * .08);
+		c.translate(-58, 200);
+		cone(c);
+		c.lineWidth = 20;
+		c.strokeStyle = OUT$20;
+		c.stroke();
+		c.beginPath();
+		c.arc(186, -112, 40, 0, Math.PI * 2);
+		c.fill();
+		c.stroke();
+		cone(c);
+		c.fillStyle = RED;
+		c.fill();
+		c.save();
+		cone(c);
+		c.clip();
+		c.fillStyle = RED_S;
+		c.beginPath();
+		c.moveTo(30, 0);
+		c.bezierCurveTo(70, -90, 90, -150, 130, -190);
+		c.lineTo(220, -160);
+		c.lineTo(200, 10);
+		c.closePath();
+		c.fill();
+		c.strokeStyle = RED_H;
+		c.lineWidth = 12;
+		c.beginPath();
+		c.moveTo(-80, -40);
+		c.bezierCurveTo(-66, -110, -26, -170, 30, -196);
+		c.stroke();
+		c.restore();
+		c.beginPath();
+		c.arc(186, -112, 38, 0, Math.PI * 2);
+		c.fillStyle = FUR;
+		c.fill();
+		c.beginPath();
+		c.arc(196, -100, 22, 0, Math.PI * 2);
+		c.fillStyle = FUR_S;
+		c.fill();
+		c.beginPath();
+		c.arc(176, -124, 12, 0, Math.PI * 2);
+		c.fillStyle = "#fff";
+		c.fill();
+		c.restore();
+		c.fillStyle = OUT$20;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x, y, r + 10, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x, y, r, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = FUR_S;
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x + r * .25, y + r * .35, r * .55, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.fillStyle = "#fff";
+		for (const [x, y, r] of BAND$1) {
+			c.beginPath();
+			c.arc(x - r * .35, y - r * .4, r * .28, 0, Math.PI * 2);
+			c.fill();
+		}
+		c.restore();
+	}
+	/** A hat for `who`, given where the head is (x, y, s, a in the caller's units). t: seconds, for the flop. */
+	function hatOn(c, who, h, t = 0) {
+		const k = hatOf(who);
+		c.save();
+		c.translate(h.x, h.y);
+		c.rotate(h.a || 0);
+		c.scale(h.s, h.s);
+		c.translate(k.dx, k.dy);
+		c.rotate(k.rot);
+		c.scale(k.flip ? -k.z : k.z, k.z);
+		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
+		c.restore();
+	}
+	// src/ui/xmas/snow.js
+	var W$2 = 1600;
+	var H$2 = 900;
+	var OUT$19 = "#2b1030";
+	var TAU$9 = Math.PI * 2;
+	var hash$2 = (i, k) => {
+		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	var BACK$5 = 110;
+	var FRONT = 12;
+	function flakeAt(i, k, t, speed) {
+		const x0 = hash$2(i, k) * (W$2 + 200) - 100, y0 = hash$2(i, k + 1) * (H$2 + 80), v = speed * (.7 + hash$2(i, k + 2) * .6), ph = hash$2(i, k + 3) * TAU$9;
+		const y = (y0 + t * v) % (H$2 + 80) - 40;
+		return [((x0 + Math.sin(t * (.6 + hash$2(i, k + 4)) + ph) * 26 + t * 9 * (k === 7 ? 1.4 : 1)) % (W$2 + 200) + W$2 + 200) % (W$2 + 200) - 100, y];
+	}
+	/** Small soft flakes. a: strength 0..1. */
+	function back(c, t, a = 1) {
+		c.save();
+		c.globalAlpha = .78 * a;
+		c.fillStyle = "#fff";
+		for (let i = 0; i < BACK$5; i++) {
+			const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash$2(i, 6) * 4.5;
+			c.beginPath();
+			c.arc(x, y, r, 0, TAU$9);
+			c.fill();
+		}
+		c.restore();
+	}
+	/** A six-armed sticker flake. */
+	function star$3(c, x, y, r, rot) {
+		c.save();
+		c.translate(x, y);
+		c.rotate(rot);
+		c.lineCap = "round";
+		for (const [w, col] of [[r * .5, OUT$19], [r * .26, "#fff"]]) {
+			c.strokeStyle = col;
+			c.lineWidth = w;
+			c.beginPath();
+			for (let k = 0; k < 6; k++) {
+				const a = k / 6 * TAU$9, ex = Math.cos(a) * r, ey = Math.sin(a) * r;
+				c.moveTo(0, 0);
+				c.lineTo(ex, ey);
+				const bx = Math.cos(a) * r * .55, by = Math.sin(a) * r * .55;
+				for (const s of [-1, 1]) {
+					const b = a + s * .7;
+					c.moveTo(bx, by);
+					c.lineTo(bx + Math.cos(b) * r * .34, by + Math.sin(b) * r * .34);
+				}
+			}
+			c.stroke();
+		}
+		c.restore();
+	}
+	/** A few big flakes in front, slow, so the menu stays readable. */
+	function front(c, t, a = 1) {
+		c.save();
+		c.globalAlpha = .92 * a;
+		for (let i = 0; i < FRONT; i++) {
+			const [x, y] = flakeAt(i, 7, t, 34);
+			star$3(c, x, y, 13 + hash$2(i, 8) * 9, t * (hash$2(i, 9) - .5) * 1.6 + i);
+		}
+		c.restore();
+	}
+	/** A snowdrift along the bottom of the screen, from x0 to x1, top at about y (lumpy). */
+	function bank(c, x0 = 0, x1 = W$2, y = 862) {
+		const lump = (x) => y - 16 * Math.sin(x * .013 + 1) - 10 * Math.sin(x * .031 + 2) - 6 * Math.sin(x * .071);
+		const path = () => {
+			c.beginPath();
+			c.moveTo(x0 - 20, H$2 + 20);
+			for (let x = x0 - 20; x <= x1 + 20; x += 20) c.lineTo(x, lump(x));
+			c.lineTo(x1 + 20, H$2 + 20);
+			c.closePath();
+		};
+		c.save();
+		c.lineJoin = "round";
+		path();
+		c.lineWidth = 12;
+		c.strokeStyle = OUT$19;
+		c.stroke();
+		c.fillStyle = "#f4f8ff";
+		c.fill();
+		c.clip();
+		c.fillStyle = "#d6e2f5";
+		for (let x = x0; x <= x1; x += 140) {
+			c.beginPath();
+			c.ellipse(x + 60, lump(x) + 40, 80, 14, 0, 0, TAU$9);
+			c.fill();
+		}
+		c.restore();
+	}
+	// src/ui/overworld/xmas.js
+	var { TAU: TAU$8, OUT: OUT$18, reduced: reduced$10 } = window.MAX.ui.kit;
+	var on$2 = () => !!season.on;
+	var ink$3 = (c, fill, lw = 5) => {
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		if (fill) {
+			c.fillStyle = fill;
+			c.fill();
+		}
+		if (lw) {
+			c.lineWidth = lw;
+			c.strokeStyle = OUT$18;
+			c.stroke();
+		}
+	};
+	/** On a chef drawn with feet at 0,0 (head top near -118, as everywhere in the game). dir: which way he faces; t: seconds, for the flop. */
+	function chefHat(c, dir, t = 0) {
+		if (!season.on) return;
+		const flip = dir === "left" ? -1 : 1;
+		c.save();
+		c.translate(flip * 2, -110);
+		c.rotate(flip * .16);
+		c.scale(.2 * flip, .2);
+		santaHat(c, reduced$10() ? 0 : Math.sin(t * 2.1));
+		c.restore();
+	}
+	var TREE$1 = {
+		x: (KX$1[2] + KX$1[3]) / 2 - 8,
+		y: 440,
+		h: 236
+	};
+	function tier$1(c, x, y0, y1, half) {
+		c.beginPath();
+		c.moveTo(x, y0);
+		c.lineTo(x + half, y1);
+		const n = 7;
+		for (let i = 1; i <= n; i++) {
+			const xx = x + half - 2 * half * i / n;
+			c.lineTo(xx + half / n, y1 + 10);
+			c.lineTo(xx, y1);
+		}
+		c.closePath();
+	}
+	var LAYERS = [
+		[
+			0,
+			.34,
+			.2
+		],
+		[
+			.2,
+			.62,
+			.3
+		],
+		[
+			.46,
+			.9,
+			.38
+		]
+	];
+	var BALLS = [
+		"#e8283c",
+		"#ffd23f",
+		"#3fa8ff",
+		"#ff7fd0",
+		"#fff"
+	];
+	function tree(c, t) {
+		if (!season.on) return;
+		const { x, y, h } = TREE$1, top = y - h, tt = reduced$10() ? 0 : t;
+		c.save();
+		c.beginPath();
+		c.roundRect(x - 13, y - h * .12, 26, h * .12, 4);
+		ink$3(c, "#a0684a", 5);
+		for (let i = LAYERS.length - 1; i >= 0; i--) {
+			const [a, b, w] = LAYERS[i], y0 = top + a * h, y1 = top + b * h, half = w * h;
+			tier$1(c, x, y0, y1, half);
+			ink$3(c, "#2fae5a", 6);
+			c.save();
+			tier$1(c, x, y0, y1, half);
+			c.clip();
+			c.fillStyle = "#1f8a45";
+			c.beginPath();
+			c.moveTo(x + 2, y0);
+			c.lineTo(x + half + 12, y1 + 12);
+			c.lineTo(x + 2, y1 + 12);
+			c.closePath();
+			c.fill();
+			c.restore();
+			tier$1(c, x, y0, y1, half);
+			ink$3(c, null, 6);
+			c.beginPath();
+			c.moveTo(x - half * .7, y1 - (y1 - y0) * .3);
+			c.quadraticCurveTo(x, y1 - (y1 - y0) * .05, x + half * .7, y1 - (y1 - y0) * .38);
+			c.lineWidth = 8;
+			c.strokeStyle = OUT$18;
+			c.stroke();
+			c.lineWidth = 4.5;
+			c.strokeStyle = "#ffd23f";
+			c.stroke();
+			for (let k = 0; k < 3 + i; k++) {
+				const bx = x + ((k + .5) / (3 + i) - .5) * half * 1.5, by = y1 - (y1 - y0) * (.12 + k * 37 % 10 / 40), on = Math.sin(tt * 3 + k * 2 + i) > -.3;
+				c.beginPath();
+				c.arc(bx, by, 6.5, 0, TAU$8);
+				ink$3(c, on ? BALLS[(k + i) % BALLS.length] : "#8d7b99", 3);
+			}
+		}
+		c.save();
+		c.translate(x, top - 4);
+		c.rotate(Math.sin(tt * 1.5) * .12);
+		c.beginPath();
+		for (let i = 0; i < 10; i++) {
+			const a = i / 10 * TAU$8 - Math.PI / 2, r = i % 2 ? 9 : 21;
+			c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+		}
+		c.closePath();
+		ink$3(c, "#ffd23f", 5);
+		c.restore();
+		c.restore();
+	}
+	var POLE_Y = 470;
+	var TOPY = 262;
+	var SAG$1 = 40;
+	var POLES = [
+		KX$1[0] - 160,
+		(KX$1[0] + KX$1[1]) / 2,
+		(KX$1[1] + KX$1[2]) / 2,
+		(KX$1[2] + KX$1[3]) / 2,
+		(KX$1[3] + KX$1[4]) / 2,
+		KX$1[4] + 160
+	];
+	var BULB$1 = [
+		"#ff3b5c",
+		"#ffd23f",
+		"#3fd96b",
+		"#3fa8ff",
+		"#ff7fd0"
+	];
+	function cane(c, x) {
+		c.save();
+		c.beginPath();
+		c.moveTo(x, POLE_Y);
+		c.lineTo(x, TOPY);
+		c.arc(x + 11, TOPY, 11, Math.PI, 0);
+		c.lineWidth = 14;
+		c.lineCap = "round";
+		c.strokeStyle = OUT$18;
+		c.stroke();
+		c.lineWidth = 8;
+		c.strokeStyle = "#fff";
+		c.stroke();
+		c.setLineDash([9, 9]);
+		c.strokeStyle = "#e8283c";
+		c.stroke();
+		c.setLineDash([]);
+		c.restore();
+	}
+	function lights$1(c, t) {
+		if (!season.on) return;
+		const tt = reduced$10() ? 0 : t;
+		for (const x of POLES) cane(c, x);
+		let n = 0;
+		for (let i = 0; i + 1 < POLES.length; i++) {
+			const a = POLES[i], b = POLES[i + 1], at = (f) => [a + (b - a) * f, TOPY + 4 + SAG$1 * 4 * f * (1 - f)];
+			c.beginPath();
+			for (let k = 0; k <= 20; k++) {
+				const [x, y] = at(k / 20);
+				if (k) c.lineTo(x, y);
+				else c.moveTo(x, y);
+			}
+			c.lineWidth = 3;
+			c.strokeStyle = OUT$18;
+			c.stroke();
+			const m = Math.round((b - a) / 26);
+			for (let k = 1; k < m; k++, n++) {
+				const [x, y] = at(k / m), lit = reduced$10() || Math.sin(tt * 3.1 + n % 2 * Math.PI) > -.4;
+				c.fillStyle = OUT$18;
+				c.fillRect(x - 3, y, 6, 5);
+				c.beginPath();
+				c.ellipse(x, y + 11, 5, 7.5, 0, 0, TAU$8);
+				ink$3(c, lit ? BULB$1[n % BULB$1.length] : "#6d5a7c", 2.5);
+				if (lit && !reduced$10()) {
+					c.beginPath();
+					c.arc(x - 1.5, y + 9, 1.8, 0, TAU$8);
+					c.fillStyle = "rgba(255,255,255,.8)";
+					c.fill();
+				}
+			}
+		}
+	}
+	/** Soft lumps of snow along the park's edge, under everybody. */
+	function ground(c) {
+		if (!season.on) return;
+		const y = BOX.y1 - 62;
+		c.save();
+		for (let x = -20; x < 1640; x += 58) {
+			const r = 30 + x * 7 % 13, yy = y + x * 3 % 7;
+			c.beginPath();
+			c.ellipse(x, yy, r, 9, 0, Math.PI, 0);
+			c.closePath();
+			ink$3(c, "#f4f8ff", 4);
+			c.beginPath();
+			c.ellipse(x + r * .2, yy - 2, r * .45, 3, 0, Math.PI, 0);
+			c.fillStyle = "#d6e2f5";
+			c.fill();
+		}
+		c.restore();
+	}
+	/** Snow falling over the street (behind the HUD). */
+	function falling(c, t) {
+		if (season.on) back(c, reduced$10() ? 0 : t, .85);
+	}
 	// src/ui/overworld/street.js
-	var MAX$16 = window.MAX, ui$11 = MAX$16.ui, K$16 = ui$11.kit, { BACK: BACK$5, C: C$10, OUT: OUT$19, WORLDS: WORLDS$3, TAU: TAU$8, txt: txt$9, rr: rr$3, panel: panel$3, at: at$9, star: star$3, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$9 } = K$16;
+	var MAX$16 = window.MAX, ui$11 = MAX$16.ui, K$16 = ui$11.kit, { BACK: BACK$4, C: C$10, OUT: OUT$17, WORLDS: WORLDS$3, TAU: TAU$7, txt: txt$9, rr: rr$3, panel: panel$3, at: at$9, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$9 } = K$16;
 	var P$3 = MAX$16.progress;
 	var recipesOf = (wid) => Object.values(MAX$16.RECIPES || {}).filter((r) => r.world === wid);
 	var bossName = (w) => (MAX$16.FLAVOR && MAX$16.FLAVOR.bosses && MAX$16.FLAVOR.bosses[WORLDS$3[w].id] || {}).name || "???";
@@ -92788,14 +93396,14 @@
 		for (const p of S$1.puffs) {
 			c.globalAlpha = .6 * (1 - p.t / .5);
 			c.beginPath();
-			c.arc(p.x, p.y - p.t * 20, p.r * (1 + p.t * 2), 0, TAU$8);
+			c.arc(p.x, p.y - p.t * 20, p.r * (1 + p.t * 2), 0, TAU$7);
 			c.fillStyle = "#fff6e0";
 			c.fill();
 		}
 		c.globalAlpha = 1;
 		at$9(c, S$1.me.x, S$1.me.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU$8);
+			c.ellipse(0, 0, 26 * (1 - jump / 200), 11, 0, 0, TAU$7);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			c.translate(0, -jump);
@@ -92824,6 +93432,7 @@
 				max: false,
 				sad: false
 			});
+			chefHat(c, S$1.me.dir, t);
 			if ((S$1.me.idle || 0) > S$1.IDLE && !S$1.hop) pancake(c, S$1.me.idle - S$1.IDLE);
 		});
 	}
@@ -92836,29 +93445,29 @@
 		c.moveTo(-6, 4);
 		c.lineTo(-30, 16);
 		c.lineWidth = 9;
-		c.strokeStyle = OUT$19;
+		c.strokeStyle = OUT$17;
 		c.lineCap = "round";
 		c.stroke();
 		c.lineWidth = 5;
 		c.strokeStyle = "#8a5a3a";
 		c.stroke();
 		c.beginPath();
-		c.ellipse(14, 0, 26, 9, 0, 0, TAU$8);
+		c.ellipse(14, 0, 26, 9, 0, 0, TAU$7);
 		c.fillStyle = "#4a4a5a";
 		c.fill();
 		c.lineWidth = 4;
-		c.strokeStyle = OUT$19;
+		c.strokeStyle = OUT$17;
 		c.stroke();
 		c.restore();
 		c.save();
 		c.translate(40, y);
 		c.scale(1, Math.cos(spin) * .9 + .1 * Math.sign(Math.cos(spin) || 1));
 		c.beginPath();
-		c.ellipse(0, 0, 26, 9, 0, 0, TAU$8);
+		c.ellipse(0, 0, 26, 9, 0, 0, TAU$7);
 		c.fillStyle = "#f2b75b";
 		c.fill();
 		c.lineWidth = 4;
-		c.strokeStyle = OUT$19;
+		c.strokeStyle = OUT$17;
 		c.stroke();
 		c.restore();
 		if (n % 4 === 3 && k > .4 && k < .6) txt$9(c, "HIGHER!", 40, y - 40, 26, {
@@ -92869,7 +93478,7 @@
 	function drawBuddy(c, t) {
 		at$9(c, S$1.buddy.x, S$1.buddy.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 24, 10, 0, 0, TAU$8);
+			c.ellipse(0, 0, 24, 10, 0, 0, TAU$7);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			c.scale(.8, .8);
@@ -92884,6 +93493,7 @@
 				max: false,
 				sad: false
 			});
+			chefHat(c, S$1.buddy.dir, t + 1);
 		});
 	}
 	/** How big the cast's full-body figures stand in the street, next to the friends in crates (MAX-072). */
@@ -92912,7 +93522,7 @@
 		c.fillStyle = "#d99a5b";
 		c.fill();
 		c.lineWidth = 5;
-		c.strokeStyle = OUT$19;
+		c.strokeStyle = OUT$17;
 		c.lineJoin = "round";
 		c.stroke();
 		c.beginPath();
@@ -92923,15 +93533,15 @@
 		rr$3(c, -22, -36, 44, 12, 4, "#fff6e0", 2.5);
 		c.fillStyle = C$10.pink;
 		c.beginPath();
-		c.arc(-12, -30, 4, 0, TAU$8);
-		c.arc(0, -30, 4, 0, TAU$8);
-		c.arc(12, -30, 4, 0, TAU$8);
+		c.arc(-12, -30, 4, 0, TAU$7);
+		c.arc(0, -30, 4, 0, TAU$7);
+		c.arc(12, -30, 4, 0, TAU$7);
 		c.fill();
 	}
 	function drawStroller(c, p, t) {
 		at$9(c, p.x, p.y, 0, .72, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 34, 12, 0, 0, TAU$8);
+			c.ellipse(0, 0, 34, 12, 0, 0, TAU$7);
 			c.fillStyle = "rgba(30,8,36,.28)";
 			c.fill();
 			const bounce = p.stop > 0 || reduced$9() ? 0 : -Math.abs(Math.sin(p.walk)) * 8;
@@ -92954,19 +93564,19 @@
 		if (p.stroller) return drawStroller(c, p, t);
 		at$9(c, p.x, p.y, 0, 1, () => {
 			c.beginPath();
-			c.ellipse(0, 0, 40, 14, 0, 0, TAU$8);
+			c.ellipse(0, 0, 40, 14, 0, 0, TAU$7);
 			c.fillStyle = "rgba(30,8,36,.3)";
 			c.fill();
 			const bob = reduced$9() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * -6;
 			if (p.shade) crate(c, () => {
 				c.fillStyle = "#2b1030";
 				c.beginPath();
-				c.ellipse(0, -44, 30, 16, 0, 0, TAU$8);
+				c.ellipse(0, -44, 30, 16, 0, 0, TAU$7);
 				c.fill();
 				const blink = Math.sin(t * 2.3) > .95 ? .15 : 1;
 				for (const x of [-11, 11]) {
 					c.beginPath();
-					c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU$8);
+					c.ellipse(x, -48, 6, 7 * blink, 0, 0, TAU$7);
 					c.fillStyle = "#fff";
 					c.fill();
 				}
@@ -92991,14 +93601,14 @@
 				const k = reduced$9() ? 1 : 1 + Math.sin(t * 6) * .1;
 				at$9(c, 40, p.shade ? -80 : -150, 0, k, () => {
 					c.beginPath();
-					c.arc(0, 0, 18, 0, TAU$8);
+					c.arc(0, 0, 18, 0, TAU$7);
 					c.fillStyle = p.badgeCol || C$10.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$19;
+					c.strokeStyle = OUT$17;
 					c.stroke();
 					txt$9(c, p.badge, 0, 1, 24, {
-						fill: OUT$19,
+						fill: OUT$17,
 						lw: 0
 					});
 				});
@@ -93016,24 +93626,24 @@
 		const best = P$3.best(q.w, q.s), rs = recipesOf(WORLDS$3[q.w].id), ok = P$3.unlocked(q.w, q.s);
 		const name = q.s === 2 ? "BOSS: " + bossName(q.w) : WORLDS$3[q.w].name + " - Shift " + (q.s + 1), note = !ok ? "Locked" : best ? "Best " + best.toLocaleString() : "Not cleared yet";
 		if (slim) {
-			panel$3(c, 30, 818, 760, 70, C$10.cream, {
-				r: 22,
-				drop: 5
+			panel$3(c, 30, 829, 620, 50, C$10.cream, {
+				r: 18,
+				drop: 4
 			});
-			txt$9(c, name, 52, 840, 24, {
+			txt$9(c, name, 48, 845, 19, {
 				align: "left",
-				max: 340,
+				max: 300,
 				fill: C$10.yellow
 			});
-			txt$9(c, note, 52, 868, 17, {
+			txt$9(c, note, 48, 867, 14, {
 				align: "left",
 				body: true,
-				max: 340
+				max: 300
 			});
 			rs.slice(0, 6).forEach((r, i) => {
-				const x = 428 + i * 58;
-				if (MAX$16.save.get("cook")[r.id]) dish$1(c, r.id, x, 853, 44);
-				else shadow$1(c, r.id, x, 853, 42);
+				const x = 372 + i * 46;
+				if (MAX$16.save.get("cook")[r.id]) dish$1(c, r.id, x, 854, 34);
+				else shadow$1(c, r.id, x, 854, 32);
 			});
 			return;
 		}
@@ -93067,7 +93677,7 @@
 	/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 	function prompt$1(c, model, t, x, y) {
 		S$1 = model;
-		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : ask ? "SAY HI" : "GO TO " + S$1.label(n.w, n.s);
+		const p = standing(S$1.me), n = S$1.next(), here = p && p === n, ask = S$1.crowd.find((q) => q.block), s = p ? S$1.open(p) ? "COOK " + S$1.label(p.w, p.s) : "LOCKED" : "GO TO " + S$1.label(n.w, n.s);
 		at$9(c, clamp$7(x, 130, 1300), y + (reduced$9() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
 			if (S$1.me.auto && S$1.me.auto.why) {
 				txt$9(c, "ENTER: skip", 0, 0, 22, {
@@ -93083,6 +93693,15 @@
 				lw: 7,
 				max: 300
 			});
+			if (ask) {
+				K$16.keycap(c, "E", -70, 40, 32);
+				txt$9(c, "SAY HI", -46, 40, 22, {
+					align: "left",
+					fill: "#fff",
+					lw: 6,
+					max: 200
+				});
+			}
 		});
 	}
 	var hints = (c, t) => prompt$1(c, S$1, t, S$1.me.x, S$1.me.y - 128);
@@ -93092,8 +93711,10 @@
 		const t = ui$11.t;
 		ui$11.data;
 		const n = S$1.next(), focusId = K$16.focus();
-		ground(c);
+		ground$1(c);
 		clouds(c, reduced$9() ? 0 : t);
+		tree(c, t);
+		ground(c);
 		hit$2("ground", 0, 440, 1600, 320, { fn: () => {
 			const m = K$16.mouse();
 			S$1.go({
@@ -93102,6 +93723,7 @@
 			}, null);
 		} });
 		for (let w = 0; w < 5; w++) kitchen(c, w, P$3.unlocked(w, 0), t);
+		lights$1(c, t);
 		let hover = null;
 		for (const p of STOPS) {
 			const id = "st" + p.w + p.s;
@@ -93133,11 +93755,8 @@
 		}] : [], sign).sort((a, b) => a.y - b.y);
 		for (const p of S$1.crowd) hit$2("p_" + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S$1.goPerson(p) });
 		for (const o of all) o.f();
-		const ask = S$1.crowd.find((q) => q.block);
-		if (!S$1.hop) {
-			if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, "");
-			else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P$3.total() < 45 && n.s < 2 ? "NEXT" : "");
-		}
+		falling(c, t);
+		if (!S$1.hop) helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P$3.total() < 45 && n.s < 2 ? "NEXT" : "");
 		if (!S$1.hop && !K$16.wiping()) hints(c, t);
 		drawHud$1(c, model, hover);
 	}
@@ -93152,12 +93771,12 @@
 			s: sel.s
 		};
 		if (slim) {
-			at$9(c, 800, 52, -.02, 1, () => txt$9(c, slim, 0, 0, 44, {
+			at$9(c, 800, 34, -.02, 1, () => txt$9(c, slim, 0, 0, 32, {
 				fill: C$10.yellow,
-				lw: 13,
-				max: 760
+				lw: 10,
+				max: 600
 			}));
-			K$16.diffButton(c, 150, 56, 250, 72);
+			K$16.diffButton(c, 124, 40, 210, 56, { size: 22 });
 		} else {
 			K$16.heading(c, "FIVE STOVE STREET");
 			K$16.diffButton(c, 190, 74, 320, 96);
@@ -93170,7 +93789,7 @@
 				max: 60
 			});
 		}
-		star$3(c, 1440, 70, 28, C$10.yellow);
+		star$2(c, 1440, 70, 28, C$10.yellow);
 		txt$9(c, P$3.total() + "/45", 1480, 70, 36, {
 			align: "left",
 			max: 110
@@ -93183,19 +93802,19 @@
 		infoCard(c, sel, !!slim);
 		const run = MAX$16.save.get("run").upgrades, ups = [...new Set(run)].slice(0, 5);
 		if (slim) {
-			panel$3(c, 1120, 818, 280, 70, C$10.purple, {
-				r: 22,
-				drop: 5
+			panel$3(c, 1150, 829, 236, 50, C$10.purple, {
+				r: 18,
+				drop: 4
 			});
-			txt$9(c, "YOUR UPGRADES", 1260, 836, 16, {
-				max: 250,
+			txt$9(c, "YOUR UPGRADES", 1268, 842, 13, {
+				max: 210,
 				fill: C$10.yellow
 			});
-			if (run.length) ups.forEach((id, i) => MAX$16.UPGRADES[id] && icon$2(c, MAX$16.UPGRADES[id].icon, 1172 + i * 44, 864, 32));
-			else txt$9(c, "Clear shifts to earn some", 1260, 864, 17, {
+			if (run.length) ups.forEach((id, i) => MAX$16.UPGRADES[id] && icon$2(c, MAX$16.UPGRADES[id].icon, 1188 + i * 40, 864, 24));
+			else txt$9(c, "Clear shifts to earn some", 1268, 864, 14, {
 				body: true,
 				fill: "#fff",
-				max: 250
+				max: 210
 			});
 		} else {
 			panel$3(c, 1120, 770, 280, 118, C$10.purple, {
@@ -93213,8 +93832,12 @@
 				max: 250
 			});
 		}
-		button$3(c, "back", "BACK", 1495, slim ? 816 : 796, 160, slim ? 48 : 56, C$10.pink, { fn: BACK$5.map });
-		button$3(c, "newrun", d.sure ? "SURE?" : "FRESH RUN", 1495, slim ? 866 : 858, 160, slim ? 44 : 52, C$10.orange, {
+		button$3(c, "back", "BACK", 1495, slim ? 834 : 796, slim ? 140 : 160, slim ? 36 : 56, C$10.pink, {
+			size: slim ? 22 : void 0,
+			fn: BACK$4.map
+		});
+		button$3(c, "newrun", d.sure ? "SURE?" : "FRESH RUN", 1495, slim ? 874 : 858, slim ? 140 : 160, slim ? 32 : 52, C$10.orange, {
+			size: slim ? 18 : void 0,
 			disabled: !run.length,
 			fn: () => {
 				if (!d.sure) {
@@ -93229,18 +93852,18 @@
 		if (focusId !== "newrun") d.sure = 0;
 	}
 	// src/ui/overworld/index.js
-	var MAX$15 = window.MAX, ui$10 = MAX$15.ui, K$15 = ui$10.kit, { SCREENS: SCREENS$4, BACK: BACK$4, KEYS_OF, clamp: clamp$6, reduced: reduced$8, sfx: sfx$5 } = K$15;
+	var MAX$15 = window.MAX, ui$10 = MAX$15.ui, K$15 = ui$10.kit, { SCREENS: SCREENS$4, BACK: BACK$3, KEYS_OF, clamp: clamp$6, reduced: reduced$8, sfx: sfx$5 } = K$15;
 	var P$2 = MAX$15.progress;
 	var label$2 = (w, s) => s === 2 ? "BOSS " + (w + 1) : w + 1 + "-" + (s + 1);
 	var list = SCREENS$4.map;
-	BACK$4.board = () => K$15.go("map");
+	BACK$3.board = () => K$15.go("map");
 	SCREENS$4.board = (c) => {
-		const b = BACK$4.map;
-		BACK$4.map = BACK$4.board;
+		const b = BACK$3.map;
+		BACK$3.map = BACK$3.board;
 		try {
 			list(c);
 		} finally {
-			BACK$4.map = b;
+			BACK$3.map = b;
 		}
 	};
 	var me = null;
@@ -93404,9 +94027,24 @@
 		}
 		const p = standing(me);
 		if (p) return enter$1(p);
-		const f = crowd$1.find((q) => q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80);
-		if (f && f.fn) return talk$2(f);
 		goNext();
+	}
+	/** E: say hi to whoever is next to you; else walk over to the friend with a question; else the same as ENTER. */
+	function chat() {
+		if (hop || K$15.wiping()) return;
+		idle$2 = 0;
+		const f = crowd$1.find((q) => !q.stroller && (q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80));
+		if (f) {
+			me.auto = null;
+			return talk$2(f);
+		}
+		const ask = crowd$1.find((q) => q.block);
+		if (ask) {
+			goPerson(ask);
+			sfx$5("whoosh");
+			return;
+		}
+		act$4();
 	}
 	function talk$2(p) {
 		idle$2 = 0;
@@ -93461,8 +94099,12 @@
 			idle$2 = 0;
 			return true;
 		}
-		if (code === "Enter" || code === "NumpadEnter" || code === "Space" || code === "KeyE") {
+		if (code === "Enter" || code === "NumpadEnter" || code === "Space") {
 			act$4();
+			return true;
+		}
+		if (code === "KeyE") {
+			chat();
 			return true;
 		}
 		if (code === "Tab") {
@@ -93594,6 +94236,7 @@
 		goPerson,
 		goNext,
 		act: act$4,
+		chat,
 		enter: enter$1,
 		talk: talk$2
 	};
@@ -94048,7 +94691,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var IDENT$1 = place(0, 0, 0, 1, 1);
 	// src/ui/overworld3d/props.js
-	var { TAU: TAU$7, OUT: OUT$18, C: C$9 } = window.MAX.ui.kit;
+	var { TAU: TAU$6, OUT: OUT$16, C: C$9 } = window.MAX.ui.kit;
 	var ink$2 = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
 		g.lineCap = "round";
@@ -94057,7 +94700,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.fill();
 		}
 		g.lineWidth = lw;
-		g.strokeStyle = OUT$18;
+		g.strokeStyle = OUT$16;
 		g.stroke();
 	};
 	/** The sky behind the town (MAX-153 pop-art pass): a ketchup-to-mustard sunset, a sunburst, a big sun and halftone dots. 512 x 256. */
@@ -94081,19 +94724,107 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (let y = 8; y < 256; y += 10) for (let x = y / 10 % 2 ? 5 : 0; x < 512; x += 10) {
 			const r = .4 + 2.6 * (y / 256) * (y / 256);
 			g.beginPath();
-			g.arc(x, y, r, 0, TAU$7);
+			g.arc(x, y, r, 0, TAU$6);
 			g.fill();
 		}
 		g.fillStyle = "#fff3c4";
 		g.beginPath();
-		g.arc(380, 170, 44, 0, TAU$7);
+		g.arc(380, 170, 44, 0, TAU$6);
 		g.fill();
 		g.lineWidth = 5;
 		g.strokeStyle = "#2b1030";
 		g.stroke();
 		g.fillStyle = "#ffd23f";
 		g.beginPath();
-		g.arc(380, 170, 30, 0, TAU$7);
+		g.arc(380, 170, 30, 0, TAU$6);
+		g.fill();
+	}
+	/** The view out of town (MAX-167): sky, a far-off paper town and rolling paper hills, with the road running off into them. Stands at both
+	* ends of the street and beyond the park, so wherever you look the town opens out. The horizon (eye height) is near y 212. */
+	function VISTA(g) {
+		const s = g.createLinearGradient(0, 0, 0, 220);
+		s.addColorStop(0, "#ff6f9a");
+		s.addColorStop(.6, "#ffae6a");
+		s.addColorStop(1, "#ffe08a");
+		g.fillStyle = s;
+		g.fillRect(0, 0, 512, 256);
+		g.fillStyle = "rgba(255,255,255,.16)";
+		for (let y = 8; y < 200; y += 10) for (let x = y / 10 % 2 ? 5 : 0; x < 512; x += 10) {
+			g.beginPath();
+			g.arc(x, y, .4 + 2.2 * (y / 200) * (y / 200), 0, TAU$6);
+			g.fill();
+		}
+		g.fillStyle = "#fff3c4";
+		g.beginPath();
+		g.arc(150, 176, 20, 0, TAU$6);
+		g.fill();
+		g.lineWidth = 3;
+		g.strokeStyle = "#2b1030";
+		g.stroke();
+		for (const [x, y, k] of [
+			[
+				60,
+				150,
+				.6
+			],
+			[
+				340,
+				136,
+				.7
+			],
+			[
+				440,
+				166,
+				.5
+			]
+		]) {
+			g.fillStyle = "#fff8ec";
+			g.beginPath();
+			for (const [dx, dy, r] of [
+				[
+					0,
+					0,
+					12
+				],
+				[
+					14,
+					-6,
+					15
+				],
+				[
+					30,
+					0,
+					11
+				]
+			]) g.arc(x + dx * k, y + dy * k, r * k, 0, TAU$6);
+			g.fill();
+		}
+		g.fillStyle = "#b07ad0";
+		for (let x = 196; x < 330; x += 13) {
+			const h = 8 + x * 7 % 13;
+			g.fillRect(x, 206 - h, 10, h + 8);
+		}
+		const hill = (y0, amp, f, ph, col) => {
+			g.beginPath();
+			g.moveTo(0, 256);
+			for (let x = 0; x <= 512; x += 8) g.lineTo(x, y0 - amp * (.5 + .5 * Math.sin(x * f + ph)));
+			g.lineTo(512, 256);
+			g.closePath();
+			g.fillStyle = col;
+			g.fill();
+			g.lineWidth = 2.5;
+			g.strokeStyle = "#2b1030";
+			g.stroke();
+		};
+		hill(214, 14, .021, 1, "#c98ad8");
+		hill(222, 12, .034, 3, "#ff9fb8");
+		hill(232, 9, .05, .5, "#8fd16a");
+		g.fillStyle = "#a87686";
+		g.beginPath();
+		g.moveTo(236, 256);
+		g.lineTo(254, 214);
+		g.lineTo(258, 214);
+		g.lineTo(276, 256);
 		g.fill();
 	}
 	var KIND = {
@@ -94122,12 +94853,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$7);
+					g.arc(x, y, r, 0, TAU$6);
 					ink$2(g, "#5fc14a");
 				}
 				g.fillStyle = "rgba(255,255,255,.45)";
 				g.beginPath();
-				g.arc(48, 50, 12, 0, TAU$7);
+				g.arc(48, 50, 12, 0, TAU$6);
 				g.fill();
 			}
 		],
@@ -94139,7 +94870,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.roundRect(26, 40, 8, 160, 4);
 				ink$2(g, "#4a3a5a");
 				g.beginPath();
-				g.arc(30, 32, 20, 0, TAU$7);
+				g.arc(30, 32, 20, 0, TAU$6);
 				ink$2(g, "#fff3a0");
 				g.beginPath();
 				g.moveTo(8, 22);
@@ -94172,7 +94903,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$7);
+					g.arc(x, y, r, 0, TAU$6);
 					ink$2(g, "#4fb52f");
 				}
 				for (const [x, y] of [
@@ -94181,7 +94912,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					[55, 52]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 6, 0, TAU$7);
+					g.arc(x, y, 6, 0, TAU$6);
 					ink$2(g, "#ff7fb0", 3);
 				}
 			}
@@ -94232,7 +94963,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				for (let i = 0; i < 4; i++) {
 					const x = 20 + i * 13, y = 18 - i % 2 * 8;
 					g.beginPath();
-					g.arc(x, y, 9, 0, TAU$7);
+					g.arc(x, y, 9, 0, TAU$6);
 					ink$2(g, [
 						"#ffd42e",
 						"#fff",
@@ -94266,7 +94997,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(30, 30);
 				ink$2(g, null, 4);
 				g.beginPath();
-				g.ellipse(30, 60, 26, 32, 0, 0, TAU$7);
+				g.ellipse(30, 60, 26, 32, 0, 0, TAU$6);
 				ink$2(g, "#ff3b3b");
 				g.fillStyle = C$9.yellow;
 				g.fillRect(18, 26, 24, 6);
@@ -94286,12 +95017,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				ink$2(g, "#c96a3a");
 				for (let i = 0; i < 5; i++) {
 					g.beginPath();
-					g.ellipse(35 + Math.sin(i * 2) * 18, 54 - i * 10, 14, 9, i, 0, TAU$7);
+					g.ellipse(35 + Math.sin(i * 2) * 18, 54 - i * 10, 14, 9, i, 0, TAU$6);
 					ink$2(g, "#6dd14c", 3);
 				}
 				for (const [x, y] of [[28, 30], [44, 18]]) {
 					g.beginPath();
-					g.arc(x, y, 7, 0, TAU$7);
+					g.arc(x, y, 7, 0, TAU$6);
 					ink$2(g, "#8a2a6a", 3);
 				}
 			}
@@ -94307,7 +95038,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.arc(35, 46, 30, Math.PI * .1, Math.PI * .9);
 				ink$2(g, "#f4f4ff");
 				g.beginPath();
-				g.arc(35, 14, 8, 0, TAU$7);
+				g.arc(35, 14, 8, 0, TAU$6);
 				ink$2(g, C$9.red);
 			}
 		],
@@ -94424,11 +95155,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					]
 				]) {
 					g.beginPath();
-					g.arc(x, y, r, 0, TAU$7);
+					g.arc(x, y, r, 0, TAU$6);
 					ink$2(g, "#fff6e0");
 				}
 				g.beginPath();
-				g.arc(60, 24, 10, 0, TAU$7);
+				g.arc(60, 24, 10, 0, TAU$6);
 				ink$2(g, C$9.red);
 				g.beginPath();
 				g.roundRect(70, 0, 10, 60, 4);
@@ -94451,7 +95182,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.roundRect(20, 70, 80, 78, 20);
 				ink$2(g, "#fff6e0");
 				g.beginPath();
-				g.arc(60, 56, 38, 0, TAU$7);
+				g.arc(60, 56, 38, 0, TAU$6);
 				ink$2(g, "#fff6e0");
 				for (const s of [-1, 1]) {
 					g.beginPath();
@@ -94463,8 +95194,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				}
 				for (const s of [-1, 1]) {
 					g.beginPath();
-					g.arc(60 + s * 14, 52, 5, 0, TAU$7);
-					g.fillStyle = OUT$18;
+					g.arc(60 + s * 14, 52, 5, 0, TAU$6);
+					g.fillStyle = OUT$16;
 					g.fill();
 				}
 				g.beginPath();
@@ -94474,7 +95205,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.roundRect(84, 30, 22, 46, 10);
 				ink$2(g, "#fff6e0");
 				g.beginPath();
-				g.arc(60, 112, 14, 0, TAU$7);
+				g.arc(60, 112, 14, 0, TAU$6);
 				ink$2(g, C$9.yellow);
 			}
 		},
@@ -94494,16 +95225,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				ink$2(g, null, 4);
 				g.beginPath();
 				for (let i = 0; i < 10; i++) {
-					const a = i / 10 * TAU$7 - Math.PI / 2, r = i % 2 ? 26 : 56;
+					const a = i / 10 * TAU$6 - Math.PI / 2, r = i % 2 ? 26 : 56;
 					g.lineTo(65 + Math.cos(a) * r, 120 + Math.sin(a) * r);
 				}
 				g.closePath();
 				ink$2(g, "#ff2f7e");
 				g.beginPath();
-				g.arc(65, 120, 20, 0, TAU$7);
+				g.arc(65, 120, 20, 0, TAU$6);
 				ink$2(g, C$9.yellow);
 				for (let i = 0; i < 5; i++) {
-					const a = i / 5 * TAU$7 + Math.PI / 2;
+					const a = i / 5 * TAU$6 + Math.PI / 2;
 					g.beginPath();
 					g.moveTo(65 + Math.cos(a) * 40, 120 + Math.sin(a) * 40);
 					g.lineTo(65 + Math.cos(a) * 46, 132 + Math.sin(a) * 52);
@@ -94531,7 +95262,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.roundRect(14, 52, 112, 84, 18);
 				ink$2(g, "#8d7b99");
 				g.beginPath();
-				g.ellipse(70, 52, 58, 16, 0, 0, TAU$7);
+				g.ellipse(70, 52, 58, 16, 0, 0, TAU$6);
 				ink$2(g, "#d8434f");
 				for (const s of [-1, 1]) {
 					g.beginPath();
@@ -94544,7 +95275,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					[96, 36]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 9, 0, TAU$7);
+					g.arc(x, y, 9, 0, TAU$6);
 					ink$2(g, "#ff6a5a", 3);
 				}
 			}
@@ -94567,7 +95298,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.closePath();
 				ink$2(g, "#f4f4ff");
 				g.beginPath();
-				g.arc(45, 70, 14, 0, TAU$7);
+				g.arc(45, 70, 14, 0, TAU$6);
 				ink$2(g, "#9fe6ff");
 				for (const s of [-1, 1]) {
 					g.beginPath();
@@ -94632,7 +95363,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	}
 	// src/ui/overworld3d/core.js
-	var { TAU: TAU$6 } = window.MAX.ui.kit;
+	var { TAU: TAU$5 } = window.MAX.ui.kit;
 	var Q = 1.5;
 	var ST = { R: null };
 	var M$4 = /* @__PURE__ */ new Float32Array(16);
@@ -94661,7 +95392,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.clearRect(0, 0, cv.width, cv.height);
 		const sil = rim(src);
 		for (let i = 0; i < 12; i++) {
-			const a = i / 12 * TAU$6;
+			const a = i / 12 * TAU$5;
 			g.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r);
 		}
 		g.drawImage(src, 0, 0);
@@ -94769,6 +95500,56 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			cut: o.cut
 		});
 	}
+	var FAINT = .4;
+	var later$1 = [];
+	/** How strongly a standee at (x, y) is drawn: 1 beyond NEAR of the eye, down to FAINT at GHOST and nearer. */
+	function presence(x, y) {
+		const e = ST.R.eye, d = Math.hypot(e[0] - x, e[2] - y);
+		return d >= 200 ? 1 : FAINT + (1 - FAINT) * Math.max(0, (d - 90) / 110);
+	}
+	/** cut() for a standee: as it is when far, faded and put off till flush() when near. Returns how strongly it is drawn. */
+	function soft(t, x, y, w, h, o = {}) {
+		const a = presence(x, y);
+		if (a >= 1) {
+			cut$1(t, x, y, w, h, o);
+			return 1;
+		}
+		const e = ST.R.eye;
+		later$1.push({
+			t,
+			x,
+			y,
+			w,
+			h,
+			o: Object.assign({}, o, {
+				tint: [
+					1,
+					1,
+					1,
+					a
+				],
+				edge: [
+					EDGE[0],
+					EDGE[1],
+					EDGE[2],
+					a
+				],
+				cut: .02
+			}),
+			d: Math.hypot(e[0] - x, e[2] - y)
+		});
+		return a;
+	}
+	/** Draws the faded standees, far ones first, without writing depth. Call once, after everything solid. */
+	function flush() {
+		if (!later$1.length) return;
+		const gl = ST.R.g.gl;
+		gl.depthMask(false);
+		later$1.sort((p, q) => q.d - p.d);
+		for (const q of later$1) cut$1(q.t, q.x, q.y, q.w, q.h, q.o);
+		later$1.length = 0;
+		gl.depthMask(true);
+	}
 	var shadowTex = () => tex("shadow", 64, 32, (g) => {
 		const r = g.createRadialGradient(32, 16, 2, 32, 16, 30);
 		r.addColorStop(0, "rgba(30,8,36,.45)");
@@ -94777,7 +95558,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.save();
 		g.scale(1, .5);
 		g.beginPath();
-		g.arc(32, 32, 30, 0, TAU$6);
+		g.arc(32, 32, 30, 0, TAU$5);
 		g.restore();
 		g.fill();
 	});
@@ -94823,8 +95604,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	var ROOM = {
 		w: 1e3,
 		d: 840,
-		h: 340,
-		eye: 128
+		h: 420,
+		eye: 168
 	};
 	var BOUND = {
 		x0: -300,
@@ -95039,11 +95820,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		moving: false,
 		push: 0
 	});
-	/**
-	* One step in the room. dir: the walking direction in the room (from steerOf), or none. Returns { out: true } once he has pushed into
-	* the street door for a moment.
-	*/
-	function stepRoom(me, dt, dir) {
+	function stepRoom(me, dt, dir, people = []) {
 		const hand = Math.abs(dir.x) + Math.abs(dir.y) > .01, res = {};
 		if (hand) me.auto = null;
 		if (me.auto) {
@@ -95076,6 +95853,18 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				me.y = f.y + dy / n * f.r;
 			}
 		}
+		for (const p of people) {
+			const dx = me.x - p.x, dy = me.y - p.y, d = Math.hypot(dx, dy);
+			if (d < 84) {
+				const n = d || 1;
+				me.x = p.x + dx / n * 84;
+				me.y = p.y + dy / n * 84;
+				if (me.auto && Math.hypot(me.auto.x - p.x, me.auto.y - p.y) < 84) {
+					me.auto = null;
+					me.vx = me.vy = 0;
+				}
+			}
+		}
 		const atDoor = Math.abs(me.x - DOOR.x) < DOOR.w / 2 && me.y >= BOUND.y1 - 1;
 		me.x = clamp$5(me.x, BOUND.x0, BOUND.x1);
 		me.y = clamp$5(me.y, BOUND.y0, BOUND.y1);
@@ -95101,7 +95890,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return -1;
 	}
 	// src/ui/overworld3d/roomart.js
-	var MAX$12 = window.MAX, K$12 = MAX$12.ui.kit, { TAU: TAU$5, OUT: OUT$17, C: C$8, WORLDS: WORLDS$2 } = K$12;
+	var MAX$12 = window.MAX, K$12 = MAX$12.ui.kit, { TAU: TAU$4, OUT: OUT$15, C: C$8, WORLDS: WORLDS$2 } = K$12;
 	var ink$1 = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
 		g.lineCap = "round";
@@ -95111,7 +95900,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		if (lw) {
 			g.lineWidth = lw;
-			g.strokeStyle = OUT$17;
+			g.strokeStyle = OUT$15;
 			g.stroke();
 		}
 	};
@@ -95127,7 +95916,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.lineJoin = "round";
 		if (o.lw !== 0) {
 			g.lineWidth = o.lw || size * .22;
-			g.strokeStyle = o.stroke || OUT$17;
+			g.strokeStyle = o.stroke || OUT$15;
 			g.strokeText(s, x, y);
 		}
 		g.fillStyle = fill;
@@ -95139,7 +95928,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (let y = y0; y < y0 + h; y += step) for (let x = x0 + (y / step % 2 ? step / 2 : 0); x < x0 + w; x += step) {
 			const r = step * big * (.35 + .65 * ((y - y0) / h));
 			g.beginPath();
-			g.arc(x, y, r, 0, TAU$5);
+			g.arc(x, y, r, 0, TAU$4);
 			g.fill();
 		}
 	}
@@ -95230,7 +96019,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (kind === "sunset") {
 			g.fillStyle = "#fff3c4";
 			g.beginPath();
-			g.arc(x + w * .7, y + h * .75, h * .28, 0, TAU$5);
+			g.arc(x + w * .7, y + h * .75, h * .28, 0, TAU$4);
 			g.fill();
 			g.fillStyle = "#ff8fb0";
 			for (let i = 0; i < 4; i++) g.fillRect(x + i * w * .27, y + h * .62 - i % 2 * 18, w * .2, h);
@@ -95271,23 +96060,23 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.fill();
 			g.fillStyle = "#ff5a1f";
 			g.beginPath();
-			g.arc(x + w * .5, y + h * .3, 16, 0, TAU$5);
+			g.arc(x + w * .5, y + h * .3, 16, 0, TAU$4);
 			g.fill();
 			g.fillStyle = "rgba(80,60,70,.5)";
 			g.beginPath();
-			g.arc(x + w * .55, y + h * .12, 18, 0, TAU$5);
+			g.arc(x + w * .55, y + h * .12, 18, 0, TAU$4);
 			g.fill();
 		}
 		if (kind === "stars") {
 			g.fillStyle = "#fff";
 			for (let i = 0; i < 30; i++) {
 				g.beginPath();
-				g.arc(x + i * 71 % w, y + i * 43 % h, 1 + i % 3, 0, TAU$5);
+				g.arc(x + i * 71 % w, y + i * 43 % h, 1 + i % 3, 0, TAU$4);
 				g.fill();
 			}
 			g.fillStyle = "#6f9cff";
 			g.beginPath();
-			g.arc(x + w * .25, y + h * .8, h * .3, 0, TAU$5);
+			g.arc(x + w * .25, y + h * .8, h * .3, 0, TAU$4);
 			g.fill();
 		}
 		g.restore();
@@ -95300,6 +96089,22 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.moveTo(x, y + h / 2);
 		g.lineTo(x + w, y + h / 2);
 		ink$1(g, null, 5);
+	}
+	function high(d, W, art) {
+		return (g) => {
+			g.fillStyle = d.wall;
+			g.fillRect(0, 0, W, 84);
+			halftone(g, 0, 0, W, 80, "rgba(255,255,255,.16)", 18, .32);
+			const n = Math.round(W / 170), gap = W / n;
+			for (let i = 0; i < n; i++) view(g, d.view, i * gap + 22, 12, gap - 44, 58);
+			g.lineWidth = 5;
+			g.strokeStyle = OUT$15;
+			g.strokeRect(2.5, 2.5, W - 5, 86);
+			g.save();
+			g.translate(0, 80);
+			art(g);
+			g.restore();
+		};
 	}
 	function wallBase(g, d, w) {
 		g.fillStyle = d.wall;
@@ -95314,14 +96119,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		g.fillStyle = d.trim;
 		g.fillRect(0, 218, w, 16);
 		g.lineWidth = 5;
-		g.strokeStyle = OUT$17;
+		g.strokeStyle = OUT$15;
 		g.strokeRect(-3, 218, w + 6, 16);
 		g.strokeRect(2.5, 2.5, w - 5, 335);
 	}
 	/** The back wall: the kitchen pass, a big hatch into the kitchen with its sign above. */
 	function backWall(w) {
 		const d = DRESS[w], W = 1e3;
-		return (g) => {
+		return high(d, W, (g) => {
 			wallBase(g, d, W);
 			box$1(g, 110, 110, 780, 150, "#2b1030", 10, 7);
 			g.fillStyle = "#ffd27a";
@@ -95345,7 +96150,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			box$1(g, 440, 150, 120, 112, "#c9c9e0", 6, 5);
 			g.beginPath();
-			g.arc(500, 186, 20, 0, TAU$5);
+			g.arc(500, 186, 20, 0, TAU$4);
 			ink$1(g, "#9fe6ff", 4);
 			word$1(g, "KITCHEN", 500, 236, 18, "#fff", { lw: 4 });
 			box$1(g, 160, 170, 220, 14, "#8d7b99", 4, 3);
@@ -95370,14 +96175,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			word$1(g, d.sign, 500, 60, 54, d.low === "#ffd23f" ? "#ffd23f" : "#fff", { lw: 12 });
 			for (let i = 0; i < 7; i++) {
 				g.beginPath();
-				g.arc(320 + i * 60, 24, 7, 0, TAU$5);
+				g.arc(320 + i * 60, 24, 7, 0, TAU$4);
 				ink$1(g, i % 2 ? "#fff3a0" : "#ff7fb0", 3);
 			}
 			if (w === 2) {
 				papel(g, 0, 280);
 				papel(g, 720, 1e3);
 			}
-		};
+		});
 	}
 	function papel(g, X0, X1) {
 		const W = X1 - X0;
@@ -95408,7 +96213,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** The left wall: windows onto the kitchen's own view, and a framed joke. */
 	function leftWall(w) {
 		const d = DRESS[w], W = 840;
-		return (g) => {
+		return high(d, W, (g) => {
 			wallBase(g, d, W);
 			view(g, d.view, 70, 50, 220, 150);
 			view(g, d.view, 550, 50, 220, 150);
@@ -95417,17 +96222,17 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			word$1(g, "★", 420, 108, 60, "#ffd42e", { lw: 6 });
 			g.font = "900 13px " + (K$12.LOUD || "sans-serif");
 			g.textAlign = "center";
-			g.fillStyle = OUT$17;
+			g.fillStyle = OUT$15;
 			g.fillText(d.art, 420, 170);
 			g.font = "bold 12px " + (K$12.BODY || "sans-serif");
 			g.fillText(d.artBy, 420, 186);
 			if (w === 2) papel(g, 0, W);
-		};
+		});
 	}
 	/** The right wall: the menu board over the counter (this kitchen's real dishes) and the shelf. */
 	function rightWall(w) {
 		const d = DRESS[w], W = 840, rs = Object.values(MAX$12.RECIPES || {}).filter((r) => r.world === WORLDS$2[w].id).slice(0, 5);
-		return (g) => {
+		return high(d, W, (g) => {
 			wallBase(g, d, W);
 			box$1(g, 18, 30, 300, 176, "#2b1030", 12, 7);
 			word$1(g, "MENU", 168, 58, 30, "#ffd42e", { lw: 7 });
@@ -95456,7 +96261,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			box$1(g, 640, 120, 110, 12, "#a0684a", 3, 3);
 			g.beginPath();
-			g.arc(695, 98, 20, 0, TAU$5);
+			g.arc(695, 98, 20, 0, TAU$4);
 			ink$1(g, "#fff6e0", 4);
 			g.beginPath();
 			g.moveTo(695, 98);
@@ -95465,12 +96270,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.lineTo(706, 102);
 			ink$1(g, null, 3);
 			if (w === 2) papel(g, 335, W);
-		};
+		});
 	}
 	/** The front wall: the street door (glass, OPEN sign) and two windows. */
 	function frontWall(w) {
 		const d = DRESS[w], W = 1e3;
-		return (g) => {
+		return high(d, W, (g) => {
 			wallBase(g, d, W);
 			view(g, "sunset", 90, 50, 260, 150);
 			view(g, "sunset", 650, 50, 260, 150);
@@ -95481,10 +96286,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			box$1(g, 455, 150, 90, 34, "#fff6e0", 8, 4);
 			word$1(g, "OPEN", 500, 168, 22, "#e8343a", { lw: 0 });
 			g.beginPath();
-			g.arc(545, 260, 8, 0, TAU$5);
+			g.arc(545, 260, 8, 0, TAU$4);
 			ink$1(g, "#ffd42e", 3);
 			word$1(g, "EXIT", 500, 34, 30, "#8ee53f", { lw: 7 });
-		};
+		});
 	}
 	/** The floor: a big tile pattern in two colours. */
 	function floorArt(w) {
@@ -95520,7 +96325,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				[250, 300]
 			]) {
 				g.beginPath();
-				g.arc(x, y, 30, 0, TAU$5);
+				g.arc(x, y, 30, 0, TAU$4);
 				ink$1(g, "#fff3a0", 4);
 			}
 		};
@@ -95532,7 +96337,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			box$1(g, 0, 4, 900, 16, "#f4f4ff", 6, 5);
 			for (let x = 40; x < 900; x += 120) {
 				g.beginPath();
-				g.arc(x, 56, 5, 0, TAU$5);
+				g.arc(x, 56, 5, 0, TAU$4);
 				ink$1(g, "#8d7b99", 2);
 			}
 			halftone(g, 10, 24, 880, 66, "rgba(43,16,48,.08)", 12, .35);
@@ -95566,16 +96371,16 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 		if (kind === "stool") return (g) => {
 			g.beginPath();
-			g.ellipse(23, 10, 20, 9, 0, 0, TAU$5);
+			g.ellipse(23, 10, 20, 9, 0, 0, TAU$4);
 			ink$1(g, d.seat, 4);
 			box$1(g, 19, 16, 8, 40, "#c9c9e0", 3, 3);
 			g.beginPath();
-			g.ellipse(23, 58, 16, 5, 0, 0, TAU$5);
+			g.ellipse(23, 58, 16, 5, 0, 0, TAU$4);
 			ink$1(g, "#c9c9e0", 3);
 		};
 		if (kind === "table") return (g) => {
 			g.beginPath();
-			g.ellipse(75, 18, 72, 16, 0, 0, TAU$5);
+			g.ellipse(75, 18, 72, 16, 0, 0, TAU$4);
 			ink$1(g, "#fff6e0", 5);
 			g.save();
 			g.clip();
@@ -95585,12 +96390,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			g.restore();
 			g.beginPath();
-			g.ellipse(75, 18, 72, 16, 0, 0, TAU$5);
+			g.ellipse(75, 18, 72, 16, 0, 0, TAU$4);
 			ink$1(g, null, 5);
 			box$1(g, 68, 32, 14, 40, "#8d7b99", 3, 4);
 			box$1(g, 44, 70, 62, 8, "#8d7b99", 3, 3);
 			g.beginPath();
-			g.ellipse(75, 10, 16, 6, 0, 0, TAU$5);
+			g.ellipse(75, 10, 16, 6, 0, 0, TAU$4);
 			ink$1(g, "#fff", 3);
 		};
 		return null;
@@ -95644,7 +96449,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				box$1(g, 24, 112, 72, 30, "#3fc6c0", 6, 4);
 				for (let i = 0; i < 6; i++) {
 					g.beginPath();
-					g.arc(34 + i * 10.5, 156, 4, 0, TAU$5);
+					g.arc(34 + i * 10.5, 156, 4, 0, TAU$4);
 					ink$1(g, i % 2 ? "#fff" : "#ff7fb0", 2);
 				}
 			}
@@ -95665,7 +96470,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.translate(45, 110);
 					g.rotate(a);
 					g.beginPath();
-					g.ellipse(0, -l / 2, 14, l / 2, 0, 0, TAU$5);
+					g.ellipse(0, -l / 2, 14, l / 2, 0, 0, TAU$4);
 					ink$1(g, "#4fb52f", 4);
 					g.restore();
 				}
@@ -95725,7 +96530,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				word$1(g, "MISSING", 60, 26, 20, "#e8343a", { lw: 5 });
 				word$1(g, "SPICE", 60, 52, 26, "#fff", { lw: 7 });
 				g.beginPath();
-				g.arc(98, 72, 14, 0, TAU$5);
+				g.arc(98, 72, 14, 0, TAU$4);
 				ink$1(g, "#fff", 4);
 				g.beginPath();
 				g.moveTo(108, 82);
@@ -95766,7 +96571,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.quadraticCurveTo(10, 108, 6, 58);
 				ink$1(g, "#e8343a", 6);
 				g.beginPath();
-				g.ellipse(60, 58, 54, 10, 0, 0, TAU$5);
+				g.ellipse(60, 58, 54, 10, 0, 0, TAU$4);
 				ink$1(g, "#ffd27a", 4);
 				box$1(g, 64, 20, 6, 44, "#a0684a", 2, 3);
 				box$1(g, 74, 18, 6, 46, "#a0684a", 2, 3);
@@ -95821,7 +96626,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				for (let i = 0; i < 6; i++) {
 					const y = 18 + i * 24, s = i % 2 ? 1 : -1;
 					g.beginPath();
-					g.ellipse(35 + s * 12, y, 10, 22, s * .5, 0, TAU$5);
+					g.ellipse(35 + s * 12, y, 10, 22, s * .5, 0, TAU$4);
 					ink$1(g, i === 3 ? "#ff7fb0" : "#e8343a", 3);
 				}
 			}
@@ -95834,14 +96639,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			draw: (g) => {
 				box$1(g, 34, 0, 12, 90, "#a0684a", 3, 4);
 				g.beginPath();
-				g.ellipse(40, 120, 34, 26, 0, 0, TAU$5);
+				g.ellipse(40, 120, 34, 26, 0, 0, TAU$4);
 				ink$1(g, "#ffb36b", 5);
 				g.beginPath();
-				g.ellipse(40, 154, 38, 24, 0, 0, TAU$5);
+				g.ellipse(40, 154, 38, 24, 0, 0, TAU$4);
 				ink$1(g, "#ffb36b", 5);
 				g.beginPath();
-				g.arc(40, 128, 10, 0, TAU$5);
-				ink$1(g, OUT$17, 3);
+				g.arc(40, 128, 10, 0, TAU$4);
+				ink$1(g, OUT$15, 3);
 			}
 		},
 		vine: {
@@ -95863,15 +96668,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				box$1(g, 4, 4, 102, 132, "#ffd23f", 8, 7);
 				box$1(g, 16, 16, 78, 108, "#ffe9d6", 4, 4);
 				g.beginPath();
-				g.arc(55, 60, 24, 0, TAU$5);
+				g.arc(55, 60, 24, 0, TAU$4);
 				ink$1(g, "#f3c6a5", 4);
 				g.beginPath();
 				g.arc(55, 42, 22, Math.PI, 0);
 				ink$1(g, "#c9c9e0", 4);
 				for (const x of [46, 64]) {
 					g.beginPath();
-					g.arc(x, 60, 3, 0, TAU$5);
-					g.fillStyle = OUT$17;
+					g.arc(x, 60, 3, 0, TAU$4);
+					g.fillStyle = OUT$15;
 					g.fill();
 				}
 				g.beginPath();
@@ -95888,11 +96693,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lines: ["A wheel of cheese older than the street. It is negotiating rent.", "You poke the cheese. The cheese is now aged 1 second more."],
 			draw: (g) => {
 				g.beginPath();
-				g.ellipse(60, 30, 54, 18, 0, 0, TAU$5);
+				g.ellipse(60, 30, 54, 18, 0, 0, TAU$4);
 				ink$1(g, "#ffd42e", 5);
 				box$1(g, 6, 30, 108, 52, "#ffd42e", 10, 5);
 				g.beginPath();
-				g.ellipse(60, 30, 54, 18, 0, 0, TAU$5);
+				g.ellipse(60, 30, 54, 18, 0, 0, TAU$4);
 				ink$1(g, "#ffe680", 5);
 				for (const [x, y] of [
 					[30, 52],
@@ -95900,7 +96705,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					[92, 46]
 				]) {
 					g.beginPath();
-					g.arc(x, y, 7, 0, TAU$5);
+					g.arc(x, y, 7, 0, TAU$4);
 					ink$1(g, "#e0b400", 3);
 				}
 			}
@@ -95934,10 +96739,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.translate(45, 100);
 					g.rotate(a);
 					g.beginPath();
-					g.ellipse(0, -l / 2, 8, l / 2, 0, 0, TAU$5);
+					g.ellipse(0, -l / 2, 8, l / 2, 0, 0, TAU$4);
 					ink$1(g, "#8ee53f", 3);
 					g.beginPath();
-					g.arc(0, -l, 7, 0, TAU$5);
+					g.arc(0, -l, 7, 0, TAU$4);
 					ink$1(g, "#ff7fd0", 3);
 					g.restore();
 				}
@@ -95950,14 +96755,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lines: ["A spare helmet. Inside: a note that says \"breathe\".", "Somebody left their helmet. They were last seen floating to dessert."],
 			draw: (g) => {
 				g.beginPath();
-				g.arc(50, 56, 44, 0, TAU$5);
+				g.arc(50, 56, 44, 0, TAU$4);
 				ink$1(g, "#f4f4ff", 6);
 				g.beginPath();
-				g.ellipse(50, 56, 30, 24, 0, 0, TAU$5);
+				g.ellipse(50, 56, 30, 24, 0, 0, TAU$4);
 				ink$1(g, "#2b1030", 4);
 				g.fillStyle = "rgba(255,255,255,.5)";
 				g.beginPath();
-				g.ellipse(40, 48, 8, 12, -.5, 0, TAU$5);
+				g.ellipse(40, 48, 8, 12, -.5, 0, TAU$4);
 				g.fill();
 				box$1(g, 20, 96, 60, 14, "#6f9cff", 4, 4);
 			}
@@ -95981,13 +96786,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.closePath();
 			ink$1(g, !o.open ? "#c9bfd6" : o.next ? "#fff3a0" : "#fff", 5);
 			box$1(g, 44, 0, 22, 12, "#c9c9e0", 3, 3);
-			word$1(g, o.s === 2 ? "BOSS" : "SHIFT", 55, 28, 15, OUT$17, { lw: 0 });
+			word$1(g, o.s === 2 ? "BOSS" : "SHIFT", 55, 28, 15, OUT$15, { lw: 0 });
 			if (o.s === 2) {
 				g.save();
 				g.translate(55, 56);
 				MAX$12.drawIcon(g, "skull", 34);
 				g.restore();
-			} else word$1(g, label, 55, 56, 30, !o.open ? "#8d7b99" : OUT$17, { lw: 0 });
+			} else word$1(g, label, 55, 56, 30, !o.open ? "#8d7b99" : OUT$15, { lw: 0 });
 			for (let q = 0; q < 3; q++) {
 				g.save();
 				g.translate(31 + q * 24, 78);
@@ -95997,14 +96802,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			if (!o.open) {
 				g.beginPath();
-				g.arc(88, 18, 12, 0, TAU$5);
+				g.arc(88, 18, 12, 0, TAU$4);
 				ink$1(g, "#8d7b99", 3);
 			}
 			g.restore();
 		};
 	}
 	// src/ui/overworld3d/show.js
-	var MAX$11 = window.MAX, ui$9 = MAX$11.ui, K$11 = ui$9.kit, { C: C$7, OUT: OUT$16, TAU: TAU$4, txt: txt$8, at: at$8, clamp: clamp$4, backOut: backOut$6, reduced: reduced$7 } = K$11;
+	var MAX$11 = window.MAX, ui$9 = MAX$11.ui, K$11 = ui$9.kit, { C: C$7, OUT: OUT$14, TAU: TAU$3, txt: txt$8, at: at$8, clamp: clamp$4, backOut: backOut$6, reduced: reduced$7 } = K$11;
 	var ban = null;
 	/** Slam a big word across the screen: an area's name, GO!, CASE CLOSED. col: the band's colour. */
 	function banner(s, sub = "", col = C$7.pink) {
@@ -96139,7 +96944,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.strokeStyle = "#fff";
 			c.lineWidth = 6;
 			for (let i = 0; i < 26; i++) {
-				const a = i / 26 * TAU$4 + t, r0 = 380 + i % 3 * 40;
+				const a = i / 26 * TAU$3 + t, r0 = 380 + i % 3 * 40;
 				c.beginPath();
 				c.moveTo(1180 + Math.cos(a) * r0, 430 + Math.sin(a) * r0 * .6);
 				c.lineTo(1180 + Math.cos(a) * (r0 + 300), 430 + Math.sin(a) * (r0 + 300) * .6);
@@ -96154,7 +96959,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.lineTo(660, 150);
 			c.lineTo(30, 170);
 			c.closePath();
-			c.fillStyle = OUT$16;
+			c.fillStyle = OUT$14;
 			c.fill();
 			c.beginPath();
 			c.moveTo(0, -140);
@@ -96186,7 +96991,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			K$11.wrap(c, cut.line, 26, 380, true).slice(0, 4).forEach((l, i) => txt$8(c, l, 250, -52 + i * 34, 26, {
 				body: true,
 				align: "left",
-				fill: OUT$16,
+				fill: OUT$14,
 				max: 390
 			}));
 		});
@@ -96434,306 +97239,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			fill: "#2b1030"
 		});
 	}
-	// src/ui/xmas/hat.js
-	var OUT$15 = "#2b1030";
-	var RED = "#e8283c";
-	var RED_S = "#a3102c";
-	var RED_H = "#ff6a6a";
-	var FUR = "#fffaf2";
-	var FUR_S = "#d9e4f2";
-	/** Per character: dx, dy (head units, from the middle of the head), rot (radians, + leans right), z (size), flip (flop to the left). */
-	var HATS = {
-		_: {
-			dx: 0,
-			dy: -150,
-			rot: .12,
-			z: .9
-		},
-		encora: {
-			dx: -6,
-			dy: -180,
-			rot: .26,
-			z: .9
-		},
-		max: {
-			dx: 4,
-			dy: -150,
-			rot: .1,
-			z: .9
-		},
-		rosa: {
-			dx: 0,
-			dy: -165,
-			rot: -.22,
-			z: .88,
-			flip: true
-		},
-		minnie: {
-			dx: 0,
-			dy: -138,
-			rot: .14,
-			z: .85
-		},
-		colette: {
-			dx: 0,
-			dy: -142,
-			rot: -.16,
-			z: .9,
-			flip: true
-		},
-		bandit: {
-			dx: 0,
-			dy: -150,
-			rot: .1,
-			z: .9
-		},
-		baron: {
-			dx: 0,
-			dy: -150,
-			rot: .08,
-			z: .95
-		},
-		brenda: {
-			dx: 0,
-			dy: -168,
-			rot: -.1,
-			z: 1,
-			flip: true
-		},
-		dj: {
-			dx: 0,
-			dy: -150,
-			rot: .14,
-			z: .95
-		},
-		scorchard: {
-			dx: 0,
-			dy: -145,
-			rot: .2,
-			z: .95
-		},
-		nonna: {
-			dx: 0,
-			dy: -150,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		glorbulon: {
-			dx: 0,
-			dy: -165,
-			rot: .12,
-			z: 1
-		},
-		ethel: {
-			dx: 0,
-			dy: -155,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		gerald: {
-			dx: 0,
-			dy: -150,
-			rot: .14,
-			z: .9
-		},
-		dennis: {
-			dx: 0,
-			dy: -135,
-			rot: .06,
-			z: .85
-		},
-		loin: {
-			dx: 0,
-			dy: -160,
-			rot: .14,
-			z: .95
-		},
-		mayor: {
-			dx: 0,
-			dy: -150,
-			rot: -.12,
-			z: .9,
-			flip: true
-		},
-		midnight: {
-			dx: 0,
-			dy: -140,
-			rot: .12,
-			z: .95
-		},
-		umami: {
-			dx: 0,
-			dy: -150,
-			rot: -.1,
-			z: .9,
-			flip: true
-		},
-		hangry: {
-			dx: 0,
-			dy: -150,
-			rot: .12,
-			z: .9
-		},
-		flambe: {
-			dx: 0,
-			dy: -150,
-			rot: -.14,
-			z: .9,
-			flip: true
-		},
-		mise: {
-			dx: 0,
-			dy: -150,
-			rot: .1,
-			z: .9
-		}
-	};
-	var hatOf = (who) => HATS[who] || HATS._;
-	var BAND$1 = [
-		[
-			-128,
-			4,
-			30
-		],
-		[
-			-92,
-			-6,
-			32
-		],
-		[
-			-52,
-			-10,
-			32
-		],
-		[
-			-10,
-			-12,
-			33
-		],
-		[
-			32,
-			-10,
-			32
-		],
-		[
-			74,
-			-6,
-			32
-		],
-		[
-			112,
-			2,
-			31
-		],
-		[
-			138,
-			10,
-			26
-		]
-	];
-	function cone(c) {
-		c.beginPath();
-		c.moveTo(-118, -8);
-		c.bezierCurveTo(-104, -118, -36, -214, 58, -222);
-		c.bezierCurveTo(128, -228, 178, -184, 186, -122);
-		c.bezierCurveTo(156, -158, 116, -168, 96, -150);
-		c.bezierCurveTo(112, -104, 124, -54, 126, -6);
-		c.closePath();
-	}
-	/** The hat at 0,0 in head units. sway: -1..1 makes the flop swing (time-based, from the caller). */
-	function santaHat(c, sway = 0) {
-		c.save();
-		c.lineJoin = "round";
-		c.lineCap = "round";
-		c.save();
-		c.translate(58, -200);
-		c.rotate(sway * .08);
-		c.translate(-58, 200);
-		cone(c);
-		c.lineWidth = 20;
-		c.strokeStyle = OUT$15;
-		c.stroke();
-		c.beginPath();
-		c.arc(186, -112, 40, 0, Math.PI * 2);
-		c.fill();
-		c.stroke();
-		cone(c);
-		c.fillStyle = RED;
-		c.fill();
-		c.save();
-		cone(c);
-		c.clip();
-		c.fillStyle = RED_S;
-		c.beginPath();
-		c.moveTo(30, 0);
-		c.bezierCurveTo(70, -90, 90, -150, 130, -190);
-		c.lineTo(220, -160);
-		c.lineTo(200, 10);
-		c.closePath();
-		c.fill();
-		c.strokeStyle = RED_H;
-		c.lineWidth = 12;
-		c.beginPath();
-		c.moveTo(-80, -40);
-		c.bezierCurveTo(-66, -110, -26, -170, 30, -196);
-		c.stroke();
-		c.restore();
-		c.beginPath();
-		c.arc(186, -112, 38, 0, Math.PI * 2);
-		c.fillStyle = FUR;
-		c.fill();
-		c.beginPath();
-		c.arc(196, -100, 22, 0, Math.PI * 2);
-		c.fillStyle = FUR_S;
-		c.fill();
-		c.beginPath();
-		c.arc(176, -124, 12, 0, Math.PI * 2);
-		c.fillStyle = "#fff";
-		c.fill();
-		c.restore();
-		c.fillStyle = OUT$15;
-		for (const [x, y, r] of BAND$1) {
-			c.beginPath();
-			c.arc(x, y, r + 10, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = FUR;
-		for (const [x, y, r] of BAND$1) {
-			c.beginPath();
-			c.arc(x, y, r, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = FUR_S;
-		for (const [x, y, r] of BAND$1) {
-			c.beginPath();
-			c.arc(x + r * .25, y + r * .35, r * .55, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.fillStyle = "#fff";
-		for (const [x, y, r] of BAND$1) {
-			c.beginPath();
-			c.arc(x - r * .35, y - r * .4, r * .28, 0, Math.PI * 2);
-			c.fill();
-		}
-		c.restore();
-	}
-	/** A hat for `who`, given where the head is (x, y, s, a in the caller's units). t: seconds, for the flop. */
-	function hatOn(c, who, h, t = 0) {
-		const k = hatOf(who);
-		c.save();
-		c.translate(h.x, h.y);
-		c.rotate(h.a || 0);
-		c.scale(h.s, h.s);
-		c.translate(k.dx, k.dy);
-		c.rotate(k.rot);
-		c.scale(k.flip ? -k.z : k.z, k.z);
-		santaHat(c, Math.sin(t * 2.1) * (k.flip ? -1 : 1));
-		c.restore();
-	}
 	// src/ui/overworld3d/xmas.js
-	var MAX$9 = window.MAX, K$9 = MAX$9.ui.kit, { TAU: TAU$3, OUT: OUT$14, reduced: reduced$5 } = K$9;
+	var MAX$9 = window.MAX, K$9 = MAX$9.ui.kit, { TAU: TAU$2, OUT: OUT$13, reduced: reduced$5 } = K$9;
 	var on$1 = () => !!season.on;
 	var ink = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
@@ -96744,11 +97251,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		if (lw) {
 			g.lineWidth = lw;
-			g.strokeStyle = OUT$14;
+			g.strokeStyle = OUT$13;
 			g.stroke();
 		}
 	};
-	var hash$2 = (i, k) => {
+	var hash$1 = (i, k) => {
 		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
 		return x - Math.floor(x);
 	};
@@ -96812,7 +97319,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.lineWidth = w;
 			g.beginPath();
 			for (let k = 0; k < 6; k++) {
-				const a = k / 6 * TAU$3 + v * .3, ex = Math.cos(a) * 19, ey = Math.sin(a) * 19;
+				const a = k / 6 * TAU$2 + v * .3, ex = Math.cos(a) * 19, ey = Math.sin(a) * 19;
 				g.moveTo(0, 0);
 				g.lineTo(ex, ey);
 				for (const f of [.45, .72]) {
@@ -96826,23 +97333,23 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			g.stroke();
 		};
-		arms(6.5, OUT$14);
+		arms(6.5, OUT$13);
 		arms(3.4, "#fff");
 		g.beginPath();
-		g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU$3);
+		g.arc(0, 0, v === 1 ? 5 : 3.5, 0, TAU$2);
 		ink(g, "#dff1ff", 2.5);
 	});
 	/** The snow, in a box centred on (cx, cz) (a little ahead of the camera, so that no flake is wasted behind it). lite: half as many. */
 	function snow$1(t, cx, cz, lite) {
 		const n = lite ? FLAKES / 2 : FLAKES, tt = reduced$5() ? 0 : t;
 		for (let i = 0; i < n; i++) {
-			const v = i % 3, sp = 34 + hash$2(i, 1) * 30, ph = hash$2(i, 2) * TAU$3, sz = 20 + hash$2(i, 3) * 16;
-			const y = TOP - (hash$2(i, 4) * TOP + tt * sp) % TOP, dx = hash$2(i, 5) * SPAN + Math.sin(tt * (.5 + hash$2(i, 6)) + ph) * 30 + tt * 8, dz = hash$2(i, 7) * SPAN;
+			const v = i % 3, sp = 34 + hash$1(i, 1) * 30, ph = hash$1(i, 2) * TAU$2, sz = 20 + hash$1(i, 3) * 16;
+			const y = TOP - (hash$1(i, 4) * TOP + tt * sp) % TOP, dx = hash$1(i, 5) * SPAN + Math.sin(tt * (.5 + hash$1(i, 6)) + ph) * 30 + tt * 8, dz = hash$1(i, 7) * SPAN;
 			const x = cx + ((dx - cx) % SPAN + SPAN) % SPAN - SPAN / 2, z = cz + ((dz - cz) % SPAN + SPAN) % SPAN - SPAN / 2;
 			cut$1(flakeTex(v), x, z, sz, sz, {
 				lift: y,
-				sx: reduced$5() ? 1 : Math.cos(tt * (1.2 + hash$2(i, 8) * 1.6) + ph),
-				rz: tt * (hash$2(i, 9) - .5) * 2 + ph,
+				sx: reduced$5() ? 1 : Math.cos(tt * (1.2 + hash$1(i, 8) * 1.6) + ph),
+				rz: tt * (hash$1(i, 9) - .5) * 2 + ph,
 				cut: .3
 			});
 		}
@@ -96948,8 +97455,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}, 26);
 		const drift = builder();
 		for (let x = -880; x < 2480; x += 70) {
-			const cx = x + hash$2(x, 2) * 30, cz = 686 + hash$2(x, 3) * 14, r = 26 + hash$2(x, 1) * 22, h = 7 + hash$2(x, 4) * 7, n = 12, P = (i, rr, y) => {
-				const a = i / n * TAU$3;
+			const cx = x + hash$1(x, 2) * 30, cz = 686 + hash$1(x, 3) * 14, r = 26 + hash$1(x, 1) * 22, h = 7 + hash$1(x, 4) * 7, n = 12, P = (i, rr, y) => {
+				const a = i / n * TAU$2;
 				return [
 					cx + Math.cos(a) * rr,
 					y,
@@ -97061,10 +97568,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		g.closePath();
 	}
-	function star$2(g, x, y, r, fill) {
+	function star$1(g, x, y, r, fill) {
 		g.beginPath();
 		for (let i = 0; i < 10; i++) {
-			const a = i / 10 * TAU$3 - Math.PI / 2, q = i % 2 ? r * .45 : r;
+			const a = i / 10 * TAU$2 - Math.PI / 2, q = i % 2 ? r * .45 : r;
 			g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
 		}
 		g.closePath();
@@ -97072,11 +97579,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var ball = (g, x, y, r, fill) => {
 		g.beginPath();
-		g.arc(x, y, r, 0, TAU$3);
+		g.arc(x, y, r, 0, TAU$2);
 		ink(g, fill, 3);
 		g.fillStyle = "rgba(255,255,255,.7)";
 		g.beginPath();
-		g.arc(x - r * .35, y - r * .35, r * .3, 0, TAU$3);
+		g.arc(x - r * .35, y - r * .35, r * .3, 0, TAU$2);
 		g.fill();
 	};
 	/** The tree of room w, in its 150 x 230 picture (bottom middle at 75, 230). */
@@ -97145,7 +97652,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = "rgba(255,255,255,.18)";
 				for (let y = y0 + 14; y < y1; y += 9) for (let x = cx - half; x < cx; x += 9) {
 					g.beginPath();
-					g.arc(x, y, 1.6 * ((y - y0) / (y1 - y0)), 0, TAU$3);
+					g.arc(x, y, 1.6 * ((y - y0) / (y1 - y0)), 0, TAU$2);
 					g.fill();
 				}
 				g.restore();
@@ -97162,7 +97669,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					g.moveTo(cx - h, y - 4);
 					g.quadraticCurveTo(cx, y + 16, cx + h, y - 10);
 					g.lineWidth = lw + 4;
-					g.strokeStyle = OUT$14;
+					g.strokeStyle = OUT$13;
 					g.stroke();
 					g.lineWidth = lw;
 					g.strokeStyle = col;
@@ -97190,7 +97697,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						ink(g, "#e8a84a", 2.5);
 					}
 					g.beginPath();
-					g.ellipse(105, 176, 5, 9, .4, 0, TAU$3);
+					g.ellipse(105, 176, 5, 9, .4, 0, TAU$2);
 					ink(g, "#6fbf3a", 2.5);
 				},
 				() => {
@@ -97245,7 +97752,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						]
 					]) {
 						g.beginPath();
-						g.ellipse(cx + x, y, 4, 9, .5, 0, TAU$3);
+						g.ellipse(cx + x, y, 4, 9, .5, 0, TAU$2);
 						ink(g, c, 2.5);
 					}
 				},
@@ -97297,14 +97804,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						ball(g, cx + x, y, 7, c);
 						if (c === "#ffd23f") {
 							g.beginPath();
-							g.ellipse(cx + x, y, 12, 3, -.3, 0, TAU$3);
+							g.ellipse(cx + x, y, 12, 3, -.3, 0, TAU$2);
 							ink(g, null, 2);
 						}
 					}
 				}
 			][w]();
 			if (w === 0) {
-				star$2(g, cx, 14, 16, "#e8283c");
+				star$1(g, cx, 14, 16, "#e8283c");
 				g.beginPath();
 				g.roundRect(71, -6, 8, 10, 2);
 				ink(g, "#fff", 3);
@@ -97319,7 +97826,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillRect(81, 10, 14, 5);
 			} else if (w === 2) {
 				g.beginPath();
-				g.ellipse(cx, 10, 8, 16, .25, 0, TAU$3);
+				g.ellipse(cx, 10, 8, 16, .25, 0, TAU$2);
 				ink(g, "#3fae4a", 4);
 				g.beginPath();
 				g.moveTo(72, -5);
@@ -97332,9 +97839,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.lineTo(93, -14);
 				ink(g, null, 3);
 			} else {
-				star$2(g, cx, 12, 17, "#ffd23f");
+				star$1(g, cx, 12, 17, "#ffd23f");
 				g.beginPath();
-				g.ellipse(cx, 12, 22, 5, -.3, 0, TAU$3);
+				g.ellipse(cx, 12, 22, 5, -.3, 0, TAU$2);
 				ink(g, null, 2.5);
 			}
 		};
@@ -97359,9 +97866,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	// src/ui/overworld3d/paper.js
-	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$13, TAU: TAU$2, WORLDS: WORLDS$1, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
+	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$12, TAU: TAU$1, WORLDS: WORLDS$1, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
 	var P$1 = MAX$8.progress;
-	var FOV = 1.08;
+	var FOV = 1.22;
 	var BAND = [
 		"#e8343a",
 		"#7436e0",
@@ -97376,7 +97883,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		area: "street",
 		w: -1,
 		yaw: 0,
-		pitch: -.05,
+		pitch: -.1,
+		space: [],
 		me: roomWalker(),
 		born: -9,
 		streetBorn: -9,
@@ -97598,7 +98106,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				x: 0,
 				y: 0
 			} : steerOf(PT.yaw, raw);
-			if (stepRoom(PT.me, dt, dir).out) leave(S);
+			if (stepRoom(PT.me, dt, dir, PT.space).out) leave(S);
 		} else if (!busy && !S.me.auto) {
 			const w = atStreetDoor(S.me, steerOf(PT.yaw, raw), KX$1, BOX.y0);
 			PT.push = w >= 0 ? PT.push + dt : 0;
@@ -97628,7 +98136,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** The first-person camera: just behind your eyes, a little bob as you walk, a dive at the plate or ticket of the shift that starts. */
 	function camera$1(S, t) {
 		const f = heading(PT.yaw), room = inRoom(), me = room ? PT.me : S.me, back = room ? 30 : 84, bob = me.moving && !reduced$4() ? Math.sin(t * 13) * 2.4 : 0;
-		let ex = me.x - f.x * back, ez = me.y - f.y * back, ey = 128 + bob;
+		let ex = me.x - f.x * back, ez = me.y - f.y * back, ey = 168 + bob;
 		if (!room) ez = Math.max(ez, BOX.y0 + 10);
 		const hop = S.hop;
 		if (hop) {
@@ -97716,7 +98224,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.globalAlpha = Math.min(1, k * 1.2);
 		const seed = Math.floor(dz.t * 20);
 		for (let i = 0; i < 54; i++) {
-			const r = (Math.sin(i * 91.7 + seed * 13.1) + 1) / 2, a = i / 54 * TAU$2 + r * .1, r0 = 250 + r * 170, r1 = 1300, wd = 4 + (i * 7 + seed) % 5 * 4;
+			const r = (Math.sin(i * 91.7 + seed * 13.1) + 1) / 2, a = i / 54 * TAU$1 + r * .1, r0 = 250 + r * 170, r1 = 1300, wd = 4 + (i * 7 + seed) % 5 * 4;
 			const cx = Math.cos(a), cy = Math.sin(a);
 			c.beginPath();
 			c.moveTo(p.x + cx * r0, p.y + cy * r0);
@@ -97776,13 +98284,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		g.translate(150, 62);
 		g.rotate(-.08);
-		g.fillStyle = OUT$13;
+		g.fillStyle = OUT$12;
 		g.fillText(s, 7, 8);
 		g.lineWidth = 16;
 		g.strokeStyle = "#fff";
 		g.strokeText(s, 0, 0);
 		g.lineWidth = 7;
-		g.strokeStyle = OUT$13;
+		g.strokeStyle = OUT$12;
 		g.strokeText(s, 0, 0);
 		g.fillStyle = col;
 		g.fillText(s, 0, 0);
@@ -97919,7 +98427,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				if (!casePoke(me)) say$3(me, jokeOf(q.lines, q.n + next(me.id)));
 			}
 		});
-		cut$1(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
+		soft(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
 	}
 	/** Draws kitchen w's dining room. personTex: how the street draws a friend in a crate (shared, so the friends look the same in here). */
 	function drawRoom(S, t, dt, personTex) {
@@ -98041,7 +98549,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				words: q.words,
 				fn: (S2, me) => pokeProp(me, kind, q)
 			});
-			const ct = PT.caught && PT.caught.id === id && !reduced$4() ? PT.caught.t : -1, jump = ct >= 0 ? Math.max(0, Math.sin(Math.min(1, ct / .7) * Math.PI)) * 90 : 0, spin = ct >= 0 && ct < .7 ? ct / .7 * TAU$2 : 0;
+			const ct = PT.caught && PT.caught.id === id && !reduced$4() ? PT.caught.t : -1, jump = ct >= 0 ? Math.max(0, Math.sin(Math.min(1, ct / .7) * Math.PI)) * 90 : 0, spin = ct >= 0 && ct < .7 ? ct / .7 * TAU$1 : 0;
 			if (a > .01) cut$1(cutTex("rp/" + kind, q.w, q.h, q.draw), tg.x, tg.y, q.w * a * (hot ? 1.07 : 1), q.h * a * (hot ? 1.07 : 1), {
 				lift: up + jump,
 				board: true,
@@ -98125,6 +98633,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			y: SEATS.counter[3 - i].y
 		}));
 		for (const o of ppl) shadow(o.g ? o.g.x : o.x, o.g ? o.g.y : o.y, 70);
+		PT.space = ppl.map((o) => o.g ? {
+			x: o.g.x,
+			y: o.g.y
+		} : {
+			x: o.x,
+			y: o.y
+		});
 		for (const o of ppl) {
 			const born2 = grow(born, .5, .2);
 			if (o.g) {
@@ -98147,7 +98662,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						say$3(me, jokeOf(g.lines, g.n + next(me.id)));
 					}
 				});
-				cut$1(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
+				soft(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
 			} else {
 				const q = o.q;
 				if (o.pal) {
@@ -98170,11 +98685,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						if (!casePoke(me)) S2.talk(q);
 					}
 				});
-				cut$1(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
+				soft(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
 				q.roomX = o.x;
 				q.roomY = o.y;
 			}
 		}
+		flush();
 		drawWords(dt);
 	}
 	function pokeProp(tg, kind, q) {
@@ -98338,7 +98854,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = "#a0684a";
 				g.fillRect(50, 90, 10, 60);
 				g.lineWidth = 3;
-				g.strokeStyle = OUT$13;
+				g.strokeStyle = OUT$12;
 				g.strokeRect(50, 90, 10, 60);
 				ticketArt(label$1(p.w, p.s), o)(g);
 			}), p.x, p.y - 30, 72 * k, 98 * k, {
@@ -98378,6 +98894,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		}
 		seen.sort((p, q) => q.d - p.d);
+		lastSeen = seen;
 		for (const s of seen) hit$1("pk_" + s.tg.id, s.x, s.y, s.w, s.h, { fn: () => {
 			skip$1();
 			poke$1(s.tg, S);
@@ -98414,14 +98931,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				const k = reduced$4() ? 1 : 1 + Math.sin(t * 6) * .1;
 				at$7(c, top.x + 30, top.y + 10, 0, k, () => {
 					c.beginPath();
-					c.arc(0, 0, 18, 0, TAU$2);
+					c.arc(0, 0, 18, 0, TAU$1);
 					c.fillStyle = p.badgeCol || C$5.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$13;
+					c.strokeStyle = OUT$12;
 					c.stroke();
 					txt$5(c, p.badge, 0, 1, 24, {
-						fill: OUT$13,
+						fill: OUT$12,
 						lw: 0
 					});
 				});
@@ -98440,7 +98957,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			else if (!room && p.say && (near || p.block)) lines.push([
 				p.say,
 				clamp$3(top.x, 220, 1380),
-				top.y - 6,
+				clamp$3(top.y - 6, 250, 700),
 				20,
 				{ max: 380 }
 			]);
@@ -98460,7 +98977,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				}
 			]);
 		}
-		const n = S.next(), ask = S.crowd.find((q) => q.block);
+		const n = S.next();
+		S.crowd.find((q) => q.block);
 		if (!S.hop) {
 			let a = null;
 			if (room) {
@@ -98468,14 +98986,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					const tk = TICKETS[n.s];
 					a = project(tk.x, tk.y, tk.h + 130);
 				}
-			} else a = ask ? project(ask.x, ask.y, 215) : n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
+			} else a = n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150);
 			if (a && a.w > 4 && a.x > 40 && a.x < 1560) {
 				let ay = clamp$3(a.y, 190, 700), show = true;
 				for (const l of lines) if (overlaps(c, l, a.x, ay)) {
 					if (room) show = false;
 					else ay = Math.max(190, Math.min(ay, l[2] - l[3] - 48));
 				}
-				if (show) helpArrow(c, a.x, ay, t, room ? "NEXT" : !ask && P$1.total() < 45 && n.s < 2 ? "NEXT" : "");
+				if (show) helpArrow(c, a.x, ay, t, room ? "NEXT" : P$1.total() < 45 && n.s < 2 ? "NEXT" : "");
 			}
 		}
 		for (const l of lines) bubble$3(c, l[0], l[1], l[2], l[3], l[4]);
@@ -98508,7 +99026,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 	function prompt(c, S, t, room) {
 		const n = S.next(), p = !room && standing(S.me), ask = S.crowd.find((q) => q.block), y = 734 + (reduced$4() ? 0 : Math.sin(t * 4) * 2);
-		const s = S.me.auto && S.me.auto.why && !room ? "skip" : p ? S.open(p) ? "COOK " + label$1(p.w, p.s) : "LOCKED" : ask ? "SAY HI" : "COOK " + label$1(n.w, n.s);
+		const s = S.me.auto && S.me.auto.why && !room ? "skip" : p ? S.open(p) ? "COOK " + label$1(p.w, p.s) : "LOCKED" : "COOK " + label$1(n.w, n.s);
 		let x = 560;
 		x += K$8.keycap(c, "ENTER", x, y, 38) / 2 + 8;
 		x += txt$5(c, s, x, y, 26, {
@@ -98517,10 +99035,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lw: 7,
 			max: 240
 		}) + 30;
-		if (PT.aim) {
+		if (PT.aim || ask && !room) {
 			const w = K$8.keycap(c, "E", x + 18, y, 38);
 			x += w + 6;
-			x += txt$5(c, "POKE", x + 8, y, 24, {
+			x += txt$5(c, PT.aim && !/^p_/.test(PT.aim.id) ? "POKE" : "SAY HI", x + 8, y, 24, {
 				align: "left",
 				fill: "#fff",
 				lw: 7
@@ -98539,7 +99057,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (aim && !mouseOn) {
 			const k = reduced$4() ? 0 : Math.sin(t * 8) * 4, x0 = aim.x - 10 - k, y0 = aim.y - 10 - k, x1 = aim.x + aim.w + 10 + k, y1 = aim.y + aim.h + 10 + k, L = 26;
 			c.lineWidth = 9;
-			c.strokeStyle = OUT$13;
+			c.strokeStyle = OUT$12;
 			c.lineCap = "round";
 			for (let i = 0; i < 2; i++) {
 				c.beginPath();
@@ -98570,7 +99088,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.lineWidth = 3;
 			c.strokeStyle = "rgba(255,255,255,.8)";
 			c.beginPath();
-			c.arc(800, 450, 16, 0, TAU$2);
+			c.arc(800, 450, 16, 0, TAU$1);
 			c.stroke();
 		}
 		at$7(c, x, y, -.55 + (on && !reduced$4() ? Math.sin(t * 14) * .12 : 0), mouseOn ? 1 : .7, () => fork(c, on));
@@ -98598,7 +99116,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.moveTo(-12, 4);
 			c.quadraticCurveTo(0, 14, 12, 4);
 		};
-		c.strokeStyle = OUT$13;
+		c.strokeStyle = OUT$12;
 		c.lineWidth = 11;
 		shape();
 		c.stroke();
@@ -98608,8 +99126,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.stroke();
 	}
 	var lastTargets = () => targets;
+	/** Where every target was on the screen last frame: { tg, x, y, w, h, d } (d: its depth from the eye). For tools/townspace.mjs. */
+	var lastSeen = [];
+	var lastRects = () => lastSeen;
 	// src/ui/overworld3d/index.js
-	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$12, TAU: TAU$1, WORLDS, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
+	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$11, TAU, WORLDS, txt: txt$4, at: at$6, star, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
 	var P = MAX$7.progress;
 	var off = () => {
 		try {
@@ -98825,7 +99346,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			g.translate(60, 60);
 			if (o.next) {
 				g.beginPath();
-				g.arc(0, 0, 58, 0, TAU$1);
+				g.arc(0, 0, 58, 0, TAU);
 				g.fillStyle = "rgba(255,212,46,.6)";
 				g.fill();
 			}
@@ -98835,43 +99356,44 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = !o.open ? "#8d7b99" : o.on ? C$4.yellow : "#d8434f";
 				g.fill();
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$12;
+				g.strokeStyle = OUT$11;
 				g.stroke();
 				if (o.open) icon$1(g, "skull", 0, -2, 40);
 			} else {
 				g.beginPath();
-				g.arc(0, 0, 42, 0, TAU$1);
+				g.arc(0, 0, 42, 0, TAU);
 				g.fillStyle = !o.open ? "#b9a9c4" : o.on ? C$4.yellow : "#fff";
 				g.fill();
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$12;
+				g.strokeStyle = OUT$11;
 				g.stroke();
 				g.beginPath();
-				g.arc(0, 0, 28, 0, TAU$1);
+				g.arc(0, 0, 28, 0, TAU);
 				g.lineWidth = 2.5;
 				g.strokeStyle = "rgba(43,16,48,.35)";
 				g.stroke();
 				if (o.open) txt$4(g, p.s + 1, 0, 0, 34, {
-					fill: o.on ? OUT$12 : C$4.pink,
+					fill: o.on ? OUT$11 : C$4.pink,
 					lw: 0
 				});
 			}
-			if (o.open) for (let q = 0; q < 3; q++) star$1(g, (q - 1) * 24, 46, 10, q < o.stars ? C$4.yellow : "rgba(43,16,48,.4)", 3);
+			if (o.open) for (let q = 0; q < 3; q++) star(g, (q - 1) * 24, 46, 10, q < o.stars ? C$4.yellow : "rgba(43,16,48,.4)", 3);
 			if (o.crown) icon$1(g, "crown", 34, -36, 30);
 		});
 	}
-	/** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. */
+	/** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. In MAX CHRISTMAS (MAX-164) he wears
+	*  a Santa hat, and the picture is 24 units taller so the hat fits; slot.k is its height over the usual 160, for the quad. */
 	function chefTex(slot, id, dir, walk, t) {
-		const frame = dir + (walk ? Math.floor(walk * 3) % 8 : "still") + id;
+		const xm = on$2(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : "still") + id + (xm ? "x" : "");
 		if (!slot.cv) slot.cv = document.createElement("canvas");
 		if (frame !== slot.frame && t - (slot.t || -1) > .05) {
 			const raw = slot.raw || (slot.raw = document.createElement("canvas"));
 			raw.width = 160 * Q;
-			raw.height = 160 * Q;
+			raw.height = H * Q;
 			const g = raw.getContext("2d");
 			g.setTransform(Q, 0, 0, Q, 0, 0);
-			g.clearRect(0, 0, 160, 160);
-			g.translate(80, 148);
+			g.clearRect(0, 0, 160, H);
+			g.translate(80, H - 12);
 			MAX$7.drawChef(g, id, {
 				t,
 				id,
@@ -98883,11 +99405,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				max: false,
 				sad: false
 			});
+			if (xm) chefHat(g, dir, 0);
 			const cv = dieCut(raw, slot.cv);
 			if (!slot.tex) slot.tex = texture(R.g, cv);
 			else slot.tex.put(cv);
 			slot.frame = frame;
 			slot.t = t;
+			slot.k = H / 160;
 		}
 		return slot.tex;
 	}
@@ -98919,11 +99443,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			crate(g, () => {
 				g.fillStyle = "#2b1030";
 				g.beginPath();
-				g.ellipse(0, -44, 30, 16, 0, 0, TAU$1);
+				g.ellipse(0, -44, 30, 16, 0, 0, TAU);
 				g.fill();
 				for (const x of [-11, 11]) {
 					g.beginPath();
-					g.ellipse(x, -48, 6, 7, 0, 0, TAU$1);
+					g.ellipse(x, -48, 6, 7, 0, 0, TAU);
 					g.fillStyle = "#fff";
 					g.fill();
 				}
@@ -98962,6 +99486,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		];
 	};
 	/** One frame of the 3D picture. fp: first person (PAPER TOWN), else the chase camera behind Max. */
+	var probe = null;
 	function render(c, S, t, dt, fp) {
 		const { gl } = R.g;
 		R.redraws = 1;
@@ -98985,7 +99510,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		gl.uniformMatrix4fv(R.g.U.uVP, false, R.vp);
 		if (room) drawRoom(S, t, dt, personTex);
 		else street(S, t, dt, fp);
-		c.drawImage(R.cv, 0, 0, 1600, 900);
+		if (probe && probe.no3d) {
+			c.fillStyle = "#ff00ff";
+			c.fillRect(0, 0, 1600, 900);
+		} else c.drawImage(R.cv, 0, 0, 1600, 900);
 	}
 	function street(S, t, dt, fp) {
 		const me = S.me, n = S.next(), hot = isHot;
@@ -98998,6 +99526,30 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tex: tex("sky", 512, 256, SKY),
 			lit: 0
 		});
+		const vista = tex("vista", 512, 256, VISTA);
+		for (const [x, z, ry] of [
+			[
+				D.x0 - 1300,
+				0,
+				Math.PI / 2
+			],
+			[
+				D.x1 + 1300,
+				0,
+				-Math.PI / 2
+			],
+			[
+				800,
+				3200,
+				Math.PI
+			]
+		]) {
+			place(x, -500, z, 9e3, 3400, ry, 0, 0, M$4);
+			draw$6(R.g, R.quad, M$4, {
+				tex: vista,
+				lit: 0
+			});
+		}
 		draw$6(R.g, R.town, IDENT$1, { lit: 1 });
 		for (let w = 0; w < 5; w++) {
 			const open = P.unlocked(w, 0), a = fp ? unfold(PT.streetBorn, Math.abs(KX[w] - me.x) / 2600) : 1;
@@ -99024,7 +99576,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				g.fillStyle = col;
 				g.fillRect(0, 0, 32, 84);
 				g.lineWidth = 5;
-				g.strokeStyle = OUT$12;
+				g.strokeStyle = OUT$11;
 				g.strokeRect(2.5, 2.5, 27, 79);
 				g.fillStyle = "#bdf0ff";
 				g.fillRect(8, 10, 16, 26);
@@ -99091,7 +99643,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			if (o.buddy) {
 				const b = S.buddy;
-				cut$1(chefTex(R.buddy, chefId(1), b.dir === "up" || b.dir === "down" ? "down" : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128, {
+				cut$1(chefTex(R.buddy, chefId(1), b.dir === "up" || b.dir === "down" ? "down" : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128, 128 * (R.buddy.k || 1), {
 					sx: .85,
 					board: true
 				});
@@ -99103,12 +99655,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 			const p = o.p, bob = reduced$3() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3), talk = p.said != null && p.said < 1.4 && !reduced$3() ? Math.sin(t * 18) * .04 : 0;
 			const sp = spinOf(p, t), flip = p.stroller ? p.dir < 0 ? -1 : 1 : 1, k = fp && hot("p_" + p.id) ? 1.06 : 1;
-			cut$1(personTex(p), p.x, p.y, (p.stroller ? 150 : 170) * k, (p.stroller ? 156 : 177) * k, {
+			soft(personTex(p), p.x, p.y, (p.stroller ? 150 : 170) * k, (p.stroller ? 156 : 177) * k, {
 				lift: bob,
 				sx: flip * sp * (1 + talk),
 				board: true
 			});
 		}
+		flush();
 		street$1(t, fp ? R.eye[0] + R.view.f[0] * 450 : me.x, fp ? R.eye[2] + R.view.f[2] * 450 : me.y, PT.lite);
 		if (fp) drawWords(dt);
 	}
@@ -99157,7 +99710,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		s.said = p.said;
 		const k = (t - s.t) / .45;
-		return k >= 1 || reduced$3() ? 1 : Math.cos(k * TAU$1);
+		return k >= 1 || reduced$3() ? 1 : Math.cos(k * TAU);
 	}
 	var chefId = (i) => MAX$7.chefPick ? MAX$7.chefPick.ids()[i] : i;
 	/** Max: a cardboard standee that spins when he turns round, leans when he runs and jumps into a door. */
@@ -99170,7 +99723,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		s.spin = Math.max(0, s.spin - dt / .22);
 		const hop = S.hop, k = hop ? clamp$2(hop.t / .3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 : 0, sq = hop ? 1 - k * .6 : 1;
 		const spin = reduced$3() ? 1 : Math.cos(s.spin * Math.PI);
-		cut$1(chefTex(s, chefId(0), me.dir === "up" ? "up" : me.dir === "down" ? "down" : "right", me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t), me.x, me.y, 128, 128, {
+		cut$1(chefTex(s, chefId(0), me.dir === "up" ? "up" : me.dir === "down" ? "down" : "right", me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t), me.x, me.y, 128, 128 * (s.k || 1), {
 			board: true,
 			lift: jump,
 			sx: s.face * Math.abs(spin) * sq * (me.dir === "up" || me.dir === "down" ? s.face : 1),
@@ -99208,14 +99761,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				const k = reduced$3() ? 1 : 1 + Math.sin(t * 6) * .1;
 				at$6(c, top.x + 30, top.y + 10, 0, k, () => {
 					c.beginPath();
-					c.arc(0, 0, 18, 0, TAU$1);
+					c.arc(0, 0, 18, 0, TAU);
 					c.fillStyle = p.badgeCol || C$4.yellow;
 					c.fill();
 					c.lineWidth = 4;
-					c.strokeStyle = OUT$12;
+					c.strokeStyle = OUT$11;
 					c.stroke();
 					txt$4(c, p.badge, 0, 1, 24, {
-						fill: OUT$12,
+						fill: OUT$11,
 						lw: 0
 					});
 				});
@@ -99282,7 +99835,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fillStyle = "#fff";
 			c.fill();
 			c.lineWidth = 5;
-			c.strokeStyle = OUT$12;
+			c.strokeStyle = OUT$11;
 			c.stroke();
 			K$7.rr(c, -235, -h / 2, w, h, 26, "#fff", 5);
 			c.beginPath();
@@ -99293,7 +99846,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			K$7.para(c, FOLDED, 0, -h / 2 + 15 + size * .6, size, 430, {
 				middle: false,
 				align: "center",
-				fill: OUT$12
+				fill: OUT$11
 			});
 		});
 		c.restore();
@@ -99472,6 +100025,22 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			get hud() {
 				return PT.hudA;
 			},
+			get probe() {
+				return probe;
+			},
+			set probe(v) {
+				probe = v;
+			},
+			rects: () => lastRects().map((q) => ({
+				id: q.tg.id,
+				x: q.x,
+				y: q.y,
+				w: q.w,
+				h: q.h,
+				d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y),
+				standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)),
+				alpha: presence(q.tg.x, q.tg.y)
+			})),
 			face(y) {
 				PT.yaw = y;
 			},
@@ -102316,22 +102885,23 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			};
 		};
 		function goalStrip(c) {
-			const g = goal(), z = 30, w = Math.min(980, measure(c, g.text, "bold 30px " + BODY) + 290), x = 800 - w / 2, y = 112, s = hit("story", x, y, w, 46, { fn: () => K.push("story") }), lit = K.focus() === "story";
-			at(c, 800, 135, 0, 1 + s.f * .02, () => {
-				c.translate(-800, -135);
-				rr(c, x + 3, 117, w, 46, 22, "rgba(30,8,36,.45)");
-				rr(c, x, y, w, 46, 22, lit ? C.yellow : C.cream, 6);
-				txt(c, "GOAL", x + 56, 136, 25, {
+			const g = goal(), k = MAX.overworld && MAX.overworld.slim ? .72 : 1, z = 30 * k, w = Math.min(980 * k, measure(c, g.text, "bold " + z + "px " + BODY) + 290 * k), x = 800 - w / 2, y = k < 1 ? 62 : 112, h = 46 * k;
+			const s = hit("story", x, y, w, h, { fn: () => K.push("story") }), lit = K.focus() === "story";
+			at(c, 800, y + h / 2, 0, 1 + s.f * .02, () => {
+				c.translate(-800, -y - h / 2);
+				rr(c, x + 3, y + 5 * k, w, h, 22 * k, "rgba(30,8,36,.45)");
+				rr(c, x, y, w, h, 22 * k, lit ? C.yellow : C.cream, 6 * k);
+				txt(c, "GOAL", x + 56 * k, y + h / 2 + 1, 25 * k, {
 					fill: C.yellow,
-					max: 80
+					max: 80 * k
 				});
-				txt(c, g.text, x + 104, 136, z, {
+				txt(c, g.text, x + 104 * k, y + h / 2 + 1, z, {
 					body: true,
 					align: "left",
-					max: w - 262
+					max: w - 262 * k
 				});
-				rr(c, x + w - 146, 117, 140, 36, 17, C.purple, 3.5);
-				txt(c, "STORY", x + w - 76, 136, 24, { max: 110 });
+				rr(c, x + w - 146 * k, y + 5 * k, 140 * k, 36 * k, 17 * k, C.purple, 3.5 * k);
+				txt(c, "STORY", x + w - 76 * k, y + h / 2 + 1, 24 * k, { max: 110 * k });
 			});
 		}
 		on("map", goalStrip);
@@ -105383,7 +105953,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (say) pill(c, say, 866, p);
 	}
 	// src/ui/encora/kitchen.js
-	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$6 = ui$6.kit, { OUT: OUT$11, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
+	var MAX$6 = window.MAX, ui$6 = MAX$6.ui, K$6 = ui$6.kit, { OUT: OUT$10, C: C$3, BODY, clamp, backOut: backOut$3, reduced: reduced$2, txt: txt$3, wrap, measure, rr: rr$1, at: at$4, icon } = K$6;
 	/** Her card, in 1600x900 units. The combo badge ends at y 450; the pause button starts at y 846. */
 	var CARD = {
 		x: 1446,
@@ -105573,11 +106143,11 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fillStyle = on ? p.hairM : "rgba(255,243,226,.45)";
 			c.fill();
 			c.lineWidth = 2.5;
-			c.strokeStyle = OUT$11;
+			c.strokeStyle = OUT$10;
 			c.stroke();
 		}
 		c.lineWidth = 6;
-		c.strokeStyle = OUT$11;
+		c.strokeStyle = OUT$10;
 		clip();
 		c.stroke();
 		c.lineWidth = 3;
@@ -105608,7 +106178,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 8;
-			c.strokeStyle = OUT$11;
+			c.strokeStyle = OUT$10;
 			c.stroke();
 			rr$1(c, CARD.x + 7, y, room, bh, 16, fill, 5);
 			tail();
@@ -105616,7 +106186,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			c.fill();
 			ln.forEach((s, i) => txt$3(c, s, x, y + bh / 2 + (i - (ln.length - 1) / 2) * z * 1.12 + 1, z, {
 				body: true,
-				fill: say$1.whisper ? "#8a1452" : OUT$11,
+				fill: say$1.whisper ? "#8a1452" : OUT$10,
 				lw: 0
 			}));
 		});
@@ -106346,7 +106916,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		S.on("map", (c) => {
 			const q = ui.data.sel || P.next(), slim = MAX.overworld && MAX.overworld.slim;
-			counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? .73 : 1);
+			counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? .56 : 1);
 		});
 		S.on("endless", (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
 		if (MAX.overworld) MAX.overworld.people.push(() => {
@@ -107432,7 +108002,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		};
 	})();
 	// src/ui/dare.js
-	var MAX$5 = window.MAX, { ui: ui$5, vn: vn$3, story: story$3 } = MAX$5, K$5 = ui$5.kit, { C: C$2, OUT: OUT$10, SCREENS: SCREENS$3, BACK: BACK$2, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
+	var MAX$5 = window.MAX, { ui: ui$5, vn: vn$3, story: story$3 } = MAX$5, K$5 = ui$5.kit, { C: C$2, OUT: OUT$9, SCREENS: SCREENS$3, BACK: BACK$1, at: at$3, backOut: backOut$2, button: button$1, cached, panel: panel$1, para: para$1, rays: rays$1, reduced: reduced$1, txt: txt$2 } = K$5;
 	/** Opens the duel under the wipe, and calls back(result) under the same wipe when it closes. result is null when the player left early. */
 	function launch(o, back) {
 		K$5.go(null, null, () => {
@@ -107456,7 +108026,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var open$3 = () => launch({}, () => ui$5.show("title", { from: "oms" }));
 	SCREENS$3.duel = (c) => {
-		c.fillStyle = OUT$10;
+		c.fillStyle = OUT$9;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** Her face in a round frame, for the button on the title. Drawn once per mood. */
@@ -107520,7 +108090,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$10;
+			c.strokeStyle = OUT$9;
 			c.stroke();
 			panel$1(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -107552,14 +108122,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 		txt$2(c, "Just for fun. You can duel her any time from the title screen.", 430, 820, 24, { max: 720 });
 	};
-	BACK$2.dare = toMap$1;
+	BACK$1.dare = toMap$1;
 	MAX$5.duel = {
 		open: open$3,
 		face,
 		due: due$3
 	};
 	// src/ui/minis.js
-	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { C: C$1, OUT: OUT$9, SCREENS: SCREENS$2, BACK: BACK$1, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
+	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { C: C$1, OUT: OUT$8, SCREENS: SCREENS$2, BACK, at: at$2, backOut: backOut$1, button, panel, para, rays, txt: txt$1 } = K$4;
 	var MINIS = {
 		doris: {
 			mode: "dorisDelivery",
@@ -107662,7 +108232,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS$2.minigame = (c) => {
-		c.fillStyle = OUT$9;
+		c.fillStyle = OUT$8;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	var toMap = () => K$4.go("map");
@@ -107695,7 +108265,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			tail();
 			c.lineJoin = "round";
 			c.lineWidth = 14;
-			c.strokeStyle = OUT$9;
+			c.strokeStyle = OUT$8;
 			c.stroke();
 			panel(c, -350, -140, 700, 280, "#fff", { r: 34 });
 			tail();
@@ -107734,7 +108304,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 		txt$1(c, "Just for fun. Skipping costs nothing.", 450, 818, 24, { max: 720 });
 	};
-	BACK$1.mini = toMap;
+	BACK.mini = toMap;
 	MAX$4.minis = {
 		MINIS,
 		open: open$2,
@@ -107785,7 +108355,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		MAX.visitors = { SAFFRON };
 	})();
 	// src/ui/showdown.js
-	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$1, story: story$1 } = MAX$3, K$3 = ui$3.kit, { OUT: OUT$8, SCREENS: SCREENS$1 } = K$3;
+	var MAX$3 = window.MAX, { ui: ui$3, vn: vn$1, story: story$1 } = MAX$3, K$3 = ui$3.kit, { OUT: OUT$7, SCREENS: SCREENS$1 } = K$3;
 	var BOSS = [
 		"brenda",
 		"dj",
@@ -107811,7 +108381,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS$1.showdown = (c) => {
-		c.fillStyle = OUT$8;
+		c.fillStyle = OUT$7;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	/** The finishing move, then on with the story. */
@@ -107875,7 +108445,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		BOSS
 	};
 	// src/ui/concert.js
-	var MAX$2 = window.MAX, { ui: ui$2, vn, story } = MAX$2, K$2 = ui$2.kit, { OUT: OUT$7, SCREENS } = K$2, G = MAX$2.PANTHEON;
+	var MAX$2 = window.MAX, { ui: ui$2, vn, story } = MAX$2, K$2 = ui$2.kit, { OUT: OUT$6, SCREENS } = K$2, G = MAX$2.PANTHEON;
 	var LOOKS = {
 		encora: "stage",
 		midnight: "stage",
@@ -107943,7 +108513,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		});
 	}
 	SCREENS.concert = (c) => {
-		c.fillStyle = OUT$7;
+		c.fillStyle = OUT$6;
 		c.fillRect(0, 0, 1600, 900);
 	};
 	story.on("map", () => {
@@ -108027,97 +108597,6 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return o;
 	}
 	var sceneLines = () => SCENE.lines.map(line);
-	// src/ui/xmas/snow.js
-	var W$2 = 1600;
-	var H$2 = 900;
-	var OUT$6 = "#2b1030";
-	var TAU = Math.PI * 2;
-	var hash$1 = (i, k) => {
-		const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-		return x - Math.floor(x);
-	};
-	var BACK = 110;
-	var FRONT = 12;
-	function flakeAt(i, k, t, speed) {
-		const x0 = hash$1(i, k) * (W$2 + 200) - 100, y0 = hash$1(i, k + 1) * (H$2 + 80), v = speed * (.7 + hash$1(i, k + 2) * .6), ph = hash$1(i, k + 3) * TAU;
-		const y = (y0 + t * v) % (H$2 + 80) - 40;
-		return [((x0 + Math.sin(t * (.6 + hash$1(i, k + 4)) + ph) * 26 + t * 9 * (k === 7 ? 1.4 : 1)) % (W$2 + 200) + W$2 + 200) % (W$2 + 200) - 100, y];
-	}
-	/** Small soft flakes. a: strength 0..1. */
-	function back(c, t, a = 1) {
-		c.save();
-		c.globalAlpha = .78 * a;
-		c.fillStyle = "#fff";
-		for (let i = 0; i < BACK; i++) {
-			const [x, y] = flakeAt(i, 1, t, 46), r = 2.5 + hash$1(i, 6) * 4.5;
-			c.beginPath();
-			c.arc(x, y, r, 0, TAU);
-			c.fill();
-		}
-		c.restore();
-	}
-	/** A six-armed sticker flake. */
-	function star(c, x, y, r, rot) {
-		c.save();
-		c.translate(x, y);
-		c.rotate(rot);
-		c.lineCap = "round";
-		for (const [w, col] of [[r * .5, OUT$6], [r * .26, "#fff"]]) {
-			c.strokeStyle = col;
-			c.lineWidth = w;
-			c.beginPath();
-			for (let k = 0; k < 6; k++) {
-				const a = k / 6 * TAU, ex = Math.cos(a) * r, ey = Math.sin(a) * r;
-				c.moveTo(0, 0);
-				c.lineTo(ex, ey);
-				const bx = Math.cos(a) * r * .55, by = Math.sin(a) * r * .55;
-				for (const s of [-1, 1]) {
-					const b = a + s * .7;
-					c.moveTo(bx, by);
-					c.lineTo(bx + Math.cos(b) * r * .34, by + Math.sin(b) * r * .34);
-				}
-			}
-			c.stroke();
-		}
-		c.restore();
-	}
-	/** A few big flakes in front, slow, so the menu stays readable. */
-	function front(c, t, a = 1) {
-		c.save();
-		c.globalAlpha = .92 * a;
-		for (let i = 0; i < FRONT; i++) {
-			const [x, y] = flakeAt(i, 7, t, 34);
-			star(c, x, y, 13 + hash$1(i, 8) * 9, t * (hash$1(i, 9) - .5) * 1.6 + i);
-		}
-		c.restore();
-	}
-	/** A snowdrift along the bottom of the screen, from x0 to x1, top at about y (lumpy). */
-	function bank(c, x0 = 0, x1 = W$2, y = 862) {
-		const lump = (x) => y - 16 * Math.sin(x * .013 + 1) - 10 * Math.sin(x * .031 + 2) - 6 * Math.sin(x * .071);
-		const path = () => {
-			c.beginPath();
-			c.moveTo(x0 - 20, H$2 + 20);
-			for (let x = x0 - 20; x <= x1 + 20; x += 20) c.lineTo(x, lump(x));
-			c.lineTo(x1 + 20, H$2 + 20);
-			c.closePath();
-		};
-		c.save();
-		c.lineJoin = "round";
-		path();
-		c.lineWidth = 12;
-		c.strokeStyle = OUT$6;
-		c.stroke();
-		c.fillStyle = "#f4f8ff";
-		c.fill();
-		c.clip();
-		c.fillStyle = "#d6e2f5";
-		for (let x = x0; x <= x1; x += 140) {
-			c.beginPath();
-			c.ellipse(x + 60, lump(x) + 40, 80, 14, 0, 0, TAU);
-			c.fill();
-		}
-		c.restore();
-	}
 	// src/ui/xmas/index.js
 	var MAX$1 = window.MAX, ui$1 = MAX$1.ui, K$1 = ui$1.kit, { OUT: OUT$5, C, at: at$1, txt, reduced } = K$1, art = MAX$1.art;
 	var SEEN = "max-cooking-xmas";
@@ -110513,7 +110992,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		c.fillStyle = p.bg2;
 		c.beginPath();
 		for (let i = 0; i < n; i++) {
-			const a = i / n * TAU$11 + t, b = a + TAU$11 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
+			const a = i / n * TAU$12 + t, b = a + TAU$12 / n * (.5 + pulse), q = (u, v) => [cx + cos$4(u) * r * v, cy + sin$4(u) * r * v];
 			c.moveTo(cx, cy);
 			c.quadraticCurveTo(...q(a - tw, .5), ...q(a, 1));
 			c.lineTo(...q(b, 1));
@@ -110535,7 +111014,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const arc = (a, b, col) => {
 			const P = [], Q = [];
 			for (let i = 0; i <= 10; i++) {
-				const u = lerp$2(a, b, i / 10) * TAU$11;
+				const u = lerp$2(a, b, i / 10) * TAU$12;
 				P.push([sin$4(u) * (R - 16), -cos$4(u) * (R - 16)]);
 				Q.unshift([sin$4(u) * (R - 48), -cos$4(u) * (R - 48)]);
 			}
@@ -110547,7 +111026,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		dot$1(0, 0, R - 50, R - 50, hot ? "#ffd9b0" : p.bg, 4);
 		gather(p.ink, 0, () => {
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$11, u = sin$4(a), w = -cos$4(a);
+				const a = i / 12 * TAU$12, u = sin$4(a), w = -cos$4(a);
 				for (const k of [-5, 5]) tube([[
 					u * (R - 43) + w * k,
 					w * (R - 43) - u * k,
@@ -110559,7 +111038,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				]], 0, 0, 1);
 			}
 		});
-		const A = clamp$10(h, 0, 1.02) * TAU$11 + (hot ? sin$4(g.t * 60) * .012 : 0);
+		const A = clamp$10(h, 0, 1.02) * TAU$12 + (hot ? sin$4(g.t * 60) * .012 : 0);
 		for (const [d, w, col] of [[
 			-.075,
 			15,
@@ -110664,7 +111143,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!g.burnt) {
 			const P = [];
 			for (let i = 0; i < 11; i++) {
-				const a = i / 11 * TAU$11;
+				const a = i / 11 * TAU$12;
 				P.push([x + cos$4(a) * 168 * wb(i) * (1 - sq * .4), ey + sin$4(a) * 36 * wb(i + 3) * (1 + sq)]);
 			}
 			loop(P, h > .75 ? "#ffe9bd" : "#fffaf0", 5);
@@ -110836,7 +111315,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (g.specs > 0) for (const i of [0, 1]) {
 			const q = g.spot("eyes", i), u = 2.1 - g.specs, k = 1 + .5 * Math.exp(-u * 7) * cos$4(u * 30), d = min$4(40, u * 13), P = [];
 			for (let j = 0; j < 12; j++) {
-				const a = j / 12 * TAU$11;
+				const a = j / 12 * TAU$12;
 				P.push([q.x + cos$4(a) * 60 * k * (1 + .12 * sin$4(j * 4 + i)), q.y + sin$4(a) * 50 * k * (1 + .14 * sin$4(j * 3 + i)) + (sin$4(a) > .8 ? d : 0)]);
 			}
 			loop(P, "#fffaf0", 5.5);
@@ -110853,7 +111332,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		for (const s of g.splat) {
 			const k = clamp$10(s.age * 9), P = [];
 			for (let i = 0; i < 12; i++) {
-				const a = i / 12 * TAU$11, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
+				const a = i / 12 * TAU$12, r = s.r * k * (i % 2 ? .62 : 1 + .3 * sin$4(i * 5 + s.s));
 				P.push([s.x + cos$4(a) * r, s.y + sin$4(a) * r + (cos$4(a - 1.57) > .8 ? s.age * 50 : 0)]);
 			}
 			fade(clamp$10(4 - s.age), () => {

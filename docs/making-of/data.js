@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "706",
+   "value": "722",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "693",
+   "value": "704",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "153",
+   "value": "157",
    "label": "issues closed",
-   "small": "19 still open"
+   "small": "15 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2614,
+   "cook": 2657,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 191,
+    "commits": 193,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 205,
-    "commits": 19,
-    "last": "Release: walk-ins, happenings, upgrade quips and trophies (MAX-029)",
+    "mins": 248,
+    "commits": 33,
+    "last": "Release: touch play (MAX-076, MAX-166)",
     "napAfter": null
    }
   ]

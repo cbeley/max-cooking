@@ -25,7 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
-- 2026-12-25: Integrator kept merging past AMBER (the manager's call): MAX-159/161/162 figures stack released. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Next: max-167-open-town d132f9c, then max-xmas-2d ff83d37 (client P0; then town3d --xmas 0 and 1), then item 8 and 5c-5f.
+- 2026-12-25: Integrator stopped at RED. Released since AMBER: MAX-159/161/162 figures stack, MAX-135 media, MAX-029 trophies (save v6), MAX-076/166 touch, MAX-167/168 open town with MAX-164/163 Christmas street. Earlier: stopped at AMBER after MAX-059, MAX-115 (+ MAX-101/147 closed, MAX-165 invalid) and MAX-075. Integrator stopped at RED after MAX-167/168/164/163 (open PAPER TOWN, 2D Christmas street). Next in the queue: item 8 (mx103-102-perf), then 5c max-160-098, 5d mx-playtest, 5e max-156-080, 5f max-170-new-player.
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
