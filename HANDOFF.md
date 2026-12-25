@@ -35,8 +35,9 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   5b. DONE: MAX-135 media refresh shipped.
   5c. DONE: MAX-160 + MAX-098 reachable counters and boss balance shipped.
   5d. DONE: MAX-169 continue pill shipped.
-  5e. max-156-080 bd77a22 (bot brakes on slippery floors; after max-160-098, then re-run golden)
+  5e. DONE: MAX-156 + MAX-080 bot brakes on slippery floors, MAX.bossFit shipped.
   5g. newyear-max-countdown 72c11a6 (MAX-174 MAX NEW YEAR; must be live before Dec 31; check ?newyear=1 and ?xmas=1 on the title)
+  5h. story-branches-wave2 248fe2f (MAX-175, after MAX-174); MAX-173 TASTE TRIAL waits for its fix note
   5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
   7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).

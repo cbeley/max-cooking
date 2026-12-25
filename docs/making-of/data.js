@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "737",
+   "value": "745",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "708",
+   "value": "712",
    "label": "story points done",
-   "small": "of 784 on the board"
+   "small": "of 789 on the board"
   },
   {
-   "value": "160",
+   "value": "162",
    "label": "issues closed",
-   "small": "16 still open"
+   "small": "15 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2813,
+   "cook": 2853,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 197,
+    "commits": 200,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 404,
-    "commits": 44,
-    "last": "Release: reachable counters and boss balance (MAX-160, MAX-098)",
+    "mins": 444,
+    "commits": 49,
+    "last": "Release: the continue line on a dark pill (MAX-169)",
     "napAfter": null
    }
   ]

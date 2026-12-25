@@ -386,21 +386,21 @@
   function updateHook(dt) {
     for (const q of stamps) {
       const t = tickets.get(q.uid); if (q.done || !t || t.x == null || t.y < -30) continue; // wait until the ticket has dropped in
-      const was = q.t; q.t += dt; if (was < STAMP_HIT && q.t >= STAMP_HIT && !q.hit) { q.hit = true; if (q.big) { sfx('stamp'); const p = stampAt(t); MAX.fx.burst('stars', p.x, p.y, { n: 12 }); MAX.fx.shake(0.18); } }
+      const was = q.t; q.t += dt; if (was < STAMP_HIT && q.t >= STAMP_HIT && !q.hit) { q.hit = true; if (q.big) { sfx('stamp'); const p = stampAt(t); MAX.fx.burst('stars', p.x, p.y + 22, { n: 12 }); MAX.fx.shake(0.18); } }
       if (q.t > stampLife(q)) q.done = true;
     }
     if (stamps.length > 12) stamps = stamps.filter((q) => !q.done || q.big);
     shown.goalPop = Math.max(0, (shown.goalPop || 0) - dt * 3);
     if (goal && ui.countdown <= 0 && !endT) { const was = goal.t; goal.t += dt; if (was < GOAL_FLY + 0.55 && goal.t >= GOAL_FLY + 0.55) { shown.goalPop = 1; sfx('ui_ok'); } if (goal.t > GOAL_FLY + 0.6) goal = null; }
   }
-  const stampAt = (t) => { const r = recipe(t.u.recipe), w = (r ? ticketW(r) : 190) * (t.sc || 1); return { x: t.x + w * 0.5, y: t.y + 6 + ticketH * (t.sc || 1) + 12 }; }; // hangs under the ticket: its recipe and steps stay readable
+  const stampAt = (t) => { const r = recipe(t.u.recipe), w = (r ? ticketW(r) : 190) * (t.sc || 1); return { x: t.x + w * 0.5, y: t.y + (6 + ticketH + 10) * (t.sc || 1) }; }; // its top edge, under the ticket and its patience badge: the recipe, the bar and the seat number stay readable (MAX-170)
   function squash(uid) { const q = stamps.find((s) => s.uid === uid && !s.done); if (!q || reduced() || q.t < STAMP_HIT) return 0; const k = (q.t - STAMP_HIT) / 0.3; return k > 1 ? 0 : Math.sin(k * Math.PI * 2) * (1 - k) * (q.big ? 0.07 : 0.04); }
   function drawStamps(c) {
     for (const q of stamps) {
       const t = tickets.get(q.uid); if (q.done || !t || t.x == null || q.t <= 0) continue; const p = stampAt(t), life = stampLife(q);
       const k = q.t < STAMP_HIT ? 2.6 - 1.6 * (q.t / STAMP_HIT) : 1 + (reduced() ? 0 : 0.12 * Math.max(0, 1 - (q.t - STAMP_HIT) / 0.25)), a = q.t < STAMP_HIT ? q.t / STAMP_HIT : clamp((life - q.t) / 0.25, 0, 1);
       const s = q.big ? 'FIRST ORDER!' : 'NEW ORDER!', size = q.big ? 26 : 19, bw = Math.min(q.big ? 270 : 200, measure(c, s, '900 ' + size + 'px ' + LOUD) + 30), bh = size + 18;
-      c.globalAlpha = a; at(c, p.x, p.y, -0.06, k * (t.sc || 1), () => { rr(c, -bw / 2 + 3, -bh / 2 + 4, bw, bh, 10, 'rgba(30,8,36,.45)'); rr(c, -bw / 2, -bh / 2, bw, bh, 10, C.red, 5, '#fff'); txt(c, s, 0, 1, size, { max: bw - 20, lw: Math.round(size * 0.22) }); }); c.globalAlpha = 1;
+      c.globalAlpha = a; at(c, p.x, p.y, -0.03, k * (t.sc || 1), () => { rr(c, -bw / 2 + 3, 4, bw, bh, 10, 'rgba(30,8,36,.45)'); rr(c, -bw / 2, 0, bw, bh, 10, C.red, 5, '#fff'); txt(c, s, 0, bh / 2 + 1, size, { max: bw - 20, lw: Math.round(size * 0.22) }); }); c.globalAlpha = 1; // the slam grows down from its top edge, never up over the ticket
     }
   }
   const GOAL_FLY = 3.2, BARE = new Set(['counter', 'extinguisher', 'belt']);
@@ -695,16 +695,16 @@
     button(c, 'back', 'BACK', 160, 846, 200, 64, C.pink, { fn: pop });
   };
   SCREENS.draft = (c) => {
-    const d = ui.data; rays(c, '#4a1c8c', '#5c28a6', 800, 480); heading(c, 'PICK AN UPGRADE'); const own = MAX.save.get('run').upgrades; if (!d.cards) { d.cards = MAX.draftUpgrades(own, 3); d.n = 0; }
+    const d = ui.data; rays(c, '#4a1c8c', '#5c28a6', 800, 480); heading(c, 'PICK AN UPGRADE', 'Pick one. It helps in every shift from now on.'); const own = MAX.save.get('run').upgrades; if (!d.cards) { d.cards = MAX.draftUpgrades(own, 3); d.n = 0; }
     d.cards.forEach((u, i) => {
       const x = 800 + (i - 1) * 440, id = 'card' + i, t = ui.age - 0.15 - i * 0.16, flip = clamp(t / 0.45, 0, 1), face = flip > 0.5, s = hit(id, x - 190, 168, 380, 530, { first: i === 1, disabled: flip < 1 || d.picked != null, fn: () => { d.picked = i; d.at = ui.age; MAX.progress.addUpgrade(u.id); MAX.fx.burst('confetti', x, 420, { n: 70, power: 1.4 }); MAX.fx.burst('stars', x, 420, { n: 30, power: 1.5 }); sfx('stamp'); } });
       if (t > 0 && d.n === i) { d.n++; sfx('card'); } let sc = 1 + s.f * 0.05, dy = (1 - easeOut(t / 0.35)) * 700; if (d.picked != null) { const q = (ui.age - d.at) * 2.2; if (d.picked === i) sc += 0.12 * backOut(q * 2); else dy += q * q * 900; }
       c.save(); c.translate(x, 433 + dy + (reduced() ? 0 : Math.sin(ui.t * 2 + i) * 5)); c.rotate((i - 1) * 0.03); c.scale(Math.max(0.02, Math.abs(Math.cos(flip * Math.PI))) * sc, sc);
       const col = RARITY[u.rarity]; panel(c, -190, -265, 380, 530, face ? C.cream : C.pink, { r: 32, drop: 16 });
-      if (!face) txt(c, 'MAX', 0, 0, 110, { fill: C.yellow }); else { c.beginPath(); c.roundRect(-182, -257, 364, 210, [24, 24, 0, 0]); c.fillStyle = col; c.fill(); c.save(); c.translate(0, -152); c.rotate(reduced() ? 0 : ui.t * 0.4); MAX.fx.starPath(c, 92, 12, 0.8); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(); c.restore(); icon(c, u.icon, 0, -152, 124); txt(c, u.rarity.toUpperCase(), 0, -54, 24, { fill: C.yellow }); txt(c, u.name, 0, 4, 38, { max: 344 }); const quip = MAX.QUIPS && MAX.QUIPS[u.id]; if (quip) { para(c, u.desc, 0, 78, 23, 330, { middle: true, lines: 3 }); para(c, quip, 0, 140, 19, 320, { middle: true, lines: 2, fill: C.pink }); } else para(c, u.desc, 0, 90, 25, 330, { middle: true, lines: 5 }); /* MAX-029: the joke under the rules (src/content/flavor.js) */ const n = MAX.countUpgrade(own, u.id) - (d.picked === i ? 1 : 0); txt(c, n > 0 ? 'STACKS! You have ' + n : u.tag.toUpperCase() + ' BUILD', 0, 176, 21, { max: 330, fill: n > 0 ? C.lime : '#fff' }); if (!d.picked && d.picked !== 0) keycap(c, String(i + 1), 0, 219, 40, { fill: C.yellow }); }
+      if (!face) txt(c, 'MAX', 0, 0, 110, { fill: C.yellow }); else { c.beginPath(); c.roundRect(-182, -257, 364, 210, [24, 24, 0, 0]); c.fillStyle = col; c.fill(); c.save(); c.translate(0, -152); c.rotate(reduced() ? 0 : ui.t * 0.4); MAX.fx.starPath(c, 92, 12, 0.8); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(); c.restore(); icon(c, u.icon, 0, -152, 124); txt(c, u.rarity.toUpperCase(), 0, -54, 24, { fill: C.yellow }); txt(c, u.name, 0, 4, 38, { max: 344 }); const quip = MAX.QUIPS && MAX.QUIPS[u.id]; if (quip) { para(c, u.desc, 0, 78, 23, 330, { middle: true, lines: 3 }); para(c, quip, 0, 140, 19, 320, { middle: true, lines: 2, fill: C.pink }); } else para(c, u.desc, 0, 90, 25, 330, { middle: true, lines: 5 }); /* MAX-029: the joke under the rules (src/content/flavor.js) */ const n = MAX.countUpgrade(own, u.id) - (d.picked === i ? 1 : 0); txt(c, n > 0 ? 'STACKS! You have ' + n : ((MAX.UPGRADE_TAGS && MAX.UPGRADE_TAGS[u.tag]) || u.tag).toUpperCase(), 0, 176, 21, { max: 330, fill: n > 0 ? C.lime : '#fff' }); if (!d.picked && d.picked !== 0) keycap(c, String(i + 1), 0, 219, 40, { fill: C.yellow }); }
       c.restore();
     });
-    const ids = [...new Set(own)]; if (ids.length) { txt(c, 'YOUR BUILD', 800, 760, 24); ids.slice(0, 18).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 800 + (i - (Math.min(18, ids.length) - 1) / 2) * 64, 816, 52)); }
+    const ids = [...new Set(own)]; if (ids.length) { txt(c, 'YOUR UPGRADES', 800, 760, 24); ids.slice(0, 18).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 800 + (i - (Math.min(18, ids.length) - 1) / 2) * 64, 816, 52)); }
     if (d.picked != null && ui.age - d.at > 1 && !wipe && !d.left) { d.left = true; if (d.then) d.then(); else go('map'); } // then the next shift (MAX-120)
   };
   const tallyEnd = () => (ui.data.endless ? 1.6 : ui.data.starsN ? 3.6 : 1.1); // nothing to count up? Straight to the buttons
@@ -750,7 +750,7 @@
     if (diff().id === 'chill' && !g.endless) { const on = MAX.save.get('settings').calm === true, flip = () => { MAX.save.get('settings').calm = !on; MAX.save.commit(); if (MAX.setCalm) MAX.setCalm(!on); }; button(c, 'calm', on ? 'ORDERS WAIT: ON' : 'ORDERS WAIT: OFF', x, 806, 380, 84, on ? '#22b8a0' : C.grey, { rot: 0.01, sub: on ? 'No timers. Speed still tips' : 'CHILL: switch off order timers', adj: flip, fn: flip }); } // MAX-038
     diffButton(c, 1010, 806, 320, 92); button(c, 'arr', arrowsSaved() ? 'ARROWS ON' : 'ARROWS OFF', 1335, 806, 270, 92, arrowsSaved() ? '#4fb52f' : C.grey, { sub: storyMode() ? 'STORY keeps them on' : 'press to switch', adj: () => setArrows(!arrowsSaved()), fn: () => setArrows(!arrowsSaved()) });
     txt(c, same ? 'You are playing ' + diff().name + '. Change it any time.' : harder ? diff().name + ' starts with your next shift' : diff().name + ' starts the moment you resume', 1160, 874, 22, { max: 640, fill: same ? '#fff' : C.yellow });
-    panel(c, 850, 190, 620, 540, C.cream, { r: 30 }); txt(c, 'YOUR BUILD', 1160, 238, 40, { fill: C.yellow }); const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]); if (!ids.length) para(c, 'Nothing yet. Clear a shift to pick your first upgrade.', 1160, 460, 28, 480, { middle: true });
+    panel(c, 850, 190, 620, 540, C.cream, { r: 30 }); txt(c, 'YOUR UPGRADES', 1160, 238, 40, { fill: C.yellow }); const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]); if (!ids.length) para(c, 'Nothing yet. Clear a shift to pick your first upgrade.', 1160, 460, 28, 480, { middle: true });
     const two = ids.length > 7, rh = two ? 62 : 66; ids.slice(0, 14).forEach((id, i) => { const u = MAX.UPGRADES[id], col = two ? (i / 7) | 0 : 0, y = 298 + (i % 7) * rh, px = 876 + col * 295, n = MAX.countUpgrade(g.upgrades, id); icon(c, u.icon, px + 28, y, 46); txt(c, u.name + (n > 1 ? ' x' + n : ''), px + 60, two ? y : y - 13, 24, { body: true, align: 'left', max: two ? 220 : 480 }); if (!two) txt(c, u.desc, px + 60, y + 15, 20, { body: true, align: 'left', max: 490, fill: '#7a6284' }); });
   };
   SCREENS.settings = (c) => {
