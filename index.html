@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T18:52Z ded74c5"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T19:45Z 0bbbcf3"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -88239,6 +88239,17 @@
 		"use strict";
 		const MAX = window.MAX = window.MAX || {};
 		const U = MAX.UPGRADES = {};
+		MAX.UPGRADE_TAGS = {
+			speed: "Faster cooking",
+			perfect: "Perfect dishes",
+			greed: "Go for MAX",
+			combo: "Big combos",
+			max: "More MAX MODE",
+			fire: "Playing with fire",
+			throw: "Throwing",
+			cash: "More points",
+			friend: "A gift from a friend"
+		};
 		const add = (id, name, tag, rarity, max, icon, desc, apply) => {
 			U[id] = {
 				id,
@@ -88294,7 +88305,7 @@
 			p(m, "magnet", 50);
 			x(m, "catchRadius", 1.6);
 		});
-		add("thermo", "Grandma's Thermometer", "perfect", "common", 2, "thermo", "PERFECT window 35% wider.", (m) => x(m, "winPerfect", 1.35));
+		add("thermo", "Grandma's Thermometer", "perfect", "common", 2, "thermo", "Food stays PERFECT 35% longer.", (m) => x(m, "winPerfect", 1.35));
 		add("slowlow", "Low And Slow", "perfect", "rare", 1, "snail", "Cookers are 10% slower, but PERFECT and MAX last 50% longer.", (m) => {
 			x(m, "cookSpeed", .9);
 			x(m, "winPerfect", 1.5);
@@ -88305,7 +88316,7 @@
 			x(m, "qGood", .8);
 		});
 		add("zen", "Zen Garnish", "perfect", "common", 2, "heart", "Customers are 20% more patient.", (m) => x(m, "patience", 1.2));
-		add("edgelord", "Living On The Edge", "greed", "epic", 1, "max", "MAX dishes score 50% more. PERFECT window shrinks by 25%.", (m) => {
+		add("edgelord", "Living On The Edge", "greed", "epic", 1, "max", "MAX dishes score 50% more. Food stays PERFECT 25% less long.", (m) => {
 			x(m, "qMax", 1.5);
 			x(m, "winPerfect", .75);
 		});
@@ -88313,14 +88324,14 @@
 			x(m, "bossWarn", 1.3);
 			x(m, "stunTime", .5);
 		});
-		add("widemax", "To The MAX", "greed", "rare", 2, "max", "MAX window 40% wider.", (m) => x(m, "winMax", 1.4));
-		add("hothands", "Hot Streak", "combo", "common", 2, "combo", "Combo multiplier climbs 35% faster.", (m) => x(m, "comboStep", 1.35));
-		add("skyhigh", "Sky's The Limit", "combo", "rare", 3, "combo", "Combo multiplier cap +2, and it climbs 15% faster.", (m) => {
+		add("widemax", "To The MAX", "greed", "rare", 2, "max", "Food stays MAX 40% longer.", (m) => x(m, "winMax", 1.4));
+		add("hothands", "Hot Streak", "combo", "common", 2, "combo", "Your combo climbs 35% faster.", (m) => x(m, "comboStep", 1.35));
+		add("skyhigh", "Sky's The Limit", "combo", "rare", 3, "combo", "Your combo can go 2 higher, and climbs 15% faster.", (m) => {
 			p(m, "comboCap", 2);
 			x(m, "comboStep", 1.15);
 		});
-		add("insurance", "Combo Insurance", "combo", "rare", 2, "shield", "Forgives one combo break per shift.", (m) => p(m, "combosave", 1));
-		add("snowball", "Snowball", "combo", "epic", 1, "combo", "Multiplier climbs twice as fast, but customers are 15% less patient.", (m) => {
+		add("insurance", "Combo Insurance", "combo", "rare", 2, "shield", "Once a shift, a mistake does not break your combo.", (m) => p(m, "combosave", 1));
+		add("snowball", "Snowball", "combo", "epic", 1, "combo", "Your combo climbs twice as fast, but customers are 15% less patient.", (m) => {
 			x(m, "comboStep", 2);
 			x(m, "patience", .85);
 		});
@@ -88347,7 +88358,7 @@
 		});
 		add("bigknife", "Comically Large Knife", "speed", "common", 2, "knife", "Chop 40% faster.", (m) => x(m, "chopSpeed", 1.4));
 		add("robochop", "Robo-Chop", "speed", "rare", 2, "robotArm", "Boards slowly chop by themselves.", (m) => p(m, "autoChop", .15));
-		add("propane", "Propane Salesman", "speed", "rare", 2, "fire", "Pans and grills cook 30% faster. Every doneness window is 10% shorter.", (m) => {
+		add("propane", "Propane Salesman", "speed", "rare", 2, "fire", "Pans and grills cook 30% faster. Food also burns 10% sooner.", (m) => {
 			ck(m, 1.3, "pan", "grill");
 			win(m, .9);
 		});
@@ -89965,7 +89976,7 @@
 					if (q.big) {
 						sfx("stamp");
 						const p = stampAt(t);
-						MAX.fx.burst("stars", p.x, p.y, { n: 12 });
+						MAX.fx.burst("stars", p.x, p.y + 22, { n: 12 });
 						MAX.fx.shake(.18);
 					}
 				}
@@ -89987,7 +89998,7 @@
 			const r = recipe(t.u.recipe), w = (r ? ticketW(r) : 190) * (t.sc || 1);
 			return {
 				x: t.x + w * .5,
-				y: t.y + 6 + ticketH * (t.sc || 1) + 12
+				y: t.y + 134 * (t.sc || 1)
 			};
 		};
 		function squash(uid) {
@@ -90004,10 +90015,10 @@
 				const k = q.t < STAMP_HIT ? 2.6 - 1.6 * (q.t / STAMP_HIT) : 1 + (reduced() ? 0 : .12 * Math.max(0, 1 - (q.t - STAMP_HIT) / .25)), a = q.t < STAMP_HIT ? q.t / STAMP_HIT : clamp((life - q.t) / .25, 0, 1);
 				const s = q.big ? "FIRST ORDER!" : "NEW ORDER!", size = q.big ? 26 : 19, bw = Math.min(q.big ? 270 : 200, measure(c, s, "900 " + size + "px \"Archivo Black\",\"Arial Black\",\"Arial-Black\",Impact,\"Helvetica Neue\",sans-serif") + 30), bh = size + 18;
 				c.globalAlpha = a;
-				at(c, p.x, p.y, -.06, k * (t.sc || 1), () => {
-					rr(c, -bw / 2 + 3, -bh / 2 + 4, bw, bh, 10, "rgba(30,8,36,.45)");
-					rr(c, -bw / 2, -bh / 2, bw, bh, 10, C.red, 5, "#fff");
-					txt(c, s, 0, 1, size, {
+				at(c, p.x, p.y, -.03, k * (t.sc || 1), () => {
+					rr(c, -bw / 2 + 3, 4, bw, bh, 10, "rgba(30,8,36,.45)");
+					rr(c, -bw / 2, 0, bw, bh, 10, C.red, 5, "#fff");
+					txt(c, s, 0, bh / 2 + 1, size, {
 						max: bw - 20,
 						lw: Math.round(size * .22)
 					});
@@ -91416,7 +91427,7 @@
 		SCREENS.draft = (c) => {
 			const d = ui.data;
 			rays(c, "#4a1c8c", "#5c28a6", 800, 480);
-			heading(c, "PICK AN UPGRADE");
+			heading(c, "PICK AN UPGRADE", "Pick one. It helps in every shift from now on.");
 			const own = MAX.save.get("run").upgrades;
 			if (!d.cards) {
 				d.cards = MAX.draftUpgrades(own, 3);
@@ -91497,7 +91508,7 @@
 						lines: 5
 					});
 					const n = MAX.countUpgrade(own, u.id) - (d.picked === i ? 1 : 0);
-					txt(c, n > 0 ? "STACKS! You have " + n : u.tag.toUpperCase() + " BUILD", 0, 176, 21, {
+					txt(c, n > 0 ? "STACKS! You have " + n : (MAX.UPGRADE_TAGS && MAX.UPGRADE_TAGS[u.tag] || u.tag).toUpperCase(), 0, 176, 21, {
 						max: 330,
 						fill: n > 0 ? C.lime : "#fff"
 					});
@@ -91507,7 +91518,7 @@
 			});
 			const ids = [...new Set(own)];
 			if (ids.length) {
-				txt(c, "YOUR BUILD", 800, 760, 24);
+				txt(c, "YOUR UPGRADES", 800, 760, 24);
 				ids.slice(0, 18).forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 800 + (i - (Math.min(18, ids.length) - 1) / 2) * 64, 816, 52));
 			}
 			if (d.picked != null && ui.age - d.at > 1 && !wipe && !d.left) {
@@ -91852,7 +91863,7 @@
 				fill: same ? "#fff" : C.yellow
 			});
 			panel(c, 850, 190, 620, 540, C.cream, { r: 30 });
-			txt(c, "YOUR BUILD", 1160, 238, 40, { fill: C.yellow });
+			txt(c, "YOUR UPGRADES", 1160, 238, 40, { fill: C.yellow });
 			const ids = [...new Set(g.upgrades || [])].filter((i) => MAX.UPGRADES[i]);
 			if (!ids.length) para(c, "Nothing yet. Clear a shift to pick your first upgrade.", 1160, 460, 28, 480, { middle: true });
 			const two = ids.length > 7, rh = two ? 62 : 66;
@@ -100878,16 +100889,18 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				c.fillRect(-7, -4, 14, 8);
 			});
 		}
-		/** "Encora will remember that." Top right, under the SKIP button, for 2.5 s. */
+		/** "Encora will remember that." Centred just above the text box, where the eye already is, for 2.5 s (MAX-171: up by SKIP it sat on
+		*  the dimmed portraits' hats and read as part of the faded scenery). A pink rim marks it as the game talking, not the art. */
 		function drawToast(c) {
 			if (!note) return;
 			const k = reduced() ? 1 : backOut(clamp(note.t / .3, 0, 1)), a = clamp((3.1 - note.t) / .3, 0, 1);
 			if (a <= 0) return;
-			const z = 28, max = 520, ln = wrap(c, note.text, z, max, true), w = Math.min(max, Math.max(...ln.map((l) => measure(c, l, "bold 28px " + K.BODY)))) + 96, h = ln.length * z * 1.2 + 34, x = 1572 - w + (1 - k) * (w + 60), y = 104;
+			const z = 28, max = 520, ln = wrap(c, note.text, z, max, true), w = Math.min(max, Math.max(...ln.map((l) => measure(c, l, "bold 28px " + K.BODY)))) + 96, h = ln.length * z * 1.2 + 34, x = 800 - w / 2, y = 636 - h;
 			c.save();
 			c.globalAlpha *= a;
-			at(c, x + w / 2, y + h / 2, .015, 1, () => {
+			at(c, x + w / 2, y + h / 2, .015, Math.max(.01, k), () => {
 				rr(c, -w / 2 + 6, -h / 2 + 8, w, h, 16, "rgba(30,8,36,.45)");
+				rr(c, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 22, C.pink);
 				rr(c, -w / 2, -h / 2, w, h, 16, "#fff8e6", 6);
 				c.beginPath();
 				c.arc(-w / 2 + 40, 0, 22, 0, TAU);
@@ -106507,7 +106520,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			const who = last.seats[0];
 			if (ses && who && ses.hint > 0 && !st().found[who] && !ui.countdown) {
 				const k = clamp(ses.hint / .3, 0, 1) * backOut((6.5 - ses.hint) / .3);
-				at(c, SEAT.x - 34, SEAT.y + 2, 0, Math.max(.01, k), () => {
+				at(c, SEAT.x - 46, SEAT.y + 2, 0, Math.max(.01, k), () => {
 					rr(c, -380, -44, 380, 88, 20, "#fff", 5);
 					c.beginPath();
 					c.moveTo(-6, -12);

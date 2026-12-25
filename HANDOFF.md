@@ -38,7 +38,9 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   5e. DONE: MAX-156 + MAX-080 bot brakes on slippery floors, MAX.bossFit shipped.
   5g. newyear-max-countdown 72c11a6 (MAX-174 MAX NEW YEAR; must be live before Dec 31; check ?newyear=1 and ?xmas=1 on the title)
   5h. story-branches-wave2 248fe2f (MAX-175, after MAX-174); MAX-173 TASTE TRIAL waits for its fix note
-  5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
+  5f. DONE: MAX-170/171/172 new-player polish shipped (quips and plain tags both kept).
+  5i. goddess-hearts 43d08e6 (MAX-177, contains MAX-175: merge MAX-175 first; save v7, check SAVES.md; file the nit: trophy toast overlaps LATER on the heart offer screen)
+  5j. re-run tools/media.mjs for docs/media/town.webp (new fonts and camera) and release
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
   7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).
   8. DONE: MAX-081 part 2 (ui cache cap) shipped; MAX-102/103 back to todo for a real Mac.

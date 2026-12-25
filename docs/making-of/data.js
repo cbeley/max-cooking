@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "745",
+   "value": "750",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "712",
+   "value": "716",
    "label": "story points done",
-   "small": "of 789 on the board"
+   "small": "of 794 on the board"
   },
   {
-   "value": "162",
+   "value": "165",
    "label": "issues closed",
-   "small": "15 still open"
+   "small": "13 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2853,
+   "cook": 2896,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 444,
-    "commits": 49,
-    "last": "Release: the continue line on a dark pill (MAX-169)",
+    "mins": 487,
+    "commits": 54,
+    "last": "Release: the bot brakes on slippery floors; MAX.bossFit (MAX-156, MAX-080)",
     "napAfter": null
    }
   ]
