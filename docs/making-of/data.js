@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "624",
+   "value": "628",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "633",
+   "value": "638",
    "label": "story points done",
-   "small": "of 718 on the board"
+   "small": "of 735 on the board"
   },
   {
-   "value": "132",
+   "value": "133",
    "label": "issues closed",
-   "small": "25 still open"
+   "small": "28 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2061,
+   "cook": 2236,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 1089,
-    "commits": 128,
-    "last": "Release: Roller Skates rework (MAX-064)",
+    "mins": 1264,
+    "commits": 132,
+    "last": "Merge full-body Encora and Minnie Mum (MAX-072)",
     "napAfter": null
    }
   ]
