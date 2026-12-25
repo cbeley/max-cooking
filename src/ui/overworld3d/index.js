@@ -10,6 +10,7 @@ import { PROPS, propArt, SKY, VISTA, POKE } from './props.js';
 import { slowMeter } from './slow.js';
 import { ST, SC, M, tex, cutTex, cut, soft, flush, presence, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
 import * as Paper from './paper.js';
+import './townmap.js'; // M: the town map (MAX-181)
 import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
@@ -302,6 +303,7 @@ setInterval(() => { if (hid && (ui.screen !== 'map' || !Paper.PT.active)) { hid.
 /** A fresh visit to the street (the game opened it, or a shift is over): into the street facing the next shift, or back in the room if the next shift is cooked there. */
 function fresh(S) {
   const PT = Paper.PT, n = S.next();
+  if (PT.stay) { PT.stay = false; return; } // back from an interlude (the town map, MAX-181): just where you were, looking the same way
   if (PT.area === 'room' && n.w === PT.w && S.open(n)) { PT.born = ui.t; PT.me = Object.assign(PT.me, { auto: null, vx: 0, vy: 0 }); PT.yaw = 0; return; }
   if (PT.area === 'room') { PT.area = 'street'; }
   PT.streetBorn = ui.t; Paper.lookDown(S); // down the street, the next shift in view

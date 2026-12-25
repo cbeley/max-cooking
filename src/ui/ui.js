@@ -245,7 +245,7 @@
   function onKey(code) {
     idle = 0; if (MAX.audio && MAX.audio.unlock) MAX.audio.unlock(); if (wipe) return true;
     if (talking() && code !== 'KeyM') { MAX.vn.key(code); return true; }
-    if (code === 'KeyM' && !(ui.screen === 'results' && ui.data.name)) { const s = MAX.save.get('settings'); s.mute = !s.mute; MAX.save.commit(); applySettings(); toast(s.mute ? 'MUTED' : 'SOUND ON', 'Press M to switch'); return true; }
+    if (code === 'KeyM' && !(ui.screen === 'results' && ui.data.name) && !(ui.screen === 'townmap' || (ui.screen === 'map' && MAX.overworld && MAX.overworld.town && MAX.overworld.town.area))) { /* M is the town map in PAPER TOWN (MAX-181) */ const s = MAX.save.get('settings'); s.mute = !s.mute; MAX.save.commit(); applySettings(); toast(s.mute ? 'MUTED' : 'SOUND ON', 'Press M to switch'); return true; }
     if (!ui.screen) {
       if (ui.demo) { leave('title'); return true; }
       if ((code === 'Escape' || code === 'KeyP') && MAX.game.mode === 'play' && !endT) { pause(); return true; }

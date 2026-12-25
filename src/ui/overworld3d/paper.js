@@ -14,7 +14,7 @@ import * as Case from './cases.js';
 import { ALL_CLOSED } from './casebook.js';
 import * as Xmas from './xmas.js';
 
-const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
+const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, button, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 // MAX-167 ("claustrophobic"): the eye was at 128 with a 62 degree view, below the heads of the standees (156 to 177), so everybody
 // loomed. Now the eye is just over their heads, the view is wider, and it tips down a little to keep the ground and plates in view.
@@ -44,18 +44,17 @@ const label = (w, s) => (s === 2 ? 'BOSS ' + (w + 1) : w + 1 + '-' + (s + 1));
 export function keys(code, S) {
   if (!PT.active) return false; touch(); skip();
   if (code === 'KeyE') { if (PT.aim) { poke(PT.aim, S); return true; } return false; }
+  if (code === 'KeyM') { MAX.townmap.open(S); return true; } // the town map (MAX-181): the quick way to any shift
+  if (!inRoom() && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space')) { // ENTER cooks where you stand, and only there; anywhere else it is the map (MAX-181)
+    if (S.hop) return true; if (S.me.auto && S.me.auto.why) return false; // on the way to a clicked plate: the street's ENTER gets you there now
+    const p = Wk.standing(S.me); if (p) S.enter(p); else MAX.townmap.open(S); return true;
+  }
   if (code === 'KeyQ') { if (inRoom()) leave(S); else { const n = S.next(); enter(n.w, S); } return true; }
   const d = /^Digit([0-5])$/.exec(code); if (d) { const w = +d[1] - 1; if (w < 0) { if (inRoom()) leave(S); } else if (P.unlocked(w, 0)) { if (!(inRoom() && PT.w === w)) enter(w, S); } else nope(S); return true; }
   if (!inRoom()) return false;
   if (code === 'Escape' || code === 'Backspace') { leave(S); return true; }
-  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { go(S); return true; }
+  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { const a = PT.aim; if (a && /^ticket\d$/.test(a.id)) poke(a, S); else MAX.townmap.open(S); return true; } // the ticket you look at, or the map (MAX-181)
   return false;
-}
-/** ENTER in a room: the next shift. If somebody waits in the street with a question, out you go and the run bumps into them, as always. */
-function go(S) {
-  if (S.hop) return; Case.stop(); PT.dz = null; PT.later = null;
-  if (S.crowd.some((q) => q.block)) { leave(S, true); S.goNext(); return; }
-  S.enter(S.next());
 }
 function nope(S) { if (PT.doorNope > 0) return; PT.doorNope = 1.2; K.sfx('ui_back'); if (!heckle('door')) K.toast('NOT YET!', 'Clear more shifts to open that kitchen'); }
 
@@ -111,7 +110,7 @@ function pads(S, dt, busy) {
   for (const gp of (MAX.input.pads && MAX.input.pads()) || []) {
     if (!gp) continue; const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), was = padWas[gp.index] || (padWas[gp.index] = {}), rx = gp.axes[2] || 0;
     if (!busy && Math.abs(rx) > 0.25) { PT.yaw += rx * Rm.TURN * dt; touch(); }
-    if (b(2) && !was.x && !busy) keys('KeyE', S); if (b(3) && !was.y && !busy) keys('KeyQ', S); was.x = b(2); was.y = b(3);
+    if (b(2) && !was.x && !busy) keys('KeyE', S); if (b(3) && !was.y && !busy) keys('KeyQ', S); if (b(8) && !was.sel && !busy) keys('KeyM', S); was.x = b(2); was.y = b(3); was.sel = b(8);
   }
 }
 /** The first-person camera: just behind your eyes, a little bob as you walk, a dive at the plate or ticket of the shift that starts. */
@@ -337,6 +336,7 @@ export function drawStopSigns(S, t) {
 export function overlay(c, S, t, dt) {
   const room = inRoom(), mouseOn = t - PT.mouse.t < 3, focusId = K.focus();
   drawZoom(c, t);
+  button(c, 'townmap', 'MAP', 104, 106, 150, 50, C.pink, { size: 24, fn: () => MAX.townmap.open(S) }); K.keycap(c, 'M', 206, 106, 34); // the town map (MAX-181), under the difficulty: Encora's card never covers it
   hit('ground', 0, 160, 1600, 600, { fn: () => { skip(); const m = K.mouse(), g = unproject(m.x, m.y); if (!g) return; if (room) Rm.walkTo(PT.me, g.x, g.y); else S.go({ x: clamp(g.x, Wk.BOX.x0, Wk.BOX.x1), y: clamp(g.y, Wk.BOX.y0, Wk.BOX.y1) }, null); } });
   // where each target is on the screen, far ones first so that near ones win the click
   const seen = []; for (const tg of targets) { const a = project(tg.x, tg.y, tg.lift || 0), b = project(tg.x, tg.y, (tg.lift || 0) + tg.h); if (a.w <= 4 || b.w <= 4) continue; const hp = Math.max(30, a.y - b.y), wp = Math.max(30, hp * (tg.w / tg.h)); if (a.x + wp / 2 < 0 || a.x - wp / 2 > 1600 || a.y < 0 || b.y > 900) continue; seen.push({ tg, x: a.x - wp / 2, y: b.y, w: wp, h: hp, d: a.w }); }
@@ -395,9 +395,11 @@ function hudFade(S, dt, moving) {
 }
 /** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 function prompt(c, S, t, room) {
-  const n = S.next(), p = !room && Wk.standing(S.me), ask = S.crowd.find((q) => q.block), y = 734 + (reduced() ? 0 : Math.sin(t * 4) * 2);
-  const s = S.me.auto && S.me.auto.why && !room ? 'skip' : p ? (S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : 'COOK ' + label(n.w, n.s); // ENTER: always the shift (MAX-168)
-  let x = 560; x += K.keycap(c, 'ENTER', x, y, 38) / 2 + 8; x += txt(c, s, x, y, 26, { align: 'left', fill: C.yellow, lw: 7, max: 240 }) + 30;
+  const y = 734 + (reduced() ? 0 : Math.sin(t * 4) * 2), ask = S.crowd.find((q) => q.block), tk = room && PT.aim && /^ticket(\d)$/.exec(PT.aim.id);
+  const p = room ? tk && Wk.stopAt(PT.w, +tk[1]) : Wk.standing(S.me), run = !room && S.me.auto && S.me.auto.why; // ENTER: only where it cooks (MAX-181)
+  let x = 560;
+  if (p || run) { x += K.keycap(c, 'ENTER', x, y, 38) / 2 + 8; x += txt(c, run ? 'skip' : S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED', x, y, 26, { align: 'left', fill: C.yellow, lw: 7, max: 240 }) + 30; }
+  { const x0 = x, w = K.keycap(c, 'M', x + 18, y, 38); x += w + 6; x += txt(c, 'MAP', x + 8, y, 24, { align: 'left', fill: p ? '#fff' : C.yellow, lw: 7 }) + 34; hit('mapcue', x0 - 4, y - 26, x - x0 - 20, 52, { fn: () => MAX.townmap.open(S) }); } // a tap on it opens it too
   if (PT.aim || (ask && !room)) { const w = K.keycap(c, 'E', x + 18, y, 38); x += w + 6; x += txt(c, PT.aim && !/^p_/.test(PT.aim.id) ? 'POKE' : 'SAY HI', x + 8, y, 24, { align: 'left', fill: '#fff', lw: 7 }) + 34; } // no aim: E walks to the friend with a question
   const w = K.keycap(c, 'Q', x + 18, y, 38); txt(c, room ? 'STREET' : 'ROOM', x + w + 14, y, 24, { align: 'left', fill: '#fff', lw: 7 });
 }
