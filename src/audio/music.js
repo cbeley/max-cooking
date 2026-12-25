@@ -939,7 +939,7 @@ function sting(E, P, name, t, o) {
 // Stingers come from the kitchen (and the stars on the results screen), so the title and the map need none.
 const STINGS = ['perfect', 'max', 'combo', 'allmax', 'lost', 'combobreak', 'fail', 'win', 'star', 'bossin', 'bosshit', 'bossattack', 'bossdown', 'maxready', 'fire', 'tick', 'sorry'];
 const used = new WeakMap();
-const STUNG = { title: [], map: [], results: ['star'], concert: ['perfect', 'max', 'sorry'] };
+const STUNG = { title: [], map: [], results: ['star'], concert: ['max', 'sorry'] }; // MAX-180: the concert's plates are SFX now, no 'perfect' bell
 function uses(song) {
   if (!song) return []; if (used.has(song)) return used.get(song); const out = new Set(), stings = STUNG[song.name] || STINGS;
   const note = (name, notes) => { const I = INS[name]; if (!I) return; if (I.layers) { for (const [l, , o] of I.layers) note(l, o ? notes.map((n) => n + o) : notes); return; } for (const b of [I.bank, I.short]) if (b) for (const m of notes) out.add(keyOf(b, m)); };
@@ -1017,6 +1017,11 @@ const api = MAX.music = {
   setTaco(on) { // enters on the next beat, leaves on the next bar line
     on = !!on; if (on === tacoOn) return; tacoOn = on; tacoIdle = 0; if (!eng || !cur) return; const now = nowT();
     if (on) { cur.reqs = cur.reqs.filter((r) => r.k !== 'untaco'); cur.ask({ k: 'taco', at: cur.timeTo(now + .06) }); } else { cur.reqs = cur.reqs.filter((r) => r.k !== 'taco'); if (cur.taco) cur.ask({ k: 'untaco', at: now }); }
+  },
+  /** n MIDI notes from `lo` up that belong to the chord sounding now (the song's key chord when nothing plays): SFX pitched to the song (MAX-180). */
+  chordTones(lo, n) {
+    const P = eng && cur && cur.clock.length ? cur : null, c = P ? P.at(nowT()) : null, song = P ? P.song : S.title, tr = c ? c.tr : 0, ch = c ? c.c : chordOf(song.key + (song.scale === 'maj' ? '' : 'm')), out = [];
+    for (let m = lo; out.length < n && m < lo + 36; m++) if (ch.iv.some((x) => (((ch.root + x + tr) % 12) + 12) % 12 === m % 12)) out.push(m); return out;
   },
   stinger(name, o) {
     if (!eng || eng.ctx.state === 'suspended') return; const now = nowT(); if (now - (stingLast[name] || -9) < (name === 'fire' ? 2.5 : .07)) return; stingLast[name] = now;

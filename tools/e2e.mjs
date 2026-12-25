@@ -698,6 +698,34 @@ await step('town map (MAX-181): opens with the next shift picked; keys pick, a c
   await p.close(); return 'next picked ' + nx;
 });
 
+await step('trial: the TASTE TRIAL plays by mouse, pad and keys, a wrong card is a joke and a hint, ESC skips, under 2 minutes (MAX-173)', async () => {
+  // PAPER TOWN opens it after the diner's case (tools/town3d.mjs plays that in WebKit); Chromium has no WebGL, so it is opened here directly
+  const p = await newSession({ pad: true }); await p.evaluate(() => MAX.ui.go('map')); await p.waitForTimeout(1200);
+  const st = () => p.evaluate(() => MAX.trial.state()), T = await p.evaluate(() => MAX.trial.TRIALS[0]), t0 = Date.now();
+  const want = (b) => { const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie); return { ci, card: T.cards.findIndex((c) => c.id === beat.claims[ci].lie) }; };
+  const cardX = (i) => 700 - ((T.cards.length - 1) * 250) / 2 + i * 250, beatOn = (b) => waitFor(p, (b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
+  await p.evaluate(() => MAX.trial.open(0, ['cust-1'])); await waitFor(p, () => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 6000, 'the trial'); await p.waitForTimeout(1400); await snap(p, 'trial-1-intro');
+  await press(p, 'Enter'); await beatOn(0); await p.waitForTimeout(900); await snap(p, 'trial-2-take');
+  // beat 1 by mouse: tap the card, the arrow until the take, then the take
+  let w = want(0), s; await click(p, cardX(w.card), 750); s = await st(); must(s.card === w.card, 'a tap did not pick the card: ' + JSON.stringify(s));
+  for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await click(p, 1440, 190);
+  await click(p, 800, 200); await p.waitForTimeout(600); await snap(p, 'trial-3-callout'); s = await st(); must(s.beat === 1 && s.wrong === 0, 'the tapped card did not win beat 1: ' + JSON.stringify(s));
+  // beat 2 by pad: a wrong pick first (A on a true take), then D-pad to the card and the take, A
+  const tap = async (i) => { await p.evaluate((i) => window.__pad.pressed.add(i), i); await p.waitForTimeout(110); await p.evaluate((i) => window.__pad.pressed.delete(i), i); await p.waitForTimeout(110); };
+  await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await beatOn(1); w = want(1);
+  const okClaim = T.beats[1].claims.findIndex((q) => !q.lie); for (let k = 0; k < 6 && (s = await st()).claim !== okClaim; k++) await tap(13);
+  await tap(0); await p.waitForTimeout(800); s = await st(); must(s.wrong === 1 && s.beat === 1 && s.phase === 'miss', 'a wrong card was not a miss: ' + JSON.stringify(s)); await snap(p, 'trial-4-miss-and-hint');
+  await beatOn(1); for (let k = 0; k < 6 && (s = await st()).card !== w.card; k++) await tap(15); for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await tap(13);
+  await tap(0); await p.waitForTimeout(500); s = await st(); must(s.beat === 2, 'the pad did not win beat 2: ' + JSON.stringify(s)); await p.evaluate(() => { window.__pad = null; });
+  // the rest by keys
+  for (let b = 2; b < T.beats.length; b++) { await beatOn(b); w = want(b); for (let k = 0; k < 6 && (s = await st()).card !== w.card; k++) await press(p, 'ArrowRight'); for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await press(p, 'ArrowDown'); await press(p, 'Enter'); await p.waitForTimeout(400); }
+  await waitFor(p, () => MAX.trial.state().phase === 'reveal', null, 10000, 'the reveal'); await p.waitForTimeout(900); await snap(p, 'trial-5-reveal');
+  await waitFor(p, () => MAX.trial.state().phase === 'stamp', null, 15000, 'the stamp'); await p.waitForTimeout(1300); await snap(p, 'trial-6-stamp'); s = await st(); must(s.done && s.wrong === 1, 'stamp: ' + JSON.stringify(s));
+  await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'back to the map'); const secs = (Date.now() - t0) / 1000; must(secs < 120, 'the trial took ' + secs.toFixed(0) + ' s');
+  await p.evaluate(() => MAX.trial.open(0, [])); await waitFor(p, () => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 6000, 'the trial again'); await p.waitForTimeout(400); await press(p, 'Escape');
+  await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'ESC out of the trial'); await p.close(); return 'played in ' + secs.toFixed(0) + ' s, 1 wrong card, skipped with ESC';
+});
+
 await browser.close();
 console.log('\n=== SUMMARY ===');
 for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : '\n        ' + r.why}`);

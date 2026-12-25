@@ -98,6 +98,8 @@ export function update(S, t, dt) {
   if (Case.update(dt)) { banner('COLD CASE', 'no harm done', '#8d7b99'); heckle('cold', { force: true, line: Case.CASES[Case.CASE.w].cold }); }
   if (PT.dz && (PT.dz.t += dt) > DZ) PT.dz = null; if (PT.caught && (PT.caught.t += dt) > 1.6) PT.caught = null;
   if (PT.soon && ui.t >= PT.soon.at) { const f = PT.soon.fn; PT.soon = null; if (!S.hop && ui.screen === 'map') f(); }
+  // TASTE TRIAL (MAX-173): a while after a case closes, court is in session, if you are still in that room (ENTER or leaving drops it)
+  if (PT.trial && ui.t >= PT.trial.at) { const q = PT.trial; PT.trial = null; if (!S.hop && ui.screen === 'map' && inRoom() && PT.w === q.w && !K.wiping() && MAX.trial) MAX.trial.open(q.w, q.found); }
   if (PT.later) { if (S.hop || ui.screen !== 'map' || K.wiping()) PT.later = null; else if (ui.t >= PT.later.at) { const f = PT.later.fn; PT.later = null; f(); } } // a friend's screen, after the zoom
   if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; PT.dz = null; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
   if (!PT.hello && ui.age > 1.2) { PT.hello = true; heckle('hello'); }
@@ -298,7 +300,9 @@ function casePoke(tg) {
   const c = Case.poke(tg.id); if (!c) return false;
   if (c.solved) {
     const cs = Case.CASES[PT.w]; PT.caught = { id: tg.id, t: 0 }; banner('CASE CLOSED!', 'solved in ' + c.secs + ' s' + (c.first ? ' - casebook ' + Case.closed() + '/5' : ''), '#3fae4a');
-    const line = c.all ? cs.solved + ' ' + ALL_CLOSED : cs.solved; PT.soon = { at: ui.t + 1.1, fn: () => heckle('solved', { force: true, line }) }; // after the culprit's little show
+    const line = c.all ? cs.solved + ' ' + ALL_CLOSED : cs.solved, trial = MAX.trial && MAX.trial.has(PT.w) && !K.bot();
+    PT.soon = { at: ui.t + 1.1, fn: () => heckle('solved', { force: true, line: trial ? 'CASE CLOSED! But a culprit deserves a TRIAL. Everybody, gather round!' : line }) }; // after the culprit's little show
+    if (trial) PT.trial = { at: ui.t + 3.6, w: PT.w, found: [...Case.CASE.seen] }; // TASTE TRIAL (MAX-173)
     sfxWord(cs.word, tg.x, tg.y, (tg.lift || 0) + tg.h * 1.1, C.red); // it spits out what it took
     if (MAX.fx) { const s = project(tg.x, tg.y, (tg.lift || 0) + tg.h); MAX.fx.burst('confetti', s.x, s.y, { n: c.all ? 120 : 50 }); } K.sfx('trick');
   }
