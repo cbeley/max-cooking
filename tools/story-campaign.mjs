@@ -22,7 +22,9 @@ const press = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout
 // MAX-154: the campaign takes the second card, unless it is one the bot cannot drive. With Roller Skates (faster, less grip) the bot
 // steers without any sense of momentum and keeps sliding past stations on the Orbital Bistro's floaty floor: 5-1 COOK cleared 12/20 with
 // them, 20/20 without, and the campaign keeps its upgrades through every retry. A player brakes early; the bot does not (MAX-156).
-await pg.evaluate(() => { window.NO_DRAFT = ['skates']; });
+// MAX-064 made Roller Skates hold their line and stop like plain shoes: 5-1 COOK expert clears 20/20 with them, so the campaign drafts
+// them again. The list stays for the next upgrade the bot cannot drive.
+await pg.evaluate(() => { window.NO_DRAFT = []; });
 let hearts = 0, played = 0; const minis = [], duels = []; // duels: the ONE MORE SECOND finishing moves and rematches (MAX-132), played with the space bar // presses on a friend's word screen: LISTEN, then the gift
 /** Reads whatever scenes are on until something else is on the screen. A friend's word on the way (MAX-082) is answered with LISTEN. */
 async function read(target, shot) { let n = 0; for (let t = 0; t < 900; t++) { const s = await pg.evaluate(() => ({ on: MAX.vn.active, line: MAX.vn.line, screen: MAX.ui.screen, wipe: MAX.ui.kit.wiping(), mode: MAX.game.mode, duel: !!(MAX.modes.running && MAX.modes.running.g && MAX.modes.running.g.boss) }));
