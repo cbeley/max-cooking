@@ -29,9 +29,11 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
   2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
   3. DONE: MAX-115 Red Pen shipped; MAX-101 and MAX-147 closed.
-  4. mx075-fonts (MAX-075; look at title, map, HUD, results, story for overflow; re-check MAX-147 text in WebKit)
+  4. DONE: MAX-075 embedded fonts shipped (no overflow seen; e2e 47/47).
   5. max-figures-cast ad1fd06 (MAX-159) -> max-band-street (MAX-161) -> max-goddess-glam (MAX-162), approved, merge in order, one release
   5b. max-media-refresh (MAX-135), after the figures stack
+  5c. max-160-098 0d51c18 (MAX-160 + MAX-098, contains MAX-059; goldens re-recorded on purpose: run golden against its files and both campaigns)
+  5d. mx-playtest (MAX-169 shift-card continue line on a dark pill; run the e2e)
   6. worktree-agent-af2401a00ae5a039f 583f913 (MAX-029 memes/trophies, save v6: check docs/SAVES.md)
   7. mx076-touch: the whole branch (MAX-076 + MAX-166), verified at its head
   8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement

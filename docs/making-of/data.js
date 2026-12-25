@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "654",
+   "value": "658",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "659",
+   "value": "661",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "145",
+   "value": "146",
    "label": "issues closed",
-   "small": "27 still open"
+   "small": "26 still open"
   },
   {
    "value": "10",
@@ -60,13 +60,13 @@ window.MAKING_OF = {
     "small": "21 bursts of cooking, 20 naps in between, 20 glorious comebacks"
    },
    {
-    "value": "48 min",
+    "value": "59 min",
     "label": "from wake-up to empty tank",
     "small": "the median burst of cooking. Then: nap"
    }
   ],
   "bar": {
-   "cook": 2451,
+   "cook": 2490,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 154,
+    "commits": 156,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 42,
-    "commits": 4,
-    "last": "Merge the Red Pen fix (MAX-115)",
+    "mins": 81,
+    "commits": 6,
+    "last": "Release: the Red Pen fix (MAX-115); close MAX-101, MAX-147, MAX-165",
     "napAfter": null
    }
   ]
