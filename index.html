@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-24T22:09Z daf063a"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T00:55Z 760bb9f"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -87631,10 +87631,10 @@
 		});
 	}
 	// src/ui/overworld/street.js
-	var MAX$15 = window.MAX, ui$11 = MAX$15.ui, K$15 = ui$11.kit, { BACK: BACK$5, C: C$10, OUT: OUT$18, WORLDS: WORLDS$2, TAU: TAU$7, txt: txt$8, rr: rr$3, panel: panel$3, at: at$9, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$8 } = K$15;
+	var MAX$15 = window.MAX, ui$11 = MAX$15.ui, K$15 = ui$11.kit, { BACK: BACK$5, C: C$10, OUT: OUT$18, WORLDS: WORLDS$3, TAU: TAU$7, txt: txt$8, rr: rr$3, panel: panel$3, at: at$9, star: star$2, icon: icon$2, dish: dish$1, button: button$3, hit: hit$2, backOut: backOut$7, clamp: clamp$7, reduced: reduced$8 } = K$15;
 	var P$3 = MAX$15.progress;
 	var recipesOf = (wid) => Object.values(MAX$15.RECIPES || {}).filter((r) => r.world === wid);
-	var bossName = (w) => (MAX$15.FLAVOR && MAX$15.FLAVOR.bosses && MAX$15.FLAVOR.bosses[WORLDS$2[w].id] || {}).name || "???";
+	var bossName = (w) => (MAX$15.FLAVOR && MAX$15.FLAVOR.bosses && MAX$15.FLAVOR.bosses[WORLDS$3[w].id] || {}).name || "???";
 	var S$1 = null;
 	/** Who walks the street: the chefs the players picked (MAX-085), else Max and his partner. */
 	var chef = (i) => MAX$15.chefPick ? MAX$15.chefPick.ids()[i] : i;
@@ -87854,18 +87854,41 @@
 		else if (p.say && (near || p.block)) bubble$3(c, p.say, p.x, p.y - 168, 20, { max: 380 });
 	}
 	/** The card at the bottom: whatever plate Max is on, or the mouse is over, or else the next shift. */
-	function infoCard(c, q) {
-		const best = P$3.best(q.w, q.s), rs = recipesOf(WORLDS$2[q.w].id), ok = P$3.unlocked(q.w, q.s);
+	function infoCard(c, q, slim) {
+		const best = P$3.best(q.w, q.s), rs = recipesOf(WORLDS$3[q.w].id), ok = P$3.unlocked(q.w, q.s);
+		const name = q.s === 2 ? "BOSS: " + bossName(q.w) : WORLDS$3[q.w].name + " - Shift " + (q.s + 1), note = !ok ? "Locked" : best ? "Best " + best.toLocaleString() : "Not cleared yet";
+		if (slim) {
+			panel$3(c, 30, 818, 760, 70, C$10.cream, {
+				r: 22,
+				drop: 5
+			});
+			txt$8(c, name, 52, 840, 24, {
+				align: "left",
+				max: 340,
+				fill: C$10.yellow
+			});
+			txt$8(c, note, 52, 868, 17, {
+				align: "left",
+				body: true,
+				max: 340
+			});
+			rs.slice(0, 6).forEach((r, i) => {
+				const x = 428 + i * 58;
+				if (MAX$15.save.get("cook")[r.id]) dish$1(c, r.id, x, 853, 44);
+				else shadow$1(c, r.id, x, 853, 42);
+			});
+			return;
+		}
 		panel$3(c, 30, 770, 760, 118, C$10.cream, {
 			r: 26,
 			drop: 7
 		});
-		txt$8(c, q.s === 2 ? "BOSS: " + bossName(q.w) : WORLDS$2[q.w].name + " - Shift " + (q.s + 1), 60, 806, 30, {
+		txt$8(c, name, 60, 806, 30, {
 			align: "left",
 			max: 470,
 			fill: C$10.yellow
 		});
-		txt$8(c, !ok ? "Locked" : best ? "Best " + best.toLocaleString() : "Not cleared yet", 760, 806, 22, {
+		txt$8(c, note, 760, 806, 22, {
 			align: "right",
 			body: true,
 			max: 220
@@ -87876,12 +87899,12 @@
 			else shadow$1(c, r.id, x, 852);
 		});
 	}
-	function shadow$1(c, id, x, y) {
+	function shadow$1(c, id, x, y, z = 60) {
 		c.save();
-		c.globalAlpha = .35;
-		dish$1(c, id, x, y, 60);
+		c.globalAlpha *= .35;
+		dish$1(c, id, x, y, z);
 		c.restore();
-		txt$8(c, "?", x, y, 24);
+		txt$8(c, "?", x, y, z * .4);
 	}
 	/** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 	function prompt$1(c, model, t, x, y) {
@@ -87962,7 +87985,7 @@
 	}
 	/** Everything that is not the street itself: title, difficulty, stars, LIST, the card of the plate in question, upgrades, BACK and FRESH RUN.
 	*  hover: the plate under the mouse, or null. Shared by every renderer, so the buttons are always in the same place. */
-	function drawHud$1(c, model, hover) {
+	function drawHud$1(c, model, hover, slim) {
 		S$1 = model;
 		const d = ui$11.data, n = S$1.next(), focusId = K$15.focus();
 		const sel = standing(S$1.me) || hover || n;
@@ -87970,8 +87993,17 @@
 			w: sel.w,
 			s: sel.s
 		};
-		K$15.heading(c, "FIVE STOVE STREET");
-		K$15.diffButton(c, 190, 74, 320, 96);
+		if (slim) {
+			at$9(c, 800, 52, -.02, 1, () => txt$8(c, slim, 0, 0, 44, {
+				fill: C$10.yellow,
+				lw: 13,
+				max: 760
+			}));
+			K$15.diffButton(c, 150, 56, 250, 72);
+		} else {
+			K$15.heading(c, "FIVE STOVE STREET");
+			K$15.diffButton(c, 190, 74, 320, 96);
+		}
 		const cr = P$3.crownCount();
 		if (cr) {
 			icon$2(c, "crown", 1270, 70, 52);
@@ -87990,24 +88022,41 @@
 			fn: () => K$15.go("board")
 		});
 		K$15.keycap(c, "TAB", 1366, 138, 34);
-		infoCard(c, sel);
-		const run = MAX$15.save.get("run").upgrades;
-		panel$3(c, 1120, 770, 280, 118, C$10.purple, {
-			r: 24,
-			drop: 7
-		});
-		txt$8(c, "YOUR UPGRADES", 1260, 796, 20, {
-			max: 250,
-			fill: C$10.yellow
-		});
-		if (run.length) [...new Set(run)].slice(0, 5).forEach((id, i) => MAX$15.UPGRADES[id] && icon$2(c, MAX$15.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
-		else txt$8(c, "Clear shifts to earn some", 1260, 846, 20, {
-			body: true,
-			fill: "#fff",
-			max: 250
-		});
-		button$3(c, "back", "BACK", 1495, 796, 160, 56, C$10.pink, { fn: BACK$5.map });
-		button$3(c, "newrun", d.sure ? "SURE?" : "FRESH RUN", 1495, 858, 160, 52, C$10.orange, {
+		infoCard(c, sel, !!slim);
+		const run = MAX$15.save.get("run").upgrades, ups = [...new Set(run)].slice(0, 5);
+		if (slim) {
+			panel$3(c, 1120, 818, 280, 70, C$10.purple, {
+				r: 22,
+				drop: 5
+			});
+			txt$8(c, "YOUR UPGRADES", 1260, 836, 16, {
+				max: 250,
+				fill: C$10.yellow
+			});
+			if (run.length) ups.forEach((id, i) => MAX$15.UPGRADES[id] && icon$2(c, MAX$15.UPGRADES[id].icon, 1172 + i * 44, 864, 32));
+			else txt$8(c, "Clear shifts to earn some", 1260, 864, 17, {
+				body: true,
+				fill: "#fff",
+				max: 250
+			});
+		} else {
+			panel$3(c, 1120, 770, 280, 118, C$10.purple, {
+				r: 24,
+				drop: 7
+			});
+			txt$8(c, "YOUR UPGRADES", 1260, 796, 20, {
+				max: 250,
+				fill: C$10.yellow
+			});
+			if (run.length) ups.forEach((id, i) => MAX$15.UPGRADES[id] && icon$2(c, MAX$15.UPGRADES[id].icon, 1162 + i * 49, 848, 42));
+			else txt$8(c, "Clear shifts to earn some", 1260, 846, 20, {
+				body: true,
+				fill: "#fff",
+				max: 250
+			});
+		}
+		button$3(c, "back", "BACK", 1495, slim ? 816 : 796, 160, slim ? 48 : 56, C$10.pink, { fn: BACK$5.map });
+		button$3(c, "newrun", d.sure ? "SURE?" : "FRESH RUN", 1495, slim ? 866 : 858, 160, slim ? 44 : 52, C$10.orange, {
 			disabled: !run.length,
 			fn: () => {
 				if (!d.sure) {
@@ -88067,7 +88116,7 @@
 		const n = P$2.next();
 		return stopAt(n.world, n.shift);
 	};
-	var open$5 = (p) => P$2.unlocked(p.w, p.s);
+	var open$6 = (p) => P$2.unlocked(p.w, p.s);
 	var askers = [];
 	var crowd$1 = [];
 	function people$2() {
@@ -88147,7 +88196,7 @@
 		});
 	}
 	function enter$1(p) {
-		if (!open$5(p)) {
+		if (!open$6(p)) {
 			nope$1 = .5;
 			sfx$5("ui_back");
 			K$14.toast("NOT YET!", p.s ? "Clear shift " + label$2(p.w, p.s - 1) + " first" : "Feed the boss of world " + p.w + " first");
@@ -88379,7 +88428,7 @@
 		buddy,
 		IDLE,
 		next: next$1,
-		open: open$5,
+		open: open$6,
 		label: label$2,
 		two,
 		go: go$1,
@@ -88422,7 +88471,7 @@ void main() { vec4 w = uM * vec4(aP, 1.0); gl_Position = uVP * w; vec3 n = norma
 varying vec2 vT; varying vec3 vC; varying float vL;
 void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a < uCut) discard; float l = mix(1.0, vL, uLit); gl_FragColor = vec4(c.rgb * l * uTint.rgb, c.a * uTint.a); }`;
 	/** A GL context on `canvas`, or null when there is none (no WebGL, a test, a blocked GPU). */
-	function open$4(canvas) {
+	function open$5(canvas) {
 		let gl = null;
 		try {
 			if (typeof WebGLRenderingContext === "undefined") return null;
@@ -89765,6 +89814,43 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			y: 330
 		}
 	];
+	/** Each kitchen's four props, by slot (drawn by roomart.js). The diner's case file stands right of its door; the other rooms put theirs left of it, at CASE_AT. */
+	var ROOM_PROPS = [
+		[
+			"jukebox",
+			"plant",
+			"pie",
+			"casefile"
+		],
+		[
+			"luckycat",
+			"lantern",
+			"ramen",
+			"umbrella"
+		],
+		[
+			"cactus",
+			"pinata",
+			"chili",
+			"guitar"
+		],
+		[
+			"vine",
+			"saucepot",
+			"cheese",
+			"nonna"
+		],
+		[
+			"antenna",
+			"tinyrocket",
+			"spaceplant",
+			"helmet"
+		]
+	];
+	var CASE_AT = {
+		x: -250,
+		y: 340
+	};
 	var heading = (yaw) => ({
 		x: Math.sin(yaw),
 		y: -Math.cos(yaw)
@@ -89857,7 +89943,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		return -1;
 	}
 	// src/ui/overworld3d/roomart.js
-	var MAX$11 = window.MAX, K$11 = MAX$11.ui.kit, { TAU: TAU$4, OUT: OUT$16, C: C$8, WORLDS: WORLDS$1 } = K$11;
+	var MAX$11 = window.MAX, K$11 = MAX$11.ui.kit, { TAU: TAU$4, OUT: OUT$16, C: C$8, WORLDS: WORLDS$2 } = K$11;
 	var ink = (g, fill, lw = 5) => {
 		g.lineJoin = "round";
 		g.lineCap = "round";
@@ -89909,12 +89995,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			seat: "#e8343a",
 			sign: "EAT!",
 			view: "sunset",
-			props: [
-				"jukebox",
-				"plant",
-				"pie",
-				"casefile"
-			],
+			props: ROOM_PROPS[0],
 			art: "EMPLOYEE OF THE MONTH",
 			artBy: "a spatula"
 		},
@@ -89927,12 +90008,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			seat: "#ff2f7e",
 			sign: "NOODLES",
 			view: "rain",
-			props: [
-				"luckycat",
-				"lantern",
-				"ramen",
-				"umbrella"
-			],
+			props: ROOM_PROPS[1],
 			art: "SLURP RESPONSIBLY",
 			artBy: "management"
 		},
@@ -89945,12 +90021,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			seat: "#2fa8a3",
 			sign: "TACOS",
 			view: "desert",
-			props: [
-				"cactus",
-				"pinata",
-				"chili",
-				"guitar"
-			],
+			props: ROOM_PROPS[2],
 			art: "HOT SAUCE WAIVER",
 			artBy: "sign here, brave one"
 		},
@@ -89963,12 +90034,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			seat: "#e8343a",
 			sign: "MANGIA!",
 			view: "volcano",
-			props: [
-				"vine",
-				"saucepot",
-				"nonna",
-				"cheese"
-			],
+			props: ROOM_PROPS[3],
 			art: "NONNA IS WATCHING",
 			artBy: "always"
 		},
@@ -89981,12 +90047,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			seat: "#6f9cff",
 			sign: "ZERO-G",
 			view: "stars",
-			props: [
-				"antenna",
-				"tinyrocket",
-				"spaceplant",
-				"helmet"
-			],
+			props: ROOM_PROPS[4],
 			art: "NO FLOATING SOUP",
 			artBy: "the captain"
 		}
@@ -90207,45 +90268,45 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	/** The right wall: the menu board over the counter (this kitchen's real dishes) and the shelf. */
 	function rightWall(w) {
-		const d = DRESS[w], W = 840, rs = Object.values(MAX$11.RECIPES || {}).filter((r) => r.world === WORLDS$1[w].id).slice(0, 5);
+		const d = DRESS[w], W = 840, rs = Object.values(MAX$11.RECIPES || {}).filter((r) => r.world === WORLDS$2[w].id).slice(0, 5);
 		return (g) => {
 			wallBase(g, d, W);
-			box$1(g, 180, 30, 480, 170, "#2b1030", 12, 7);
-			word$1(g, "MENU", 420, 62, 36, "#ffd42e", { lw: 8 });
+			box$1(g, 18, 30, 300, 176, "#2b1030", 12, 7);
+			word$1(g, "MENU", 168, 58, 30, "#ffd42e", { lw: 7 });
 			g.textBaseline = "middle";
 			rs.forEach((r, i) => {
-				g.font = "bold 17px " + (K$11.BODY || "sans-serif");
+				g.font = "bold 16px " + (K$11.BODY || "sans-serif");
 				g.textAlign = "left";
 				g.fillStyle = "#fff6e0";
-				g.fillText(r.name.slice(0, 26), 210, 96 + i * 21);
+				let s = r.name;
+				while (s.length > 6 && g.measureText(s).width > 214) s = s.slice(0, -1);
+				if (s !== r.name) s = s.trimEnd() + ".";
+				g.fillText(s, 34, 92 + i * 23);
 				g.textAlign = "right";
 				g.fillStyle = "#ffd42e";
-				g.fillText("$" + (r.price || 9), 630, 96 + i * 21);
+				g.fillText("$" + (r.price || 9), 302, 92 + i * 23);
 			});
-			box$1(g, 40, 120, 110, 12, "#a0684a", 3, 3);
+			box$1(g, 420, 120, 110, 12, "#a0684a", 3, 3);
 			for (let i = 0; i < 3; i++) {
 				g.beginPath();
-				g.roundRect(50 + i * 34, 90, 24, 30, 5);
+				g.roundRect(430 + i * 34, 90, 24, 30, 5);
 				ink(g, [
 					"#e8343a",
 					"#ffd23f",
 					"#8ee53f"
 				][i], 3);
 			}
-			box$1(g, 690, 120, 110, 12, "#a0684a", 3, 3);
+			box$1(g, 640, 120, 110, 12, "#a0684a", 3, 3);
 			g.beginPath();
-			g.arc(745, 98, 20, 0, TAU$4);
+			g.arc(695, 98, 20, 0, TAU$4);
 			ink(g, "#fff6e0", 4);
 			g.beginPath();
-			g.moveTo(745, 98);
-			g.lineTo(745, 84);
-			g.moveTo(745, 98);
-			g.lineTo(756, 102);
+			g.moveTo(695, 98);
+			g.lineTo(695, 84);
+			g.moveTo(695, 98);
+			g.lineTo(706, 102);
 			ink(g, null, 3);
-			if (w === 2) {
-				papel(g, 0, 175);
-				papel(g, 665, W);
-			}
+			if (w === 2) papel(g, 335, W);
 		};
 	}
 	/** The front wall: the street door (glass, OPEN sign) and two windows. */
@@ -90913,7 +90974,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			cut = null;
 			return;
 		}
-		const t = cut.t, still = reduced$6(), k = still ? 1 : backOut$6(clamp$4(t / .25, 0, 1)), out = clamp$4((t - (CUT - .25)) / .25, 0, 1), x = 1600 - 540 * k + out * 700, y = 300;
+		const t = cut.t, still = reduced$6(), k = still ? 1 : backOut$6(clamp$4(t / .25, 0, 1)), out = clamp$4((t - (CUT - .25)) / .25, 0, 1), x = 1600 - 540 * k + out * 700, y = 350;
 		c.save();
 		if (!still && t < .5) {
 			c.globalAlpha = 1 - t / .5;
@@ -90922,8 +90983,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			for (let i = 0; i < 26; i++) {
 				const a = i / 26 * TAU$3 + t, r0 = 380 + i % 3 * 40;
 				c.beginPath();
-				c.moveTo(1180 + Math.cos(a) * r0, 380 + Math.sin(a) * r0 * .6);
-				c.lineTo(1180 + Math.cos(a) * (r0 + 300), 380 + Math.sin(a) * (r0 + 300) * .6);
+				c.moveTo(1180 + Math.cos(a) * r0, 430 + Math.sin(a) * r0 * .6);
+				c.lineTo(1180 + Math.cos(a) * (r0 + 300), 430 + Math.sin(a) * (r0 + 300) * .6);
 				c.stroke();
 			}
 			c.globalAlpha = 1;
@@ -90978,103 +91039,245 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		drawBanner(c, dt);
 		drawCut(c, dt);
 	}
-	// src/ui/overworld3d/cases.js
-	var MAX$9 = window.MAX, { C: C$6, txt: txt$6, rr: rr$2, reduced: reduced$5 } = MAX$9.ui.kit;
-	var CASE = {
+	// src/ui/overworld3d/casebook.js
+	var CASES = [
+		{
+			what: "PAPRIKA",
+			limit: 40,
+			culprit: "jukebox",
+			word: "PAPRIKA!",
+			file: "Somebody swiped the house paprika. Who? Where? Poke around!",
+			found: "FOUND IT! The paprika was hiding in the jukebox, doing the twist.",
+			after: "The jukebox is on probation. It only plays songs about ketchup now.",
+			hint: "See that case file by the door? An unsolved mystery. Poke it. Twice. I dare you.",
+			open: "MISSING SPICE! Somebody swiped the house paprika. Find it, detective!",
+			solved: "CASE CLOSED! I knew it was the jukebox. I did not. But I am thrilled.",
+			cold: "Cold case. The paprika lives a free life now. Next time, darling.",
+			clues: {
+				plant: "Not in the plant. But it smells... smoky? Paprika-y? It is coming from the MUSIC.",
+				pie: "The pie case is clean. Suspiciously clean. Something hummed past at 33 rpm.",
+				"cust-0": "\"I saw a little red cloud float towards the loud box. I said nothing. I am a customer.\"",
+				"cust-1": "\"Achoo! Sorry. Something by the jukebox keeps making me sneeze.\"",
+				"cust-2": "\"The paprika? It was dancing. Dancing! To the oldies!\"",
+				"cust-3": "\"I did not take it. I only take ketchup. Professionally.\"",
+				"cust-4": "\"Have you checked the thing that goes BOOP-BOOP?\"",
+				ticket: "The tickets swear they were busy. They are tickets. They are always busy.",
+				friend: "\"I heard a sneeze from the jukebox. Jukeboxes do not sneeze. Usually.\""
+			}
+		},
+		{
+			what: "SOY SAUCE",
+			limit: 35,
+			culprit: "umbrella",
+			word: "GLUG!",
+			file: "The house soy sauce is gone! The ramen is pale with worry. Poke around!",
+			found: "FOUND IT! The soy sauce was hiding under the umbrella. It was scared of getting watered down.",
+			after: "The umbrella has been told: soy sauce does not need protecting from the rain. Indoors.",
+			hint: "A case file by the door of the noodle bar! The soy sauce went missing. Poke it twice, darling.",
+			open: "MISSING SOY! Without it the ramen is just warm water with ambitions.",
+			solved: "CASE CLOSED! An umbrella. Indoors. The oldest trick in the book.",
+			cold: "Cold case. The soy is out there somewhere, staying dry. Respect.",
+			clues: {
+				luckycat: "The lucky cat waves at the thing in the corner that drips. Harder than usual. That is a clue.",
+				lantern: "The lantern lights up a trail of little dark drops. They lead to something that is wet but should not be.",
+				ramen: "The ramen is pale. Too pale. Somebody is keeping the soy out of the rain. What rain?",
+				"cust-0": "\"It was raining soy earlier. Somebody opened a brolly over it. Very gallant.\"",
+				"cust-1": "\"I saw a little bottle wearing a raincoat. I have had a long day.\"",
+				"cust-2": "\"Something under the umbrella went GLUG. Umbrellas do not go glug.\"",
+				"cust-3": "\"Not me. I only steal napkins. Professionally.\"",
+				"cust-4": "\"Check anything that keeps things DRY. Like my jokes.\"",
+				ticket: "The tickets are splashed with broth, but not soy. Interesting. Very interesting.",
+				friend: "\"The soy? Somebody wanted it kept out of the rain. In here. Where it never rains.\""
+			}
+		},
+		{
+			what: "LIME",
+			limit: 35,
+			culprit: "guitar",
+			word: "OLÉ!",
+			file: "The last lime in the house has vanished! No lime, no tacos. Poke around!",
+			found: "FOUND IT! The lime was inside the guitar, singing harmony. It was honestly quite good.",
+			after: "The guitar and the lime are a duo now. The lime is its manager. It takes 15 percent.",
+			hint: "Ooh, a case file by the door! Somebody squeezed off with the lime. Poke it twice, chef.",
+			open: "MISSING LIME! A taco without lime is just a sad folded plate.",
+			solved: "CASE CLOSED! The lime wanted fame. LIME-light. Thank you, thank you.",
+			cold: "Cold case. The lime is on tour now. Signed photos to follow.",
+			clues: {
+				cactus: "The cactus saw nothing. It has no eyes. It HEARD something, though: a tiny green voice, singing.",
+				pinata: "You whack the piñata. Candy. Only candy. The piñata is innocent and now a little hurt.",
+				chili: "The chilies whisper: \"the lime went where the music lives\". Chilies are so dramatic.",
+				"cust-0": "\"Somebody was humming in G. Small. Green. Sour.\"",
+				"cust-1": "\"I heard a strum and a squeeze. Then the strum went sour.\"",
+				"cust-2": "\"Was it the piñata? It is always the piñata. ...It is not, is it.\"",
+				"cust-3": "\"I am only here for the tacos. And the gossip. Mostly the gossip.\"",
+				"cust-4": "\"A lime fell into a hole. A round hole. With strings over it.\"",
+				ticket: "The tickets are on strike until the lime is found. They made little signs.",
+				friend: "\"I think the lime ran off to start a band.\""
+			}
+		},
+		{
+			what: "BASIL",
+			limit: 30,
+			culprit: "nonna",
+			word: "MAMMA MIA!",
+			file: "The basil is missing! The sauce is just red feelings without it. Poke around!",
+			found: "FOUND IT! Nonna's portrait had the basil tucked behind the frame. \"For safekeeping,\" says the portrait.",
+			after: "The portrait gave the basil back. It kept one leaf. As rent.",
+			hint: "A case file by Nonna's door? Somebody is brave. Poke it twice and find out who.",
+			open: "MISSING BASIL! Find it before the sauce notices. Go, go, go!",
+			solved: "CASE CLOSED! It was Nonna. It is always Nonna. Do not tell her I said so.",
+			cold: "Cold case. The basil is safe. Nonna says so, and Nonna is always right.",
+			clues: {
+				vine: "The vine is suspicious of you. You are suspicious of the vine. It says it is not the vine. Vines lie. Not this time.",
+				saucepot: "The sauce is missing its green. It gurgles one word: NONNA.",
+				cheese: "The cheese has seen everything. It will say nothing. Cheese has a code. It did glance at the wall.",
+				"cust-0": "\"A little old lady climbed into a picture frame. I am not making this up.\"",
+				"cust-1": "\"The basil? Somebody said it was not safe out here. With YOU people.\"",
+				"cust-2": "\"Those eyes in the portrait moved. And they smelled of pesto.\"",
+				"cust-3": "\"I did not see. I was eating. Eating is a full-time job.\"",
+				"cust-4": "\"Look at the wall, chef. Look at who looks back.\"",
+				ticket: "Every ticket has \"eat something\" written on it. Somebody with a wooden spoon has been here.",
+				friend: "\"Nonna does not steal. Nonna PROTECTS. From behind a frame, apparently.\""
+			}
+		},
+		{
+			what: "SPACE SALT",
+			limit: 25,
+			culprit: "helmet",
+			word: "SHAKE!",
+			file: "The space salt has floated off! In space nobody can hear you season. Poke around!",
+			found: "FOUND IT! The space salt floated into the spare helmet and made a tiny snowstorm.",
+			after: "The helmet is the official salt shaker now. Shake gently. It is very proud.",
+			hint: "A case file by the airlock door. Something salty floated off. Poke it twice. Quickly: in space, time flies.",
+			open: "MISSING SALT! Only 25 seconds, chef. Space is big. The room is not.",
+			solved: "CASE CLOSED! Salt in a helmet. A SALT-ronaut. I am so proud of us.",
+			cold: "Cold case. The salt has gone to find itself. In orbit.",
+			clues: {
+				antenna: "The antenna picks up a faint signal: \"beep... salty... help... in here... it is round...\"",
+				tinyrocket: "The tiny rocket has a full tank and no salt. It is clean. It is also very small.",
+				spaceplant: "The space plant burps. Not salt, it says. A crouton. Do not ask.",
+				"cust-0": "\"In zero-G everything floats. The salt floated off. Into something with a visor.\"",
+				"cust-1": "\"I saw a sparkly cloud go BLOOP into a hat. A space hat.\"",
+				"cust-2": "\"Somebody left their helmet. Something inside it goes shake-shake.\"",
+				"cust-3": "\"I am a regular in this galaxy. I take no sides. Pass the pepper.\"",
+				"cust-4": "\"Check the helmet. No reason. It just looks guilty.\"",
+				ticket: "A ticket from table 7: \"food lacks salt. Also gravity.\" Noted.",
+				friend: "\"The salt went to space. Well, MORE space. Inside a hat.\""
+			}
+		}
+	];
+	/** When every case is closed. */
+	var ALL_CLOSED = "FIVE FOR FIVE! A detective chef! I will have a badge made. Out of cardboard, obviously.";
+	/** The clue key of a poked thing: tickets and friends are one key each. */
+	var clueKey = (id) => id.startsWith("ticket") ? "ticket" : id.startsWith("p_") || id.startsWith("rf-") ? "friend" : id;
+	/** One running case. A fresh one is closed. */
+	var fresh$1 = () => ({
 		on: false,
+		w: -1,
 		t: 0,
 		clues: 0,
 		seen: /* @__PURE__ */ new Set()
-	};
-	var CULPRIT = "jukebox";
-	/** What each thing in the diner says while the case is on (ids from the room's pokeables). */
-	var CLUES = {
-		plant: "Not in the plant. But it smells... smoky? Paprika-y? It is coming from the MUSIC.",
-		pie: "The pie case is clean. Suspiciously clean. Something hummed past at 33 rpm.",
-		"cust-0": "\"I saw a little red cloud float towards the loud box. I said nothing. I am a customer.\"",
-		"cust-1": "\"Achoo! Sorry. Something by the jukebox keeps making me sneeze.\"",
-		"cust-2": "\"The paprika? It was dancing. Dancing! To the oldies!\"",
-		"cust-3": "\"I did not take it. I only take ketchup. Professionally.\"",
-		"cust-4": "\"Have you checked the thing that goes BOOP-BOOP?\"",
-		ticket: "The tickets swear they were busy. They are tickets. They are always busy."
-	};
-	var best = () => {
-		const p = MAX$9.save.get("settings").paper;
-		return p && p.spice || 0;
-	};
-	var solved = () => best() > 0;
-	function start$6() {
-		if (CASE.on) return false;
-		Object.assign(CASE, {
+	});
+	/** Open case w (the room's index). */
+	function open$4(st, w) {
+		if (st.on || !CASES[w]) return false;
+		Object.assign(st, {
 			on: true,
+			w,
 			t: 0,
 			clues: 0
 		});
-		CASE.seen.clear();
+		st.seen.clear();
 		return true;
 	}
-	function stop() {
-		CASE.on = false;
-	}
-	/** Seconds left, and whether time ran out this frame. */
-	function update$3(dt) {
-		if (!CASE.on) return false;
-		CASE.t += dt;
-		if (CASE.t >= 40) {
-			CASE.on = false;
+	/** Time passes. True on the frame the time runs out (the case goes cold). */
+	function tick$5(st, dt) {
+		if (!st.on) return false;
+		st.t += dt;
+		if (st.t >= CASES[st.w].limit) {
+			st.on = false;
 			return true;
 		}
 		return false;
 	}
 	/**
-	* Somebody poked `id` while the case is on. Returns { line, solved } or null (not part of the case).
+	* Something was poked while case st runs. Returns null (not part of this case), { line } (a clue; counted once per key), or
+	* { solved: true, secs, line } (the culprit: the case closes).
 	*/
-	function poke$2(id) {
-		if (!CASE.on) return null;
-		if (id === CULPRIT) {
-			CASE.on = false;
-			const s = Math.max(1, Math.round(CASE.t)), p = MAX$9.save.get("settings");
-			p.paper = Object.assign({}, p.paper);
-			if (!p.paper.spice || s < p.paper.spice) p.paper.spice = s;
-			MAX$9.save.commit();
+	function pokeCase(st, id) {
+		if (!st.on) return null;
+		const cs = CASES[st.w];
+		if (id === cs.culprit) {
+			st.on = false;
 			return {
 				solved: true,
-				secs: s,
-				line: "FOUND IT! The paprika was hiding in the jukebox, doing the twist."
+				secs: Math.max(1, Math.round(st.t)),
+				line: cs.found
 			};
 		}
-		const key = id.startsWith("ticket") ? "ticket" : id, line = CLUES[key];
+		const key = clueKey(id), line = cs.clues[key];
 		if (!line) return null;
-		if (!CASE.seen.has(key)) {
-			CASE.seen.add(key);
-			CASE.clues++;
+		if (!st.seen.has(key)) {
+			st.seen.add(key);
+			st.clues++;
 		}
 		return { line };
 	}
+	// src/ui/overworld3d/cases.js
+	var MAX$9 = window.MAX, { C: C$6, txt: txt$6, rr: rr$2, reduced: reduced$5 } = MAX$9.ui.kit;
+	var CASE = fresh$1();
+	var paper = () => MAX$9.save.get("settings").paper || {};
+	/** Best time of room w's case in seconds, 0 while unsolved. */
+	var best = (w) => {
+		const p = paper();
+		return p.cases && p.cases[w] || w === 0 && p.spice || 0;
+	};
+	var solved = (w) => best(w) > 0;
+	/** How many of the five are closed. */
+	var closed = () => CASES.filter((q, w) => solved(w)).length;
+	var start$6 = (w) => open$4(CASE, w);
+	function stop() {
+		CASE.on = false;
+	}
+	/** Time passes; true when the case went cold this frame. */
+	var update$3 = (dt) => tick$5(CASE, dt);
+	/** Somebody poked `id` while the case is on. Returns { line, solved, secs, first, all } or null (not part of the case). */
+	function poke$2(id) {
+		const w = CASE.w, r = pokeCase(CASE, id);
+		if (!r || !r.solved) return r;
+		const st = MAX$9.save.get("settings"), p = st.paper = Object.assign({}, st.paper);
+		p.cases = Object.assign({}, p.cases);
+		r.first = !best(w);
+		if (!p.cases[w] || r.secs < p.cases[w]) p.cases[w] = r.secs;
+		if (w === 0 && (!p.spice || r.secs < p.spice)) p.spice = r.secs;
+		MAX$9.save.commit();
+		r.all = r.first && closed() === CASES.length;
+		return r;
+	}
 	/** The case file's own line when it is poked and no case is on. */
-	var fileLine = () => solved() ? "CASE CLOSED in " + best() + " s. Again? Poke me to beat your time." : "An unsolved case! Poke me again to open it. Takes 40 seconds, tops.";
+	var fileLine = (w) => solved(w) ? "CASE CLOSED in " + best(w) + " s. Casebook: " + closed() + "/5. Poke me again to beat your time." : "An unsolved case: the missing " + CASES[w].what.toLowerCase() + "! Poke me again to open it. " + CASES[w].limit + " seconds, tops.";
 	/** The strip at the top while a case runs. */
 	function drawHud(c) {
 		if (!CASE.on) return;
-		const left = Math.max(0, Math.ceil(40 - CASE.t)), hot = left <= 10 && !reduced$5() && Math.sin(CASE.t * 12) > 0;
-		rr$2(c, 520, 168, 560, 66, 20, "#2b1030");
-		rr$2(c, 526, 172, 548, 56, 16, hot ? C$6.red : C$6.yellow);
-		txt$6(c, "MISSING SPICE", 690, 200, 30, {
+		const cs = CASES[CASE.w], left = Math.max(0, Math.ceil(cs.limit - CASE.t)), hot = left <= 10 && !reduced$5() && Math.sin(CASE.t * 12) > 0;
+		rr$2(c, 500, 168, 600, 66, 20, "#2b1030");
+		rr$2(c, 506, 172, 588, 56, 16, hot ? C$6.red : C$6.yellow);
+		txt$6(c, "MISSING " + cs.what, 700, 200, 30, {
 			fill: "#fff",
 			lw: 8,
-			max: 300
+			max: 360
 		});
-		txt$6(c, "0:" + String(left).padStart(2, "0"), 900, 200, 34, {
+		txt$6(c, "0:" + String(left).padStart(2, "0"), 948, 200, 34, {
 			fill: "#fff",
 			lw: 8
 		});
-		txt$6(c, "clues " + CASE.clues, 1010, 200, 20, {
+		txt$6(c, "clues " + CASE.clues, 1048, 200, 20, {
 			body: true,
 			fill: "#2b1030"
 		});
 	}
 	// src/ui/overworld3d/paper.js
-	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$14, TAU: TAU$2, WORLDS, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
+	var MAX$8 = window.MAX, ui$8 = MAX$8.ui, K$8 = ui$8.kit, { C: C$5, OUT: OUT$14, TAU: TAU$2, WORLDS: WORLDS$1, txt: txt$5, at: at$7, hit: hit$1, clamp: clamp$3, backOut: backOut$5, reduced: reduced$4 } = K$8;
 	var P$1 = MAX$8.progress;
 	var FOV = 1.08;
 	var BAND$1 = [
@@ -91101,6 +91304,9 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		},
 		push: 0,
 		pokes: 0,
+		hudA: 1,
+		still: 0,
+		fork: null,
 		mouse: {
 			x: -1,
 			y: -1,
@@ -91180,6 +91386,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function go(S) {
 		if (S.hop) return;
 		stop();
+		PT.dz = null;
+		PT.later = null;
 		if (S.crowd.some((q) => q.block)) {
 			leave(S, true);
 			S.goNext();
@@ -91209,11 +91417,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		me.y = b.y;
 		me.auto = null;
 		me.vx = me.vy = 0;
-		banner(WORLDS[w].name.toUpperCase(), "DINING ROOM", BAND$1[w]);
+		banner(WORLDS$1[w].name.toUpperCase(), "DINING ROOM", BAND$1[w]);
 		K$8.sfx("whoosh");
+		PT.dz = null;
+		PT.caught = null;
+		PT.pals = pals(w, S);
 		if (!PT.seen[w]) {
 			PT.seen[w] = 1;
-			heckle(w === 0 && !solved() ? "casehint" : "room");
+			if (solved(w)) heckle("room");
+			else heckle("casehint", { line: CASES[w].hint });
 		}
 	}
 	/** Look down the street past the next shift (the street is a long corridor: you see the kitchens in a row, the next plate in front). */
@@ -91229,6 +91441,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		PT.area = "street";
 		PT.say = null;
 		PT.words.length = 0;
+		PT.dz = null;
 		const me = S.me;
 		me.x = KX$1[w];
 		me.y = 688;
@@ -91264,14 +91477,34 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		if (!busy && mouseOn && (m.x < 90 || m.x > 1510)) PT.yaw += (m.x < 90 ? -1 : 1) * 1.7 * dt;
 		if (me.auto && Math.hypot(me.vx, me.vy) > 60) PT.yaw += turnTo(PT.yaw, Math.atan2(me.vx, -me.vy)) * Math.min(1, dt * 8);
 		idle$1(dt, turning || Math.abs(raw.y) > .01 || !!me.auto || busy);
+		hudFade(S, dt, turning || Math.abs(raw.y) > .01 || !!me.auto || me.moving);
 		if (update$3(dt)) {
 			banner("COLD CASE", "no harm done", "#8d7b99");
-			heckle("cold", { force: true });
+			heckle("cold", {
+				force: true,
+				line: CASES[CASE.w].cold
+			});
+		}
+		if (PT.dz && (PT.dz.t += dt) > DZ) PT.dz = null;
+		if (PT.caught && (PT.caught.t += dt) > 1.6) PT.caught = null;
+		if (PT.soon && ui$8.t >= PT.soon.at) {
+			const f = PT.soon.fn;
+			PT.soon = null;
+			if (!S.hop && ui$8.screen === "map") f();
+		}
+		if (PT.later) {
+			if (S.hop || ui$8.screen !== "map" || K$8.wiping()) PT.later = null;
+			else if (ui$8.t >= PT.later.at) {
+				const f = PT.later.fn;
+				PT.later = null;
+				f();
+			}
 		}
 		if (S.hop && S.hop !== PT.lastHop) {
 			PT.lastHop = S.hop;
+			PT.dz = null;
 			const p = S.hop.p;
-			banner(p.s === 2 ? "BOSS!" : "SHIFT " + label$1(p.w, p.s) + "!", WORLDS[p.w].name, BAND$1[p.w]);
+			banner(p.s === 2 ? "BOSS!" : "SHIFT " + label$1(p.w, p.s) + "!", WORLDS$1[p.w].name, BAND$1[p.w]);
 			stop();
 		}
 		if (!PT.hello && ui$8.age > 1.2) {
@@ -91322,7 +91555,21 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			ez += (py - ez) * q * .55;
 			ey -= 30 * q;
 		}
-		const lx = ex + f.x * 200, lz = ez + f.y * 200, ly = ey + 200 * Math.tan(PT.pitch + (hop ? -.1 : 0));
+		let lx = ex + f.x * 200, lz = ez + f.y * 200, ly = ey + 200 * Math.tan(PT.pitch + (hop ? -.1 : 0)), roll = 0, dzk = 0;
+		const dz = PT.dz;
+		if (dz && !hop && !reduced$4()) {
+			dzk = dzOf(dz.t);
+			const d0 = Math.hypot(dz.x - ex, dz.y - ez) || 1, step = Math.min(.25, Math.max(0, (d0 - 150) / d0)) * dzk, ox = ex, oz = ez;
+			ex += (dz.x - ex) * step;
+			ez += (dz.y - ez) * step;
+			lx += ex - ox;
+			lz += ez - oz;
+			const d = Math.hypot(dz.x - ex, dz.y - ez) || 1, tx = ex + (dz.x - ex) / d * 200, tz = ez + (dz.y - ez) / d * 200, ty = ey + (dz.h - ey) / d * 200;
+			lx += (tx - lx) * dzk;
+			ly += (ty - ly) * dzk;
+			lz += (tz - lz) * dzk;
+			roll = dz.roll * dzk;
+		}
 		setCamera([
 			ex,
 			ey,
@@ -91331,7 +91578,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			lx,
 			ly,
 			lz
-		], 0, FOV * (1 - zoom() * .14 - (hop && !reduced$4() ? clamp$3(hop.t / .3, 0, 1) * .25 : 0)), 6);
+		], roll, FOV * (1 - zoom() * .14 - dzk * .42 - (hop && !reduced$4() ? clamp$3(hop.t / .3, 0, 1) * .25 : 0)), 6);
 	}
 	var targets = [];
 	var target = (o) => {
@@ -91354,8 +91601,50 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const words = tg.words || WORDS;
 		sfxWord(words[PT.pokes % words.length], tg.x, tg.y, (tg.lift || 0) + tg.h * .9, tg.col);
 		K$8.sfx(tg.sound || "bump");
+		if (tg.friend) zoomIn(tg);
 		if (tg.fn) tg.fn(S, tg);
 		if (PT.pokes % 6 === 0 && !CASE.on) heckle("poke");
+	}
+	var DZ = 1.1;
+	var dzOf = (t) => t < .16 ? backOut$5(t / .16) : t < .7 ? 1 : 1 - clamp$3((t - .7) / .4, 0, 1) ** 2;
+	function zoomIn(tg) {
+		if (reduced$4() || K$8.bot()) return;
+		PT.dz = {
+			x: tg.x,
+			y: tg.y,
+			h: (tg.lift || 0) + tg.h * .4,
+			t: 0,
+			roll: PT.pokes % 2 ? .07 : -.07,
+			top: (tg.lift || 0) + tg.h
+		};
+		K$8.sfx("whoosh");
+	}
+	/** Speed lines round the friend, a white flash, and a burst of halftone. Drawn over the 3D picture, under the HUD. */
+	function drawZoom(c, t) {
+		const dz = PT.dz;
+		if (!dz || reduced$4()) return;
+		const k = dzOf(dz.t), p = project(dz.x, dz.y, dz.h);
+		if (p.w <= 4) return;
+		c.save();
+		if (dz.t < .09) {
+			c.globalAlpha = .55 * (1 - dz.t / .09);
+			c.fillStyle = "#fff";
+			c.fillRect(0, 0, 1600, 900);
+		}
+		c.globalAlpha = Math.min(1, k * 1.2);
+		const seed = Math.floor(dz.t * 20);
+		for (let i = 0; i < 54; i++) {
+			const r = (Math.sin(i * 91.7 + seed * 13.1) + 1) / 2, a = i / 54 * TAU$2 + r * .1, r0 = 250 + r * 170, r1 = 1300, wd = 4 + (i * 7 + seed) % 5 * 4;
+			const cx = Math.cos(a), cy = Math.sin(a);
+			c.beginPath();
+			c.moveTo(p.x + cx * r0, p.y + cy * r0);
+			c.lineTo(p.x + cx * r1 - cy * wd, p.y + cy * r1 + cx * wd);
+			c.lineTo(p.x + cx * r1 + cy * wd, p.y + cy * r1 - cx * wd);
+			c.closePath();
+			c.fillStyle = i % 3 ? "rgba(43,16,48,.75)" : "rgba(255,255,255,.9)";
+			c.fill();
+		}
+		c.restore();
 	}
 	/** Somebody or something says a line (not the street's people: they talk through the model). */
 	var say$3 = (tg, line) => {
@@ -91466,13 +91755,88 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	function guests(w) {
 		const ids = custIds();
 		if (!ids.length) return [];
+		const lines = ROOMCHAT[w].concat(CHAT);
 		return [...SEATS.booth, ...SEATS.table].map((p, i) => ({
 			id: "cust-" + i,
 			kind: ids[(w * 11 + i * 3 + 2) % ids.length],
 			x: p.x,
 			y: p.y,
-			n: (w + i) % CHAT.length
+			n: (w * 3 + i * 2) % lines.length,
+			lines
 		}));
+	}
+	/** What the regulars of each room talk about (on top of the general CHAT). */
+	var ROOMCHAT = [
+		[
+			"The jukebox played my song. I do not have a song. It wrote me one.",
+			"I have been coming here since the pie case was a pie BOX.",
+			"The milkshake here has a fan club. I am the treasurer."
+		],
+		[
+			"I come here for the rain on the windows. And the noodles. Mostly the rain.",
+			"This broth has been simmering longer than my last relationship.",
+			"The lucky cat waved at me once. I have not been the same since."
+		],
+		[
+			"My mouth is on fire and I have never been happier.",
+			"I signed the hot sauce waiver. In salsa.",
+			"The guitar knows my name. It sings it badly."
+		],
+		[
+			"Nonna gave me thirds. I only asked for water.",
+			"The volcano rumbles when the sauce is ready. It is always rumbling.",
+			"I tried to leave once. Nonna said \"sit\". I sat. That was in March."
+		],
+		[
+			"The soup floats here. You have to catch it.",
+			"I ordered a pizza. It went into orbit. I am waiting.",
+			"Best view in the galaxy. Also the only view. Also the only galaxy."
+		]
+	];
+	/** Friends who drop in at room w (not the next shift's: those sit at its counter already). Worked out once per visit. */
+	function pals(w, S) {
+		const E = MAX$8.bonds;
+		if (!E || K$8.bot() || ui$8.demo) return [];
+		if (S.next().w === w) return [];
+		try {
+			const st = MAX$8.save.get("bonds");
+			if (!st || typeof st !== "object") return [];
+			return E.seats(st, E.ctx, E.menuOf(w, 0, false)).filter((who) => who && E.all[who] && E.all[who].chat.length).slice(0, 3).map((who, i) => ({
+				id: "rf-" + who,
+				who,
+				look: st.looks && st.looks[who],
+				mood: "neutral",
+				lines: E.all[who].chat,
+				n: (w + i) % E.all[who].chat.length
+			}));
+		} catch (e) {
+			return [];
+		}
+	}
+	var nameOf = (who) => (MAX$8.STORY && MAX$8.STORY.cast[who] || {}).name?.toUpperCase() || "A FRIEND";
+	/** A friend hanging about in a room that is not the next shift's: poke for her lines (and the dramatic zoom). */
+	function palDraw(o, t, k, personTex) {
+		const q = o.q, hot = isHot(q.id), talk = PT.say && PT.say.id === q.id && PT.say.t < 1.4 && !reduced$4() ? Math.sin(t * 18) * .04 : 0;
+		target({
+			id: q.id,
+			x: o.x,
+			y: o.y,
+			lift: 0,
+			w: 150,
+			h: 170,
+			name: nameOf(q.who),
+			friend: true,
+			words: [
+				"HI!",
+				"OH HEY!",
+				"HEY CHEF!"
+			],
+			sound: "ui_ok",
+			fn: (S2, me) => {
+				if (!casePoke(me)) say$3(me, jokeOf(q.lines, q.n + next(me.id)));
+			}
+		});
+		cut$1(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
 	}
 	/** Draws kitchen w's dining room. personTex: how the street draws a friend in a crate (shared, so the friends look the same in here). */
 	function drawRoom(S, t, dt, personTex) {
@@ -91540,8 +91904,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				words: o.open ? ["ORDER UP!", "DING!"] : ["LOCKED!", "NOPE!"],
 				sound: o.open ? "ui_ok" : "ui_back",
 				fn: (S2, me) => {
-					const c = poke$2(me.id);
-					if (c) return say$3(me, c.line);
+					if (casePoke(me)) return;
 					if (o.open) S2.enter(p);
 					else say$3(me, p.s ? "Clear shift " + label$1(w, p.s - 1) + " first." : "Feed the boss of world " + w + " first.");
 				}
@@ -91569,27 +91932,40 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			sound: "whoosh",
 			fn: (S2) => leave(S2)
 		});
-		d.props.forEach((kind, i) => {
-			const q = PROP[kind], sl = SLOTS[i], id = kind, a = grow(born, .4 + i * .04), hot = isHot(id);
-			if (!q) return;
-			const tg = target({
+		const spots = d.props.map((kind, i) => ({
+			kind,
+			x: SLOTS[i].x,
+			y: SLOTS[i].y,
+			i
+		}));
+		if (!d.props.includes("casefile")) spots.push({
+			kind: "casefile",
+			x: CASE_AT.x,
+			y: CASE_AT.y,
+			i: 4
+		});
+		for (const sp of spots) {
+			const kind = sp.kind, q = PROP[kind], id = kind, a = grow(born, .4 + sp.i * .04), hot = isHot(id);
+			if (!q) continue;
+			const up = q.lift || 0, tg = target({
 				id,
-				x: sl.x,
-				y: sl.y,
-				lift: 0,
+				x: sp.x,
+				y: sp.y,
+				lift: up,
 				w: q.w,
 				h: q.h,
 				name: kind === "casefile" ? "THE CASE FILE" : kind.toUpperCase(),
 				words: q.words,
 				fn: (S2, me) => pokeProp(me, kind, q)
 			});
-			const wob = PT.say && PT.say.id === id && PT.say.t < .6 && !reduced$4() ? Math.sin(PT.say.t * 30) * .12 * (1 - PT.say.t / .6) : 0;
+			const ct = PT.caught && PT.caught.id === id && !reduced$4() ? PT.caught.t : -1, jump = ct >= 0 ? Math.max(0, Math.sin(Math.min(1, ct / .7) * Math.PI)) * 90 : 0, spin = ct >= 0 && ct < .7 ? ct / .7 * TAU$2 : 0;
 			if (a > .01) cut$1(cutTex("rp/" + kind, q.w, q.h, q.draw), tg.x, tg.y, q.w * a * (hot ? 1.07 : 1), q.h * a * (hot ? 1.07 : 1), {
+				lift: up + jump,
 				board: true,
-				rz: wob + (hot ? Math.sin(t * 16) * .03 : 0),
-				ry: facing(tg.x, tg.y) * .6
+				rz: wobble(id) + (hot ? Math.sin(t * 16) * .03 : 0) + Math.sin(spin) * .3,
+				ry: facing(tg.x, tg.y) * .6 + spin
 			});
-			if (kind === "casefile" && solved() && a > .5) cut$1(tex("solved", 90, 40, (g) => {
+			if (kind === "casefile" && solved(w) && a > .5) cut$1(tex("solved", 90, 40, (g) => {
 				g.save();
 				g.translate(45, 20);
 				g.rotate(-.15);
@@ -91611,13 +91987,41 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				ry: facing(tg.x, tg.y) * .6,
 				cut: .1
 			});
-		});
+			if (kind === CASES[w].culprit && solved(w) && a > .5 && ct < 0) cut$1(tex("caught", 100, 40, (g) => {
+				g.save();
+				g.translate(50, 20);
+				g.rotate(.12);
+				g.beginPath();
+				g.roundRect(-46, -15, 92, 30, 6);
+				g.fillStyle = "#ffd23f";
+				g.fill();
+				g.lineWidth = 3;
+				g.strokeStyle = "#2b1030";
+				g.stroke();
+				g.font = "900 18px " + (K$8.LOUD || "sans-serif");
+				g.textAlign = "center";
+				g.textBaseline = "middle";
+				g.fillStyle = "#2b1030";
+				g.fillText("CAUGHT!", 0, 1);
+				g.restore();
+			}), tg.x, tg.y + 6, 70, 28, {
+				lift: up + q.h * .9,
+				ry: facing(tg.x, tg.y) * .6,
+				cut: .1
+			});
+		}
 		for (const q of S.crowd) q.roomX = q.roomY = null;
 		const ppl = guests(w).map((g) => ({ g }));
 		if (n.w === w) S.crowd.filter((q) => String(q.id).startsWith("seat-")).slice(0, 4).forEach((q, i) => ppl.push({
 			q,
 			x: SEATS.counter[i].x,
 			y: SEATS.counter[i].y
+		}));
+		else (PT.pals || []).forEach((q, i) => ppl.push({
+			q,
+			pal: true,
+			x: SEATS.counter[3 - i].x,
+			y: SEATS.counter[3 - i].y
 		}));
 		for (const o of ppl) shadow(o.g ? o.g.x : o.x, o.g ? o.g.y : o.y, 70);
 		for (const o of ppl) {
@@ -91629,8 +92033,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					x: g.x,
 					y: g.y,
 					lift: 0,
-					w: 120,
-					h: 140,
+					w: 90,
+					h: 96,
 					name: "A REGULAR",
 					words: [
 						"HUH?",
@@ -91638,14 +92042,18 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 						"HEY!"
 					],
 					fn: (S2, me) => {
-						const c = poke$2(me.id);
-						if (c) return say$3(me, c.line);
-						say$3(me, jokeOf(CHAT, g.n + next(me.id)));
+						if (casePoke(me)) return;
+						say$3(me, jokeOf(g.lines, g.n + next(me.id)));
 					}
 				});
 				cut$1(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
 			} else {
-				const q = o.q, hot = isHot("p_" + q.id), talk = q.said != null && q.said < 1.4 && !reduced$4() ? Math.sin(t * 18) * .04 : 0;
+				const q = o.q;
+				if (o.pal) {
+					palDraw(o, t, born2, personTex);
+					continue;
+				}
+				const hot = isHot("p_" + q.id), talk = q.said != null && q.said < 1.4 && !reduced$4() ? Math.sin(t * 18) * .04 : 0;
 				target({
 					id: "p_" + q.id,
 					x: o.x,
@@ -91653,10 +92061,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					lift: 0,
 					w: 150,
 					h: 170,
-					name: "A FRIEND",
+					name: nameOf(q.who),
 					person: q,
+					friend: true,
 					words: ["HI!", "OH HEY!"],
-					fn: (S2) => S2.talk(q)
+					fn: (S2, me) => {
+						if (!casePoke(me)) S2.talk(q);
+					}
 				});
 				cut$1(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
 				q.roomX = o.x;
@@ -91666,31 +92077,52 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		drawWords(dt);
 	}
 	function pokeProp(tg, kind, q) {
+		const w = PT.w, cs = CASES[w];
 		if (kind === "casefile") {
-			if (CASE.on) return say$3(tg, "Clues so far: " + CASE.clues + ". The paprika is somewhere in this room!");
+			if (CASE.on) return say$3(tg, "Clues so far: " + CASE.clues + ". The " + cs.what.toLowerCase() + " is somewhere in this room!");
 			if (caseArmed()) {
 				PT.caseArmed = null;
-				start$6();
-				banner("MISSING SPICE!", "40 seconds. Poke everything.", C$5.red);
-				heckle("case", { force: true });
-				return say$3(tg, "Somebody swiped the house paprika. Who? Where? Poke around!");
+				start$6(w);
+				banner("MISSING " + cs.what + "!", cs.limit + " seconds. Poke everything.", C$5.red);
+				heckle("case", {
+					force: true,
+					line: cs.open
+				});
+				return say$3(tg, cs.file);
 			}
 			PT.caseArmed = ui$8.t;
-			return say$3(tg, fileLine());
+			return say$3(tg, fileLine(w));
 		}
-		const c = poke$2(kind);
-		if (c && c.solved) {
-			banner("CASE CLOSED!", "solved in " + c.secs + " s", "#3fae4a");
-			heckle("solved", { force: true });
+		if (casePoke(tg)) return;
+		say$3(tg, jokeOf((solved(w) && kind === cs.culprit ? [cs.after] : []).concat(q.lines), next(tg.id)));
+	}
+	/** While a case runs, anything poked may be a clue or the culprit. True when the case took the poke. */
+	function casePoke(tg) {
+		const c = poke$2(tg.id);
+		if (!c) return false;
+		if (c.solved) {
+			const cs = CASES[PT.w];
+			PT.caught = {
+				id: tg.id,
+				t: 0
+			};
+			banner("CASE CLOSED!", "solved in " + c.secs + " s" + (c.first ? " - casebook " + closed() + "/5" : ""), "#3fae4a");
+			const line = c.all ? cs.solved + " " + ALL_CLOSED : cs.solved;
+			PT.soon = {
+				at: ui$8.t + 1.1,
+				fn: () => heckle("solved", {
+					force: true,
+					line
+				})
+			};
 			if (MAX$8.fx) {
-				const s = project(tg.x, tg.y, q.h);
-				MAX$8.fx.burst("confetti", s.x, s.y, { n: 50 });
+				const s = project(tg.x, tg.y, (tg.lift || 0) + tg.h);
+				MAX$8.fx.burst("confetti", s.x, s.y, { n: c.all ? 120 : 50 });
 			}
 			K$8.sfx("trick");
-			return say$3(tg, c.line);
 		}
-		if (c) return say$3(tg, c.line);
-		say$3(tg, jokeOf(q.lines, next(tg.id)));
+		say$3(tg, c.line);
+		return true;
 	}
 	var caseArmed = () => PT.caseArmed != null && ui$8.t - PT.caseArmed < 6;
 	var STREET = {
@@ -91731,7 +92163,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				lift: w === 4 ? 26 : 0,
 				w: 70,
 				h: 90,
-				name: open ? WORLDS[w].name.toUpperCase() : "LOCKED",
+				name: open ? WORLDS$1[w].name.toUpperCase() : "LOCKED",
 				words: open ? ["KNOCK KNOCK!", "CREAK!"] : ["LOCKED!"],
 				sound: open ? "whoosh" : "ui_back",
 				fn: (S2) => enter(w, S2)
@@ -91751,13 +92183,20 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				h,
 				name: p.fn ? "SAY HI" : "",
 				person: p,
+				friend: !!p.who,
 				words: p.fn ? ["HELLO!", "OH!"] : p.poke != null ? null : [
 					"HEY!",
 					"HUH?",
 					"OI!"
 				],
 				sound: p.fn ? "ui_ok" : "bump",
-				fn: (S2) => S2.talk(p)
+				fn: (S2) => {
+					if (p.fn && p.who && PT.dz) PT.later = {
+						at: ui$8.t + .5,
+						fn: () => S2.talk(p)
+					};
+					else S2.talk(p);
+				}
 			});
 		}
 		for (const p of STOPS) {
@@ -91810,6 +92249,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	/** Click areas for everything poked, the aim of the crosshair, bubbles, the help arrow, the prompt and the fork. */
 	function overlay$1(c, S, t, dt) {
 		const room = inRoom(), mouseOn = t - PT.mouse.t < 3, focusId = K$8.focus();
+		drawZoom(c, t);
 		hit$1("ground", 0, 160, 1600, 600, { fn: () => {
 			skip$1();
 			const m = K$8.mouse(), g = unproject(m.x, m.y);
@@ -91840,8 +92280,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			skip$1();
 			poke$1(s.tg, S);
 		} });
+		const m0 = K$8.mouse();
 		let hot = null;
-		if (mouseOn && focusId && focusId.startsWith("pk_")) hot = seen.find((s) => "pk_" + s.tg.id === focusId) || null;
+		if (mouseOn && (!focusId || focusId.startsWith("pk_") || focusId === "ground")) for (let i = seen.length - 1; i >= 0; i--) {
+			const q = seen[i];
+			if (m0.x >= q.x && m0.x <= q.x + q.w && m0.y >= q.y && m0.y <= q.y + q.h) {
+				hot = q;
+				break;
+			}
+		}
 		let aim = null, best = 1e9;
 		for (const s of seen) {
 			if (s.d > 1100) continue;
@@ -91877,7 +92324,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 				});
 			}
 			const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
-			if (p.said != null && p.line) bubble$3(c, p.line, clamp$3(top.x, 260, 1340), top.y - 6, 22, {
+			if (p.said != null && p.line) bubble$3(c, p.line, clamp$3(top.x, 260, 1340), clamp$3(top.y - 6, 250, 700), 22, {
 				max: 460,
 				k: backOut$5(p.said / .25)
 			});
@@ -91887,7 +92334,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			PT.say.t += dt;
 			const s = PT.say, top = project(s.x, s.y, s.h + 14);
 			if (s.t > 3.2) PT.say = null;
-			else if (top.w > 4) bubble$3(c, s.line, clamp$3(top.x, 260, 1340), clamp$3(top.y - 6, 190, 700), 22, {
+			else if (top.w > 4) bubble$3(c, s.line, clamp$3(top.x, 260, 1340), clamp$3(top.y - 6, 250, 700), 22, {
 				max: 480,
 				k: backOut$5(s.t / .25)
 			});
@@ -91905,7 +92352,24 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		}
 		drawHud(c);
 		if (!S.hop && !K$8.wiping()) prompt(c, S, t, room);
-		cursor(c, t, mouseOn, hot, aim);
+		PT.fork = {
+			mouseOn,
+			hot,
+			aim
+		};
+	}
+	/** The fork, drawn last of all, over the HUD too. */
+	function drawCursor(c, t) {
+		const f = PT.fork;
+		if (f) cursor(c, t, f.mouseOn, f.hot, f.aim);
+	}
+	/** How strongly the 2D HUD shows (MAX-155): faint while you walk or turn, back in full when you stand still, the mouse goes near it, or a key
+	*  moves onto one of its buttons. Nothing is ever turned off: every button works at any strength. */
+	function hudFade(S, dt, moving) {
+		const m = K$8.mouse(), f = K$8.focus(), near = ui$8.t - PT.mouse.t < 2 && (m.y < 190 || m.y > 760);
+		PT.still = moving ? 0 : PT.still + dt;
+		const want = K$8.bot() || near || PT.still > .7 || S.hop || f && !f.startsWith("pk_") && f !== "ground" ? 1 : .28;
+		PT.hudA = reduced$4() ? want : PT.hudA + (want - PT.hudA) * Math.min(1, dt * (want > PT.hudA ? 10 : 5));
 	}
 	/** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 	function prompt(c, S, t, room) {
@@ -92011,7 +92475,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}
 	var lastTargets = () => targets;
 	// src/ui/overworld3d/index.js
-	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
+	var MAX$7 = window.MAX, ui$7 = MAX$7.ui, K$7 = ui$7.kit, { C: C$4, OUT: OUT$13, TAU: TAU$1, WORLDS, txt: txt$4, at: at$6, star: star$1, icon: icon$1, hit, clamp: clamp$2, backOut: backOut$4, reduced: reduced$3 } = K$7;
 	var P = MAX$7.progress;
 	var off = () => {
 		try {
@@ -92031,7 +92495,7 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const cv = document.createElement("canvas");
 		cv.width = 1600;
 		cv.height = 900;
-		const g = open$4(cv);
+		const g = open$5(cv);
 		if (!g) return null;
 		cv.addEventListener("webglcontextlost", (e) => {
 			e.preventDefault();
@@ -92711,8 +93175,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			PT.active = false;
 			return drawStreet(c, S);
 		}
-		const fp = m === "paper", PT$1 = PT;
-		PT$1.active = fp;
+		const fp = m === "paper", PT$2 = PT;
+		PT$2.active = fp;
 		if (ui$7.age < .05 && !R.fresh) {
 			R.swoop = R.cam ? .55 : 1;
 			R.fresh = true;
@@ -92724,24 +93188,27 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		} catch (e) {
 			failed = true;
 			setR(null);
-			PT$1.active = false;
+			PT$2.active = false;
 			console.warn("[overworld3d] 3D failed, back to the 2D street", e);
 			return drawStreet(c, S);
 		}
 		if (fp) {
 			overlay$1(c, S, t, dt);
-			drawHud$1(c, S, null);
+			c.globalAlpha = PT$2.hudA;
+			drawHud$1(c, S, null, PT$2.area === "room" ? WORLDS[PT$2.w].name.toUpperCase() : "FIVE STOVE STREET");
+			c.globalAlpha = 1;
 			if (c.canvas && hid !== c.canvas) {
 				hid = c.canvas;
 				hid.style.cursor = "none";
 			}
 		} else drawHud$1(c, S, overlay(c, S, t));
 		drawShow(c, dt);
+		if (fp) c.globalAlpha = PT$2.hudA;
 		const now = performance.now(), gap = now - lastNow;
 		lastNow = now;
 		if (MAX$7.save.get("settings").town == null && meter.tick(gap)) {
-			if (fp && !PT$1.lite) {
-				PT$1.lite = true;
+			if (fp && !PT$2.lite) {
+				PT$2.lite = true;
 				meter = slowMeter();
 				console.info("[overworld3d] frames ran slow: simple transitions, smaller picture");
 			} else fold();
@@ -92755,19 +93222,19 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 	}, 200);
 	/** A fresh visit to the street (the game opened it, or a shift is over): into the street facing the next shift, or back in the room if the next shift is cooked there. */
 	function fresh(S) {
-		const PT$2 = PT, n = S.next();
-		if (PT$2.area === "room" && n.w === PT$2.w && S.open(n)) {
-			PT$2.born = ui$7.t;
-			PT$2.me = Object.assign(PT$2.me, {
+		const PT$1 = PT, n = S.next();
+		if (PT$1.area === "room" && n.w === PT$1.w && S.open(n)) {
+			PT$1.born = ui$7.t;
+			PT$1.me = Object.assign(PT$1.me, {
 				auto: null,
 				vx: 0,
 				vy: 0
 			});
-			PT$2.yaw = 0;
+			PT$1.yaw = 0;
 			return;
 		}
-		if (PT$2.area === "room") PT$2.area = "street";
-		PT$2.streetBorn = ui$7.t;
+		if (PT$1.area === "room") PT$1.area = "street";
+		PT$1.streetBorn = ui$7.t;
 		lookDown(S);
 	}
 	/** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
@@ -92810,6 +93277,15 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		MAX$7.overworld.can3d = can3d;
 		MAX$7.overworld.keyHook = (code) => keys(code, MAX$7.overworld.model);
 		MAX$7.overworld.steer = steer;
+		Object.defineProperty(MAX$7.overworld, "slim", { get: () => !!(R && PT.active) });
+		setTimeout(() => {
+			const base = K$7.SCREENS.map;
+			K$7.SCREENS.map = (c) => {
+				base(c);
+				c.globalAlpha = 1;
+				if (R && PT.active && !K$7.wiping()) drawCursor(c, ui$7.t);
+			};
+		}, 0);
 		/** For tests: where you are in PAPER TOWN, and what you could poke. */
 		MAX$7.overworld.town = {
 			get area() {
@@ -92829,6 +93305,20 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			},
 			get caseOn() {
 				return CASE.on;
+			},
+			get zoom() {
+				return !!PT.dz;
+			},
+			get hot() {
+				const f = PT.fork;
+				return f && f.hot ? f.hot.tg.id : null;
+			},
+			get zoomAt() {
+				const d = PT.dz;
+				return d && project(d.x, d.y, d.h);
+			},
+			get hud() {
+				return PT.hudA;
 			},
 			face(y) {
 				PT.yaw = y;
@@ -99632,14 +100122,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		}
 		/** Three small faces; a press opens FRIENDS. Says "X wants a word" when a heart is waiting. */
-		function counter(c, x, y, world, shift, endless) {
+		function counter(c, x, y, world, shift, endless, z = 1) {
 			const seats = E.seats(st(), E.ctx, E.menuOf(world, shift, endless)), word = next(), door = !word && knock(), w = 300, h = 96;
-			const s = hit("friends", x - w / 2, y - h / 2, w, h, { fn: () => word ? offer(() => K.go("map"), word) : door ? K.go("word", {
+			const s = hit("friends", x - w * z / 2, y - h * z / 2, w * z, h * z, { fn: () => word ? offer(() => K.go("map"), word) : door ? K.go("word", {
 				who: door,
 				meet: true,
 				then: () => K.go("map")
 			}) : K.push("friends") }), on = K.focus() === "friends";
-			at(c, x, y, -.01 + s.f * -.02, 1 + s.f * .06, () => {
+			at(c, x, y, -.01 + s.f * -.02, z * (1 + s.f * .06), () => {
 				panel(c, -150, -48, w, h, on ? C.yellow : word ? C.pink : C.purple, {
 					r: 24,
 					drop: 8
@@ -99692,8 +100182,8 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			});
 		}
 		S.on("map", (c) => {
-			const q = ui.data.sel || P.next();
-			counter(c, 955, 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false);
+			const q = ui.data.sel || P.next(), slim = MAX.overworld && MAX.overworld.slim;
+			counter(c, 955, slim ? 853 : 829, q.w != null ? q.w : q.world, q.s != null ? q.s : q.shift, false, slim ? .73 : 1);
 		});
 		S.on("endless", (c) => counter(c, 1180, 846, ui.data.w || 0, 1, true));
 		if (MAX.overworld) MAX.overworld.people.push(() => {

@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "599",
+   "value": "609",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "616",
+   "value": "626",
    "label": "story points done",
-   "small": "of 705 on the board"
+   "small": "of 716 on the board"
   },
   {
-   "value": "125",
+   "value": "127",
    "label": "issues closed",
    "small": "29 still open"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 1816,
+   "cook": 1940,
    "nap": 16351
   },
   "log": [
@@ -225,9 +225,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
-    "mins": 844,
-    "commits": 103,
-    "last": "Release: COOK/MAX balance (MAX-083, MAX-061)",
+    "mins": 968,
+    "commits": 113,
+    "last": "Tracker: MAX-154 done",
     "napAfter": null
    }
   ]
