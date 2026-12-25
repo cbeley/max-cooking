@@ -12,6 +12,7 @@ import '../content/regulars.js';
 import '../content/trophies.js'; // TROPHIES (MAX-029): names and jokes; rules in ui/trophies.js
 import '../content/bonds.js';
 import '../content/pantheon.js';
+import '../content/hearts.js'; // FULL HEART scenes for the Five Courses and Saffron (MAX-177)
 import '../art/foodA.js';
 import '../art/foodB.js';
 import '../art/dishes.js';
@@ -94,6 +95,7 @@ import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the st
 import '../ui/dare.js';
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/visitors.js'; // Al Dente and Saffron stand about in the street (MAX-161)
+import '../ui/swoon.js'; // FULL HEART: her scene after a shift, the keepsakes (MAX-177); after friends, trophies and visitors
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
 import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)

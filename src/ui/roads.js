@@ -6,14 +6,17 @@
   const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit, S = MAX.STORY, P = MAX.plot, St = MAX.story;
   if (!K || !S || !P || !St || !K.SCREENS.endings) return;
   const { C, OUT, WORLDS, SCREENS, BACK, txt, rr, at, button, backOut, clamp } = K;
-  const variants = () => Object.keys(S.when || {});
+  const variants = () => Object.keys(S.when || {}).concat(MAX.swoon ? MAX.swoon.keys() : []); // + FULL HEART scenes (MAX-177)
+  /** A scene only some roads see has been seen: a variant (story.found) or a full-heart scene (swoon.seen). */
+  const sawScene = (b, k) => (/^swoon-/.test(k) ? !!(MAX.swoon && MAX.swoon.seen(k.slice(6))) : !!b.found[k]);
+  const titleOf = (k) => (/^swoon-/.test(k) ? (MAX.SWOON.scenes[k.slice(6)] || {}).title : S.titles[k]) || k;
   /** { found, total } over every option of every choice, and over the scenes only some roads see. */
   function count(b) {
     let found = 0, total = 0; for (const c of P.choices()) for (const o of c.node.options) { total++; if (seen(b, c, o)) found++; }
-    const v = variants(); return { found, total, scenes: v.filter((k) => b.found[k]).length, scenesOf: v.length };
+    const v = variants(); return { found, total, scenes: v.filter((k) => sawScene(b, k)).length, scenesOf: v.length };
   }
   /** Picked at least once: in found (MAX-123 keeps it), or the road is on it now. */
-  const seen = (b, c, o) => !!(b.found[c.id + '.' + o.id] || (b.picks || {})[c.id] === o.id);
+  const seen = (b, c, o) => !!(b.found[c.id + '.' + o.id] || (P.picked(c, b) || {}).id === o.id); // an old save on the canon road has seen option 1
   const book = () => { const b = St.book(); for (const k of ['found', 'picks', 'seen']) if (!b[k]) b[k] = {}; return b; };
 
   const COLW = 304, TOP = 214;
@@ -41,9 +44,10 @@
       });
     });
     // the scenes only some roads see, and the road you are on now
-    const v = variants().map((k) => (b.found[k] ? (S.titles[k] || k) : '???')).join('   |   ');
-    txt(c, 'SCENES ONLY SOME ROADS SEE (' + n.scenes + ' of ' + n.scenesOf + '):  ' + v, 800, 786, 20, { body: true, fill: '#fff', lw: 0, max: 1080 });
-    const e = P.ending(st); txt(c, St.ended() && e ? 'Your road now leads to: ' + (b.endings && b.endings[e.id] ? e.title.toUpperCase() : 'an ending you have not found') : 'Yellow is the road you are on now.', 800, 830, 22, { fill: C.yellow, max: 1080 });
+    const all = variants(), story = all.filter((k) => !/^swoon-/.test(k)), hearts = all.filter((k) => /^swoon-/.test(k)), say = (l) => l.map((k) => (sawScene(b, k) ? titleOf(k) : '???')).join('  |  ');
+    txt(c, 'SCENES ONLY SOME ROADS SEE (' + n.scenes + ' of ' + n.scenesOf + '):  ' + say(story), 760, 770, 19, { body: true, fill: '#fff', lw: 0, max: 1180 });
+    if (hearts.length) txt(c, 'FULL HEART:  ' + say(hearts), 760, 802, 19, { body: true, fill: '#ffc6e4', lw: 0, max: 1180 });
+    const e = P.ending(st); txt(c, St.ended() && e ? 'Your road now leads to: ' + (b.endings && b.endings[e.id] ? e.title.toUpperCase() : 'an ending you have not found') : 'Yellow is the road you are on now.', 760, 842, 22, { fill: C.yellow, max: 1080 });
     button(c, 'back', 'BACK', 1452, 820, 200, 74, C.pink, { fn: K.pop });
   };
   BACK.roads = K.pop;
