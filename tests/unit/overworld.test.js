@@ -35,6 +35,11 @@ describe('walking the street', () => {
       expect(Math.hypot(at.x - n.x, at.y - n.y)).toBeGreaterThan(120); // nor under the NEXT arrow
     }
   });
+  test('somebody who turns up where Max stands nudges him aside, and is not a bump: only walking into her is (MAX-168)', () => {
+    const me = Wk.walker({ x: 800, y: 698 }), q = { id: 'q', x: 805, y: 698, r: 46, block: true };
+    const r = Wk.step(me, DT, still, [q]); expect(r.bump).toBeUndefined(); expect(Math.hypot(me.x - q.x, (me.y - q.y) * 1.6)).toBeGreaterThanOrEqual(45.9);
+    let bumped = null; for (let i = 0; i < 60 && !bumped; i++) bumped = Wk.step(me, DT, { x: 1, y: 0 }, [q]).bump; expect(bumped).toBe(q);
+  });
   test('a direction takes over from the auto-walk at once', () => {
     const me = Wk.walker({ x: 70, y: Wk.LANE }); Wk.goTo(me, Wk.STOPS[14]); Wk.step(me, DT, still); expect(me.auto).not.toBe(null);
     Wk.step(me, DT, { x: 0, y: -1 }); expect(me.auto).toBe(null);

@@ -44,8 +44,8 @@ export function goTo(me, to, o = {}) {
 }
 
 /**
- * One step. inp: { x, y } (-1..1, by hand). people: [{ id, x, y, r, block }]: nobody walks through anybody; a `block` person stops the auto-walk.
- * Returns what happened: { arrive: auto.to } when the auto-walk is done, { bump: person } when he walks into somebody (once per contact).
+ * One step. inp: { x, y } (-1..1, by hand). people: [{ id, x, y, r, block }]: nobody walks through anybody by hand; the auto-walk slips past everybody (MAX-168).
+ * Returns what happened: { arrive: auto.to } when the auto-walk is done, { bump: person } when he walks into somebody by hand (once per contact).
  */
 export function step(me, dt, inp, people = []) {
   me.t += dt; const out = {}; let tx = 0, ty = 0;
@@ -67,7 +67,7 @@ export function step(me, dt, inp, people = []) {
     const dx = me.x - p.x, dy = (me.y - p.y) * 1.6, d = Math.hypot(dx, dy), r = p.r || 46;
     if (d < r) {
       const n = d || 1; me.x = p.x + (dx / n) * r; me.y = p.y + (dy / n) * (r / 1.6);
-      if (!p.touching) { p.touching = true; out.bump = p; if (me.auto && p.block) me.auto = null; }
+      if (!p.touching && hand) { p.touching = true; out.bump = p; } // only walking into somebody is a bump: somebody who turns up where Max stands just nudges him (MAX-168)
     } else if (d > r + 14) p.touching = false;
   }
   const sp = Math.hypot(me.vx, me.vy); me.moving = sp > 30; if (me.moving) { me.walk += dt * (6 + sp / 50); me.dir = Math.abs(me.vx) > Math.abs(me.vy) * 0.8 ? (me.vx < 0 ? 'left' : 'right') : me.vy < 0 ? 'up' : 'down'; }
