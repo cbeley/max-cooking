@@ -186,7 +186,7 @@ Every dish hides a fact about real food in the cookbook. Serve it with every coo
 **Straight talk**
 - This is early. Balance is still being tuned.
 - Chrome is where we test most. Firefox and WebKit, the engine inside Safari, start and play in our tests too. Safari itself has only had a quick look on a real Mac, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
-- You need a keyboard or a gamepad. There are no touch controls.
+- Keyboard, mouse, gamepad or touch: tap a station to walk there and use it. Touch has only been tried in test browsers so far, not on a real phone.
 
 Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/). How it all happened, the good days and the bad ones, is on the [making-of page](https://cbeley.github.io/max-cooking/making-of/). Gaps of five hours are not abandonment. **WE ARE MAX COOKING. WE ARE TOKEN MAXING:** the studio burns its whole tank of fuel in about half an hour, then naps until it refills. [The receipts](https://cbeley.github.io/max-cooking/making-of/#token-maxing).
 
@@ -195,11 +195,35 @@ Every task, bug and argument is on the [studio board](https://cbeley.github.io/m
 - **Plain JavaScript and a canvas.** No engine, no framework, nothing to install to play.
 - **Drawn live.** The characters and kitchens are drawn on the canvas every frame, which is why everything wobbles, bounces and pulls faces at you.
 - **Played by a band.** The songs are original, and three free fonts are built in. The instruments are real recordings from free, public-domain sample libraries, listed with the fonts in the [credits](docs/CREDITS.md). The sizzles are made by the game.
-- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 3.5 MB. Save it, email it to your nan, play it with the wifi off.
+- **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 4.5 MB. Save it, email it to your nan, play it with the wifi off.
 
 It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human who keeps asking for MAX.
 
 Nosy? Good: [game design](DESIGN.md) · [architecture](docs/ARCHITECTURE.md) · [how the studio works](docs/STUDIO.md) · [the board as text](tracker/BOARD.md). The [story bible](docs/story/bible.md) is in there too, and it spoils **everything**.
+
+## How MAX COOKING is made: a studio of agents
+
+One human, the client, gives direction. Everything else is done by a small studio of Claude agents, each with one job.
+
+```mermaid
+flowchart LR
+  C[Client] -->|direction, playtests| M[Manager]
+  M -->|one issue each| W[Workers]
+  W -->|commit in own worktree, issue set to review| B[(Tracker)]
+  M -->|merge, please| I[Integrator]
+  B --> I
+  I -->|every gate, merge, release| G[main and the live game]
+```
+
+- **The manager** sets priorities, makes decisions and talks to the client. It never writes code and never merges.
+- **Workers**, one per role ([artist, audio engineer, writer, gameplay, UI, QA, critic and more](.claude/agents), 12 in all), each take one issue in their own git worktree. When done they commit, set the issue to *review* with a note (branch, commit, how it was checked, what is untested) and stop. They never message the integrator.
+- **The integrator** alone reviews and merges to main. It reads every diff, resolves conflicts by keeping both sides' intent, runs every gate, looks at screenshots of the real game, then releases and pushes.
+- **The tracker** (`tools/tracker.mjs`) holds every issue with points and a status, writes [the board as text](tracker/BOARD.md) and feeds the public [studio board](https://cbeley.github.io/max-cooking/tracker/). So far: 183 issues and 761 commits, 210 of them merges.
+- **The gates** before anything reaches main: `npm run check` (48 unit test files, build and content checks), golden replays (52 recorded shifts must play out exactly the same, plus reference pictures), the 47-step browser playthrough (`tools/e2e.mjs`), a bot that plays the whole story campaign, PAPER TOWN in WebKit (`tools/town3d.mjs`) and the audio test.
+- **Fuel.** The studio runs on a usage allowance. `python3 tools/fuel.py` estimates the tank: at AMBER nobody starts new work, at RED everyone commits, writes [HANDOFF.md](HANDOFF.md) and stops. `--real N` corrects it from the real meter, `--reset` records an early refill. When the tank is back, `/cook` brings the whole studio back from HANDOFF.md.
+- **House rules:** never kill other agents' browsers or tests, no raccoons anywhere (the making-of page counts them: 0), nothing secret or personal in public files, and only original work.
+
+The full rulebook is [docs/STUDIO.md](docs/STUDIO.md). The story of how it went, good days and bad, is on the [making-of page](https://cbeley.github.io/max-cooking/making-of/).
 
 ## Come cook with us
 
