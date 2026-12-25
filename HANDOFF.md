@@ -27,12 +27,13 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 ## Status log (newest first)
 - 2026-12-25: Shipped EXPORT/IMPORT SAVE (MAX-157), the pad sound sticker (MAX-073) and the render cap test (MAX-074). e2e 47/47, campaign OK. Closed MAX-136 (fixed by MAX-154/064). Integrator at RED. Review queue in priority order, each needing check, golden, story-campaign (COOK) and full e2e:
   1. DONE: MAX-158 MAX CHRISTMAS in PAPER TOWN shipped (e2e 47/47, town3d 16/16 with the season on).
-  2. max-059-tight-1-1 734783d (MAX-059, approved; two 1-1 goldens re-recorded on purpose)
+  2. DONE: MAX-059 tighter 1-1 and diner nook shipped (e2e 47/47).
   3. max-147-115-101 (MAX-115 Red Pen x0.85; on merge close MAX-101 as verified and MAX-147 as not reproducible)
   4. mx075-fonts (MAX-075; look at title, map, HUD, results, story for overflow; re-check MAX-147 text in WebKit)
   5. max-figures-cast ad1fd06 (MAX-159) -> max-band-street (MAX-161) -> max-goddess-glam (MAX-162), approved, merge in order, one release
+  5b. max-media-refresh (MAX-135), after the figures stack
   6. worktree-agent-af2401a00ae5a039f 583f913 (MAX-029 memes/trophies, save v6: check docs/SAVES.md)
-  7. mx076-touch: merge only the verified MAX-076 commit (parent of 7bf0031); 7bf0031 (MAX-166) waits for its worker to re-verify
+  7. mx076-touch: the whole branch (MAX-076 + MAX-166), verified at its head
   8. mx103-102-perf (MAX-081 part 2); on merge put MAX-102 and MAX-103 back to todo: needs a real Mac measurement
 - 2026-12-25: Shipped the pixel-capped sprite cache (MAX-081) and the cozy Hall of Flame for CHILL/STORY endless (MAX-099). e2e 47/47, campaign OK.
 - 2026-12-25: Shipped full-body Encora and Minnie Mum (MAX-072). e2e 47/47, campaign OK. town3d's street ENTER steps time out when the machine is busy (load 25+), on main too.

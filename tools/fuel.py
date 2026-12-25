@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fuel gauge: estimates how much of the 5-hour usage window the studio has burned, from Claude Code's own logs.
 
-usage: python3 tools/fuel.py [--json]      exit code: 0 GREEN, 1 AMBER (start nothing new), 2 RED (everyone saves and stops)
+usage: python3 tools/fuel.py [--json] [--real N] [--reset] [--watch]      exit code: 0 GREEN, 1 AMBER (start nothing new), 2 RED (everyone saves and stops)
 
 It learns the tank size from the times we really hit the limit, so it is an ESTIMATE, not an official number.
 It sees only this project on this machine: usage from other sessions on the same account is invisible to it.
@@ -33,9 +33,16 @@ for f in glob.glob(ROOT + '/**/*.jsonl', recursive=True):
         cost = k * (WEIGHT['in'] * u.get('input_tokens', 0) + WEIGHT['write'] * u.get('cache_creation_input_tokens', 0) + WEIGHT['read'] * u.get('cache_read_input_tokens', 0) + WEIGHT['out'] * u.get('output_tokens', 0))
         calls[m.get('id') or t] = (when(t), cost)                # streamed messages repeat: the last record wins
 calls = sorted(calls.values())
-windows = []                                                    # a window opens with the first call after the previous one ended
+RESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fuel-resets.json')   # early resets the client triggered: python3 tools/fuel.py --reset
+if '--reset' in sys.argv:
+    old = json.load(open(RESETS)) if os.path.exists(RESETS) else []
+    old.append(dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
+    json.dump(old, open(RESETS, 'w'), indent=1)
+resets = sorted(when(r) for r in json.load(open(RESETS))) if os.path.exists(RESETS) else []
+windows = []                                                    # a window opens with the first call after the previous one ended, or after an early reset
 for t, c in calls:
-    if not windows or t >= windows[-1]['start'] + WINDOW: windows.append({'start': t, 'cost': 0, 'hit': False})
+    early = windows and any(windows[-1]['start'] < r <= t for r in resets)
+    if not windows or early or t >= windows[-1]['start'] + WINDOW: windows.append({'start': t, 'cost': 0, 'hit': False})
     windows[-1]['cost'] += c
 for h in hits:
     for w in windows:
