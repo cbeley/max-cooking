@@ -162,8 +162,9 @@
       return r.data;
     }
     let data = load();
-    const write = () => { if (!MAX.noSave && !locked) put(KEY, JSON.stringify(data)); };
-    return {
+    // Every write also stamps its time, and hands the text and the same time to a mirror if one is set (src/core/save-copy.js keeps a second copy, MAX-107).
+    const write = () => { if (MAX.noSave || locked) return; const t = JSON.stringify(data), at = Date.now(); put(KEY, t); put(KEY + '.at', String(at)); if (api.mirror) api.mirror(t, at); };
+    const api = {
       get: (k) => data[k], set(k, v) { data[k] = v; write(); }, commit: write,
       /** Erase progress, keep settings. The old save is set aside first. */
       reset() { if (!locked) backup(get(KEY), true); const s = data.settings; data = defaults(o.version, o.epoch); data.settings = s; write(); },
@@ -172,7 +173,13 @@
       get notice() { return notice; }, ack() { notice = null; },
       /** The whole save object, for tests and tools. */
       get data() { return data; },
+      /** When the last write happened (ms), 0 if never: the second copy is only taken when it is newer than this. */
+      get at() { return Number(get(KEY + '.at')) || 0; },
+      /** Take a save text from somewhere else (the second copy, a file): checked like a load. False, and nothing changes, if it cannot be read. */
+      adopt(text) { if (locked) return false; const r = evaluate(text, o); if (r.status === 'reset') return false; data = r.data; write(); return true; },
+      mirror: null,
     };
+    return api;
   }
 
   const store = (MAX.save = makeSave(() => window.localStorage));
