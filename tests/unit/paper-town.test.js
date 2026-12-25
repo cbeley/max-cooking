@@ -32,6 +32,12 @@ describe('a dining room', () => {
     const tb = Rm.FURN.find((f) => f.kind === 'table'), me = Object.assign(Rm.roomWalker(), { x: tb.x, y: tb.y + 200 });
     for (let t = 0; t < 3; t += DT) { Rm.stepRoom(me, DT, { x: 0, y: -1 }); expect(Math.hypot(me.x - tb.x, me.y - tb.y)).toBeGreaterThanOrEqual(tb.r - 0.01); }
   });
+  test('everybody in the room keeps their personal space (MAX-167), and a click into somebody stops at the rim', () => {
+    const p = { x: 0, y: 0 }, me = Object.assign(Rm.roomWalker(), { x: 0, y: 300 });
+    for (let t = 0; t < 2; t += DT) { Rm.stepRoom(me, DT, { x: 0, y: -1 }, [p]); expect(Math.hypot(me.x - p.x, me.y - p.y)).toBeGreaterThanOrEqual(Rm.SPACE - 0.01); }
+    const you = Object.assign(Rm.roomWalker(), { x: 0, y: 300 }); Rm.walkTo(you, 0, 10); let t = 0; while (you.auto && t < 3) { Rm.stepRoom(you, DT, { x: 0, y: 0 }, [p]); t += DT; }
+    expect(you.auto).toBe(null); expect(t).toBeLessThan(1); expect(Math.hypot(you.x, you.y)).toBeCloseTo(Rm.SPACE, 0);
+  });
   test('pushing into the street door takes you out; walking along the front wall does not', () => {
     const me = Rm.roomWalker(); expect(walk(me, { x: 0, y: 1 }, 1)).toEqual({ out: true });
     const side = Object.assign(Rm.roomWalker(), { x: Rm.BOUND.x1 }); expect(walk(side, { x: 0, y: 1 }, 1)).toBe(null);

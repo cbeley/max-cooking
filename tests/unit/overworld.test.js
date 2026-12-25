@@ -26,13 +26,19 @@ describe('walking the street', () => {
     for (const p of Wk.STOPS) expect(Wk.standing(Wk.besideStop(p.w, p.s))).toBe(null);
     for (const p of Wk.STOPS) expect(Wk.standing(Wk.spawn({ world: p.w, shift: p.s }))).toBe(null);
   });
-  test('somebody with a question in the way stops the auto-walk with a bump; a passer-by does not', () => {
+  test('somebody with a question stands beside the way, never on it: the walk to the next shift always arrives (MAX-168)', () => {
     for (let i = 1; i < 15; i++) {
-      const n = Wk.STOPS[i], prev = Wk.STOPS[i - 1], at = Wk.inTheWay({ world: n.w, shift: n.s });
-      const me = Wk.walker(Wk.besideStop(prev.w, prev.s)); Wk.goTo(me, n); const r = run(me, [{ id: 'q', x: at.x, y: at.y, r: 46, block: true }]);
-      expect(r.last.bump && r.last.bump.id).toBe('q'); expect(me.auto).toBe(null);
-      const me2 = Wk.walker(Wk.besideStop(prev.w, prev.s)); Wk.goTo(me2, n); expect(run(me2, [{ id: 'p', x: at.x, y: at.y, r: 46 }]).last.arrive).toBe(n);
+      const n = Wk.STOPS[i], prev = Wk.STOPS[i - 1], at = Wk.inTheWay({ world: n.w, shift: n.s }), q = { id: 'q', x: at.x, y: at.y, r: 46, block: true };
+      const me = Wk.walker(Wk.besideStop(prev.w, prev.s)); Wk.goTo(me, n); let near = 1e9, last = {};
+      for (let k = 0; k < 600 && me.auto; k++) { last = Wk.step(me, DT, still, [q]); near = Math.min(near, Math.hypot(me.x - q.x, (me.y - q.y) * 1.6)); }
+      expect(last.arrive).toBe(n); expect(near).toBeGreaterThan(q.r); // she was never on the path
+      expect(Math.hypot(at.x - n.x, at.y - n.y)).toBeGreaterThan(120); // nor under the NEXT arrow
     }
+  });
+  test('somebody who turns up where Max stands nudges him aside, and is not a bump: only walking into her is (MAX-168)', () => {
+    const me = Wk.walker({ x: 800, y: 698 }), q = { id: 'q', x: 805, y: 698, r: 46, block: true };
+    const r = Wk.step(me, DT, still, [q]); expect(r.bump).toBeUndefined(); expect(Math.hypot(me.x - q.x, (me.y - q.y) * 1.6)).toBeGreaterThanOrEqual(45.9);
+    let bumped = null; for (let i = 0; i < 60 && !bumped; i++) bumped = Wk.step(me, DT, { x: 1, y: 0 }, [q]).bump; expect(bumped).toBe(q);
   });
   test('a direction takes over from the auto-walk at once', () => {
     const me = Wk.walker({ x: 70, y: Wk.LANE }); Wk.goTo(me, Wk.STOPS[14]); Wk.step(me, DT, still); expect(me.auto).not.toBe(null);

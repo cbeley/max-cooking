@@ -73,8 +73,8 @@ function infoCard(c, q, slim) {
   const best = P.best(q.w, q.s), rs = recipesOf(WORLDS[q.w].id), ok = P.unlocked(q.w, q.s);
   const name = q.s === 2 ? 'BOSS: ' + bossName(q.w) : WORLDS[q.w].name + ' - Shift ' + (q.s + 1), note = !ok ? 'Locked' : best ? 'Best ' + best.toLocaleString() : 'Not cleared yet';
   if (slim) { // PAPER TOWN (MAX-155): one low strip, so the 3D town has room to breathe
-    panel(c, 30, 818, 760, 70, C.cream, { r: 22, drop: 5 }); txt(c, name, 52, 840, 24, { align: 'left', max: 340, fill: C.yellow }); txt(c, note, 52, 868, 17, { align: 'left', body: true, max: 340 });
-    rs.slice(0, 6).forEach((r, i) => { const x = 428 + i * 58; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 853, 44); else shadow(c, r.id, x, 853, 42); });
+    panel(c, 30, 829, 620, 50, C.cream, { r: 18, drop: 4 }); txt(c, name, 48, 845, 19, { align: 'left', max: 300, fill: C.yellow }); txt(c, note, 48, 867, 14, { align: 'left', body: true, max: 300 });
+    rs.slice(0, 6).forEach((r, i) => { const x = 372 + i * 46; if (MAX.save.get('cook')[r.id]) dish(c, r.id, x, 854, 34); else shadow(c, r.id, x, 854, 32); });
     return;
   }
   panel(c, 30, 770, 760, 118, C.cream, { r: 26, drop: 7 });
@@ -86,10 +86,11 @@ function shadow(c, id, x, y, z = 60) { c.save(); c.globalAlpha *= 0.35; dish(c, 
 
 /** The key prompt: what ENTER does right now, drawn at screen point (x, y). */
 export function prompt(c, model, t, x, y) {
-  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : ask ? 'SAY HI' : 'GO TO ' + S.label(n.w, n.s);
+  S = model; const p = Wk.standing(S.me), n = S.next(), here = p && p === n, ask = S.crowd.find((q) => q.block), s = p ? (S.open(p) ? 'COOK ' + S.label(p.w, p.s) : 'LOCKED') : 'GO TO ' + S.label(n.w, n.s);
   at(c, clamp(x, 130, 1300), y + (reduced() ? 0 : Math.sin(t * 4) * 3), 0, 1, () => {
     if (S.me.auto && S.me.auto.why) { txt(c, 'ENTER: skip', 0, 0, 22, { fill: '#fff', lw: 6 }); return; } // on a walk to a spot, ENTER still goes to the next shift
     const w = K.keycap(c, 'ENTER', -70, 0, 40); txt(c, s, -70 + w / 2 + 10, 0, 26, { align: 'left', fill: here || !p ? C.yellow : '#fff', lw: 7, max: 300 });
+    if (ask) { K.keycap(c, 'E', -70, 40, 32); txt(c, 'SAY HI', -46, 40, 22, { align: 'left', fill: '#fff', lw: 6, max: 200 }); } // a friend with a question: E, never ENTER (MAX-168)
   });
 }
 const hints = (c, t) => prompt(c, S, t, S.me.x, S.me.y - 128);
@@ -115,8 +116,7 @@ export function drawStreet(c, model) {
   const all = S.crowd.map((p) => ({ y: p.y, f: () => drawPerson(c, p, t) })).concat([{ y: S.me.y, f: () => drawMax(c, t) }], S.two() && S.buddy.x ? [{ y: S.buddy.y, f: () => drawBuddy(c, t) }] : [], sign).sort((a, b) => a.y - b.y);
   for (const p of S.crowd) hit('p_' + p.id, p.x - 50, p.y - (p.stroller ? 100 : 150), 100, p.stroller ? 110 : 160, { fn: () => S.goPerson(p) });
   for (const o of all) o.f();
-  const ask = S.crowd.find((q) => q.block); // somebody with a question stands in front of the next stop: the arrow points at her
-  if (!S.hop) { if (ask) helpArrow(c, ask.x - 70, ask.y - 120, t, ''); else helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
+  if (!S.hop) helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, P.total() < 45 && n.s < 2 ? 'NEXT' : ''); // always the next shift: a friend with a question stands beside it (MAX-168)
   if (!S.hop && !K.wiping()) hints(c, t);
   drawHud(c, model, hover);
 };
@@ -126,8 +126,8 @@ export function drawHud(c, model, hover, slim) {
   S = model; const d = ui.data, n = S.next(), focusId = K.focus();
   const sel = Wk.standing(S.me) || hover || n; d.sel = { w: sel.w, s: sel.s };
   // slim (PAPER TOWN, MAX-155): the name of where you are as a small tag instead of the big heading, a smaller difficulty button and low
-  // strips at the bottom. Every button stays where the keys and the mouse expect it.
-  if (slim) { at(c, 800, 52, -0.02, 1, () => txt(c, slim, 0, 0, 44, { fill: C.yellow, lw: 13, max: 760 })); K.diffButton(c, 150, 56, 250, 72); }
+  // strips at the bottom. Every button stays where the keys and the mouse expect it. MAX-167: slimmer still, so the town has the screen.
+  if (slim) { at(c, 800, 34, -0.02, 1, () => txt(c, slim, 0, 0, 32, { fill: C.yellow, lw: 10, max: 600 })); K.diffButton(c, 124, 40, 210, 56, { size: 22 }); }
   else { K.heading(c, 'FIVE STOVE STREET'); K.diffButton(c, 190, 74, 320, 96); }
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
   button(c, 'list', 'LIST', 1470, 138, 150, 50, C.purple, { size: 24, fn: () => K.go('board') }); K.keycap(c, 'TAB', 1366, 138, 34);
@@ -135,12 +135,12 @@ export function drawHud(c, model, hover, slim) {
   infoCard(c, sel, !!slim);
   const run = MAX.save.get('run').upgrades, ups = [...new Set(run)].slice(0, 5);
   if (slim) {
-    panel(c, 1120, 818, 280, 70, C.purple, { r: 22, drop: 5 }); txt(c, 'YOUR UPGRADES', 1260, 836, 16, { max: 250, fill: C.yellow });
-    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1172 + i * 44, 864, 32)); else txt(c, 'Clear shifts to earn some', 1260, 864, 17, { body: true, fill: '#fff', max: 250 });
+    panel(c, 1150, 829, 236, 50, C.purple, { r: 18, drop: 4 }); txt(c, 'YOUR UPGRADES', 1268, 842, 13, { max: 210, fill: C.yellow });
+    if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1188 + i * 40, 864, 24)); else txt(c, 'Clear shifts to earn some', 1268, 864, 14, { body: true, fill: '#fff', max: 210 });
   } else {
     panel(c, 1120, 770, 280, 118, C.purple, { r: 24, drop: 7 }); txt(c, 'YOUR UPGRADES', 1260, 796, 20, { max: 250, fill: C.yellow });
     if (run.length) ups.forEach((id, i) => MAX.UPGRADES[id] && icon(c, MAX.UPGRADES[id].icon, 1162 + i * 49, 848, 42)); else txt(c, 'Clear shifts to earn some', 1260, 846, 20, { body: true, fill: '#fff', max: 250 });
   }
-  button(c, 'back', 'BACK', 1495, slim ? 816 : 796, 160, slim ? 48 : 56, C.pink, { fn: BACK.map });
-  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, slim ? 866 : 858, 160, slim ? 44 : 52, C.orange, { disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
+  button(c, 'back', 'BACK', 1495, slim ? 834 : 796, slim ? 140 : 160, slim ? 36 : 56, C.pink, { size: slim ? 22 : undefined, fn: BACK.map });
+  button(c, 'newrun', d.sure ? 'SURE?' : 'FRESH RUN', 1495, slim ? 874 : 858, slim ? 140 : 160, slim ? 32 : 52, C.orange, { size: slim ? 18 : undefined, disabled: !run.length, fn: () => { if (!d.sure) { d.sure = 1; return; } d.sure = 0; P.newRun(); K.toast('FRESH RUN', 'Stars kept, upgrades reset'); } }); if (focusId !== 'newrun') d.sure = 0;
 };

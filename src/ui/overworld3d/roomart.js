@@ -33,6 +33,17 @@ function view(g, kind, x, y, w, h) { // what you see through a window
   if (kind === 'stars') { g.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(x + ((i * 71) % w), y + ((i * 43) % h), 1 + (i % 3), 0, TAU); g.fill(); } g.fillStyle = '#6f9cff'; g.beginPath(); g.arc(x + w * 0.25, y + h * 0.8, h * 0.3, 0, TAU); g.fill(); }
   g.restore(); g.beginPath(); g.rect(x, y, w, h); ink(g, null, 7); g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); ink(g, null, 5);
 }
+/** MAX-167: the rooms are TOP taller than the walls were drawn. The old wall stands at the bottom as it was; above it, a band of wall
+ * with a row of high windows onto the kitchen's own sky, so every room has sky up top and more air under the ceiling. */
+export const TOP = 80;
+function high(d, W, art) {
+  return (g) => {
+    g.fillStyle = d.wall; g.fillRect(0, 0, W, TOP + 4); halftone(g, 0, 0, W, TOP, 'rgba(255,255,255,.16)', 18, 0.32);
+    const n = Math.round(W / 170), gap = W / n; for (let i = 0; i < n; i++) view(g, d.view, i * gap + 22, 12, gap - 44, TOP - 22);
+    g.lineWidth = 5; g.strokeStyle = OUT; g.strokeRect(2.5, 2.5, W - 5, TOP + 6);
+    g.save(); g.translate(0, TOP); art(g); g.restore();
+  };
+}
 function wallBase(g, d, w) {
   g.fillStyle = d.wall; g.fillRect(0, 0, w, 340); halftone(g, 0, 0, w, 220, 'rgba(255,255,255,.16)', 18, 0.32);
   g.fillStyle = d.low; g.fillRect(0, 230, w, 110); for (let x = 0; x < w; x += 40) { g.fillStyle = 'rgba(43,16,48,.12)'; g.fillRect(x, 236, 4, 104); }
@@ -41,7 +52,7 @@ function wallBase(g, d, w) {
 /** The back wall: the kitchen pass, a big hatch into the kitchen with its sign above. */
 export function backWall(w) {
   const d = DRESS[w], W = 1000;
-  return (g) => {
+  return high(d, W, (g) => {
     wallBase(g, d, W);
     box(g, 110, 110, 780, 150, '#2b1030', 10, 7); // the hatch
     g.fillStyle = '#ffd27a'; g.globalAlpha = 0.35; g.fillRect(118, 118, 764, 40); g.globalAlpha = 1; // heat lamps
@@ -52,40 +63,40 @@ export function backWall(w) {
     box(g, 300, 22, 400, 72, d.trim, 18, 7); word(g, d.sign, 500, 60, 54, d.low === '#ffd23f' ? '#ffd23f' : '#fff', { lw: 12 }); // the sign
     for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(320 + i * 60, 24, 7, 0, TAU); ink(g, i % 2 ? '#fff3a0' : '#ff7fb0', 3); }
     if (w === 2) { papel(g, 0, 280); papel(g, 720, 1000); }
-  };
+  });
 }
 function papel(g, X0, X1) { const W = X1 - X0; for (let r = 0; r < 2; r++) { g.beginPath(); g.moveTo(X0, 8 + r * 70); g.quadraticCurveTo(X0 + W / 2, 40 + r * 70, X1, 8 + r * 70); ink(g, null, 3); for (let i = 0; i < Math.floor(W / 70); i++) { const x = X0 + 30 + i * 70, y = 14 + r * 70 + Math.sin(((x - X0) / W) * Math.PI) * 16; g.beginPath(); g.moveTo(x - 22, y); g.lineTo(x + 22, y); g.lineTo(x + 22, y + 34); g.lineTo(x, y + 44); g.lineTo(x - 22, y + 34); g.closePath(); ink(g, ['#ff2f7e', '#2fd6ff', '#8ee53f', '#ffd42e', '#c9a0ff'][(i + r) % 5], 3); } } }
 /** The left wall: windows onto the kitchen's own view, and a framed joke. */
 export function leftWall(w) {
   const d = DRESS[w], W = 840;
-  return (g) => {
+  return high(d, W, (g) => {
     wallBase(g, d, W); view(g, d.view, 70, 50, 220, 150); view(g, d.view, 550, 50, 220, 150);
     box(g, 340, 46, 160, 150, '#fff6e0', 6, 6); box(g, 354, 60, 132, 96, d.trim, 4, 4); word(g, '★', 420, 108, 60, '#ffd42e', { lw: 6 });
     g.font = '900 13px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.fillStyle = OUT; g.fillText(d.art, 420, 170); g.font = 'bold 12px ' + (K.BODY || 'sans-serif'); g.fillText(d.artBy, 420, 186);
     if (w === 2) papel(g, 0, W);
-  };
+  });
 }
 /** The right wall: the menu board over the counter (this kitchen's real dishes) and the shelf. */
 export function rightWall(w) {
   const d = DRESS[w], W = 840, rs = Object.values(MAX.RECIPES || {}).filter((r) => r.world === WORLDS[w].id).slice(0, 5);
-  return (g) => {
+  return high(d, W, (g) => {
     // the menu hangs at the back end of the wall (texture x 0 is the pass), where you see it whole from the door (MAX-155)
     wallBase(g, d, W); box(g, 18, 30, 300, 176, '#2b1030', 12, 7); word(g, 'MENU', 168, 58, 30, '#ffd42e', { lw: 7 });
     g.textBaseline = 'middle'; rs.forEach((r, i) => { g.font = 'bold 16px ' + (K.BODY || 'sans-serif'); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; let s = r.name; while (s.length > 6 && g.measureText(s).width > 214) s = s.slice(0, -1); if (s !== r.name) s = s.trimEnd() + '.'; g.fillText(s, 34, 92 + i * 23); g.textAlign = 'right'; g.fillStyle = '#ffd42e'; g.fillText('$' + (r.price || 9), 302, 92 + i * 23); });
     box(g, 420, 120, 110, 12, '#a0684a', 3, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.roundRect(430 + i * 34, 90, 24, 30, 5); ink(g, ['#e8343a', '#ffd23f', '#8ee53f'][i], 3); }
     box(g, 640, 120, 110, 12, '#a0684a', 3, 3); g.beginPath(); g.arc(695, 98, 20, 0, TAU); ink(g, '#fff6e0', 4); g.beginPath(); g.moveTo(695, 98); g.lineTo(695, 84); g.moveTo(695, 98); g.lineTo(706, 102); ink(g, null, 3);
     if (w === 2) papel(g, 335, W); // not over the menu
-  };
+  });
 }
 /** The front wall: the street door (glass, OPEN sign) and two windows. */
 export function frontWall(w) {
   const d = DRESS[w], W = 1000;
-  return (g) => {
+  return high(d, W, (g) => {
     wallBase(g, d, W); view(g, 'sunset', 90, 50, 260, 150); view(g, 'sunset', 650, 50, 260, 150);
     box(g, 425, 60, 150, 280, d.trim, 6, 7); box(g, 445, 80, 110, 150, '#bdf0ff', 4, 5); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(455, 90, 12, 120);
     box(g, 455, 150, 90, 34, '#fff6e0', 8, 4); word(g, 'OPEN', 500, 168, 22, '#e8343a', { lw: 0 }); g.beginPath(); g.arc(545, 260, 8, 0, TAU); ink(g, '#ffd42e', 3);
     word(g, 'EXIT', 500, 34, 30, '#8ee53f', { lw: 7 });
-  };
+  });
 }
 /** The floor: a big tile pattern in two colours. */
 export function floorArt(w) {

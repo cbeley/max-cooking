@@ -43,8 +43,8 @@ const state = (pg) => pg.evaluate(() => ({ card: [MAX.ui.cardGo, MAX.ui.cardT], 
 async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
   try { await pg.waitForFunction(fn, arg_, { timeout: ms, polling: 50 }); } catch (e) { throw new Error('timeout waiting for ' + what + ' | state=' + JSON.stringify(await state(pg))); }
 }
-/** FIVE STOVE STREET (MAX-126): a friend with a question stands in the way to the next shift; ENTER walks Max into her. */
-async function walkInto(pg, id) { await waitFor(pg, (id) => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping() && MAX.overworld.crowd.some((q) => q.id === id), id, 8000, id + ' in the street'); await pg.waitForTimeout(500); await press(pg, 'Enter'); }
+/** FIVE STOVE STREET (MAX-126): a friend with a question stands beside the way to the next shift; E walks Max over to her (MAX-168). */
+async function walkInto(pg, id) { await waitFor(pg, (id) => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping() && MAX.overworld.crowd.some((q) => q.id === id), id, 8000, id + ' in the street'); await pg.waitForTimeout(500); await press(pg, 'KeyE'); } // E: say hi (MAX-168: ENTER is always the next shift)
 const inStreet = (pg, id) => pg.evaluate((id) => MAX.overworld.crowd.some((q) => q.id === id), id);
 /** A shift's plate (or the boss's door) on FIVE STOVE STREET (MAX-126), read from the running game; a click walks Max there and starts it. */
 async function clickStop(pg, w, s) { const [x, y] = await pg.evaluate(([w, s]) => { const p = MAX.overworld.walk.stopAt(w, s), q = MAX.overworld.screenOf ? MAX.overworld.screenOf(p.x, p.y) : p; return [q.x, q.y]; }, [w, s]); await click(pg, x, y); } // screenOf: the same spot in the 3D town (MAX-142)
