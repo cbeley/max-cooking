@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "683",
+   "value": "688",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "677",
+   "value": "678",
    "label": "story points done",
    "small": "of 756 on the board"
   },
   {
-   "value": "149",
+   "value": "150",
    "label": "issues closed",
-   "small": "23 still open"
+   "small": "22 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2531,
+   "cook": 2574,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 176,
+    "commits": 179,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 122,
-    "commits": 11,
-    "last": "Merge full-body figures for the street cast (MAX-159)",
+    "mins": 165,
+    "commits": 13,
+    "last": "Release: full-body street cast, the band and goddess glam (MAX-159, MAX-161, MAX-162)",
     "napAfter": null
    }
   ]
