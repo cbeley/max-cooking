@@ -25,7 +25,8 @@
   const session = { get() { try { return sessionStorage.getItem(FLAG); } catch (e) { return null; } }, set(v) { try { if (v) sessionStorage.setItem(FLAG, v); else sessionStorage.removeItem(FLAG); } catch (e) { /* no session storage */ } } };
   open().then(async (d) => {
     db = d; if (!db) return;
-    const copy = await read(), mine = localStorage.getItem(S.KEY);
+    let mine = null; try { mine = localStorage.getItem(S.KEY); } catch (e) { return; } // storage blocked: the game plays without saving, as before
+    const copy = await read();
     if (copy && typeof copy.text === 'string' && copy.at > S.at && copy.text !== mine && !session.get() && !MAX.noSave) {
       if (S.adopt(copy.text)) { session.set('1'); location.reload(); return; } // once per session, so it can never loop
     }
