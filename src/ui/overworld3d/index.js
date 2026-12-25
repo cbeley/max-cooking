@@ -125,6 +125,7 @@ function popUp(id, x, y, near, dt) {
 
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
 /** One frame of the 3D picture. fp: first person (PAPER TOWN), else the chase camera behind Max. */
+let probe = null; // set by tools/townspace.mjs only
 function render(c, S, t, dt, fp) {
   const { gl } = R.g; R.redraws = 1;
   if (fp) { Paper.update(S, t, dt); Paper.camera(S, t); } else camera(S, t, dt);
@@ -133,7 +134,7 @@ function render(c, S, t, dt, fp) {
   gl.viewport(0, 0, W, H); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(R.g.U.uVP, false, R.vp);
   if (room) Paper.drawRoom(S, t, dt, personTex); else street(S, t, dt, fp);
-  c.drawImage(R.cv, 0, 0, 1600, 900);
+  if (probe && probe.no3d) { c.fillStyle = '#ff00ff'; c.fillRect(0, 0, 1600, 900); } else c.drawImage(R.cv, 0, 0, 1600, 900); // probe: tools/townspace.mjs measures the 2D layer alone (MAX-167)
 }
 function street(S, t, dt, fp) {
   const me = S.me, n = S.next(), hot = Paper.isHot;
@@ -295,6 +296,6 @@ if (MAX.overworld && !off() && !MAX.headless) {
   // after every file has hung its drawing on the map (story.js: the goal, friends.js: the counter): full strength again, and the fork on top
   setTimeout(() => { const base = K.SCREENS.map; K.SCREENS.map = (c) => { base(c); c.globalAlpha = 1; if (R && Paper.PT.active && !K.wiping()) Paper.drawCursor(c, ui.t); }; }, 0);
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
-  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, face(y) { Paper.PT.yaw = y; },
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: q.d, standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: q.tg.alpha == null ? 1 : q.tg.alpha })), face(y) { Paper.PT.yaw = y; },
     targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };
 }

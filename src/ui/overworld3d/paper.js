@@ -334,6 +334,7 @@ export function overlay(c, S, t, dt) {
   // where each target is on the screen, far ones first so that near ones win the click
   const seen = []; for (const tg of targets) { const a = project(tg.x, tg.y, tg.lift || 0), b = project(tg.x, tg.y, (tg.lift || 0) + tg.h); if (a.w <= 4 || b.w <= 4) continue; const hp = Math.max(30, a.y - b.y), wp = Math.max(30, hp * (tg.w / tg.h)); if (a.x + wp / 2 < 0 || a.x - wp / 2 > 1600 || a.y < 0 || b.y > 900) continue; seen.push({ tg, x: a.x - wp / 2, y: b.y, w: wp, h: hp, d: a.w }); }
   seen.sort((p, q) => q.d - p.d);
+  lastSeen = seen; // for tools/townspace.mjs (MAX-167)
   for (const s of seen) hit('pk_' + s.tg.id, s.x, s.y, s.w, s.h, { fn: () => { skip(); poke(s.tg, S); } });
   // what the fork is on: under the mouse while it is in use, else what the crosshair in the middle points at (the nearest thing near the middle)
   // under the mouse is worked out here, every frame: the UI's focus only changes when the mouse moves, and in PAPER TOWN the world moves under
@@ -412,3 +413,6 @@ function fork(c, on) {
   c.strokeStyle = OUT; c.lineWidth = 11; shape(); c.stroke(); c.strokeStyle = on ? C.yellow : '#fff'; c.lineWidth = 5; shape(); c.stroke();
 }
 export const lastTargets = () => targets;
+/** Where every target was on the screen last frame: { tg, x, y, w, h, d } (d: its depth from the eye). For tools/townspace.mjs. */
+let lastSeen = [];
+export const lastRects = () => lastSeen;
