@@ -92,5 +92,5 @@
 
   // A cheer when something happens, a ding when it pays. The audio engineer can give these their own sounds later.
   if (MAX.on) MAX.on('happening', (e) => { const A = MAX.audio; if (!A || !A.sfx) return; if (e.what === 'start') A.sfx('cheer', { x: e.x }); else if (e.what === 'pay') A.sfx(e.kind === 'bday' ? 'cheer' : 'star', { x: e.x }); });
-  MAX.drawHappenings = { draw, bubble };
+  MAX.drawHappenings = { draw, bubble, pigeon }; // pigeon: Inspector Coo also patrols PAPER TOWN's square (MAX-178)
 })();

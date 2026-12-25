@@ -52,10 +52,10 @@ const nearShare = () => pg.evaluate(() => {
 // The spots: on the street (feet x, y and which way you look), and in a room (kitchen, feet x, y, look). yaw 0 looks at the kitchens / the pass.
 // 'crowd': 150 units in front of the street's middle-most person, looking at her (the closest a player usually gets to somebody).
 const SPOTS = [
-  ['street, at the start, down the street', 'street', 120, 610, 1.57],
-  ['street, facing the diner door', 'street', 190, 570, 0],
-  ['street, 1.5 m from somebody', 'crowd', 0, 0, 0],
-  ['street, looking back up the street', 'street', 1105, 560, -1.57],
+  ['square, at the start, at the fountain', 'street', 0, 300, 0],
+  ['square, facing the diner door', 'street', -230, -320, 0],
+  ['square, 1.5 m from somebody', 'crowd', 0, 0, 0],
+  ['square, down Main Street', 'street', -1300, 505, 1.57],
   ['diner, from the door', 0, 0, 330, 0],
   ['diner, by the counter friends', 0, 160, 60, 0.9],
   ['noodle alley, from the door', 1, 0, 330, 0],
@@ -68,7 +68,7 @@ for (const [name, where, x, y, yaw] of SPOTS) {
   if (where === 'street' || where === 'crowd') {
     await pg.keyboard.press('Digit0'); await sleep(900);
     await pg.evaluate(([where, x, y, yaw]) => {
-      const me = MAX.overworld.me; if (where === 'crowd') { const p = MAX.overworld.crowd.filter((q) => !q.block && !q.stroller && q.x > 500 && q.x < 1100).sort((a, b) => Math.abs(a.x - 800) - Math.abs(b.x - 800))[0] || { x: 800, y: 600 }; x = p.x; y = Math.min(742, p.y + 1.5 * (MAX.overworld.town.upm || 100)); yaw = 0; }
+      const me = MAX.overworld.town.me; if (where === 'crowd') { const p = MAX.overworld.crowd.filter((q) => !q.block && !q.stroller && q.poke == null && q.hx != null).sort((a, b) => Math.hypot(a.hx, a.hy) - Math.hypot(b.hx, b.hy))[0] || { hx: 0, hy: 0 }; x = p.hx; y = p.hy + 1.5 * (MAX.overworld.town.upm || 100); yaw = 0; }
       me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw);
     }, [where, x, y, yaw]);
   } else { await pg.keyboard.press('Digit' + (where + 1)); await sleep(1300); await pg.evaluate(([x, y, yaw]) => { const me = MAX.overworld.town.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw); }, [x, y, yaw]); }
@@ -82,7 +82,7 @@ for (const [name, where, x, y, yaw] of SPOTS) {
 await toStreet(); await pg.keyboard.press('Digit0'); await sleep(1200); // out on the street
 const sc = await pg.evaluate(() => { const m = MAX.overworld.town.upm || 100; return { road: (MAX.overworld.town.road || { z0: 592, z1: 668 }), k: m / 100 }; });
 { const pw = 170 * sc.k, ph = 177 * sc.k, rw = sc.road.z1 - sc.road.z0; console.log(`scale: road ${rw} across, person standee ${pw.toFixed(0)} wide x ${ph.toFixed(0)} tall: road / person width ${(rw / pw).toFixed(2)}, door (84) / person height ${(84 / ph).toFixed(2)}`); }
-if (shotDir) { await pg.evaluate(() => { MAX.overworld.town.probe = { cam: { eye: [800, 900, 2100], look: [800, 0, 560], fov: 0.95 } }; }); await sleep(600); await pg.screenshot({ path: path.join(shotDir, '99-overview.png') }); await pg.evaluate(() => { MAX.overworld.town.probe = null; }); }
+if (shotDir) { await pg.evaluate(() => { MAX.overworld.town.probe = { cam: { eye: [0, 2600, 2900], look: [0, 0, -150], fov: 0.95 } }; }); await sleep(600); await pg.screenshot({ path: path.join(shotDir, '99-overview.png') }); await pg.evaluate(() => { MAX.overworld.town.probe = null; }); }
 await browser.close();
 const pc = (v) => (v * 100).toFixed(1).padStart(5) + '%';
 console.log('spot'.padEnd(46), '  HUD', ' near<2m', ' (seen)', ' n');
