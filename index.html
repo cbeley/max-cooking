@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-25T17:29Z 4bbe104"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-25T18:09Z 0e2b6d5"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -102358,10 +102358,14 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		/** 'Press to continue', once the card has had a moment on its own. */
 		function goalAsk(c, t, y) {
 			if (t < GOAL_ASK) return;
-			const a = clamp((t - GOAL_ASK) / .3, 0, 1) * (reduced() ? 1 : .75 + .25 * Math.sin(ui.t * 4));
+			const a = clamp((t - GOAL_ASK) / .3, 0, 1) * (reduced() ? 1 : .88 + .12 * Math.sin(ui.t * 4));
 			c.save();
 			c.globalAlpha *= a;
-			txt(c, MAX.touch && MAX.touch.used ? "TAP TO CONTINUE" : "PRESS SPACE, ENTER OR A TO CONTINUE", 800, y, 30, {
+			const s = MAX.touch && MAX.touch.used ? "TAP TO CONTINUE" : "PRESS SPACE, ENTER OR A TO CONTINUE";
+			c.font = "900 30px " + LOUD;
+			const pw = Math.min(1100, c.measureText(s).width) + 70;
+			K.rr(c, 800 - pw / 2, y - 28, pw, 56, 28, "rgba(43,16,48,.86)", 0);
+			txt(c, s, 800, y, 30, {
 				fill: "#fff",
 				max: 1100
 			});
