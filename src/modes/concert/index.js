@@ -155,11 +155,13 @@ export function draw(c, g) {
 // ---------------------------------------------------------------- sound: the song, the band joining, the plates
 const sfx = (n, o) => { try { M().audio.sfx(n, o); } catch (e) { /* audio is optional */ } };
 const music = () => M().music || null;
+/** The streak is a tune (MAX-180): each hit in a row is the next chord tone up, then back down, so a streak plays an arpeggio of the bar. */
+function climb(m, combo) { const ns = m && m.chordTones ? m.chordTones(60, 6) : [60, 64, 67, 72, 76, 79], L = ns.length, k = (Math.max(1, combo) - 1) % (2 * L - 2); return ns[k < L ? k : 2 * L - 2 - k]; }
 function heard(g) {
   const h = g._h || (g._h = { band: 0, judged: null, phase: g.phase }), m = music();
   if (g.phase !== h.phase) { if (g.phase === 'play') { try { M().audio.music('concert'); } catch (e) { /* audio is optional */ } sfx('go'); } else sfx('stamp'); }
   if (g.band.length !== h.band && m && m.setBand) { m.setBand(g.band.slice()); sfx('cheer'); if (m.stinger) m.stinger('max'); }
-  if (g.judged && g.judged !== h.judged) { const q = g.judged.q; if (q === 'burnt') { sfx('burnt'); if (m && m.stinger) m.stinger('sorry', { beat: true }); } else if (q !== 'soon') { sfx('serve'); if (q === 'max' && m && m.stinger) m.stinger('perfect'); } }
+  if (g.judged && g.judged !== h.judged) { const q = g.judged.q; if (q === 'burnt') { sfx('beat_miss', { note: climb(m, 1) }); if (m && m.stinger) m.stinger('sorry', { beat: true }); } else if (q !== 'soon') sfx('beat', { q, note: climb(m, g.combo) }); } // MAX-180: a soft note in the song's chord, not the kitchen's serve ding and a bell
   Object.assign(h, { band: g.band.length, judged: g.judged, phase: g.phase });
 }
 export const GAME = {
