@@ -57,7 +57,7 @@ function snow(t, cx, cz, lite) {
 // ================= FAIRY LIGHTS =================
 // Strung across Five Stove Street between candy-cane poles (one beside every lamp post, one on the park side), and along the kitchens from
 // pole to pole. High enough that the bulbs right over your head stay small.
-// One mesh for the wires, poles and snow, two for the bulbs (every other bulb), so they twinkle in turn: three draw calls in all.
+// One mesh for the wires and poles, one for the snow on the ground, two for the bulbs (every other bulb), so they twinkle in turn: four draw calls.
 const LAMP_Y = 446, PARK_Y = 760, HI = 236, SAG = 30;
 const BULB = ['#ff3b5c', '#ffd23f', '#3fd96b', '#3fa8ff', '#ff7fd0'];
 const posts = () => KX.map((x) => x - 136).concat([KX[4] + 168]); // beside the lamp posts, and one more past the rocket
@@ -83,8 +83,13 @@ function lights() {
   for (const x of ps) { cane(x, LAMP_Y, 1); cane(x, PARK_Y, -1); string({ x, y: LAMP_Y, h: HI }, { x, y: PARK_Y, h: HI }); }
   for (let i = 0; i + 1 < ps.length; i++) string({ x: ps[i], y: LAMP_Y, h: HI - 6 }, { x: ps[i + 1], y: LAMP_Y, h: HI - 6 }, 26);
   // a little snow: lumps along the park's edge and on the kerb's far side
-  for (let x = -880; x < 2480; x += 70) { const r = 26 + hash(x, 1) * 22; wire.cone(x + hash(x, 2) * 30, 0, 686 + hash(x, 3) * 14, r, 8 + hash(x, 4) * 8, '#f4f8ff', 8, r * 0.55); }
-  const g = ST.R.g; return { wire: G.mesh(g, wire), a: G.mesh(g, bulbs[0]), b: G.mesh(g, bulbs[1]) };
+  // soft mounds of snow along the park's edge: a white top and pale blue sides, drawn unlit so they stay snow and never look like stones
+  const drift = G.builder();
+  for (let x = -880; x < 2480; x += 70) {
+    const cx = x + hash(x, 2) * 30, cz = 686 + hash(x, 3) * 14, r = 26 + hash(x, 1) * 22, h = 7 + hash(x, 4) * 7, n = 12, P = (i, rr, y) => { const a = (i / n) * TAU; return [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr * 0.7]; };
+    for (let i = 0; i < n; i++) { drift.quad(P(i + 1, r, 0), P(i, r, 0), P(i, r * 0.6, h), P(i + 1, r * 0.6, h), '#d8e6fa'); drift.quad(P(i, r * 0.6, h), P(i + 1, r * 0.6, h), [cx, h + 2, cz], [cx, h + 2, cz], '#ffffff'); }
+  }
+  const g = ST.R.g; return { wire: G.mesh(g, wire), drift: G.mesh(g, drift), a: G.mesh(g, bulbs[0]), b: G.mesh(g, bulbs[1]) };
 }
 const IDENT = G.place(0, 0, 0, 1, 1);
 const TW_A = [1, 1, 1, 1], TW_B = [1, 1, 1, 1];
@@ -93,7 +98,7 @@ const TW_A = [1, 1, 1, 1], TW_B = [1, 1, 1, 1];
 export function street(t, cx, cz, lite) {
   if (!season.on) return; const R = ST.R; if (!R) return;
   if (!R.xmas) R.xmas = lights(); const L = R.xmas;
-  G.draw(R.g, L.wire, IDENT, { lit: 1 });
+  G.draw(R.g, L.wire, IDENT, { lit: 1 }); G.draw(R.g, L.drift, IDENT, { lit: 0 });
   const k = reduced() ? 0 : Math.sin(t * 3.1), a = 0.78 + 0.22 * k, b = 0.78 - 0.22 * k; TW_A[0] = TW_A[1] = TW_A[2] = a; TW_B[0] = TW_B[1] = TW_B[2] = b;
   G.draw(R.g, L.a, IDENT, { lit: 0, tint: TW_A }); G.draw(R.g, L.b, IDENT, { lit: 0, tint: TW_B });
   snow(t, cx, cz, lite);
