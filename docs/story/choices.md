@@ -739,6 +739,19 @@ With `plate=two`, `4-1-post` adds: `max neutral [if:plate=two]: The other plate 
 
 ---
 
+### C25 to C27: wave 2, choices that pay off later (MAX-175)
+Three more choices, one in each middle world. Each one pays off in a different way, much later, so the player feels it was remembered. Option 1 is the canon road, as always. Words are in `story.js`.
+
+| | Where | Ask | Options | Pays off |
+|---|---|---|---|---|
+| **C25** `sign` | `1-0-pre`, SAY | WELCOME HOME BANDIT | (Let it go.) / Bandit. Who put that up? / SELFIE WITH THE SIGN! | **A friend in the fight.** `crew`: Bandit's old crew, the Night Shift (six foxes, one wok, zero receipts), turns up at the last boss. They get two lines in `boss-4-in` and a banner under the shift card, and a perk that is never drafted: the boards chop by themselves (`STORY.helpers`, `src/ui/helpers.js`). At the last table: "I left them a note this time." `photo`: the selfie is framed over the till at the end. |
+| **C26** `pockets` | `2-0-pre`, SAY | Bandit and the knobs | Relax! Nobody steals a coat. / Okay. Teach me. / Then YOU hold them. | **A different scene.** If you pick anything but the coat, 5-1 opens with `4-0-pre~kept` ("Little Tickets"): nobody hands over a coat, so Minnie, the coat check lady, picks Bandit's pocket while she hands him a ticket. "I want to be her when I grow up." She still gets the knobs, so the story stays the same. |
+| **C27** `glasses` | `3-0-post`, TAG | Ethel cannot see Gerald | Bandit: "Leave it with me." / Max: "Ethel. He is right here." / Baron: "Madam. My spectacles." | **A different ending line.** At the last table (`ending-regulars`): canon, Bandit brings the seeing glasses and "Gerald. You are late."; `tell`, "Gerald, dear. Shove up. You are sitting in my draught."; `specs`, Ethel kept Baron's spectacles: "Gerald, you have let yourself go. I love it." |
+
+None of the three changes which ending you get. The route `branches` (tools/story-paths.mjs) takes all three new options and still reaches WHO WANTS SECONDS?; `node tools/story-campaign.mjs --route branches` checks that the Night Shift came to 5-3 and that they stay away on every other route.
+
+**ROADS TAKEN** (the ENDINGS screen, `src/ui/roads.js`): one column per world, one card per choice. Options you have picked at least once show their label; the rest show `???`. The option your road is on now is yellow. Under the columns, the scenes only some roads see, named once found. The screen never names an ending you have not found.
+
 ## 8. For the engine
 ### 8.1 The data, extending `story.js` (MUST)
 Nothing already in `MAX.STORY` changes meaning. Every addition is optional, so today's file is already a valid "no choices" script, and the director plays it exactly as now.
