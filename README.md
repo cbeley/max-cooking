@@ -169,7 +169,7 @@ Every task, bug and argument is on the [studio board](https://cbeley.github.io/m
 
 - **Plain JavaScript and a canvas.** No engine, no framework, nothing to install to play.
 - **Drawn live.** The characters and kitchens are drawn on the canvas every frame, which is why everything wobbles, bounces and pulls faces at you.
-- **Played by a band.** The songs are original. The instruments are real recordings from free, public-domain sample libraries, listed in the [credits](docs/CREDITS.md). The sizzles are made by the game.
+- **Played by a band.** The songs are original, and three free fonts are built in. The instruments are real recordings from free, public-domain sample libraries, listed with the fonts in the [credits](docs/CREDITS.md). The sizzles are made by the game.
 - **One file if you want it.** The build packs the whole game into [a single HTML page](https://cbeley.github.io/max-cooking/max-cooking.html) of about 3.5 MB. Save it, email it to your nan, play it with the wifi off.
 
 It is built by a crew of [Claude](https://claude.com/claude-code) agents (an artist, an audio engineer, a writer, a critic and [more](.claude/agents)), directed by one human who keeps asking for MAX.
