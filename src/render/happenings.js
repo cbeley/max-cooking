@@ -79,11 +79,13 @@
     if (e.line) bubble(c, e.line, e.x + (e.x < 800 ? 44 : -44), 196, 'INSPECTOR COO', { right: e.x < 800, fill: '#eef3ff', tab: '#2f4fd0' });
   }
 
+  /** Minnie and Colette sometimes sit in an everyday customer's seat (src/ui/guests.js) and speak for themselves. */
+  const guest = (o) => { const q = MAX.guests && MAX.guests.now; return !!(q && q.uid === o.uid); };
   function draw(c, g, now) {
     if (!g.hap || !g.hap.on) return;
     for (const o of g.customers) {
       if (o.bday && (o.state === 'wait' || o.state === 'enter' || o.state === 'eat')) { partyHat(c, o.x - 6, 136, now + o.uid); if (o.state !== 'eat') pill(c, o.x + 96, 236, now + o.uid); }
-      if (o.chat && !o.special) { const r = o.x < 330; bubble(c, o.chat, o.x + (r ? 44 : -44), 178, o.chat.who, Object.assign({ right: r }, o.bday ? { fill: '#fff3b0' } : null)); } // the order bubble is on the right, so talk to the left
+      if (o.chat && !o.special && !guest(o)) { const r = o.x < 330; bubble(c, o.chat, o.x + (r ? 44 : -44), 178, o.chat.who, Object.assign({ right: r }, o.bday ? { fill: '#fff3b0' } : null)); } // the order bubble is on the right, so talk to the left
     }
     const e = g.happening; if (e && e.kind === 'pigeon') pigeon(c, e, now);
   }
