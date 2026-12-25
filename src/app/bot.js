@@ -18,7 +18,7 @@
     },
     start(o) { if (typeof o === 'string') o = { name: o }; const n = (o && o.name) || 'average'; bot.skill = Object.assign({ name: n }, bot.PROFILES[n] || bot.PROFILES.average, o || {}); if (o && o.greed) bot.skill.bossGreed = 0; /* an explicit greed means exactly that greed */ bot.active = true; brains = []; MAX.input.override = drive; },
     stop() { bot.active = false; if (MAX.input.override === drive) MAX.input.override = null; },
-    stuck: 0, get debug() { return brains; },
+    stuck: 0, get debug() { return brains; }, route: (...a) => route(...a), // touch play walks with the same path-finding (MAX-076)
   });
   const brain = () => ({ idle: 0, full: 0, toss: 0, tossT: null, out: blank(), plan: null, think: 0, hold: 0, cool: 0, still: 0, lx: 0, ly: 0, wander: 0, wx: 0, wy: 0, dash: 0 });
 

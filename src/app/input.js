@@ -48,6 +48,7 @@
         if (x || y) { q.x = x; q.y = y; }
         if (B(0)) q.grab = true; if (B(2) || B(7)) q.action = true; if (B(1) || B(5)) q.dash = true; if (B(3)) q.max = true;
       });
+      if (MAX.touch) MAX.touch.sample(p, g, dt); // a finger on the screen (MAX-076); does nothing unless one was used
       return p;
     },
     pads() { const l = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : []; const out = []; for (const q of l) if (q && q.connected) out.push(q); return out; },

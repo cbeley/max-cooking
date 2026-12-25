@@ -34,14 +34,14 @@
   addEventListener('keyup', (e) => { MAX.input.finger(e.code, false); MAX.input.key(e.code, false); });
   addEventListener('blur', () => { MAX.input.lift(); if (!MAX.input.override) MAX.pause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !MAX.input.override) MAX.pause(); });
-  const pt = (type) => (e) => { if (MAX.splash && MAX.splash.pointer(type, e)) return; const r = cv.getBoundingClientRect(); if (type === 'down') unlock(); call('ui', 'onPointer', type, ((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H); };
+  const pt = (type) => (e) => { if (MAX.splash && MAX.splash.pointer(type, e)) return; const r = cv.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H; if (type === 'down') unlock(); if (MAX.touch && MAX.touch.pointer(type, e, px, py)) return; call('ui', 'onPointer', type, px, py); };
   addEventListener('pointermove', pt('move')); addEventListener('pointerdown', pt('down')); addEventListener('pointerup', pt('up'));
   addEventListener('click', () => { unlock(); if (MAX.splash) MAX.splash.tap('click'); }); addEventListener('touchend', () => { unlock(); if (MAX.splash) MAX.splash.tap('tap'); }); // Safari counts click/touchend/keydown as audio gestures; do not rely on pointerdown alone
   addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- Loop -----------------------------------------------------------------------------------------
   let last = performance.now();
-  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); MAX.view.draw(ctx); };
+  MAX.draw = function () { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (!(MAX.vn && MAX.vn.covers)) try { MAX.render(ctx); } catch (e) { report('render', e); } ctx.setTransform(scale, 0, 0, scale, 0, 0); call('ui', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('touch', 'draw', ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); call('splash', 'draw', ctx); MAX.view.draw(ctx); };
   function frame(now) {
     requestAnimationFrame(frame); if (MAX.manual) { last = now; return; } if (MAX.fonts && !MAX.fonts.ready) { last = now; return; } // MAX-075: no frame before the embedded fonts are in // tests set MAX.manual to drive time themselves
     if (!MAX.view.tick(now)) return; // half rate on a fast screen that cannot keep up: src/app/view.js

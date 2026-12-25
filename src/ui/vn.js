@@ -348,7 +348,7 @@
   /** 'Press to continue', once the card has had a moment on its own. */
   function goalAsk(c, t, y) {
     if (t < GOAL_ASK) return; const a = clamp((t - GOAL_ASK) / 0.3, 0, 1) * (reduced() ? 1 : 0.75 + 0.25 * Math.sin(ui.t * 4)); c.save(); c.globalAlpha *= a;
-    txt(c, 'PRESS SPACE, ENTER OR A TO CONTINUE', 800, y, 30, { fill: '#fff', max: 1100 }); c.restore();
+    txt(c, MAX.touch && MAX.touch.used ? 'TAP TO CONTINUE' : 'PRESS SPACE, ENTER OR A TO CONTINUE', 800, y, 30, { fill: '#fff', max: 1100 }); c.restore();
   }
   ui.cardAsk = goalAsk; // the shift card in ui.js asks the same way
   function goalCard(c) {

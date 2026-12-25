@@ -127,7 +127,7 @@
       if (name === 'title') ui.back = []; else if (MAX.save.notice) MAX.save.ack(); // the "we reset your progress" line shows on the title only
       const m = under() ? null : TRACK[name]; if (m && MAX.audio && MAX.audio.music) { try { MAX.audio.music(m); } catch (e) { /* audio is optional */ } }
     },
-    update, draw, onPointer, onKey, go,
+    update, draw, onPointer, onKey, go, onPauseButton: (x, y) => onPauseButton(x, y),
   });
   let wipe = null, idle = 0, toasts = [], tickets = new Map(), shown = { score: 0, meter: 0, comboPop: 0, goalPop: 0, combo: 1 }, banner = null, bossLine = null, lost = [], goal = null, stamps = [];
   ui.back = [];
@@ -449,7 +449,7 @@
     if (!ui.demo) { drawGoal(c, g); hints(c, g); drawTip(c); } // the arrows outrank the goal line
     tacoBar(c, g);
     if (!ui.demo) pauseButton(c, g);
-    if (ui.demo) { const b = 0.5 + 0.5 * Math.sin(ui.t * 4); at(c, 800, 842, -0.015, 1 + b * 0.03, () => { panel(c, -260, -34, 520, 68, C.pink); txt(c, 'PRESS ANYTHING TO COOK', 0, 0, 30, { max: 480 }); }); }
+    if (ui.demo) { const b = 0.5 + 0.5 * Math.sin(ui.t * 4); at(c, 800, 842, -0.015, 1 + b * 0.03, () => { panel(c, -260, -34, 520, 68, C.pink); txt(c, tapMode() ? 'TAP TO COOK' : 'PRESS ANYTHING TO COOK', 0, 0, 30, { max: 480 }); }); }
     if (ui.countdown > 0 && !ui.screen) countdown(c, g);
     if (banner) { const k = backOut(banner.t / 0.3), o = clamp((banner.life - banner.t) / 0.2, 0, 1); at(c, 800, banner.y || 470, -0.05, k, () => { c.globalAlpha = o; txt(c, banner.s, 0, 0, banner.size || 130, { fill: C.yellow, lw: 34, max: 1300 }); c.globalAlpha = 1; }); }
   }
@@ -461,7 +461,7 @@
     c.fillStyle = '#ffd42e'; if (v > 0 && v < 1) c.fillRect(x, y + h - 7 - fh, w, 5); c.restore();
     c.strokeStyle = 'rgba(43,16,48,.6)'; c.lineWidth = 4; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x + w - 20, y + (h * i) / 4); c.lineTo(x + w - 5, y + (h * i) / 4); c.stroke(); }
     // Full: a big key on its own panel, above the corner decor, so nobody misses it (MAX-063).
-    if (full) at(c, x + w / 2, 812, 0, 1 + 0.1 * pu, () => { const two = g.players > 1; panel(c, -64, -50, 128, 100, C.pink, { r: 20, drop: 5 }); txt(c, 'PRESS', 0, -30, 17, { max: 110 }); keycap(c, 'Q', two ? -28 : 0, 12, 52, { fill: C.yellow }); if (two) keycap(c, '.', 30, 12, 52, { fill: C.yellow }); });
+    if (full) at(c, x + w / 2, 812, 0, 1 + 0.1 * pu, () => { const two = g.players > 1; panel(c, -64, -50, 128, 100, C.pink, { r: 20, drop: 5 }); if (tapMode()) { txt(c, 'TAP', 0, -30, 17, { max: 110 }); txt(c, 'MAX!', 0, 12, 34, { fill: C.yellow, max: 110 }); return; } txt(c, 'PRESS', 0, -30, 17, { max: 110 }); keycap(c, 'Q', two ? -28 : 0, 12, 52, { fill: C.yellow }); if (two) keycap(c, '.', 30, 12, 52, { fill: C.yellow }); });
   }
   function comboBadge(c, g) {
     const n = g.combo || 1, x = 1520, hot = clamp((n - 1) / 4, 0, 1); if (!(g.streak > 1) && n <= 1) return;
@@ -506,6 +506,7 @@
     } else { const i = t > 1.4 ? 0 : t > 0.6 ? 1 : 2, st = [2.15, 1.4, 0.6][i], s = ['READY', 'SET', 'COOK!'][i], k = backOut((st - t) / 0.2); c.globalAlpha = i === 2 ? clamp(t / 0.2, 0, 1) : 1; at(c, 800, 470, [-0.05, 0.04, -0.06][i], k * (i === 2 ? 1.25 : 1), () => txt(c, s, 0, 0, 190, { fill: [C.cyan, C.yellow, C.pink][i], lw: 46, max: 1300 })); c.globalAlpha = 1; }
   }
   // ----- next-step arrows: at full strength in every difficulty and every shift, until the player turns them off -----
+  const tapMode = () => !!(MAX.touch && MAX.touch.used); // MAX-076: a finger is playing, so say TAP, never name keys
   const VERB_KEY = { grab: 0, place: 0, serve: 0, trash: 0, chop: 1, extinguish: 1 }, KEYS_BY = [['SPACE', 'E'], ['ENTER', '/']];
   const fresh = []; // ten times a second is plenty, and at once when something changes hands
   function hintFor(g, ch, i) { const f = fresh[i]; if (f && f.g === g.seed && f.item === ch.item && g.t >= f.t && g.t - f.t < 0.1) return f.n; const n = MAX.nextStep(i); fresh[i] = { g: g.seed, t: g.t, item: ch.item, n }; return n; }
@@ -520,7 +521,7 @@
   }
   /** Where the pointer (x, ty) and the label pill (centre bx, top by) go. split -1/1 moves the pill aside when both chefs are sent to neighbouring spots. */
   function layArrow(c, h, i, split) {
-    const bob = reduced() ? 0 : beat() * 8, verb = String(h.verb || '').toLowerCase(), s = String(h.label).toUpperCase(), kI = VERB_KEY[verb], k = kI == null ? null : KEYS_BY[i][kI], kw = k ? (k.length > 1 ? 92 : 48) : 0, w = Math.min(400, measure(c, s, '900 22px ' + LOUD) + 44 + kw), bh = 54;
+    const bob = reduced() ? 0 : beat() * 8, verb = String(h.verb || '').toLowerCase(), s = String(h.label).toUpperCase(), kI = VERB_KEY[verb], k = kI == null || tapMode() ? null : KEYS_BY[i][kI], kw = k ? (k.length > 1 ? 92 : 48) : 0, w = Math.min(400, measure(c, s, '900 22px ' + LOUD) + 44 + kw), bh = 54;
     // Top row: point up from below, so customers, order bubbles, the boss and the pass stay visible. Elsewhere: from above, clear of gauges and chop bars.
     const up = h.y < 345 || verb === 'run', gauge = verb === 'chop' || verb === 'wait' || (h.station && h.station.item && h.station.item.cooker), x = h.x + split * 14, ty = up ? h.y + 50 + bob : h.y - (verb === 'chop' ? 112 : gauge ? 136 : 66) - bob;
     return { s, k, kw, w, bh, up, split, x, ty, bx: clamp(split ? h.x + split * (w / 2 + 5) : x, w / 2 + 122, W - w / 2 - 122), by: up ? ty + 13 : ty - 16 - bh };
@@ -552,12 +553,19 @@
     ['throw', (g) => g.stats.served >= 3 && g.chefs.some((h) => h.item), 'While carrying, hold then let go to throw. Aim at a station!', 'SPACE'],
     ['trick', (g) => g.stats.served >= 5 && g.chefs.some((h) => h.item && h.item.dish), 'Throw a finished plate at the pass for a TRICK SHOT.', 'SPACE'],
   ];
+  const TAP_SKIP = new Set(['throw', 'trick', 'dash']), TAP_WORDS = {
+    fire: 'FIRE! Tap the burning station and hold the extinguisher on it. No extinguisher? Flap at it bare-handed.',
+    maxready: 'MAX meter full! Tap the MAX! button: instant chops, fast cookers, no burning, double score.',
+    maxsoon: 'Good serves fill the MAX meter. When it is full, tap the MAX! button for MAX MODE!',
+    chop: 'Tap the chopping board and Max chops until it is done.',
+  };
   let tip = null, tipGap = 0; const walked = [];
   function updateTips(g, dt) {
     for (const h of g.chefs) walked[h.id] = h.moving && !h.dashing && !g.frozen ? (walked[h.id] || 0) + dt : 0;
     if (tip) { if ((tip.t += dt) > 6) { tip = null; tipGap = 4; } return; }
     if ((tipGap -= dt) > 0 || bot() || g.frozen || g.over || !g.stats || goal /* the goal line has the bottom of the screen first */) return; const L = MAX.save.get('learned');
-    for (const [id, when, s, key] of TIPS) if (!L[id] && when(g)) { L[id] = 1; MAX.save.commit(); tip = { s, key, t: 0 }; sfx('ui_ok'); return; }
+    const fing = tapMode(); // MAX-076: touch has no throw or dash, and no keys to show
+    for (const [id, when, s0, key] of TIPS) if (!L[id] && !(fing && TAP_SKIP.has(id)) && when(g)) { const s = fing ? TAP_WORDS[id] || s0 : s0; L[id] = 1; MAX.save.commit(); tip = { s, key: fing ? null : key, t: 0 }; sfx('ui_ok'); return; }
   }
   function drawTip(c) {
     if (!tip || ui.countdown > 0 || endT) return; const kw = !tip.key ? 0 : tip.key.length > 1 ? 120 : 70, w = Math.min(980, measure(c, tip.s, 'bold 23px ' + BODY) + 60 + kw), y = MAX.game.tacoTime > 0 ? 824 : 868, k = backOut(tip.t / 0.3) * clamp((6 - tip.t) / 0.2, 0, 1);
@@ -589,7 +597,7 @@
     button(c, 'set', 'SETTINGS', x, 676, 360, 88, C.purple, { rot: -0.02, delay: 0.43, fn: () => push('settings') });
     diffButton(c, 575, 826, 400, 92, { rot: 0.01, delay: 0.5 });
     const sx = MAX.story && MAX.story.seen('intro') ? x - 172 : x - 62; star(c, sx, 782, 24, C.yellow); txt(c, n + ' / 45', sx + 34, 782, 34, { align: 'left', max: 130 });
-    txt(c, 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
+    txt(c, tapMode() ? 'Tap anything. Touch is all you need.' : 'Arrows + Enter, mouse, or gamepad', x, 846, 22, { max: 420 });
     if (MAX.save.notice) txt(c, MAX.save.notice, 575, 30, 30, { max: 860, fill: C.yellow, lw: 8 }); // save was reset (src/core/save.js)
   };
   SCREENS.players = (c) => {

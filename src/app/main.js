@@ -97,6 +97,7 @@ import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, 
 import '../ui/xmas/index.js'; // MAX CHRISTMAS: snow, Santa hats, festive barks, a holiday scene (MAX-141)
 import '../ui/clip/index.js'; // CLIP IT: C saves the last 10 s of a shift and a share card (MAX-036)
 import './bot.js';
+import './touch.js'; // big-thumb touch play, only once a finger is used (MAX-076)
 import './view.js'; // render resolution and frame pacing, used by boot.js
 import './boot.js';
 import '../modes/one-more-second/index.js'; // opened by ui/dare.js, or with ?mode=oms
