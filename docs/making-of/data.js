@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "725",
+   "value": "733",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "704",
+   "value": "707",
    "label": "story points done",
    "small": "of 774 on the board"
   },
   {
-   "value": "157",
+   "value": "159",
    "label": "issues closed",
-   "small": "17 still open"
+   "small": "15 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 2712,
+   "cook": 2751,
    "nap": 16514
   },
   "log": [
@@ -226,16 +226,16 @@ window.MAKING_OF = {
     "start": "2026-12-24 00:05",
     "startAt": 29967845,
     "mins": 1437,
-    "commits": 194,
+    "commits": 197,
     "last": "Release: MAX CHRISTMAS in PAPER TOWN (MAX-158)",
     "napAfter": 163
    },
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 303,
-    "commits": 35,
-    "last": "Merge ui cache cap and story-perf fix (MAX-081 part 2, MAX-102/103 measured)",
+    "mins": 342,
+    "commits": 40,
+    "last": "Release: ui cache cap (MAX-081 part 2); MAX-102/103 wait for a real Mac",
     "napAfter": null
    }
   ]

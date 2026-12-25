@@ -33,9 +33,10 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
   4. DONE: MAX-075 embedded fonts shipped (no overflow seen; e2e 47/47).
   5. DONE: MAX-159/161/162 figures, band and glam shipped (town3d 16/16, e2e 47/47).
   5b. DONE: MAX-135 media refresh shipped.
-  5c. max-160-098 0d51c18 (MAX-160 + MAX-098, contains MAX-059; goldens re-recorded on purpose: run golden against its files and both campaigns)
+  5c. DONE: MAX-160 + MAX-098 reachable counters and boss balance shipped.
   5d. mx-playtest (MAX-169 shift-card continue line on a dark pill; run the e2e)
   5e. max-156-080 bd77a22 (bot brakes on slippery floors; after max-160-098, then re-run golden)
+  5g. newyear-max-countdown 72c11a6 (MAX-174 MAX NEW YEAR; must be live before Dec 31; check ?newyear=1 and ?xmas=1 on the title)
   5f. max-170-new-player (MAX-170/171/172; conflicts with MAX-029 in the draft card: keep the plain-word rules and the quips)
   6. DONE: MAX-029 walk-ins, happenings, quips and trophies shipped (save v6).
   7. DONE: MAX-076 + MAX-166 touch play shipped (touch.mjs 16/16).
