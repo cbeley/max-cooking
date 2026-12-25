@@ -2,7 +2,7 @@
 // makes her herself (hair, outfit, the thing in her hand). Proportions as Encora (encora.js): feet at 0,0, head centred at (0,-92), about
 // 120 tall before the hair. Light from the top left, a soft shade on the right, thick plum outline.
 //   doll(c, o, S)   S: { P: colours, hairBack(c,P,f), body(c,P,f), hairFront(c,P,f), face(c,P,f) extras on the face, prop(c,P,f,x,y) in the
-//                        left hand, arms: { sleeve, fore, hand, w }, poses: { happy, wait } right arm, left: 'hold'|'hip'|'down', head: { r, y } }
+//                        left hand, drawHead(c,P,f) for a face that is not a human one, arms: { sleeve, fore, hand, w }, poses: { happy, wait } right arm, left: 'hold'|'hip'|'down', head: { r, y } }
 //   P needs: skin skinS lip iris lid brow blush ink-free colours. Optional: lash (eyelash colour), irisS.
 import { OUT, TAU, blob, rr, poly, shine, ink, line, curve, limb, dot, soft, path, shadow, shadeIn, feel, steam } from './kit.js';
 
@@ -74,6 +74,7 @@ function pose(f, S) {
   if (f.stage === 1) return S.poses && S.poses.wait ? S.poses.wait(f) : [31, -60, 17, -55];
   return [31, -80, 28 + sin(t * 26) * 3, -98 + sin(t * 26 + 1) * 3];
 }
+export { pose };
 export function doll(c, o, S) {
   const f = feel(o), t = f.t, P = S.P, { stage } = f, A = Object.assign({ sleeve: P.skin, fore: P.skin, hand: P.skin }, S.arms);
   shadow(c, S.shadow || 28);
@@ -88,7 +89,7 @@ export function doll(c, o, S) {
   const [rx, ry, hx, hy] = pose(f, S); arm(c, 19, -70, rx, ry, hx, hy, A);
   if (S.propR) { c.save(); c.translate(hx, hy); S.propR(c, P, f); c.restore(); }
   c.save(); c.translate(0, -98); c.rotate(stage === 1 ? -0.08 : sin(t * 1.9) * 0.03); c.translate(0, 98);
-  head(c, P, f, S); if (S.face) S.face(c, P, f); if (S.hairFront) S.hairFront(c, P, f);
+  if (S.drawHead) S.drawHead(c, P, f); else head(c, P, f, S); if (S.face) S.face(c, P, f); if (S.hairFront) S.hairFront(c, P, f);
   c.restore();
   steam(c, f, -96, 24);
 }
