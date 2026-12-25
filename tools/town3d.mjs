@@ -94,6 +94,22 @@ await step('case: MISSING SPICE opens, a clue, then the jukebox solves it', asyn
   must(jb, 'no jukebox in view'); const plant = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id.startsWith('cust') && q.w > 0 && q.x > 100 && q.x < 1500); if (plant) { await click(plant.x, plant.y); await sleep(700); await snap('10-case-clue'); }
   await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(750); await snap('11b-culprit-line'); await sleep(1250);
 });
+await step('trial: after the case, court is in session; played with keys, a wrong card is a joke, back in the diner (MAX-173)', async () => {
+  await waitFor(() => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 10000, 'the TASTE TRIAL'); await sleep(1300); await snap('14a-trial-intro'); await press('Enter');
+  const st = () => pg.evaluate(() => MAX.trial.state()), T = await pg.evaluate(() => MAX.trial.TRIALS[0]);
+  await waitFor(() => MAX.trial.state().phase === 'beat', null, 8000, 'the first hot take'); await sleep(900); await snap('14b-trial-take');
+  let s = await st(); const ok0 = T.beats[0].claims.findIndex((q) => !q.lie); while (s.claim !== ok0) { await press('ArrowDown'); s = await st(); } await press('Enter'); await sleep(900); s = await st(); must(s.wrong === 1 && s.beat === 0, 'a wrong card did not count as a miss: ' + JSON.stringify(s)); await snap('14c-trial-miss');
+  for (let b = 0; b < T.beats.length; b++) {
+    await waitFor((b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
+    const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie), card = T.cards.findIndex((c) => c.id === beat.claims[ci].lie);
+    s = await st(); for (let k = 0; k < 8 && s.card !== card; k++) { await press('ArrowRight'); s = await st(); }
+    s = await st(); for (let k = 0; k < 8 && s.claim !== ci; k++) { await press('ArrowDown'); s = await st(); }
+    await press('Enter'); await sleep(700); if (b === 0) await snap('14d-trial-callout');
+  }
+  await waitFor(() => MAX.trial.state().phase === 'stamp', null, 15000, 'the stamp'); await sleep(1200); await snap('14e-trial-stamp');
+  await press('Enter'); await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900);
+  const t = await town(); must(t.area === 'room0', 'back in the diner after the trial: ' + t.area); await snap('14f-trial-back-in-room');
+});
 await step('room ENTER: the next shift starts within about a second', async () => {
   await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
   await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); await snap('13-back-in-room'); goOk(g, 1300, 'room');
