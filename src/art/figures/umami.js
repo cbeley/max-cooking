@@ -1,6 +1,6 @@
 // UMAMI, HEAD TO TOE (MAX-161): Goddess of the Fifth Taste, the soup. Cool, slow, amused: hair like long green kelp to her knees, dark
 // glasses she looks over, a burnt-orange slip dress, long green gloves, a HELLO name tag nobody can read, a bowl of broth held level.
-import { doll, skirt, bodice, soft, curve, line, blob, rr, poly, dot, shine, path, ink, OUT } from './doll.js';
+import { doll, skirt, bodice, mermaid, aura, soft, curve, line, blob, rr, poly, dot, shine, path, ink, OUT } from './doll.js';
 import { figure } from './kit.js';
 
 const P = { skin: '#c98a5a', skinS: '#a0623a', lip: '#a3463a', iris: '#3fc9a0', lid: '#2f7a4b', lidH: '#7fe0a8', brow: '#1f3a24', blush: '#e07a5a',
@@ -9,10 +9,10 @@ const P = { skin: '#c98a5a', skinS: '#a0623a', lip: '#a3463a', iris: '#3fc9a0', 
 figure('umami', (c, o) => doll(c, o, {
   P, shadow: 28, left: 'hold',
   arms: { sleeve: P.skin, fore: P.glove, hand: P.glove, w: 7 },
-  hairBack: (c) => { soft(c, [[-24, -122], [-32, -100], [-34, -60], [-32, -24], [-22, -18], [-20, -60], [20, -60], [22, -18], [32, -24], [34, -60], [32, -100], [24, -122], [0, -128]], P.hair, 4.5); for (const d of [-1, 1]) for (const x of [26, 30]) curve(c, d * x, -96, d * (x + 1), -60, d * (x - 2), -26, P.hairD, 1.8); },
+  behind: (c, P2, f) => aura(c, f, '#7fe0c0', '#2f9a6a'),
+  hairBack: (c) => { soft(c, [[-24, -122], [-32, -100], [-34, -60], [-32, -24], [-22, -18], [-20, -60], [20, -60], [22, -18], [32, -24], [34, -60], [32, -100], [24, -122], [0, -128]], P.hair, 4.5); for (const d of [-1, 1]) for (const x of [26, 30]) curve(c, d * x, -96, d * (x + 1), -60, d * (x - 2), -26, P.hairD, 1.8); for (const d of [-1, 1]) curve(c, d * 28, -110, d * 33, -80, d * 30, -40, P.hairH, 2.2); },
   body: (c) => {
-    for (const d of [-1, 1]) { rr(c, d * 5 - 2.5, -20, 5, 16, 2, P.skin, 2.6); blob(c, d * 6.5, -4, 5.5, 3.2, P.glove, 2.6); }
-    skirt(c, -52, 13, -18, 17, P.dress, P.dressS); for (const x of [-8, 2, 10]) curve(c, x * 0.5, -48, x, -34, x * 1.1, -20, P.dressS, 1.4);
+    mermaid(c, -52, 13, -26, 11, -4, 22, P.dress, P.dressS, true, P.skin); for (const d of [-1, 1]) poly(c, [[d * 6, -3], [d * 13, -3], [d * 12, 0], [d * 6, 0]], P.glove, 2);
     bodice(c, P, P.dress, P.dressS, 'v'); for (const d of [-1, 1]) line(c, [d * 10, -73, d * 13, -84], P.dressS, 1.4);
     rr(c, -15, -66, 11, 7, 1.5, '#fff', 2); rr(c, -15, -66, 11, 2.6, 1, '#e8343a', 0); line(c, [-13, -61, -7, -61], OUT, 1);
   },

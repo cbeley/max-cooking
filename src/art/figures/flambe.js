@@ -1,6 +1,6 @@
 // FLAMBE, HEAD TO TOE (MAX-161): Goddess of Showing Off, the dessert. Starts in CAPITALS, says sorry, then the true thing quietly. Hair that is
 // a fire on purpose, freckles, a flame-striped corset, giant grey oven mitts she never takes off, and a sparkler for every entrance.
-import { doll, skirt, bodice, soft, curve, line, blob, rr, poly, dot, shine, path, ink, shadeIn, OUT } from './doll.js';
+import { doll, skirt, bodice, mermaid, aura, soft, curve, line, blob, rr, poly, dot, shine, path, ink, shadeIn, OUT } from './doll.js';
 import { figure } from './kit.js';
 
 const P = { skin: '#fde3cc', skinS: '#efb090', lip: '#e2283c', iris: '#ffa21a', lid: '#ff6a1f', lidH: '#ffc06a', brow: '#d0400f', blush: '#ff8a6a',
@@ -9,10 +9,11 @@ const P = { skin: '#fde3cc', skinS: '#efb090', lip: '#e2283c', iris: '#ffa21a', 
 figure('flambe', (c, o) => doll(c, o, {
   P, shadow: 28, left: 'hip',
   arms: { sleeve: P.skin, fore: P.mitt, hand: P.mitt, w: 10 },
+  behind: (c, P2, f) => aura(c, f, '#ffd24a', '#ff5a1f'),
   hairBack: (c, P2, f) => { const w = Math.sin(f.t * 8) * 2; path(c, [[-24, -86], [-30, -108], [-26, -124], [-18, -116], [-14, -138 + w], [-4, -124], [4, -146 - w], [10, -124], [20, -138 + w], [22, -116], [30, -122], [30, -100], [24, -86]]); ink(c, P.hair, 4); curve(c, -10, -120, -6, -130, 0, -134, P.hairH, 2.4); curve(c, 14, -118, 18, -126, 18, -130, P.hairH, 2); },
   body: (c) => {
-    for (const d of [-1, 1]) { rr(c, d * 5.5 - 3, -18, 6, 14, 2, P.skin, 2.6); blob(c, d * 7, -4, 6, 3.6, P.corsetS, 2.6); line(c, [d * 4, -3, d * 3, 0], OUT, 2.2); }
-    skirt(c, -50, 13, -16, 20, P.skirt, P.skirtS, true);
+    mermaid(c, -52, 13, -26, 11, -4, 25, P.skirt, P.skirtS, true, P.skin); for (const d of [-1, 1]) poly(c, [[d * 6, -3], [d * 13, -3], [d * 12, 0], [d * 6, 0]], P.corsetS, 2);
+    for (let i = 0; i < 5; i++) { const x = -18 + i * 9; poly(c, [[x - 4, -4], [x, -14 - (i % 2) * 4], [x + 4, -4]], '#ffd24a', 0); } // flames licking up the hem
     bodice(c, P, P.corset, P.corsetS, 'sweet'); for (const x of [-9, -3, 3, 9]) { c.beginPath(); c.moveTo(x, -52); c.quadraticCurveTo(x + 3, -60, x, -70); c.lineWidth = 2; c.strokeStyle = '#ffd24a'; c.stroke(); }
     rr(c, -13, -53, 26, 4, 1.5, '#ffd24a', 2);
   },
