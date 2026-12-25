@@ -96,7 +96,7 @@
     const st = obj(s.story) ? s.story : {}; d.story = Object.assign(table(st, (v) => v), { seen: table(st.seen, yes), met: table(st.met, yes), picks: table(st.picks, word), found: table(st.found, flag), endings: table(st.endings, flag), cook: table(st.cook, (v) => (num(v) ? v : word(v))), duels: table(st.duels, (v) => (/^(win|lose|skip)$/.test(v) ? v : null)) }); // ids are checked against the script by MAX.plot.tidy
     d.bonds = cleanBonds(s.bonds);
     d.daily = cleanDaily(s.daily);
-    const tr = obj(s.trophies) ? s.trophies : {}; d.trophies = { got: table(tr.got, flag), met: table(tr.met, flag), seen: count(tr.seen) || 0 }; // unknown ids are harmless: the shelf only counts its own
+    const tr = obj(s.trophies) ? s.trophies : {}; const one = (v) => (v === 1 || v === true ? 1 : null); d.trophies = { got: table(tr.got, one), met: table(tr.met, one), seen: count(tr.seen) || 0 }; // unknown ids are harmless: the shelf only counts its own
     return d;
   }
 
