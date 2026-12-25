@@ -25,6 +25,7 @@ Branches below live only in local worktrees under `.claude/worktrees/`. Never `c
 **Access:** GitHub pushes work; all network requests are approved.
 
 ## Status log (newest first)
+- 2026-12-25: Shipped the pixel-capped sprite cache (MAX-081) and the cozy Hall of Flame for CHILL/STORY endless (MAX-099). e2e 47/47, campaign OK.
 - 2026-12-25: Shipped full-body Encora and Minnie Mum (MAX-072). e2e 47/47, campaign OK. town3d's street ENTER steps time out when the machine is busy (load 25+), on main too.
 - 2026-12-25: Shipped the second save copy in IndexedDB for file:// play (MAX-107) and the sliding plate fix (MAX-087). e2e 47/47, campaign OK.
 - 2026-12-25: Shipped the Roller Skates rework (MAX-064): faster, and they never make a player worse. Campaign drafts them again and passes with 0 extra tries. e2e 47/47.
