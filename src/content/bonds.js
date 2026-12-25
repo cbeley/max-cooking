@@ -489,7 +489,7 @@
     'dennis happy: I was reading the gaps.',
     'colette love: ...Nobody reads the gaps.',
     'dennis shocked: My fan is making the noise again.');
-  heart('colette', '2-1', perk('colette', 'The Red Pen', 'knife', 'PERFECT plates score 12% more. GOOD plates score 8% less. "Try."', (m) => { x(m, 'qPerfect', 1.12); x(m, 'qGood', 0.92); }),
+  heart('colette', '2-1', perk('colette', 'The Red Pen', 'knife', 'PERFECT plates score 12% more. GOOD plates score 15% less. "Try."', (m) => { x(m, 'qPerfect', 1.12); x(m, 'qGood', 0.85); }),
     'colette neutral: Your menu was too long. I have fixed it.',
     'max shocked: It just says "FOOD. HOT."',
     'colette smug: I took out the lies.',
