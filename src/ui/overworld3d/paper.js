@@ -11,13 +11,14 @@ import { DRESS, PROP, backWall, leftWall, rightWall, frontWall, floorArt, ceilAr
 import { banner, heckle, zoom, idle, touch } from './show.js';
 import { bubble, helpArrow } from '../overworld/art.js';
 import * as Case from './cases.js';
+import { ALL_CLOSED } from './casebook.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 export const EYE = 128, FOV = 1.08, BACK = 84;
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
-export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0,
+export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.05, me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
   mouse: { x: -1, y: -1, t: -99 }, aim: null, hot: null, say: null, words: [], seen: {}, hello: false, lastHop: null, doorNope: 0 };
 const inRoom = () => PT.area === 'room';
 const pop = (a) => (a <= 0 ? 0 : a >= 1 ? 1 : backOut(a));
@@ -46,7 +47,7 @@ export function keys(code, S) {
 }
 /** ENTER in a room: the next shift. If somebody waits in the street with a question, out you go and the run bumps into them, as always. */
 function go(S) {
-  if (S.hop) return; Case.stop();
+  if (S.hop) return; Case.stop(); PT.dz = null; PT.later = null;
   if (S.crowd.some((q) => q.block)) { leave(S, true); S.goNext(); return; }
   S.enter(S.next());
 }
@@ -59,13 +60,14 @@ export function enter(w, S) {
   Case.stop(); PT.area = 'room'; PT.w = w; PT.me = Rm.roomWalker(); PT.yaw = 0; PT.born = ui.t; PT.say = null; PT.words.length = 0;
   const b = Wk.besideStop(w, 2), me = S.me; me.x = b.x; me.y = b.y; me.auto = null; me.vx = me.vy = 0; // the street keeps him by the door
   banner(WORLDS[w].name.toUpperCase(), 'DINING ROOM', BAND[w]); K.sfx('whoosh');
-  if (!PT.seen[w]) { PT.seen[w] = 1; heckle(w === 0 && !Case.solved() ? 'casehint' : 'room'); }
+  PT.dz = null; PT.caught = null; PT.pals = pals(w, S);
+  if (!PT.seen[w]) { PT.seen[w] = 1; if (Case.solved(w)) heckle('room'); else heckle('casehint', { line: Case.CASES[w].hint }); }
 }
 /** Look down the street past the next shift (the street is a long corridor: you see the kitchens in a row, the next plate in front). */
 export function lookDown(S) { const n = S.next(), me = S.me, dir = n.x >= me.x || n.x > 1300 ? 1 : -1, tx = n.x + dir * 520, ty = Wk.DOOR_Y - 40; PT.yaw = Math.atan2(tx - me.x, -(ty - me.y)); }
 /** Back out onto the street, below the kitchen's door (clear of anybody waiting on the lane), looking down the street (quick: no banner, a run follows). */
 export function leave(S, quick) {
-  if (!inRoom()) return; const w = PT.w; Case.stop(); PT.area = 'street'; PT.say = null; PT.words.length = 0;
+  if (!inRoom()) return; const w = PT.w; Case.stop(); PT.area = 'street'; PT.say = null; PT.words.length = 0; PT.dz = null;
   const me = S.me; me.x = Wk.KX[w]; me.y = Wk.LANE + 70; me.auto = null; me.vx = me.vy = 0; lookDown(S); PT.streetBorn = ui.t; // out on the lane, so the street opens up in front of you
   if (!quick) { banner('FIVE STOVE STREET', '', C.pink); K.sfx('whoosh'); }
 }
@@ -82,9 +84,12 @@ export function update(S, t, dt) {
   const mouseOn = t - PT.mouse.t < 1.5 && m.y > 160 && m.y < 760; // the mouse at the left or right edge turns you, while it is in use
   if (!busy && mouseOn && (m.x < 90 || m.x > 1510)) PT.yaw += (m.x < 90 ? -1 : 1) * 1.7 * dt;
   if (me.auto && Math.hypot(me.vx, me.vy) > 60) PT.yaw += Rm.turnTo(PT.yaw, Math.atan2(me.vx, -me.vy)) * Math.min(1, dt * 8); // a run looks where it goes
-  idle(dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || busy);
-  if (Case.update(dt)) { banner('COLD CASE', 'no harm done', '#8d7b99'); heckle('cold', { force: true }); }
-  if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
+  idle(dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || busy); hudFade(S, dt, turning || Math.abs(raw.y) > 0.01 || !!me.auto || me.moving);
+  if (Case.update(dt)) { banner('COLD CASE', 'no harm done', '#8d7b99'); heckle('cold', { force: true, line: Case.CASES[Case.CASE.w].cold }); }
+  if (PT.dz && (PT.dz.t += dt) > DZ) PT.dz = null; if (PT.caught && (PT.caught.t += dt) > 1.6) PT.caught = null;
+  if (PT.soon && ui.t >= PT.soon.at) { const f = PT.soon.fn; PT.soon = null; if (!S.hop && ui.screen === 'map') f(); }
+  if (PT.later) { if (S.hop || ui.screen !== 'map' || K.wiping()) PT.later = null; else if (ui.t >= PT.later.at) { const f = PT.later.fn; PT.later = null; f(); } } // a friend's screen, after the zoom
+  if (S.hop && S.hop !== PT.lastHop) { PT.lastHop = S.hop; PT.dz = null; const p = S.hop.p; banner(p.s === 2 ? 'BOSS!' : 'SHIFT ' + label(p.w, p.s) + '!', WORLDS[p.w].name, BAND[p.w]); Case.stop(); }
   if (!PT.hello && ui.age > 1.2) { PT.hello = true; heckle('hello'); }
   if (inRoom()) {
     const dir = busy ? { x: 0, y: 0 } : Rm.steerOf(PT.yaw, raw), r = Rm.stepRoom(PT.me, dt, dir);
@@ -109,8 +114,14 @@ export function camera(S, t) {
   let ex = me.x - f.x * back, ez = me.y - f.y * back, ey = EYE + bob;
   if (!room) ez = Math.max(ez, Wk.BOX.y0 + 10);
   const hop = S.hop; if (hop) { const q = reduced() ? 0 : clamp(hop.t / 0.3, 0, 1), p = room ? Rm.TICKETS[hop.p.s] : hop.p, py = room ? p.y + 60 : p.y + 40; ex += (p.x - ex) * q * 0.55; ez += (py - ez) * q * 0.55; ey -= 30 * q; }
-  const lx = ex + f.x * 200, lz = ez + f.y * 200, ly = ey + 200 * Math.tan(PT.pitch + (hop ? -0.1 : 0));
-  setCamera([ex, ey, ez], [lx, ly, lz], 0, FOV * (1 - zoom() * 0.14 - (hop && !reduced() ? clamp(hop.t / 0.3, 0, 1) * 0.25 : 0)), 6);
+  let lx = ex + f.x * 200, lz = ez + f.y * 200, ly = ey + 200 * Math.tan(PT.pitch + (hop ? -0.1 : 0)), roll = 0, dzk = 0;
+  const dz = PT.dz; if (dz && !hop && !reduced()) { // the dramatic zoom on a poked friend: snap in, hold, ease back
+    dzk = dzOf(dz.t); const d0 = Math.hypot(dz.x - ex, dz.y - ez) || 1, step = Math.min(0.25, Math.max(0, (d0 - 150) / d0)) * dzk, ox = ex, oz = ez;
+    ex += (dz.x - ex) * step; ez += (dz.y - ez) * step; lx += ex - ox; lz += ez - oz; // a step in, then look straight at her
+    const d = Math.hypot(dz.x - ex, dz.y - ez) || 1, tx = ex + ((dz.x - ex) / d) * 200, tz = ez + ((dz.y - ez) / d) * 200, ty = ey + ((dz.h - ey) / d) * 200;
+    lx += (tx - lx) * dzk; ly += (ty - ly) * dzk; lz += (tz - lz) * dzk; roll = dz.roll * dzk;
+  }
+  setCamera([ex, ey, ez], [lx, ly, lz], roll, FOV * (1 - zoom() * 0.14 - dzk * 0.42 - (hop && !reduced() ? clamp(hop.t / 0.3, 0, 1) * 0.25 : 0)), 6);
 }
 
 // ================= THINGS TO POKE =================
@@ -122,7 +133,25 @@ const WORDS = ['BONK!', 'BOING!', 'POKE!', 'KA-CHUNK!', 'SQUEAK!', 'FWOOMP!'];
 /** Poke it: its action, a big SFX word, and now and then Encora has something to say about it. */
 export function poke(tg, S) {
   touch(); PT.pokes++; const words = tg.words || WORDS; sfxWord(words[PT.pokes % words.length], tg.x, tg.y, (tg.lift || 0) + tg.h * 0.9, tg.col);
-  K.sfx(tg.sound || 'bump'); if (tg.fn) tg.fn(S, tg); if (PT.pokes % 6 === 0 && !Case.CASE.on) heckle('poke');
+  K.sfx(tg.sound || 'bump'); if (tg.friend) zoomIn(tg); if (tg.fn) tg.fn(S, tg); if (PT.pokes % 6 === 0 && !Case.CASE.on) heckle('poke');
+}
+// ================= THE DRAMATIC ZOOM (MAX-155) =================
+// Poke a friend and the camera snaps in on them, tilts, and speed lines burst round them, like a manga panel. 1.1 s, any key still works.
+const DZ = 1.1;
+const dzOf = (t) => (t < 0.16 ? backOut(t / 0.16) : t < 0.7 ? 1 : 1 - clamp((t - 0.7) / 0.4, 0, 1) ** 2);
+function zoomIn(tg) { if (reduced() || K.bot()) return; PT.dz = { x: tg.x, y: tg.y, h: (tg.lift || 0) + tg.h * 0.4, t: 0, roll: PT.pokes % 2 ? 0.07 : -0.07, top: (tg.lift || 0) + tg.h }; K.sfx('whoosh'); }
+/** Speed lines round the friend, a white flash, and a burst of halftone. Drawn over the 3D picture, under the HUD. */
+function drawZoom(c, t) {
+  const dz = PT.dz; if (!dz || reduced()) return; const k = dzOf(dz.t), p = project(dz.x, dz.y, dz.h); if (p.w <= 4) return;
+  c.save();
+  if (dz.t < 0.09) { c.globalAlpha = 0.55 * (1 - dz.t / 0.09); c.fillStyle = '#fff'; c.fillRect(0, 0, 1600, 900); }
+  c.globalAlpha = Math.min(1, k * 1.2); const seed = Math.floor(dz.t * 20); // the lines jump about 20 times a second, like hand-drawn frames
+  for (let i = 0; i < 54; i++) {
+    const r = (Math.sin(i * 91.7 + seed * 13.1) + 1) / 2, a = (i / 54) * TAU + r * 0.1, r0 = 250 + r * 170, r1 = 1300, wd = 4 + ((i * 7 + seed) % 5) * 4;
+    const cx = Math.cos(a), cy = Math.sin(a); c.beginPath(); c.moveTo(p.x + cx * r0, p.y + cy * r0); c.lineTo(p.x + cx * r1 - cy * wd, p.y + cy * r1 + cx * wd); c.lineTo(p.x + cx * r1 + cy * wd, p.y + cy * r1 - cx * wd); c.closePath();
+    c.fillStyle = i % 3 ? 'rgba(43,16,48,.75)' : 'rgba(255,255,255,.9)'; c.fill();
+  }
+  c.restore();
 }
 /** Somebody or something says a line (not the street's people: they talk through the model). */
 export const say = (tg, line) => { PT.say = { id: tg.id, line, t: 0, x: tg.x, y: tg.y, h: (tg.lift || 0) + tg.h }; };
@@ -155,7 +184,31 @@ const CHAT = ['Best booth in town. I have been sitting here since the grand open
 const custIds = () => Object.keys((MAX.art && MAX.art.customer) || {});
 const custTex = (kind) => cutTex('walker/' + kind, 240, 250, (g) => { g.translate(120, 242); g.scale(0.9, 0.9); MAX.drawCustomer(g, kind, { t: 1.5, mood: 1, eat: 0, angry: false }); });
 /** The guests in room w: one per booth, two at the table. */
-function guests(w) { const ids = custIds(); if (!ids.length) return []; return [...Rm.SEATS.booth, ...Rm.SEATS.table].map((p, i) => ({ id: 'cust-' + i, kind: ids[(w * 11 + i * 3 + 2) % ids.length], x: p.x, y: p.y, n: (w + i) % CHAT.length })); }
+function guests(w) { const ids = custIds(); if (!ids.length) return []; const lines = ROOMCHAT[w].concat(CHAT); return [...Rm.SEATS.booth, ...Rm.SEATS.table].map((p, i) => ({ id: 'cust-' + i, kind: ids[(w * 11 + i * 3 + 2) % ids.length], x: p.x, y: p.y, n: (w * 3 + i * 2) % lines.length, lines })); }
+/** What the regulars of each room talk about (on top of the general CHAT). */
+const ROOMCHAT = [
+  ['The jukebox played my song. I do not have a song. It wrote me one.', 'I have been coming here since the pie case was a pie BOX.', 'The milkshake here has a fan club. I am the treasurer.'],
+  ['I come here for the rain on the windows. And the noodles. Mostly the rain.', 'This broth has been simmering longer than my last relationship.', 'The lucky cat waved at me once. I have not been the same since.'],
+  ['My mouth is on fire and I have never been happier.', 'I signed the hot sauce waiver. In salsa.', 'The guitar knows my name. It sings it badly.'],
+  ['Nonna gave me thirds. I only asked for water.', 'The volcano rumbles when the sauce is ready. It is always rumbling.', 'I tried to leave once. Nonna said "sit". I sat. That was in March.'],
+  ['The soup floats here. You have to catch it.', 'I ordered a pizza. It went into orbit. I am waiting.', 'Best view in the galaxy. Also the only view. Also the only galaxy.'],
+];
+/** Friends who drop in at room w (not the next shift's: those sit at its counter already). Worked out once per visit. */
+function pals(w, S) {
+  const E = MAX.bonds; if (!E || K.bot() || ui.demo) return []; const n = S.next(); if (n.w === w) return [];
+  try {
+    const st = MAX.save.get('bonds'); if (!st || typeof st !== 'object') return [];
+    return E.seats(st, E.ctx, E.menuOf(w, 0, false)).filter((who) => who && E.all[who] && E.all[who].chat.length).slice(0, 3)
+      .map((who, i) => ({ id: 'rf-' + who, who, look: st.looks && st.looks[who], mood: 'neutral', lines: E.all[who].chat, n: (w + i) % E.all[who].chat.length }));
+  } catch (e) { return []; }
+}
+const nameOf = (who) => ((MAX.STORY && MAX.STORY.cast[who]) || {}).name?.toUpperCase() || 'A FRIEND';
+/** A friend hanging about in a room that is not the next shift's: poke for her lines (and the dramatic zoom). */
+function palDraw(o, t, k, personTex) {
+  const q = o.q, hot = isHot(q.id), talk = PT.say && PT.say.id === q.id && PT.say.t < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
+  target({ id: q.id, x: o.x, y: o.y, lift: 0, w: 150, h: 170, name: nameOf(q.who), friend: true, words: ['HI!', 'OH HEY!', 'HEY CHEF!'], sound: 'ui_ok', fn: (S2, me) => { if (!casePoke(me)) say(me, jokeOf(q.lines, q.n + next(me.id))); } });
+  cut(personTex(q), o.x, o.y, 150 * k * (hot ? 1.06 : 1) * (1 + talk), 156 * k, { board: true });
+}
 
 /** Draws kitchen w's dining room. personTex: how the street draws a friend in a crate (shared, so the friends look the same in here). */
 export function drawRoom(S, t, dt, personTex) {
@@ -172,32 +225,37 @@ export function drawRoom(S, t, dt, personTex) {
   Rm.TICKETS.forEach((tk, i) => {
     const p = Wk.stopAt(w, tk.s), o = { s: tk.s, open: S.open(p), next: p === n, stars: P.stars(w, tk.s) }, id = 'ticket' + tk.s, a = grow(born, 0.36 + i * 0.05), hot = isHot(id);
     const tg = target({ id, x: tk.x, y: tk.y, lift: tk.h, w: 110, h: 100, name: (tk.s === 2 ? 'BOSS ' : 'SHIFT ') + label(w, tk.s), words: o.open ? ['ORDER UP!', 'DING!'] : ['LOCKED!', 'NOPE!'], sound: o.open ? 'ui_ok' : 'ui_back',
-      fn: (S2, me) => { const c = Case.poke(me.id); if (c) return say(me, c.line); if (o.open) S2.enter(p); else { say(me, p.s ? 'Clear shift ' + label(w, p.s - 1) + ' first.' : 'Feed the boss of world ' + w + ' first.'); } } });
+      fn: (S2, me) => { if (casePoke(me)) return; if (o.open) S2.enter(p); else { say(me, p.s ? 'Clear shift ' + label(w, p.s - 1) + ' first.' : 'Feed the boss of world ' + w + ' first.'); } } });
     if (a > 0.01) panel(tex('tk/' + [w, tk.s, o.open, o.next, o.stars].join(), 110, 100, ticketArt(label(w, tk.s), o)), tg.x, tg.y, 110 * (hot ? 1.08 : 1), 100 * (hot ? 1.08 : 1), hot ? Math.sin(t * 18) * 0.05 : 0, a, { lift: tk.h, cut: 0.5 });
   });
   // the street door: walk into it, or poke it
   target({ id: 'exit', x: 0, y: Rd.d / 2 - 2, lift: 60, w: 150, h: 280, name: 'OUT TO THE STREET', words: ['DING-A-LING!'], sound: 'whoosh', fn: (S2) => leave(S2) });
   // the kitchen's own props
-  d.props.forEach((kind, i) => {
-    const q = PROP[kind], sl = Rm.SLOTS[i], id = kind, a = grow(born, 0.4 + i * 0.04), hot = isHot(id); if (!q) return;
-    const tg = target({ id, x: sl.x, y: sl.y, lift: 0, w: q.w, h: q.h, name: kind === 'casefile' ? 'THE CASE FILE' : kind.toUpperCase(), words: q.words, fn: (S2, me) => pokeProp(me, kind, q) });
-    const wob = PT.say && PT.say.id === id && PT.say.t < 0.6 && !reduced() ? Math.sin(PT.say.t * 30) * 0.12 * (1 - PT.say.t / 0.6) : 0;
-    if (a > 0.01) cut(cutTex('rp/' + kind, q.w, q.h, q.draw), tg.x, tg.y, q.w * a * (hot ? 1.07 : 1), q.h * a * (hot ? 1.07 : 1), { board: true, rz: wob + (hot ? Math.sin(t * 16) * 0.03 : 0), ry: facing(tg.x, tg.y) * 0.6 });
-    if (kind === 'casefile' && Case.solved() && a > 0.5) cut(tex('solved', 90, 40, (g) => { g.save(); g.translate(45, 20); g.rotate(-0.15); g.beginPath(); g.roundRect(-42, -16, 84, 32, 6); g.fillStyle = '#e8343a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.font = '900 20px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('SOLVED', 0, 1); g.restore(); }), tg.x, tg.y + 6, 80, 36, { lift: 100, ry: facing(tg.x, tg.y) * 0.6, cut: 0.1 });
-  });
+  // the kitchen's own props, and its case file (the diner's stands by the door, the others' in the middle of the room)
+  const spots = d.props.map((kind, i) => ({ kind, x: Rm.SLOTS[i].x, y: Rm.SLOTS[i].y, i })); if (!d.props.includes('casefile')) spots.push({ kind: 'casefile', x: Rm.CASE_AT.x, y: Rm.CASE_AT.y, i: 4 });
+  for (const sp of spots) {
+    const kind = sp.kind, q = PROP[kind], id = kind, a = grow(born, 0.4 + sp.i * 0.04), hot = isHot(id); if (!q) continue;
+    const up = q.lift || 0, tg = target({ id, x: sp.x, y: sp.y, lift: up, w: q.w, h: q.h, name: kind === 'casefile' ? 'THE CASE FILE' : kind.toUpperCase(), words: q.words, fn: (S2, me) => pokeProp(me, kind, q) });
+    // the culprit, caught: it jumps, spins and spits out what it took
+    const ct = PT.caught && PT.caught.id === id && !reduced() ? PT.caught.t : -1, jump = ct >= 0 ? Math.max(0, Math.sin(Math.min(1, ct / 0.7) * Math.PI)) * 90 : 0, spin = ct >= 0 && ct < 0.7 ? (ct / 0.7) * TAU : 0;
+    if (a > 0.01) cut(cutTex('rp/' + kind, q.w, q.h, q.draw), tg.x, tg.y, q.w * a * (hot ? 1.07 : 1), q.h * a * (hot ? 1.07 : 1), { lift: up + jump, board: true, rz: wobble(id) + (hot ? Math.sin(t * 16) * 0.03 : 0) + Math.sin(spin) * 0.3, ry: facing(tg.x, tg.y) * 0.6 + spin });
+    if (kind === 'casefile' && Case.solved(w) && a > 0.5) cut(tex('solved', 90, 40, (g) => { g.save(); g.translate(45, 20); g.rotate(-0.15); g.beginPath(); g.roundRect(-42, -16, 84, 32, 6); g.fillStyle = '#e8343a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.font = '900 20px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('SOLVED', 0, 1); g.restore(); }), tg.x, tg.y + 6, 80, 36, { lift: 100, ry: facing(tg.x, tg.y) * 0.6, cut: 0.1 });
+    if (kind === Case.CASES[w].culprit && Case.solved(w) && a > 0.5 && ct < 0) cut(tex('caught', 100, 40, (g) => { g.save(); g.translate(50, 20); g.rotate(0.12); g.beginPath(); g.roundRect(-46, -15, 92, 30, 6); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#2b1030'; g.stroke(); g.font = '900 18px ' + (K.LOUD || 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1030'; g.fillText('CAUGHT!', 0, 1); g.restore(); }), tg.x, tg.y + 6, 70, 28, { lift: up + q.h * 0.9, ry: facing(tg.x, tg.y) * 0.6, cut: 0.1 }); // a sticker: this one did it
+  }
   // the guests, and the friends who sit at this counter next shift
   for (const q of S.crowd) q.roomX = q.roomY = null;
   const ppl = guests(w).map((g) => ({ g })); if (n.w === w) S.crowd.filter((q) => String(q.id).startsWith('seat-')).slice(0, 4).forEach((q, i) => ppl.push({ q, x: Rm.SEATS.counter[i].x, y: Rm.SEATS.counter[i].y }));
+  else (PT.pals || []).forEach((q, i) => ppl.push({ q, pal: true, x: Rm.SEATS.counter[3 - i].x, y: Rm.SEATS.counter[3 - i].y })); // other rooms: the friends who drop in there, from the door end (the end of the counter keeps its prop in view)
   for (const o of ppl) shadow(o.g ? o.g.x : o.x, o.g ? o.g.y : o.y, 70);
   for (const o of ppl) {
     const born2 = grow(born, 0.5, 0.2);
     if (o.g) {
       const g = o.g, hot = isHot(g.id), talk = PT.say && PT.say.id === g.id && PT.say.t < 1.4 && !reduced() ? Math.sin(t * 18) * 0.05 : 0;
-      const tg = target({ id: g.id, x: g.x, y: g.y, lift: 0, w: 120, h: 140, name: 'A REGULAR', words: ['HUH?', 'OH!', 'HEY!'], fn: (S2, me) => { const c = Case.poke(me.id); if (c) return say(me, c.line); say(me, jokeOf(CHAT, g.n + next(me.id))); } });
+      const tg = target({ id: g.id, x: g.x, y: g.y, lift: 0, w: 90, h: 96, name: 'A REGULAR', words: ['HUH?', 'OH!', 'HEY!'], fn: (S2, me) => { const c = casePoke(me); if (c) return; say(me, jokeOf(g.lines, g.n + next(me.id))); } });
       cut(custTex(g.kind), tg.x, tg.y, 136 * born2 * (hot ? 1.06 : 1) * (1 + talk), 142 * born2, { board: true });
     } else {
-      const q = o.q, hot = isHot('p_' + q.id), talk = q.said != null && q.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
-      target({ id: 'p_' + q.id, x: o.x, y: o.y, lift: 0, w: 150, h: 170, name: 'A FRIEND', person: q, words: ['HI!', 'OH HEY!'], fn: (S2) => S2.talk(q) });
+      const q = o.q; if (o.pal) { palDraw(o, t, born2, personTex); continue; } const hot = isHot('p_' + q.id), talk = q.said != null && q.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
+      target({ id: 'p_' + q.id, x: o.x, y: o.y, lift: 0, w: 150, h: 170, name: nameOf(q.who), person: q, friend: true, words: ['HI!', 'OH HEY!'], fn: (S2, me) => { if (!casePoke(me)) S2.talk(q); } });
       cut(personTex(q), o.x, o.y, 150 * born2 * (hot ? 1.06 : 1) * (1 + talk), 156 * born2, { board: true });
       q.roomX = o.x; q.roomY = o.y; // where the bubble goes
     }
@@ -205,15 +263,25 @@ export function drawRoom(S, t, dt, personTex) {
   drawWords(dt);
 }
 function pokeProp(tg, kind, q) {
+  const w = PT.w, cs = Case.CASES[w];
   if (kind === 'casefile') {
-    if (Case.CASE.on) return say(tg, 'Clues so far: ' + Case.CASE.clues + '. The paprika is somewhere in this room!');
-    if (caseArmed()) { PT.caseArmed = null; Case.start(); banner('MISSING SPICE!', '40 seconds. Poke everything.', C.red); heckle('case', { force: true }); return say(tg, 'Somebody swiped the house paprika. Who? Where? Poke around!'); }
-    PT.caseArmed = ui.t; return say(tg, Case.fileLine());
+    if (Case.CASE.on) return say(tg, 'Clues so far: ' + Case.CASE.clues + '. The ' + cs.what.toLowerCase() + ' is somewhere in this room!');
+    if (caseArmed()) { PT.caseArmed = null; Case.start(w); banner('MISSING ' + cs.what + '!', cs.limit + ' seconds. Poke everything.', C.red); heckle('case', { force: true, line: cs.open }); return say(tg, cs.file); }
+    PT.caseArmed = ui.t; return say(tg, Case.fileLine(w));
   }
-  const c = Case.poke(kind);
-  if (c && c.solved) { banner('CASE CLOSED!', 'solved in ' + c.secs + ' s', '#3fae4a'); heckle('solved', { force: true }); if (MAX.fx) { const s = project(tg.x, tg.y, q.h); MAX.fx.burst('confetti', s.x, s.y, { n: 50 }); } K.sfx('trick'); return say(tg, c.line); }
-  if (c) return say(tg, c.line);
-  say(tg, jokeOf(q.lines, next(tg.id)));
+  if (casePoke(tg)) return;
+  const after = Case.solved(w) && kind === cs.culprit ? [cs.after] : []; // a caught culprit has turned over a new leaf
+  say(tg, jokeOf(after.concat(q.lines), next(tg.id)));
+}
+/** While a case runs, anything poked may be a clue or the culprit. True when the case took the poke. */
+function casePoke(tg) {
+  const c = Case.poke(tg.id); if (!c) return false;
+  if (c.solved) {
+    const cs = Case.CASES[PT.w]; PT.caught = { id: tg.id, t: 0 }; banner('CASE CLOSED!', 'solved in ' + c.secs + ' s' + (c.first ? ' - casebook ' + Case.closed() + '/5' : ''), '#3fae4a');
+    const line = c.all ? cs.solved + ' ' + ALL_CLOSED : cs.solved; PT.soon = { at: ui.t + 1.1, fn: () => heckle('solved', { force: true, line }) }; // after the culprit's little show sfxWord(cs.word, tg.x, tg.y, (tg.lift || 0) + tg.h * 1.1, C.red);
+    if (MAX.fx) { const s = project(tg.x, tg.y, (tg.lift || 0) + tg.h); MAX.fx.burst('confetti', s.x, s.y, { n: c.all ? 120 : 50 }); } K.sfx('trick');
+  }
+  say(tg, c.line); return true;
 }
 // the case file needs two pokes in a row to open the case: one to read it, one to start
 const caseArmed = () => PT.caseArmed != null && ui.t - PT.caseArmed < 6;
@@ -235,7 +303,8 @@ export function streetTargets(S, props) {
 }
 /** Adds the street's own people and plates as things to poke. */
 export function streetPeople(S) {
-  for (const p of S.crowd) { const h = p.poke != null ? 130 : p.stroller ? 150 : p.shade ? 100 : 170; target({ id: 'p_' + p.id, x: p.x, y: p.y, lift: 0, w: p.stroller ? 110 : 130, h, name: p.fn ? 'SAY HI' : '', person: p, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump', fn: (S2) => S2.talk(p) }); }
+  for (const p of S.crowd) { const h = p.poke != null ? 130 : p.stroller ? 150 : p.shade ? 100 : 170; target({ id: 'p_' + p.id, x: p.x, y: p.y, lift: 0, w: p.stroller ? 110 : 130, h, name: p.fn ? 'SAY HI' : '', person: p, friend: !!p.who, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump',
+    fn: (S2) => { if (p.fn && p.who && PT.dz) PT.later = { at: ui.t + 0.5, fn: () => S2.talk(p) }; else S2.talk(p); } }); } // a friend with a screen to open: after the zoom
   for (const p of Wk.STOPS) { if (p.s === 2) continue; target({ id: 'st' + p.w + p.s, x: p.x, y: p.y - 30, lift: 20, w: 90, h: 82, name: 'SHIFT ' + label(p.w, p.s), words: S.open(p) ? ['ORDER UP!', 'DING!'] : ['LOCKED!'], sound: 'ui_ok', fn: (S2) => S2.goStop(p) }); }
 }
 /** The sign of a shift on the street in first person: its ticket on a stick behind the plate, so you can see it at eye height. */
@@ -252,13 +321,17 @@ export function drawStopSigns(S, t) {
 /** Click areas for everything poked, the aim of the crosshair, bubbles, the help arrow, the prompt and the fork. */
 export function overlay(c, S, t, dt) {
   const room = inRoom(), mouseOn = t - PT.mouse.t < 3, focusId = K.focus();
+  drawZoom(c, t);
   hit('ground', 0, 160, 1600, 600, { fn: () => { skip(); const m = K.mouse(), g = unproject(m.x, m.y); if (!g) return; if (room) Rm.walkTo(PT.me, g.x, g.y); else S.go({ x: clamp(g.x, Wk.BOX.x0, Wk.BOX.x1), y: clamp(g.y, Wk.BOX.y0, Wk.BOX.y1) }, null); } });
   // where each target is on the screen, far ones first so that near ones win the click
   const seen = []; for (const tg of targets) { const a = project(tg.x, tg.y, tg.lift || 0), b = project(tg.x, tg.y, (tg.lift || 0) + tg.h); if (a.w <= 4 || b.w <= 4) continue; const hp = Math.max(30, a.y - b.y), wp = Math.max(30, hp * (tg.w / tg.h)); if (a.x + wp / 2 < 0 || a.x - wp / 2 > 1600 || a.y < 0 || b.y > 900) continue; seen.push({ tg, x: a.x - wp / 2, y: b.y, w: wp, h: hp, d: a.w }); }
   seen.sort((p, q) => q.d - p.d);
   for (const s of seen) hit('pk_' + s.tg.id, s.x, s.y, s.w, s.h, { fn: () => { skip(); poke(s.tg, S); } });
   // what the fork is on: under the mouse while it is in use, else what the crosshair in the middle points at (the nearest thing near the middle)
-  let hot = null; if (mouseOn && focusId && focusId.startsWith('pk_')) hot = seen.find((s) => 'pk_' + s.tg.id === focusId) || null;
+  // under the mouse is worked out here, every frame: the UI's focus only changes when the mouse moves, and in PAPER TOWN the world moves under
+  // a still mouse (turning, the zoom on a friend), so the label would name what used to be there (MAX-155). Nearest first, as a click picks.
+  const m0 = K.mouse(); let hot = null;
+  if (mouseOn && (!focusId || focusId.startsWith('pk_') || focusId === 'ground')) for (let i = seen.length - 1; i >= 0; i--) { const q = seen[i]; if (m0.x >= q.x && m0.x <= q.x + q.w && m0.y >= q.y && m0.y <= q.y + q.h) { hot = q; break; } }
   let aim = null, best = 1e9; for (const s of seen) { if (s.d > 1100) continue; const cx = s.x + s.w / 2, cy = s.y + s.h / 2, dx = Math.abs(cx - 800) - s.w / 2, dy = Math.abs(cy - 450) - s.h / 2; if (dx > 260 || dy > 220) continue; const sc = Math.max(0, dx) + Math.max(0, dy) * 0.6 + s.d * 0.15; if (sc < best) { best = sc; aim = s; } }
   PT.aim = aim ? aim.tg : null; PT.hot = hot ? hot.tg : mouseOn ? null : PT.aim;
   // speech: the street's people talk through the model; props and guests through PT.say
@@ -267,10 +340,10 @@ export function overlay(c, S, t, dt) {
     const top = project(x, y, p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
     if (!room && p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
-    if (p.said != null && p.line) bubble(c, p.line, clamp(top.x, 260, 1340), top.y - 6, 22, { max: 460, k: backOut(p.said / 0.25) });
+    if (p.said != null && p.line) bubble(c, p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) });
     else if (!room && p.say && (near || p.block)) bubble(c, p.say, clamp(top.x, 220, 1380), top.y - 6, 20, { max: 380 });
   }
-  if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) bubble(c, s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 190, 700), 22, { max: 480, k: backOut(s.t / 0.25) }); }
+  if (PT.say) { PT.say.t += dt; const s = PT.say, top = project(s.x, s.y, s.h + 14); if (s.t > 3.2) PT.say = null; else if (top.w > 4) bubble(c, s.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 480, k: backOut(s.t / 0.25) }); }
   // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way
   const n = S.next(), ask = S.crowd.find((q) => q.block);
   if (!S.hop) {
@@ -279,7 +352,17 @@ export function overlay(c, S, t, dt) {
   }
   Case.drawHud(c);
   if (!S.hop && !K.wiping()) prompt(c, S, t, room);
-  cursor(c, t, mouseOn, hot, aim);
+  PT.fork = { mouseOn, hot, aim };
+}
+/** The fork, drawn last of all, over the HUD too. */
+export function drawCursor(c, t) { const f = PT.fork; if (f) cursor(c, t, f.mouseOn, f.hot, f.aim); }
+/** How strongly the 2D HUD shows (MAX-155): faint while you walk or turn, back in full when you stand still, the mouse goes near it, or a key
+ *  moves onto one of its buttons. Nothing is ever turned off: every button works at any strength. */
+function hudFade(S, dt, moving) {
+  const m = K.mouse(), f = K.focus(), near = ui.t - PT.mouse.t < 2 && (m.y < 190 || m.y > 760);
+  PT.still = moving ? 0 : PT.still + dt;
+  const want = K.bot() || near || PT.still > 0.7 || S.hop || (f && !f.startsWith('pk_') && f !== 'ground') ? 1 : 0.28;
+  PT.hudA = reduced() ? want : PT.hudA + (want - PT.hudA) * Math.min(1, dt * (want > PT.hudA ? 10 : 5));
 }
 /** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 function prompt(c, S, t, room) {
