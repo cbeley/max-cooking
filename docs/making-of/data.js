@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "830",
+   "value": "837",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
    "value": "784",
    "label": "story points done",
-   "small": "of 885 on the board"
+   "small": "of 912 on the board"
   },
   {
    "value": "178",
    "label": "issues closed",
-   "small": "25 still open"
+   "small": "31 still open"
   },
   {
    "value": "10",
@@ -40,12 +40,12 @@ window.MAKING_OF = {
  "tokens": {
   "stats": [
    {
-    "value": "10",
+    "value": "11",
     "label": "active cooking days",
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "11.5",
+    "value": "11.7",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,9 +55,9 @@ window.MAKING_OF = {
     "small": "from Friday 5:52 PM to Wednesday 7:02 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "20",
+    "value": "21",
     "label": "times we ran dry and came back",
-    "small": "21 bursts of cooking, 20 naps in between, 20 glorious comebacks"
+    "small": "22 bursts of cooking, 21 naps in between, 21 glorious comebacks"
    },
    {
     "value": "59 min",
@@ -66,8 +66,8 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 3649,
-   "nap": 16514
+   "cook": 3695,
+   "nap": 16786
   },
   "log": [
    {
@@ -234,8 +234,16 @@ window.MAKING_OF = {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
     "mins": 1240,
-    "commits": 134,
+    "commits": 137,
     "last": "Docs: the client's taste as a seven-question test; workers answer it before review",
+    "napAfter": 272
+   },
+   {
+    "start": "2026-12-26 03:57",
+    "startAt": 29970957,
+    "mins": 46,
+    "commits": 4,
+    "last": "Handoff: town interactions and Al's portrait merged locally, gates owed",
     "napAfter": null
    }
   ]
