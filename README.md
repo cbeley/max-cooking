@@ -75,15 +75,15 @@ Pick it from the title screen any time. Encora also drops in on your shifts and 
 <table>
 <tr>
 <td width="50%"><img src="docs/media/town.webp" alt="PAPER TOWN: FIVE STOVE STREET in 3D, seen from the square. Encora stands in front as a full-height paper cutout, with Baron and Bandit behind her, a tree, lamps and a bench in the middle, shops and the road beyond"></td>
-<td width="50%"><img src="docs/media/case.webp" alt="Inside the 3D diner, a green banner slams across the screen: CASE CLOSED! Solved in a few seconds, casebook 1 of 5"></td>
+<td width="50%"><img src="docs/media/room.webp" alt="Inside the 3D diner: the jukebox, poked, jumps with a big comic sound word and answers with a joke in a speech bubble"></td>
 </tr>
 </table>
 
 Between shifts you walk FIVE STOVE STREET in first person. The kitchens are pop-up-book fronts, the town is cardboard, and everybody you have met stands in the park as a die-cut paper standee. Poke them. They talk back.
 
-Step into a dining room and there is a case file on the wall. Something has gone missing. Poke things for clues, catch the culprit before the clock runs out, and stamp it **CASE CLOSED**. Five rooms, five cases, all optional. Nobody is ever arrested. The jukebox has a lawyer.
+Step into any kitchen's dining room and poke the furniture, the regulars and the jukebox. ENTER pokes whatever you are looking at, and the line at the bottom of the screen always says what it will do. The jukebox has a lawyer.
 
-No WebGL? The street stays a flat, friendly 2D map, and the same people stand in it.
+PAPER TOWN needs WebGL. Without it the game says so plainly, and why.
 
 ## Merry MAX-mas
 

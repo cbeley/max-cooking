@@ -2,7 +2,6 @@
 // needs WebGL and is checked in WebKit by tools/town3d.mjs.
 import { describe, expect, test } from 'vitest';
 import * as Rm from '../../src/ui/overworld3d/rooms.js';
-import * as Wk from '../../src/ui/overworld3d/walk.js';
 
 const DT = 1 / 60;
 const walk = (me, dir, secs) => { let out = null; for (let t = 0; t < secs; t += DT) { const r = Rm.stepRoom(me, DT, dir); if (r.out) out = r; } return out; };
@@ -13,13 +12,7 @@ describe('first person', () => {
     const fwd = Rm.steerOf(0, { x: 0, y: -1 }); expect(fwd.y).toBeCloseTo(-1); const turn = Rm.steerOf(0, { x: 1, y: 0 }); expect(Math.hypot(turn.x, turn.y)).toBe(0); // left/right turn, they do not walk
   });
   test('turnTo takes the short way round', () => { expect(Rm.turnTo(0.1, -0.1)).toBeCloseTo(-0.2); expect(Rm.turnTo(3, -3)).toBeCloseTo(2 * Math.PI - 6); });
-  test('walking into a kitchen front door is noticed, only at a door, only going in', () => {
-    const at = (x) => ({ x, y: Wk.BOX.y0 });
-    Wk.KX.forEach((x, w) => expect(Rm.atStreetDoor(at(x), { x: 0, y: -1 }, Wk.KX, Wk.BOX.y0)).toBe(w));
-    expect(Rm.atStreetDoor(at(Wk.KX[0] + 150), { x: 0, y: -1 }, Wk.KX, Wk.BOX.y0)).toBe(-1);
-    expect(Rm.atStreetDoor(at(Wk.KX[2]), { x: 0, y: 1 }, Wk.KX, Wk.BOX.y0)).toBe(-1);
-    expect(Rm.atStreetDoor({ x: Wk.KX[2], y: 600 }, { x: 0, y: -1 }, Wk.KX, Wk.BOX.y0)).toBe(-1);
-  });
+
 });
 
 describe('a dining room', () => {

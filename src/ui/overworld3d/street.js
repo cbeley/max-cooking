@@ -1,8 +1,8 @@
 // FIVE STOVE STREET's rules (MAX-126): the map screen's state and actions, with no drawing. PAPER TOWN (index.js) draws it in 3D through
 // MAX.overworld.renderer; it is the only town (MAX-189). Without WebGL there is no town: nogl.js says so and stops there.
-// The street's positions (walk.js) are the town's plan: the 3D town maps them onto its streets and rooms.
-//   ENTER / SPACE / pad A: cook the shift you are at, or go to the next one. Arrows / WASD / stick: walk. Esc: title. Tab: the old list.
-// People who want something stand in the street (people(): the dare, the mini-games, a friend's word); walk into them to hear them out.
+// The street's plan (walk.js: the stops, the kitchens) is the town map's picture; the 3D town maps it onto its square and rooms and does all the
+// walking and the keys (paper.js; MAX-191 deleted the flat walker that once stood here). Esc: title. Tab: the old list.
+// People who want something (people(): the dare, the mini-games, a friend's word) stand on the square; poke them or walk into them.
 // Hooks: ui.js asks KEYS_OF.map for keys; everything that other files draw on the map (the goal, the counter) still hangs on SCREENS.map.
 import * as Wk from './walk.js';
 import { noTown, NG } from './nogl.js';
@@ -18,14 +18,8 @@ const list = SCREENS.map; BACK.board = () => K.go('map');
 SCREENS.board = (c) => { const b = BACK.map; BACK.map = BACK.board; try { list(c); } finally { BACK.map = b; } }; // its BACK button comes back to the street
 
 // ================= STATE =================
-let me = null, placed = -1, shifts = 0, lastT = 0, hop = null, nope = 0, idle = 0;
-MAX.on('shiftstart', () => { shifts++; });
-/** A fresh visit after a shift puts Max beside the plate he just played; otherwise he stays where he was. */
-function place() {
-  const g = MAX.game; if (me && placed === shifts) return;
-  me = Wk.walker(shifts > 0 && g && g.world != null && !g.endless && g.shift != null ? Wk.besideStop(g.world, g.shift) : Wk.spawn(P.next())); placed = shifts; hop = null;
-  trail.length = 0; buddy.x = 0;
-}
+let lastT = 0, hop = null, nope = 0;
+MAX.on('shiftstart', () => { hop = null; }); // back from a shift, the town is yours again
 const next = () => { const n = P.next(); return Wk.stopAt(n.world, n.shift); };
 const open = (p) => P.unlocked(p.w, p.s);
 
@@ -44,14 +38,9 @@ const STROLL = ['Is this the line for the line?', 'I am not hungry. I am just he
   'I tip in compliments. You look tremendous.', 'I came for one fry. I am staying for the rest of my life.', 'Is the volcano part of the menu? Asking with my mouth.', 'The rocket does a lunch special. In SPACE.',
   'I have been in this queue since Tuesday. Worth it.', 'Chef! Big fan. Medium fan. Fan.', 'They say the boss eats a table a day. I respect that.', 'Do not tell Nonna I had seconds somewhere else.'];
 const strollers = [];
-function stroll(dt) {
+function stroll() {
   const ids = Object.keys((MAX.art && MAX.art.customer) || {}); if (!ids.length) return;
-  while (strollers.length < 3) { const i = strollers.length, dir = i % 2 ? -1 : 1; strollers.push({ id: 'walk' + i, kind: ids[(i * 7 + 3) % ids.length], x: 200 + i * 520, y: 700 + (i % 2) * 34, dir, r: 30, lines: STROLL, walk: Math.random() * 6, stop: 0, stroller: true }); }
-  for (const p of strollers) {
-    if (p.stop > 0) { p.stop -= dt; continue; }
-    p.x += p.dir * 46 * dt; p.walk += dt * 6; if (p.x > 1540 || p.x < 60) { p.dir *= -1; if (Math.random() < 0.5) p.kind = ids[Math.floor(Math.random() * ids.length)]; }
-    if (Math.hypot(p.x - me.x, (p.y - me.y) * 1.6) < 70) p.dir = me.x > p.x ? -1 : 1; // politely out of the way
-  }
+  while (strollers.length < 3) { const i = strollers.length; strollers.push({ id: 'walk' + i, kind: ids[(i * 7 + 3) % ids.length], r: 30, lines: STROLL, walk: 0, stop: 0, stroller: true }); }
 }
 /** Where somebody with a question for Max stands: in the way to the next shift. */
 const inTheWay = () => { const n = P.next(); return Wk.inTheWay(n); };
@@ -64,88 +53,46 @@ function sync() {
 }
 
 // ================= ACTIONS =================
+/** Cook shift p (a stop): a little hop, then the kitchen. Locked: a toast says what opens it. */
 function enter(p) {
   if (!open(p)) { nope = 0.5; sfx('ui_back'); K.toast('NOT YET!', p.s ? 'Clear shift ' + label(p.w, p.s - 1) + ' first' : 'Feed the boss of world ' + p.w + ' first'); return; }
   hop = { t: 0, p }; sfx('ui_ok');
 }
-/** Walk to the next shift and cook it. */
-const go = (to, why) => { idle = 0; Wk.goTo(me, to, { why }); me.lastWhy = why; };
-function goNext() { const p = next(); if (Wk.standing(me) === p) return enter(p); go(p, { stop: p }); sfx('whoosh'); }
-function goStop(p) { if (Wk.standing(me) === p) return enter(p); go(p, { stop: p }); }
-function goPerson(p) { go({ x: p.x + (me.x < p.x ? -60 : 60), y: p.y + 4 }, { person: p }); }
-/** Pressed again while he runs: he is there now (or at whoever is in the way). */
-function zip() { for (let i = 0; i < 400 && me.auto; i++) if (react(Wk.step(me, 1 / 60, { x: 0, y: 0 }, crowd))) break; }
-function act() {
-  if (hop || K.wiping()) return; idle = 0;
-  if (me.auto) { if (me.auto.why) return zip(); me.auto = null; } // running to a plate or a person: get there now. Just walking to a spot: ENTER still means the next shift (MAX-152)
-  const p = Wk.standing(me); if (p) return enter(p);
-  goNext(); // ENTER always leads to the next shift, whoever is about (MAX-168); saying hi is E
-}
-/** E: say hi to whoever is next to you; else walk over to the friend with a question; else the same as ENTER. */
-function chat() {
-  if (hop || K.wiping()) return; idle = 0;
-  const f = crowd.find((q) => !q.stroller && (q.touching || Math.hypot(q.x - me.x, (q.y - me.y) * 1.6) < 80)); if (f) { me.auto = null; return talk(f); }
-  const ask = crowd.find((q) => q.block); if (ask) { goPerson(ask); sfx('whoosh'); return; }
-  act();
-}
+/** Hear somebody out: their fn (a screen, a question), or their next line. */
 function talk(p) {
-  idle = 0; me.vx = me.vy = 0; if (p.fn) { sfx('ui_ok'); p.fn(); return; } sfx('bump');
+  if (p.fn) { sfx('ui_ok'); p.fn(); return; } sfx('bump');
   if (p.lines && p.lines.length) { p.n = ((p.n == null ? Math.floor(Math.random() * p.lines.length) : p.n) + 1) % p.lines.length; p.line = p.lines[p.n]; } p.said = 0.001; p.stop = 3;
-}
-/** What a step reported. True when it should stop a fast-forward. */
-function react(r) {
-  if (r.bump) { talk(r.bump); return true; }
-  if (r.arrive) { const why = me.lastWhy; if (why && why.stop && Wk.standing(me) === why.stop) { enter(why.stop); return true; } if (why && why.person) { talk(why.person); return true; } }
-  return false;
 }
 
 // ================= INPUT =================
+// PAPER TOWN reads the keys (MAX.overworld.keyHook: ENTER, E, M, Q, 1-5, Esc in a room) and the held arrows itself.
 const NAV = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS']);
 KEYS_OF.map = (code) => {
-  if (!me || noGo()) return false;
-  const hook = MAX.overworld.keyHook; if (hook && hook(code)) return true; // a renderer may read keys first (PAPER TOWN, MAX-153: poke, map, rooms)
-  if (NAV.has(code)) { idle = 0; return true; } // walking reads the held keys every frame
-  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { act(); return true; }
-  if (code === 'KeyE') { chat(); return true; }
+  if (noGo()) return false;
+  const hook = MAX.overworld.keyHook; if (hook && hook(code)) return true;
+  if (NAV.has(code)) return true; // walking reads the held keys every frame
   if (code === 'Tab') { K.go('board'); return true; }
   return false;
 };
-function wants() {
-  const h = MAX.input.holding; let x = (h('ArrowRight') || h('KeyD') ? 1 : 0) - (h('ArrowLeft') || h('KeyA') ? 1 : 0), y = (h('ArrowDown') || h('KeyS') ? 1 : 0) - (h('ArrowUp') || h('KeyW') ? 1 : 0);
-  for (const gp of MAX.input.pads()) { const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.hypot(ax, ay) > 0.3) { x = ax; y = ay; } if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1; }
-  const st = MAX.overworld.steer; return st ? st({ x, y }) : { x, y }; // a renderer may turn the keys into walking (first person turns and walks forward, MAX-153)
-}
 
 // ================= UPDATE =================
 function update(dt) {
   sync(); nope = Math.max(0, nope - dt);
   if (hop) { hop.t += dt; if (hop.t > 0.3 && !hop.gone) { hop.gone = true; K.play({ world: hop.p.w, shift: hop.p.s }); } return; }
-  const busy = K.wiping() || (MAX.vn && MAX.vn.active), inp = busy ? { x: 0, y: 0 } : wants();
-  if (inp.x || inp.y) idle = 0; else idle += dt;
-  const r = Wk.step(me, dt, inp, crowd); react(r);
-  if (me.moving && (me.stepT = (me.stepT || 0) - dt) <= 0) { me.stepT = me.auto ? 0.11 : 0.26; sfx('step'); } // pitter-patter
   for (const p of crowd) if (p.said != null) { p.said += dt; if (p.said > 3) p.said = null; }
-  stroll(dt);
-  if (two()) follow(dt);
+  stroll();
 }
-
-// Two players: the second chef tags along a few steps behind.
-const two = () => ui.players === 2, trail = [], buddy = { x: 0, y: 0, dir: 'down', walk: 0, moving: false };
-function follow(dt) {
-  if (!trail.length || Math.hypot(trail[trail.length - 1].x - me.x, trail[trail.length - 1].y - me.y) > 6) trail.push({ x: me.x, y: me.y }); while (trail.length > 14) trail.shift();
-  const q = trail[0], d = Math.hypot(q.x - buddy.x, q.y - buddy.y); if (!buddy.x) Object.assign(buddy, { x: me.x - 60, y: me.y });
-  buddy.moving = d > 4 && Math.hypot(me.x - buddy.x, me.y - buddy.y) > 56; if (buddy.moving) { const s = Math.min(d, Math.max(300, d * 8) * dt); buddy.x += ((q.x - buddy.x) / d) * s; buddy.y += ((q.y - buddy.y) / d) * s; buddy.walk += dt * 12; buddy.dir = Math.abs(q.x - buddy.x) > Math.abs(q.y - buddy.y) ? (q.x < buddy.x ? 'left' : 'right') : q.y < buddy.y ? 'up' : 'down'; }
-}
+/** Two players: the second chef tags along (PAPER TOWN draws her beside you). */
+const two = () => ui.players === 2;
 
 // ================= THE SCREEN =================
 // The model: everything a renderer needs to show the street and everything it may do. Read-only state through getters; actions are functions.
-const model = { get me() { return me; }, get hop() { return hop; }, get nope() { return nope; }, get crowd() { return crowd; }, buddy,
-  next, open, label, two, go, goStop, goPerson, goNext, act, chat, enter, talk };
+const model = { get hop() { return hop; }, get nope() { return nope; }, get crowd() { return crowd; }, next, open, label, two, enter, talk };
 SCREENS.map = (c) => {
-  place(); const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t;
+  const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t;
   if (noGo()) return noTown(c, model); // no town here (nogl.js)
   if (ui.age > 0.05) update(dt);
   MAX.overworld.renderer(c, model);
 };
 
-MAX.overworld = { people: askers, inTheWay, inThePark, model, renderer: null, get noTown() { return noGo() ? NG.why || 'no town' : null; }, get me() { return me; }, get crowd() { return crowd; }, walk: Wk, act, goNext };
+MAX.overworld = { people: askers, inTheWay, inThePark, model, renderer: null, get noTown() { return noGo() ? NG.why || 'no town' : null; }, get crowd() { return crowd; }, walk: Wk };

@@ -16,7 +16,6 @@ import { slowMeter } from './slow.js';
 import { ST, SC, M, tex, cutTex, cut, soft, flush, presence, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
 import * as Paper from './paper.js';
 import './townmap.js'; // M: the town map (MAX-181)
-import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
 import * as Xmas from './xmas.js';
@@ -260,7 +259,10 @@ function slower() {
 }
 /** An old save that chose (or was folded down to) the deleted 2D street gets PAPER TOWN back (MAX-189). */
 function forget2d() { const s = MAX.save.get('settings'); if (s.town !== '2d') return; delete s.town; MAX.save.commit(); console.info('[overworld3d] the 2D street is gone: Settings > Town is PAPER again'); }
-const mode = () => { forget2d(); return MAX.save.get('settings').town === 'chase' ? 'chase' : 'paper'; };
+/** The cases and their casebook are gone (MAX-197): an old save's best times (settings.paper.cases, .spice) are dropped once. The town's own
+ *  keys, so this is not a save VERSION (docs/SAVES.md: a version is for the shape of a fresh save, which never had them). */
+function forgetCases() { const p = MAX.save.get('settings').paper; if (!p || (p.cases === undefined && p.spice === undefined)) return; delete p.cases; delete p.spice; MAX.save.commit(); }
+const mode = () => { forget2d(); forgetCases(); return MAX.save.get('settings').town === 'chase' ? 'chase' : 'paper'; };
 let lastT = 0, hid = null;
 function render3d(c, S) {
   const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; const m = mode();
@@ -270,7 +272,7 @@ function render3d(c, S) {
   if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; if (fp) fresh(S); } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
   try { render(c, S, t, dt, fp); } catch (e) { drop(); failed = true; fail('drawing the town failed: ' + (e && e.message)); console.warn(e); return noTown(c, S); }
   { // the fork is the cursor; the HUD is slim and fades while you walk (MAX-155), the goal and the counter after it too (see below)
-    Paper.overlay(c, S, t, dt); c.globalAlpha = PT.hudA; drawHud(c, S, null, PT.area === 'room' ? WORLDS[PT.w].name.toUpperCase() : 'FIVE STOVE STREET'); c.globalAlpha = 1;
+    Paper.overlay(c, S, t, dt); c.globalAlpha = PT.hudA; drawHud(c, S, Paper.standingStop(), PT.area === 'room' ? WORLDS[PT.w].name.toUpperCase() : 'FIVE STOVE STREET'); c.globalAlpha = 1;
     if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; }
   }
   drawShow(c, dt);
@@ -302,12 +304,11 @@ if (MAX.overworld && !MAX.headless) {
   MAX.overworld.groundOf = (sx, sy) => (R ? unproject(sx, sy) : { x: sx, y: sy });
   Object.defineProperty(MAX.overworld, 'three', { get: () => !!R });
   MAX.overworld.can3d = can3d;
-  MAX.overworld.keyHook = (code) => Paper.keys(code, MAX.overworld.model); // PAPER TOWN reads E, Q, 1-5 and, in a room, ENTER and Esc (MAX-153)
-  MAX.overworld.steer = Paper.steer;
+  MAX.overworld.keyHook = (code) => Paper.keys(code, MAX.overworld.model); // PAPER TOWN reads ENTER (and E), M, Q, 1-5 and, in a room, Esc (MAX-153, MAX-198)
   Object.defineProperty(MAX.overworld, 'slim', { get: () => !!(R && Paper.PT.active) }); // PAPER TOWN's slim HUD (friends.js asks)
   // after every file has hung its drawing on the map (story.js: the goal, friends.js: the counter): full strength again, and the fork on top
   setTimeout(() => { const base = K.SCREENS.map; K.SCREENS.map = (c) => { base(c); c.globalAlpha = 1; if (R && Paper.PT.active && !K.wiping()) Paper.drawCursor(c, ui.t); }; }, 0);
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
-  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, set pose(v) { Paper.PT.pose = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: { z0: H.MAIN.y0, z1: H.MAIN.y1 }, hood: H, get pigeons() { return birds.filter((b) => b.fly || b.gone).length; }, get chase() { return Paper.PT.chase; }, get stickers() { return Object.keys(stickers()).length; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; },
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get enter() { const a = Paper.action(MAX.overworld.model); return a ? a.word : null; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, set pose(v) { Paper.PT.pose = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: { z0: H.MAIN.y0, z1: H.MAIN.y1 }, hood: H, get pigeons() { return birds.filter((b) => b.fly || b.gone).length; }, get chase() { return Paper.PT.chase; }, get stickers() { return Object.keys(stickers()).length; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; }, lookAt(id) { const q = Paper.lastTargets().find((t) => t.id === id), me = Paper.PT.area === 'room' ? Paper.PT.me : Paper.PT.tw; if (q) Paper.PT.yaw = Math.atan2(q.x - me.x, -(q.y - me.y)); return !!q; },
     targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : Paper.PT.tw; } };
 }

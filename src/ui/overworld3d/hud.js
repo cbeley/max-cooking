@@ -1,7 +1,6 @@
 // PAPER TOWN's flat layer (MAX-126, MAX-155; the 2D street itself was deleted in MAX-189): the HUD over the town (where you are, difficulty,
-// stars, LIST, the card of the shift in question, upgrades, BACK and FRESH RUN), and the small pictures the town and the TASTE TRIAL share:
+// stars, LIST, the card of the shift in question, upgrades, BACK and FRESH RUN), and the small pictures the town shares:
 // a friend from the waist up (bust), the produce crate somebody new peeks out of, and how big full figures stand (FIG_K, figMood).
-import * as Wk from './walk.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { BACK, C, OUT, WORLDS, TAU, txt, rr, panel, at, star, icon, dish, button } = K;
 const P = MAX.progress;
@@ -29,11 +28,11 @@ function infoCard(c, q) {
 function shadow(c, id, x, y, z = 60) { c.save(); c.globalAlpha *= 0.35; dish(c, id, x, y, z); c.restore(); txt(c, '?', x, y, z * 0.4); }
 
 /** Everything over the town that is not the town: where you are, difficulty, stars, LIST, the card of the shift in question, upgrades, BACK
- *  and FRESH RUN. hover: the shift under the mouse, or null. Slim (MAX-155, MAX-167), so the town has the screen; every button stays where
+ *  and FRESH RUN. here: the shift whose plate you stand on (its card shows), or null for the next one. Slim (MAX-155, MAX-167), so the town has the screen; every button stays where
  *  the keys and the mouse expect it. where: the name of where you are. */
-export function drawHud(c, S, hover, where) {
+export function drawHud(c, S, here, where) {
   const d = ui.data, n = S.next(), focusId = K.focus();
-  const sel = Wk.standing(S.me) || hover || n; d.sel = { w: sel.w, s: sel.s };
+  const sel = here || n; d.sel = { w: sel.w, s: sel.s };
   at(c, 800, 34, -0.02, 1, () => txt(c, where, 0, 0, 32, { fill: C.yellow, lw: 10, max: 600 })); K.diffButton(c, 124, 40, 210, 56, { size: 22 });
   const cr = P.crownCount(); if (cr) { icon(c, 'crown', 1270, 70, 52); txt(c, cr, 1304, 70, 34, { align: 'left', max: 60 }); } star(c, 1440, 70, 28, C.yellow); txt(c, P.total() + '/45', 1480, 70, 36, { align: 'left', max: 110 });
   button(c, 'list', 'LIST', 1470, 138, 150, 50, C.purple, { size: 24, fn: () => K.go('board') }); K.keycap(c, 'TAB', 1366, 138, 34);
