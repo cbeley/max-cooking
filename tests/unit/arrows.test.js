@@ -229,7 +229,8 @@ describe('on the screen', () => {
     for (let i = 0; i < 60; i++) MAX.ui.update(1 / 30);
     MAX.ui.draw(makeContext());
   };
-  test.each(['title', 'map', 'pause', 'settings'])('the %s screen shows the difficulty', (screen) => {
+  // (the map's difficulty button is drawn over PAPER TOWN, which needs WebGL: tools/town3d.mjs sees it; here the map says there is no 3D)
+  test.each(['title', 'pause', 'settings'])('the %s screen shows the difficulty', (screen) => {
     const MAX = open({ world: 0, shift: 1 });
     MAX.save.set('difficulty', 'chill');
     MAX.ui.show(screen);

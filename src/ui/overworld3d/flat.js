@@ -1,6 +1,7 @@
-// FIVE STOVE STREET (MAX-126): the pictures. The street, the five kitchens, the plates that are shifts, the boss's doormat and the signpost.
+// The flat pictures (MAX-126): the town map's ground, the five kitchens (the map and the paper fronts in the town), the plates that are
+// shifts and the boss's doormat on the map, the speech bubble and the help arrow. The 2D street that first used them was deleted in MAX-189.
 // Sticker style like everything else: thick plum outline, flat colours, one shade, one highlight. Static parts are drawn once into K.cached.
-import { KX, DOOR_Y, PAD_Y, LANE } from './walk.js';
+import { KX, DOOR_Y } from './walk.js';
 
 const MAX = window.MAX, K = MAX.ui.kit, { TAU, OUT, C, txt, rr, at, star, icon, cached, reduced } = K;
 export const BASE = DOOR_Y - 8; // where the kitchens stand
@@ -31,14 +32,6 @@ export function ground(c) {
     for (let i = 0; i < 26; i++) { const x = 30 + ((i * 331) % 1540), y = 706 + ((i * 89) % 50); g.fillStyle = ['#ffd42e', '#fff', '#ff7fb0', '#c9a0ff'][i % 4]; for (let p = 0; p < 5; p++) { g.beginPath(); g.arc(x + Math.cos((p * TAU) / 5) * 6, y + Math.sin((p * TAU) / 5) * 6, 5, 0, TAU); g.fill(); } g.fillStyle = '#ff8a1f'; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); }
   });
 }
-/** A few clouds that drift. */
-export function clouds(c, t) {
-  for (let i = 0; i < 4; i++) {
-    const x = ((i * 430 + t * (10 + i * 3)) % 1900) - 150, y = 190 + (i % 2) * 70 + i * 6;
-    at(c, x, y, 0, 0.8 + (i % 3) * 0.15, () => cached(c, 'ow/cloud', 200, 90, (g) => { g.translate(100, 60); g.beginPath(); g.arc(-40, 0, 30, 0, TAU); g.arc(0, -16, 40, 0, TAU); g.arc(44, 0, 28, 0, TAU); g.rect(-40, 0, 84, 28); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill(); }));
-  }
-}
-
 // ================= THE KITCHENS =================
 // Each is drawn with its base centre at 0,0, about 280 wide and up to 280 tall. The door is at the bottom middle, where the boss waits.
 function door(c, col, arch) {
@@ -129,17 +122,6 @@ export function stop(c, p, o) {
   });
 }
 
-/** The signpost: it always points at the next shift. */
-export function signpost(c, x, y, label, right, t, lit) {
-  at(c, x, y, 0, 1, () => {
-    box(c, -6, -96, 12, 96, 4, '#a0684a', 4);
-    at(c, 0, -76 + (reduced() ? 0 : Math.sin(t * 3) * 2), right ? 0.04 : -0.04, lit ? 1.08 : 1, () => {
-      const w = 150, d = right ? 1 : -1; poly(c, [[-w / 2 * d, -24], [w / 2 * d, -24], [(w / 2 + 24) * d, 0], [w / 2 * d, 24], [-w / 2 * d, 24]]); ink(c, lit ? C.yellow : '#f7d39a', 5);
-      txt(c, label, 6 * d, 1, 26, { fill: OUT, lw: 0, max: 136 });
-    });
-  });
-}
-
 /** A bubble with a tail pointing down at (x, y). Returns nothing; size in px. */
 export function bubble(c, s, x, y, size, o = {}) {
   const w = Math.min(o.max || 420, K.measure(c, s, 'bold ' + size + 'px ' + K.BODY) + 34), h = size + 22;
@@ -159,4 +141,3 @@ export function helpArrow(c, x, y, t, label) {
   });
 }
 
-export { LANE, PAD_Y };

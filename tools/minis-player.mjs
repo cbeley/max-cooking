@@ -3,9 +3,10 @@
 /** From the friend's ask on the map: LET'S GO, play to the stamp, press it away, her last word, back to the map. Returns the result. */
 export async function playMini(pg, id, o = {}) {
   const until = (fn, a, ms = 20000) => pg.waitForFunction(fn, a, { timeout: ms, polling: 40 });
-  // FIVE STOVE STREET (MAX-126): she stands in the street beside the way to the next shift; E walks Max over to her (MAX-168).
   await until((id) => (MAX.ui.screen === 'map' && MAX.overworld.crowd.some((q) => q.id === 'mini-' + id) || MAX.ui.screen === 'mini') && !MAX.ui.kit.wiping(), id);
-  if (await pg.evaluate(() => MAX.ui.screen === 'map')) { await pg.waitForTimeout(500); if (o.snap) await o.snap(id + '-street'); await pg.keyboard.press('KeyE'); } // E says hi (MAX-168: ENTER is always the next shift)
+  if (await pg.evaluate(() => MAX.ui.screen === 'map')) { // in PAPER TOWN she is heard out on the way to the next shift: ENTER, then ENTER on the town map (MAX-168, MAX-181)
+    await pg.waitForTimeout(500); if (o.snap) await o.snap(id + '-street'); await pg.keyboard.press('Enter'); await until(() => MAX.ui.screen === 'townmap' && !MAX.ui.kit.wiping()); await pg.waitForTimeout(300); await pg.keyboard.press('Enter');
+  }
   await until((id) => MAX.ui.screen === 'mini' && MAX.ui.data.id === id && MAX.ui.data.say === 'ask' && !MAX.ui.kit.wiping(), id); await pg.waitForTimeout(900); if (o.snap) await o.snap(id + '-ask');
   await pg.keyboard.press('Enter'); await until(() => MAX.modes.running && MAX.modes.running.g); await pg.waitForTimeout(700); await pg.keyboard.press('Space'); // the intro, cut short
   let held = null, shot = false; const t0 = Date.now();

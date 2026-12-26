@@ -29,5 +29,5 @@ function open(then) {
   })); });
 }
 SCREENS.concert = (c) => { c.fillStyle = OUT; c.fillRect(0, 0, 1600, 900); }; // what is under the show's own canvas
-story.on('map', () => { if (ui.age < 0.9 || K.wiping() || vn.active || !due()) return; open(() => K.go('map')); });
+story.on('map', () => { if (ui.age < 0.9 || K.wiping() || vn.active || !due() || (MAX.overworld && MAX.overworld.noTown)) return; /* not over NO 3D, NO TOWN (MAX-189) */ open(() => K.go('map')); });
 MAX.concert = { due, open };

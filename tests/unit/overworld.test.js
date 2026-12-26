@@ -1,6 +1,6 @@
 // FIVE STOVE STREET, the overworld (MAX-126): Max walks, the auto-walk is fast, friends with a question stand in the way, and ENTER always gets you cooking.
 import { describe, expect, test } from 'vitest';
-import * as Wk from '../../src/ui/overworld/walk.js';
+import * as Wk from '../../src/ui/overworld3d/walk.js';
 import { slowMeter, SLOW } from '../../src/ui/overworld3d/slow.js';
 import { loadGame, makeContext } from '../helpers/load.mjs';
 
@@ -56,53 +56,29 @@ describe('the map screen is the street', () => {
   /** Somebody who has seen the story: this is about walking, not scenes. */
   const loadVet = () => { const MAX = loadGame({ reactions: true }), b = MAX.save.get('story'); for (const k of MAX.STORY.order) b.seen[k] = 1; MAX.save.commit(); return MAX; };
   const key = (MAX, code, down = true) => MAX.__fire(down ? 'keydown' : 'keyup', { code, key: code });
-  test('ENTER on the map: Max runs to the next shift and it starts, in about a second', () => {
-    const MAX = loadVet(); const st = MAX.save.get('stars'); st['0-0'] = 2; MAX.save.commit();
-    MAX.ui.show('map'); tick(MAX, 0.5); key(MAX, 'Enter'); key(MAX, 'Enter', false);
-    let t = 0; while (MAX.ui.screen && t < 3) { tick(MAX, 0.1); t += 0.1; }
-    expect(MAX.ui.screen).toBe(null); expect([MAX.game.world, MAX.game.shift]).toEqual([0, 1]); expect(t).toBeLessThan(2);
-  });
-  test('the arrows walk him; a plate he walks onto is what ENTER cooks', () => {
-    const MAX = loadVet(); const st = MAX.save.get('stars'); st['0-0'] = 2; st['0-1'] = 1; MAX.save.commit();
-    MAX.ui.show('map'); tick(MAX, 0.5); const me = MAX.overworld.me, x0 = me.x;
-    key(MAX, 'ArrowLeft'); tick(MAX, 0.4); key(MAX, 'ArrowLeft', false); tick(MAX, 0.3); expect(me.x).toBeLessThan(x0 - 60);
-    const p = Wk.stopAt(0, 0); me.x = p.x; me.y = p.y; key(MAX, 'Space'); key(MAX, 'Space', false);
-    let t = 0; while (MAX.ui.screen && t < 3) { tick(MAX, 0.1); t += 0.1; }
-    expect([MAX.game.world, MAX.game.shift]).toEqual([0, 0]);
-  });
-  test('the street draws at every point of the campaign, with whoever is standing in it, fresh save to the end', () => {
+  test('the street\'s people are there at every point of the campaign, with whoever is standing in it, fresh save to the end', () => {
     for (let n = 0; n <= 15; n++) {
       const MAX = loadGame({ reactions: true }), st = MAX.save.get('stars'); for (let i = 0; i < n; i++) st[((i / 3) | 0) + '-' + (i % 3)] = 2; MAX.save.commit();
+      MAX.overworld.renderer = () => {}; // a stand-in for PAPER TOWN, which needs WebGL (tools/town3d.mjs plays it for real)
       MAX.ui.show('map'); tick(MAX, 1); expect(MAX.ui.screen).toBe('map'); expect(MAX.overworld.crowd.length).toBeGreaterThan(0);
     }
   });
-  test('nobody who stands still stands in front of the signpost, fresh save to the end (MAX-146)', () => {
-    for (let n = 0; n <= 15; n++) {
-      const MAX = loadGame({ reactions: true }), st = MAX.save.get('stars'); for (let i = 0; i < n; i++) st[((i / 3) | 0) + '-' + (i % 3)] = 2; MAX.save.commit();
-      MAX.ui.show('map'); tick(MAX, 1); const sg = MAX.overworld.model.sign;
-      for (const p of MAX.overworld.crowd) if (!p.stroller) expect(Math.abs(p.x - sg.x) >= 140 || Math.abs(p.y - sg.y) >= 80, n + ' stars: ' + p.id + ' at ' + p.x).toBe(true);
-    }
-  });
-  test('walking to a clicked spot, ENTER still starts the next shift; a click is what was under the press (MAX-152)', () => {
+  test('no WebGL, no town: the map says so, and no key or click starts a shift; BACK goes to the title (MAX-189)', () => {
     const MAX = loadVet(); const st = MAX.save.get('stars'); st['0-0'] = 2; MAX.save.commit();
-    MAX.ui.show('map'); tick(MAX, 0.5); const me = MAX.overworld.me;
-    MAX.ui.onPointer('move', 900, 618); MAX.ui.onPointer('down', 900, 618);
-    const w = MAX.overworld.crowd.find((q) => q.stroller); w.x = 900; w.y = 700; w.stop = 9; tick(MAX, 1 / 30); // a passer-by steps in under the pointer
-    MAX.ui.onPointer('up', 900, 618); expect(me.auto && me.auto.to).toMatchObject({ x: 900, y: 618 });
-    tick(MAX, 0.1); expect(me.auto).toBeTruthy(); key(MAX, 'Enter'); key(MAX, 'Enter', false);
-    let t = 0; while (MAX.ui.screen && t < 3) { tick(MAX, 0.1); t += 0.1; }
-    expect(MAX.ui.screen).toBe(null); expect([MAX.game.world, MAX.game.shift]).toEqual([0, 1]);
-  });
-  test('a locked plate says so and stays on the map', () => {
-    const MAX = loadVet(); MAX.ui.show('map'); tick(MAX, 0.3); const p = Wk.stopAt(3, 1), me = MAX.overworld.me; me.x = p.x; me.y = p.y;
-    key(MAX, 'Enter'); tick(MAX, 1.5); expect(MAX.ui.screen).toBe('map');
+    const said = []; const ctx = makeContext(); const fill = ctx.fillText; ctx.fillText = (s, ...a) => { said.push(String(s)); return fill && fill.call(ctx, s, ...a); };
+    MAX.ui.show('map'); for (let t = 0; t < 0.5; t += 1 / 30) { MAX.ui.update(1 / 30); MAX.ui.draw(ctx); }
+    expect(said.join(' ')).toContain('NO 3D, NO TOWN');
+    for (const k of ['Enter', 'Space', 'KeyE', 'ArrowUp', 'KeyQ', 'Digit1', 'KeyM']) { key(MAX, k); tick(MAX, 0.2); key(MAX, k, false); tick(MAX, 0.2); }
+    MAX.ui.onPointer('move', 800, 600); MAX.ui.onPointer('down', 800, 600); MAX.ui.onPointer('up', 800, 600); tick(MAX, 1.5);
+    expect(MAX.ui.screen).toBe('map'); expect(MAX.game.mode).not.toBe('play');
+    key(MAX, 'Escape'); key(MAX, 'Escape', false); tick(MAX, 1); expect(MAX.ui.screen).toBe('title');
   });
 });
 
-describe('the 3D town folds flat when it runs slow (MAX-146)', () => {
+describe('a slow town draws a smaller picture, never a flat one (MAX-146, MAX-189)', () => {
   const run = (m, ms, secs) => { let hit = 0; for (let t = 0; t < secs * 1000; t += ms) if (m.tick(ms)) hit++; return hit; };
-  test('smooth frames, 60 or 30 a second, never fold it', () => { expect(run(slowMeter(), 16.7, 60)).toBe(0); expect(run(slowMeter(), 33.3, 60)).toBe(0); });
-  test('slow frames fold it once, after about three seconds', () => {
+  test('smooth frames, 60 or 30 a second, never make it smaller', () => { expect(run(slowMeter(), 16.7, 60)).toBe(0); expect(run(slowMeter(), 33.3, 60)).toBe(0); });
+  test('slow frames call for a smaller picture once per meter, after about three seconds', () => {
     const m = slowMeter(); let t = 0; while (!m.tick(60) && t < 20000) t += 60;
     expect(t / 1000).toBeGreaterThan(SLOW.for); expect(t / 1000).toBeLessThan(SLOW.for + 1.2); expect(run(m, 60, 10)).toBe(0);
   });

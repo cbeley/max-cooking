@@ -1,5 +1,5 @@
 // Is the 3D town too heavy for this computer? (MAX-146) Fed the time between drawn frames, it says when the town has run slow for about
-// SLOW.for seconds in a row, so the street can fold down to 2D. No DOM: the unit tests feed it numbers.
+// SLOW.for seconds in a row, so the town can draw a smaller picture (index.js RES; never a flat one, MAX-189). No DOM: unit tests feed it numbers.
 //   - A gap longer than SLOW.stall (a screen change, a hidden tab, building the town) is not a slow frame: it starts the count again, with grace.
 //   - The first SLOW.grace seconds after that do not count either (textures upload, the camera swoops in).
 //   - A smoothed frame time over SLOW.limit counts as slow. Fast frames pay the count back twice as fast, so a few hiccups never add up.
