@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-26T00:16Z 1c6057d"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-26T02:36Z f9cc862"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
@@ -64,7 +64,7 @@
 		const MAX = window.MAX = window.MAX || {};
 		const KEY = "max-cooking-save", BACKUP = KEY + ".bak";
 		/** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-		const VERSION = 6;
+		const VERSION = 7;
 		/** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
 		const EPOCH = 2;
 		/** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -119,6 +119,15 @@
 					got: {},
 					met: {},
 					seen: 0
+				}
+			}),
+			/** 7: FULL HEART scenes (MAX-177). None seen, nothing picked, no dishes judged by Saffron yet. */
+			6: (s) => Object.assign({}, s, {
+				version: 7,
+				swoon: {
+					seen: {},
+					pick: {},
+					judged: 0
 				}
 			})
 		};
@@ -178,6 +187,11 @@
 				got: {},
 				met: {},
 				seen: 0
+			},
+			swoon: {
+				seen: {},
+				pick: {},
+				judged: 0
 			},
 			bonds: {
 				pts: {},
@@ -312,6 +326,12 @@
 				got: table(tr.got, one),
 				met: table(tr.met, one),
 				seen: count(tr.seen) || 0
+			};
+			const sw = obj(s.swoon) ? s.swoon : {};
+			d.swoon = {
+				seen: table(sw.seen, one),
+				pick: table(sw.pick, (v) => typeof v === "string" && /^\w{1,20}$/.test(v) ? v : null),
+				judged: count(sw.judged) || 0
 			};
 			return d;
 		}
@@ -2935,6 +2955,8 @@
 			T("book10", "Recipe Collector", "book", "Cook 10 different dishes.", "Your cookbook is getting thick. Like gravy."),
 			T("book30", "Every Single Recipe", "book", "Cook every dish in the game.", "Your cookbook is just a picture of you now."),
 			T("newyear", "Midnight Dish", "clock", "Serve a dish in a COUNTDOWN SHIFT's last 10 seconds.", "Resolution for next year: exactly that, again."),
+			T("swoon-umami", "Booth Four, Table for Two", "heart", "Watch Umami's full-heart scene.", "Colette left a review. It was nearly a sentence."),
+			T("swoon-mise", "Not on the List", "heart", "Watch Mise's full-heart scene.", "At 11:54 nothing was planned. It was perfect."),
 			T("midnight", "Midnight Snack", "clock", "Finish a shift between midnight and 4 am.", "Should you not be asleep? We will not tell.")
 		];
 	})();
@@ -4259,6 +4281,137 @@
 				}
 			]
 		};
+	})();
+	// src/content/hearts.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX = window.MAX || {};
+		const line = (l) => {
+			const m = l.match(/^(\w+) (\w+)(?: \[([^\]]*)\])?: ([\s\S]+)$/);
+			if (!m) return {
+				who: "?",
+				mood: "?",
+				text: l
+			};
+			const o = {
+				who: m[1],
+				mood: m[2],
+				text: m[4]
+			};
+			for (const q of (m[3] || "").split(" ").filter(Boolean)) {
+				const [k, v] = q.split(":");
+				o[k] = v || true;
+			}
+			return o;
+		};
+		const choice = (id, ask, ...options) => ({
+			choice: "swoon-" + id,
+			kind: "say",
+			ask,
+			options
+		});
+		const opt = (id, label, toast, ...lines) => {
+			const ls = lines.map(line);
+			return {
+				id,
+				label,
+				toast,
+				who: ls[0] && ls[0].who,
+				lines: ls
+			};
+		};
+		const scene = (who, o, ...lines) => {
+			S.scenes[who] = Object.assign({ who }, o, { lines: lines.map((l) => typeof l === "string" ? line(l) : l) });
+			S.order.push(who);
+		};
+		const S = MAX.SWOON = {
+			order: [],
+			scenes: {},
+			JUDGED: 5
+		};
+		if (MAX.STORY && MAX.STORY.cast && !MAX.STORY.cast.saffron) MAX.STORY.cast.saffron = {
+			name: "Saffron Sparkle",
+			title: "The Tasteburst Judge",
+			color: "#ff4fa8",
+			art: "new",
+			voice: "Everything at full volume, then one honest whisper. Practised hair flips."
+		};
+		scene("midnight", {
+			with: "baron",
+			after: "3-1-post",
+			title: "Two in the Morning",
+			place: "The diner, 2 a.m.",
+			payoff: {
+				type: "cameo",
+				lines: {
+					cheese: "Baron is still awake. It was the brie.",
+					light: "I left a light on. For two.",
+					blanket: "Shh. Somebody is asleep on my shoulder."
+				}
+			}
+		}, "midnight neutral: Two in the morning, and you are up. Good. I need somebody who keeps secrets.", "max shocked: Is it about the cheese? I did not eat the cheese. Most of the cheese.", "midnight smug: Baron falls asleep at nine. Every night. Just once, I would like him... awake.", "baron neutral: (from the coats) I am awake, madam. I have been awake since you said \"Baron\".", choice("midnight", "Midnight and Baron", opt("cheese", "Offer him the good cheese.", "Baron may never sleep again.", "max happy: Offer him the good cheese. Nobody sleeps through the good cheese.", "baron love: Madam. Brie. At two. I feel twenty-five years old."), opt("light", "Leave the fridge door open.", "Midnight left a light on.", "max neutral: Just leave the fridge door open. He will see you properly.", "baron love: Madam. You are rather... bright. I mean it as a compliment. And a warning."), opt("blanket", "Bring him a blanket. Sit.", "Two people, one blanket.", "max love: Bring him a blanket. Sit with him. Awake is overrated.", "midnight love: Two a.m., a blanket and a man who folds swans. I could get used to this.")), "midnight love [close]: Bed, Max. Leave the big light off on your way out. ...Thank you.");
+		scene("umami", {
+			with: "colette",
+			after: "1-1-pre",
+			title: "Booth Four, Table for Two",
+			place: "Booth Four, Neon Noodle Alley",
+			payoff: {
+				type: "trophy",
+				id: "swoon-umami"
+			}
+		}, "umami neutral: Max. Booth Four. Sit. I have a problem, and it wears a beret.", "max shocked: COLETTE? She reviews everything in one word!", "umami sad: I have read every review she ever wrote. Four hundred words. I want five more.", "colette neutral: Umami. Your soup. \"...\"", "colette smug: That is not a word. That is me thinking. Nobody has made me THINK since 1998.", choice("umami", "Umami and Colette", opt("word", "Ask her for a word. Any word.", "Colette left a word. One.", "umami smug: Colette. One word. For me.", "colette love: \"Again.\""), opt("glasses", "Umami. Take the glasses off.", "Colette is speechless. More so.", "max neutral: Umami. Take the glasses off. Let her see you.", "colette shocked: ...Oh.", "umami smug: That is a word, darling. I will take it."), opt("seconds", "Make her a second bowl.", "Colette asked for seconds.", "max happy: Make her another bowl! Nobody says no to seconds!", "colette love: \"More.\"")), "umami love [close]: Nobody tell her I smiled. It was one millimetre. It was a LOT.");
+		scene("hangry", {
+			with: "mise",
+			after: "3-1-post",
+			title: "Ten Minutes Before Lunch",
+			place: "The sandwich stall, 11:40",
+			payoff: {
+				type: "poke",
+				lines: {
+					flowers: "Mise labelled my flowers. \"RECEIVED. KEEP.\" Sob.",
+					cook: "I cook for two now. The first plate is practice.",
+					carry: "I carry Mise to lunch. Throne and all. She reads."
+				}
+			}
+		}, "hangry angry: MAX. It is eleven forty. I need help and I need it in TEN MINUTES.", "max shocked: Is it lunch? Are you hungry? I have SIX sandwiches!", "hangry sad: It is not lunch. It is Mise. I want to ask her to lunch. Properly. Tablecloth.", "hangry shocked: I lift ovens, sweet pea. I have never been this scared of a salad.", choice("hangry", "Hangry asks Mise to lunch", opt("flowers", "Bring her flowers. Labelled.", "Mise has filed the flowers. Lovingly.", "max happy: Flowers! With a little label! She LOVES a label!", "mise love: \"FOR MISE. FROM HANGRY. 11:50.\" You did the full stop. Oh, I am done for."), opt("cook", "Cook her something. Yourself.", "Hangry burnt the toast. On purpose.", "max neutral: Cook her something. With your own two very big hands.", "mise love: You burnt the toast. So I could fix it? ...Sit down. Right now. Here."), opt("carry", "Just carry her to lunch.", "Mise said put me down. Then: not yet.", "max happy: Just pick her up. Throne and all. Carry her to lunch!", "mise shocked: PUT ME DOWN. ...Not yet. Walk slower.")), "hangry love [close]: Eleven fifty. Best ten minutes of my life. And I was not even hungry.");
+		scene("flambe", {
+			with: "dj",
+			after: "3-1-post",
+			title: "The Bass in My Heart",
+			place: "The walk-in fridge",
+			payoff: {
+				type: "cameo",
+				lines: {
+					loud: "DJ still has no eyebrows. He says it was worth it.",
+					whisper: "Shh. We are whispering a duet.",
+					beat: "Our single is out! It is SO loud! Sorry!"
+				}
+			}
+		}, "flambe happy: MAX! Hi! Sorry! Is DJ here? Do not tell him I asked! Is he HERE?", "max neutral: He is in the walk-in fridge. He says it is the only quiet room in town.", "flambe sad: I wrote him a song. It is very loud. I can only sing it if the room is empty.", "dj shocked: um. the room is not empty. i am in the room. i am behind the yoghurt.", choice("flambe", "Flambe and DJ", opt("loud", "Sing it anyway. LOUD.", "DJ has lost his eyebrows. Happily.", "flambe happy: ONE TWO THREE FOUR! (sorry) YOU ARE THE BASS IN MY HEART!", "dj love: um. best song ever written. i am on fire. a little. it is fine."), opt("whisper", "Whisper it. He likes quiet.", "DJ asked for it again. Slower.", "flambe love: ...you are the bass in my heart. ...That is the whole song.", "dj love: can you whisper it again. slower. i am recording."), opt("beat", "DJ! Drop her a beat!", "Flambe went blue. That means yes.", "max happy: DJ! Drop her a beat!", "dj happy: um. okay. ONE, TWO--", "flambe love: Oh no. Oh no, I am blushing. My hair is going BLUE.")), "max happy [close]: Somebody open the door. The yoghurt is melting.");
+		scene("mise", {
+			with: "hangry",
+			after: "4-0-pre",
+			title: "Not on the List",
+			place: "The pantry deck, 11:50",
+			payoff: {
+				type: "trophy",
+				id: "swoon-mise"
+			}
+		}, "mise neutral: Max. Clipboard. Stand there. No. THERE. I have planned a date. Every minute.", "max happy: With Hangry? That is great! What is the plan?", "mise neutral: 11:50, she arrives. 11:51, compliment. 11:52, soup. 11:53, I say the thing.", "mise shocked: It is 11:53. I do not know what the thing is. It was never on the list.", choice("mise", "Mise and the thing", opt("say", "Say it. No list.", "Mise said it. No list. Shaking.", "mise sad: Hangry. I... you... I kept every label.", "hangry love: I know, sweet pea. Drawers six to ninety. Sit with me."), opt("list", "Write it down. Read it out.", "Mise read a list. It had one item.", "mise neutral: Item one. You. There is no item two. I have checked.", "hangry love: Best list I ever heard."), opt("drawer", "What is in drawer ninety-one?", "Drawer ninety-one is open now.", "max neutral: What is in drawer ninety-one? You never open ninety-one.", "mise love: ...A label. It says \"HANGRY. ALWAYS.\" I wrote it a very long time ago.")), "hangry love [close]: It is 11:54. You are late, Mise. I love it.");
+		scene("saffron", {
+			with: "scorchard",
+			after: "2-2-post",
+			title: "Nothing Rhymes With Croissant",
+			place: "The diner, after closing",
+			payoff: {
+				type: "poke",
+				lines: {
+					judge: "I gave a dragon a TEN. Do not tell the croissants.",
+					coat: "Scorchard wears my spare coat. It is singed. Perfect.",
+					poem: "I write haiku now. Five, seven, five, croissant."
+				}
+			}
+		}, "saffron happy: Max! Five of your dishes, five coats exploded. Darling, I need ADVICE.", "max shocked: About coats?", "saffron love: About a DRAGON. He burned my scorecard. Then he said sorry. In a POEM.", "scorchard shocked: IT WAS A HAIKU. IT WAS NOT VERY GOOD. NOTHING RHYMES WITH CROISSANT.", choice("saffron", "Saffron and Scorchard", opt("judge", "Judge his cooking. Honestly.", "Saffron gave a ten. To a pepper.", "saffron smug: Scorchard. Feed me. I will be fair. I am always fair.", "scorchard shocked: HER COAT! IT EXPLODED! IS THAT A TEN?", "saffron love: That is a TEN, you big pepper."), opt("coat", "Lend him your spare coat.", "Scorchard has a fireproof coat now.", "saffron smug: Here. My spare coat. I hear you run cold, dragon.", "scorchard love: IT IS FIREPROOF. NOBODY HAS EVER GIVEN ME A FIREPROOF THING."), opt("poem", "Write him a poem back.", "Scorchard counted the syllables. Twice.", "saffron neutral: \"Big red dragon man. You burned my scorecard. Rude. Same time next week?\"", "scorchard shocked: SEVENTEEN SYLLABLES. EXACTLY. I MUST SIT DOWN.")), "max happy [close]: Two critics, one table. Nobody is allowed to review the date.");
 	})();
 	// src/art/foodA.js
 	(function() {
@@ -108645,7 +108798,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit, S = MAX.STORY, P = MAX.plot, St = MAX.story;
 		if (!K || !S || !P || !St || !K.SCREENS.endings) return;
 		const { C, OUT, WORLDS, SCREENS, BACK, txt, rr, at, button, backOut, clamp } = K;
-		const variants = () => Object.keys(S.when || {});
+		const variants = () => Object.keys(S.when || {}).concat(MAX.swoon ? MAX.swoon.keys() : []);
+		/** A scene only some roads see has been seen: a variant (story.found) or a full-heart scene (swoon.seen). */
+		const sawScene = (b, k) => /^swoon-/.test(k) ? !!(MAX.swoon && MAX.swoon.seen(k.slice(6))) : !!b.found[k];
+		const titleOf = (k) => (/^swoon-/.test(k) ? (MAX.SWOON.scenes[k.slice(6)] || {}).title : S.titles[k]) || k;
 		/** { found, total } over every option of every choice, and over the scenes only some roads see. */
 		function count(b) {
 			let found = 0, total = 0;
@@ -108657,12 +108813,12 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return {
 				found,
 				total,
-				scenes: v.filter((k) => b.found[k]).length,
+				scenes: v.filter((k) => sawScene(b, k)).length,
 				scenesOf: v.length
 			};
 		}
 		/** Picked at least once: in found (MAX-123 keeps it), or the road is on it now. */
-		const seen = (b, c, o) => !!(b.found[c.id + "." + o.id] || (b.picks || {})[c.id] === o.id);
+		const seen = (b, c, o) => !!(b.found[c.id + "." + o.id] || (P.picked(c, b) || {}).id === o.id);
 		const book = () => {
 			const b = St.book();
 			for (const k of [
@@ -108708,15 +108864,21 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 					c.globalAlpha = 1;
 				});
 			});
-			const v = variants().map((k) => b.found[k] ? S.titles[k] || k : "???").join("   |   ");
-			txt(c, "SCENES ONLY SOME ROADS SEE (" + n.scenes + " of " + n.scenesOf + "):  " + v, 800, 786, 20, {
+			const all = variants(), story = all.filter((k) => !/^swoon-/.test(k)), hearts = all.filter((k) => /^swoon-/.test(k)), say = (l) => l.map((k) => sawScene(b, k) ? titleOf(k) : "???").join("  |  ");
+			txt(c, "SCENES ONLY SOME ROADS SEE (" + n.scenes + " of " + n.scenesOf + "):  " + say(story), 760, 770, 19, {
 				body: true,
 				fill: "#fff",
 				lw: 0,
-				max: 1080
+				max: 1180
+			});
+			if (hearts.length) txt(c, "FULL HEART:  " + say(hearts), 760, 802, 19, {
+				body: true,
+				fill: "#ffc6e4",
+				lw: 0,
+				max: 1180
 			});
 			const e = P.ending(st);
-			txt(c, St.ended() && e ? "Your road now leads to: " + (b.endings && b.endings[e.id] ? e.title.toUpperCase() : "an ending you have not found") : "Yellow is the road you are on now.", 800, 830, 22, {
+			txt(c, St.ended() && e ? "Your road now leads to: " + (b.endings && b.endings[e.id] ? e.title.toUpperCase() : "an ending you have not found") : "Yellow is the road you are on now.", 760, 842, 22, {
 				fill: C.yellow,
 				max: 1080
 			});
@@ -110732,6 +110894,274 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			return out;
 		});
 		MAX.visitors = { SAFFRON };
+	})();
+	// src/ui/swoon.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit, vn = MAX.vn, St = MAX.story, SW = MAX.SWOON, E = MAX.bonds;
+		if (!K || !vn || !St || !SW) return;
+		const { C, OUT, TAU, WORLDS, SCREENS, BACK, txt, para, rr, at, button, backOut, clamp, reduced, sfx, panel } = K;
+		const WORLD = {
+			midnight: 0,
+			umami: 1,
+			hangry: 2,
+			flambe: 3,
+			mise: 4,
+			saffron: 0
+		};
+		const silent = () => !!(MAX.headless || K.bot() || ui.demo || MAX.noSave);
+		function state() {
+			let s = MAX.save.get("swoon");
+			if (!s || typeof s !== "object" || Array.isArray(s)) MAX.save.set("swoon", s = {
+				seen: {},
+				pick: {},
+				judged: 0
+			});
+			for (const k of ["seen", "pick"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
+			if (typeof s.judged !== "number") s.judged = 0;
+			return s;
+		}
+		const castOf = (who) => MAX.STORY.cast[who] || MAX.PANTHEON && MAX.PANTHEON.cast[who] || {
+			name: who,
+			color: C.purple
+		};
+		const bonds = () => MAX.friends ? MAX.friends.state() : MAX.save.get("bonds");
+		/** Her heart is full: every friendship heart open, or (Saffron) five dishes judged once she judges at all. */
+		function full(who) {
+			if (who === "saffron") return state().judged >= SW.JUDGED && !!(MAX.progress && MAX.progress.stars(0, 1) > 0);
+			return !!(E && E.all[who] && bonds() && E.heart(bonds(), who, E.ctx).state === "done");
+		}
+		const ready = (who) => full(who) && St.seen(SW.scenes[who].after);
+		const due = () => SW.order.filter((who) => ready(who) && !state().seen[who]);
+		const seen = (who) => !!state().seen[who];
+		MAX.on("judge", (e) => {
+			if (e && e.what === "taste" && !silent()) {
+				state().judged++;
+				MAX.save.commit();
+			}
+		});
+		function play(who, then) {
+			const s = SW.scenes[who], w = WORLD[who] || 0;
+			let pick = null;
+			K.go(null, null, () => {
+				ui.show("scene");
+				vn.play(s.lines, {
+					key: "swoon-" + who,
+					bg: WORLDS[w].id,
+					world: w,
+					tone: "night",
+					place: s.place,
+					title: s.title,
+					hold: true,
+					choose: (node, o) => {
+						pick = o.id;
+						if (o.toast && MAX.choiceUI) MAX.choiceUI.toast(o.toast);
+					},
+					autopick: (node) => MAX.story.autopick && MAX.story.autopick(node)
+				}, () => {
+					const st = state(), first = !st.seen[who];
+					st.seen[who] = 1;
+					if (pick) st.pick[who] = pick;
+					MAX.save.commit();
+					keep(who);
+					if (s.payoff.type === "trophy" && MAX.trophies) MAX.trophies.give(s.payoff.id);
+					K.go("swoon", {
+						who,
+						gift: true,
+						first,
+						then
+					});
+				});
+			});
+		}
+		const after0 = St.after;
+		St.after = (d, fn, then) => after0(d, () => {
+			const who = !silent() && !d.endless && d.starsN > 0 && due()[0];
+			return who ? K.go("swoon", {
+				who,
+				then: fn
+			}) : fn();
+		}, then);
+		/** The line her keepsake shows, from the option picked. */
+		const keepsake = (who) => {
+			const p = SW.scenes[who].payoff, k = state().pick[who];
+			return p.lines && (p.lines[k] || Object.values(p.lines)[0]) || "";
+		};
+		function figure(c, who, s, mood) {
+			c.save();
+			c.scale(s, s);
+			if (!MAX.drawFigure(c, who, {
+				t: ui.t,
+				mood: mood == null ? 1 : mood
+			})) {
+				c.restore();
+				c.save();
+				c.scale(s / 4, s / 4);
+				vn.person(c, who, {
+					t: ui.t,
+					mood: "love",
+					talk: 0
+				});
+			}
+			c.restore();
+		}
+		function heart(c, x, y, s) {
+			if (MAX.friends && MAX.friends.heartMeter) MAX.friends.heartMeter(c, x, y, s, 1, { fill: C.yellow });
+		}
+		SCREENS.swoon = (c) => {
+			const d = ui.data, who = d.who, s = SW.scenes[who];
+			if (!s) return;
+			const k = castOf(who), t = ui.age;
+			K.rays(c, k.color || C.purple, "#ff6f9a", 800, 470);
+			at(c, 430, 860, 0, Math.max(.01, backOut(t / .45)), () => {
+				c.save();
+				c.fillStyle = "rgba(43,16,48,.28)";
+				c.beginPath();
+				c.ellipse(0, 0, 170, 34, 0, 0, TAU);
+				c.fill();
+				c.restore();
+				figure(c, who, 5.6, 1);
+			});
+			at(c, 1110, 200, -.03, Math.max(.01, backOut((t - .15) / .35)), () => {
+				txt(c, k.name.toUpperCase(), 0, -40, 66, {
+					fill: C.yellow,
+					lw: 18,
+					max: 820
+				});
+				txt(c, d.gift ? "A KEEPSAKE" : "HER HEART IS FULL", 0, 36, 54, {
+					lw: 14,
+					max: 820
+				});
+			});
+			const r = reduced() ? 1 : 1 + Math.sin(ui.t * 6) * .06;
+			at(c, 1110, 330, 0, r, () => heart(c, 0, 0, 34));
+			at(c, 1110, 470, .01, Math.max(.01, backOut((t - .3) / .35)), () => {
+				panel(c, -400, -78, 800, 156, C.cream, {
+					r: 28,
+					drop: 10
+				});
+				if (!d.gift) {
+					txt(c, s.title, 0, -36, 30, {
+						fill: C.pink,
+						lw: 0,
+						max: 740
+					});
+					para(c, "She is sweet on somebody, and she needs a wingman. Bring your clipboard.", 0, 18, 26, 720, {
+						fill: OUT,
+						lines: 2,
+						middle: true
+					});
+					return;
+				}
+				const p = s.payoff;
+				txt(c, p.type === "cameo" ? "SHE DROPS IN ON THE TITLE SCREEN" : p.type === "poke" ? "BUMP INTO HER IN TOWN FOR A NEW LINE" : "A NEW TROPHY ON THE SHELF", 0, -36, 26, {
+					fill: C.pink,
+					lw: 0,
+					max: 740
+				});
+				const T = p.type === "trophy" && MAX.TROPHIES && MAX.TROPHIES.find((x) => x.id === p.id);
+				para(c, T ? T.name.toUpperCase() + ": \"" + T.joke + "\"" : "\"" + keepsake(who) + "\"", 0, 18, 27, 720, {
+					fill: OUT,
+					lines: 2,
+					middle: true
+				});
+			});
+			if (d.gift) {
+				button(c, "go", "CONTINUE", 1110, 700, 330, 96, C.pink, {
+					first: true,
+					delay: .5,
+					size: 44,
+					fn: () => d.then ? d.then() : K.pop()
+				});
+				return;
+			}
+			button(c, "listen", "LISTEN", 1110, 660, 400, 110, C.pink, {
+				first: true,
+				size: 50,
+				delay: .3,
+				sub: "One scene, one choice",
+				fn: () => play(who, d.then)
+			});
+			button(c, "later", "LATER", 1110, 800, 300, 80, C.purple, {
+				delay: .4,
+				sub: "She waits for the next shift",
+				fn: () => {
+					sfx("ui_back");
+					d.then();
+				}
+			});
+		};
+		BACK.swoon = () => {
+			const d = ui.data;
+			if (d && d.then) d.then();
+			else K.pop();
+		};
+		/** Poke lines join her lines in town (the same array the street reads). Once each. */
+		function keep(who) {
+			if (SW.scenes[who].payoff.type !== "poke" || !seen(who)) return;
+			const l = keepsake(who);
+			const list = who === "saffron" ? MAX.visitors && MAX.visitors.SAFFRON : E && E.all[who] && E.all[who].chat;
+			if (list && !list.includes(l)) list.unshift(l);
+		}
+		let kept = false;
+		const keepAll = () => {
+			if (kept) return;
+			kept = true;
+			for (const who of SW.order) keep(who);
+		};
+		let cam = null, camAge = 0;
+		St.on("title", (c) => {
+			keepAll();
+			if (silent()) return;
+			const all = SW.order.filter((w) => SW.scenes[w].payoff.type === "cameo" && seen(w));
+			if (!all.length) return;
+			if (cam == null || ui.age < camAge || !all.includes(cam)) cam = all[Math.random() * all.length | 0];
+			camAge = ui.age;
+			const k = clamp((ui.age - .6) / .5, 0, 1);
+			if (k <= 0) return;
+			const bob = reduced() ? 0 : Math.sin(ui.t * 2) * 3;
+			at(c, 330, 868, 0, backOut(k), () => {
+				figure(c, cam, 1.55, 1);
+				at(c, 0, -230 + bob, -.02, 1, () => {
+					const L = keepsake(cam);
+					rr(c, -150, -34, 300, 68, 18, "#fff", 5);
+					c.beginPath();
+					c.moveTo(-10, 32);
+					c.lineTo(0, 50);
+					c.lineTo(12, 32);
+					c.fillStyle = "#fff";
+					c.fill();
+					para(c, L, 0, 0, 17, 270, {
+						fill: OUT,
+						lines: 2,
+						middle: true
+					});
+				});
+			});
+		});
+		if (SCREENS.friends) {
+			const base = SCREENS.friends;
+			SCREENS.friends = (c) => {
+				base(c);
+				const d = ui.data, who = d && d.sel;
+				if (!who || !SW.scenes[who] || !ready(who)) return;
+				button(c, "swoon", seen(who) ? "FULL HEART: AGAIN" : "FULL HEART!", 1255, 276, 380, 56, C.pink, {
+					size: 24,
+					delay: .3,
+					fn: () => play(who, () => K.go("friends", { sel: who }))
+				});
+			};
+		}
+		MAX.swoon = {
+			due,
+			full,
+			ready,
+			play,
+			seen,
+			state,
+			keepsake,
+			keys: () => SW.order.map((w) => "swoon-" + w)
+		};
 	})();
 	// src/ui/showdown.js
 	var MAX$4 = window.MAX, { ui: ui$4, vn: vn$2, story: story$2 } = MAX$4, K$4 = ui$4.kit, { OUT: OUT$8, SCREENS: SCREENS$2 } = K$4;

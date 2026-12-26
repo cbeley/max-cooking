@@ -7,17 +7,17 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "788",
+   "value": "793",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "752",
+   "value": "759",
    "label": "story points done",
-   "small": "of 826 on the board"
+   "small": "of 829 on the board"
   },
   {
-   "value": "171",
+   "value": "173",
    "label": "issues closed",
    "small": "15 still open"
   },
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 3173,
+   "cook": 3318,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 764,
-    "commits": 92,
-    "last": "Release: pleasing chimes (MAX-180)",
+    "mins": 909,
+    "commits": 97,
+    "last": "Merge FULL HEART scenes (MAX-177)",
     "napAfter": null
    }
   ]
