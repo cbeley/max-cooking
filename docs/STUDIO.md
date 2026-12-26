@@ -14,6 +14,7 @@ These outrank older text anywhere in the repository. The integrator rejects bran
 1. Read `DESIGN.md` (contracts), this file and your issue. Dev setup: `./tools/setup.sh`.
 2. Work in your own git worktree and branch, never in the main checkout. Use paths relative to your worktree.
 3. Tracker: `node tools/tracker.mjs start ID --who <role>` when you begin, `review ID --note "branch, commit, what changed, how verified, what is untested"` when finished. The integrator marks `done` after merging. File what you find with `new`; check `list` for duplicates first. The tracker always writes to the main checkout, so do not commit `tracker/` from a branch.
+3b. Before marking review, play your work and answer the seven questions in docs/TASTE.md in the tracker note.
 4. Small commits with a clear message and the issue id, ending with the attribution lines the manager gives you. Before finishing, commit everything and leave the branch clean. Do not push and do not merge to main.
 5. Stay inside your files. If you need a change elsewhere, file an issue or make the smallest possible edit and say so in your report.
 6. **Verify on the real thing.** Run the real game, not only your module. Look at your screenshots. Our worst bug (silent music on Macs) passed every isolated check because nobody ran it in the game at 48 kHz.
