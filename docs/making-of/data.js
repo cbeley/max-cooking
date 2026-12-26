@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "782",
+   "value": "788",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "739",
+   "value": "752",
    "label": "story points done",
-   "small": "of 818 on the board"
+   "small": "of 826 on the board"
   },
   {
-   "value": "170",
+   "value": "171",
    "label": "issues closed",
-   "small": "14 still open"
+   "small": "15 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 3130,
+   "cook": 3173,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 721,
-    "commits": 86,
-    "last": "Credits: drop the NOTES FROM THE DIRECTOR line, as the client asked (MAX-179)",
+    "mins": 764,
+    "commits": 92,
+    "last": "Release: pleasing chimes (MAX-180)",
     "napAfter": null
    }
   ]
