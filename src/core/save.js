@@ -6,7 +6,7 @@
 
   const KEY = 'max-cooking-save', BACKUP = KEY + '.bak';
   /** The shape of the data. Raise by one when the shape of a fresh save changes, and add MIGRATE[old]. */
-  const VERSION = 6;
+  const VERSION = 7;
   /** The game design generation. Raise it when old progress no longer makes sense; everybody then starts clean (settings and endless scores stay). */
   const EPOCH = 2;
   /** MIGRATE[n](save) turns a version-n save into a version-(n+1) save. Pure, never edited once released. */
@@ -21,6 +21,8 @@
     4: (s) => { const d = s.daily && typeof s.daily === 'object' && !Array.isArray(s.daily) ? s.daily : {}, st = s.settings && typeof s.settings === 'object' && !Array.isArray(s.settings) ? s.settings : {}; return Object.assign({}, s, { version: 5, daily: Object.assign({}, d, { wear: '' }), settings: Object.assign({}, st, { calm: false }) }); },
     /** 6: TROPHIES (MAX-029). The shelf starts empty; trophies for progress already made are handed out quietly at the next start. */
     5: (s) => Object.assign({}, s, { version: 6, trophies: { got: {}, met: {}, seen: 0 } }),
+    /** 7: FULL HEART scenes (MAX-177). None seen, nothing picked, no dishes judged by Saffron yet. */
+    6: (s) => Object.assign({}, s, { version: 7, swoon: { seen: {}, pick: {}, judged: 0 } }),
   };
   const NOTICE = 'New recipe! We reset your progress. Your settings are safe.';
 
@@ -46,6 +48,7 @@
     story: { seen: {}, met: {}, picks: {}, found: {}, endings: {}, cook: {}, duels: {} }, // scenes played, people met (src/ui/story.js); choices (MAX-123): picks on this road, every option ever found, endings, kitchen facts, duels
     daily: { days: {}, stamps: 0, wear: '' },  // TODAY'S SPECIAL (MAX-048): 'YYYY-MM-DD' -> { s: best score, n: best stars, d: difficulty }, last 60 days; stamps = days ever played; wear = the topper worn (MAX-150)
     trophies: { got: {}, met: {}, seen: 0 }, // TROPHIES (src/ui/trophies.js): earned ids, walk-in types heard, how many the shelf has shown
+    swoon: { seen: {}, pick: {}, judged: 0 }, // FULL HEART (src/ui/swoon.js): her scene seen, the option picked in it, Saffron's tastes so far
     bonds: { pts: {}, opened: {}, found: {}, seat: '', looks: {}, title: '' }, // the Regulars (src/sim/bonds.js): points, hearts opened, favourites found, saved seat, outfit and title worn
   });
 
@@ -104,6 +107,7 @@
     d.bonds = cleanBonds(s.bonds);
     d.daily = cleanDaily(s.daily);
     const tr = obj(s.trophies) ? s.trophies : {}; const one = (v) => (v === 1 || v === true ? 1 : null); d.trophies = { got: table(tr.got, one), met: table(tr.met, one), seen: count(tr.seen) || 0 }; // unknown ids are harmless: the shelf only counts its own
+    const sw = obj(s.swoon) ? s.swoon : {}; d.swoon = { seen: table(sw.seen, one), pick: table(sw.pick, (v) => (typeof v === 'string' && /^\w{1,20}$/.test(v) ? v : null)), judged: count(sw.judged) || 0 };
     return d;
   }
 

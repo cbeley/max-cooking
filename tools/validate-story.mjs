@@ -84,7 +84,8 @@ for (const [k, c] of Object.entries(when)) { ok(scenes[k] && k.includes('~'), `w
 endings.forEach((e, i) => { for (const k of e.scenes) ok(scenes[k], `ending ${e.id}: no scene ${k}`); ok((e.when === '') === (i === endings.length - 1), `ending ${e.id}: only the last ending has no condition`); checkCond(e.when, 'ending ' + e.id); ok(str(e.title) && str(e.hint), `ending ${e.id}: title and hint`); });
 for (const e of stingers) { ok(scenes[e.scene], `stinger ${e.id}: no scene`); checkCond(e.when, 'stinger ' + e.id); }
 for (const [b, d] of Object.entries(STO.duels || {})) for (const r of ['win', 'lose', 'skip']) { const at = `duels.${b}.${r}`; ok(str(d[r]) && d[r].length <= LINE + 20, at + ': missing'); }
-for (const id of Object.keys(cast)) ok(Object.values(scenes).some((S) => S.some((l) => l.who === id)), `cast ${id} never speaks in a scene`);
+const fullHeart = Object.values((box.MAX.SWOON || {}).scenes || {}).map((s) => s.lines); // FULL HEART scenes (MAX-177, src/content/hearts.js) count too
+for (const id of Object.keys(cast)) ok(Object.values(scenes).concat(fullHeart).some((S) => S.some((l) => l.who === id)), `cast ${id} never speaks in a scene`);
 
 const dare = box.MAX.STORY.dare || {}; for (const k of ['ask', 'win', 'lose', 'later']) { const at = `dare.${k}`; ok(str(dare[k]) && dare[k].length <= LINE, `${at}: missing or longer than ${LINE}`); clean(String(dare[k]), at); once(dare[k], at); }
 

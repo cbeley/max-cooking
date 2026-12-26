@@ -257,6 +257,22 @@ In the dark, each of the others slipped out too, by a different door, for a diff
 
 The numbers are a first guess and have not been balanced with the bots.
 
+## Full heart (MAX-177)
+Once all five of her hearts are open, each goddess asks for one more word after a cleared shift: a short scene with one choice. Saffron Sparkle, who is not one of the Regulars, gets one too, once she has judged five of your dishes. The words are in `src/content/hearts.js` and the screens in `src/ui/swoon.js`.
+
+**Tone.** Glam, swoony, teen-rated. Each of them is sweet on another grown-up, and Max is the wingman with the clipboard. He is never the crush (choices.md, rule 7). Nobody kisses on screen; somebody always blushes.
+
+| Who | Sweet on | The scene | Choice | Keepsake |
+|---|---|---|---|---|
+| Midnight | Baron | Two in the Morning: she wants him awake at 2 a.m., just once | the good cheese / the fridge door open / a blanket | **Title cameo**: she drops in on the title screen with a line |
+| Umami | Colette | Booth Four, Table for Two: four hundred words, and she wants five more | ask for a word / glasses off / a second bowl | **Trophy**: Booth Four, Table for Two |
+| Hangry | Mise | Ten Minutes Before Lunch: she lifts ovens and is scared of a salad | labelled flowers / burnt toast on purpose / carry her, throne and all | **Poke line** in town |
+| Flambe | DJ Slurpquake | The Bass in My Heart: a love song she can only sing to an empty room, and he is behind the yoghurt | LOUD / whispered / he drops a beat | **Title cameo** |
+| Mise | Hangry | Not on the List: a date planned to the minute, except the thing | say it / a list with one item / drawer ninety-one | **Trophy**: Not on the List |
+| Saffron | Scorchard | Nothing Rhymes With Croissant: he burned her scorecard and apologised in a haiku | judge him / lend him the spare coat / a haiku back | **Poke line** in town |
+
+Hangry's and Mise's scenes are the same date seen from each side, and they read best in that order. The cameos take turns on the title, one each time it opens. Watch them again from her card in FRIENDS (FULL HEART: AGAIN). ROADS TAKEN lists them under FULL HEART.
+
 # PART 5. THE SONG: "SAVE ME A SEAT"
 For the composer. Words only; the tune is yours and must be original. Full lyric with singers: `MAX.PANTHEON.song`, or `node tools/validate-pantheon.mjs --print song`.
 

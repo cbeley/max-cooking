@@ -47,6 +47,8 @@
     T('book10', 'Recipe Collector', 'book', 'Cook 10 different dishes.', 'Your cookbook is getting thick. Like gravy.'),
     T('book30', 'Every Single Recipe', 'book', 'Cook every dish in the game.', 'Your cookbook is just a picture of you now.'),
     T('newyear', 'Midnight Dish', 'clock', "Serve a dish in a COUNTDOWN SHIFT's last 10 seconds.", 'Resolution for next year: exactly that, again.'), // MAX NEW YEAR (MAX-174)
+    T('swoon-umami', 'Booth Four, Table for Two', 'heart', "Watch Umami's full-heart scene.", 'Colette left a review. It was nearly a sentence.'), // FULL HEART (MAX-177)
+    T('swoon-mise', 'Not on the List', 'heart', "Watch Mise's full-heart scene.", 'At 11:54 nothing was planned. It was perfect.'),
     T('midnight', 'Midnight Snack', 'clock', 'Finish a shift between midnight and 4 am.', 'Should you not be asleep? We will not tell.'),
   ];
 })();

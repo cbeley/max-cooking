@@ -62,7 +62,7 @@ describe('ROADS TAKEN', () => {
   test('counts every option of every choice, and the scenes only some roads see', () => {
     const n = MAX.roads.count({ found: { 'sign.crew': 1, '4-0-pre~kept': 1 }, picks: { goose: 'one' } });
     expect(n.total).toBe(P.choices().reduce((s, c) => s + c.node.options.length, 0));
-    expect(n.found).toBe(2); expect(n.scenes).toBe(1); expect(n.scenesOf).toBe(Object.keys(S.when).length);
+    expect(n.found).toBe(2); expect(n.scenes).toBe(1); expect(n.scenesOf).toBe(Object.keys(S.when).length + MAX.SWOON.order.length); // + FULL HEART scenes (MAX-177)
   });
   test('the screen and the ENDINGS door draw without errors', () => {
     MAX.ui.show('endings'); MAX.ui.age = 2; MAX.ui.kit.SCREENS.endings(makeContext());

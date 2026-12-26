@@ -13,6 +13,7 @@ import '../content/trophies.js'; // TROPHIES (MAX-029): names and jokes; rules i
 import '../content/bonds.js';
 import '../content/pantheon.js';
 import '../content/credits.js'; // THE CREDITS (MAX-179), rolled by ui/finale.js
+import '../content/hearts.js'; // FULL HEART scenes for the Five Courses and Saffron (MAX-177)
 import '../art/foodA.js';
 import '../art/foodB.js';
 import '../art/dishes.js';
@@ -98,6 +99,7 @@ import '../ui/dare.js';
 import '../ui/trial/index.js'; // TASTE TRIAL: the courtroom comedy after a MISSING SPICE case in PAPER TOWN (MAX-173)
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/visitors.js'; // Al Dente and Saffron stand about in the street (MAX-161)
+import '../ui/swoon.js'; // FULL HEART: her scene after a shift, the keepsakes (MAX-177); after friends, trophies and visitors
 import '../ui/showdown.js'; // the ONE MORE SECOND finishing move of each boss, and the rivals' rematches (MAX-132)
 import '../ui/concert.js'; // THE ENCORE: the reunion concert after the ending, once the five Courses are met (MAX-071)
 import '../ui/finale.js'; // THE FINALE (MAX-179): after the last ending, the credits and THE END, never the map
