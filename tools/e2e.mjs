@@ -622,7 +622,7 @@ await step('rematch: ticket 3 in boss-0-down makes Brenda a rival, the SHOWDOWN 
 await step('story: PLAY -> opening -> 1-1 on STORY, then results, story, draft, next shift: never interleaved (MAX-120), bosses too', async () => {
   const p = await newSession({ w: 1280, h: 720 }); const seen = () => p.evaluate(() => Object.keys(MAX.save.get('story').seen));
   await p.evaluate(() => { window.__screens = []; window.__scenes = 0; MAX.on('scene_start', () => window.__scenes++); setInterval(() => { const s = MAX.vn.active && !MAX.ui.screen ? 'scene' : MAX.ui.screen || 'shift'; if (window.__screens.at(-1) !== s) window.__screens.push(s); }, 20); }); // observer only
-  const way = () => p.evaluate(() => window.__screens.splice(0).filter((x) => x !== 'word' && x !== 'townmap').join(' ')); // a friend's word is the Regulars' test; the town map is how PAPER TOWN gets to a shift (MAX-181)
+  const way = () => p.evaluate(() => window.__screens.splice(0).filter((x) => x !== 'word' && x !== 'townmap').filter((x, i, a) => x !== 'map' || a[i - 1] !== 'map').join(' ')); // a friend's word is the Regulars' test; the town map is how PAPER TOWN gets to a shift (MAX-181), and closing it shows the same map again
   must((await p.evaluate(() => MAX.save.get('difficulty'))) === 'story', 'a new save is not on STORY');
   const t0 = Date.now(); await press(p, 'Enter'); await readScene(p, { shot: 's1-opening' }); const sec = ((Date.now() - t0) / 1000).toFixed(1); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play' && MAX.game.world === 0 && MAX.game.shift === 0, null, 6000, '1-1 after the opening');
   must((await way()) === 'title scene shift', 'menus between PLAY and the first shift'); let losses = 0, times = [], fin = null;
@@ -679,7 +679,7 @@ await step('friends: cook 1-1 by hand until a heart fills, LISTEN with Enter, re
     try { await p.waitForFunction(() => MAX.ui.screen === 'word' && !MAX.ui.kit.wiping(), null, { timeout: 8000, polling: 50 }); break; } catch (e) { /* no heart yet: next shift */ }
     if (await screen(p) === 'draft') { await p.waitForTimeout(2200); await press(p, 'Enter'); await p.waitForTimeout(1500); }
     if (await screen(p) === 'results') { await press(p, 'Enter'); await p.waitForTimeout(1500); }
-    await skipScene(p, 3000); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 8000, 'next shift');
+    await skipScene(p, 3000); await waitFor(p, () => (!MAX.ui.screen && MAX.game.mode === 'play') || (MAX.ui.screen === 'word' && !MAX.ui.kit.wiping()), null, 8000, 'next shift'); if ((await screen(p)) === 'word') break; // the word can come late in WebKit
   }
   await p.waitForTimeout(900); await snap(p, 'f3-wants-a-word'); const who = await p.evaluate(() => MAX.ui.data.who);
   await press(p, 'Enter'); const lines = await readScene(p, { shot: 'f4-heart-scene' });
