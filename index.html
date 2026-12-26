@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2026-12-26T13:39Z 150d852"><head><meta charset="utf-8"><title>MAX COOKING</title>
+<html lang="en" data-build="2026-12-26T16:52Z 43f11f2"><head><meta charset="utf-8"><title>MAX COOKING</title>
 <!-- BUILT FILE, DO NOT EDIT. It is made from app.html and src/ by `npm run build`; see docs/ARCHITECTURE.md -->
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}</style>  </head>
-<body><canvas id="game"></canvas>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0a20"><meta name="color-scheme" content="dark">
+<!-- Phones (MAX-196): Add to Home Screen opens the game full screen. The web app manifest and the app icon are made by src/ui/fullscreen.js (the one-file build has no files to point at). -->
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MAX COOKING"><meta name="application-name" content="MAX COOKING"><meta name="format-detection" content="telephone=no">
+<style>
+html,body{margin:0;height:100%;background:#1a0a20;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;width:100%}
+/* the picture sits inside the notch and the home bar (MAX-196); #safe is the box that is left, boot.js measures it */
+canvas{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);margin:auto;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+#safe{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);visibility:hidden;pointer-events:none}
+</style>  </head>
+<body><canvas id="game"></canvas><div id="safe"></div>
 <script>
 "use strict";
 (function() {
@@ -49243,7 +49252,7 @@
 	}
 	var screenBox = (v) => box$3(-122 + v.turn * 14, -100, 122 + v.turn * 14, 122, 30);
 	/** The screen: deep teal glass, scan lines, and a glare. v.glitch rolls the picture. */
-	function screen(s, draw) {
+	function screen$1(s, draw) {
 		const { v, p, t } = s, g = clamp$11(v.glitch, 0, 2), roll = g > .05 ? t * 3 % 1 * 30 * g : 0;
 		clip(loop(screenBox(v), p.screen, 5.4, 4));
 		fade(.5, () => dot$1(v.turn * 14, 10, 110, 100, p.screenH));
@@ -49324,7 +49333,7 @@
 		pop$2();
 	}
 	function features$9(s) {
-		screen(s, () => {
+		screen$1(s, () => {
 			mouth$5(s);
 			for (const q of [-1, 1]) {
 				eye$7(s, q);
@@ -110726,6 +110735,236 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			importSave
 		};
 	})();
+	// src/ui/fullscreen.js
+	(function() {
+		"use strict";
+		const MAX = window.MAX, ui = MAX.ui, K = ui && ui.kit;
+		if (!K || typeof document === "undefined") return;
+		const { SCREENS, button, panel, para, hit, C } = K;
+		const el = document.documentElement, nav = navigator, ua = nav.userAgent || "";
+		const request = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen || null;
+		const exit = () => (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen || function() {}).call(document);
+		const current = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+		const apple = /iPhone|iPod|iPad/.test(ua) || /Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1;
+		const device = /iPad/.test(ua) || /Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1 ? "iPad" : "iPhone";
+		const mq = (q) => {
+			try {
+				return !!(window.matchMedia && matchMedia(q).matches);
+			} catch (e) {
+				return false;
+			}
+		};
+		const standalone = () => !!nav.standalone || mq("(display-mode: fullscreen)") || mq("(display-mode: standalone)");
+		const kind = () => request ? "api" : apple ? "ios" : "none";
+		const active = () => !!current();
+		const HINTS = {
+			ios: () => device + ": tap Share → Add to Home Screen for full screen",
+			none: () => "This browser has no full screen. Try Chrome, Edge, Firefox or Safari, or use Add to Home Screen.",
+			no: () => "The browser said no. On a phone try Add to Home Screen for full screen."
+		};
+		let said = null;
+		const say = (text) => {
+			said = {
+				text,
+				until: ui.t + 9
+			};
+		};
+		const hint = () => said && ui.t < said.until ? said.text : null;
+		function toggle() {
+			if (active()) {
+				exit();
+				return;
+			}
+			if (kind() !== "api") {
+				say(HINTS[kind()]());
+				return;
+			}
+			try {
+				const r = request.call(el, { navigationUI: "hide" });
+				const landscape = () => {
+					try {
+						const o = screen.orientation;
+						if (o && o.lock) o.lock("landscape").catch(() => {});
+					} catch (e) {}
+				};
+				if (r && r.then) r.then(landscape, () => say(HINTS.no()));
+				else landscape();
+			} catch (e) {
+				say(HINTS.no());
+			}
+		}
+		document.addEventListener("fullscreenchange", () => {
+			if (!active()) try {
+				screen.orientation && screen.orientation.unlock && screen.orientation.unlock();
+			} catch (e) {}
+		});
+		function draw(c) {
+			if (standalone()) return;
+			const on = active(), X = 134, Y = 46, w = 228;
+			button(c, "fs", on ? "EXIT FULL SCREEN" : "FULL SCREEN", X, Y, w, 58, on ? C.grey : "#22a7d8", {
+				size: on ? 20 : 25,
+				fn: toggle
+			});
+			const t = hint();
+			if (!t) return;
+			const pw = 470, px = X - w / 2, py = 87;
+			hit("fshint", px, py, pw, 118, { fn: () => {
+				said = null;
+			} });
+			panel(c, px, py, pw, 118, C.cream, {
+				r: 22,
+				drop: 8
+			});
+			para(c, t, 255, 146, 27, 426, {
+				middle: true,
+				fill: "#2b1030",
+				align: "center",
+				lw: 0,
+				lines: 3
+			});
+		}
+		for (const name of [
+			"title",
+			"pause",
+			"settings"
+		]) {
+			const base = SCREENS[name];
+			if (base) SCREENS[name] = (c) => {
+				base(c);
+				draw(c);
+			};
+		}
+		let cover = null, waved = false;
+		const upright = () => mq("(orientation: portrait) and (pointer: coarse) and (max-width: 760px)");
+		function makeCover() {
+			cover = document.createElement("div");
+			cover.id = "turn";
+			cover.style.cssText = "position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(#ff4f6d,#ff8a1f);color:#fff;font:900 30px \"Archivo Black\",\"Arial Black\",system-ui,sans-serif;text-shadow:0 3px 0 #2b1030;-webkit-text-stroke:1px #2b1030";
+			cover.innerHTML = "<svg width=\"150\" height=\"150\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g style=\"transform-origin:50px 50px;animation:turn 2.4s ease-in-out infinite\"><rect x=\"33\" y=\"12\" width=\"34\" height=\"76\" rx=\"7\" fill=\"#2b1030\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"38\" y=\"22\" width=\"24\" height=\"52\" rx=\"2\" fill=\"#ffd42e\"/><circle cx=\"50\" cy=\"81\" r=\"3\" fill=\"#fff\"/></g></svg><div>TURN YOUR PHONE SIDEWAYS</div><div style=\"font:800 19px Nunito,system-ui,sans-serif;text-shadow:none;-webkit-text-stroke:0;max-width:420px\">MAX COOKING is a landscape game. Rotate to cook.</div><button type=\"button\" style=\"font:900 18px 'Archivo Black',system-ui,sans-serif;padding:12px 22px;border:4px solid #2b1030;border-radius:16px;background:#fff;color:#2b1030\">PLAY ANYWAY</button><style>@keyframes turn{0%,20%{transform:rotate(0)}60%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}</style>";
+			cover.querySelector("button").addEventListener("click", () => {
+				waved = true;
+				sync();
+			});
+			document.body.appendChild(cover);
+		}
+		function sync() {
+			try {
+				run();
+			} catch (e) {}
+		}
+		function run() {
+			if (!cover) makeCover();
+			const up = upright();
+			if (!up) waved = false;
+			const show = up && !waved;
+			if (cover.style.display !== "none" === show) return;
+			cover.style.display = show ? "flex" : "none";
+			if (show && MAX.game && MAX.game.mode === "play" && MAX.pause) MAX.pause();
+		}
+		addEventListener("resize", sync);
+		addEventListener("orientationchange", () => setTimeout(sync, 200));
+		sync();
+		function iconPng(n) {
+			const cv = document.createElement("canvas");
+			cv.width = cv.height = n;
+			const c = cv.getContext("2d"), k = n / 512;
+			c.scale(k, k);
+			const g = c.createLinearGradient(0, 0, 0, 512);
+			g.addColorStop(0, "#ff4f6d");
+			g.addColorStop(1, "#ff8a1f");
+			c.fillStyle = g;
+			c.fillRect(0, 0, 512, 512);
+			c.fillStyle = "rgba(255,255,255,.16)";
+			c.beginPath();
+			for (let i = 0; i < 16; i++) {
+				const a = i / 16 * Math.PI * 2;
+				c.moveTo(256, 300);
+				c.lineTo(256 + Math.cos(a) * 700, 300 + Math.sin(a) * 700);
+				c.lineTo(256 + Math.cos(a + Math.PI / 16) * 700, 300 + Math.sin(a + Math.PI / 16) * 700);
+			}
+			c.fill();
+			try {
+				c.save();
+				c.translate(256, 470);
+				c.scale(4.4, 4.4);
+				MAX.drawChef(c, 0, {
+					t: 0,
+					id: 0,
+					dir: "down",
+					walk: 0,
+					act: 0,
+					max: true
+				});
+				c.restore();
+			} catch (e) {}
+			K.txt(c, "MAX", 256, 112, 150, {
+				fill: "#ffd42e",
+				lw: 26
+			});
+			return cv.toDataURL("image/png");
+		}
+		function install() {
+			if (document.querySelector("link[rel=manifest]")) return;
+			try {
+				const i192 = iconPng(192), i512 = iconPng(512), i180 = iconPng(180), head = document.head, add = (rel, href, extra) => {
+					const l = document.createElement("link");
+					l.rel = rel;
+					l.href = href;
+					if (extra) Object.assign(l, extra);
+					head.appendChild(l);
+				};
+				add("apple-touch-icon", i180);
+				add("icon", i192, { type: "image/png" });
+				const base = location.href.split(/[?#]/)[0];
+				const man = {
+					name: "MAX COOKING",
+					short_name: "MAX COOKING",
+					description: "A cooking game about waiting one more second.",
+					start_url: base,
+					scope: base.replace(/[^/]*$/, ""),
+					id: base,
+					display: "fullscreen",
+					display_override: ["fullscreen", "standalone"],
+					orientation: "landscape",
+					background_color: "#1a0a20",
+					theme_color: "#1a0a20",
+					icons: [
+						{
+							src: i192,
+							sizes: "192x192",
+							type: "image/png",
+							purpose: "any"
+						},
+						{
+							src: i512,
+							sizes: "512x512",
+							type: "image/png",
+							purpose: "any"
+						},
+						{
+							src: i512,
+							sizes: "512x512",
+							type: "image/png",
+							purpose: "maskable"
+						}
+					]
+				};
+				add("manifest", URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" })));
+			} catch (e) {}
+		}
+		const later = () => setTimeout(install, 1200);
+		if (document.readyState === "complete") later();
+		else addEventListener("load", later);
+		MAX.fullscreen = {
+			kind,
+			active,
+			standalone,
+			toggle,
+			hint,
+			hintFor: (k) => HINTS[k] && HINTS[k](),
+			upright
+		};
+	})();
 	// src/ui/guests.js
 	(function() {
 		"use strict";
@@ -114833,8 +115072,20 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 		};
 		let scale = 1;
+		/** The room the picture may use: the window minus the notch and the home bar (the #safe box, MAX-196). */
+		const safe = document.getElementById("safe"), room = () => {
+			const r = safe && safe.getBoundingClientRect();
+			return r && r.width > 0 && r.height > 0 ? {
+				w: r.width,
+				h: r.height
+			} : {
+				w: innerWidth,
+				h: innerHeight
+			};
+		};
+		MAX.view.room = room;
 		function resize() {
-			const s = Math.min(innerWidth / W, innerHeight / H) || 1, w = Math.round(W * s), h = Math.round(H * s), r = MAX.view.scale(s);
+			const a = room(), s = Math.min(a.w / W, a.h / H) || 1, w = Math.round(W * s), h = Math.round(H * s), r = MAX.view.scale(s);
 			cv.style.width = w + "px";
 			cv.style.height = h + "px";
 			cv.width = Math.round(W * r);
@@ -114851,6 +115102,10 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 			}
 		}
 		addEventListener("resize", resize);
+		addEventListener("orientationchange", () => setTimeout(resize, 150));
+		document.addEventListener("fullscreenchange", resize);
+		document.addEventListener("webkitfullscreenchange", resize);
+		if (window.visualViewport) visualViewport.addEventListener("resize", resize);
 		MAX.view.onChange = resize;
 		resize();
 		MAX.pause = () => {
@@ -115463,10 +115718,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		let last = performance.now(), acc = 0, raf = 0, stopped = false, z = 1;
 		g.leave = !!o.leave;
 		MAX.manual = true;
-		cv.style.cssText = "position:fixed;inset:0;margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer";
+		cv.style.cssText = "position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer";
 		document.body.appendChild(cv);
 		const size = () => {
-			const s = Math.min(innerWidth / 1600, innerHeight / 900) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1);
+			const a = MAX.view && MAX.view.room ? MAX.view.room() : {
+				w: innerWidth,
+				h: innerHeight
+			}, s = Math.min(a.w / 1600, a.h / 900) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1);
 			cv.style.width = W$1 * s + "px";
 			cv.style.height = 900 * s + "px";
 			cv.width = Math.round(W$1 * r);
@@ -115658,10 +115916,13 @@ void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a <
 		const MAX = window.MAX || {}, g = game.make(o), cv = document.createElement("canvas"), c = cv.getContext("2d", { alpha: false }), was = MAX.manual;
 		let last = performance.now(), acc = 0, raf = 0, stopped = false, z = 1, finished = false;
 		MAX.manual = true;
-		cv.style.cssText = "position:fixed;inset:0;margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer";
+		cv.style.cssText = "position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer";
 		document.body.appendChild(cv);
 		const size = () => {
-			const s = Math.min(innerWidth / 1600, innerHeight / 900) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1);
+			const a = MAX.view && MAX.view.room ? MAX.view.room() : {
+				w: innerWidth,
+				h: innerHeight
+			}, s = Math.min(a.w / 1600, a.h / 900) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1);
 			cv.style.width = W * s + "px";
 			cv.style.height = 900 * s + "px";
 			cv.width = Math.round(W * r);

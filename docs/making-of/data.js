@@ -7,7 +7,7 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "837",
+   "value": "844",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
@@ -45,7 +45,7 @@ window.MAKING_OF = {
     "small": "days on which the kitchen was open at all, even for twenty minutes"
    },
    {
-    "value": "11.7",
+    "value": "11.8",
     "label": "days waiting for the sweet sweet token refresh",
     "small": "every silence of 2 hours or more, added up. Some of it was the client asleep. We cannot tell which part"
    },
@@ -55,9 +55,9 @@ window.MAKING_OF = {
     "small": "from Friday 5:52 PM to Wednesday 7:02 PM. The kitchen stayed dark the whole time"
    },
    {
-    "value": "21",
+    "value": "22",
     "label": "times we ran dry and came back",
-    "small": "22 bursts of cooking, 21 naps in between, 21 glorious comebacks"
+    "small": "23 bursts of cooking, 22 naps in between, 22 glorious comebacks"
    },
    {
     "value": "59 min",
@@ -66,8 +66,8 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 3695,
-   "nap": 16786
+   "cook": 3751,
+   "nap": 16979
   },
   "log": [
    {
@@ -234,16 +234,24 @@ window.MAKING_OF = {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
     "mins": 1240,
-    "commits": 137,
+    "commits": 140,
     "last": "Docs: the client's taste as a seven-question test; workers answer it before review",
     "napAfter": 272
    },
    {
     "start": "2026-12-26 03:57",
     "startAt": 29970957,
-    "mins": 46,
-    "commits": 4,
-    "last": "Handoff: town interactions and Al's portrait merged locally, gates owed",
+    "mins": 102,
+    "commits": 7,
+    "last": "Release: ENTER is the one interact button, cases and trials removed, Al Dente's portrait (MAX-198, MAX-197, MAX-191, MAX-193, MAX-192)",
+    "napAfter": 193
+   },
+   {
+    "start": "2026-12-26 08:52",
+    "startAt": 29971252,
+    "mins": 0,
+    "commits": 1,
+    "last": "Merge mobile full screen (MAX-196)",
     "napAfter": null
    }
   ]
