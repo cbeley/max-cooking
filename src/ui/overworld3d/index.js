@@ -136,9 +136,9 @@ function street(S, t, dt, fp) {
   }
   // the shops' signs over their doors, the fountain's spray, the pigeons and the stickers
   for (const q of HD.BUILDINGS) { if (!q.shop || !seen(q.x, q.y, q.w)) continue; const nn = H.normal(q.ry), k = hot('shop-' + q.id) ? 1.05 : 1; cut(cutTex('shop/' + q.shop, 240, 70, HD.signArt(q.shop, q.col)), q.x + nn.x * 4, q.y + nn.y * 4, 124 * k, 36 * k, { ry: q.ry, lift: 90, rz: Paper.wobble('shop-' + q.id) }); }
-  if (seen(0, 0, 120)) { const sp = reduced() ? 1 : 1 + Math.sin(t * 7) * 0.06; cut(cutTex('spray', 120, 100, spray), 0, 0, 80 * sp, 60 / sp, { lift: 104 }); }
-  for (const b of birds) { if (b.gone) continue; const k = b.p.coo ? 0.36 : 0.27; if (seen(b.x, b.y)) cut(cutTex('pigeon' + (b.p.coo ? 'coo' : ''), 120, 100, HD.pigeonArt(b.p.coo)), b.x, b.y, 120 * k * b.face, 100 * k, { lift: b.lift, rz: b.fly ? Math.sin(t * 30) * 0.2 : b.peck }); }
-  const found = stickers(); for (const q of H.STICKERS) if (!found[q.id] && seen(q.x, q.y)) cut(cutTex('stk/' + q.id, 64, 64, HD.stickerArt(['#ff7fb0', '#3fc6c0', '#ffd23f'][H.STICKERS.indexOf(q)], ['?', '!', '*'][H.STICKERS.indexOf(q)])), q.x, q.y, 22, 22, { board: true, lift: 2 + (reduced() ? 0 : Math.abs(Math.sin(t * 2.4)) * 3) });
+  if (seen(0, 0, 120)) { const sp = reduced() ? 1 : 1 + Math.sin(t * 7) * 0.06; cut(cutTex('spray', 120, 100, spray), 0, 0, 60 * sp, 46 / sp, { lift: 80 }); }
+  for (const b of birds) { if (b.gone) continue; const k = (H.SIZE.pigeon * H.METRE) / (b.p.coo ? 52 : 56); /* the bird fills about 55 of its 100 px (MAX-185) */ if (seen(b.x, b.y)) cut(cutTex('pigeon' + (b.p.coo ? 'coo' : ''), 120, 100, HD.pigeonArt(b.p.coo)), b.x, b.y, 120 * k * b.face, 100 * k, { lift: b.lift, rz: b.fly ? Math.sin(t * 30) * 0.2 : b.peck }); }
+  const found = stickers(); for (const q of H.STICKERS) if (!found[q.id] && seen(q.x, q.y)) cut(cutTex('stk/' + q.id, 64, 64, HD.stickerArt(['#ff7fb0', '#3fc6c0', '#ffd23f'][H.STICKERS.indexOf(q)], ['?', '!', '*'][H.STICKERS.indexOf(q)])), q.x, q.y, H.SIZE.sticker * H.METRE, H.SIZE.sticker * H.METRE, { board: true, lift: 2 + (reduced() ? 0 : Math.abs(Math.sin(t * 2.4)) * 3) });
   cars(t, S);
   // everybody: shadows first, then the cutouts, far ones first (in first person you are the camera, so Max is not drawn; in CHASE he is)
   const all = Paper.crowd(S).filter((p) => p.hx != null && seen(p.hx, p.hy)).map((p) => ({ p, x: p.hx, y: p.hy })); if (chase) all.push({ me: true, x: me.x, y: me.y }); if (S.two()) all.push({ buddy: true, x: PT.bud.x, y: PT.bud.y });
@@ -147,11 +147,12 @@ function street(S, t, dt, fp) {
   const rx = -f.y, ry = f.x; // the camera's right, on the ground
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
-    if (o.buddy) { cut(chefTex(R.buddy, chefId(1), 'down', me.moving ? me.walk : 0, t), o.x, o.y, 128 * SC, 128 * SC * (R.buddy.k || 1), { sx: 0.85, board: true }); continue; }
+    if (o.buddy) { cut(chefTex(R.buddy, chefId(1), 'down', me.moving ? me.walk : 0, t), o.x, o.y, H.standeeH('chef'), H.standeeH('chef') * (R.buddy.k || 1), { board: true }); continue; }
     if (o.p.poke != null) { drawPoke(o.p, t, fp && hot('p_' + o.p.id)); continue; }
     const p = o.p, walking = p.stroller && !(p.stop > 0), bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.hx)) * (walking ? 8 : 3) * SC, talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
     const hd = p.heading, flip = p.stroller && hd != null ? (Math.sin(hd) * rx - Math.cos(hd) * ry < 0 ? -1 : 1) : 1, sp = spinOf(p, t, flip), k = fp && hot('p_' + p.id) ? 1.06 : 1;
-    soft(personTex(p), p.hx, p.hy, (p.stroller ? 150 : 170) * k * SC, (p.stroller ? 156 : 177) * k * SC, { lift: bob, sx: flip * sp * (1 + talk), board: true });
+    const ht = H.standeeH(Paper.kindOf(p)); // full adult height, the art's own aspect (MAX-185)
+    soft(personTex(p), p.hx, p.hy, ht * H.STANDEE.aspect * k, ht * k, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
   flush(); // the standees close to your eyes, faded (MAX-167)
   Xmas.street(t, eye[0] + R.view.f[0] * 450, eye[2] + R.view.f[2] * 450, PT.lite); // MAX CHRISTMAS: lights across Main Street, snow (nothing out of season)
@@ -194,13 +195,14 @@ function pokeables(t) {
 // crossings for the tidy): a car that would hit somebody hops right over them, as paper cars do. A hot-dog van, a taxi that is not sure,
 // a tiny car with a duck, and a bicycle.
 const CAR = { speed: 380, gap: 5 };
-const tyre = (g, x) => { g.beginPath(); g.arc(x, 76, 14, 0, TAU); g.fillStyle = OUT; g.fill(); g.beginPath(); g.arc(x, 76, 6, 0, TAU); g.fillStyle = '#d8d0e0'; g.fill(); };
-const body = (g, col) => { g.lineJoin = 'round'; g.beginPath(); g.roundRect(10, 40, 160, 38, 14); g.fillStyle = col; g.fill(); g.lineWidth = 5; g.strokeStyle = OUT; g.stroke(); };
-const glass = (g, x, w) => { g.beginPath(); g.roundRect(x, 16, w, 28, 8); g.fillStyle = '#bdf0ff'; g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); };
+// MAX-185: drawn at a real car's proportions (4.5 m long, 1.65 m tall: hood.js SIZE.car) on a 180 x 66 canvas, so nothing is squashed.
+const tyre = (g, x) => { g.beginPath(); g.arc(x, 53, 12, 0, TAU); g.fillStyle = OUT; g.fill(); g.beginPath(); g.arc(x, 53, 5, 0, TAU); g.fillStyle = '#d8d0e0'; g.fill(); };
+const body = (g, col) => { g.lineJoin = 'round'; g.beginPath(); g.roundRect(8, 28, 164, 26, 12); g.fillStyle = col; g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); };
+const glass = (g, x, w) => { g.beginPath(); g.roundRect(x, 10, w, 22, 7); g.fillStyle = '#bdf0ff'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = OUT; g.stroke(); };
 const CARS = [
-  (g) => { glass(g, 112, 50); body(g, '#ff8a1f'); g.beginPath(); g.roundRect(20, 10, 84, 24, 12); g.fillStyle = '#e8a05a'; g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); g.beginPath(); g.roundRect(26, 16, 72, 10, 5); g.fillStyle = C.red; g.fill(); g.stroke(); g.fillStyle = C.yellow; for (let x = 32; x < 94; x += 12) g.fillRect(x, 19, 6, 3); tyre(g, 44); tyre(g, 140); },
-  (g) => { glass(g, 40, 100); body(g, C.yellow); g.beginPath(); g.roundRect(70, 0, 40, 16, 5); g.fillStyle = '#fff6e0'; g.fill(); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke(); txt(g, 'TAXI?', 90, 9, 11, { fill: OUT, lw: 0 }); g.fillStyle = OUT; for (let x = 18; x < 166; x += 16) g.fillRect(x, 58, 8, 6); tyre(g, 44); tyre(g, 140); },
-  (g) => { glass(g, 56, 64); body(g, '#3fc6c0'); g.fillStyle = C.yellow; g.beginPath(); g.arc(88, 6, 9, 0, TAU); g.fill(); g.beginPath(); g.ellipse(96, 14, 13, 8, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke(); g.fillStyle = '#ff8a1f'; g.fillRect(76, 4, 6, 4); tyre(g, 44); tyre(g, 140); },
+  (g) => { glass(g, 112, 50); body(g, '#ff8a1f'); g.beginPath(); g.roundRect(20, 6, 84, 20, 10); g.fillStyle = '#e8a05a'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = OUT; g.stroke(); g.beginPath(); g.roundRect(26, 11, 72, 9, 4); g.fillStyle = C.red; g.fill(); g.stroke(); g.fillStyle = C.yellow; for (let x = 32; x < 94; x += 12) g.fillRect(x, 14, 6, 3); tyre(g, 44); tyre(g, 140); }, // the hot-dog van
+  (g) => { glass(g, 40, 100); body(g, C.yellow); g.beginPath(); g.roundRect(70, 0, 40, 12, 4); g.fillStyle = '#fff6e0'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = OUT; g.stroke(); txt(g, 'TAXI?', 90, 6.5, 9, { fill: OUT, lw: 0 }); g.fillStyle = OUT; for (let x = 16; x < 166; x += 16) g.fillRect(x, 38, 8, 5); tyre(g, 44); tyre(g, 140); }, // the unsure taxi
+  (g) => { glass(g, 56, 64); body(g, '#3fc6c0'); g.fillStyle = C.yellow; g.beginPath(); g.arc(84, 5, 6, 0, TAU); g.fill(); g.beginPath(); g.ellipse(92, 10, 10, 6, 0, 0, TAU); g.fill(); g.lineWidth = 2.5; g.strokeStyle = OUT; g.stroke(); g.fillStyle = '#ff8a1f'; g.fillRect(74, 3, 5, 3); tyre(g, 44); tyre(g, 140); }, // the duck car
 ];
 CARS.push((g) => { g.lineWidth = 5; g.strokeStyle = OUT; for (const x of [44, 136]) { g.beginPath(); g.arc(x, 64, 24, 0, TAU); g.stroke(); } g.strokeStyle = '#e8343a'; g.beginPath(); g.moveTo(44, 64); g.lineTo(84, 30); g.lineTo(136, 64); g.moveTo(84, 30); g.lineTo(122, 30); g.moveTo(70, 18); g.lineTo(84, 64); g.stroke(); g.strokeStyle = OUT; g.beginPath(); g.moveTo(116, 18); g.lineTo(130, 18); g.stroke(); g.beginPath(); g.roundRect(60, 12, 26, 8, 4); g.fillStyle = OUT; g.fill(); }); // the bicycle
 function cars(t, S) {
@@ -209,7 +211,8 @@ function cars(t, S) {
     const len = Math.hypot(l.x1 - l.x0, l.y1 - l.y0), per = len / CAR.speed + CAR.gap, tt = t + i * 4.7, u = tt % per, k = (u * CAR.speed) / len; if (k > 1) return;
     const dx = l.x1 - l.x0, dy = l.y1 - l.y0, x = l.x0 + dx * k, y = l.y0 + dy * k, c = (Math.floor(tt / per) + i) % CARS.length, bike = c === 3;
     const hop = H.hop(x, y, dx, dy, who), bob = reduced() ? 0 : Math.abs(Math.sin(t * 9 + i)) * 2.5, flip = dx * rx + dy * ry < 0 ? -1 : 1; // nose first, whichever way you look at it
-    shadow(x, y, (bike ? 90 : 150) * (1 - Math.min(0.6, hop / 300))); cut(cutTex('car' + c, 180, 92, CARS[c]), x, y, bike ? 110 : 150, bike ? 56 : 77, { sx: -flip, board: true, lift: bob + hop, rz: hop > 4 ? -flip * 0.12 : 0 });
+    const Z = bike ? H.SIZE.bike : H.SIZE.car, ch = Z.h * H.METRE, cw = bike ? (ch * 180) / 92 : Z.len * H.METRE; // a real car's size; the bike keeps its art's aspect
+    shadow(x, y, cw * 0.85 * (1 - Math.min(0.6, hop / 300))); cut(cutTex('car' + c + (bike ? '' : 'r'), 180, bike ? 92 : 66, CARS[c]), x, y, cw, ch, { sx: -flip, board: true, lift: bob + hop, rz: hop > 4 ? -flip * 0.12 : 0 });
   });
 }
 /** A district's silly thing, and what it does when poked (k: seconds since). */
@@ -239,7 +242,7 @@ const chefId = (i) => (MAX.chefPick ? MAX.chefPick.ids()[i] : i);
 function drawMe(S, t, dt) {
   const me = Paper.PT.tw, s = R.me, hop = S.hop, k = hop ? clamp(hop.t / 0.3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 * SC : 0, sq = hop ? 1 - k * 0.6 : 1;
   const tx = chefTex(s, chefId(0), 'up', me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t);
-  cut(tx, me.x, me.y, 128 * SC, 128 * SC * (s.k || 1), { board: true, lift: jump, sx: sq });
+  cut(tx, me.x, me.y, H.standeeH('chef'), H.standeeH('chef') * (s.k || 1), { board: true, lift: jump, sx: sq });
 }
 
 // ================= THE RENDERER =================
@@ -311,6 +314,6 @@ if (MAX.overworld && !off() && !MAX.headless) {
   // after every file has hung its drawing on the map (story.js: the goal, friends.js: the counter): full strength again, and the fork on top
   setTimeout(() => { const base = K.SCREENS.map; K.SCREENS.map = (c) => { base(c); c.globalAlpha = 1; if (R && Paper.PT.active && !K.wiping()) Paper.drawCursor(c, ui.t); }; }, 0);
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
-  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: { z0: H.MAIN.y0, z1: H.MAIN.y1 }, hood: H, get pigeons() { return birds.filter((b) => b.fly || b.gone).length; }, get chase() { return Paper.PT.chase; }, get stickers() { return Object.keys(stickers()).length; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; },
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, set pose(v) { Paper.PT.pose = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: { z0: H.MAIN.y0, z1: H.MAIN.y1 }, hood: H, get pigeons() { return birds.filter((b) => b.fly || b.gone).length; }, get chase() { return Paper.PT.chase; }, get stickers() { return Object.keys(stickers()).length; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; },
     targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : Paper.PT.tw; } };
 }
