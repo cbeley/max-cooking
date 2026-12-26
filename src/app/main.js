@@ -76,8 +76,8 @@ import '../render/doze.js'; // a chef naps with a full MAX meter (MAX-124)
 import '../content/upgrades.js';
 import '../sim/bonds.js'; // after upgrades.js: registers the friends' perks
 import '../ui/ui.js';
-import '../ui/overworld/index.js'; // the map is FIVE STOVE STREET (MAX-126); before story.js, which draws the goal on top of it
-import '../ui/overworld3d/index.js'; // THE BIG TOWN: the street in 3D when WebGL is there (MAX-142)
+import '../ui/overworld3d/street.js'; // the map is FIVE STOVE STREET (MAX-126), drawn as PAPER TOWN; before story.js, which draws the goal on top of it
+import '../ui/overworld3d/index.js'; // PAPER TOWN: the street in 3D (MAX-142); no WebGL, no town (MAX-189)
 import '../ui/splash.js';
 import '../ui/chefs.js'; // PICK YOUR CHEF (MAX-085)
 import '../ui/choice.js'; // the tickets of a story choice (MAX-123)

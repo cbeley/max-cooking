@@ -1,6 +1,6 @@
 // PAPER TOWN (MAX-153): the loud bits over the 3D picture. Screen-filling transition text when you change area or start a shift, and
 // Encora heckling from a pop-up cut-in with speed lines. Nothing here blocks a key: both play over the game and get out of the way.
-import { bust } from '../overworld/street.js';
+import { bust } from './hud.js';
 import { halftone } from './roomart.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, clamp, backOut, reduced } = K;

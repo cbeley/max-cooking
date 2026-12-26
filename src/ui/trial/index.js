@@ -10,7 +10,7 @@
 import { TRIALS, trialOf, start, fire, answer, grade, parts } from './trials.js';
 import { PROP, DRESS } from '../overworld3d/roomart.js';
 import { canvas, dieCut } from '../overworld3d/core.js';
-import { bust } from '../overworld/street.js';
+import { bust } from '../overworld3d/hud.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, SCREENS, BACK, KEYS_OF, txt, at, rr, panel, hit, button, clamp, backOut, reduced } = K;
 const sfx = (s) => K.sfx && K.sfx(s);

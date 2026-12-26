@@ -1,7 +1,9 @@
 // Real-input end-to-end test: plays MAX COOKING with ONLY real keyboard, mouse and (stubbed) gamepad events.
 // Reading MAX.game / MAX.ui state is allowed for assertions and to "see the screen" like a human; nothing mutates state directly.
 // The hand-play driver follows the same on-screen arrow a player sees (MAX.nextStep) and presses real keys.
-// usage: node tools/e2e.mjs [--shot dir] [--only name,name] [--query xmas=1] ; prints PASS/FAIL per step, exit 1 on any failure or console error.
+// usage: node tools/e2e.mjs [--shot dir] [--only name,name] [--query xmas=1] [--engine webkit|chromium] ; prints PASS/FAIL per step, exit 1 on any
+// failure or console error. The town is PAPER TOWN, which needs WebGL (MAX-189): the default engine is WebKit, the one with WebGL in our
+// containers; --engine chromium where Chromium has a GPU (a desktop).
 import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
@@ -9,7 +11,9 @@ import { pathToFileURL, fileURLToPath } from 'url';
 import { ensureBuilt } from './build.mjs';
 import { playMini, playShowdown, playConcert } from './minis-player.mjs';
 const req = createRequire((process.env.PW_DIR || (process.env.HOME + '/.cache/max-cooking/pw')) + '/x.js');
-const { chromium } = req('playwright-core');
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
+process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
+const pw = req('playwright-core');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const shotDir = arg('shot', null); if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
@@ -19,7 +23,8 @@ const URL_ = pathToFileURL(await ensureBuilt()).href + '?splash=0' + (arg('query
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = []; let consoleErrors = 0;
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] });
+const ENGINE = arg('engine', 'webkit');
+const browser = ENGINE === 'chromium' ? await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'] }) : await pw[ENGINE].launch();
 
 async function newSession({ pad = false, ctx = null, w = 1600, h = 900 } = {}) {
   const context = ctx || (await browser.newContext({ viewport: { width: w, height: h } }));

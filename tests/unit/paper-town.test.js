@@ -2,7 +2,7 @@
 // needs WebGL and is checked in WebKit by tools/town3d.mjs.
 import { describe, expect, test } from 'vitest';
 import * as Rm from '../../src/ui/overworld3d/rooms.js';
-import * as Wk from '../../src/ui/overworld/walk.js';
+import * as Wk from '../../src/ui/overworld3d/walk.js';
 
 const DT = 1 / 60;
 const walk = (me, dir, secs) => { let out = null; for (let t = 0; t < secs; t += DT) { const r = Rm.stepRoom(me, DT, dir); if (r.out) out = r; } return out; };

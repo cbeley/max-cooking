@@ -250,7 +250,7 @@ if (wanted('town') || wanted('case')) {
   const sleep = (ms) => pg.waitForTimeout(ms);
   const webp = async (png) => page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1280, 720); return c.toDataURL('image/webp', 0.86); }, png.toString('base64'));
   const shoot = async (name) => save(name + '.webp', await webp(await pg.screenshot()));
-  /** Stands at x, y on the street and looks at tx, ty (street units, src/ui/overworld/walk.js). */
+  /** Stands at x, y on the street and looks at tx, ty (street units, src/ui/overworld3d/walk.js). */
   const stand = (x, y, tx, ty) => pg.evaluate(([x, y, tx, ty]) => { const me = MAX.overworld.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(Math.atan2(tx - x, -(ty - y))); }, [x, y, tx, ty]);
   const targets = () => pg.evaluate(() => MAX.overworld.town.targets());
   async function click(x, y) { await pg.mouse.move(x, y, { steps: 3 }); await sleep(80); await pg.mouse.down(); await sleep(60); await pg.mouse.up(); await sleep(150); }

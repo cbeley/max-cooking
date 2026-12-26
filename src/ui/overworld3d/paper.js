@@ -4,13 +4,13 @@
 //   Street: arrows / WASD / stick turn and walk; walk into a kitchen's front door to go in. Mouse: click the ground to walk, anything else to poke it.
 //   E: poke what the crosshair is on. Q: the map (the next shift's room, or back to the street). 1-5: a kitchen's room. Esc in a room: out.
 // The street's rules stay in src/ui/overworld (the model); the rooms are this file's own (rooms.js: where things stand; roomart.js: pictures).
-import * as Wk from '../overworld/walk.js';
+import * as Wk from './walk.js';
 import * as Rm from './rooms.js';
 import * as H from './hood.js';
 import { ST, SC, tex, cutTex, cut, soft, flush, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
 import { DRESS, PROP, backWall, leftWall, rightWall, frontWall, floorArt, ceilArt, furnArt, ticketArt } from './roomart.js';
 import { banner, heckle, zoom, idle, touch } from './show.js';
-import { bubble, helpArrow } from '../overworld/art.js';
+import { bubble, helpArrow } from './flat.js';
 import * as Case from './cases.js';
 import { ALL_CLOSED } from './casebook.js';
 import * as Xmas from './xmas.js';
