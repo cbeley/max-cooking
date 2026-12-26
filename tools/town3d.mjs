@@ -41,7 +41,7 @@ async function waitFor(fn, a, ms = 8000, what = 'condition') {
 const must = (ok, msg) => { if (!ok) throw new Error(msg); };
 async function step(name, fn) {
   if (only && !only.includes(name.split(' ')[0])) return;
-  const t0 = Date.now(); try { await fn(); results.push([name, 'PASS']); console.log('PASS', name, ((Date.now() - t0) / 1000).toFixed(1) + 's'); } catch (e) { results.push([name, 'FAIL']); console.log('FAIL', name, '\n   ', e.message); await snap('FAIL-' + name.split(' ')[0]); }
+  const t0 = Date.now(); try { const said = await fn(); results.push([name, 'PASS']); console.log('PASS', name, ((Date.now() - t0) / 1000).toFixed(1) + 's' + (typeof said === 'string' ? ' (' + said + ')' : '')); } catch (e) { results.push([name, 'FAIL']); console.log('FAIL', name, '\n   ', e.message); await snap('FAIL-' + name.split(' ')[0]); }
 }
 /** Frame times over `ms` of real time, measured inside the page. */
 const frames = (ms) => pg.evaluate((ms) => new Promise((res) => { const g = []; let last = performance.now(); const t0 = last; const f = (now) => { g.push(now - last); last = now; if (now - t0 < ms) requestAnimationFrame(f); else { g.sort((a, b) => a - b); res({ n: g.length, avg: +(g.reduce((a, b) => a + b, 0) / g.length).toFixed(1), p50: +g[g.length >> 1].toFixed(1), p90: +g[Math.floor(g.length * 0.9)].toFixed(1) }); } }; requestAnimationFrame(f); }), ms);
@@ -75,52 +75,39 @@ await step('turn: arrows turn you, up walks forward', async () => { const a = aw
 await step('room: Q goes into the next shift\'s dining room; it unfolds', async () => { await press('KeyQ'); await sleep(250); await snap('03-assembling'); await waitFor(() => MAX.overworld.town.area === 'room0', null, 3000, 'room0'); await sleep(900); await snap('04-diner'); console.log('   frames in the diner:', JSON.stringify(await frames(3000))); });
 await step('look about the room', async () => { await hold('ArrowLeft', 500); await sleep(300); await snap('05-diner-left'); await hold('ArrowRight', 1000); await sleep(300); await snap('06-diner-right'); await hold('ArrowLeft', 500); });
 
-await step('poke: E pokes what the crosshair is on, a word pops and somebody talks', async () => {
+await step('poke: ENTER pokes what the crosshair is on, the prompt said POKE or TALK, a word pops, somebody talks, and no map (MAX-198)', async () => {
   await sleep(2300); // let Encora's hello pass
-  const aim = (await town()).aim; must(aim, 'nothing under the crosshair');
-  await press('KeyE'); await sleep(250); await snap('07-poke-e'); const said = await pg.evaluate(() => MAX.overworld.town.said); must(said, 'no line after poking ' + aim); await sleep(1200);
+  const aim = (await town()).aim, word = await pg.evaluate(() => MAX.overworld.town.enter); must(aim && /^(POKE|TALK)$/.test(word), 'aim ' + aim + ', ENTER says ' + word);
+  await press('Enter'); await sleep(250); await snap('07-poke-enter'); must((await pg.evaluate(() => MAX.ui.screen)) !== 'townmap', 'ENTER opened the town map');
+  const said = await pg.evaluate(() => MAX.overworld.town.said); must(said, 'no line after poking ' + aim); await sleep(1200);
+  await press('KeyE'); await sleep(250); must((await pg.evaluate(() => MAX.ui.screen)) !== 'townmap', 'E opened the town map'); await sleep(900); return word + ' ' + aim; // E: the same button
 });
 await step('poke: a mouse click on the jukebox pokes it', async () => {
   const tg = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox') || (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id.startsWith('cust'));
   must(tg && tg.w > 0, 'no jukebox or guest in view'); await click(tg.x, tg.y); await sleep(300); await snap('08-poke-mouse'); const said = await pg.evaluate(() => MAX.overworld.town.said); must(said, 'no line after clicking ' + tg.id); await sleep(800);
 });
-await step('case: MISSING SPICE opens, a clue, then the jukebox solves it', async () => {
-  for (let i = 0; i < 12 && !(await pg.evaluate(() => MAX.overworld.town.targets().some((q) => q.id === 'casefile' && q.w > 0 && q.x > 200 && q.x < 1400))); i++) await hold('ArrowRight', 120);
-  const file = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'casefile'); must(file, 'no case file');
-  await click(file.x, file.y); await sleep(200); await click(file.x, file.y); await sleep(500); must(await pg.evaluate(() => MAX.overworld.town.caseOn), 'the case did not open'); await snap('09-case-open'); await sleep(1500);
-  await hold('ArrowLeft', 900); await sleep(200);
-  let jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500);
-  for (let i = 0; i < 40 && !jb; i++) { await hold('ArrowLeft', 120); jb = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'jukebox' && q.w > 0 && q.x > 100 && q.x < 1500); }
-  must(jb, 'no jukebox in view'); const plant = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id.startsWith('cust') && q.w > 0 && q.x > 100 && q.x < 1500); if (plant) { await click(plant.x, plant.y); await sleep(700); await snap('10-case-clue'); }
-  await click(jb.x, jb.y); await sleep(350); await snap('11-case-closed'); must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate(() => (MAX.save.get('settings').paper || {}).spice > 0)), 'not solved'); await sleep(750); await snap('11b-culprit-line'); await sleep(1250);
-});
-await step('trial: after the case, court is in session; played with keys, a wrong card is a joke, back in the diner (MAX-173)', async () => {
-  await waitFor(() => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 10000, 'the TASTE TRIAL'); await sleep(1300); await snap('14a-trial-intro'); await press('Enter');
-  const st = () => pg.evaluate(() => MAX.trial.state()), T = await pg.evaluate(() => MAX.trial.TRIALS[0]);
-  await waitFor(() => MAX.trial.state().phase === 'beat', null, 8000, 'the first hot take'); await sleep(900); await snap('14b-trial-take');
-  let s = await st(); const ok0 = T.beats[0].claims.findIndex((q) => !q.lie); while (s.claim !== ok0) { await press('ArrowDown'); s = await st(); } await press('Enter'); await sleep(900); s = await st(); must(s.wrong === 1 && s.beat === 0, 'a wrong card did not count as a miss: ' + JSON.stringify(s)); await snap('14c-trial-miss');
-  for (let b = 0; b < T.beats.length; b++) {
-    await waitFor((b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
-    const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie), card = T.cards.findIndex((c) => c.id === beat.claims[ci].lie);
-    s = await st(); for (let k = 0; k < 8 && s.card !== card; k++) { await press('ArrowRight'); s = await st(); }
-    s = await st(); for (let k = 0; k < 8 && s.claim !== ci; k++) { await press('ArrowDown'); s = await st(); }
-    await press('Enter'); await sleep(700); if (b === 0) await snap('14d-trial-callout');
-  }
-  await waitFor(() => MAX.trial.state().phase === 'stamp', null, 15000, 'the stamp'); await sleep(1200); await snap('14e-trial-stamp');
-  await press('Enter'); await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900);
-  const t = await town(); must(t.area === 'room0', 'back in the diner after the trial: ' + t.area); await snap('14f-trial-back-in-room');
+await step('ticket: ENTER on the next shift\'s ticket says COOK and cooks it; back in the room after (MAX-198)', async () => {
+  const id = await pg.evaluate(() => 'ticket' + MAX.overworld.model.next().s); for (let i = 0; i < 12; i++) { await pg.evaluate((id) => MAX.overworld.town.lookAt(id), id); await sleep(300); if ((await town()).aim === id) break; await hold('ArrowUp', 250); } // walk up to the pass until nobody stands in front of it
+  const aim = (await town()).aim, w = await pg.evaluate(() => MAX.overworld.town.enter); must(aim === id && /^COOK (\d-\d|BOSS \d)$/.test(w), 'aim ' + aim + ', ENTER says ' + w); await snap('09-ticket');
+  await armGo(); await press('Enter'); await waitFor(() => window.__go != null, null, 15000, 'the shift from the ticket'); const g = await goMs();
+  await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); goOk(g, 1300, 'ticket'); return 'ENTER ' + w;
 });
 await step('room M then ENTER: the town map opens with the next shift picked; ENTER starts it within about a second (MAX-181)', async () => {
   await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the town map'); must((await pg.evaluate(() => MAX.townmap.sel)) === (await pg.evaluate(() => MAX.overworld.walk.STOPS.indexOf(MAX.overworld.model.next()))), 'the next shift is not picked'); await snap('12a-map');
   await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
   await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); await snap('13-back-in-room'); goOk(g, 1300, 'room');
 });
-await step('street: out (Esc); ENTER off a plate opens the map and nobody runs; M closes it where you stood; M then ENTER cooks (MAX-181)', async () => {
+await step('street: out (Esc); ENTER never opens the map, whatever it is on (MAX-198); M opens it and closes it where you stood; M then ENTER cooks', async () => {
   await press('Escape'); await sleep(900); must((await town()).area === 'street', 'not on the street'); await snap('14-out'); await sleep(700);
-  const at0 = (await town()).me.join(); await press('Enter'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map from ENTER'); must((await town()).me.join() === at0, 'ENTER ran somewhere');
+  const word = () => pg.evaluate(() => MAX.overworld.town.enter); // turn until ENTER only pokes, talks or does nothing (a shift's sign would run you there and cook)
+  for (let i = 0; i < 40 && !/^(POKE|null)$/.test(String(await word())); i++) { await hold('ArrowRight', 90); await sleep(80); }
+  const w0 = await word(); must(/^(POKE|null)$/.test(String(w0)), 'ENTER says ' + w0); const at0 = (await town()).me.join();
+  for (let k = 0; k < 3; k++) { await press('Enter'); await sleep(350); must((await pg.evaluate(() => MAX.ui.screen)) === 'map', 'ENTER opened ' + (await pg.evaluate(() => MAX.ui.screen))); }
+  must((await town()).me.join() === at0, 'ENTER ran somewhere'); await snap('14b-enter-no-map');
+  await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map from M');
   await press('KeyM'); await waitFor(() => MAX.ui.screen === 'map', null, 3000, 'back from the map'); await sleep(400); { const s = await town(); must(s.area === 'street' && s.me.join() === at0, 'not where you stood: ' + JSON.stringify(s)); }
   await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map'); await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
-  await backToMap(); goOk(g, 1500, 'street'); // back on the map first, so a slow ENTER never leaves the next step inside a shift
+  await backToMap(); goOk(g, 1500, 'street'); return 'ENTER on the street said ' + w0; // back on the map first, so a slow ENTER never leaves the next step inside a shift
 });
 await step('walk into the diner door from the square', async () => {
   await pg.evaluate(() => { const me = MAX.overworld.town.me, d = MAX.overworld.town.hood.before(0, 90); me.x = d.x; me.y = d.y; me.auto = null; MAX.overworld.town.face(0); }); await sleep(200);
@@ -135,32 +122,6 @@ await step('rooms: every kitchen dressed its own way', async () => {
 });
 /** Turn (right) until the target `id` is on screen; returns it, or null. */
 async function find(id, tries = 40) { for (let i = 0; i < tries; i++) { const tg = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => (typeof id === 'string' ? q.id === id : id.test(q.id)) && q.w > 0 && q.x > 160 && q.x < 1440 && q.y > 200 && q.y < 760); if (tg) return tg; await hold('ArrowRight', 110); await sleep(60); } return null; }
-await step('cases: every other room has its own MISSING case; a clue, then its culprit closes it, then its own TASTE TRIAL (MAX-155, MAX-173)', async () => {
-  const culprits = ['jukebox', 'umbrella', 'guitar', 'nonna', 'helmet'];
-  for (let w = 2; w <= 5; w++) {
-    await press('Digit' + w); await sleep(1100); must((await town()).area === 'room' + (w - 1), 'room ' + w); await sleep(1500);
-    const file = await find('casefile'); must(file, 'no case file in room ' + w); await click(file.x, file.y); await sleep(200); await click(file.x, file.y); await sleep(400);
-    must(await pg.evaluate(() => MAX.overworld.town.caseOn), 'the case did not open in room ' + w); if (w === 3) await snap('30-case-tacos-open');
-    const cust = await find(/^cust-/); if (cust) { await click(cust.x, cust.y); await sleep(500); if (w === 2) await snap('31-case-noodle-clue'); }
-    const cul = await find(culprits[w - 1]); must(cul, 'no ' + culprits[w - 1] + ' in view'); await click(cul.x, cul.y); await sleep(380); await snap('32-case-closed-room' + w);
-    must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate((w) => ((MAX.save.get('settings').paper || {}).cases || {})[w] > 0, w - 1)), 'room ' + w + ' not solved');
-    // every room has its own TASTE TRIAL now: the noodle bar's is played through by keys, the rest are skipped with ESC
-    await waitFor(() => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 12000, 'the TASTE TRIAL in room ' + w);
-    const T = await pg.evaluate((w) => MAX.trial.TRIALS[w], w - 1); must((await pg.evaluate(() => MAX.trial.state().w)) === w - 1, 'room ' + w + ' opened another room\'s trial');
-    if (w === 2) {
-      await press('Enter'); const st = () => pg.evaluate(() => MAX.trial.state()); let s;
-      for (let b = 0; b < T.beats.length; b++) {
-        await waitFor((b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
-        const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie), card = T.cards.findIndex((c) => c.id === beat.claims[ci].lie);
-        s = await st(); for (let k = 0; k < 8 && s.card !== card; k++) { await press('ArrowRight'); s = await st(); }
-        s = await st(); for (let k = 0; k < 8 && s.claim !== ci; k++) { await press('ArrowDown'); s = await st(); }
-        if (b === 1) await snap('32b-trial-noodle-take'); await press('Enter'); await sleep(700);
-      }
-      await waitFor(() => MAX.trial.state().phase === 'stamp', null, 15000, 'the noodle stamp'); await sleep(1200); await snap('32c-trial-noodle-stamp'); await press('Enter');
-    } else await press('Escape');
-    await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900); { const a = (await town()).area; must(a === 'room' + (w - 1), 'back in room ' + w + ' after its trial: ' + a); }
-  }
-});
 await step('friend: poking a friend in a room zooms in with speed lines, and she talks (MAX-155)', async () => {
   for (let w = 1; w <= 5; w++) {
     await press('Digit' + w); await sleep(1300); const f = await find(/^(rf-|p_seat-)/, 30); if (!f) continue;
@@ -213,9 +174,10 @@ await step('people are full height: the art each standee is sized from still fil
 });
 await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.overworld.town.chase)), 'chase: the square, the camera behind Max'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
 
-await step('no 2D street (MAX-189): an old save that chose 2D gets PAPER TOWN back, and minutes of slow frames make the picture smaller, never flat', async () => {
-  await pg.evaluate(() => { MAX.save.get('settings').town = '2d'; MAX.save.commit(); }); await toMap();
+await step('no 2D street (MAX-189), no cases (MAX-197): an old save that chose 2D gets PAPER TOWN back and loses its case times, keeps its stickers; minutes of slow frames make the picture smaller, never flat', async () => {
+  await pg.evaluate(() => { const st = MAX.save.get('settings'); st.town = '2d'; st.paper = Object.assign(st.paper || {}, { cases: { 0: 12.5, 1: 30 }, spice: 2, stickers: Object.assign((st.paper || {}).stickers || {}, { old: 1 }) }); MAX.save.commit(); }); await toMap();
   must(await pg.evaluate(() => MAX.overworld.three && MAX.save.get('settings').town === undefined), 'the 2D choice was not dropped: ' + JSON.stringify(await pg.evaluate(() => MAX.save.get('settings').town)));
+  { const pp = await pg.evaluate(() => JSON.parse(localStorage.getItem('max-cooking-save')).settings.paper); must(pp && !('cases' in pp) && !('spice' in pp) && pp.stickers && pp.stickers.old === 1, 'the case times were not dropped, or the stickers went too: ' + JSON.stringify(pp)); }
   await pg.evaluate(() => { window.__busy = true; const busy = () => { if (!window.__busy) return; const t = performance.now(); while (performance.now() - t < 70); requestAnimationFrame(busy); }; requestAnimationFrame(busy); });
   await sleep(15000); const s = await town(); await snap('40-slow'); await pg.evaluate(() => { window.__busy = false; });
   must(s.area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.save.get('settings').town === undefined)), 'slow frames folded the town: ' + JSON.stringify(s));

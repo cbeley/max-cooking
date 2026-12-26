@@ -48,10 +48,10 @@ const state = (pg) => pg.evaluate(() => ({ card: [MAX.ui.cardGo, MAX.ui.cardT], 
 async function waitFor(pg, fn, arg_, ms = 8000, what = 'condition') {
   try { await pg.waitForFunction(fn, arg_, { timeout: ms, polling: 50 }); } catch (e) { throw new Error('timeout waiting for ' + what + ' | state=' + JSON.stringify(await state(pg))); }
 }
-/** A friend with a question waits in the town; on the way to the next shift (ENTER, then ENTER on the town map) she is heard out first (MAX-168, MAX-181). */
+/** A friend with a question waits in the town; on the way to the next shift (M, then ENTER on the town map) she is heard out first (MAX-168, MAX-181). */
 async function walkInto(pg, id) {
   await waitFor(pg, (id) => MAX.ui.screen === 'map' && MAX.overworld.three && !MAX.ui.kit.wiping() && MAX.overworld.crowd.some((q) => q.id === id), id, 15000, id + ' in the town'); await pg.waitForTimeout(500);
-  await press(pg, 'Enter'); await waitFor(pg, () => MAX.ui.screen === 'townmap' && !MAX.ui.kit.wiping(), null, 4000, 'the town map'); await pg.waitForTimeout(300); await press(pg, 'Enter');
+  await press(pg, 'KeyM'); await waitFor(pg, () => MAX.ui.screen === 'townmap' && !MAX.ui.kit.wiping(), null, 4000, 'the town map'); await pg.waitForTimeout(300); await press(pg, 'Enter');
 }
 const inStreet = (pg, id) => pg.evaluate((id) => MAX.overworld.crowd.some((q) => q.id === id), id);
 /** PAPER TOWN is the map screen (MAX-189): wait until it draws. */
@@ -61,10 +61,11 @@ async function clickStop(pg, w, s) {
   await inTown(pg); await pg.waitForTimeout(400); await click(pg, 104, 106); await waitFor(pg, () => MAX.ui.screen === 'townmap' && !MAX.ui.kit.wiping(), null, 4000, 'the town map from its button'); await pg.waitForTimeout(300);
   const [x, y] = await pg.evaluate(([w, s]) => { const p = MAX.overworld.walk.stopAt(w, s); return [p.x, p.y]; }, [w, s]); await click(pg, x, y);
 }
-/** The next shift by keys (or the pad's A, as tap): ENTER on the street opens the town map with it picked, ENTER cooks it (MAX-181). */
-async function enterNext(pg, tap = () => press(pg, 'Enter')) {
-  await inTown(pg); await pg.waitForTimeout(400); await tap(); await waitFor(pg, () => MAX.ui.screen === 'townmap' || !MAX.ui.screen || MAX.vn.active, null, 4000, 'the town map from ENTER');
-  if (await pg.evaluate(() => MAX.ui.screen === 'townmap')) { await pg.waitForTimeout(300); await tap(); }
+/** The next shift by keys (or the pad, as map and tap: Select, then A): M opens the town map with it picked, ENTER cooks it (MAX-181).
+ *  ENTER alone is the town's interact button and never opens the map (MAX-198). */
+async function enterNext(pg, tap = () => press(pg, 'Enter'), map = () => press(pg, 'KeyM')) {
+  await inTown(pg); await pg.waitForTimeout(400); await map(); await waitFor(pg, () => MAX.ui.screen === 'townmap' && !MAX.ui.kit.wiping(), null, 4000, 'the town map from M');
+  await pg.waitForTimeout(300); await tap();
 }
 async function click(pg, lx, ly) { // logical 1600x900 coords -> real mouse events
   const r = await pg.evaluate(() => { const b = document.getElementById('game').getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; });
@@ -399,7 +400,7 @@ await step('gamepad: A navigates menus to a shift, stick and D-pad move the chef
   await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await p.waitForTimeout(300);
   await tap(0); await waitFor(p, () => MAX.ui.screen === 'players', null, 3000, 'players via pad A'); await p.waitForTimeout(700);
   await tap(0); await throughChefs(p, () => tap(0)); await waitFor(p, () => MAX.ui.screen === 'map', null, 3000, 'map via pad A'); await p.waitForTimeout(900);
-  await enterNext(p, () => tap(0)); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift via pad A'); await waitGo(p);
+  await enterNext(p, () => tap(0), () => tap(8)); await waitFor(p, () => !MAX.ui.screen && MAX.game.mode === 'play', null, 5000, 'shift via pad Select then A'); await waitGo(p);
   const y0 = await p.evaluate(() => MAX.game.chefs[0].y); await p.evaluate(() => (window.__pad.axes = [0, -1, 0, 0])); await p.waitForTimeout(500); await p.evaluate(() => (window.__pad.axes = [0, 0, 0, 0]));
   const y1 = await p.evaluate(() => MAX.game.chefs[0].y); must(y1 < y0 - 20, 'stick up did not move chef ' + y0 + '->' + y1);
   const x0 = await p.evaluate(() => MAX.game.chefs[0].x); await p.evaluate(() => window.__pad.pressed.add(15)); await p.waitForTimeout(400); await p.evaluate(() => window.__pad.pressed.delete(15));
@@ -692,33 +693,6 @@ await step('friends: cook 1-1 by hand until a heart fills, LISTEN with Enter, re
   return who + ' heart 1, ' + lines + ' lines, ' + tries + ' shift(s)';
 });
 
-await step('trial: the TASTE TRIAL plays by mouse, pad and keys, a wrong card is a joke and a hint, ESC skips, under 2 minutes (MAX-173)', async () => {
-  // PAPER TOWN opens it after the diner's case (tools/town3d.mjs plays that); here it is opened directly, to play the trial itself
-  const p = await newSession({ pad: true }); await p.evaluate(() => MAX.ui.go('map')); await inTown(p); await p.waitForTimeout(1200);
-  const st = () => p.evaluate(() => MAX.trial.state()), T = await p.evaluate(() => MAX.trial.TRIALS[0]), t0 = Date.now();
-  const want = (b) => { const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie); return { ci, card: T.cards.findIndex((c) => c.id === beat.claims[ci].lie) }; };
-  const cardX = (i) => 700 - ((T.cards.length - 1) * 250) / 2 + i * 250, beatOn = (b) => waitFor(p, (b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
-  await p.evaluate(() => MAX.trial.open(0, ['cust-1'])); await waitFor(p, () => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 6000, 'the trial'); await p.waitForTimeout(1400); await snap(p, 'trial-1-intro');
-  await press(p, 'Enter'); await beatOn(0); await p.waitForTimeout(900); await snap(p, 'trial-2-take');
-  // beat 1 by mouse: tap the card, the arrow until the take, then the take
-  let w = want(0), s; await click(p, cardX(w.card), 750); s = await st(); must(s.card === w.card, 'a tap did not pick the card: ' + JSON.stringify(s));
-  for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await click(p, 1440, 190);
-  await click(p, 800, 200); await p.waitForTimeout(600); await snap(p, 'trial-3-callout'); s = await st(); must(s.beat === 1 && s.wrong === 0, 'the tapped card did not win beat 1: ' + JSON.stringify(s));
-  // beat 2 by pad: a wrong pick first (A on a true take), then D-pad to the card and the take, A
-  const tap = async (i) => { await p.evaluate((i) => window.__pad.pressed.add(i), i); await p.waitForTimeout(110); await p.evaluate((i) => window.__pad.pressed.delete(i), i); await p.waitForTimeout(110); };
-  await p.evaluate(() => { window.__pad = { axes: [0, 0, 0, 0], pressed: new Set() }; }); await beatOn(1); w = want(1);
-  const okClaim = T.beats[1].claims.findIndex((q) => !q.lie); for (let k = 0; k < 6 && (s = await st()).claim !== okClaim; k++) await tap(13);
-  await tap(0); await p.waitForTimeout(800); s = await st(); must(s.wrong === 1 && s.beat === 1 && s.phase === 'miss', 'a wrong card was not a miss: ' + JSON.stringify(s)); await snap(p, 'trial-4-miss-and-hint');
-  await beatOn(1); for (let k = 0; k < 6 && (s = await st()).card !== w.card; k++) await tap(15); for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await tap(13);
-  await tap(0); await p.waitForTimeout(500); s = await st(); must(s.beat === 2, 'the pad did not win beat 2: ' + JSON.stringify(s)); await p.evaluate(() => { window.__pad = null; });
-  // the rest by keys
-  for (let b = 2; b < T.beats.length; b++) { await beatOn(b); w = want(b); for (let k = 0; k < 6 && (s = await st()).card !== w.card; k++) await press(p, 'ArrowRight'); for (let k = 0; k < 6 && (s = await st()).claim !== w.ci; k++) await press(p, 'ArrowDown'); await press(p, 'Enter'); await p.waitForTimeout(400); }
-  await waitFor(p, () => MAX.trial.state().phase === 'reveal', null, 10000, 'the reveal'); await p.waitForTimeout(900); await snap(p, 'trial-5-reveal');
-  await waitFor(p, () => MAX.trial.state().phase === 'stamp', null, 15000, 'the stamp'); await p.waitForTimeout(1300); await snap(p, 'trial-6-stamp'); s = await st(); must(s.done && s.wrong === 1, 'stamp: ' + JSON.stringify(s));
-  await press(p, 'Enter'); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'back to the map'); const secs = (Date.now() - t0) / 1000; must(secs < 120, 'the trial took ' + secs.toFixed(0) + ' s');
-  await p.evaluate(() => MAX.trial.open(0, [])); await waitFor(p, () => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 6000, 'the trial again'); await p.waitForTimeout(400); await press(p, 'Escape');
-  await waitFor(p, () => MAX.ui.screen === 'map', null, 6000, 'ESC out of the trial'); await p.close(); return 'played in ' + secs.toFixed(0) + ' s, 1 wrong card, skipped with ESC';
-});
 await step('town map (MAX-181): opens with the next shift picked; keys pick, a click cooks, a locked one says why, Esc goes back, pad A cooks; M opens and closes it', async () => {
   const p = await newSession({ pad: true }); const sel = () => p.evaluate(() => MAX.townmap.sel);
   const toMap = async () => { await p.evaluate(() => { const st = MAX.save.get('stars'); st['0-0'] = 2; MAX.save.commit(); MAX.ui.go('map'); }); await waitFor(p, () => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 8000, 'the street'); await p.waitForTimeout(600); };

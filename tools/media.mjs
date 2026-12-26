@@ -1,7 +1,7 @@
 // Regenerates every picture in README.md from the real game, with the bot playing. Run it again after the game changes.
-//   node tools/media.mjs [--only hero,greed,gameplay,max,story,duel,xmas,cast,town,case,...] [--out docs/media]
+//   node tools/media.mjs [--only hero,greed,gameplay,max,story,duel,xmas,cast,town,room,...] [--out docs/media]
 // Needs ./tools/setup.sh, plus ffmpeg and gifsicle for the GIF: sudo apt-get install -y ffmpeg gifsicle
-// town and case are PAPER TOWN, which needs WebGL: they come from WebKit in real time (the rest from Chromium with a fixed clock), so they vary a little per run.
+// town and room are PAPER TOWN, which needs WebGL: they come from WebKit in real time (the rest from Chromium with a fixed clock), so they vary a little per run.
 // The clock and the random numbers are fixed, so a moment found in one run can be replayed and filmed in the next.
 import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
@@ -231,10 +231,10 @@ if (wanted('cast')) {
   }));
 }
 
-// ---- PAPER TOWN (MAX-153): the 3D street and a CASE CLOSED, from WebKit -----------------------------------------------
+// ---- PAPER TOWN (MAX-153): the 3D street and a poke in the diner, from WebKit -----------------------------------------------
 // Chromium here has no WebGL, so these two come from WebKit (./tools/setup.sh installs it), in real time like tools/town3d.mjs.
 // A save two worlds in, with the band met: the friends of the next shift and the visitors stand in the park. WebKit's PNG is made a webp by Chromium.
-if (wanted('town') || wanted('case')) {
+if (wanted('town') || wanted('room')) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || process.env.HOME + '/.cache/max-cooking/browsers';
   process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = '1';
   const wk = await req('playwright-core').webkit.launch(), pg = await (await wk.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
@@ -251,7 +251,7 @@ if (wanted('town') || wanted('case')) {
   const webp = async (png) => page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1280, 720); return c.toDataURL('image/webp', 0.86); }, png.toString('base64'));
   const shoot = async (name) => save(name + '.webp', await webp(await pg.screenshot()));
   /** Stands at x, y on the street and looks at tx, ty (street units, src/ui/overworld3d/walk.js). */
-  const stand = (x, y, tx, ty) => pg.evaluate(([x, y, tx, ty]) => { const me = MAX.overworld.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(Math.atan2(tx - x, -(ty - y))); }, [x, y, tx, ty]);
+  const stand = (x, y, tx, ty) => pg.evaluate(([x, y, tx, ty]) => { const me = MAX.overworld.town.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(Math.atan2(tx - x, -(ty - y))); }, [x, y, tx, ty]);
   const targets = () => pg.evaluate(() => MAX.overworld.town.targets());
   async function click(x, y) { await pg.mouse.move(x, y, { steps: 3 }); await sleep(80); await pg.mouse.down(); await sleep(60); await pg.mouse.up(); await sleep(150); }
   async function find(id) { for (let i = 0; i < 50; i++) { const t = (await targets()).find((q) => (typeof id === 'string' ? q.id === id : id.test(q.id)) && q.w > 0 && q.x > 160 && q.x < 1440 && q.y > 200 && q.y < 760); if (t) return t; await pg.keyboard.down('ArrowRight'); await sleep(110); await pg.keyboard.up('ArrowRight'); await sleep(80); } throw new Error('PAPER TOWN: no ' + id + ' in view'); }
@@ -259,17 +259,14 @@ if (wanted('town') || wanted('case')) {
   await sleep(2500); // the town unfolds and Encora says hello
   if (wanted('town')) { // Down the street: the kitchens on the left, the friends in a row along the park. Passers-by wander, so wait until none stands in front of the lens.
     await stand(700, 560, 1250, 700); await sleep(2500);
-    for (let i = 0; i < 40 && !(await pg.evaluate(() => MAX.overworld.crowd.every((q) => !/^walk/.test(q.id) || Math.hypot(q.x - MAX.overworld.me.x, q.y - MAX.overworld.me.y) > 380))); i++) await sleep(500);
+    for (let i = 0; i < 40 && !(await pg.evaluate(() => MAX.overworld.crowd.every((q) => !/^walk/.test(q.id) || q.hx == null || Math.hypot(q.hx - MAX.overworld.town.me.x, q.hy - MAX.overworld.town.me.y) > 380))); i++) await sleep(500);
     await shoot('town'); }
-  if (wanted('case')) {
-    // The diner's MISSING SPICE: read the case file, open it, ask a customer, then catch the jukebox.
+  if (wanted('room')) {
+    // The diner's dining room: poke the jukebox, and it answers with a big word and a line.
     await pg.keyboard.press('Digit1'); await pg.waitForFunction(() => MAX.overworld.town.area === 'room0', null, { timeout: 8000 }); await sleep(2500);
-    const file = await find('casefile'); await click(file.x, file.y); await sleep(250); await click(file.x, file.y); await sleep(600);
-    if (!(await pg.evaluate(() => MAX.overworld.town.caseOn))) throw new Error('PAPER TOWN: the case did not open');
-    const cust = await find(/^cust-/); await click(cust.x, cust.y); await sleep(900);
     const jb = await find('jukebox'); await click(jb.x, jb.y); await sleep(380);
-    if (await pg.evaluate(() => MAX.overworld.town.caseOn)) throw new Error('PAPER TOWN: the jukebox did not close the case');
-    await pg.mouse.move(800, 600); await shoot('case'); // the fork cursor out of the banner's way
+    if (!(await pg.evaluate(() => MAX.overworld.town.said))) throw new Error('PAPER TOWN: the jukebox said nothing');
+    await pg.mouse.move(800, 600); await shoot('room'); // the fork cursor out of the word's way
   }
   await wk.close();
 }

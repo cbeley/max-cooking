@@ -96,7 +96,6 @@ import '../ui/padsound.js'; // gamepad players: how to get sound, while the brow
 import '../ui/savefile.js'; // Settings: EXPORT SAVE and IMPORT SAVE, a save file as the last fallback (MAX-157)
 import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
-import '../ui/trial/index.js'; // TASTE TRIAL: the courtroom comedy after a MISSING SPICE case in PAPER TOWN (MAX-173)
 import '../ui/minis.js'; // mini-games between shifts (MAX-125)
 import '../ui/visitors.js'; // Al Dente and Saffron stand about in the street (MAX-161)
 import '../ui/swoon.js'; // FULL HEART: her scene after a shift, the keepsakes (MAX-177); after friends, trophies and visitors

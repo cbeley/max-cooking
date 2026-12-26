@@ -7,7 +7,7 @@ const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, txt, at, clamp, 
 
 // ================= TRANSITION TEXT =================
 let ban = null; // { s, sub, col, t }
-/** Slam a big word across the screen: an area's name, GO!, CASE CLOSED. col: the band's colour. */
+/** Slam a big word across the screen: an area's name, GO!, a shift. col: the band's colour. */
 export function banner(s, sub = '', col = C.pink) { ban = { s, sub, col, t: 0 }; }
 const BAN = 0.95;
 function drawBanner(c, dt) {
@@ -32,10 +32,6 @@ const LINES = {
   room: ['Ooh, the dining room. Wipe your feet. They are made of paper.', 'Look at all these tables. Imagine them FULL.', 'Smell that? That is opportunity. Also onions.'],
   idle: ['Hello? M is the map. The map has kitchens on it. Kitchens have FOOD.', 'Are we sightseeing or SAUTEEING?', 'Tick tock, chef. The fries are not getting any younger.', 'I have seen statues with more hustle. Lovely statues.'],
   poke: ['Stop poking the furniture. ...Okay, one more.', 'Fork etiquette, darling. Fork etiquette.', 'Everything you poke, I bill to Max.', 'Poke-a-holic. I love it.'],
-  casehint: ['See that case file by the door? An unsolved mystery. Poke it. Twice. I dare you.'],
-  case: ['MISSING SPICE! Somebody swiped the house paprika. Find it, detective!'],
-  solved: ['CASE CLOSED! I knew it was the jukebox. I did not. But I am thrilled.'],
-  cold: ['Cold case. The paprika lives a free life now. Next time, darling.'],
   door: ['Locked! That kitchen is for chefs with more stars. Shine first.'],
 };
 let cut = null, last = -99, idleT = 0;
@@ -44,7 +40,7 @@ const quiet = () => !!(MAX.headless || K.bot() || ui.demo || K.wiping() || (MAX.
 export function heckle(kind, o = {}) {
   if (quiet()) return false; const now = ui.t; if (!o.force && now - last < 9) return false;
   const pool = LINES[kind] || [o.line]; const line = o.line || pool[Math.floor(Math.random() * pool.length)];
-  cut = { line, mood: o.mood || (kind === 'solved' || kind === 'hello' ? 'happy' : kind === 'cold' ? 'sad' : kind === 'idle' ? 'smug' : kind === 'door' ? 'shocked' : 'smug'), t: 0 }; last = now; idleT = 0; K.sfx('whoosh'); return true;
+  cut = { line, mood: o.mood || (kind === 'hello' ? 'happy' : kind === 'idle' ? 'smug' : kind === 'door' ? 'shocked' : 'smug'), t: 0 }; last = now; idleT = 0; K.sfx('whoosh'); return true;
 }
 /** The camera's dramatic zoom while she is on: 0..1. */
 export const zoom = () => (cut && !reduced() ? Math.sin(clamp(cut.t / 0.35, 0, 1) * Math.PI) * (cut.t < 0.35 ? 1 : 0) : 0);

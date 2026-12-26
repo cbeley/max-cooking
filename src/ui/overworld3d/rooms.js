@@ -24,9 +24,8 @@ export const FURN = [
 export const SEATS = { booth: [-140, 40, 220].map((y) => ({ x: -372, y: y + 30 })), table: [{ x: -120, y: -40 }, { x: 40, y: -40 }], counter: [-170, -60, 50, 160].map((y) => ({ x: 262, y })) };
 /** The props each kitchen sets out, by slot: the back corner, the front corner, the end of the counter, and one on the wall. */
 export const SLOTS = [{ x: -420, y: -318 }, { x: -410, y: 330 }, { x: 330, y: -300 }, { x: 300, y: 330 }];
-/** Each kitchen's four props, by slot (drawn by roomart.js). The diner's case file stands right of its door; the other rooms put theirs left of it, at CASE_AT. */
-export const ROOM_PROPS = [['jukebox', 'plant', 'pie', 'casefile'], ['luckycat', 'lantern', 'ramen', 'umbrella'], ['cactus', 'pinata', 'chili', 'guitar'], ['vine', 'saucepot', 'cheese', 'nonna'], ['antenna', 'tinyrocket', 'spaceplant', 'helmet']];
-export const CASE_AT = { x: -250, y: 340 }; // by the street door, on the left (the diner's stands on the right): never in the way of the view
+/** Each kitchen's four props, by slot (drawn by roomart.js). */
+export const ROOM_PROPS = [['jukebox', 'plant', 'pie', 'milkshake'], ['luckycat', 'lantern', 'ramen', 'umbrella'], ['cactus', 'pinata', 'chili', 'guitar'], ['vine', 'saucepot', 'cheese', 'nonna'], ['antenna', 'tinyrocket', 'spaceplant', 'helmet']];
 
 export const heading = (yaw) => ({ x: Math.sin(yaw), y: -Math.cos(yaw) });
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -64,5 +63,3 @@ export function stepRoom(me, dt, dir, people = []) {
 /** Click to walk: straight there, inside the room. */
 export function walkTo(me, x, y) { me.auto = { x: clamp(x, BOUND.x0, BOUND.x1), y: clamp(y, BOUND.y0, BOUND.y1) }; return me.auto; }
 
-/** Is a street walker pushing into kitchen w's front door? (the boss's stop is the door) kx: the kitchens' x. */
-export function atStreetDoor(me, dir, kx, y0) { for (let w = 0; w < kx.length; w++) if (Math.abs(me.x - kx[w]) < 46 && me.y <= y0 + 4 && dir.y < -0.3) return w; return -1; }

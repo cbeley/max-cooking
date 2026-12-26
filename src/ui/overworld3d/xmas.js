@@ -130,7 +130,7 @@ export function street(t, cx, cz, lite) {
 }
 
 // ================= A PAPER TREE IN EVERY DINING ROOM =================
-// It stands on the pass, between the back corner's prop and the first ticket: nothing you poke is ever behind it, so it hides no culprit and no
+// It stands on the pass, between the back corner's prop and the first ticket: nothing you poke is ever behind it, so it hides no prop and no
 // ticket, and from the door it sits in the gap between them. Drawn 124 x 190 from a 150 x 230 picture (ART).
 export const TREE = { x: -356, y: -386, lift: 100, w: 124, h: 190 };
 const ART = { w: 150, h: 230 };

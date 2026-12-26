@@ -1,11 +1,11 @@
-// THE TOWN MAP (MAX-181). In PAPER TOWN the street is for wandering; the quick way to a shift is the map. M (or the MAP button, the pad's
-// SELECT, or ENTER anywhere ENTER would not cook) lays the street out flat in its 2D art: the five kitchens and their fifteen shifts with
+// THE TOWN MAP (MAX-181). In PAPER TOWN the street is for wandering; the quick way to a shift is the map. M (or the MAP button, or the pad's
+// SELECT; never ENTER, which is the town's interact button, MAX-198) lays the street out flat in its 2D art: the five kitchens and their fifteen shifts with
 // stars, where you are, and the next shift already picked, so M then ENTER is the fast path. Arrows (or a mouse, a tap) pick another;
 // ENTER, a click or a tap cooks it. A locked one says what opens it. Esc, M or BACK go back to exactly where you stood.
 // A friend waiting with a question is never skipped: picking the next shift hears her out first.
 import * as Wk from './walk.js';
 import { ground, kitchen, stop, helpArrow } from './flat.js';
-import { PT } from './paper.js'; // (paper.js opens the map through MAX.townmap, so the two never import each other)
+import { PT, mapSpot } from './paper.js'; // (paper.js opens the map through MAX.townmap, so it never imports this file)
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { SCREENS, BACK, KEYS_OF, C, OUT, TAU, WORLDS, txt, rr, at, hit, button, panel, clamp, reduced, sfx } = K;
 const P = MAX.progress;
@@ -50,11 +50,11 @@ SCREENS.townmap = (c) => {
   });
   const mm = K.mouse(), mk = Math.round(mm.x) + ',' + Math.round(mm.y); if (mk !== lastMouse) { lastMouse = mk; if (hover != null && hover !== M.sel) M.sel = hover; } // a moving mouse picks what it points at; a resting one leaves the keys alone
   // where you are: in a room, at its door; on the street, where you stand
-  const room = PT.area === 'room', yx = room ? Wk.KX[PT.w] : clamp(S.me.x, 60, 1540), yy = room ? Wk.DOOR_Y - 150 : clamp(S.me.y, 470, 760);
+  const you = mapSpot(), yx = you.x, yy = you.y; // in a room, at its door; on the square, in front of the kitchen nearest you
   at(c, yx, yy - 70, 0, 1, () => { c.beginPath(); c.moveTo(0, 46); c.lineTo(-14, 22); c.lineTo(14, 22); c.closePath(); c.fillStyle = C.pink; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); rr(c, -52, -6, 104, 34, 12, C.pink, 4); txt(c, 'YOU', 0, 11, 20, { fill: '#fff', lw: 0 }); });
   helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, 'NEXT');
   // the title, and what ENTER will do
-  panel(c, 520, 18, 560, 78, C.purple, { r: 24, drop: 5 }); txt(c, 'TOWN MAP', 800, 50, 40, { fill: '#fff', lw: 8 }); txt(c, 'FIVE STOVE STREET', 800, 82, 18, { fill: C.yellow, lw: 0 });
+  panel(c, 520, 14, 560, 96, C.purple, { r: 24, drop: 5 }); txt(c, 'TOWN MAP', 800, 48, 40, { fill: '#fff', lw: 8 }); txt(c, 'FIVE STOVE STREET', 800, 84, 18, { fill: C.yellow, lw: 0 }); // tall enough for both lines inside the rim (MAX-193)
   const open = S.open(sel), ask = S.crowd.find((q) => q.block), first = ask && sel === n;
   panel(c, 430, 690, 740, 104, '#fff6e0', { r: 22, drop: 5 });
   txt(c, (sel.s === 2 ? 'BOSS' : 'SHIFT ' + label(sel)) + '  ' + WORLDS[sel.w].name.toUpperCase(), 690, 722, 26, { fill: OUT, lw: 0, max: 480 });

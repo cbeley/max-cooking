@@ -85,7 +85,7 @@
         crew('The UI Engineer who staged the story', 'dialogue / portraits / boss intros / the first endings'),
         crew('The UI Engineer who made the first ten seconds', 'the hook / the arrows / bigger customers / a pause button you can see'),
         crew('The UI Engineer who brought Christmas', 'MAX CHRISTMAS / snow / a Santa hat on Max'),
-        crew('The UI Engineer who built the courtroom', 'the TASTE TRIAL / a case in every room / the promo page'),
+        crew('The UI Engineer who built the promo page', 'the promo page / the town map'),
         crew('The Showcase Lead', 'free in the browser / the MIT licence / the README'),
         crew('The Page Builder', 'the making-of page / "Our EPIC journey"'),
       ] },

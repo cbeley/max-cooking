@@ -31,6 +31,10 @@ for (const name of engines) {
     await tap(1000, 600); await pg.waitForTimeout(1500); const sc = await screen();
     ok('town: no WebGL in this ' + name + ', so NO 3D, NO TOWN shows and a tap starts nothing', sc === 'map', sc + ': ' + (await pg.evaluate(() => MAX.overworld.noTown)));
   } else {
+    // a tap on a thing in the town pokes it, the same as ENTER on it, and never opens the map (MAX-198)
+    await pg.waitForTimeout(2500); const tg = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.w > 0 && q.x > 300 && q.x < 1300 && q.y > 260 && q.y < 700 && !/^(st\d|door|ticket|p_)/.test(q.id));
+    if (tg) { await tap(tg.x, tg.y); await pg.waitForTimeout(400); const sc = await screen(), said = await pg.evaluate(() => MAX.overworld.town.said); ok('town (PAPER TOWN): a tap on the ' + tg.id + ' pokes it, no map', sc === 'map' && said, sc + ' said=' + said); await pg.waitForTimeout(1500); }
+    else ok('town (PAPER TOWN): something to poke in view', false, 'no target');
     // a finger's way to a shift: the MAP button over the town, then the next shift's plate on the town map (MAX-181)
     for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(104, 106); await pg.waitForTimeout(1500); }
     const at = await pg.evaluate(() => { const p = MAX.overworld.model.next(); return [p.x, p.y]; });
