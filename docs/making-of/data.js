@@ -7,19 +7,19 @@ window.MAKING_OF = {
    "small": "from the first message to the latest moment, sleep included"
   },
   {
-   "value": "818",
+   "value": "830",
    "label": "commits",
    "small": "merges included. The first one came 11 hours late"
   },
   {
-   "value": "779",
+   "value": "784",
    "label": "story points done",
-   "small": "of 835 on the board"
+   "small": "of 885 on the board"
   },
   {
-   "value": "177",
+   "value": "178",
    "label": "issues closed",
-   "small": "13 still open"
+   "small": "25 still open"
   },
   {
    "value": "10",
@@ -66,7 +66,7 @@ window.MAKING_OF = {
    }
   ],
   "bar": {
-   "cook": 3410,
+   "cook": 3649,
    "nap": 16514
   },
   "log": [
@@ -233,9 +233,9 @@ window.MAKING_OF = {
    {
     "start": "2026-12-25 02:45",
     "startAt": 29969445,
-    "mins": 1001,
-    "commits": 122,
-    "last": "Release: PAPER TOWN map, FIVE STOVE SQUARE, people at full height, four more TASTE TRIALS (MAX-181, MAX-178, MAX-185, MAX-176)",
+    "mins": 1240,
+    "commits": 134,
+    "last": "Docs: the client's taste as a seven-question test; workers answer it before review",
     "napAfter": null
    }
   ]

@@ -22,6 +22,7 @@ These outrank older text anywhere in the repository. The integrator rejects bran
 8. Original work only: no copyrighted characters, real brands, real people, or copied meme images. Formats and tropes are fine. No slurs, no punching down. Glamorous, flirty, pin-up style adult characters are welcome at about a teen rating. No nudity, nothing explicit, adults only. Alcohol jokes stay cartoonish.
 9. Test suite: `npm run check` (the same as `tools/check-all.sh`).
 10. Never pkill/killall browsers or node globally: other workers' tests share this machine. Stop only processes you started (keep their PIDs). (MAX-143)
+11. Only one browser test at a time on this machine. Start every e2e, story-campaign, town3d, touch, phone, golden, audio-e2e and npm run check with `flock <the shared gate lock> <command>` (the manager's brief names the lock file): it waits its turn. One full e2e is enough, not three. The integrator goes first when it asks; nobody pkills anything.
 
 ## Commands
 The game itself needs none of this: double-click `index.html`. These are for development, after `./tools/setup.sh`.
