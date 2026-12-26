@@ -63,7 +63,8 @@
     cover.querySelector('button').addEventListener('click', () => { waved = true; sync(); });
     document.body.appendChild(cover);
   }
-  function sync() {
+  function sync() { try { run(); } catch (e) { /* a test page with no real DOM, or a browser that refuses: the game plays without the cover */ } }
+  function run() {
     if (!cover) makeCover();
     const up = upright(); if (!up) waved = false;
     const show = up && !waved; if ((cover.style.display !== 'none') === show) return;
