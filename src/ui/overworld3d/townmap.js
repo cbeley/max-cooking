@@ -54,7 +54,7 @@ SCREENS.townmap = (c) => {
   at(c, yx, yy - 70, 0, 1, () => { c.beginPath(); c.moveTo(0, 46); c.lineTo(-14, 22); c.lineTo(14, 22); c.closePath(); c.fillStyle = C.pink; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); rr(c, -52, -6, 104, 34, 12, C.pink, 4); txt(c, 'YOU', 0, 11, 20, { fill: '#fff', lw: 0 }); });
   helpArrow(c, n.x, n.y - (n.s === 2 ? 96 : 46), t, 'NEXT');
   // the title, and what ENTER will do
-  panel(c, 520, 18, 560, 78, C.purple, { r: 24, drop: 5 }); txt(c, 'TOWN MAP', 800, 50, 40, { fill: '#fff', lw: 8 }); txt(c, 'FIVE STOVE STREET', 800, 82, 18, { fill: C.yellow, lw: 0 });
+  panel(c, 520, 14, 560, 96, C.purple, { r: 24, drop: 5 }); txt(c, 'TOWN MAP', 800, 48, 40, { fill: '#fff', lw: 8 }); txt(c, 'FIVE STOVE STREET', 800, 84, 18, { fill: C.yellow, lw: 0 }); // tall enough for both lines inside the rim (MAX-193)
   const open = S.open(sel), ask = S.crowd.find((q) => q.block), first = ask && sel === n;
   panel(c, 430, 690, 740, 104, '#fff6e0', { r: 22, drop: 5 });
   txt(c, (sel.s === 2 ? 'BOSS' : 'SHIFT ' + label(sel)) + '  ' + WORLDS[sel.w].name.toUpperCase(), 690, 722, 26, { fill: OUT, lw: 0, max: 480 });
