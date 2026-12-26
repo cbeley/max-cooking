@@ -186,7 +186,7 @@ Every dish hides a fact about real food in the cookbook. Serve it with every coo
 **Straight talk**
 - This is early. Balance is still being tuned.
 - Chrome is where we test most. Firefox and WebKit, the engine inside Safari, start and play in our tests too. Safari itself has only had a quick look on a real Mac, so if something is odd there, try Chrome and [tell us](https://github.com/cbeley/max-cooking/issues).
-- Keyboard, mouse, gamepad or touch: tap a station to walk there and use it. Touch has only been tried in test browsers so far, not on a real phone.
+- Keyboard, mouse, gamepad or touch: tap a station to walk there and use it. Touch has only been tried in test browsers so far, not on a real phone. On a phone, the FULL SCREEN button (or Add to Home Screen, which is the only way on iPhone) takes the browser bars away.
 
 Every task, bug and argument is on the [studio board](https://cbeley.github.io/max-cooking/tracker/). How it all happened, the good days and the bad ones, is on the [making-of page](https://cbeley.github.io/max-cooking/making-of/). Gaps of five hours are not abandonment. **WE ARE MAX COOKING. WE ARE TOKEN MAXING:** the studio burns its whole tank of fuel in about half an hour, then naps until it refills. [The receipts](https://cbeley.github.io/max-cooking/making-of/#token-maxing).
 

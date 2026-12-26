@@ -26,8 +26,8 @@ export function begin(g) { if (g.phase === 'intro') { g.phase = 'play'; g.introT
 
 export function mount(game, o = {}) {
   const MAX = window.MAX || {}, g = game.make(o), cv = document.createElement('canvas'), c = cv.getContext('2d', { alpha: false }), was = MAX.manual; let last = performance.now(), acc = 0, raf = 0, stopped = false, z = 1, finished = false; MAX.manual = true;
-  cv.style.cssText = 'position:fixed;inset:0;margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer'; document.body.appendChild(cv);
-  const size = () => { const s = Math.min(innerWidth / W, innerHeight / H) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r); z = cv.width / W; };
+  cv.style.cssText = 'position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);margin:auto;display:block;touch-action:none;z-index:5;cursor:pointer'; document.body.appendChild(cv);
+  const size = () => { const a = MAX.view && MAX.view.room ? MAX.view.room() : { w: innerWidth, h: innerHeight }, s = Math.min(a.w / W, a.h / H) || 1, r = MAX.view ? MAX.view.scale(s) : s * Math.min(2, window.devicePixelRatio || 1); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r); z = cv.width / W; };
   const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
   const sfx = (n) => { try { MAX.audio.sfx(n); } catch (e) { /* audio is optional */ } };
   /** The stamp is pressed away: the result goes back, then the frame closes. */
