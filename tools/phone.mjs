@@ -36,12 +36,12 @@ for (const [eng, prof] of [['webkit', 'iPhone 13'], ['webkit', 'Pixel 5'], ['chr
   // FULL SCREEN, by finger, on the title
   const kind = await pg.evaluate(() => MAX.fullscreen.kind());
   ok('the browser kind is detected', eng === 'chromium' ? kind === 'api' : kind !== 'api', kind);
-  await tapAt(1478, 56); await pg.waitForTimeout(1200); await snap('title-after-tap');
+  await tapAt(134, 46); await pg.waitForTimeout(1200); await snap('title-after-tap');
   const st = await pg.evaluate(() => ({ act: MAX.fullscreen.active(), hint: MAX.fullscreen.hint(), screen: MAX.ui.screen }));
   if (kind === 'api') ok('FULL SCREEN by tap: the page is full screen', st.act, JSON.stringify(st));
   else ok('FULL SCREEN by tap where there is none: it says what to do, never nothing', !!st.hint && (kind !== 'ios' || /Add to Home Screen/.test(st.hint)), st.hint);
   ok('the tap stayed on the button (still the title)', st.screen === 'title');
-  if (kind === 'api') { await tapAt(1478, 56); await pg.waitForTimeout(800); ok('EXIT FULL SCREEN leaves it', !(await pg.evaluate(() => MAX.fullscreen.active()))); }
+  if (kind === 'api') { await tapAt(134, 46); await pg.waitForTimeout(800); ok('EXIT FULL SCREEN leaves it', !(await pg.evaluate(() => MAX.fullscreen.active()))); }
   for (const s of ['settings', 'pause']) { await pg.evaluate((s) => MAX.ui.show(s), s); await pg.waitForTimeout(900); await snap(s); ok(s + ': the same button is there', await pg.evaluate(() => MAX.ui.screen) === s); }
   ok('no errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await b.close();

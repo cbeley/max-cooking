@@ -41,10 +41,10 @@
   // ---- the button, drawn on the title, pause and Settings -----------------------------------------------------------------
   function draw(c) {
     if (standalone()) return; // already full screen as an app
-    const on = active(), X = 1478, Y = 56, w = 228, h = 62;
+    const on = active(), X = 134, Y = 46, w = 228, h = 58; // top left: top right belongs to TODAY'S SPECIAL (src/ui/onemore.js)
     button(c, 'fs', on ? 'EXIT FULL SCREEN' : 'FULL SCREEN', X, Y, w, h, on ? C.grey : '#22a7d8', { size: on ? 20 : 25, fn: toggle });
     const t = hint(); if (!t) return;
-    const pw = 470, px = X + w / 2 - pw, py = Y + h / 2 + 12; // under the button, right edge in line with it
+    const pw = 470, px = X - w / 2, py = Y + h / 2 + 12; // under the button, left edge in line with it
     hit('fshint', px, py, pw, 118, { fn: () => { said = null; } }); // a tap on the note puts it away (it sits over PLAY)
     panel(c, px, py, pw, 118, C.cream, { r: 22, drop: 8 }); para(c, t, px + pw / 2, py + 59, 27, pw - 44, { middle: true, fill: '#2b1030', align: 'center', lw: 0, lines: 3 });
   }
