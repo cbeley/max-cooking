@@ -5,6 +5,21 @@
 
 How we work: `docs/STUDIO.md`. Contracts: `DESIGN.md`. The crew: `.claude/agents/`. Sprint 1 notes: `docs/handoff/`.
 
+## START HERE: weekly limit, asleep until Wednesday 30 December 2026, 12:00
+Ship what is finished before starting anything new. The manager's memory note `weekly-limit` says where the test results of the unattended run are.
+
+**Live (f765696):** 3D town only, ENTER pokes and talks, no more cases or trials, Al Dente's portrait, mobile full screen.
+
+**To ship, in this order. All on local branches, none pushed.**
+1. `max-audio-e2e-town` e62096c (MAX-210): makes GitHub's red `check` green. Test tool only.
+2. `max-story-step-stuck` 19a5453: THE WHOLE NEW STORY (MAX-199, 201, 203, 205-209) on `chapter-bistro` d259e62, plus a fix to the e2e driver. Still to prove: e2e passes with the fix, and one Space press serves the plate from where the robot froze (STORY 1-1, seed 4). Chapters 1-1 and 1-2 passed check and five campaign routes; worlds 2 to 5 have had unit and story checks only.
+3. `max-town-lived` ed7a402 (MAX-184, 186, 204): the lived-in square, three-poke jokes, people-sized rooms. check and golden pass. **town3d FAILED 11 steps in both seasons**; not looked at yet. Find out first whether it is real or a loaded machine.
+4. `max-minis` babb6c5 (MAX-200), `max-overlap-nits` c85bb71 (MAX-195), `finale-calm` e75d200 (MAX-194).
+5. `mx-chromium-gl` 29b4c10 (MAX-211): Chromium can draw 3D here with Mesa. Written, never run.
+
+**Rules learned this week:** one long test at a time through the shared lock; the client is not our QA (`docs/TASTE.md`); leave the kitchen shifts alone; no new seasonal work.
+**Main checkout:** local `main` is behind `origin/main`: `git pull --ff-only`, commit the tracker, then mark MAX-191, 192, 193, 196, 197 and 198 done.
+
 ## Where we stopped (2026-12-16, late evening: story, 12 live characters and 12 new songs are live)
 Live on https://cbeley.github.io/max-cooking/ since 2026-12-16: the story as a visual novel from the first second, final Encora, ONE MORE SECOND on the title menu, ten of the cast redrawn as live characters (Rosa, Max, Minnie, Colette, Bandit, Baron, Brenda, DJ Slurpquake, Scorchard, Nonna), and every world and boss song rewritten except results. Before that: help arrows that never vanish, CHILL that cannot be lost, versioned saves, press-to-cook splash, six songs by the recorded band, and the making-of page at /making-of/. All timers and alarms are off.
 
