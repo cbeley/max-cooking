@@ -6,7 +6,7 @@
 // The street's rules stay in src/ui/overworld (the model); the rooms are this file's own (rooms.js: where things stand; roomart.js: pictures).
 import * as Wk from '../overworld/walk.js';
 import * as Rm from './rooms.js';
-import { ST, tex, cutTex, cut, soft, flush, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
+import { ST, SC, tex, cutTex, cut, soft, flush, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
 import { DRESS, PROP, backWall, leftWall, rightWall, frontWall, floorArt, ceilArt, furnArt, ticketArt } from './roomart.js';
 import { banner, heckle, zoom, idle, touch } from './show.js';
 import { bubble, helpArrow } from '../overworld/art.js';
@@ -14,11 +14,14 @@ import * as Case from './cases.js';
 import { ALL_CLOSED } from './casebook.js';
 import * as Xmas from './xmas.js';
 
-const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, clamp, backOut, reduced } = K;
+const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, hit, button, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 // MAX-167 ("claustrophobic"): the eye was at 128 with a 62 degree view, below the heads of the standees (156 to 177), so everybody
 // loomed. Now the eye is just over their heads, the view is wider, and it tips down a little to keep the ground and plates in view.
 export const EYE = 168, FOV = 1.22, BACK = 84;
+// MAX-178: on the street the people are SC of their room size, so the eye is just over their heads (70) and walking is a brisk pace for
+// people that size (the far kitchen about five seconds away; ENTER's run is unchanged).
+export const EYE_ST = 74, BACK_ST = 34, WALK_ST = 0.55;
 const BAND = ['#e8343a', '#7436e0', '#ff8128', '#3fae4a', '#3a54cf']; // each kitchen's banner colour
 /** The state of the first-person town. */
 export const PT = { active: false, lite: false, area: 'street', w: -1, yaw: 0, pitch: -0.1, space: [], me: Rm.roomWalker(), born: -9, streetBorn: -9, raw: { x: 0, y: 0 }, push: 0, pokes: 0, hudA: 1, still: 0, fork: null,
@@ -35,24 +38,23 @@ export function skip() { if (ui.t - PT.born < 0.7) PT.born = -9; if (ui.t - PT.s
 
 // ================= INPUT =================
 /** The model asks what the keys mean: first person turns them into a walk along the way you face. In a room the street stays still. */
-export function steer(raw) { if (!PT.active) return raw; PT.raw = raw; if (inRoom()) return { x: 0, y: 0 }; return Rm.steerOf(PT.yaw, raw); }
+export function steer(raw) { if (!PT.active) return raw; PT.raw = raw; if (inRoom()) return { x: 0, y: 0 }; const v = Rm.steerOf(PT.yaw, raw); return { x: v.x * WALK_ST, y: v.y * WALK_ST }; }
 const label = (w, s) => (s === 2 ? 'BOSS ' + (w + 1) : w + 1 + '-' + (s + 1));
 /** Keys the first-person town reads before the street does. Returns true when it used the key. */
 export function keys(code, S) {
   if (!PT.active) return false; touch(); skip();
   if (code === 'KeyE') { if (PT.aim) { poke(PT.aim, S); return true; } return false; }
+  if (code === 'KeyM') { MAX.townmap.open(S); return true; } // the town map (MAX-181): the quick way to any shift
+  if (!inRoom() && (code === 'Enter' || code === 'NumpadEnter' || code === 'Space')) { // ENTER cooks where you stand, and only there; anywhere else it is the map (MAX-181)
+    if (S.hop) return true; if (S.me.auto && S.me.auto.why) return false; // on the way to a clicked plate: the street's ENTER gets you there now
+    const p = Wk.standing(S.me); if (p) S.enter(p); else MAX.townmap.open(S); return true;
+  }
   if (code === 'KeyQ') { if (inRoom()) leave(S); else { const n = S.next(); enter(n.w, S); } return true; }
   const d = /^Digit([0-5])$/.exec(code); if (d) { const w = +d[1] - 1; if (w < 0) { if (inRoom()) leave(S); } else if (P.unlocked(w, 0)) { if (!(inRoom() && PT.w === w)) enter(w, S); } else nope(S); return true; }
   if (!inRoom()) return false;
   if (code === 'Escape' || code === 'Backspace') { leave(S); return true; }
-  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { go(S); return true; }
+  if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') { const a = PT.aim; if (a && /^ticket\d$/.test(a.id)) poke(a, S); else MAX.townmap.open(S); return true; } // the ticket you look at, or the map (MAX-181)
   return false;
-}
-/** ENTER in a room: the next shift. If somebody waits in the street with a question, out you go and the run bumps into them, as always. */
-function go(S) {
-  if (S.hop) return; Case.stop(); PT.dz = null; PT.later = null;
-  if (S.crowd.some((q) => q.block)) { leave(S, true); S.goNext(); return; }
-  S.enter(S.next());
 }
 function nope(S) { if (PT.doorNope > 0) return; PT.doorNope = 1.2; K.sfx('ui_back'); if (!heckle('door')) K.toast('NOT YET!', 'Clear more shifts to open that kitchen'); }
 
@@ -110,18 +112,18 @@ function pads(S, dt, busy) {
   for (const gp of (MAX.input.pads && MAX.input.pads()) || []) {
     if (!gp) continue; const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed), was = padWas[gp.index] || (padWas[gp.index] = {}), rx = gp.axes[2] || 0;
     if (!busy && Math.abs(rx) > 0.25) { PT.yaw += rx * Rm.TURN * dt; touch(); }
-    if (b(2) && !was.x && !busy) keys('KeyE', S); if (b(3) && !was.y && !busy) keys('KeyQ', S); was.x = b(2); was.y = b(3);
+    if (b(2) && !was.x && !busy) keys('KeyE', S); if (b(3) && !was.y && !busy) keys('KeyQ', S); if (b(8) && !was.sel && !busy) keys('KeyM', S); was.x = b(2); was.y = b(3); was.sel = b(8);
   }
 }
 /** The first-person camera: just behind your eyes, a little bob as you walk, a dive at the plate or ticket of the shift that starts. */
 export function camera(S, t) {
-  const f = Rm.heading(PT.yaw), room = inRoom(), me = room ? PT.me : S.me, back = room ? 30 : BACK, bob = me.moving && !reduced() ? Math.sin(t * 13) * 2.4 : 0;
-  let ex = me.x - f.x * back, ez = me.y - f.y * back, ey = EYE + bob;
+  const f = Rm.heading(PT.yaw), room = inRoom(), me = room ? PT.me : S.me, back = room ? 30 : BACK_ST, bob = me.moving && !reduced() ? Math.sin(t * 13) * (room ? 2.4 : 1.2) : 0;
+  let ex = me.x - f.x * back, ez = me.y - f.y * back, ey = (room ? EYE : EYE_ST) + bob;
   if (!room) ez = Math.max(ez, Wk.BOX.y0 + 10);
-  const hop = S.hop; if (hop) { const q = reduced() ? 0 : clamp(hop.t / 0.3, 0, 1), p = room ? Rm.TICKETS[hop.p.s] : hop.p, py = room ? p.y + 60 : p.y + 40; ex += (p.x - ex) * q * 0.55; ez += (py - ez) * q * 0.55; ey -= 30 * q; }
+  const hop = S.hop; if (hop) { const q = reduced() ? 0 : clamp(hop.t / 0.3, 0, 1), p = room ? Rm.TICKETS[hop.p.s] : hop.p, py = room ? p.y + 60 : p.y + 24; ex += (p.x - ex) * q * 0.55; ez += (py - ez) * q * 0.55; ey -= (room ? 30 : 16) * q; }
   let lx = ex + f.x * 200, lz = ez + f.y * 200, ly = ey + 200 * Math.tan(PT.pitch + (hop ? -0.1 : 0)), roll = 0, dzk = 0;
   const dz = PT.dz; if (dz && !hop && !reduced()) { // the dramatic zoom on a poked friend: snap in, hold, ease back
-    dzk = dzOf(dz.t); const d0 = Math.hypot(dz.x - ex, dz.y - ez) || 1, step = Math.min(0.25, Math.max(0, (d0 - 150) / d0)) * dzk, ox = ex, oz = ez;
+    dzk = dzOf(dz.t); const d0 = Math.hypot(dz.x - ex, dz.y - ez) || 1, step = Math.min(0.25, Math.max(0, (d0 - (room ? 150 : 70)) / d0)) * dzk, ox = ex, oz = ez;
     ex += (dz.x - ex) * step; ez += (dz.y - ez) * step; lx += ex - ox; lz += ez - oz; // a step in, then look straight at her
     const d = Math.hypot(dz.x - ex, dz.y - ez) || 1, tx = ex + ((dz.x - ex) / d) * 200, tz = ez + ((dz.y - ez) / d) * 200, ty = ey + ((dz.h - ey) / d) * 200;
     lx += (tx - lx) * dzk; ly += (ty - ly) * dzk; lz += (tz - lz) * dzk; roll = dz.roll * dzk;
@@ -319,9 +321,9 @@ export function streetTargets(S, props) {
 }
 /** Adds the street's own people and plates as things to poke. */
 export function streetPeople(S) {
-  for (const p of S.crowd) { const h = p.poke != null ? 130 : p.stroller ? 150 : p.shade ? 100 : 170; target({ id: 'p_' + p.id, x: p.x, y: p.y, lift: 0, w: p.stroller ? 110 : 130, h, name: p.fn ? 'SAY HI' : '', person: p, friend: !!p.who, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump',
+  for (const p of S.crowd) { const h = p.poke != null ? 75 : (p.stroller ? 150 : p.shade ? 100 : 170) * SC; target({ id: 'p_' + p.id, x: p.x, y: p.y, lift: 0, w: (p.stroller ? 110 : 130) * SC, h, name: p.fn ? 'SAY HI' : '', person: p, friend: !!p.who, words: p.fn ? ['HELLO!', 'OH!'] : p.poke != null ? null : ['HEY!', 'HUH?', 'OI!'], sound: p.fn ? 'ui_ok' : 'bump',
     fn: (S2) => { if (p.fn && p.who && PT.dz) PT.later = { at: ui.t + 0.5, fn: () => S2.talk(p) }; else S2.talk(p); } }); } // a friend with a screen to open: after the zoom
-  for (const p of Wk.STOPS) { if (p.s === 2) continue; target({ id: 'st' + p.w + p.s, x: p.x, y: p.y - 30, lift: 20, w: 90, h: 82, name: 'SHIFT ' + label(p.w, p.s), words: S.open(p) ? ['ORDER UP!', 'DING!'] : ['LOCKED!'], sound: 'ui_ok', fn: (S2) => S2.goStop(p) }); }
+  for (const p of Wk.STOPS) { if (p.s === 2) continue; target({ id: 'st' + p.w + p.s, x: p.x, y: p.y - 30, lift: 6, w: 50, h: 56, name: 'SHIFT ' + label(p.w, p.s), words: S.open(p) ? ['ORDER UP!', 'DING!'] : ['LOCKED!'], sound: 'ui_ok', fn: (S2) => S2.goStop(p) }); }
 }
 /** The sign of a shift on the street in first person: its ticket on a stick behind the plate, so you can see it at eye height. */
 export function drawStopSigns(S, t) {
@@ -329,7 +331,7 @@ export function drawStopSigns(S, t) {
   for (const p of Wk.STOPS) {
     if (p.s === 2) continue; const o = { s: p.s, open: S.open(p), next: p === n, stars: P.stars(p.w, p.s) }, hot = isHot('st' + p.w + p.s), k = hot ? 1.08 : 1;
     const tx = tex('tks/' + [p.w, p.s, o.open, o.next, o.stars].join(), 110, 150, (g) => { g.fillStyle = '#a0684a'; g.fillRect(50, 90, 10, 60); g.lineWidth = 3; g.strokeStyle = OUT; g.strokeRect(50, 90, 10, 60); ticketArt(label(p.w, p.s), o)(g); });
-    cut(tx, p.x, p.y - 30, 72 * k, 98 * k, { board: true, rz: hot ? Math.sin(t * 16) * 0.04 : 0, ry: facing(p.x, p.y - 30) * 0.7 });
+    cut(tx, p.x, p.y - 30, 44 * k, 60 * k, { board: true, rz: hot ? Math.sin(t * 16) * 0.04 : 0, ry: facing(p.x, p.y - 30) * 0.7 });
   }
 }
 
@@ -338,6 +340,7 @@ export function drawStopSigns(S, t) {
 export function overlay(c, S, t, dt) {
   const room = inRoom(), mouseOn = t - PT.mouse.t < 3, focusId = K.focus();
   drawZoom(c, t);
+  button(c, 'townmap', 'MAP', 104, 106, 150, 50, C.pink, { size: 24, fn: () => MAX.townmap.open(S) }); K.keycap(c, 'M', 206, 106, 34); // the town map (MAX-181), under the difficulty: Encora's card never covers it
   hit('ground', 0, 160, 1600, 600, { fn: () => { skip(); const m = K.mouse(), g = unproject(m.x, m.y); if (!g) return; if (room) Rm.walkTo(PT.me, g.x, g.y); else S.go({ x: clamp(g.x, Wk.BOX.x0, Wk.BOX.x1), y: clamp(g.y, Wk.BOX.y0, Wk.BOX.y1) }, null); } });
   // where each target is on the screen, far ones first so that near ones win the click
   const seen = []; for (const tg of targets) { const a = project(tg.x, tg.y, tg.lift || 0), b = project(tg.x, tg.y, (tg.lift || 0) + tg.h); if (a.w <= 4 || b.w <= 4) continue; const hp = Math.max(30, a.y - b.y), wp = Math.max(30, hp * (tg.w / tg.h)); if (a.x + wp / 2 < 0 || a.x - wp / 2 > 1600 || a.y < 0 || b.y > 900) continue; seen.push({ tg, x: a.x - wp / 2, y: b.y, w: wp, h: hp, d: a.w }); }
@@ -357,7 +360,7 @@ export function overlay(c, S, t, dt) {
   const lines = [];
   for (const p of S.crowd) {
     const x = room ? p.roomX : p.x, y = room ? p.roomY : p.y; if (room && (x == null || !String(p.id).startsWith('seat-'))) continue;
-    const top = project(x, y, p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
+    const top = project(x, y, room ? (p.poke != null ? 150 : p.stroller ? 160 : p.shade ? 110 : 190) : p.poke != null ? 85 : (p.stroller ? 160 : p.shade ? 110 : 190) * SC + 6); if (top.w <= 4 || top.x < -200 || top.x > 1800) continue;
     if (!room && p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
     const near = Math.hypot(p.x - S.me.x, (p.y - S.me.y) * 1.6) < 220;
     if (p.said != null && p.line) lines.push([p.line, clamp(top.x, 260, 1340), clamp(top.y - 6, 250, 700), 22, { max: 460, k: backOut(p.said / 0.25) }]);
@@ -367,7 +370,7 @@ export function overlay(c, S, t, dt) {
   // the help arrow: over the next shift's sign (or ticket), or whoever stands in the way
   const n = S.next(), ask = S.crowd.find((q) => q.block);
   if (!S.hop) {
-    let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = n.s === 2 ? project(n.x, n.y, 130) : project(n.x, n.y - 30, 150); // always the next shift (MAX-168)
+    let a = null; if (room) { if (n.w === PT.w) { const tk = Rm.TICKETS[n.s]; a = project(tk.x, tk.y, tk.h + 130); } } else a = n.s === 2 ? project(n.x, n.y, 120) : project(n.x, n.y - 30, 84); // always the next shift (MAX-168)
     if (a && a.w > 4 && a.x > 40 && a.x < 1560) {
       let ay = clamp(a.y, 190, 700), show = true;
       for (const l of lines) if (overlaps(c, l, a.x, ay)) { if (room) show = false; else ay = Math.max(190, Math.min(ay, l[2] - l[3] - 48)); } // 48: the bubble's height and tail, and a gap
@@ -396,9 +399,11 @@ function hudFade(S, dt, moving) {
 }
 /** What ENTER, E and Q do right now: always at the bottom middle, over the street. */
 function prompt(c, S, t, room) {
-  const n = S.next(), p = !room && Wk.standing(S.me), ask = S.crowd.find((q) => q.block), y = 734 + (reduced() ? 0 : Math.sin(t * 4) * 2);
-  const s = S.me.auto && S.me.auto.why && !room ? 'skip' : p ? (S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED') : 'COOK ' + label(n.w, n.s); // ENTER: always the shift (MAX-168)
-  let x = 560; x += K.keycap(c, 'ENTER', x, y, 38) / 2 + 8; x += txt(c, s, x, y, 26, { align: 'left', fill: C.yellow, lw: 7, max: 240 }) + 30;
+  const y = 734 + (reduced() ? 0 : Math.sin(t * 4) * 2), ask = S.crowd.find((q) => q.block), tk = room && PT.aim && /^ticket(\d)$/.exec(PT.aim.id);
+  const p = room ? tk && Wk.stopAt(PT.w, +tk[1]) : Wk.standing(S.me), run = !room && S.me.auto && S.me.auto.why; // ENTER: only where it cooks (MAX-181)
+  let x = 560;
+  if (p || run) { x += K.keycap(c, 'ENTER', x, y, 38) / 2 + 8; x += txt(c, run ? 'skip' : S.open(p) ? 'COOK ' + label(p.w, p.s) : 'LOCKED', x, y, 26, { align: 'left', fill: C.yellow, lw: 7, max: 240 }) + 30; }
+  { const x0 = x, w = K.keycap(c, 'M', x + 18, y, 38); x += w + 6; x += txt(c, 'MAP', x + 8, y, 24, { align: 'left', fill: p ? '#fff' : C.yellow, lw: 7 }) + 34; hit('mapcue', x0 - 4, y - 26, x - x0 - 20, 52, { fn: () => MAX.townmap.open(S) }); } // a tap on it opens it too
   if (PT.aim || (ask && !room)) { const w = K.keycap(c, 'E', x + 18, y, 38); x += w + 6; x += txt(c, PT.aim && !/^p_/.test(PT.aim.id) ? 'POKE' : 'SAY HI', x + 8, y, 24, { align: 'left', fill: '#fff', lw: 7 }) + 34; } // no aim: E walks to the friend with a question
   const w = K.keycap(c, 'Q', x + 18, y, 38); txt(c, room ? 'STREET' : 'ROOM', x + w + 14, y, 24, { align: 'left', fill: '#fff', lw: 7 });
 }

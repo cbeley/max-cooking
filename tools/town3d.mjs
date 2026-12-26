@@ -58,7 +58,7 @@ const armGo = () => pg.evaluate(() => {
   window.__go = null; const s = { wall: 0, game: 0, frames: 0, long: 0, last: 0 };
   const h = (e) => { if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return; removeEventListener('keydown', h, true); s.wall = s.last = performance.now(); s.game = MAX.ui.t; };
   addEventListener('keydown', h, true);
-  const f = (now) => { if (s.wall) { s.frames++; s.long = Math.max(s.long, now - s.last); s.last = now; if (MAX.ui.screen !== 'map') { window.__go = { game: Math.round((MAX.ui.t - s.game) * 1000), wall: Math.round(now - s.wall), frames: s.frames, long: Math.round(s.long) }; return; } } requestAnimationFrame(f); };
+  const f = (now) => { if (s.wall) { s.frames++; s.long = Math.max(s.long, now - s.last); s.last = now; if (MAX.ui.screen !== 'map' && MAX.ui.screen !== 'townmap') { window.__go = { game: Math.round((MAX.ui.t - s.game) * 1000), wall: Math.round(now - s.wall), frames: s.frames, long: Math.round(s.long) }; return; } } requestAnimationFrame(f); };
   requestAnimationFrame(f);
 });
 const goMs = () => pg.evaluate(() => window.__go);
@@ -110,13 +110,16 @@ await step('trial: after the case, court is in session; played with keys, a wron
   await press('Enter'); await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900);
   const t = await town(); must(t.area === 'room0', 'back in the diner after the trial: ' + t.area); await snap('14f-trial-back-in-room');
 });
-await step('room ENTER: the next shift starts within about a second', async () => {
+await step('room M then ENTER: the town map opens with the next shift picked; ENTER starts it within about a second (MAX-181)', async () => {
+  await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the town map'); must((await pg.evaluate(() => MAX.townmap.sel)) === (await pg.evaluate(() => MAX.overworld.walk.STOPS.indexOf(MAX.overworld.model.next()))), 'the next shift is not picked'); await snap('12a-map');
   await armGo(); await press('Enter'); await sleep(120); await snap('12-go'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
   await backToMap(); const s = await town(); must(s.area === 'room0', 'back in the room after the shift: ' + s.area); await snap('13-back-in-room'); goOk(g, 1300, 'room');
 });
-await step('street ENTER: out to the street (Esc), ENTER runs to the next shift', async () => {
+await step('street: out (Esc); ENTER off a plate opens the map and nobody runs; M closes it where you stood; M then ENTER cooks (MAX-181)', async () => {
   await press('Escape'); await sleep(900); must((await town()).area === 'street', 'not on the street'); await snap('14-out'); await sleep(700);
-  await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
+  const at0 = (await town()).me.join(); await press('Enter'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map from ENTER'); must((await town()).me.join() === at0, 'ENTER ran somewhere');
+  await press('KeyM'); await waitFor(() => MAX.ui.screen === 'map', null, 3000, 'back from the map'); await sleep(400); { const s = await town(); must(s.area === 'street' && s.me.join() === at0, 'not where you stood: ' + JSON.stringify(s)); }
+  await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map'); await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
   await backToMap(); goOk(g, 1500, 'street'); // back on the map first, so a slow ENTER never leaves the next step inside a shift
 });
 await step('walk into the diner door from the street', async () => {

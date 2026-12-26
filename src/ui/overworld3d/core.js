@@ -4,7 +4,10 @@ import * as G from './gl.js';
 
 const MAX = window.MAX, K = MAX.ui.kit, { TAU } = K;
 export const Q = 1.5; // texture pixels per world unit
-export const ST = { R: null }; // the GL state, made on first use; null when the 2D street draws
+export const ST = { R: null, near: 1 }; // the GL state, made on first use; null when the 2D street draws. near: the scale of personal space
+// THE STREET'S SCALE (MAX-178): the street's people, signs and eye are this size against the 2D street's coordinates, so a door is 1.2 people
+// tall, the road is a real two-lane road and the kitchens stand back on their pavement. Rooms keep their own scale (1).
+export const SC = 0.4;
 export const M = new Float32Array(16); // the one scratch model matrix
 export const EDGE = [0.42, 0.27, 0.2, 1]; // the brown of cardboard seen edge-on
 
@@ -51,7 +54,7 @@ export function cut(t, x, y, w, h, o = {}) {
 export const NEAR = 200, GHOST = 90, FAINT = 0.4;
 const later = [];
 /** How strongly a standee at (x, y) is drawn: 1 beyond NEAR of the eye, down to FAINT at GHOST and nearer. */
-export function presence(x, y) { const e = ST.R.eye, d = Math.hypot(e[0] - x, e[2] - y); return d >= NEAR ? 1 : FAINT + (1 - FAINT) * Math.max(0, (d - GHOST) / (NEAR - GHOST)); }
+export function presence(x, y) { const e = ST.R.eye, d = Math.hypot(e[0] - x, e[2] - y) / (ST.near || 1); return d >= NEAR ? 1 : FAINT + (1 - FAINT) * Math.max(0, (d - GHOST) / (NEAR - GHOST)); }
 /** cut() for a standee: as it is when far, faded and put off till flush() when near. Returns how strongly it is drawn. */
 export function soft(t, x, y, w, h, o = {}) {
   const a = presence(x, y); if (a >= 1) { cut(t, x, y, w, h, o); return 1; }

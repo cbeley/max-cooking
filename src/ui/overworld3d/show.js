@@ -28,9 +28,9 @@ function halftoneBand(c, h) { if (!dots) { dots = document.createElement('canvas
 // ================= ENCORA, THE HECKLER =================
 // Short cut-ins, never longer than about 2 s, never more than one every few seconds, never when the bots play or barks are off.
 const LINES = {
-  hello: ['Welcome to PAPER TOWN, darling. Everything is cardboard. Even the drama.', 'Poke things, chef. It is what the fork is for.', 'ENTER and you cook. Or wander. I am not your mother. Nonna is.'],
+  hello: ['Welcome to PAPER TOWN, darling. Everything is cardboard. Even the drama.', 'Poke things, chef. It is what the fork is for.', 'M for the map and you cook. Or wander. I am not your mother. Nonna is.'],
   room: ['Ooh, the dining room. Wipe your feet. They are made of paper.', 'Look at all these tables. Imagine them FULL.', 'Smell that? That is opportunity. Also onions.'],
-  idle: ['Hello? The big key says ENTER. It is right there.', 'Are we sightseeing or SAUTEEING?', 'Tick tock, chef. The fries are not getting any younger.', 'I have seen statues with more hustle. Lovely statues.'],
+  idle: ['Hello? M is the map. The map has kitchens on it. Kitchens have FOOD.', 'Are we sightseeing or SAUTEEING?', 'Tick tock, chef. The fries are not getting any younger.', 'I have seen statues with more hustle. Lovely statues.'],
   poke: ['Stop poking the furniture. ...Okay, one more.', 'Fork etiquette, darling. Fork etiquette.', 'Everything you poke, I bill to Max.', 'Poke-a-holic. I love it.'],
   casehint: ['See that case file by the door? An unsolved mystery. Poke it. Twice. I dare you.'],
   case: ['MISSING SPICE! Somebody swiped the house paprika. Find it, detective!'],
