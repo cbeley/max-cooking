@@ -1,6 +1,6 @@
 // THE BIG TOWN (MAX-142): pop-up-book props. Flat cardboard cutouts that lie on the ground and spring up when Max comes near.
 // Each is drawn once into a texture: thick plum outline, flat colours, one highlight, like the rest of the game.
-import { KX } from '../overworld/walk.js';
+import { KX } from './walk.js';
 
 const MAX = window.MAX, K = MAX.ui.kit, { TAU, OUT, C } = K;
 const ink = (g, fill, lw = 5) => { g.lineJoin = 'round'; g.lineCap = 'round'; if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); };

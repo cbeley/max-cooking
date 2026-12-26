@@ -3,9 +3,11 @@
 // cutouts that spin like cardboard standees. It sets MAX.overworld.renderer; without WebGL (or with ?ow=2d) the 2D street stays.
 //   MAX.overworld.screenOf(x, y, h)   where a street point (model units, h above the ground) is on the screen; tests click with it.
 import * as G from './gl.js';
-import * as Wk from '../overworld/walk.js';
-import { kitchen, BASE } from '../overworld/art.js';
-import { drawHud, bust, crate, drawStreet, FIG_K, figMood } from '../overworld/street.js';
+import './street.js'; // the street's rules and state (MAX.overworld.model), drawn here
+import * as Wk from './walk.js';
+import { kitchen, BASE } from './flat.js';
+import { drawHud, bust, crate, FIG_K, figMood } from './hud.js';
+import { noTown, fail, ok, NG } from './nogl.js';
 import { propArt, SKY, VISTA, POKE } from './props.js';
 import * as H from './hood.js';
 import * as HD from './hooddraw.js';
@@ -18,21 +20,23 @@ import * as Case from './cases.js';
 import { drawShow } from './show.js';
 import { DRESS } from './roomart.js';
 import * as Xmas from './xmas.js';
-import { chefHat, on as xmasOn } from '../overworld/xmas.js';
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, clamp, backOut, reduced } = K;
 const P = MAX.progress;
-const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
-// MAX-146: Settings > Town. settings.town is '3d', '2d', or unset (3D, and it may fold itself flat when frames run slow). Only an unset town
-// folds by itself: somebody who picked 3D in Settings keeps it, slow or not.
+// Settings > Town (MAX-146): PAPER (first person, the default) or CHASE (the camera behind Max). PAPER TOWN is the only town (MAX-189): there is
+// no 2D street to fold down to. Slow frames make the picture smaller instead (RES below); without WebGL nogl.js says so and stops.
 
 // ================= SET-UP =================
-let failed = false, lost = 0; // ST.R: the GL state (core.js), made on first use
+let failed = false; // ST.R: the GL state (core.js), made on first use
 let R = null; const setR = (r) => { R = ST.R = r; };
 const SCALE = 0.8; // the 3D picture is drawn a little smaller than the screen and stretched: it is soft and flat-coloured anyway, and copying it costs less
+// Too slow? The picture gets smaller, a step at a time, for this visit (never saved): the town never goes away. With SCALE and the 1.25 cap on
+// the pixel ratio the backing canvas is never bigger than 1600 x 900, a big Retina screen included.
+const RES = [1, 0.8, 0.65, 0.5];
+let res = 0;
 function setup() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const g = G.open(cv); if (!g) return null;
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { setR(null); lost++; } }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { setR(null); failed = true; fail('the graphics card stopped drawing (the WebGL context was lost)'); } }); // the GPU went away: say so (TRY AGAIN makes a fresh town)
   const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: null, cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
   setR(r); r.town = G.mesh(g, HD.build(G.builder())); return r;
 }
@@ -62,11 +66,11 @@ function plateTex(p, o) { // a plate seen from above: number, stars, a glow for 
 /** Max (or the second chef) as a cutout. Redrawn only when his picture changes, at most 20 times a second. In MAX CHRISTMAS (MAX-164) he wears
  *  a Santa hat, and the picture is 24 units taller so the hat fits; slot.k is its height over the usual 160, for the quad. */
 function chefTex(slot, id, dir, walk, t) {
-  const xm = xmasOn(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id + (xm ? (MAX.season && MAX.season.newyear ? 'n' : 'x') : ''); // MAX NEW YEAR: a party hat is another cutout
+  const xm = Xmas.on(), H = xm ? 184 : 160, frame = dir + (walk ? Math.floor(walk * 3) % 8 : 'still') + id + (xm ? (MAX.season && MAX.season.newyear ? 'n' : 'x') : ''); // MAX NEW YEAR: a party hat is another cutout
   if (!slot.cv) slot.cv = document.createElement('canvas');
   if (frame !== slot.frame && t - (slot.t || -1) > 0.05) {
     const raw = slot.raw || (slot.raw = document.createElement('canvas')); raw.width = 160 * Q; raw.height = H * Q; const g = raw.getContext('2d'); g.setTransform(Q, 0, 0, Q, 0, 0); g.clearRect(0, 0, 160, H);
-    g.translate(80, H - 12); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false }); if (xm) chefHat(g, dir, 0);
+    g.translate(80, H - 12); MAX.drawChef(g, id, { t, id, dir, walk: walk || 0, carry: false, act: 0, dash: false, max: false, sad: false }); if (xm) Xmas.chefHat(g, dir, 0);
     const cv = dieCut(raw, slot.cv); if (!slot.tex) slot.tex = G.texture(R.g, cv); else slot.tex.put(cv); slot.frame = frame; slot.t = t; slot.k = H / 160;
   }
   return slot.tex;
@@ -96,7 +100,7 @@ function render(c, S, t, dt, fp) {
   const { gl } = R.g; R.redraws = 1;
   Paper.update(S, t, dt); Paper.camera(S, t); // PAPER and CHASE both walk the square; CHASE puts the camera behind Max
   if (probe && probe.cam) setCamera(probe.cam.eye, probe.cam.look, 0, probe.cam.fov || 0.9, 20); // probe: a wide look over the town (tools/townspace.mjs)
-  const room = fp && Paper.PT.area === 'room', pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE * (Paper.PT.lite ? 0.8 : 1), W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
+  const room = fp && Paper.PT.area === 'room', pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE * RES[res], W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
   const bg = room ? rgb(DRESS[Paper.PT.w].ceil) : [1, 0.72, 0.6];
   gl.viewport(0, 0, W, H); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(R.g.U.uVP, false, R.vp);
@@ -248,34 +252,23 @@ function drawMe(S, t, dt) {
 // ================= THE RENDERER =================
 /** Let the town go: its GPU memory too. Not counted as a lost context. */
 function drop() { const r = R; setR(null); Paper.PT.active = false; if (!r) return; try { const x = r.g.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* it goes anyway */ } }
-// Too slow? Fold the town flat, once, and Max says so.
-let meter = slowMeter(), lastNow = 0, folded = null;
-const FOLDED = 'Phew! This computer was huffing and puffing, so I folded the town flat. Want it back in 3D? Settings, then Town.';
-function fold() {
-  const s = MAX.save.get('settings'); s.town = '2d'; MAX.save.commit(); drop(); folded = { t: 0 }; K.sfx('whoosh');
-  console.info('[overworld3d] frames ran slow, the 2D street it is (Settings > Town brings 3D back)');
+let meter = slowMeter(), lastNow = 0;
+/** Slow for a few seconds: simpler transitions first (lite), then a smaller picture, step by step. Logged each time. */
+function slower() {
+  const PT = Paper.PT; if (res >= RES.length - 1) return; res++; PT.lite = true; meter = slowMeter();
+  console.info('[overworld3d] frames ran slow: the picture is drawn at ' + Math.round(RES[res] * 100) + '%, with simple transitions');
 }
-function foldNote(c, S, dt) { // Max's bubble, a few seconds after the town folded
-  if (!folded) return; folded.t += dt; if (folded.t > 7 || ui.screen !== 'map') { folded = null; return; }
-  const size = 24, w = 470, lines = K.wrap(c, FOLDED, size, w - 40, true), h = lines.length * size * 1.25 + 30, hx = S.me.x, hy = S.me.y - 150; // above the key prompt over his head
-  const x = clamp(hx, w / 2 + 16, 1600 - w / 2 - 16), y = hy - 22 - h / 2, k = reduced() ? 1 : backOut(Math.min(1, folded.t / 0.3)), gone = clamp((7 - folded.t) / 0.4, 0, 1);
-  c.save(); c.globalAlpha = gone; at(c, x, y, 0, Math.max(0.01, k), () => {
-    const tx = clamp(hx - x, -w / 2 + 30, w / 2 - 30); c.beginPath(); c.moveTo(tx - 14, h / 2 - 3); c.lineTo(tx, h / 2 + 20); c.lineTo(tx + 14, h / 2 - 3); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = OUT; c.stroke();
-    K.rr(c, -w / 2, -h / 2, w, h, 26, '#fff', 5); c.beginPath(); c.moveTo(tx - 11, h / 2 - 4); c.lineTo(tx, h / 2 + 14); c.lineTo(tx + 11, h / 2 - 4); c.fill();
-    K.para(c, FOLDED, 0, -h / 2 + 15 + size * 0.6, size, w - 40, { middle: false, align: 'center', fill: OUT });
-  }); c.restore();
-}
-// Settings > Town: PAPER (first person, the default), CHASE (the camera behind Max) or 2D. Unset: PAPER, and it may lighten itself, then fold.
-const mode = () => { const v = MAX.save.get('settings').town; return v === '2d' ? '2d' : v === 'chase' ? 'chase' : 'paper'; };
+/** An old save that chose (or was folded down to) the deleted 2D street gets PAPER TOWN back (MAX-189). */
+function forget2d() { const s = MAX.save.get('settings'); if (s.town !== '2d') return; delete s.town; MAX.save.commit(); console.info('[overworld3d] the 2D street is gone: Settings > Town is PAPER again'); }
+const mode = () => { forget2d(); return MAX.save.get('settings').town === 'chase' ? 'chase' : 'paper'; };
 let lastT = 0, hid = null;
 function render3d(c, S) {
   const t = ui.t, dt = clamp(t - lastT, 0, 0.05); lastT = t; const m = mode();
-  if (m === '2d') { if (R) drop(); drawStreet(c, S); foldNote(c, S, dt); return; }
-  if (!R && !failed && lost < 3) { try { setup(); } catch (e) { setR(null); console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
-  if (!R) { Paper.PT.active = false; return drawStreet(c, S); }
+  if (!R && !failed) { try { setup(); } catch (e) { setR(null); G.whyNot || fail('the 3D town would not start: ' + (e && e.message)); } if (!R) { failed = true; if (!NG.why) fail(G.whyNot || 'the 3D town would not start'); } else ok(); }
+  if (!R) { Paper.PT.active = false; return noTown(c, S); }
   const fp = true, PT = Paper.PT; PT.active = true; PT.chase = m === 'chase'; // CHASE (MAX-178): PAPER TOWN with the camera behind Max
   if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; if (fp) fresh(S); } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
-  try { render(c, S, t, dt, fp); } catch (e) { failed = true; setR(null); PT.active = false; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
+  try { render(c, S, t, dt, fp); } catch (e) { drop(); failed = true; fail('drawing the town failed: ' + (e && e.message)); console.warn(e); return noTown(c, S); }
   { // the fork is the cursor; the HUD is slim and fades while you walk (MAX-155), the goal and the counter after it too (see below)
     Paper.overlay(c, S, t, dt); c.globalAlpha = PT.hudA; drawHud(c, S, null, PT.area === 'room' ? WORLDS[PT.w].name.toUpperCase() : 'FIVE STOVE STREET'); c.globalAlpha = 1;
     if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; }
@@ -283,7 +276,7 @@ function render3d(c, S) {
   drawShow(c, dt);
   if (fp) c.globalAlpha = PT.hudA; // for what story.js and friends.js draw on the map after this; set back to 1 below
   const now = performance.now(), gap = now - lastNow; lastNow = now;
-  if (MAX.save.get('settings').town == null && meter.tick(gap)) { if (fp && !PT.lite) { PT.lite = true; meter = slowMeter(); console.info('[overworld3d] frames ran slow: simple transitions, smaller picture'); } else fold(); } // first lighter, then flat
+  if (meter.tick(gap)) slower(); // first lighter, then smaller: never flat (MAX-189)
 }
 setInterval(() => { if (hid && (ui.screen !== 'map' || !Paper.PT.active)) { hid.style.cursor = ''; hid = null; } }, 200); // the system cursor comes back off the street
 /** A fresh visit to the street (the game opened it, or a shift is over): into the street facing the next shift, or back in the room if the next shift is cooked there. */
@@ -297,11 +290,12 @@ function fresh(S) {
 /** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
 let can = null;
 function can3d() {
-  if (R) return true; if (failed || lost >= 3) return false;
+  if (R) return true; if (failed) return false;
   if (can == null) { can = false; try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl'); can = !!gl; const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { can = false; } }
   return can;
 }
-if (MAX.overworld && !off() && !MAX.headless) {
+NG.retry = () => { failed = false; ok(); }; // TRY AGAIN on the no-3D screen
+if (MAX.overworld && !MAX.headless) {
   MAX.overworld.people.push(() => (R ? POKE.map((q, w) => ({ id: 'poke-' + q.kind, poke: w, x: q.x, y: q.y, r: 44, lines: q.lines })) : null));
   MAX.overworld.renderer = render3d;
   MAX.overworld.screenOf = (x, y, h = 0) => (R ? project(x, y, h) : { x, y: y - h });

@@ -4,13 +4,13 @@
 //   Street: arrows / WASD / stick turn and walk; walk into a kitchen's front door to go in. Mouse: click the ground to walk, anything else to poke it.
 //   E: poke what the crosshair is on. Q: the map (the next shift's room, or back to the street). 1-5: a kitchen's room. Esc in a room: out.
 // The street's rules stay in src/ui/overworld (the model); the rooms are this file's own (rooms.js: where things stand; roomart.js: pictures).
-import * as Wk from '../overworld/walk.js';
+import * as Wk from './walk.js';
 import * as Rm from './rooms.js';
 import * as H from './hood.js';
 import { ST, SC, tex, cutTex, cut, soft, flush, shadow, flat, panel, lid, setCamera, project, unproject, facing } from './core.js';
 import { DRESS, PROP, backWall, leftWall, rightWall, frontWall, floorArt, ceilArt, furnArt, ticketArt } from './roomart.js';
 import { banner, heckle, zoom, idle, touch } from './show.js';
-import { bubble, helpArrow } from '../overworld/art.js';
+import { bubble, helpArrow } from './flat.js';
 import * as Case from './cases.js';
 import { ALL_CLOSED } from './casebook.js';
 import * as Xmas from './xmas.js';
@@ -440,7 +440,7 @@ export function overlay(c, S, t, dt) {
   if (!S.hop && !K.wiping()) prompt(c, S, t, room);
   PT.fork = { mouseOn, hot, aim };
 }
-/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as overworld/art.js bubble() draws it. */
+/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as flat.js bubble() draws it. */
 function overlaps(c, l, ax, ay) {
   const [s, x, y, size, o] = l, w = Math.min(o.max || 420, K.measure(c, s, 'bold ' + size + 'px ' + K.BODY) + 34), h = size + 22, y1 = y - 2, y0 = y - h - 16;
   return ax + 40 > x - w / 2 && ax - 40 < x + w / 2 && ay + 8 > y0 && ay - 118 < y1;

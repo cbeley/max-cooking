@@ -3,8 +3,8 @@
 // stars, where you are, and the next shift already picked, so M then ENTER is the fast path. Arrows (or a mouse, a tap) pick another;
 // ENTER, a click or a tap cooks it. A locked one says what opens it. Esc, M or BACK go back to exactly where you stood.
 // A friend waiting with a question is never skipped: picking the next shift hears her out first.
-import * as Wk from '../overworld/walk.js';
-import { ground, kitchen, stop, helpArrow } from '../overworld/art.js';
+import * as Wk from './walk.js';
+import { ground, kitchen, stop, helpArrow } from './flat.js';
 import { PT } from './paper.js'; // (paper.js opens the map through MAX.townmap, so the two never import each other)
 
 const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { SCREENS, BACK, KEYS_OF, C, OUT, TAU, WORLDS, txt, rr, at, hit, button, panel, clamp, reduced, sfx } = K;

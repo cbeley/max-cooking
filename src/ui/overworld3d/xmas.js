@@ -10,6 +10,12 @@ import { santaHat } from '../xmas/hat.js';
 
 const MAX = window.MAX, K = MAX.ui.kit, { TAU, OUT, reduced } = K;
 export const on = () => !!season.on;
+/** A Santa hat on a chef drawn with feet at 0,0 (head top near -118, as everywhere in the game): Max's cutout in CHASE (from the 2D street's
+ *  Christmas, MAX-164, which went with the 2D street in MAX-189). dir: which way he faces; t: seconds, for the flop. */
+export function chefHat(c, dir, t = 0) {
+  if (!season.on) return; const flip = dir === 'left' ? -1 : 1;
+  c.save(); c.translate(flip * 2, -110); c.rotate(flip * 0.16); c.scale(0.2 * flip, 0.2); santaHat(c, reduced() ? 0 : Math.sin(t * 2.1)); c.restore();
+}
 const ink = (g, fill, lw = 5) => { g.lineJoin = 'round'; g.lineCap = 'round'; if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); } };
 const hash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 

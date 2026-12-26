@@ -113,7 +113,7 @@
       rr(c, x + w - 146 * k, y + 5 * k, 140 * k, 36 * k, 17 * k, C.purple, 3.5 * k); txt(c, 'STORY', x + w - 76 * k, y + h / 2 + 1, 24 * k, { max: 110 * k });
     });
   }
-  on('map', goalStrip);
+  on('map', (c) => { if (!(MAX.overworld && MAX.overworld.noTown)) goalStrip(c); }); // no goal over NO 3D, NO TOWN (MAX-189)
   on('title', (c) => { if (book().seen.intro) button(c, 'story', 'STORY', 1452, 782, 180, 66, C.red, { size: 30, delay: 0.5, fn: () => K.push('story') }); });
   on('endless', () => { if (ui.age > 0.5 && !K.wiping() && !vn.active && over() && due('endless')) K.go(null, null, () => { ui.show('scene'); run(['endless'], () => K.go('endless')); }); });
   // A lost shift gets no scene, only somebody who is kind about it.

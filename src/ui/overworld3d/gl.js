@@ -9,11 +9,14 @@ const FS = `precision mediump float; uniform sampler2D uS; uniform float uTex; u
 varying vec2 vT; varying vec3 vC; varying float vL;
 void main() { vec4 c = uTex > 0.5 ? texture2D(uS, vT) : vec4(vC, 1.0); if (c.a < uCut) discard; float l = mix(1.0, vL, uLit); gl_FragColor = vec4(c.rgb * l * uTint.rgb, c.a * uTint.a); }`;
 
-/** A GL context on `canvas`, or null when there is none (no WebGL, a test, a blocked GPU). */
+/** Why the last open() gave nothing, in the browser's words when it said any (MAX-189: the no-3D screen shows it). */
+export let whyNot = '';
+/** A GL context on `canvas`, or null when there is none (no WebGL, a blocked GPU); whyNot says why. */
 export function open(canvas) {
-  let gl = null;
-  try { if (typeof WebGLRenderingContext === 'undefined') return null; gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) { return null; }
-  if (!gl || !(gl instanceof WebGLRenderingContext)) return null;
+  let gl = null, said = ''; whyNot = '';
+  const heard = (e) => { said = (e && e.statusMessage) || said; }; canvas.addEventListener('webglcontextcreationerror', heard);
+  try { if (typeof WebGLRenderingContext === 'undefined') { whyNot = 'this browser has no WebGL at all'; return null; } gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); } catch (e) { whyNot = 'asking for WebGL threw: ' + (e && e.message); return null; } finally { canvas.removeEventListener('webglcontextcreationerror', heard); }
+  if (!gl || !(gl instanceof WebGLRenderingContext)) { whyNot = said ? 'the browser said: ' + said : 'the browser has WebGL but would not make a context (hardware acceleration off, or the GPU is blocked)'; return null; }
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
