@@ -6,13 +6,16 @@
   const call = (obj, fn, ...a) => { const o = MAX[obj]; if (o && typeof o[fn] === 'function') { try { return o[fn](...a); } catch (e) { report(obj + '.' + fn, e); } } return undefined; };
   const seen = new Set(), report = (k, e) => { if (!seen.has(k + e.message)) { seen.add(k + e.message); console.error('[' + k + ']', e); } };
   let scale = 1;
+  /** The room the picture may use: the window minus the notch and the home bar (the #safe box, MAX-196). */
+  const safe = document.getElementById('safe'), room = () => { const r = safe && safe.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? { w: r.width, h: r.height } : { w: innerWidth, h: innerHeight }; };
+  MAX.view.room = room;
   function resize() {
-    const s = Math.min(innerWidth / W, innerHeight / H) || 1, w = Math.round(W * s), h = Math.round(H * s), r = MAX.view.scale(s); // capped and governed: src/app/view.js
+    const a = room(), s = Math.min(a.w / W, a.h / H) || 1, w = Math.round(W * s), h = Math.round(H * s), r = MAX.view.scale(s); // capped and governed: src/app/view.js
     cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r); scale = cv.width / W;
     Object.assign(MAX.view.stats, { w: cv.width, h: cv.height, scale });
     if (MAX.pixelRatio !== scale) { MAX.pixelRatio = scale; if (MAX.clearSprites) MAX.clearSprites(); }
   }
-  addEventListener('resize', resize); MAX.view.onChange = resize; resize();
+  addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 150)); document.addEventListener('fullscreenchange', resize); document.addEventListener('webkitfullscreenchange', resize); if (window.visualViewport) visualViewport.addEventListener('resize', resize); MAX.view.onChange = resize; resize();
 
   MAX.pause = () => { if (MAX.game.mode === 'play') { MAX.game.mode = 'pause'; MAX.input.clear(); MAX.emit('pause', {}); call('ui', 'show', 'pause'); } };
   MAX.resume = () => { if (MAX.game.mode === 'pause') { MAX.game.mode = 'play'; MAX.input.clear(); MAX.input.regrip(); MAX.emit('resume', {}); } };

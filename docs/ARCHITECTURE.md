@@ -86,6 +86,15 @@ On a Mac the target is simpler: **the governor never steps in during MAX MODE at
 - **Branching story** is content: scenes as data under `src/content/` (see `src/content/story.js`) played by the one scene player (`src/ui/vn.js`). A choice is a step that names the next scene; the save records the flags. No scene needs code.
 - **More cast**: one folder per character under `src/art/cast/<name>/` registering a live drawing, as the twelve do today, inside the per-character budget. A new character costs bytes, not frame time, until it is on screen.
 
+## The game as a phone app (MAX-196)
+
+`src/ui/fullscreen.js` owns it; `app.html` carries the page rules; `boot.js` measures the room (`#safe`, the window minus the notch and the home bar).
+- **FULL SCREEN button** on the title, pause and Settings (top right). The Fullscreen API with the webkit prefix, started by the tap itself. On Android it then locks to landscape. Where the browser has no element full screen the button never does nothing: iPhone Safari says "iPhone: tap Share -> Add to Home Screen for full screen", a browser with no way at all says so. Hidden once the game runs from the home screen.
+- **Page as an app**: viewport with no zoom and `viewport-fit=cover`, `overscroll-behavior: none`, no text selection or long-press menu, the body fixed. A phone held upright gets a "turn your phone sideways" cover (PLAY ANYWAY goes past it) and a running shift is paused behind it.
+- **Add to Home Screen**: the one-file build has no files to point at, so the manifest (display fullscreen, orientation landscape) and the icons (drawn from the game's chef) are made at start-up and linked as blob and data URLs, plus the apple-mobile-web-app tags.
+- `node tools/phone.mjs [--shot DIR]` checks all of it on iPhone and Pixel profiles in WebKit and Chromium.
+- **Only a real phone can show**: the notch and home-bar insets (`env(safe-area-inset-*)` cannot be faked), the Android orientation lock, Chrome's install prompt taking a blob manifest, Add to Home Screen opening full screen on iOS and Android, and whether the status bar stays black on iOS.
+
 ## Layers
 ```
 src/

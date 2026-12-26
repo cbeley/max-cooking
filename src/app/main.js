@@ -94,6 +94,7 @@ import '../ui/trophies.js'; // TROPHIES (MAX-029): unlock toasts and the shelf, 
 import '../ui/links.js'; // Settings: links to the making-of and promo pages, in a new tab (MAX-113)
 import '../ui/padsound.js'; // gamepad players: how to get sound, while the browser keeps it off (MAX-073)
 import '../ui/savefile.js'; // Settings: EXPORT SAVE and IMPORT SAVE, a save file as the last fallback (MAX-157)
+import '../ui/fullscreen.js'; // FULL SCREEN button, the turn-your-phone cover, the home-screen manifest (MAX-196)
 import '../ui/guests.js'; // Minnie and Colette order in the kitchen, and the story remembers (MAX-123)
 import '../ui/dare.js';
 import '../ui/trial/index.js'; // TASTE TRIAL: the courtroom comedy after a MISSING SPICE case in PAPER TOWN (MAX-173)
