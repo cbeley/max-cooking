@@ -74,7 +74,7 @@ Pick it from the title screen any time. Encora also drops in on your shifts and 
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/town.webp" alt="PAPER TOWN: FIVE STOVE STREET in 3D. Pop-up kitchens line the left side of the road; in the park on the right, Encora, Baron, Bandit and more friends stand about as paper cutouts"></td>
+<td width="50%"><img src="docs/media/town.webp" alt="PAPER TOWN: FIVE STOVE STREET in 3D, seen from the square. Encora stands in front as a full-height paper cutout, with Baron and Bandit behind her, a tree, lamps and a bench in the middle, shops and the road beyond"></td>
 <td width="50%"><img src="docs/media/case.webp" alt="Inside the 3D diner, a green banner slams across the screen: CASE CLOSED! Solved in a few seconds, casebook 1 of 5"></td>
 </tr>
 </table>
