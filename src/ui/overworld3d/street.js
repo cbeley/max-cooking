@@ -148,4 +148,4 @@ SCREENS.map = (c) => {
   MAX.overworld.renderer(c, model);
 };
 
-MAX.overworld = { people: askers, inTheWay, inThePark, model, renderer: null, get me() { return me; }, get crowd() { return crowd; }, walk: Wk, act, goNext };
+MAX.overworld = { people: askers, inTheWay, inThePark, model, renderer: null, get noTown() { return noGo() ? NG.why || 'no town' : null; }, get me() { return me; }, get crowd() { return crowd; }, walk: Wk, act, goNext };

@@ -43,8 +43,10 @@ async function game(rate) {
   await ev(() => MAX.ui.go('map')); await until('map music', () => MAX.music.track === 'map'); await zz(600); await hear('map', 3, { track: 'map' });
   // Into a shift by pressing Enter like a player.
   await ev(() => { const b = MAX.save.get('story'); for (const k of MAX.STORY.order) b.seen[k] = 1; MAX.save.set('difficulty', 'chill'); MAX.save.commit(); }); // somebody who has seen the story: this test is about sound, tools/e2e.mjs plays the scenes. CHILL: a shift with a clock, for the last seconds (STORY has none, MAX-144)
-  for (let k = 0; k < 8 && !(await ev(() => MAX.game.mode === 'play' && !MAX.ui.screen)); k++) { await pg.keyboard.press('Enter'); await zz(900); }
-  if (!(await until('shift started from the map', () => MAX.game.mode === 'play' && !MAX.ui.screen, 3000))) await ev(() => { MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1 }); });
+  for (let k = 0; k < 8 && !(await ev(() => (MAX.game.mode === 'play' && !MAX.ui.screen) || (MAX.ui.screen === 'map' && MAX.overworld.noTown))); k++) { await pg.keyboard.press('Enter'); await zz(900); }
+  // the map is PAPER TOWN, which needs WebGL (MAX-189); this Chromium has none, so the town says so and the shift is started directly: this test is about sound
+  const noTown = await ev(() => MAX.ui.screen === 'map' && MAX.overworld.noTown); if (noTown) console.log('  (no WebGL here: NO 3D, NO TOWN on the map, so the shift is started directly)');
+  if (noTown || !(await until('shift started from the map', () => MAX.game.mode === 'play' && !MAX.ui.screen, 3000))) await ev(() => { MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1 }); });
   await ev(() => MAX.bot.start()); await until('countdown over', () => !MAX.game.frozen); await hear('shift', 5, { track: 'diner', max: false, taco: false });
   // MAX MODE: fill the meter, the bot presses the button.
   await ev(() => { MAX.game.meter = 1; }); await until('maxstart', () => window.seen.maxstart, 20000); await until('music in MAX MODE', () => MAX.music.isMax, 2500); await zz(250); await hear('MAX MODE', 3, { track: 'diner', max: true });

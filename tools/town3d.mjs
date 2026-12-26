@@ -22,10 +22,10 @@ const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } })
 const pg = await ctx.newPage();
 pg.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('  CONSOLE ERROR:', m.text()); } });
 pg.on('pageerror', (e) => { errors++; console.log('  PAGE ERROR:', e.message); });
-// a save that has played a little: worlds 1 and 2 open, settings.town '3d' so a slow software renderer never folds the town during the test
+// a save that has played a little: worlds 1 and 2 open (PAPER TOWN is the only town and never folds, MAX-189)
 await pg.addInitScript(() => { try { if (!sessionStorage.getItem('t3d')) { sessionStorage.setItem('t3d', '1'); localStorage.clear(); } } catch (e) { /* fine */ } });
 await pg.goto(URL_); await pg.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title', null, { timeout: 15000 });
-await pg.evaluate(() => { const s = MAX.save.get('settings'); s.town = '3d'; const b = MAX.save.get('story'); for (const k of Object.keys(MAX.STORY.scenes)) b.seen[k] = 1; MAX.save.commit(); }); // no story scenes: this checks the town, tools/story-campaign.mjs checks the story
+await pg.evaluate(() => { const b = MAX.save.get('story'); for (const k of Object.keys(MAX.STORY.scenes)) b.seen[k] = 1; MAX.save.commit(); }); // no story scenes: this checks the town, tools/story-campaign.mjs checks the story
 
 const sleep = (ms) => pg.waitForTimeout(ms);
 const snap = async (name) => { if (shotDir) await pg.screenshot({ path: path.join(shotDir, name + '.png') }); };
@@ -212,6 +212,28 @@ await step('people are full height: the art each standee is sized from still fil
   for (const [k, [got, want]] of Object.entries(r)) must(Math.abs(got / want - 1) < 0.12, k + ' art fills ' + got + ' px, hood.js STANDEE expects ' + want.toFixed(0) + ': people would not be 1.7 m');
 });
 await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.overworld.town.chase)), 'chase: the square, the camera behind Max'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
+
+await step('no 2D street (MAX-189): an old save that chose 2D gets PAPER TOWN back, and minutes of slow frames make the picture smaller, never flat', async () => {
+  await pg.evaluate(() => { MAX.save.get('settings').town = '2d'; MAX.save.commit(); }); await toMap();
+  must(await pg.evaluate(() => MAX.overworld.three && MAX.save.get('settings').town === undefined), 'the 2D choice was not dropped: ' + JSON.stringify(await pg.evaluate(() => MAX.save.get('settings').town)));
+  await pg.evaluate(() => { window.__busy = true; const busy = () => { if (!window.__busy) return; const t = performance.now(); while (performance.now() - t < 70); requestAnimationFrame(busy); }; requestAnimationFrame(busy); });
+  await sleep(15000); const s = await town(); await snap('40-slow'); await pg.evaluate(() => { window.__busy = false; });
+  must(s.area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.save.get('settings').town === undefined)), 'slow frames folded the town: ' + JSON.stringify(s));
+});
+await step('no WebGL (MAX-189): the map says NO 3D, NO TOWN and why, and nothing starts a shift; BACK goes to the title', async () => {
+  const c2 = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p2 = await c2.newPage(); const logs = [];
+  p2.on('console', (m) => { if (m.type() === 'error') { errors++; console.log('  CONSOLE ERROR (no GL):', m.text()); } else logs.push(m.text()); }); p2.on('pageerror', (e) => { errors++; console.log('  PAGE ERROR (no GL):', e.message); });
+  await p2.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/i.test(k) ? null : g.call(this, k, ...a); }; });
+  await p2.goto(URL_); await p2.waitForFunction(() => window.MAX && MAX.ui && MAX.ui.screen === 'title', null, { timeout: 15000 });
+  await p2.evaluate(() => { const b = MAX.save.get('story'); for (const k of Object.keys(MAX.STORY.scenes)) b.seen[k] = 1; MAX.save.commit(); MAX.ui.go('map'); }); await p2.waitForTimeout(1500);
+  const r = await p2.evaluate(() => ({ screen: MAX.ui.screen, three: MAX.overworld.three, why: MAX.overworld.noTown, area: MAX.overworld.town && MAX.overworld.town.area }));
+  if (shotDir) await p2.screenshot({ path: path.join(shotDir, '41-no-webgl.png') }); console.log('   no WebGL:', JSON.stringify(r), '| console:', logs.filter((l) => /overworld3d/.test(l)).join(' / '));
+  must(r.screen === 'map' && !r.three && r.why && !r.area, 'not the no-3D screen: ' + JSON.stringify(r)); must(logs.some((l) => /no 3D town/.test(l)), 'the reason was not logged');
+  for (const k of ['Enter', 'Space', 'KeyE', 'KeyQ', 'Digit1', 'KeyM', 'ArrowUp']) { await p2.keyboard.press(k); await p2.waitForTimeout(250); }
+  await p2.mouse.click(800, 500); await p2.waitForTimeout(1500);
+  must(await p2.evaluate(() => MAX.ui.screen === 'map' && MAX.game.mode !== 'play'), 'something started without a town: ' + (await p2.evaluate(() => MAX.ui.screen + ' ' + MAX.game.mode)));
+  await p2.keyboard.press('Escape'); await p2.waitForFunction(() => MAX.ui.screen === 'title' && !MAX.ui.kit.wiping(), null, { timeout: 5000 }); await c2.close();
+});
 
 if (process.argv.includes('--keep')) { console.log('kept open'); await new Promise(() => {}); }
 await browser.close();

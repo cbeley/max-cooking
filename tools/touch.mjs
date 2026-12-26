@@ -23,11 +23,17 @@ for (const name of engines) {
   const s1 = await screen(); ok('title: tap PLAY opens the next screen', s1 && s1 !== 'title', s1);
   ok('a finger switches the touch scheme on', await pg.evaluate(() => MAX.touch.used));
   await pg.reload(); await pg.waitForTimeout(1200); await tap(800, 700); // a fresh page, then one tap so the touch scheme is on, as it would be for a real player
-  // The town by finger: the 2D street in Chromium, PAPER TOWN (WebGL) in WebKit. Tapping a shift's plate or door walks there and starts it.
-  await pg.evaluate((t) => { MAX.noSave = true; MAX.save.get('settings').town = t; MAX.ui.show('map'); }, name === 'webkit' ? '3d' : '2d'); await pg.waitForTimeout(3200);
+  // The town by finger: PAPER TOWN, which needs WebGL (MAX-189). Tapping a shift's plate walks there and starts it. An engine with no WebGL
+  // here (this container's Chromium) shows NO 3D, NO TOWN instead, and nothing starts: that is checked instead, and said.
+  await pg.evaluate(() => { MAX.noSave = true; MAX.ui.show('map'); }); await pg.waitForTimeout(3200);
   if (shot) await pg.screenshot({ path: path.join(shot, name + '-town.png') });
-  for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(name === 'webkit' ? 1000 : 98, name === 'webkit' ? 600 : 549); await pg.waitForTimeout(3000); }
-  const sc = await screen(); ok('town (' + (name === 'webkit' ? 'PAPER TOWN' : '2D street') + '): a tap on a shift reaches it', sc && sc !== 'map', sc);
+  if (await pg.evaluate(() => MAX.overworld.noTown)) {
+    await tap(1000, 600); await pg.waitForTimeout(1500); const sc = await screen();
+    ok('town: no WebGL in this ' + name + ', so NO 3D, NO TOWN shows and a tap starts nothing', sc === 'map', sc + ': ' + (await pg.evaluate(() => MAX.overworld.noTown)));
+  } else {
+    for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(1000, 600); await pg.waitForTimeout(3000); }
+    const sc = await screen(); ok('town (PAPER TOWN): a tap on a shift reaches it', sc && sc !== 'map', sc);
+  }
   await pg.reload(); await pg.waitForTimeout(1200); await tap(800, 700);
   await pg.evaluate(() => { MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1, upgrades: [], seed: 11, difficulty: 'chill' }); }); for (let i = 0; i < 30 && (await pg.evaluate(() => MAX.ui.countdown)) > 0; i++) { if (i === 1) ok('the shift card starts with a tap', await pg.evaluate(() => MAX.ui.cardWaits || MAX.ui.countdown > 0)); await tap(800, 450); await pg.waitForTimeout(300); } // the card waits for a tap, then counts down
   if (shot) await pg.screenshot({ path: path.join(shot, name + '-start.png') });
