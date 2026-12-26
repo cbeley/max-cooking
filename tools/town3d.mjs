@@ -122,8 +122,8 @@ await step('street: out (Esc); ENTER off a plate opens the map and nobody runs; 
   await press('KeyM'); await waitFor(() => MAX.ui.screen === 'townmap', null, 3000, 'the map'); await armGo(); await press('Enter'); await sleep(300); await snap('15-run'); await waitFor(() => window.__go != null, null, 15000, 'the shift'); const g = await goMs();
   await backToMap(); goOk(g, 1500, 'street'); // back on the map first, so a slow ENTER never leaves the next step inside a shift
 });
-await step('walk into the diner door from the street', async () => {
-  await pg.evaluate(() => { const me = MAX.overworld.me; me.x = MAX.overworld.walk.KX[0]; me.y = 560; me.auto = null; MAX.overworld.town.face(0); }); await sleep(200);
+await step('walk into the diner door from the square', async () => {
+  await pg.evaluate(() => { const me = MAX.overworld.town.me, d = MAX.overworld.town.hood.before(0, 90); me.x = d.x; me.y = d.y; me.auto = null; MAX.overworld.town.face(0); }); await sleep(200);
   await hold('ArrowUp', 1100); await waitFor(() => MAX.overworld.town.area === 'room0', null, 3000, 'into the diner'); await sleep(900);
   await press('KeyQ'); await sleep(900); must((await town()).area === 'street', 'Q back to the street');
 });
@@ -168,12 +168,23 @@ await step('xmas: MAX CHRISTMAS dresses the town in season, and leaves no trace 
     await snap('40-xmas-room' + w); await click(tr.x, tr.y + 40); await sleep(600); must(await pg.evaluate(() => MAX.overworld.town.said), 'the tree said nothing in room ' + w); await snap('41-xmas-tree-joke' + w); await sleep(2900);
   }
   await press('Digit0'); await sleep(1000); must((await town()).area === 'street', 'street');
-  for (const [x, y, yaw, name] of [[650, 640, 1.57, '42-xmas-street-down'], [800, 700, 0, '43-xmas-street-kitchens'], [300, 560, -1.2, '44-xmas-street-back']]) {
-    await pg.evaluate(([x, y, yaw]) => { const me = MAX.overworld.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw); }, [x, y, yaw]); await sleep(900); await snap(name);
+  for (const [x, y, yaw, name] of [[-1300, 505, 1.57, '42-xmas-street-down'], [0, 300, 0, '43-xmas-street-kitchens'], [1300, 905, -1.57, '44-xmas-street-back']]) {
+    await pg.evaluate(([x, y, yaw]) => { const me = MAX.overworld.town.me; me.x = x; me.y = y; me.auto = null; MAX.overworld.town.face(yaw); }, [x, y, yaw]); await sleep(900); await snap(name);
   }
   if (on) console.log('   frames on the street in season:', JSON.stringify(await frames(3000)));
 });
-await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === null && (await pg.evaluate(() => MAX.overworld.three)), 'chase'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
+await step('FIVE STOVE SQUARE: every kitchen a short walk from the plaza; pigeons flap off; a hidden sticker (MAX-178)', async () => {
+  await press('Digit0'); await sleep(700);
+  const secs = await pg.evaluate(() => { const H = MAX.overworld.town.hood; return [0, 1, 2, 3, 4].map((w) => H.secs(H.SPAWN, H.before(w, 0))); }); console.log('   plaza to each door, as the crow flies (s):', secs.map((s) => s.toFixed(1)).join(' '));
+  must(Math.max(...secs) < 8, 'a kitchen is too far');
+  await pg.evaluate(() => { const me = MAX.overworld.town.me; me.x = 1100; me.y = 1000; me.auto = null; }); await waitFor(() => MAX.overworld.town.pigeons === 0, null, 20000, 'the pigeons coming back'); // any that flew earlier come home while you are away
+  await pg.evaluate(() => { const me = MAX.overworld.town.me; me.x = -90; me.y = 380; me.auto = null; MAX.overworld.town.face(0); }); await sleep(300); const b0 = await pg.evaluate(() => MAX.overworld.town.pigeons);
+  await hold('ArrowUp', 500); await sleep(300); await snap('45-square-pigeons'); must((await pg.evaluate(() => MAX.overworld.town.pigeons)) > b0, 'no pigeon flew');
+  await pg.evaluate(() => { const me = MAX.overworld.town.me; me.x = -560; me.y = -100; me.auto = null; MAX.overworld.town.face(0); }); await sleep(900);
+  const st = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => q.id === 'stk-alley' && q.w > 0); must(st, 'no sticker in view'); await click(st.x, st.y); await sleep(500); await snap('46-square-sticker');
+  must((await pg.evaluate(() => MAX.overworld.town.stickers)) >= 1, 'the sticker was not kept'); await sleep(1500);
+});
+await step('chase camera still there (Settings > Town: CHASE)', async () => { await pg.evaluate(() => { MAX.save.get('settings').town = 'chase'; MAX.save.commit(); }); await toMap(); must((await town()).area === 'street' && (await pg.evaluate(() => MAX.overworld.three && MAX.overworld.town.chase)), 'chase: the square, the camera behind Max'); await snap('23-chase'); await pg.evaluate(() => { MAX.save.get('settings').town = '3d'; MAX.save.commit(); }); });
 
 if (process.argv.includes('--keep')) { console.log('kept open'); await new Promise(() => {}); }
 await browser.close();

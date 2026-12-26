@@ -1,12 +1,15 @@
-// THE BIG TOWN (MAX-142): FIVE STOVE STREET in real 3D. The street's rules, people and keys stay in src/ui/overworld (the model); this file only
+// THE BIG TOWN (MAX-142): FIVE STOVE STREET in real 3D, since MAX-178 a little neighbourhood round a plaza (hood.js, hooddraw.js). The street's rules, people and keys stay in src/ui/overworld (the model); this file only
 // draws them: a WebGL town with tilted camera swoops, the kitchens as pop-up-book fronts with depth behind them, and everybody as flat paper
 // cutouts that spin like cardboard standees. It sets MAX.overworld.renderer; without WebGL (or with ?ow=2d) the 2D street stays.
 //   MAX.overworld.screenOf(x, y, h)   where a street point (model units, h above the ground) is on the screen; tests click with it.
 import * as G from './gl.js';
 import * as Wk from '../overworld/walk.js';
-import { kitchen, bubble, helpArrow, BASE } from '../overworld/art.js';
-import { drawHud, prompt, bust, crate, drawStreet, FIG_K, figMood } from '../overworld/street.js';
-import { PROPS, propArt, SKY, VISTA, POKE } from './props.js';
+import { kitchen, BASE } from '../overworld/art.js';
+import { drawHud, bust, crate, drawStreet, FIG_K, figMood } from '../overworld/street.js';
+import { propArt, SKY, VISTA, POKE } from './props.js';
+import * as H from './hood.js';
+import * as HD from './hooddraw.js';
+import * as Rm from './rooms.js';
 import { slowMeter } from './slow.js';
 import { ST, SC, M, tex, cutTex, cut, soft, flush, presence, shadow, setCamera, project, unproject, facing, dieCut, Q } from './core.js';
 import * as Paper from './paper.js';
@@ -17,7 +20,7 @@ import { DRESS } from './roomart.js';
 import * as Xmas from './xmas.js';
 import { chefHat, on as xmasOn } from '../overworld/xmas.js';
 
-const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, hit, clamp, backOut, reduced } = K;
+const MAX = window.MAX, ui = MAX.ui, K = ui.kit, { C, OUT, TAU, WORLDS, txt, at, star, icon, clamp, backOut, reduced } = K;
 const P = MAX.progress;
 const off = () => { try { return /(?:\?|&)ow=2d\b/.test(location.search); } catch (e) { return false; } };
 // MAX-146: Settings > Town. settings.town is '3d', '2d', or unset (3D, and it may fold itself flat when frames run slow). Only an unset town
@@ -31,56 +34,12 @@ function setup() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900; const g = G.open(cv); if (!g) return null;
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (R && R.cv === cv) { setR(null); lost++; } }); // the GPU went away: the 2D street this frame, a fresh town the next (three tries)
   const r = { g, cv, quad: G.unitQuad(g), tex: new Map(), town: null, cam: null, look: null, eye: null, swoop: 1, me: { spin: 0, face: 1, frame: -1, tex: null, cv: null }, buddy: { tex: null, cv: null, frame: -1 }, front: [], frontT: 0, pop: new Map() };
-  setR(r); r.town = G.mesh(g, town()); return r;
+  setR(r); r.town = G.mesh(g, HD.build(G.builder())); return r;
 }
-// ================= THE TOWN (one static mesh) =================
-const KX = Wk.KX, D = { x0: -900, x1: 2500 }, POKE_K = 0.42; // POKE_K: the street's silly things, a bit over a person tall
-export const ROAD = { z0: 592, z1: 880 }; // the road across the street (MAX-178): cars drive in its far lane, out of Max's reach (feet stop at BOX.y1)
-const HOUSE = ['#ff7fb0', '#ffd23f', '#3fc6c0', '#9b6dff', '#8ee53f', '#ff8a1f', '#e8343a']; // pop-art: ketchup, mustard, diner teal and friends (MAX-153)
-function town() {
-  const b = G.builder();
-  b.ground(D.x0, -1800, D.x1, 446, '#e9c9b0'); // the plaza behind the kitchens
-  // MAX-178: a real two-lane road (ROAD.z0 to z1: four standees across, more than four people), a pavement each side, then the park
-  b.ground(D.x0, 446, D.x1, 580, '#f3dcc0', 0.2); b.ground(D.x0, 580, D.x1, ROAD.z0, '#c98f74', 0.4); b.ground(D.x0, ROAD.z0, D.x1, ROAD.z1, '#a87686', 0.3); b.ground(D.x0, ROAD.z1, D.x1, ROAD.z1 + 10, '#c98f74', 0.4);
-  b.box(D.x0, 0, ROAD.z1 + 2, D.x1, 5, ROAD.z1 + 10, '#e2c4a6'); b.ground(D.x0, ROAD.z1 + 10, D.x1, ROAD.z1 + 80, '#f3dcc0', 0.2); for (let x = D.x0; x < D.x1; x += 70) b.ground(x, ROAD.z1 + 10, x + 3, ROAD.z1 + 80, '#e2c4a6', 0.5);
-  b.ground(D.x0, ROAD.z1 + 80, D.x1, 1900, '#7fcf5a', 0.2); // the park
-  for (let x = D.x0; x < D.x1; x += 70) b.ground(x, 446, x + 3, 580, '#e2c4a6', 0.5); // paving lines
-  // five districts: each kitchen's block of pavement has its own colour and its own kerb
-  const PAVE = ['#ffd6e0', '#d9ccff', '#ffe0b8', '#e3f0c8', '#d6e6ff'], KERB = ['#ff8fb0', '#8a6cff', '#ff9a4a', '#8ccf5a', '#6f9cff'];
-  for (let w = 0; w < 5; w++) { const x0 = w ? (KX[w - 1] + KX[w]) / 2 : D.x0, x1 = w < 4 ? (KX[w] + KX[w + 1]) / 2 : D.x1; b.ground(x0 + 4, 300, x1 - 4, 576, PAVE[w], 0.3); b.box(x0 + 4, 0, 574, x1 - 4, 5, 584, KERB[w]); for (let x = x0 + 40; x < x1 - 20; x += 70) b.ground(x, 446, x + 3, 574, KERB[w], 0.5); }
-  const mid = (ROAD.z0 + ROAD.z1) / 2; for (let x = D.x0 + 20; x < D.x1; x += 120) b.ground(x, mid - 3, x + 60, mid + 3, '#fff3c4', 0.5); // the lanes' dashes
-  for (const z of [ROAD.z0 + 8, ROAD.z1 - 11]) b.ground(D.x0, z, D.x1, z + 3, '#f4e6d0', 0.5); // and the edges
-  // depth behind each kitchen's paper front
-  const H = [150, 236, 150, 128, 0], W = [128, 112, 132, 104, 0], COL = ['#e04a6a', '#45209a', '#c84c12', '#e8dcc8', '#c9c9e0'];
-  for (let w = 0; w < 5; w++) {
-    if (w === 4) { b.cone(KX[w], 0, BASE - 60, 64, 260, '#dcdcf0', 10, 60); b.cone(KX[w], 260, BASE - 60, 62, 90, '#3a54cf', 10, 0); continue; } // the rocket
-    b.box(KX[w] - W[w], 0, BASE - 150, KX[w] + W[w], H[w], BASE - 3, COL[w]);
-    if (w === 3) b.cone(KX[w], 0, BASE - 420, 330, 420, '#8a3a4c', 12, 70); // the volcano behind Nonna's house
-    if (w === 1) b.cone(KX[w], 236, BASE - 75, 150, 50, '#3b1a8c', 4); // a roof
-  }
-  // the rest of the town: houses behind, two rows, so the street is a street in a town
-  let i = 0; for (const z of [180, -120]) for (let x = D.x0 + 80; x < D.x1; x += 190, i++) {
-    const h = 120 + ((i * 53) % 140) + (z < 0 ? 80 : 0), w = 70 + ((i * 31) % 30), col = HOUSE[i % HOUSE.length];
-    b.box(x - w, 0, z - 60, x + w, h, z + 60, col); b.cone(x, h, z, w * 1.32, 50 + ((i * 17) % 40), ['#2b1030', '#5a2bc4', '#e8343a', '#2a9d98'][i % 4], 4);
-    for (let k = 0; k < 2; k++) b.box(x - w + 18 + k * (w - 6), h * 0.45, z + 60, x - w + 48 + k * (w - 6), h * 0.45 + 30, z + 62, '#fff3c4');
-  }
-  b.box(D.x0, 0, -1800, D.x0 + 20, 0.1, -1790, '#000'); // keeps the bounds honest for the camera, invisible in practice
-  return b;
-}
+// ================= THE TOWN =================
+// FIVE STOVE SQUARE (MAX-178): the static town is one mesh (hooddraw.js build); everything else is cutouts, drawn below.
+const KX = Wk.KX, POKE_K = 0.42; // KX: where each kitchen's 2D art is drawn (its front's picture); POKE_K: the silly things, a bit over a person tall
 
-// ================= CAMERA =================
-// Behind and above Max, looking down the street at about 30 degrees. It lags, pulls back and tilts while he runs, swoops in from the
-// sky when the street opens and dives at the door he hops into.
-function camera(S, t, dt) {
-  const me = S.me, run = !!me.auto, k = Math.min(1, dt * (run ? 3 : 5));
-  const hop = S.hop, door = hop ? hop.p : null;
-  let fx = clamp(me.x, 300, 1300), fz = me.y, back = run ? 520 : 430, up = run ? 330 : 270, roll = run && !reduced() ? clamp(-me.vx / 9000, -0.05, 0.05) : 0;
-  if (door) { const q = clamp(hop.t / 0.3, 0, 1); fx = door.x; fz = door.y; back = 430 - 300 * q; up = 270 - 200 * q; roll = reduced() ? 0 : 0.12 * q; }
-  R.swoop = Math.max(0, R.swoop - dt / 0.9); const s = reduced() ? 0 : R.swoop * R.swoop; up += s * 900; back += s * 300; roll += s * 0.25;
-  const want = { x: fx, z: fz, back, up, roll }; if (!R.cam) R.cam = Object.assign({}, want);
-  for (const key in want) R.cam[key] += (want[key] - R.cam[key]) * (door ? Math.min(1, dt * 14) : k);
-  const c = R.cam; setCamera([c.x, c.up, c.z + c.back], [c.x, 30, c.z - 70], c.roll, 0.62, 12);
-}
 // ================= PICTURES =================
 function frontTex(w, open, t) { // the kitchen's 2D art becomes its pop-up front; redrawn a few times a second so the neon still flickers
   const key = 'front' + w + open, slot = R.front[w] || (R.front[w] = {});
@@ -135,7 +94,7 @@ const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [((n >> 16) 
 let probe = null; // set by tools/townspace.mjs only
 function render(c, S, t, dt, fp) {
   const { gl } = R.g; R.redraws = 1;
-  if (fp) { Paper.update(S, t, dt); Paper.camera(S, t); } else camera(S, t, dt);
+  Paper.update(S, t, dt); Paper.camera(S, t); // PAPER and CHASE both walk the square; CHASE puts the camera behind Max
   if (probe && probe.cam) setCamera(probe.cam.eye, probe.cam.look, 0, probe.cam.fov || 0.9, 20); // probe: a wide look over the town (tools/townspace.mjs)
   const room = fp && Paper.PT.area === 'room', pr = Math.min(1.25, MAX.pixelRatio || 1) * SCALE * (Paper.PT.lite ? 0.8 : 1), W = Math.round(1600 * pr), H = Math.round(900 * pr); if (R.cv.width !== W) { R.cv.width = W; R.cv.height = H; }
   const bg = room ? rgb(DRESS[Paper.PT.w].ceil) : [1, 0.72, 0.6];
@@ -146,53 +105,95 @@ function render(c, S, t, dt, fp) {
   if (probe && probe.no3d) { c.fillStyle = '#ff00ff'; c.fillRect(0, 0, 1600, 900); } else c.drawImage(R.cv, 0, 0, 1600, 900); // probe: tools/townspace.mjs measures the 2D layer alone (MAX-167)
 }
 function street(S, t, dt, fp) {
-  const me = S.me, n = S.next(), hot = Paper.isHot;
-  if (fp) { Paper.streetTargets(S, PROPS); Paper.streetPeople(S); }
-  // the sky, the town, the kitchens' fronts (in first person they fold up, nearest first, when you come out onto the street)
-  G.place(800, -400, -2600, 9000, 3400, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: tex('sky', 512, 256, SKY), lit: 0 });
-  // the view out of town at both ends of the street and beyond the park (MAX-167): the street opens out instead of stopping
-  const vista = tex('vista', 512, 256, VISTA);
-  for (const [x, z, ry] of [[D.x0 - 1300, 0, Math.PI / 2], [D.x1 + 1300, 0, -Math.PI / 2], [800, 3200, Math.PI]]) { G.place(x, -500, z, 9000, 3400, ry, 0, 0, M); G.draw(R.g, R.quad, M, { tex: vista, lit: 0 }); }
+  const PT = Paper.PT, me = PT.tw, n = S.next(), hot = Paper.isHot, chase = PT.chase, eye = R.eye, f = Rm.heading(PT.yaw);
+  /** Worth drawing: not behind the camera (a little slack for wide things), and not past the haze. */
+  const seen = (x, y, r = 60) => { const dx = x - eye[0], dy = y - eye[2], ahead = dx * f.x + dy * f.y; return ahead > -r - 40 && dx * dx + dy * dy < 2600 * 2600; };
+  const things = pokeables(t); // everybody's place on the square was set in Paper.update
+  if (fp) { Paper.streetTargets(S, things); Paper.streetPeople(S); }
+  // the sky all round, the hills and the town beyond (MAX-167), then the square
+  const sky = tex('sky', 512, 256, SKY), vista = tex('vista', 512, 256, VISTA);
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, sx = Math.sin(a), sz = Math.cos(a); G.place(-sx * 5600, -400, -sz * 5600, 12000, 4600, a, 0, 0, M); G.draw(R.g, R.quad, M, { tex: sky, lit: 0 }); G.place(-sx * 4300, -500, -sz * 4300, 9000, 3400, a, 0, 0, M); G.draw(R.g, R.quad, M, { tex: vista, lit: 0 }); }
   G.draw(R.g, R.town, G.IDENT, { lit: 1 });
-  for (let w = 0; w < 5; w++) { const open = P.unlocked(w, 0), a = fp ? Paper.unfold(Paper.PT.streetBorn, Math.abs(KX[w] - me.x) / 2600) : 1; cut(frontTex(w, open, t), KX[w], BASE + 1, 340, 340, { ry: 0, lift: -10, rx: -(1 - a) * Math.PI / 2 }); }
+  // the kitchens' fronts (in first person they fold up, nearest first, when you come out onto the square)
+  for (const k of H.KITCHENS) { const w = k.w, d = Math.hypot(k.x - me.x, k.y - me.y), a = fp && !chase ? Paper.unfold(PT.streetBorn, d / 2600) : 1, o = H.before(w, 1); cut(frontTex(w, P.unlocked(w, 0), t), o.x, o.y, 340, 340, { ry: k.ry, lift: -10, rx: -(1 - a) * Math.PI / 2 }); }
   // folding doors: each boss door opens like a pop-up book when Max comes close, and wide when he hops in
-  for (let w = 0; w < 5; w++) {
-    const p = Wk.stopAt(w, 2), d = Math.hypot(me.x - p.x, me.y - p.y), hopIn = S.hop && S.hop.p === p ? 1 : 0, a = Math.max(hopIn, fp && hot('door' + w) && P.unlocked(w, 0) ? 0.3 : 0, P.unlocked(w, 2) ? clamp(1 - (d - 90) / 120, 0, 1) * 0.55 : 0);
-    if (a <= 0.01) continue; const y0 = BASE + 2 + (w === 4 ? -26 : 0), col = ['#ff2f7e', '#2fd6ff', '#8a3a1a', '#4fb52f', '#3a54cf'][w], hy = w === 4 ? 26 : 0;
+  for (const k of H.KITCHENS) {
+    const w = k.w, p = H.stopAt(w, 2), d = Math.hypot(me.x - p.x, me.y - p.y), hopIn = S.hop && S.hop.p.w === w && S.hop.p.s === 2 ? 1 : 0, a = Math.max(hopIn, fp && hot('door' + w) && P.unlocked(w, 0) ? 0.3 : 0, P.unlocked(w, 2) ? clamp(1 - (d - 90) / 120, 0, 1) * 0.55 : 0);
+    if (a <= 0.01) continue; const col = ['#ff2f7e', '#2fd6ff', '#8a3a1a', '#4fb52f', '#3a54cf'][w], hy = w === 4 ? 26 : 0, nn = H.normal(k.ry), tt = H.along(k.ry), c0 = H.before(w, w === 4 ? -24 : 2);
     const dark = tex('doorway', 8, 8, (g) => { g.fillStyle = '#2b1030'; g.fillRect(0, 0, 8, 8); }), leaf = tex('door' + w, 32, 84, (g) => { g.fillStyle = col; g.fillRect(0, 0, 32, 84); g.lineWidth = 5; g.strokeStyle = OUT; g.strokeRect(2.5, 2.5, 27, 79); g.fillStyle = '#bdf0ff'; g.fillRect(8, 10, 16, 26); });
-    G.place(KX[w], hy, y0 + 0.5, 60, 84, 0, 0, 0, M); G.draw(R.g, R.quad, M, { tex: dark, lit: 0 });
-    for (const side of [-1, 1]) { const ang = side * a * 1.9; G.place(KX[w] + side * 30 - side * 15 * Math.cos(ang), hy, y0 + 1 + 15 * Math.abs(Math.sin(ang)), 30, 84, -ang, 0, 0, M); G.draw(R.g, R.quad, M, { tex: leaf, lit: 0 }); }
+    G.place(c0.x - nn.x * 1.5, hy, c0.y - nn.y * 1.5, 60, 84, k.ry, 0, 0, M); G.draw(R.g, R.quad, M, { tex: dark, lit: 0 });
+    for (const side of [-1, 1]) { const ang = side * a * 1.9, sd = side * 30 - side * 15 * Math.cos(ang), out = 15 * Math.abs(Math.sin(ang)) - 1; G.place(c0.x + tt.x * sd + nn.x * out, hy, c0.y + tt.y * sd + nn.y * out, 30, 84, k.ry - ang, 0, 0, M); G.draw(R.g, R.quad, M, { tex: leaf, lit: 0 }); }
   }
-  // plates on the pavement (flat on the ground); in first person their tickets stand on sticks behind them, at eye height
-  for (const p of Wk.STOPS) { const o = { open: S.open(p), next: p === n, on: Wk.standing(me) === p, stars: P.stars(p.w, p.s), crown: P.crown(p.w, p.s) }; G.place(p.x, 0.9, p.y + 24, 62, 62, 0, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: plateTex(p, o), lit: 0 }); }
+  // plates on the pavement (flat on the ground), facing out of their kitchen; in first person their tickets stand on sticks behind them
+  const on = H.standing(me);
+  for (const p of Wk.STOPS) { const hs = H.stopAt(p.w, p.s), o = { open: S.open(p), next: p === n, on: on === hs, stars: P.stars(p.w, p.s), crown: P.crown(p.w, p.s) }; G.place(hs.x, 0.9, hs.y, 62, 62, H.KITCHENS[p.w].ry, -Math.PI / 2, 0, M); G.draw(R.g, R.quad, M, { tex: plateTex(p, o), lit: 0 }); }
   if (fp) Paper.drawStopSigns(S, t);
-  // pop-up props: things beside and behind Max stand up as he comes near; things between him and the camera fold down flat out of the way.
-  // In first person everything near you stands (nothing is between you and your eyes), and a poked one wobbles.
-  for (const q of PROPS) {
-    const front = !fp && q.y > me.y + 60, near = !front && Math.hypot(q.x - me.x, q.y - me.y) < (fp ? 900 : 560), a = popUp(q.id, q.x, q.y, near, dt), k = fp && hot(q.id) ? 1.07 : 1, wob = fp ? Paper.wobble(q.id) : 0;
-    cut(propArt(R, cutTex, q), q.x, q.y, q.w * k, q.h * k, { board: a > 0.3, rz: wob, ry: a > 0.02 ? facing(q.x, q.y) * (fp ? 1 : 0.5) : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
+  // pop-up props: things near you stand up as you come near; in CHASE, things between Max and the camera fold down flat out of the way. A poked one wobbles.
+  for (const q of HD.PROPS3) {
+    if (!seen(q.x, q.y, q.w)) continue;
+    const d = Math.hypot(q.x - me.x, q.y - me.y), front = chase && (q.x - me.x) * f.x + (q.y - me.y) * f.y < -40 && d < 320, near = !front && d < (chase ? 560 : 900), a = popUp(q.id, q.x, q.y, near, dt), k = hot(q.id) ? 1.07 : 1, wob = Paper.wobble(q.id);
+    cut(propArt(R, cutTex, q), q.x, q.y, q.w * k, q.h * k, { board: a > 0.3, rz: wob, ry: a > 0.02 ? facing(q.x, q.y) : 0, rx: (1 - a) * (front ? Math.PI / 2 : -Math.PI / 2) });
   }
-  car(t);
-  // everybody: shadows first, then the cutouts (in first person you are the camera, so Max is not drawn)
-  const all = S.crowd.map((p) => ({ p, x: p.x, y: p.y })); if (!fp) all.push({ me: true, x: me.x, y: me.y }); if (S.two() && S.buddy.x) all.push({ buddy: true, x: S.buddy.x, y: S.buddy.y });
+  // the shops' signs over their doors, the fountain's spray, the pigeons and the stickers
+  for (const q of HD.BUILDINGS) { if (!q.shop || !seen(q.x, q.y, q.w)) continue; const nn = H.normal(q.ry), k = hot('shop-' + q.id) ? 1.05 : 1; cut(cutTex('shop/' + q.shop, 240, 70, HD.signArt(q.shop, q.col)), q.x + nn.x * 4, q.y + nn.y * 4, 124 * k, 36 * k, { ry: q.ry, lift: 90, rz: Paper.wobble('shop-' + q.id) }); }
+  if (seen(0, 0, 120)) { const sp = reduced() ? 1 : 1 + Math.sin(t * 7) * 0.06; cut(cutTex('spray', 120, 100, spray), 0, 0, 80 * sp, 60 / sp, { lift: 104 }); }
+  for (const b of birds) { if (b.gone) continue; const k = b.p.coo ? 0.36 : 0.27; if (seen(b.x, b.y)) cut(cutTex('pigeon' + (b.p.coo ? 'coo' : ''), 120, 100, HD.pigeonArt(b.p.coo)), b.x, b.y, 120 * k * b.face, 100 * k, { lift: b.lift, rz: b.fly ? Math.sin(t * 30) * 0.2 : b.peck }); }
+  const found = stickers(); for (const q of H.STICKERS) if (!found[q.id] && seen(q.x, q.y)) cut(cutTex('stk/' + q.id, 64, 64, HD.stickerArt(['#ff7fb0', '#3fc6c0', '#ffd23f'][H.STICKERS.indexOf(q)], ['?', '!', '*'][H.STICKERS.indexOf(q)])), q.x, q.y, 22, 22, { board: true, lift: 2 + (reduced() ? 0 : Math.abs(Math.sin(t * 2.4)) * 3) });
+  cars(t, S);
+  // everybody: shadows first, then the cutouts, far ones first (in first person you are the camera, so Max is not drawn; in CHASE he is)
+  const all = Paper.crowd(S).filter((p) => p.hx != null && seen(p.hx, p.hy)).map((p) => ({ p, x: p.hx, y: p.hy })); if (chase) all.push({ me: true, x: me.x, y: me.y }); if (S.two()) all.push({ buddy: true, x: PT.bud.x, y: PT.bud.y });
   for (const o of all) shadow(o.x, o.y, (o.me || o.buddy ? 60 : 80) * SC);
-  all.sort((a, b) => a.y - b.y);
+  const depth = (o) => (o.x - eye[0]) * f.x + (o.y - eye[2]) * f.y; all.sort((a, b) => depth(b) - depth(a));
+  const rx = -f.y, ry = f.x; // the camera's right, on the ground
   for (const o of all) {
     if (o.me) { drawMe(S, t, dt); continue; }
-    if (o.buddy) { const b = S.buddy; cut(chefTex(R.buddy, chefId(1), b.dir === 'up' || b.dir === 'down' ? 'down' : b.dir, b.moving ? b.walk : 0, t), b.x, b.y, 128 * SC, 128 * SC * (R.buddy.k || 1), { sx: 0.85, board: true }); continue; }
+    if (o.buddy) { cut(chefTex(R.buddy, chefId(1), 'down', me.moving ? me.walk : 0, t), o.x, o.y, 128 * SC, 128 * SC * (R.buddy.k || 1), { sx: 0.85, board: true }); continue; }
     if (o.p.poke != null) { drawPoke(o.p, t, fp && hot('p_' + o.p.id)); continue; }
-    const p = o.p, bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.x)) * (p.stroller && p.stop <= 0 ? 8 : 3) * SC, talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
-    const sp = spinOf(p, t), flip = p.stroller ? (p.dir < 0 ? -1 : 1) : 1, k = fp && hot('p_' + p.id) ? 1.06 : 1;
-    soft(personTex(p), p.x, p.y, (p.stroller ? 150 : 170) * k * SC, (p.stroller ? 156 : 177) * k * SC, { lift: bob, sx: flip * sp * (1 + talk), board: true });
+    const p = o.p, walking = p.stroller && !(p.stop > 0), bob = reduced() ? 0 : Math.abs(Math.sin(t * 3 + p.hx)) * (walking ? 8 : 3) * SC, talk = p.said != null && p.said < 1.4 && !reduced() ? Math.sin(t * 18) * 0.04 : 0;
+    const hd = p.heading, flip = p.stroller && hd != null ? (Math.sin(hd) * rx - Math.cos(hd) * ry < 0 ? -1 : 1) : 1, sp = spinOf(p, t, flip), k = fp && hot('p_' + p.id) ? 1.06 : 1;
+    soft(personTex(p), p.hx, p.hy, (p.stroller ? 150 : 170) * k * SC, (p.stroller ? 156 : 177) * k * SC, { lift: bob, sx: flip * sp * (1 + talk), board: true });
   }
   flush(); // the standees close to your eyes, faded (MAX-167)
-  Xmas.street(t, fp ? R.eye[0] + R.view.f[0] * 450 : me.x, fp ? R.eye[2] + R.view.f[2] * 450 : me.y, Paper.PT.lite); // MAX CHRISTMAS: lights across the street, snow (nothing out of season)
+  Xmas.street(t, eye[0] + R.view.f[0] * 450, eye[2] + R.view.f[2] * 450, PT.lite); // MAX CHRISTMAS: lights across Main Street, snow (nothing out of season)
   if (fp) Paper.drawWords(dt);
 }
+// ================= LITTLE THINGS ON THE SQUARE (MAX-178) =================
+// The fountain, the bandstand, the bus stop and the shops say something when poked; pigeons peck round the fountain and flap off when you
+// come close (one is Inspector Coo, on duty); three stickers hide round town for the curious. Found stickers are kept in settings.paper.
+const spray = (g) => { g.translate(60, 96); g.fillStyle = 'rgba(191,234,255,.9)'; g.strokeStyle = '#3a8fd0'; g.lineWidth = 3; for (const [x, h, w] of [[-30, 50, 12], [0, 86, 16], [30, 50, 12]]) { g.beginPath(); g.ellipse(x, -h / 2, w, h / 2, 0, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = '#fff'; for (const [x, y] of [[-40, -70], [42, -66], [-12, -92], [18, -84]]) { g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); } };
+const stickers = () => { const s = MAX.save.get('settings'); s.paper = s.paper || {}; return (s.paper.stickers = s.paper.stickers || {}); };
+const birds = HD.PIGEONS.map((p) => ({ p, x: p.x, y: p.y, lift: 0, fly: 0, gone: false, face: 1, peck: 0, back: 0 }));
+function pigeons(t, dt) {
+  const me = Paper.PT.tw;
+  for (const b of birds) {
+    if (b.fly) { b.fly += dt; b.lift += dt * 260; b.x += dt * 180 * b.face; b.y -= dt * 90; if (b.lift > 900) { b.gone = true; b.fly = 0; b.back = 5 + Math.random() * 3; } continue; }
+    if (b.gone) { b.back -= dt; if (b.back <= 0 && Math.hypot(me.x - b.p.x, me.y - b.p.y) > 300) Object.assign(b, { x: b.p.x, y: b.p.y, lift: 0, gone: false }); continue; }
+    b.peck = reduced() ? 0 : Math.max(0, Math.sin(t * 5 + b.p.x)) * 0.35; b.face = Math.sin(t * 0.4 + b.p.y) < 0 ? -1 : 1;
+    if (Math.hypot(me.x - b.x, me.y - b.y) < 110 && !b.p.coo) { b.fly = 0.001; b.face = me.x < b.x ? 1 : -1; K.sfx('whoosh'); }
+  }
+}
+const Lines = HD.LINES;
+let pokeList = null;
+function pokeables(t) {
+  pigeons(t, Math.min(0.05, t - (pokeables.t || t))); pokeables.t = t;
+  if (!pokeList) {
+    pokeList = [
+      { id: 'fountain', kind: 'fountain', name: 'FOUNTAIN', x: 0, y: H.FOUNTAIN.r - 10, w: 200, h: 120, lines: Lines.fountain, words: ['SPLOSH!', 'WISH!'], sound: 'ui_ok' },
+      { id: 'bandstand', kind: 'bandstand', name: 'BANDSTAND', x: H.BANDSTAND.x, y: H.BANDSTAND.y + H.BANDSTAND.r - 10, w: 190, h: 200, lines: Lines.bandstand, words: ['TOOT!', 'BA-DUM!'], sound: 'ui_ok' },
+      { id: 'busstop', kind: 'busstop', name: 'BUS STOP', x: 400, y: 925, w: 150, h: 128, lines: Lines.busstop, words: ['BUS?', 'BEEP?'], sound: 'ui_ok' },
+    ];
+    for (const q of HD.BUILDINGS) if (q.shop) { const nn = H.normal(q.ry); pokeList.push({ id: 'shop-' + q.id, kind: 'shop', name: q.shop, x: q.x + nn.x * 6, y: q.y + nn.y * 6, lift: 90, w: 124, h: 36, lines: Lines.shop, words: ['KNOCK!', 'HELLO?'], sound: 'ui_back' }); }
+    birds.forEach((b, i) => pokeList.push({ id: 'bird' + i, kind: 'pigeon', name: b.p.coo ? 'INSPECTOR COO' : 'PIGEON', get x() { return b.x; }, get y() { return b.y; }, get lift() { return b.lift; }, w: 40, h: 36, lines: Lines.pigeon, words: ['COO!', 'FLAP!'], sound: 'whoosh', fn: () => { if (!b.p.coo && !b.fly) { b.fly = 0.001; b.face = Math.random() < 0.5 ? -1 : 1; return 'Flap flap flap. It will be back. They always come back.'; } return null; } }));
+    for (const q of H.STICKERS) pokeList.push({ id: q.id, kind: 'sticker', name: 'STICKER?', x: q.x, y: q.y, w: 26, h: 26, lines: [q.what], words: ['YOINK!', 'MINE!'], sound: 'star', get gone() { return !!stickers()[q.id]; },
+      fn: () => { const s = stickers(); if (s[q.id]) return 'You already have this one. It is in your heart. And your pocket.'; s[q.id] = 1; MAX.save.commit(); const n = H.STICKERS.filter((z) => s[z.id]).length; K.toast('STICKER ' + n + ' OF ' + H.STICKERS.length + '!', q.what); return q.what + (n === H.STICKERS.length ? ' That is all three! You are the sticker champion of town.' : ' (' + n + ' of ' + H.STICKERS.length + ')'); } });
+  }
+  return pokeList.concat(HD.PROPS3).filter((q) => !q.gone && !(q.kind === 'pigeon' && birds[+q.id.slice(4)].gone));
+}
 // ================= TRAFFIC (MAX-178) =================
-// Now and then a silly paper car drives along the road, to prove it is one. It keeps to the far lane, past where Max's feet can go
-// (Wk.BOX.y1), so it never hits or blocks anybody. Three cars take turns: a hot-dog van, a taxi that is not sure, a tiny car with a duck.
-const CAR = { every: 14, speed: 440, z: ROAD.z1 - 66 };
+// Silly paper cars drive Main Street and Market Lane, keeping to their side of the road. You can walk across anywhere (there are zebra
+// crossings for the tidy): a car that would hit somebody hops right over them, as paper cars do. A hot-dog van, a taxi that is not sure,
+// a tiny car with a duck, and a bicycle.
+const CAR = { speed: 380, gap: 5 };
 const tyre = (g, x) => { g.beginPath(); g.arc(x, 76, 14, 0, TAU); g.fillStyle = OUT; g.fill(); g.beginPath(); g.arc(x, 76, 6, 0, TAU); g.fillStyle = '#d8d0e0'; g.fill(); };
 const body = (g, col) => { g.lineJoin = 'round'; g.beginPath(); g.roundRect(10, 40, 160, 38, 14); g.fillStyle = col; g.fill(); g.lineWidth = 5; g.strokeStyle = OUT; g.stroke(); };
 const glass = (g, x, w) => { g.beginPath(); g.roundRect(x, 16, w, 28, 8); g.fillStyle = '#bdf0ff'; g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); };
@@ -201,15 +202,20 @@ const CARS = [
   (g) => { glass(g, 40, 100); body(g, C.yellow); g.beginPath(); g.roundRect(70, 0, 40, 16, 5); g.fillStyle = '#fff6e0'; g.fill(); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke(); txt(g, 'TAXI?', 90, 9, 11, { fill: OUT, lw: 0 }); g.fillStyle = OUT; for (let x = 18; x < 166; x += 16) g.fillRect(x, 58, 8, 6); tyre(g, 44); tyre(g, 140); },
   (g) => { glass(g, 56, 64); body(g, '#3fc6c0'); g.fillStyle = C.yellow; g.beginPath(); g.arc(88, 6, 9, 0, TAU); g.fill(); g.beginPath(); g.ellipse(96, 14, 13, 8, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke(); g.fillStyle = '#ff8a1f'; g.fillRect(76, 4, 6, 4); tyre(g, 44); tyre(g, 140); },
 ];
-function car(t) {
-  const n = Math.floor(t / CAR.every), u = t - n * CAR.every, x = D.x1 + 200 - u * CAR.speed; if (x < D.x0 - 200) return; // right to left, nose first, its side to the near pavement
-  const k = n % CARS.length, bob = reduced() ? 0 : Math.abs(Math.sin(t * 9)) * 2.5;
-  shadow(x, CAR.z, 150); cut(cutTex('car' + k, 180, 92, CARS[k]), x, CAR.z, 150, 77, { ry: Math.PI, board: true, lift: bob });
+CARS.push((g) => { g.lineWidth = 5; g.strokeStyle = OUT; for (const x of [44, 136]) { g.beginPath(); g.arc(x, 64, 24, 0, TAU); g.stroke(); } g.strokeStyle = '#e8343a'; g.beginPath(); g.moveTo(44, 64); g.lineTo(84, 30); g.lineTo(136, 64); g.moveTo(84, 30); g.lineTo(122, 30); g.moveTo(70, 18); g.lineTo(84, 64); g.stroke(); g.strokeStyle = OUT; g.beginPath(); g.moveTo(116, 18); g.lineTo(130, 18); g.stroke(); g.beginPath(); g.roundRect(60, 12, 26, 8, 4); g.fillStyle = OUT; g.fill(); }); // the bicycle
+function cars(t, S) {
+  const PT = Paper.PT, who = [PT.tw].concat(Paper.crowd(S).filter((p) => p.hx != null).map((p) => ({ x: p.hx, y: p.hy }))), rx = -Rm.heading(PT.yaw).y, ry = Rm.heading(PT.yaw).x;
+  H.CAR_LANES.forEach((l, i) => {
+    const len = Math.hypot(l.x1 - l.x0, l.y1 - l.y0), per = len / CAR.speed + CAR.gap, tt = t + i * 4.7, u = tt % per, k = (u * CAR.speed) / len; if (k > 1) return;
+    const dx = l.x1 - l.x0, dy = l.y1 - l.y0, x = l.x0 + dx * k, y = l.y0 + dy * k, c = (Math.floor(tt / per) + i) % CARS.length, bike = c === 3;
+    const hop = H.hop(x, y, dx, dy, who), bob = reduced() ? 0 : Math.abs(Math.sin(t * 9 + i)) * 2.5, flip = dx * rx + dy * ry < 0 ? -1 : 1; // nose first, whichever way you look at it
+    shadow(x, y, (bike ? 90 : 150) * (1 - Math.min(0.6, hop / 300))); cut(cutTex('car' + c, 180, 92, CARS[c]), x, y, bike ? 110 : 150, bike ? 56 : 77, { sx: -flip, board: true, lift: bob + hop, rz: hop > 4 ? -flip * 0.12 : 0 });
+  });
 }
 /** A district's silly thing, and what it does when poked (k: seconds since). */
 function drawPoke(p, t, hot) {
   const q = POKE[p.poke], k = p.said == null ? 9 : p.said, a = Math.max(0, 1 - k / 1.2), tx = cutTex('poke/' + q.kind, q.w, q.h, q.draw), still = reduced();
-  const o = { board: true, ry: facing(p.x, p.y), lift: 0, sx: 1, rz: 0 };
+  const o = { board: true, ry: facing(p.hx, p.hy), lift: 0, sx: 1, rz: 0 };
   if (!still && a > 0) {
     if (q.kind === 'shake') o.sx = Math.cos(k * 18); // spins like a top
     if (q.kind === 'cat') o.rz = Math.sin(k * 30) * 0.25 * a;
@@ -217,46 +223,23 @@ function drawPoke(p, t, hot) {
     if (q.kind === 'pot') { o.lift = Math.abs(Math.sin(k * 14)) * 30 * a; o.sx = 1 + Math.sin(k * 28) * 0.08 * a; }
     if (q.kind === 'rocket') o.lift = Math.sin(Math.min(1, k / 1.2) * Math.PI) * 320;
   } else if (!still && q.kind === 'cat') o.rz = Math.sin(t * 4) * 0.06; // it never stops waving
-  cut(tx, p.x, p.y, q.w * POKE_K * (hot ? 1.07 : 1), q.h * POKE_K * (hot ? 1.07 : 1), o);
-  if (p.said != null && !p.burst) { p.burst = true; const s = project(p.x, p.y, q.h * POKE_K * 0.65); if (MAX.fx && s.w > 0) MAX.fx.burst(q.kind === 'pinata' ? 'confetti' : 'stars', s.x, s.y, { n: 36 }); K.sfx('trick'); }
+  cut(tx, p.hx, p.hy, q.w * POKE_K * (hot ? 1.07 : 1), q.h * POKE_K * (hot ? 1.07 : 1), o);
+  if (p.said != null && !p.burst) { p.burst = true; const s = project(p.hx, p.hy, q.h * POKE_K * 0.65); if (MAX.fx && s.w > 0) MAX.fx.burst(q.kind === 'pinata' ? 'confetti' : 'stars', s.x, s.y, { n: 36 }); K.sfx('trick'); }
   if (p.said == null) p.burst = false;
 }
 /** Cardboard standees spin round when somebody talks to them and when a passer-by turns back: 1 -> -1 -> 1 across the width. */
 const spins = new Map();
-function spinOf(p, t) {
-  let s = spins.get(p.id); if (!s) spins.set(p.id, (s = { dir: p.dir, said: null, t: -9 }));
-  if (p.said != null && s.said == null) s.t = t; if (p.dir !== s.dir) { s.t = t; s.dir = p.dir; } s.said = p.said;
+function spinOf(p, t, way = p.dir) {
+  let s = spins.get(p.id); if (!s) spins.set(p.id, (s = { dir: way, said: null, t: -9 }));
+  if (p.said != null && s.said == null) s.t = t; if (way !== s.dir) { s.t = t; s.dir = way; } s.said = p.said;
   const k = (t - s.t) / 0.45; return k >= 1 || reduced() ? 1 : Math.cos(k * TAU);
 }
 const chefId = (i) => (MAX.chefPick ? MAX.chefPick.ids()[i] : i);
-/** Max: a cardboard standee that spins when he turns round, leans when he runs and jumps into a door. */
+/** Max in CHASE: a cardboard standee seen from behind, bobbing while he walks; he jumps into a door. */
 function drawMe(S, t, dt) {
-  const me = S.me, s = R.me, face = me.dir === 'left' ? -1 : me.dir === 'right' ? 1 : s.face;
-  if (face !== s.face) { s.face = face; s.spin = 1; } s.spin = Math.max(0, s.spin - dt / 0.22);
-  const hop = S.hop, k = hop ? clamp(hop.t / 0.3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 * SC : 0, sq = hop ? 1 - k * 0.6 : 1;
-  const spin = reduced() ? 1 : Math.cos(s.spin * Math.PI); // 1 -> -1 -> 1: the standee turns over
-  const tx = chefTex(s, chefId(0), me.dir === 'up' ? 'up' : me.dir === 'down' ? 'down' : 'right', me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t);
-  cut(tx, me.x, me.y, 128 * SC, 128 * SC * (s.k || 1), { board: true, lift: jump, sx: s.face * Math.abs(spin) * sq * (me.dir === 'up' || me.dir === 'down' ? s.face : 1), rz: me.auto && !reduced() ? -Math.sign(me.vx) * 0.16 : 0 });
-}
-
-/** The 2D layer over the 3D picture: speech, badges, the help arrow, the key prompt, the click areas. */
-function overlay(c, S, t) {
-  const me = S.me, n = S.next(), focusId = K.focus();
-  hit('ground', 0, 160, 1600, 600, { fn: () => { const m = K.mouse(), g = unproject(m.x, m.y); if (g) S.go({ x: clamp(g.x, Wk.BOX.x0, Wk.BOX.x1), y: clamp(g.y, Wk.BOX.y0, Wk.BOX.y1) }, null); } });
-  let hover = null;
-  for (const p of Wk.STOPS) { const s = project(p.x, p.y), id = 'st' + p.w + p.s; if (s.w <= 0) continue; const sz = clamp(60000 / s.w, 30, 110); hit(id, s.x - sz, s.y - sz * 0.55, sz * 2, sz * 1.1, { fn: () => S.goStop(p) }); if (focusId === id) hover = p; }
-  for (const p of S.crowd) { const a = project(p.x, p.y), b = project(p.x, p.y, (p.stroller ? 140 : 170) * SC); if (a.w <= 0) continue; const w = Math.max(30, (a.y - b.y) * 0.6); hit('p_' + p.id, a.x - w / 2, b.y, w, a.y - b.y, { fn: () => S.goPerson(p) }); }
-  for (const p of S.crowd) {
-    const top = project(p.x, p.y, p.poke != null ? POKE[p.poke].h * POKE_K + 10 : (p.stroller ? 150 : p.shade ? 95 : 185) * SC + 6); if (top.w <= 0 || top.x < -200 || top.x > 1800) continue;
-    if (p.badge) { const k = reduced() ? 1 : 1 + Math.sin(t * 6) * 0.1; at(c, top.x + 30, top.y + 10, 0, k, () => { c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fillStyle = p.badgeCol || C.yellow; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke(); txt(c, p.badge, 0, 1, 24, { fill: OUT, lw: 0 }); }); }
-    const near = Math.hypot(p.x - me.x, (p.y - me.y) * 1.6) < 150;
-    if (p.said != null && p.line) bubble(c, p.line, top.x, top.y - 6, 22, { max: 460, k: backOut(p.said / 0.25) });
-    else if (p.say && (near || p.block)) bubble(c, p.say, top.x, top.y - 6, 20, { max: 380 });
-  }
-  const ask = S.crowd.find((q) => q.block);
-  if (!S.hop) { const a = ask ? project(ask.x, ask.y, 215 * SC + 24) : project(n.x, n.y, n.s === 2 ? 110 : 60); if (a.w > 0) helpArrow(c, a.x, a.y, t, !ask && P.total() < 45 && n.s < 2 ? 'NEXT' : ''); }
-  if (!S.hop && !K.wiping()) { const h = project(me.x, me.y + 40, 0); prompt(c, S, t, h.x, h.y + 22); } // under his feet: speech bubbles live up top
-  return hover;
+  const me = Paper.PT.tw, s = R.me, hop = S.hop, k = hop ? clamp(hop.t / 0.3, 0, 1) : 0, jump = hop ? Math.sin(k * Math.PI) * 70 * SC : 0, sq = hop ? 1 - k * 0.6 : 1;
+  const tx = chefTex(s, chefId(0), 'up', me.moving ? me.walk * (me.auto ? 1.6 : 1) : 0, t);
+  cut(tx, me.x, me.y, 128 * SC, 128 * SC * (s.k || 1), { board: true, lift: jump, sx: sq });
 }
 
 // ================= THE RENDERER =================
@@ -287,13 +270,13 @@ function render3d(c, S) {
   if (m === '2d') { if (R) drop(); drawStreet(c, S); foldNote(c, S, dt); return; }
   if (!R && !failed && lost < 3) { try { setup(); } catch (e) { setR(null); console.warn('[overworld3d] no 3D, the 2D street it is', e); } if (!R) failed = true; }
   if (!R) { Paper.PT.active = false; return drawStreet(c, S); }
-  const fp = m === 'paper', PT = Paper.PT; PT.active = fp;
+  const fp = true, PT = Paper.PT; PT.active = true; PT.chase = m === 'chase'; // CHASE (MAX-178): PAPER TOWN with the camera behind Max
   if (ui.age < 0.05 && !R.fresh) { R.swoop = R.cam ? 0.55 : 1; R.fresh = true; if (fp) fresh(S); } if (ui.age >= 0.05) R.fresh = false; // a big swoop the first time, a little one back from a shift
   try { render(c, S, t, dt, fp); } catch (e) { failed = true; setR(null); PT.active = false; console.warn('[overworld3d] 3D failed, back to the 2D street', e); return drawStreet(c, S); }
-  if (fp) { // the fork is the cursor; the HUD is slim and fades while you walk (MAX-155), the goal and the counter after it too (see below)
+  { // the fork is the cursor; the HUD is slim and fades while you walk (MAX-155), the goal and the counter after it too (see below)
     Paper.overlay(c, S, t, dt); c.globalAlpha = PT.hudA; drawHud(c, S, null, PT.area === 'room' ? WORLDS[PT.w].name.toUpperCase() : 'FIVE STOVE STREET'); c.globalAlpha = 1;
     if (c.canvas && hid !== c.canvas) { hid = c.canvas; hid.style.cursor = 'none'; }
-  } else { const hover = overlay(c, S, t); drawHud(c, S, hover); }
+  }
   drawShow(c, dt);
   if (fp) c.globalAlpha = PT.hudA; // for what story.js and friends.js draw on the map after this; set back to 1 below
   const now = performance.now(), gap = now - lastNow; lastNow = now;
@@ -305,8 +288,8 @@ function fresh(S) {
   const PT = Paper.PT, n = S.next();
   if (PT.stay) { PT.stay = false; return; } // back from an interlude (the town map, MAX-181): just where you were, looking the same way
   if (PT.area === 'room' && n.w === PT.w && S.open(n)) { PT.born = ui.t; PT.me = Object.assign(PT.me, { auto: null, vx: 0, vy: 0 }); PT.yaw = 0; return; }
-  if (PT.area === 'room') { PT.area = 'street'; }
-  PT.streetBorn = ui.t; Paper.lookDown(S); // down the street, the next shift in view
+  if (PT.area === 'room') { PT.area = 'street'; Paper.outOn(S, PT.w); } // out of that kitchen's door
+  PT.streetBorn = ui.t; Paper.lookDown(S); // the next shift in view
 }
 /** Can this browser draw the 3D town at all? Asked by Settings, which shows the Town row only then. One throwaway context, once. */
 let can = null;
@@ -328,6 +311,6 @@ if (MAX.overworld && !off() && !MAX.headless) {
   // after every file has hung its drawing on the map (story.js: the goal, friends.js: the counter): full strength again, and the fork on top
   setTimeout(() => { const base = K.SCREENS.map; K.SCREENS.map = (c) => { base(c); c.globalAlpha = 1; if (R && Paper.PT.active && !K.wiping()) Paper.drawCursor(c, ui.t); }; }, 0);
   /** For tests: where you are in PAPER TOWN, and what you could poke. */
-  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: ROAD, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; },
-    targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : MAX.overworld.me; } };
+  MAX.overworld.town = { get area() { return Paper.PT.active ? (Paper.PT.area === 'room' ? 'room' + Paper.PT.w : 'street') : null; }, get yaw() { return Paper.PT.yaw; }, get aim() { return Paper.PT.aim && Paper.PT.aim.id; }, get lite() { return Paper.PT.lite; }, get said() { return !!Paper.PT.say || MAX.overworld.crowd.some((q) => q.said != null); }, get caseOn() { return Case.CASE.on; }, get zoom() { return !!Paper.PT.dz; }, get hot() { const f = Paper.PT.fork; return f && f.hot ? f.hot.tg.id : null; }, get zoomAt() { const d = Paper.PT.dz; return d && project(d.x, d.y, d.h); }, get hud() { return Paper.PT.hudA; }, get probe() { return probe; }, set probe(v) { probe = v; }, get upm() { return Paper.PT.area === 'room' ? 100 : 100 * SC; }, road: { z0: H.MAIN.y0, z1: H.MAIN.y1 }, hood: H, get pigeons() { return birds.filter((b) => b.fly || b.gone).length; }, get chase() { return Paper.PT.chase; }, get stickers() { return Object.keys(stickers()).length; }, rects: () => Paper.lastRects().map((q) => ({ id: q.tg.id, x: q.x, y: q.y, w: q.w, h: q.h, d: Math.hypot(R.eye[0] - q.tg.x, R.eye[2] - q.tg.y), standee: !!(q.tg.person || q.tg.friend || /^(cust-|rf-|p_)/.test(q.tg.id)), alpha: presence(q.tg.x, q.tg.y) })), face(y) { Paper.PT.yaw = y; },
+    targets: () => Paper.lastTargets().map((q) => { const a = project(q.x, q.y, (q.lift || 0) + q.h * 0.8); return { id: q.id, x: a.x, y: a.y, w: a.w }; }), get me() { return Paper.PT.area === 'room' ? Paper.PT.me : Paper.PT.tw; } };
 }
