@@ -440,7 +440,7 @@ export function overlay(c, S, t, dt) {
   if (!S.hop && !K.wiping()) prompt(c, S, t, room);
   PT.fork = { mouseOn, hot, aim };
 }
-/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as overworld/art.js bubble() draws it. */
+/** Would the help arrow at (ax, ay) (its label, its bounce) touch this speech bubble? The bubble's box as flat.js bubble() draws it. */
 function overlaps(c, l, ax, ay) {
   const [s, x, y, size, o] = l, w = Math.min(o.max || 420, K.measure(c, s, 'bold ' + size + 'px ' + K.BODY) + 34), h = size + 22, y1 = y - 2, y0 = y - h - 16;
   return ax + 40 > x - w / 2 && ax - 40 < x + w / 2 && ay + 8 > y0 && ay - 118 < y1;
