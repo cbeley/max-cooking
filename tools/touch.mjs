@@ -31,8 +31,11 @@ for (const name of engines) {
     await tap(1000, 600); await pg.waitForTimeout(1500); const sc = await screen();
     ok('town: no WebGL in this ' + name + ', so NO 3D, NO TOWN shows and a tap starts nothing', sc === 'map', sc + ': ' + (await pg.evaluate(() => MAX.overworld.noTown)));
   } else {
-    for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(1000, 600); await pg.waitForTimeout(3000); }
-    const sc = await screen(); ok('town (PAPER TOWN): a tap on a shift reaches it', sc && sc !== 'map', sc);
+    // a finger's way to a shift: the MAP button over the town, then the next shift's plate on the town map (MAX-181)
+    for (let i = 0; i < 3 && (await screen()) === 'map'; i++) { await tap(104, 106); await pg.waitForTimeout(1500); }
+    const at = await pg.evaluate(() => { const p = MAX.overworld.model.next(); return [p.x, p.y]; });
+    for (let i = 0; i < 3 && (await screen()) === 'townmap'; i++) { await tap(at[0], at[1]); await pg.waitForTimeout(3000); }
+    const sc = await screen(); ok('town (PAPER TOWN): MAP, then a tap on the next shift reaches it', sc && sc !== 'map' && sc !== 'townmap', sc);
   }
   await pg.reload(); await pg.waitForTimeout(1200); await tap(800, 700);
   await pg.evaluate(() => { MAX.noSave = true; MAX.ui.show(null); MAX.startShift({ world: 0, shift: 0, players: 1, upgrades: [], seed: 11, difficulty: 'chill' }); }); for (let i = 0; i < 30 && (await pg.evaluate(() => MAX.ui.countdown)) > 0; i++) { if (i === 1) ok('the shift card starts with a tap', await pg.evaluate(() => MAX.ui.cardWaits || MAX.ui.countdown > 0)); await tap(800, 450); await pg.waitForTimeout(300); } // the card waits for a tap, then counts down
