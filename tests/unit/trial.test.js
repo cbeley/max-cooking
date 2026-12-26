@@ -24,8 +24,13 @@ describe('every trial', () => {
       for (const c of T.cards) expect(c.clue === CASES[w].culprit || CASES[w].clues[c.clue] != null).toBe(true);
       for (const m of T.cast) if (m.art === 'prop') expect(ROOM_PROPS[w]).toContain(m.kind);
     });
+    test('room ' + w + ': the culprit is its own case\'s, and it cracks first', () => { expect(T.reveal[0].who).toBe(CASES[w].culprit); expect(T.cast.map((m) => m.id)).toContain(CASES[w].culprit); });
     test('room ' + w + ': our own words only', () => { expect(JSON.stringify(T)).not.toMatch(BANNED); });
   });
+});
+
+test('a trial for every room, each with its own stamp joke', () => {
+  expect(TRIALS.length).toBe(CASES.length); expect(new Set(TRIALS.map((T) => T.stampSub)).size).toBe(TRIALS.length); expect(new Set(TRIALS.map((T) => T.sub)).size).toBe(TRIALS.length); for (const T of TRIALS) expect(T.place.length).toBeGreaterThan(2);
 });
 
 describe('playing one', () => {

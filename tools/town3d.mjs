@@ -135,7 +135,7 @@ await step('rooms: every kitchen dressed its own way', async () => {
 });
 /** Turn (right) until the target `id` is on screen; returns it, or null. */
 async function find(id, tries = 40) { for (let i = 0; i < tries; i++) { const tg = (await pg.evaluate(() => MAX.overworld.town.targets())).find((q) => (typeof id === 'string' ? q.id === id : id.test(q.id)) && q.w > 0 && q.x > 160 && q.x < 1440 && q.y > 200 && q.y < 760); if (tg) return tg; await hold('ArrowRight', 110); await sleep(60); } return null; }
-await step('cases: every other room has its own MISSING case; a clue, then its culprit closes it (MAX-155)', async () => {
+await step('cases: every other room has its own MISSING case; a clue, then its culprit closes it, then its own TASTE TRIAL (MAX-155, MAX-173)', async () => {
   const culprits = ['jukebox', 'umbrella', 'guitar', 'nonna', 'helmet'];
   for (let w = 2; w <= 5; w++) {
     await press('Digit' + w); await sleep(1100); must((await town()).area === 'room' + (w - 1), 'room ' + w); await sleep(1500);
@@ -143,7 +143,22 @@ await step('cases: every other room has its own MISSING case; a clue, then its c
     must(await pg.evaluate(() => MAX.overworld.town.caseOn), 'the case did not open in room ' + w); if (w === 3) await snap('30-case-tacos-open');
     const cust = await find(/^cust-/); if (cust) { await click(cust.x, cust.y); await sleep(500); if (w === 2) await snap('31-case-noodle-clue'); }
     const cul = await find(culprits[w - 1]); must(cul, 'no ' + culprits[w - 1] + ' in view'); await click(cul.x, cul.y); await sleep(380); await snap('32-case-closed-room' + w);
-    must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate((w) => ((MAX.save.get('settings').paper || {}).cases || {})[w] > 0, w - 1)), 'room ' + w + ' not solved'); await sleep(1800);
+    must(!(await pg.evaluate(() => MAX.overworld.town.caseOn)) && (await pg.evaluate((w) => ((MAX.save.get('settings').paper || {}).cases || {})[w] > 0, w - 1)), 'room ' + w + ' not solved');
+    // every room has its own TASTE TRIAL now: the noodle bar's is played through by keys, the rest are skipped with ESC
+    await waitFor(() => MAX.ui.screen === 'trial' && !MAX.ui.kit.wiping(), null, 12000, 'the TASTE TRIAL in room ' + w);
+    const T = await pg.evaluate((w) => MAX.trial.TRIALS[w], w - 1); must((await pg.evaluate(() => MAX.trial.state().w)) === w - 1, 'room ' + w + ' opened another room\'s trial');
+    if (w === 2) {
+      await press('Enter'); const st = () => pg.evaluate(() => MAX.trial.state()); let s;
+      for (let b = 0; b < T.beats.length; b++) {
+        await waitFor((b) => MAX.trial.state().phase === 'beat' && MAX.trial.state().beat === b, b, 12000, 'hot take ' + (b + 1));
+        const beat = T.beats[b], ci = beat.claims.findIndex((q) => q.lie), card = T.cards.findIndex((c) => c.id === beat.claims[ci].lie);
+        s = await st(); for (let k = 0; k < 8 && s.card !== card; k++) { await press('ArrowRight'); s = await st(); }
+        s = await st(); for (let k = 0; k < 8 && s.claim !== ci; k++) { await press('ArrowDown'); s = await st(); }
+        if (b === 1) await snap('32b-trial-noodle-take'); await press('Enter'); await sleep(700);
+      }
+      await waitFor(() => MAX.trial.state().phase === 'stamp', null, 15000, 'the noodle stamp'); await sleep(1200); await snap('32c-trial-noodle-stamp'); await press('Enter');
+    } else await press('Escape');
+    await waitFor(() => MAX.ui.screen === 'map' && !MAX.ui.kit.wiping(), null, 10000, 'back from the trial'); await sleep(900); { const a = (await town()).area; must(a === 'room' + (w - 1), 'back in room ' + w + ' after its trial: ' + a); }
   }
 });
 await step('friend: poking a friend in a room zooms in with speed lines, and she talks (MAX-155)', async () => {

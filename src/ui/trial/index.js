@@ -8,7 +8,7 @@
 // Keys: LEFT/RIGHT a card, UP/DOWN the take, ENTER/SPACE fire, ESC skip (a pad's D-pad, A and B are the same keys). Mouse and touch: tap
 // a card, then tap the take (or FIRE). The data and the rules: trials.js.
 import { TRIALS, trialOf, start, fire, answer, grade, parts } from './trials.js';
-import { PROP } from '../overworld3d/roomart.js';
+import { PROP, DRESS } from '../overworld3d/roomart.js';
 import { canvas, dieCut } from '../overworld3d/core.js';
 import { bust } from '../overworld/street.js';
 
@@ -31,8 +31,21 @@ const PIC = {
   sparkle: (c) => { c.fillStyle = '#fff3a0'; c.strokeStyle = OUT; c.lineWidth = 3; for (const [x, y, r] of [[-12, -4, 20], [18, 14, 11], [20, -20, 8]]) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, q = i % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); } },
   cloud: (c) => { c.fillStyle = '#e8343a'; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); for (const [x, y, r] of [[-18, 4, 16], [0, -8, 20], [20, 4, 15]]) c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); txt(c, '♪', 28, -22, 22, { fill: '#fff', lw: 5 }); },
   smoke: (c) => { c.strokeStyle = '#8d7b99'; c.lineWidth = 6; c.lineCap = 'round'; for (let k = -1; k <= 1; k++) { c.beginPath(); for (let y = 26; y > -28; y -= 4) c.lineTo(k * 18 + Math.sin(y / 7 + k) * 7, y); c.stroke(); } },
+  drops: (c) => { c.fillStyle = '#3a2440'; for (const [x, y, r] of [[-22, 18, 7], [-4, 4, 8], [14, -10, 9], [28, -24, 6]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } },
+  bubble: (c, s = 'GLUG!') => { c.beginPath(); c.arc(-8, 4, 22, 0, TAU); c.fillStyle = '#bdf0ff'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); txt(c, s, 6, -18, 18, { fill: '#fff', lw: 5, max: 80 }); },
+  coat: (c) => { c.beginPath(); c.moveTo(-14, -26); c.lineTo(14, -26); c.lineTo(24, 26); c.lineTo(-24, 26); c.closePath(); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); c.beginPath(); c.arc(0, -30, 10, Math.PI, 0); c.fillStyle = '#5a2bc4'; c.fill(); c.stroke(); },
+  paw: (c) => { c.save(); c.rotate(-0.3); c.beginPath(); c.ellipse(0, 6, 18, 22, 0, 0, TAU); c.fillStyle = '#fff6e0'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); c.restore(); for (const d of [-1, 1]) { c.beginPath(); c.arc(d * 30, -6, 8, d < 0 ? 2 : -1.2, d < 0 ? 4 : 1.2); c.stroke(); } },
+  note: (c) => { txt(c, '♪♫', 0, 0, 44, { fill: '#8ee53f', lw: 7 }); },
+  ring: (c) => { c.beginPath(); c.arc(0, 0, 24, 0, TAU); c.fillStyle = OUT; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 6, -30); c.lineTo(i * 6, 30); c.stroke(); } c.beginPath(); c.arc(4, 6, 8, 0, TAU); c.fillStyle = '#8ee53f'; c.fill(); },
+  candy: (c) => { for (const [x, y, col] of [[-16, 6, C.pink], [8, -8, C.yellow], [18, 14, '#2fd6ff']]) { c.beginPath(); c.arc(x, y, 10, 0, TAU); c.fillStyle = col; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); } },
+  frame: (c) => { c.lineWidth = 7; c.strokeStyle = '#c98f5a'; c.strokeRect(-26, -26, 52, 52); c.lineWidth = 3; c.strokeStyle = OUT; c.strokeRect(-30, -30, 60, 60); c.beginPath(); c.arc(0, -2, 10, 0, TAU); c.fillStyle = '#fff6e0'; c.fill(); c.stroke(); },
+  eyes: (c) => { for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 16, 0, 13, 16, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); c.beginPath(); c.arc(d * 16 + 6, 2, 6, 0, TAU); c.fillStyle = OUT; c.fill(); } },
+  signal: (c) => { c.lineWidth = 4; c.strokeStyle = OUT; for (let r = 10; r <= 34; r += 12) { c.beginPath(); c.arc(-14, 18, r, -1.3, -0.2); c.stroke(); } c.beginPath(); c.arc(-14, 18, 5, 0, TAU); c.fillStyle = C.red; c.fill(); },
+  rocket: (c) => { c.beginPath(); c.moveTo(0, -30); c.quadraticCurveTo(18, -6, 12, 24); c.lineTo(-12, 24); c.quadraticCurveTo(-18, -6, 0, -30); c.fillStyle = '#f4f4ff'; c.fill(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); c.beginPath(); c.arc(0, -4, 6, 0, TAU); c.fillStyle = '#9fe6ff'; c.fill(); },
   record: (c) => { c.beginPath(); c.arc(0, 0, 28, 0, TAU); c.fillStyle = OUT; c.fill(); c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fillStyle = '#e8343a'; c.fill(); },
 };
+
+PIC.glug = (c) => PIC.bubble(c, 'GLUG!'); PIC.bloop = (c) => PIC.bubble(c, 'BLOOP!'); PIC.gurgle = (c) => PIC.bubble(c, 'NONNA'); PIC.shake = (c) => { PIC.sparkle(c); txt(c, 'SHAKE', 0, 30, 14, { fill: '#fff', lw: 4 }); };
 
 // ================= THE STATE =================
 // phase: intro, swing (the ring turns to the next speaker), beat, fly (a card in the air), hit, miss, reveal, stamp
@@ -53,7 +66,7 @@ function init() {
 function go(phase) { T.phase = phase; T.t = 0; }
 function leave(skipped) {
   if (!T || T.left) return; T.left = true; const back = T.back; sfx(skipped ? 'ui_back' : 'ui_ok');
-  if (skipped) K.toast('COURT ADJOURNED', 'The case stays closed. The jukebox walks. For now.');
+  if (skipped) K.toast('COURT ADJOURNED', T.trial.adjourn || 'The case stays closed.');
   if (back) back(); else K.go('map');
 }
 // the next beat: the ring spins the speaker round to the back, the camera swings
@@ -123,9 +136,10 @@ function ring(c) {
   c.save(); c.translate(800, 575 - (T.phase === 'intro' ? (1 - z) * 60 : 0)); c.scale(z, z); c.rotate(tilt); c.translate(-800, -fy);
   // the floor: a checkerboard disc
   c.save(); c.beginPath(); c.ellipse(R.cx, R.cy, R.rx + 90, R.ry + 50, 0, 0, TAU); c.fillStyle = OUT; c.fill(); c.beginPath(); c.ellipse(R.cx, R.cy, R.rx + 80, R.ry + 42, 0, 0, TAU); c.clip();
-  for (let y = R.cy - R.ry - 60; y < R.cy + R.ry + 60; y += 26) for (let x = R.cx - R.rx - 100; x < R.cx + R.rx + 100; x += 52) { c.fillStyle = (Math.floor(x / 52) + Math.floor(y / 26)) % 2 ? '#fff6e0' : '#e8343a'; c.fillRect(x, y, 52, 26); }
+  const dr = DRESS[T.w] || DRESS[0], f0 = dr.floor[0], f1 = dr.floor[1]; // the room's own floor, folded up into the ring
+  for (let y = R.cy - R.ry - 60; y < R.cy + R.ry + 60; y += 26) for (let x = R.cx - R.rx - 100; x < R.cx + R.rx + 100; x += 52) { c.fillStyle = (Math.floor(x / 52) + Math.floor(y / 26)) % 2 ? f0 : f1; c.fillRect(x, y, 52, 26); }
   c.restore();
-  c.beginPath(); c.ellipse(R.cx, R.cy, R.rx * 0.34, R.ry * 0.34, 0, 0, TAU); c.fillStyle = '#ffd23f'; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); // the table in the middle
+  c.beginPath(); c.ellipse(R.cx, R.cy, R.rx * 0.34, R.ry * 0.34, 0, 0, TAU); c.fillStyle = (DRESS[T.w] || DRESS[0]).low; c.fill(); c.lineWidth = 6; c.strokeStyle = OUT; c.stroke(); // the table in the middle
   txt(c, 'TASTE TRIAL', R.cx, R.cy, 30, { fill: '#fff', lw: 8, max: 360 });
   // everybody, far ones first
   const n = T.trial.cast.length, who = T.phase === 'reveal' ? T.trial.reveal[T.rv].who : T.phase === 'stamp' ? T.trial.reveal[0].who : beatNow() && beatNow().who;
@@ -221,14 +235,14 @@ function title(c) {
 function reveal(c) {
   const r = T.trial.reveal[T.rv]; if (T.t < 0.05 && T.rv === 0 && !T.popped) { T.popped = true; burst(800, 380, 90); }
   bubble(c, r);
-  if (T.rv === 0 && !reduced()) at(c, 800, 380 - Math.min(1, T.t * 2) * 120, Math.sin(ui.t * 6) * 0.1, backOut(clamp(T.t / 0.4, 0, 1)), () => txt(c, 'PAPRIKA!', 0, 0, 70, { fill: C.red, lw: 14 }));
+  if (T.rv === 0 && !reduced()) at(c, 800, 380 - Math.min(1, T.t * 2) * 120, Math.sin(ui.t * 6) * 0.1, backOut(clamp(T.t / 0.4, 0, 1)), () => txt(c, T.trial.pop || 'GOT IT!', 0, 0, 70, { fill: C.red, lw: 14 }));
 }
 function stamp(c) {
   const t = T.t, still = reduced(), k = still ? 1 : clamp(t / 0.18, 0, 1), s = still ? 1 : 2.6 - 1.6 * k;
   c.fillStyle = 'rgba(43,16,48,' + 0.55 * Math.min(1, t * 3) + ')'; c.fillRect(0, 0, 1600, 900);
   at(c, 800, 380, -0.12, s, () => { c.globalAlpha = Math.min(1, k * 1.5); c.lineWidth = 16; c.strokeStyle = C.red; rr(c, -420, -130, 840, 260, 30, 'rgba(255,255,255,.92)'); c.strokeRect(-400, -112, 800, 224); txt(c, T.trial.stamp, 0, -20, 130, { fill: C.red, lw: 0, max: 760 }); txt(c, T.trial.stampSub, 0, 74, 40, { fill: C.red, lw: 0, max: 700 }); c.globalAlpha = 1; });
   if (t > 0.5) { txt(c, grade(T.st), 800, 590, 54, { fill: C.yellow, lw: 14 }); txt(c, T.st.wrong ? T.st.wrong + (T.st.wrong === 1 ? ' wrong card' : ' wrong cards') + ' - nobody minds' : 'not one wrong card!', 800, 646, 26, { body: true, fill: '#fff', lw: 6 }); }
-  if (t > 0.8) button(c, 'out', 'BACK TO THE DINER', 800, 760, 520, 100, C.pink, { first: true, fn: () => leave(false) });
+  if (t > 0.8) button(c, 'out', 'BACK TO THE ' + (T.trial.place || 'ROOM'), 800, 760, 520, 100, C.pink, { first: true, fn: () => leave(false) });
 }
 function controls(c) {
   button(c, 'skip', 'SKIP', 1520, 42, 130, 50, C.purple, { size: 24, fn: () => leave(true) }); K.keycap(c, 'ESC', 1420, 42, 30);
@@ -255,4 +269,4 @@ KEYS_OF.trial = (code) => {
 };
 BACK.trial = () => leave(true);
 
-MAX.trial = { open, has: (w) => !!trialOf(w), TRIALS, state: () => T && { phase: T.phase, beat: T.st.beat, claim: T.st.claim, card: T.st.card, wrong: T.st.wrong, done: T.st.done, help: T.help, left: !!T.left } };
+MAX.trial = { open, has: (w) => !!trialOf(w), TRIALS, state: () => T && { w: T.w, phase: T.phase, beat: T.st.beat, claim: T.st.claim, card: T.st.card, wrong: T.st.wrong, done: T.st.done, help: T.help, left: !!T.left } };
